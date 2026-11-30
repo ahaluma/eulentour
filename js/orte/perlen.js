@@ -108,11 +108,15 @@ const eine = (n) => (n === 1 ? 'eine' : zahl(n));
 const sage = (arten) => arten.map((a) => FARBE[a]).join(', ');
 
 // Das Kind füllt die leeren Plätze der Reihe nach: Ein Tipp auf eine Sorte im Vorrat legt eine Perle.
-async function fuelle(s, szene, plaetze, sorten) {
+// ziel: die richtigen Sorten der Reihe nach, oder eine Funktion, die zur Lage die nächste richtige Sorte nennt.
+// Damit weiß die Eule, was sie bei Stille zeigen kann. Ohne ziel wiederholt sie nur die Frage.
+async function fuelle(s, szene, plaetze, sorten, ziel = null) {
   const gelegt = [];
   while (gelegt.length < plaetze) {
     const bilder = szene(gelegt);
     s.stelle([...bilder, ...vorrat(sorten)]);
+    const richtig = typeof ziel === 'function' ? ziel(gelegt) : ziel?.[gelegt.length];
+    if (richtig) s.tipp = bilder.length + sorten.indexOf(richtig);
     gelegt.push(sorten[(await s.waehleDing({ leuchten: false })) - bilder.length]);
   }
   s.stelle(szene(gelegt));
@@ -138,7 +142,7 @@ fragen['M2·Ma'] = ({ zufall: z }) => {
       await e.sag('Oben ist die Kette der Eule. Mach deine Kette genauso wie die Eule.');
     },
     async tu(s) {
-      return gleich(await fuelle(s, szene, 4, sorten), vorbild);
+      return gleich(await fuelle(s, szene, 4, sorten, vorbild), vorbild);
     },
     async zeige(s, e) {
       for (let i = 1; i <= 4; i += 1) {
@@ -200,7 +204,7 @@ for (const id of ['M3', 'M5']) {
         await e.sag(`${einstieg} Mach die Kette weiter.`);
       },
       async tu(s) {
-        return gleich(await fuelle(s, szene, p, m.sorten), ziel);
+        return gleich(await fuelle(s, szene, p, m.sorten, ziel), ziel);
       },
       async zeige(s, e) {
         await e.sag(`Immer ${sage(m.kern)}.`);
@@ -376,6 +380,11 @@ fragen['M6·Ma'] = ({ zufall: z }) => {
   const n = k.length === 2 ? 4 : 6;
   const vorbild = folge(mit(k, perlen), n);
   const loesung = folge(mit(k, BLAETTER), n);
+  // Das nächste passende Blatt: dasselbe wie an der Stelle, an der oben dieselbe Perle hängt, sonst ein noch freies.
+  const passend = (gelegt) => {
+    const frueher = vorbild.indexOf(vorbild[gelegt.length]);
+    return frueher < gelegt.length ? gelegt[frueher] : BLAETTER.find((b) => !gelegt.includes(b)) ?? BLAETTER[0];
+  };
   const szene = (gelegt) => [...kette(vorbild, OBEN), ...kette([...gelegt, ...Array(n - gelegt.length).fill(null)], UNTEN)];
   return {
     form: 'H', kurz: 'Mach das gleiche Muster mit den Blättern.',
@@ -384,7 +393,7 @@ fragen['M6·Ma'] = ({ zufall: z }) => {
       await e.sag('Die Eule hat ein Muster aus Perlen. Mach das gleiche Muster mit den Blättern.');
     },
     async tu(s) {
-      return gleichGebaut(await fuelle(s, szene, n, BLAETTER), vorbild);
+      return gleichGebaut(await fuelle(s, szene, n, BLAETTER, passend), vorbild);
     },
     async zeige(s, e) {
       for (let i = 1; i <= n; i += 1) {
@@ -456,6 +465,7 @@ function langeKette(z) {
 
 fragen['M7·Ma'] = ({ zufall: z }) => {
   const m = langeKette(z);
+  const anfang = Array.from({ length: m.p }, (_, i) => i + 1); // die ersten Perlen der Kette
   return {
     form: 'H', kurz: 'Tipp das Stück an, das immer wieder kommt. Dann tipp auf den Daumen.',
     async vor(s, e) {
@@ -463,6 +473,7 @@ fragen['M7·Ma'] = ({ zufall: z }) => {
       await e.sag('Die Eule hat eine lange Kette. Tipp das Stück an, das immer wieder kommt. Dann tipp auf den Daumen.');
     },
     async tu(s) {
+      s.tipp = anfang;
       const wahl = await s.waehleMehrere();
       return wahl.length === m.p && wahl.at(-1) - wahl[0] === m.p - 1;
     },

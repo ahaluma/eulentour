@@ -45,6 +45,7 @@ export class Buehne {
     this.art = this.grundArt;
     this.wartend = null; // { abbrechen } solange das Kind dran ist
     this.hilfe = null; // der erste Schritt, den die Eule bei Stille vormachen kann (UX 5)
+    this.tipp = null; // bei freien Bildern: Nummer des Bilds (oder Liste), mit dem es richtig weitergeht
     this.beiTipp = () => {};
     this.beiEule = () => {};
     this.beiKarte = () => {};
@@ -303,6 +304,7 @@ export class Buehne {
     this.fertig.style.display = 'none';
     this.art = this.grundArt;
     this.artTausch = {};
+    this.tipp = null;
     this.zeigeMoebel();
     for (const p of ['eule', 'kind']) this.leuchtePlatz(p, false);
   }
@@ -526,6 +528,7 @@ export class Buehne {
   // b, h (Größe im eigenen Raster), tippbar }. Tippbare Bilder kann waehleDing melden.
   stelle(liste) {
     this.dingbilder.innerHTML = '';
+    this.tipp = null; // die Nummern gelten nur für diese Bilder
     for (const { bild, x, y, g = 1, b = 200, h = 240, tippbar = true } of liste) {
       const mx = x + (b * g) / 2;
       const my = y + (h * g) / 2;
@@ -558,6 +561,13 @@ export class Buehne {
         this.leuchteDing(i, an.has(i));
       }));
       hoere(this.fertig, () => ende());
+      // Hilfe: Die Eule wählt das erste richtige Bild aus, das noch fehlt.
+      this.hilfe = Object.assign(async () => {
+        const i = [this.tipp].flat().find((k) => k != null && !an.has(k));
+        if (i == null) return;
+        an.add(i);
+        this.leuchteDing(i, true);
+      }, { zeigt: true });
     });
     this.fertig.style.display = 'none';
     return [...an].sort((a, b) => a - b);
@@ -573,6 +583,18 @@ export class Buehne {
     const wahl = await this.warteAuf((hoere, ende) => {
       els.forEach((el, i) => tippbar(el) && hoere(el, () => ende(i)));
       if (fertig) hoere(this.fertig, () => ende(null));
+      // Hilfe bei einer Handlung: Das Bild, mit dem es richtig weitergeht, leuchtet.
+      // Hilfe bei einer Auswahl aus dreien: Ein falsches Bild tritt zurück.
+      this.hilfe = Object.assign(async () => [this.tipp].flat().forEach((i) => i != null && this.leuchteDing(i, true)), {
+        zeigt: true,
+        nimmWeg: async (richtig) => {
+          const falsch = els.filter((el, i) => tippbar(el) && i !== richtig);
+          const el = falsch[Math.floor(Math.random() * falsch.length)];
+          if (!el) return;
+          el.setAttribute('opacity', '.25');
+          el.setAttribute('pointer-events', 'none');
+        },
+      });
     });
     this.fertig.style.display = 'none';
     els.forEach((_, i) => this.leuchteDing(i, false));

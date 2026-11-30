@@ -76,6 +76,7 @@ fragen['R4·Er'] = ({ zufall: z }) => {
       await e.sag(`Die Klötze sind aus der Kiste gefallen. ${auftrag}`);
     },
     async tu(s) {
+      s.tipp = gesucht;
       const wahl = await s.waehleMehrere();
       return wahl.length === gesucht.length && wahl.every((i, k) => i === gesucht[k]);
     },
@@ -153,6 +154,8 @@ function bauen(mitUmriss) {
         let gut = true;
         for (let k = 0; k < teile.length; k += 1) {
           s.stelle([...szene(belegt), ...vorrat()]);
+          const fehlt = teile[belegt.findIndex((b) => !b)].typ;
+          s.tipp = teile.length + steine.findIndex((st) => st.typ === fehlt);
           const stein = steine[(await s.waehleDing({ leuchten: false })) - teile.length];
           // Mit Umriss kommt der Stein auf den leuchtenden Platz, ohne Umriss auf einen freien Platz seiner Form.
           const platz = mitUmriss ? belegt.findIndex((b) => !b) : teile.findIndex((t, i) => !belegt[i] && t.typ === stein.typ);
@@ -272,6 +275,7 @@ fragen['R6·Ma'] = ({ zufall: z }) => {
       let k = anfang;
       for (;;) {
         s.stelle(szene(k));
+        if (!gleicheZellen(drehe(ziel, k), ziel)) s.tipp = 1;
         if ((await s.waehleDing({ leuchten: false, fertig: true })) === null) break;
         k += 1;
       }
@@ -394,6 +398,7 @@ export function ordne({ zeichne, groessen, hoechstens, abstand, auftrag, einstie
         while (gestellt.length < n) {
           s.stelle(szene(gestellt));
           const offen = sorten.map((_, i) => i).filter((i) => !gestellt.includes(i));
+          s.tipp = offen.indexOf(reihe.find((i) => !gestellt.includes(i)));
           gestellt.push(offen[await s.waehleDing({ leuchten: false })]);
         }
         s.stelle(szene(gestellt));
@@ -507,6 +512,7 @@ fragen['G5·Ma'] = ({ zufall: z }) => {
       let k = 0;
       for (;;) {
         s.stelle(szene(k));
+        if (k < n) s.tipp = szene(k).length - 1; // die Kiste
         if ((await s.waehleDing({ leuchten: false, fertig: true })) === null) break;
         k = Math.min(k + 1, n + 2);
       }

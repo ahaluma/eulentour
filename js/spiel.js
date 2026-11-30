@@ -6,7 +6,7 @@ import { waehle } from './auswahl.js';
 import { Abbruch } from './buehne.js';
 
 // Zeiten ohne Tippen (UX 5): wiederholen, helfen, Pause anbieten.
-export const STILLE = { wiederholen: 6000, hilfe: 14000, pause: 34000 };
+export const STILLE = { wiederholen: 6000, hilfe: 14000, frage: 34000, pause: 42000 };
 
 // Welche Sitzung gilt jetzt? Eine offene läuft weiter, bis ihre Zeit um ist.
 // Meldet null, solange die Pause nach der letzten Sitzung noch läuft.
@@ -188,10 +188,24 @@ export class Spiel {
       return;
     }
     this.hilfeGegeben = q;
-    if (q.form === 'A3' && s.hilfe) {
+    if (q.form === 'A3' && s.hilfe?.nimmWeg) {
+      // drei Bilder auf der Bühne statt drei Karten
+      this.geholfen = true;
+      await s.hilfe.nimmWeg(q.richtig);
+      e.ruf(`Eins davon ist es nicht. ${q.kurz}`);
+    } else if (q.form === 'A3' && s.hilfe) {
       this.geholfen = true;
       await s.hilfe?.(q.richtig);
       e.ruf(`Eine Karte lege ich weg. ${q.kurz}`);
+    } else if (q.form === 'H' && s.hilfe?.zeigt) {
+      // freie Bilder: Die Eule zeigt, womit es weitergeht, wenn die Frage das weiß (Buehne.tipp)
+      if ([s.tipp].flat().every((i) => i == null)) {
+        e.ruf(q.kurz);
+        return;
+      }
+      this.geholfen = true;
+      e.ruf('Schau, hier geht es weiter.');
+      await s.hilfe();
     } else if (q.form === 'H' && s.hilfe) {
       this.geholfen = true;
       e.ruf('Schau, ich fange an. Mach du weiter.');
@@ -204,7 +218,8 @@ export class Spiel {
     }
   }
 
-  // Wenn nichts passiert (UX 5): wiederholen, dann helfen, dann Pause.
+  // Wenn nichts passiert (UX 5): wiederholen, dann helfen, dann nach einer Pause fragen
+  // und zur Karte gehen. Jeder Tipp stellt die Uhren zurück, auch nach der Frage.
   achteAufStille(q) {
     let uhren = [];
     const stelle = () => {
@@ -212,6 +227,7 @@ export class Spiel {
       uhren = [
         setTimeout(() => this.eule.ruf(q.kurz), STILLE.wiederholen),
         setTimeout(() => this.hilf(q), STILLE.hilfe),
+        setTimeout(() => this.eule.ruf('Möchtest du eine Pause? Dann gehen wir jetzt zur Karte.'), STILLE.frage),
         setTimeout(() => this.verlasse('pause'), STILLE.pause),
       ];
     };
