@@ -48,3 +48,7 @@
 26. Das Spiel läuft im Browser auf dem Smartphone, nur mit statischem HTML, CSS und JavaScript, ohne Server.
 27. Es muss auf einem günstigen Handy flüssig laufen, also mit leichten Bildern, sparsamer Bewegung, kleinen Audiodateien und großen Tippflächen.
 28. Der Lernstand liegt nur auf dem Gerät, und alle Regeln rechnet das Handy selbst.
+
+## H. Erweiterbarkeit
+
+29. Das Spiel lässt sich später auf die Grundschule erweitern. Fähigkeiten, Vorstufen, Orte und Lernstand sind so angelegt, dass Inhalte der Grundschule, etwa ein größerer Zahlenraum, Rechnen mit Zeichen oder die Uhr, an das Bestehende anschließen, ohne es umzubauen. Vorerst bleibt der Fokus bei 3 bis 6 Jahren.
