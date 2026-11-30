@@ -1,0 +1,278 @@
+# Bauplan
+
+Dieser Bauplan legt fest, **wie das Spiel technisch aufgebaut ist**, bevor Code entsteht: Aufbau, Daten, Lernstand, die Wahl der nächsten Frage, Sitzung, Ton, Dateien, Tests und die Reihenfolge des Baus.
+
+Grundlage sind das [Konzept](../KONZEPT.md) (vor allem 21 bis 31), die [Entscheidungen](entscheidungen.md), die [Fähigkeiten](faehigkeiten.md), die [Fragen](fragen.md), die [Situationen](situationen.md) und der [UX-Leitfaden](ux-leitfaden.md).
+
+Alle Zahlen sind Startwerte. Simulation und erste Tests mit Kindern können sie ändern.
+
+---
+
+## 1. Rahmen
+
+| Vorgabe | Umsetzung |
+|---|---|
+| Nur statisches HTML, CSS, JavaScript, kein Server (26) | Reine Dateien, die jeder einfache Webserver ausliefert. Kein Framework, kein Build-Schritt. JavaScript als ES-Module. |
+| Flüssig auf einem günstigen Handy (27) | Szenen als SVG, kein Canvas. Start unter 1 MB, jeder Ort unter 500 KB mit Bildern und Ton. Animationen nur über CSS-Transformationen. |
+| Lernstand nur auf dem Gerät, alle Regeln rechnet das Handy (28) | Speicherung im Browser (localStorage). Keine Netzwerkanfragen nach dem Laden, keine Analyse, keine Werbung. |
+| Offline nutzbar | Ein Service Worker legt alle Dateien beim ersten Besuch ab. Danach läuft das Spiel ohne Internet. |
+| Erweiterbar auf die Grundschule (29) | Inhalte sind Daten, getrennt vom Code. Neue Fähigkeiten, Zahlenräume und Orte kommen als Daten dazu (siehe 3). |
+
+---
+
+## 2. Aufbau
+
+Das Spiel besteht aus wenigen Teilen mit klaren Aufgaben:
+
+| Teil | Aufgabe |
+|---|---|
+| **Inhalt** | Fähigkeiten, Fragen, Orte und Sätze als Daten. Kein Code. |
+| **Lernstand** | Speichert und berechnet pro Kind, was sicher, in Übung oder gemeistert ist. Kennt keine Orte und keine Bilder. |
+| **Auswahl** | Entscheidet, welche Frage als Nächstes kommt. Liest Inhalt und Lernstand, schreibt nichts. |
+| **Ortsmaschine** | Führt einen Ort aus: fester Aufbau, Handlungen, Lage. Fragt die Auswahl, was als Nächstes passiert. |
+| **Ablauf** | Der feste Ablauf einer Frage aus dem UX-Leitfaden: Eule ist dran, Zeichen, Kind ist dran, Rückmeldung, Zeiten bei Stille. |
+| **Eule** | Spricht Sätze, zeigt, macht vor. Setzt Sätze aus Tonbausteinen zusammen. |
+| **Bildschirme** | Start, Profilwahl, Karte, Ort, Schluss, Elternbereich. |
+
+**Lernstand und Auswahl sind reine Rechenregeln** ohne Bildschirm. Dadurch lassen sie sich mit simulierten Kindern testen, bevor es ein Bild gibt.
+
+---
+
+## 3. Inhalt als Daten
+
+### Fähigkeiten
+
+Jede Fähigkeit aus der Fähigkeitenliste ist ein Eintrag:
+
+```js
+{
+  id: "Z14",                 // bleibt für immer gleich
+  bereich: "zahl",           // zahl, muster, raum, groessen
+  stufe: 4,
+  vorstufen: ["Z7", "Z5"],   // mit Zahlenraum, wo nötig: "Z9@5"
+  perspektiven: ["Ma", "Er", "Vo", "Pr", "An"],
+  zahlenraeume: [3, 5, 10],  // leer, wenn nicht zahlengebunden
+  ablauf: false,             // true für Z3, Z4, Z21, M2
+  kern: true,                // false für Erweiterungen
+  alter: 5                   // Startwert für die Einstufung
+}
+```
+
+### Fragen
+
+Jede Frage aus der Fragenliste ist ein Eintrag mit einer **Fragevorlage**. Die Vorlage hat Platzhalter, die der Ort füllt:
+
+```js
+{
+  faehigkeit: "Z17",
+  perspektive: "Vo",
+  antwort: "A3",             // H, A3, A2, JN
+  satz: ["unter", "{verdeckt}", "sind", "{n}", "…"],
+  lage: { verdeckt: true },  // was die Szene braucht
+  fehler: ["n-k+1", "n-k-1", "n"]  // typische falsche Antworten für A3
+}
+```
+
+### Orte
+
+Jeder Ort beschreibt seinen festen Aufbau und seine Handlungen. Eine Handlung hat eine Voraussetzung, eine Wirkung auf die Lage und die Fragen, die danach möglich sind:
+
+```js
+{
+  id: "picknick",
+  aufbau: { teller: 2, korb: "kekse", serviette: true },
+  dinge: { D: "Kekse", verdeckt: "die Serviette" },
+  handlungen: [
+    {
+      id: "eule-isst",
+      wenn: { tellerEule: ">=2" },
+      tut: { tellerEule: "-k" },
+      fragen: ["Z17·Ma", "Z17·Er", "Z17·Pr"]
+    }
+  ]
+}
+```
+
+### Erweiterung auf die Grundschule
+
+- **Neue Fähigkeiten** sind neue Einträge mit Vorstufen auf bestehende Fähigkeiten, etwa eine Fähigkeit „Plus mit Zeichen“ mit der Vorstufe Z16.
+- **Neue Zahlenräume** (20, 100) sind neue Werte in `zahlenraeume`.
+- **Neue Orte** sind neue Ortsdateien.
+- **IDs ändern sich nie.** Der Lernstand hängt an ihnen.
+- Der Lernstand trägt eine **Versionsnummer.** Ändert sich sein Aufbau, übersetzt eine kleine Umzugsregel den alten Stand, damit kein Kind seinen Fortschritt verliert.
+
+---
+
+## 4. Lernstand
+
+### Was gespeichert wird
+
+Pro Kind (31):
+
+```js
+{
+  version: 1,
+  profil: { figur: "dino", alter: 4, angelegt: "2026-12-01" },
+  sitzungen: [{ start: "…", dauerMin: 10 }],     // nur Datum und Dauer
+  stand: {
+    "Z14@5": {                                    // Fähigkeit@Zahlenraum
+      perspektiven: {
+        "Ma": { antworten: [1, 1, 0, 1], richtigIn: ["s3", "s5"], sicher: true },
+        "Vo": { antworten: [1, 0], richtigIn: ["s5"], sicher: false }
+      },
+      zustand: "offen",                           // gesperrt, offen, gemeistert
+      angenommen: false,                          // aus Einstufung, noch nicht gezeigt
+      wiederholung: { stufe: 0, faellig: null }
+    }
+  }
+}
+```
+
+Gespeichert werden nur die letzten acht Antworten pro Perspektive. Das hält den Stand klein (unter 50 KB pro Kind).
+
+### Regeln
+
+| Begriff | Regel | Grundlage |
+|---|---|---|
+| **Offen** | Alle Vorstufen sind gemeistert. Vorher ist die Fähigkeit gesperrt. | 22 |
+| **Perspektive sicher** | Drei der letzten vier Antworten richtig, und mindestens eine richtige Antwort lag in einer anderen Sitzung als die erste. | E14 |
+| **Gemeistert** | Mindestens drei Perspektiven sicher, darunter Vorhersagen oder Anwenden. Bei Abläufen alle Perspektiven sicher. | E10 |
+| **Ja/Nein** | Prüfen zählt nur mit, wenn schon zwei andere Perspektiven sicher sind. | E11 |
+| **Wiederholung** | Nach dem Meistern kommt die Fähigkeit nach 2, 7, 21 und 60 Tagen einmal kurz wieder. Gelingt sie, steigt die Stufe. Misslingt sie, wird sie wieder offen, die Perspektive verliert „sicher“, und die Eule macht sie nicht mehr selbst. | E15, E16, 25 |
+| **Nicht geantwortet** | Zählt nicht. Weder richtig noch falsch. | 12 |
+| **Mit Hilfe geantwortet** | Hat die Eule den ersten Schritt vorgemacht, zählt eine richtige Antwort nicht als richtig, eine falsche nicht als falsch. | 12 |
+
+---
+
+## 5. Einstufung
+
+Ziel ist, schnell und ohne Testgefühl den Startpunkt zu finden (21, E13).
+
+1. **Alter als Startwert.** Alle Kernfähigkeiten, deren Alterswert mindestens ein Jahr unter dem Alter des Kindes liegt, gelten als **angenommen sicher**. Für ein Kind von 5 Jahren sind das etwa Z1 bis Z4 bis 5.
+2. **Zwei Einstufungshandlungen** beim ersten Besuch im Picknick:
+   - **„Gib der Eule {n} Kekse“** (Z5·Ma), erst mit n = 3. Richtig, dann n = 5, dann n = 8. Falsch, dann eine Stufe kleiner. So steht nach zwei bis vier Fragen fest, in welchem Zahlenraum das Kind Anzahlen sicher gibt.
+   - **„Wer hat mehr?“** (Z8·Er), mit knappen Mengen im gefundenen Zahlenraum.
+3. **Ergebnis:** Was die Einstufung zeigt, gilt als angenommen sicher, mit allen Vorstufen.
+4. **Angenommen heißt nicht gemeistert.** Angenommene Fähigkeiten kommen in den ersten Sitzungen je einmal als kurze Wiederholung. Misslingt sie, wird die Fähigkeit offen.
+
+---
+
+## 6. Auswahl der nächsten Frage
+
+Die Auswahl läuft jedes Mal, wenn in einem Ort eine Handlung zu Ende ist.
+
+### Schritt 1: Kandidaten
+
+Alle Fragen, die **im aktuellen Ort** möglich sind und zu einer der folgenden Gruppen gehören:
+
+- **Fällige Wiederholungen** gemeisterter Fähigkeiten.
+- **Offene Fähigkeiten**, bei denen die Perspektive noch nicht sicher ist. Die Reihenfolge der Perspektiven gilt: erst Machen und Erkennen, dann Vorhersagen und Prüfen, zuletzt Anwenden (E9).
+
+### Schritt 2: Gewichten
+
+| Regel | Wirkung |
+|---|---|
+| Fällige Wiederholung | höchste Priorität, aber höchstens eine pro fünf Fragen |
+| Niedrigere Stufe im Gerüst | vor höherer Stufe |
+| Kleinerer Zahlenraum | vor größerem bei derselben Fähigkeit |
+| Gleiche Fähigkeit dreimal hintereinander | gesperrt, damit es abwechslungsreich bleibt |
+| Frage braucht keine neue Handlung | bevorzugt, damit eine Lage mehrere Fragen trägt |
+
+### Schritt 3: Schwierigkeit nachregeln
+
+Das Spiel führt eine laufende Erfolgsquote über die letzten zehn gewerteten Antworten (21, E12):
+
+- **Über 90 %:** Die nächste Frage kommt aus der schwersten offenen Stufe oder dem größeren Zahlenraum.
+- **80 bis 90 %:** wie gewichtet.
+- **Unter 70 %:** Die nächste Frage kommt aus einer leichteren Perspektive oder dem kleineren Zahlenraum, oder die Eule macht die nächste Handlung vor.
+
+### Schritt 4: Handlung wählen
+
+Die Ortsmaschine sucht die Handlung, die zur gewählten Frage führt, und bestimmt Zahlen und Dinge passend zum Zahlenraum. **Gemeisterte Teile macht die Eule selbst** (23, E16): Hat das Kind Z4 gemeistert, zählt die Eule die Kekse selbst ab, bevor sie fragt, wie viele übrig sind.
+
+### Wenn ein Ort nichts mehr bietet
+
+Hat ein Ort keine Kandidaten (alles gemeistert oder gesperrt), spielt die Eule dort eine kurze Szene mit Gemeistertem und fliegt dann auf der Karte zu einem Ort mit offenen Fragen. Das Kind darf trotzdem bleiben (24).
+
+---
+
+## 7. Sitzung
+
+| Phase | Ablauf |
+|---|---|
+| **Start** | Profil wählen (UX 10). Beim ersten Mal legt ein Elternteil das Profil an. |
+| **Karte** | Das Kind wählt einen Ort. Beim allerersten Mal fliegt die Eule zum Picknick, wegen der Einstufung. |
+| **Ort** | Handlungen und Fragen nach Abschnitt 6. |
+| **Ende** | Nach zehn Minuten (im Elternbereich änderbar) beendet die Eule die Sitzung an der nächsten natürlichen Stelle (7). |
+| **Danach** | Schlussbild. Eine neue Sitzung ist frühestens nach einer Stunde möglich. Eltern können im Elternbereich jederzeit freigeben. |
+
+Eine **neue Sitzung** im Sinne der Regel „sicher“ (E14) beginnt, wenn seit dem Ende der letzten mindestens eine Stunde vergangen ist.
+
+---
+
+## 8. Ton
+
+- **Gesprochene Sätze bestehen aus Bausteinen:** feste Satzteile („Gib der Eule“), Zahlwörter („drei“), Dinge („Kekse“). Das Spiel reiht sie aneinander. So reichen einige hundert kurze Aufnahmen für alle Fragen.
+- **Format:** Opus in WebM mit MP3 als Ersatz für ältere Geräte, Mono, niedrige Bitrate. Ein Baustein ist meist unter 10 KB.
+- **Für den ersten Prototyp** spricht die Sprachausgabe des Geräts (Web Speech API). Echte Aufnahmen kommen mit der UI-Gestaltung.
+
+---
+
+## 9. Dateien
+
+```
+eulentour/
+├── index.html
+├── sw.js                     Service Worker für offline
+├── css/
+│   └── spiel.css
+├── js/
+│   ├── start.js              Einstieg, Bildschirme
+│   ├── lernstand.js          Regeln aus Abschnitt 4
+│   ├── einstufung.js         Abschnitt 5
+│   ├── auswahl.js            Abschnitt 6
+│   ├── ort.js                Ortsmaschine
+│   ├── ablauf.js             Ablauf einer Frage, Zeiten bei Stille
+│   ├── eule.js               Sprechen, Zeigen, Vormachen
+│   ├── eingabe.js            Tippen und Ziehen nach UX 2 und 3
+│   └── speicher.js           localStorage, Versionen, Umzug
+├── inhalt/
+│   ├── faehigkeiten.js
+│   ├── fragen.js
+│   ├── woerter.js            Mathe-Wortliste (E5)
+│   └── orte/
+│       ├── picknick.js
+│       └── …
+├── bilder/
+├── ton/
+├── werkzeuge/
+│   ├── pruefe-inhalt.mjs     jede Frage hat einen Ort, Vorstufen ohne Kreis
+│   └── simuliere.mjs         simulierte Kinder
+├── test/
+└── docs/
+```
+
+---
+
+## 10. Tests und Prüfungen
+
+- **Inhaltsprüfung** (`pruefe-inhalt.mjs`): Jede Fähigkeit hat ihre Fragen, jede Frage mindestens einen Ort, jede Zahl-Fähigkeit mindestens zwei Orte, alle Vorstufen existieren und bilden keinen Kreis, jede Fähigkeit kann gemeistert werden.
+- **Regeltests** für Lernstand, Einstufung und Auswahl, mit dem in Node eingebauten Testwerkzeug, ohne zusätzliche Pakete.
+- **Simulierte Kinder** (`simuliere.mjs`): Kinder mit verschiedenen Startständen und Lerntempo spielen viele Sitzungen. Gemessen werden Fragen und Minuten bis zum Meistern jeder Fähigkeit, die Erfolgsquote pro Sitzung und ob ein Kind irgendwo festhängt.
+- **Leistung:** Der erste Ort wird auf einem günstigen Android-Handy gemessen, Ziel ist eine Reaktion unter 0,1 Sekunden (UX 4).
+- **Alle Prüfungen laufen vor jedem Pull Request,** auch als GitHub-Aktion.
+
+---
+
+## 11. Reihenfolge des Baus
+
+| Meilenstein | Inhalt | Ergebnis |
+|---|---|---|
+| **1. Rechenkern** | Inhalt als Daten für alle 39 Fähigkeiten und 147 Fragen, Lernstand, Einstufung, Auswahl, Inhaltsprüfung, Simulation. Noch kein Bild. | Simulation zeigt, wie lange Kinder bis zum Meistern brauchen. |
+| **2. UI-Gestaltung** | Bildstil, Farben, Figuren zur Auswahl, Eule, Stimme. | Gestaltungsleitfaden und Entwürfe zum Freigeben. |
+| **3. Picknick als Prototyp** | Grundgerüst, Profil, Karte mit einem Ort, Picknick vollständig, Sprachausgabe des Geräts. | Spielbar auf dem Handy, Test mit einigen Kindern. |
+| **4. Nachschärfen** | Was der Test zeigt, in UX-Leitfaden und Bauplan übernehmen. | |
+| **5. Weitere Orte** | Ein Ort pro Pull Request: Würfelspiel, Tisch decken, Perlen, Spielplatz, Teich, Bauecke. | |
+| **6. Ton und Elternbereich** | Echte Aufnahmen, Elternbereich vollständig. | Erste Version für Familien. |
+
+Der UX-Leitfaden sah die UI-Gestaltung vor dem Bauplan-Ende vor. Der Rechenkern braucht aber kein Bild, deshalb kann er zuerst kommen, und die Gestaltung nutzt dann schon die Zahlen aus der Simulation.
