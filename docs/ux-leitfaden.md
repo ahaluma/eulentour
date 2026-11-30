@@ -22,7 +22,7 @@ Die Zahlen hier sind Startwerte. Wir prüfen sie am ersten Prototyp mit echten K
 | Geste | Erlaubt | Wofür |
 |---|---|---|
 | **Tippen** | Ja, die Hauptgeste | Alles: wählen, antippen, Dinge bewegen |
-| **Ziehen** | Ja, als zweiter Weg (im Prototyp noch nicht gebaut) | Dinge bewegen, für Kinder, die es von sich aus versuchen |
+| **Ziehen** | Ja, als zweiter Weg (gebaut für Kekse, Becher und andere Dinge auf Tellern und im Korb) | Dinge bewegen, für Kinder, die es von sich aus versuchen |
 | Doppeltippen, lange drücken, Wischen, zwei Finger | Nein | Kleine Kinder können sie nicht zuverlässig. Sie lösen nichts aus. |
 
 **Dinge bewegen geht immer auch ohne Ziehen.** Ein Tipp auf ein Ding bringt es an den naheliegenden Platz: der Keks auf den Teller der Eule, die Perle auf die Schnur. Gibt es mehrere mögliche Plätze, hebt der erste Tipp das Ding an (es leuchtet und wackelt), der zweite Tipp auf den Platz legt es ab. Ein Tipp daneben legt es zurück.
@@ -32,6 +32,8 @@ Die Zahlen hier sind Startwerte. Wir prüfen sie am ersten Prototyp mit echten K
 **Nur der erste Finger zählt.** Weitere Berührungen, etwa der Handballen am Rand, werden ignoriert.
 
 ---
+
+**So geht Ziehen:** Der Tipp wirkt wie immer. Bleibt der Finger unten und bewegt sich, folgt das Ding dem Finger. Wer es auf einem Teller oder nahe daran loslässt, legt es dort ab; der Rand um den Teller zählt großzügig mit. Wer im Leeren loslässt, verliert nichts: Das Ding rutscht zurück. Ein verwackelter Tipp mit wenig Weg zählt als Tipp. Grundlage: In einer Studie mit Zwei- bis Dreijährigen gelang Ziehen in 73 bis 84 Prozent der Versuche (Nacher und Jaen, 2015); deshalb bleibt Tippen immer der erste Weg. Noch nur per Tippen: Stöcke, Türme, Perlen an der Kette, Puzzleteile und Spielsteine.
 
 ## 3. Tippflächen
 
@@ -52,6 +54,8 @@ Der Ablauf ist immer gleich (20):
 | **2. Das Zeichen** | Ein festes Zeichen zeigt, dass das Kind dran ist: Die Figur des Kindes hebt den Kopf und ein kurzer, immer gleicher Ton erklingt. | |
 | **3. Das Kind ist dran** | Das Kind antwortet oder handelt. Jeder Tipp auf ein mögliches Ziel zeigt sofort eine sichtbare Reaktion. | Aktiv |
 | **4. Rückmeldung** | Kurze Rückmeldung (siehe 6), dann geht die Handlung weiter. | Wird ignoriert. |
+
+**Solange die Eule eine Ansage spricht, zählt kein Tippen**, auch wenn das Kind schon dran ist: bei der Wiederholung der Frage, bei der Hilfe und beim Erklären einer Antwortform. Erst wenn sie fertig gesprochen hat, gelten Tipps wieder. Zwei Ausnahmen: Ein einzelnes Zählwort beim Mitzählen („eins“, „zwei“) sperrt nicht, sonst ginge beim Antippen jeder zweite Keks verloren. Und die Karte oben links geht immer, damit man das Spiel jederzeit verlassen kann.
 
 **Bei Machen (H)** endet Schritt 3 erst, wenn das Kind fertig ist. Woher das Spiel das weiß:
 - Wenn der fertige Zustand eindeutig ist (alle Becher einmal angetippt), erkennt das Spiel ihn selbst.

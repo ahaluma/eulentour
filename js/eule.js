@@ -12,6 +12,7 @@ export class Eule {
     this.audio = null;
     this.bereit = false;
     this.laut = 1; // Lautstärke von 0 bis 1 (Elternbereich)
+    this.ansage = null; // die Ansage, die gerade läuft: Solange zählt kein Tippen (UX 4)
     if (!this.stumm) {
       // Viele Handys laden die Stimmen erst nach und nach.
       speechSynthesis.getVoices();
@@ -51,16 +52,24 @@ export class Eule {
   }
 
   // Spricht einen Satz und wartet, bis er zu Ende ist.
+  // Eine Ansage (mehr als ein Wort) sperrt das Tippen, bis sie zu Ende ist. Ein einzelnes Wort
+  // wie „eins“ beim Mitzählen sperrt nicht, sonst ginge beim Antippen jeder zweite Keks verloren.
   sag(text) {
     this.schreibe(text);
     const dauer = 600 + text.length * 75;
-    if (this.stumm) return this.warte(dauer);
+    const marke = /\S\s+\S/.test(text) ? {} : null;
+    if (marke) this.ansage = marke;
+    const frei = () => {
+      if (marke && this.ansage === marke) this.ansage = null;
+    };
+    if (this.stumm) return this.warte(dauer).then(frei);
     const stimme = this.stimme();
     return new Promise((fertig) => {
       let erledigt = false;
       const ende = () => {
         if (erledigt) return;
         erledigt = true;
+        frei();
         fertig();
       };
       // Nur abbrechen, wenn noch etwas läuft: Manche Handys verschlucken sonst den neuen Satz.
@@ -94,7 +103,12 @@ export class Eule {
     this.sag(text);
   }
 
+  get spricht() {
+    return this.ansage !== null;
+  }
+
   schweig() {
+    this.ansage = null;
     if (!this.stumm) speechSynthesis.cancel();
     this.schreibe('');
   }

@@ -135,3 +135,22 @@ test('Bei Ja/Nein fällt „Das stimmt (nicht).“ weg, der Grund bleibt', () =>
   assert.equal(kuerze('Jetzt fangen beide gleich an. Der blaue Stock ist länger. Das stimmt nicht.'), 'Jetzt fangen beide gleich an. Der blaue Stock ist länger.');
   assert.equal(kuerze('Das stimmt.'), 'Das stimmt.', 'allein bleibt der Satz stehen');
 });
+
+test('Solange die Eule eine Ansage spricht, gilt sie als sprechend; ein einzelnes Zählwort sperrt nicht', async () => {
+  const { Eule } = await import('../js/eule.js');
+  const eule = new Eule({ tempo: 0.01 });
+  assert.equal(eule.spricht, false);
+  const ansage = eule.sag('Wie viele Kekse auf dem orangen Teller?');
+  assert.equal(eule.spricht, true);
+  await ansage;
+  assert.equal(eule.spricht, false);
+  const wort = eule.sag('eins');
+  assert.equal(eule.spricht, false, 'beim Mitzählen darf das Kind weiter tippen');
+  await wort;
+  const erste = eule.sag('Schau noch mal.');
+  eule.ruf('Wie viele Kekse sind jetzt auf dem orangen Teller und auf dem blauen Teller zusammen?');
+  await erste;
+  assert.equal(eule.spricht, true, 'die zweite Ansage läuft noch');
+  eule.schweig();
+  assert.equal(eule.spricht, false);
+});

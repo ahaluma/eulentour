@@ -30,6 +30,21 @@ const SCHNABEL = [200, 640];
 const FELD = { x0: 360, b: 88, y: 650, h: 96 }; // Hüpfkästchen: zehn Felder in einer geraden Reihe (E19)
 const feldMitte = (i) => FELD.x0 + (i - 0.5) * FELD.b;
 
+// Ziehen (UX 2): Auf welchem der Plätze liegt der Punkt? Großzügig gerechnet, mit einem Rand um
+// die Plätze herum, damit auch ein ungenaues Loslassen trifft. Bei mehreren gewinnt der nächste.
+export function platzBei(x, y, plaetze, rand = 90) {
+  let bester = null;
+  let weite = Infinity;
+  for (const p of plaetze) {
+    const xs = PLATZ[p].slots.map((s) => s[0]);
+    const ys = PLATZ[p].slots.map((s) => s[1]);
+    if (x < Math.min(...xs) - rand || x > Math.max(...xs) + rand || y < Math.min(...ys) - rand || y > Math.max(...ys) + rand) continue;
+    const d = Math.hypot(x - PLATZ[p].mitte[0], y - PLATZ[p].mitte[1]);
+    if (d < weite) [bester, weite] = [p, d];
+  }
+  return bester;
+}
+
 function gruppe(html, klasse) {
   const g = document.createElementNS(NS, 'g');
   if (klasse) g.setAttribute('class', klasse);
@@ -180,7 +195,7 @@ export class Buehne {
       if (!ev.isPrimary) return; // nur der erste Finger zählt (UX 2)
       this.beiTipp();
     });
-    this.eulenbild.addEventListener('pointerdown', (ev) => ev.isPrimary && this.beiEule());
+    this.eulenbild.addEventListener('pointerdown', (ev) => ev.isPrimary && !this.eule.spricht && this.beiEule());
     this.karte.addEventListener('pointerdown', (ev) => ev.isPrimary && this.beiKarte());
   }
 
@@ -241,6 +256,70 @@ export class Buehne {
     const [x, y] = PLATZ[platz].slots[slot];
     this.setze(k, x, y);
     await this.warte(dauer);
+  }
+
+  // Ein Ding rutscht an seinen eigenen Platz zurück (nach einem Ziehen ins Leere).
+  zurueck(k) {
+    if (!k.platz) return;
+    k.el.style.transition = `transform ${200 * this.eule.tempo}ms ease-out, opacity 300ms`;
+    const [x, y] = PLATZ[k.platz].slots[k.slot];
+    this.setze(k, x + k.dx, y + k.dy);
+  }
+
+  // Ziehen als zweiter Weg (UX 2): Bleibt der Finger nach dem Tipp unten und bewegt sich, folgt
+  // das Ding dem Finger. Beim Loslassen meldet beiAblage den Platz darunter (oder null).
+  // Das Tippen bleibt, wie es ist; wer nicht zieht, merkt keinen Unterschied.
+  // Gibt eine Funktion zurück, die das Ziehen wieder abschaltet.
+  ziehbar(k, plaetze, beiAblage) {
+    const punkt = (ev) => new DOMPoint(ev.clientX, ev.clientY).matrixTransform(this.svg.getScreenCTM().inverse());
+    let los = () => {};
+    const unten = (ev) => {
+      if (!ev.isPrimary || (this.eule.spricht && !this.eulenTipp)) return;
+      los();
+      const start = [ev.clientX, ev.clientY];
+      let zieht = false;
+      const bewegt = (e) => {
+        if (!e.isPrimary) return;
+        if (!zieht && Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 10) return;
+        if (!zieht) {
+          zieht = true;
+          this.dinge.append(k.el);
+          k.el.style.transition = 'none';
+        }
+        const p = punkt(e);
+        this.setze(k, p.x, p.y);
+      };
+      const hoch = (e) => {
+        if (e.type !== 'pointercancel' && !e.isPrimary) return;
+        los();
+        if (!zieht) return;
+        // Ein verwackelter Tipp (kaum Weg) ist kein Ziehen: Das Ding bleibt, wo der Tipp es hingebracht hat.
+        const kurz = Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 40;
+        const p = e.type === 'pointercancel' || kurz ? null : punkt(e);
+        beiAblage(p ? platzBei(p.x, p.y, plaetze) : null);
+        this.merkeTat(k.el);
+      };
+      los = () => {
+        window.removeEventListener('pointermove', bewegt);
+        window.removeEventListener('pointerup', hoch);
+        window.removeEventListener('pointercancel', hoch);
+        los = () => {};
+      };
+      window.addEventListener('pointermove', bewegt);
+      window.addEventListener('pointerup', hoch);
+      window.addEventListener('pointercancel', hoch);
+    };
+    k.el.addEventListener('pointerdown', unten);
+    return () => {
+      los();
+      k.el.removeEventListener('pointerdown', unten);
+    };
+  }
+
+  // Legt ein gezogenes Ding auf dem Platz ab, wenn dort frei ist; sonst rutscht es zurück.
+  legeAb(k, platz) {
+    if (platz && platz !== k.platz && this.freierSlot(platz) >= 0) this.bewege(k, platz, 200);
+    else this.zurueck(k);
   }
 
   // Schiebt die Kekse eines Platzes auf andere Plätze desselben Tellers.
@@ -409,6 +488,8 @@ export class Buehne {
       const hoere = (el, fn) => {
         const h = (ev) => {
           if (!ev.isPrimary) return;
+          // Solange die Eule eine Ansage spricht, zählt kein Tippen. Nur die Eule selbst darf dann tippen.
+          if (this.eule.spricht && !this.eulenTipp) return;
           this.eule.ton('tipp');
           fn(ev);
           this.merkeTat(el);
@@ -455,7 +536,9 @@ export class Buehne {
 
   // Die Eule tippt für das Kind auf Weiter.
   tippeWeiter() {
+    this.eulenTipp = true;
     this.fertig.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true, bubbles: true }));
+    this.eulenTipp = false;
   }
 
   weiterRuft(an) {
@@ -580,6 +663,7 @@ export class Buehne {
   async schiebe(a, b) {
     this.fertig.style.display = '';
     let bewegt = false;
+    const aus = [];
     await this.warteAuf((hoere, ende) => {
       for (const k of this.kekse) {
         hoere(k.el, () => {
@@ -587,6 +671,8 @@ export class Buehne {
           bewegt = true;
           this.bewege(k, k.platz === a ? b : a, 260);
         });
+        // Ziehen: Der Tipp hat das Ding schon hinübergeschickt. Wer es dann zieht, legt es dort ab, wo er loslässt.
+        aus.push(this.ziehbar(k, [a, b], (platz) => (k.platz === a || k.platz === b) && this.legeAb(k, platz)));
       }
       hoere(this.fertig, () => ende());
       // Hilfe: Die Eule legt einen dazu oder nimmt einen weg, je nachdem, wie viele es werden sollen.
@@ -597,7 +683,7 @@ export class Buehne {
         bewegt = true;
         await this.bewege(k, nach);
       };
-    });
+    }).finally(() => aus.forEach((f) => f()));
     this.fertig.style.display = 'none';
     await this.warte(300);
     return bewegt;
@@ -614,6 +700,7 @@ export class Buehne {
       this.bewege(oben, platz, 260);
       oben = null;
     };
+    const aus = [];
     await this.warteAuf((hoere, ende) => {
       for (const k of this.kekse) {
         hoere(k.el, () => {
@@ -626,6 +713,16 @@ export class Buehne {
             else this.bewege(k, von, 260);
           }
         });
+        // Ziehen: Der Tipp hat das Ding angehoben. Wer es auf einen Teller zieht, legt es dort ab.
+        // Wer daneben loslässt, behält es angehoben und kann den Teller noch antippen.
+        aus.push(this.ziehbar(k, [von, ...ziele], (platz) => {
+          if (k.platz !== von && !ziele.includes(k.platz)) return;
+          if (platz && platz !== k.platz && this.freierSlot(platz) >= 0 && oben === k) {
+            this.leuchte(k, false);
+            oben = null;
+          }
+          this.legeAb(k, platz);
+        }));
       }
       for (const p of ziele) hoere(this.svg.querySelector(`.teller[data-platz="${p}"]`), () => oben && lege(p));
       hoere(this.fertig, () => ende());
@@ -636,7 +733,7 @@ export class Buehne {
         const k = this.auf(von)[0];
         if (k) await this.bewege(k, typeof wohin === 'function' ? wohin(k) : ziele[0]);
       };
-    });
+    }).finally(() => aus.forEach((f) => f()));
     if (oben) this.leuchte(oben, false);
     this.fertig.style.display = 'none';
     await this.warte(300);
