@@ -1,6 +1,6 @@
 // Die Bühne eines Orts (Picknick oder Küchentisch): zeichnet Kulisse, Teller, Vorrat und Dinge und nimmt
 // das Tippen entgegen (docs/gestaltung.md, docs/ux-leitfaden.md 2 bis 4).
-import { FARBEN as F, figur, ding as dingBild, daumen, klingel, kartenzeichen, punktkarte, bildkarte, paarkarte } from './bilder.js';
+import { FARBEN as F, figur, ding as dingBild, daumen, weiterknopf, kartenzeichen, punktkarte, bildkarte, paarkarte } from './bilder.js';
 import { zahl } from './sprache.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -168,7 +168,7 @@ export class Buehne {
     this.decken = gruppe('', 'decken');
     this.blasen = gruppe('', 'blasen');
     this.antworten = gruppe('', 'antworten');
-    this.fertig = gruppe(`<circle class="ruf" cx="800" cy="836" r="84" fill="${F.leuchten}" opacity="0"/><g class="glocke">${klingel(800, 842, 54)}</g>`, 'fertig knopf');
+    this.fertig = gruppe(`<circle class="ruf" cx="800" cy="836" r="84" fill="${F.leuchten}" opacity="0"/><g class="pfeil">${weiterknopf(800, 838, 50)}</g>`, 'fertig knopf');
     this.beiFertigBereit = () => {};
     this.fertig.style.display = 'none';
     this.karte = gruppe(kartenzeichen(56, 50, 104), 'knopf');
@@ -371,7 +371,7 @@ export class Buehne {
         aufraeumen.push(() => el.removeEventListener('pointerdown', h));
       };
       const ende = (wert) => {
-        this.klingelRuft(false);
+        this.weiterRuft(false);
         aufraeumen.forEach((f) => f());
         this.wartend = null;
         this.hilfe = null;
@@ -379,7 +379,7 @@ export class Buehne {
       };
       this.wartend = {
         abbrechen: () => {
-          this.klingelRuft(false);
+          this.weiterRuft(false);
           aufraeumen.forEach((f) => f());
           this.wartend = null;
           this.hilfe = null;
@@ -394,25 +394,25 @@ export class Buehne {
     this.wartend?.abbrechen();
   }
 
-  // Die Klingel meldet sich: Hat das Kind etwas getan und hält dann kurz inne,
-  // pulsiert und wackelt sie. So findet das Kind von selbst zum Fertig-Zeichen.
+  // Der Weiter-Knopf meldet sich: Hat das Kind etwas getan und hält dann kurz inne,
+  // pulsiert er und der Pfeil stupst nach rechts. So findet das Kind von selbst zum Fertig-Zeichen.
   merkeTat(el) {
     clearTimeout(this.reifUhr);
     if (this.fertig.style.display === 'none' || el === this.fertig) return;
-    this.klingelRuft(false);
+    this.weiterRuft(false);
     this.reifUhr = setTimeout(() => {
       if (!this.wartend || this.fertig.style.display === 'none') return;
-      this.klingelRuft(true);
+      this.weiterRuft(true);
       this.beiFertigBereit();
     }, Math.max(2500 * this.eule.tempo, 60));
   }
 
-  // Die Eule klingelt für das Kind.
-  klingle() {
+  // Die Eule tippt für das Kind auf Weiter.
+  tippeWeiter() {
     this.fertig.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true, bubbles: true }));
   }
 
-  klingelRuft(an) {
+  weiterRuft(an) {
     if (!an) clearTimeout(this.reifUhr);
     this.reif = an;
     this.fertig.classList.toggle('ruft', an);

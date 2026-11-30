@@ -243,16 +243,14 @@ export function zehnerteller(x, y, r = 30) {
   return { bild, plaetze };
 }
 
-// Fertig-Zeichen: eine Klingel. Ein Ding, das Kinder kennen, und deutlich anders als
-// die Daumen für Ja und Nein (UX 4).
-export function klingel(x, y, r = 70) {
+// Fertig-Zeichen: ein runder Weiter-Knopf mit Pfeil, gelb wie alles, womit es weitergeht
+// (Gestaltung 5), und deutlich anders als die Daumen für Ja und Nein (UX 4).
+export function weiterknopf(x, y, r = 70) {
   const s = r / 70;
   return `<g transform="translate(${x} ${y}) scale(${s})">
-    <ellipse cy="52" rx="74" ry="14" fill="#000" opacity=".12"/>
-    <rect x="-70" y="30" width="140" height="22" rx="11" fill="#8A6248"/>
-    <path d="M-58 32 Q-58 -40 0 -40 Q58 -40 58 32 Z" fill="#F6C445" stroke="#D9A21B" stroke-width="5"/>
-    <path d="M-36 14 Q-34 -18 -8 -26" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/>
-    <rect x="-7" y="-58" width="14" height="20" rx="5" fill="#D9A21B"/><circle cy="-62" r="13" fill="${FARBEN.fertig}" stroke="#fff" stroke-width="4"/></g>`;
+    <ellipse cy="66" rx="64" ry="12" fill="#000" opacity=".12"/>
+    <circle r="70" fill="#F6C445" stroke="#D9A21B" stroke-width="6"/>
+    <path d="M-34 0 H18 M0 -30 L34 0 L0 30" fill="none" stroke="${FARBEN.tinte}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 }
 
 // Daumen: hoch heißt ja, runter heißt nein.

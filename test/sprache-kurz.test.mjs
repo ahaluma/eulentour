@@ -7,7 +7,7 @@ import { inhalt } from '../inhalt/index.js';
 const ordner = new URL('../js/orte/', import.meta.url);
 const orte = readdirSync(ordner).filter((d) => d.endsWith('.js'));
 
-test('Kein Auftrag schickt das Kind zum Daumen: Fertig ist die Klingel, und sie meldet sich selbst', () => {
+test('Kein Auftrag schickt das Kind zum Daumen: Fertig ist der Weiter-Knopf, und er meldet sich selbst', () => {
   for (const datei of orte) assert.doesNotMatch(readFileSync(new URL(datei, ordner), 'utf8'), /tipp auf den Daumen/i, datei);
 });
 
