@@ -180,6 +180,8 @@ Eine kurze Rückmeldung, die zeigt, *warum* etwas stimmt (etwa gemeinsam nachzä
 
 ---
 
+Wie diese Punkte entschieden sind, steht in [entscheidungen.md](entscheidungen.md).
+
 ## 9. Vorschlag für den nächsten Schritt
 
 Aus den Abschnitten 3.4 und 4 eine **Fähigkeitenliste mit Vorstufen** ableiten: für jede Fähigkeit die Vorstufe, eine kurze Prüfhandlung und die Stufe im Lernpfad. Der Zahlbereich kommt zuerst und am ausführlichsten.
