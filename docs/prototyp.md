@@ -14,7 +14,8 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 
 - Beim ersten Öffnen legt ein Elternteil ein Kind an: Figur und Alter.
 - **Pause überspringen:** Nach einer Sitzung schläft die Eule eine Stunde. Im Elternbereich gibt es dafür im Prototyp einen Knopf.
-- **Sätze als Text:** im Elternbereich einschaltbar. Hat das Gerät keine deutsche Stimme, erscheint der Text von selbst.
+- **Sätze als Text:** im Elternbereich einschaltbar. Hat das Gerät gar keine Sprachausgabe, erscheint der Text von selbst.
+- **Keine Stimme zu hören?** Lautstärke für Medien prüfen und den Stumm-Schalter. Auf Android muss unter Einstellungen, Bedienungshilfen, Sprachausgabe eine deutsche Stimme installiert sein.
 - Mit `?alle` an der Adresse zeigt das Picknick alle Fragen der Reihe nach, ohne Wertung. Mit `?alle=Z14` nur die Fragen einer Fähigkeit.
 - Mit `?schnell` an der Adresse läuft das Spiel ohne Sprache und fast ohne Pausen. Das ist für automatische Tests gedacht.
 
