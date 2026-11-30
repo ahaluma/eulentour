@@ -164,6 +164,7 @@ Start ──► Profil wählen ──► Karte ──► Ort ──► Karte ─
 
 - **Erstes Öffnen:** Ein Elternteil legt das Profil an (Figur zusammen mit dem Kind auswählen, Alter eingeben). Danach übernimmt das Kind.
 - **Erster Besuch eines Ortes:** Die Eule stellt den Ort mit einem Satz vor („Wir machen ein Picknick!“) und macht die erste Handlung vor.
+- **Erste Frage zu jeder neuen Fähigkeit:** Die Eule macht die Aufgabe einmal selbst vor, langsam und mit lautem Mitsprechen, und löst sie sichtbar auf. Dann stellt sie dem Kind dieselbe Art Aufgabe mit anderen Zahlen oder Dingen (E31). Das Vormachen dauert höchstens etwa 15 Sekunden und kommt pro Fähigkeit nur einmal, außer die Fähigkeit muss später neu geübt werden.
 - **Erste Frage jeder Antwortform:** Die Eule zeigt, wie man antwortet, etwa indem sie auf eine der drei Möglichkeiten zeigt und sagt „Tipp auf das richtige Bild“. Danach nie wieder.
 
 ---

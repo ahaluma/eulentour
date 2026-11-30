@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../js/lernstand.js';
-import { kandidaten, waehle, erfolgsquote, vorschlag } from '../js/auswahl.js';
+import { kandidaten, proben, waehle, erfolgsquote, vorschlag } from '../js/auswahl.js';
 import { kleinerInhalt, antworte } from './hilfen.mjs';
 
 const inhalt = kleinerInhalt();
@@ -42,11 +42,13 @@ test('Gesperrte Fähigkeiten werden nie gefragt (Konzept 22)', () => {
 
 test('Fällige Wiederholung hat Vorrang, aber höchstens eine pro fünf Fragen', () => {
   const s = neu();
-  L.nimmAn(s, 'A');
+  for (const key of ['A', 'C@3']) {
+    L.nimmAn(s, key);
+    s.stand[key].angenommen = false; // wirklich gemeistert, Wiederholung fällig
+  }
   const w = waehle(inhalt, s, inhalt.ort.eins, ctx());
   assert.equal(w.art, 'wiederholung');
-  const verlauf = [{ faehigkeit: 'A', richtig: true, art: 'wiederholung' }];
-  L.nimmAn(s, 'C@3');
+  const verlauf = [{ faehigkeit: 'X', richtig: true, art: 'wiederholung' }];
   const danach = waehle(inhalt, s, inhalt.ort.eins, ctx({ verlauf }));
   assert.equal(danach.art, 'neu');
 });
@@ -82,4 +84,43 @@ test('Nichts zu tun: kein Kandidat, und die Eule schlägt einen anderen Ort vor'
   const s = neu();
   assert.equal(waehle(inhalt, s, inhalt.ort.zwei, ctx()), null);
   assert.equal(vorschlag(inhalt, s, ctx()), 'eins');
+});
+
+test('Angenommenes wird zügig nachgeprüft, im Wechsel mit Neuem', () => {
+  const s = neu();
+  L.nimmAn(s, 'A');
+  const erste = waehle(inhalt, s, inhalt.ort.eins, ctx());
+  assert.equal(erste.art, 'nachpruefung');
+  assert.equal(erste.perspektive, 'Vo', 'die schwerste Form zuerst');
+  const verlauf = [{ faehigkeit: 'A', richtig: true, art: 'nachpruefung' }];
+  L.nimmAn(s, 'C@3');
+  assert.equal(waehle(inhalt, s, inhalt.ort.eins, ctx({ verlauf })).art, 'neu');
+});
+
+test('Schnellprobe nur bei sehr hoher Erfolgsquote und ohne bisherigen Fehler (E28)', () => {
+  const lauf = (richtig) => Array.from({ length: 10 }, (_, i) => ({ faehigkeit: `X${i}`, richtig: i < richtig, art: 'neu' }));
+  const s = neu();
+  assert.equal(waehle(inhalt, s, inhalt.ort.eins, ctx({ verlauf: lauf(8) })).art, 'neu');
+  const w = waehle(inhalt, s, inhalt.ort.eins, ctx({ verlauf: lauf(10) }));
+  assert.equal(w.art, 'probe');
+  assert.deepEqual(proben(inhalt, s, inhalt.ort.eins).map((p) => `${p.key}·${p.perspektive}`).sort(), ['A·Vo', 'C@3·Ma']);
+  L.werte(inhalt, s, { key: 'A', perspektive: 'Ma', richtig: false, sitzung: 's1', jetzt: 0 });
+  assert.deepEqual(proben(inhalt, s, inhalt.ort.eins).map((p) => p.key), ['C@3'], 'nach einem Fehler keine Probe mehr');
+});
+
+test('Die Eule macht Neues einmal vor, Proben und Nachprüfungen nicht (E31)', () => {
+  const s = neu();
+  const erste = waehle(inhalt, s, inhalt.ort.eins, ctx());
+  assert.equal(erste.art, 'neu');
+  assert.equal(erste.vormachen, true);
+  L.merkeVorgemacht(s, erste.key);
+  const zweite = waehle(inhalt, s, inhalt.ort.eins, ctx());
+  if (zweite.key === erste.key) assert.equal(zweite.vormachen, false);
+  const hoch = Array.from({ length: 10 }, (_, i) => ({ faehigkeit: `X${i}`, richtig: true, art: 'neu' }));
+  const probe = waehle(inhalt, neu(), inhalt.ort.eins, ctx({ verlauf: hoch }));
+  assert.equal(probe.art, 'probe');
+  assert.ok(!probe.vormachen);
+  const t = neu();
+  L.nimmAn(t, 'A');
+  assert.equal(waehle(inhalt, t, inhalt.ort.eins, ctx()).vormachen, false);
 });

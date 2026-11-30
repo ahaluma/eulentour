@@ -113,3 +113,17 @@ Die ersten Aufgaben eines Kindes springen in großen Schritten, bis der Stand ge
 **E26. Anwenden kommt erst, wenn eine andere Perspektive der Fähigkeit sicher ist.** Das schärft E9. Sonst bekäme ein Kind in einem Ort, der eine Fähigkeit nur als Anwenden kennt, die schwerste Form zuerst.
 
 **E27. Auf der Zahlenbahn wird nie von eins an gezählt** (E19). Abzählen von eins an gehört zu den Würfelpunkten, den Keksen und den Perlen, nicht zum Ziehen.
+
+---
+
+## 9. Nachträge aus der Simulation vom 30.11.2026
+
+Die drei Regeln beheben die Schwächen aus [simulation.md](simulation.md).
+
+**E28. Schnellprobe für Kinder, die schon weiter sind.** Liegt die Erfolgsquote der letzten zehn Antworten über 90 %, fragt das Spiel eine neue Fähigkeit gleich in der schwersten Form (Vorhersagen oder Anwenden; bei Abläufen und Blick-Fähigkeiten Machen oder Erkennen). Antwortet das Kind richtig, gilt die Fähigkeit als angenommen, und was darauf aufbaut, öffnet sich. In einer späteren Sitzung wird sie einmal nachgeprüft. Antwortet es falsch, zählt das als gewöhnliche falsche Antwort, und die Fähigkeit wird normal geübt. Eine Schnellprobe gibt es nur für Fähigkeiten, bei denen das Kind noch keinen Fehler gemacht hat. Das schärft E12 und E13.
+
+**E29. Aus dem Alter wird nur angenommen, was zwei Jahre darunter liegt,** nicht ein Jahr. Eine falsche Annahme kostet das Kind einen Fehler, bevor das Spiel sie bemerkt. Eine fehlende Annahme kostet ein starkes Kind dank E28 nur eine Frage. Das schärft E13.
+
+**E30. Zweite Chance bei Wiederholungen.** Misslingt die Wiederholung einer gemeisterten Fähigkeit, kommt sie gleich noch einmal in einer anderen Lage. Gelingt sie dann, bleibt sie gemeistert, und der Abstand zur nächsten Wiederholung wächst diesmal nicht. Erst der zweite Fehler macht sie wieder offen. Für nur angenommene Fähigkeiten gilt das nicht: Dort genügt ein Fehler. Das schärft E15.
+
+**E31. Die Eule macht jede neue Fähigkeit einmal vor, bevor sie zum ersten Mal fragt.** Beispiel: Sie zählt drei Kekse laut ab und sagt „drei“, dann ist das Kind dran. So ist schon die erste Antwort kein Raten. Vorgemacht wird nur Neues, also nicht bei Schnellproben (E28), Nachprüfungen und Wiederholungen: Dort soll das Kind zeigen, was es kann. Fällt eine Fähigkeit zurück (E30), macht die Eule sie noch einmal vor. Das ergänzt Konzept 12 und E16.
