@@ -51,6 +51,10 @@ export const SO_ANTWORTEST_DU = {
 };
 
 // Hat das Kind gehandelt und hält inne, erinnert die Eule an den Weiter-Knopf. Nur die ersten Male spricht sie dazu.
+// Die Eule ohne den Satz „Das stimmt.“ oder „Das stimmt nicht.“: Den zeigt der Daumen auf dem Schild.
+export const kuerze = (text) => text.replace(/\s*Das stimmt( nicht)?\.\s*/g, ' ').trim() || text;
+const ohneUrteil = (e) => Object.assign(Object.create(e), { sag: (t) => e.sag(kuerze(t)), ruf: (t) => e.ruf(kuerze(t)) });
+
 // Einen zweiten Versuch gibt es bei drei Karten und bei Handlungen.
 export const zweiterVersuch = (q) => (q.form === 'A3' && !!q.karten && !q.waehle) || q.form === 'H';
 
@@ -246,9 +250,14 @@ export class Spiel {
     } else {
       s.eulenkopf('schaut');
       if (q.form === 'A3' && q.karten) s.zeigeKarte(q.richtig);
-      s.zeigeLoesung(q);
+      if (q.form !== 'JN') s.zeigeLoesung(q);
     }
-    await q.nach(s, e, ok);
+    if (q.form === 'JN') {
+      // Bei Ja/Nein hält die Eule immer den richtigen Daumen hoch. „Das stimmt (nicht).“ sagt
+      // dann nichts Neues mehr und fällt weg; der Grund davor bleibt.
+      s.zeigeLoesung(q);
+      await q.nach(s, ohneUrteil(e), ok);
+    } else await q.nach(s, e, ok);
     await s.warte(700);
     return this.raus ? null : erster;
   }
