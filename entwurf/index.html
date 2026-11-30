@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eulentour: Entwurf der Gestaltung</title>
+<style>
+  :root { --tinte: #2F3440; --papier: #FFFDF8; --rand: #E6E0D4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--papier); color: var(--tinte); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 30px; margin: 0 0 4px; }
+  h2 { font-size: 22px; margin: 48px 0 6px; }
+  p { margin: 6px 0 14px; max-width: 70ch; }
+  .hinweis { color: #5B6170; }
+  .reihe { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .karte { background: #EEF5E6; border-radius: 20px; padding: 10px 10px 8px; text-align: center; font-weight: 600; }
+  .karte svg { display: block; width: 100%; height: auto; }
+  .karte small { display: block; font-weight: 400; color: #5B6170; }
+  .bild { border-radius: 20px; overflow: hidden; border: 1px solid var(--rand); background: #fff; }
+  .bild svg { display: block; width: 100%; height: auto; }
+  figure { margin: 0 0 8px; }
+  figcaption { padding: 8px 4px 0; color: #5B6170; }
+  figcaption b { color: var(--tinte); }
+  .farben { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .farbe { border-radius: 14px; border: 1px solid var(--rand); overflow: hidden; background: #fff; font-size: 14px; }
+  .farbe i { display: block; height: 56px; }
+  .farbe span { display: block; padding: 6px 10px 8px; }
+  .farbe code { color: #5B6170; }
+  .zeichen { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .zeichen > div { background: #EEF5E6; border-radius: 20px; padding: 14px; text-align: center; }
+  .zeichen svg { width: 120px; height: 120px; display: block; margin: 0 auto 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Eulentour: Entwurf der Gestaltung</h1>
+  <p class="hinweis">Entwurf zum Freigeben. Die Regeln dazu stehen in <code>docs/gestaltung.md</code>. Alle Bilder sind Vektorgrafik und bleiben auf jedem Handy scharf.</p>
+
+  <h2>1. Die Eule und die Figuren zur Auswahl</h2>
+  <p>Das Kind wählt eine von sechs Figuren. Jede hat einen eigenen Umriss und eine eigene Farbe, damit man sie auch klein und ohne Farbe erkennt. Die Eule ist immer dieselbe.</p>
+  <div class="reihe" id="figuren"></div>
+
+  <h2>2. Geschwister mit derselben Figur</h2>
+  <p>Jede Figur gibt es pro Gerät nur einmal. Das zweite Kind bekommt die zweite Farbe und ein Halstuch.</p>
+  <div class="reihe" id="zweite"></div>
+
+  <h2>3. Picknick: Das Kind ist dran und handelt</h2>
+  <figure><div class="bild" id="szene1"></div>
+  <figcaption><b>Die Eule sagt: „Die Eule hat Hunger. Gib ihr drei Kekse.“</b> Der Hintergrund ist blass, die Kekse sind kräftig und leuchten. Der Boden unter der Figur des Kindes leuchtet: Du bist dran. Unten in der Mitte das Fertig-Zeichen.</figcaption></figure>
+
+  <h2>4. Picknick: Vorhersagen mit Auswahl aus drei</h2>
+  <figure><div class="bild" id="szene2"></div>
+  <figcaption><b>Die Eule sagt: „Unter der Serviette sind vier Kekse. Die Eule isst einen. Wie viele sind noch da?“</b> Die drei Antworten liegen immer an derselben Stelle. Das Versteck leuchtet und wird erst nach der Antwort gelüftet.</figcaption></figure>
+
+  <h2>5. Karte</h2>
+  <figure><div class="bild" id="karte"></div>
+  <figcaption>Sieben Orte als Bilder, kein Text. Die Eule fliegt zu dem Ort, den sie vorschlägt. Die Figur des Kindes steht dort, wo es zuletzt war.</figcaption></figure>
+
+  <h2>6. Start</h2>
+  <figure><div class="bild" id="start"></div>
+  <figcaption>Jedes Kind tippt auf seine Figur. Oben rechts das kleine Zeichen für Eltern.</figcaption></figure>
+
+  <h2>7. Zeichen</h2>
+  <div class="zeichen" id="zeichen"></div>
+
+  <h2>8. Farben</h2>
+  <div class="farben" id="farben"></div>
+</main>
+
+<script type="module">
+import { FARBEN, FIGUREN, SPIELFIGUREN, figur, figurSvg, keks, teller, daumen, kartenzeichen, punktkarte } from './bilder.js';
+
+const $ = (id) => document.getElementById(id);
+const F = FARBEN;
+const an = (x, y, s, inhalt) => `<g transform="translate(${x} ${y}) scale(${s})">${inhalt}</g>`;
+const svg = (inhalt, label) => `<svg viewBox="0 0 1600 900" role="img" aria-label="${label}">${inhalt}</svg>`;
+
+// ---------- Figuren
+$('figuren').innerHTML = ['eule', ...SPIELFIGUREN]
+  .map((id) => `<div class="karte">${figurSvg(id)}${FIGUREN[id].name}${id === 'eule' ? '<small>Begleiterin</small>' : ''}</div>`).join('');
+$('zweite').innerHTML = SPIELFIGUREN
+  .map((id) => `<div class="karte">${figurSvg(id, { zweite: true, tuch: '#F25F5C' })}${FIGUREN[id].name}<small>zweite Farbe</small></div>`).join('');
+
+// ---------- Hintergrund Wiese
+const wiese = `
+  <rect width="1600" height="900" fill="${F.himmel}"/>
+  <circle cx="1380" cy="130" r="70" fill="#FFF3C4"/>
+  <path d="M0 420 Q400 300 800 400 T1600 360 V900 H0 Z" fill="${F.wieseDunkel}" opacity=".6"/>
+  <path d="M0 470 Q500 400 900 460 T1600 440 V900 H0 Z" fill="${F.wiese}"/>
+  <g fill="${F.wieseDunkel}" opacity=".7"><circle cx="210" cy="330" r="80"/><circle cx="290" cy="350" r="60"/><rect x="232" y="380" width="22" height="80" rx="8" fill="${F.holz}"/></g>`;
+const decke = `
+  <path d="M400 480 H1200 L1330 840 H270 Z" fill="${F.decke}"/>
+  <g stroke="${F.deckeStreifen}" stroke-width="22" opacity=".9"><path d="M560 480 L500 840"/><path d="M800 480 V840"/><path d="M1040 480 L1100 840"/><path d="M366 590 H1234"/><path d="M316 720 H1284"/></g>`;
+const korb = (x, y, kekse) => `
+  <ellipse cx="${x}" cy="${y + 58}" rx="150" ry="26" fill="#000" opacity=".08"/>
+  <path d="M${x - 150} ${y} H${x + 150} L${x + 122} ${y + 64} H${x - 122} Z" fill="#D9B27C"/>
+  <path d="M${x - 140} ${y + 22} H${x + 140} M${x - 130} ${y + 44} H${x + 130}" stroke="#B98F58" stroke-width="5"/>
+  <ellipse cx="${x}" cy="${y}" rx="150" ry="30" fill="#B98F58"/><ellipse cx="${x}" cy="${y}" rx="132" ry="22" fill="#8F6B3E"/>
+  ${kekse}`;
+
+// ---------- Szene 1: Gib der Eule drei Kekse
+const kekseImKorb = [[-88, -6], [-44, -18], [0, -8], [44, -18], [88, -6]].map(([dx, dy]) => keks(800 + dx, 560 + dy, 30, true)).join('');
+$('szene1').innerHTML = svg(`${wiese}${decke}
+  ${korb(800, 560, kekseImKorb)}
+  ${teller(520, 730, 120)}${keks(486, 722, 32)}${keks(556, 730, 32)}
+  ${teller(1080, 730, 120)}
+  ${an(60, 440, 1.6, figur('eule'))}
+  ${an(1220, 440, 1.6, figur('einhorn', { dran: true }))}
+  ${daumen(800, 800, 62)}
+  ${kartenzeichen(40, 40, 110)}`, 'Picknick, das Kind gibt der Eule Kekse');
+
+// ---------- Szene 2: Vorhersagen
+const serviette = (x, y) => `
+  <ellipse cx="${x}" cy="${y}" rx="150" ry="80" fill="${F.leuchten}" opacity=".7"/>
+  <path d="M${x - 120} ${y + 30} Q${x - 110} ${y - 70} ${x} ${y - 60} Q${x + 110} ${y - 70} ${x + 120} ${y + 30} Q${x + 60} ${y + 50} ${x} ${y + 40} Q${x - 60} ${y + 50} ${x - 120} ${y + 30} Z" fill="#F7F3EA" stroke="#D9D2C3" stroke-width="4"/>
+  <path d="M${x - 60} ${y - 40} Q${x - 50} ${y} ${x - 70} ${y + 34} M${x + 50} ${y - 44} Q${x + 44} ${y} ${x + 64} ${y + 34}" fill="none" stroke="#D9D2C3" stroke-width="4" stroke-linecap="round"/>`;
+$('szene2').innerHTML = svg(`${wiese}${decke}
+  ${korb(800, 540, '')}
+  ${teller(520, 730, 120)}${serviette(520, 716)}
+  ${teller(1080, 730, 120)}
+  ${an(60, 440, 1.6, figur('eule'))}
+  ${keks(300, 640, 30)}
+  ${an(1220, 440, 1.6, figur('dino', { dran: true }))}
+  ${punktkarte(455, 110, 2)}${punktkarte(705, 110, 3)}${punktkarte(955, 110, 4)}
+  ${kartenzeichen(40, 40, 110)}`, 'Picknick, Vorhersagen mit drei Antworten');
+
+// ---------- Karte
+const ortsbild = {
+  picknick: `<path d="M-70 10 H70 L90 60 H-90 Z" fill="${F.decke}" stroke="${F.deckeStreifen}" stroke-width="6"/>${keks(-24, 22, 20)}${keks(26, 30, 20)}`,
+  tisch: `<rect x="-80" y="-6" width="160" height="22" rx="8" fill="#D9B27C"/><rect x="-66" y="16" width="14" height="56" fill="#B98F58"/><rect x="52" y="16" width="14" height="56" fill="#B98F58"/><ellipse cx="-30" cy="-12" rx="30" ry="10" fill="#fff" stroke="${F.tellerRand}" stroke-width="3"/><rect x="18" y="-44" width="28" height="36" rx="6" fill="${F.musterBlau}"/>`,
+  spielplatz: `<path d="M-70 60 L-40 -50 H40 L70 60" fill="none" stroke="#B98F58" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M-10 -48 V20 M22 -48 V20" stroke="${F.tinte}" stroke-width="4"/><rect x="-22" y="18" width="56" height="12" rx="5" fill="#F25F5C"/>`,
+  wuerfelspiel: `<rect x="-52" y="-52" width="104" height="104" rx="22" fill="#fff" stroke="${F.tinte}" stroke-opacity=".2" stroke-width="4"/>${[[-26, -26], [26, -26], [0, 0], [-26, 26], [26, 26]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="${F.tinte}"/>`).join('')}`,
+  perlen: `<path d="M-84 20 Q0 70 84 20" fill="none" stroke="${F.tinte}" stroke-width="4"/><circle cx="-60" cy="32" r="18" fill="${F.musterBlau}"/><rect x="-36" y="26" width="34" height="34" rx="6" fill="${F.musterOrange}"/><circle cx="24" cy="44" r="18" fill="${F.musterBlau}"/><rect x="46" y="14" width="34" height="34" rx="6" fill="${F.musterOrange}"/>`,
+  bauecke: `<rect x="-70" y="10" width="60" height="60" rx="8" fill="${F.musterBlau}"/><rect x="-6" y="10" width="76" height="60" rx="8" fill="#F25F5C"/><path d="M-50 6 L-14 -56 L22 6 Z" fill="#F6C445"/>`,
+  teich: `<ellipse cx="0" cy="34" rx="92" ry="40" fill="#9FD3E8"/><ellipse cx="-10" cy="22" rx="30" ry="20" fill="#F6C445"/><circle cx="16" cy="2" r="16" fill="#F6C445"/><path d="M30 2 l18 6 l-18 6 Z" fill="${F.musterOrange}"/><circle cx="20" cy="-2" r="3.5" fill="${F.tinte}"/>`,
+};
+const orte = [['picknick', 300, 300], ['tisch', 640, 220], ['spielplatz', 1000, 250], ['wuerfelspiel', 1320, 400], ['perlen', 1120, 660], ['bauecke', 740, 640], ['teich', 380, 660]];
+const weg = `<path d="M300 300 Q470 200 640 220 T1000 250 Q1240 280 1320 400 Q1340 600 1120 660 T740 640 Q520 720 380 660" fill="none" stroke="${F.holz}" stroke-width="34" stroke-linecap="round"/>`;
+const kacheln = orte.map(([id, x, y]) => `<g transform="translate(${x} ${y})"><ellipse cy="118" rx="110" ry="16" fill="#000" opacity=".08"/><circle r="122" fill="${F.papier}" stroke="#fff" stroke-width="10"/>${ortsbild[id]}</g>`).join('');
+$('karte').innerHTML = svg(`
+  <rect width="1600" height="900" fill="${F.wiese}"/>
+  <path d="M0 0 H1600 V120 Q1200 190 800 130 T0 150 Z" fill="${F.himmel}"/>
+  <g fill="${F.wieseDunkel}" opacity=".7"><circle cx="150" cy="500" r="60"/><circle cx="1480" cy="760" r="70"/><circle cx="900" cy="450" r="50"/><circle cx="1500" cy="200" r="50"/><circle cx="120" cy="800" r="50"/></g>
+  ${weg}${kacheln}
+  ${an(762, 14, 0.58, figur('eule'))}
+  ${an(120, 330, 0.7, figur('baer'))}`, 'Karte mit sieben Orten');
+
+// ---------- Start
+const elternzeichen = `<g transform="translate(1470 40)"><rect width="90" height="90" rx="22" fill="${F.papier}" stroke="${F.tinte}" stroke-opacity=".15" stroke-width="3"/><circle cx="34" cy="34" r="12" fill="${F.tinte}" opacity=".55"/><path d="M14 72 q20 -34 40 0 Z" fill="${F.tinte}" opacity=".55"/><circle cx="62" cy="44" r="9" fill="${F.tinte}" opacity=".35"/><path d="M48 72 q14 -24 28 0 Z" fill="${F.tinte}" opacity=".35"/></g>`;
+$('start').innerHTML = svg(`${wiese}
+  ${an(130, 300, 2.1, figur('einhorn'))}
+  ${an(590, 300, 2.1, figur('dino'))}
+  ${an(1050, 300, 2.1, figur('dino', { zweite: true, tuch: '#F25F5C' }))}
+  ${an(40, 30, 0.8, figur('eule'))}
+  ${elternzeichen}`, 'Startbildschirm mit drei Kindern');
+
+// ---------- Zeichen
+const klein = (inhalt, vb = '0 0 160 160') => `<svg viewBox="${vb}">${inhalt}</svg>`;
+$('zeichen').innerHTML = [
+  [klein(figur('hase', { dran: true }), '-20 0 240 250'), 'Du bist dran', 'Der Boden unter der eigenen Figur leuchtet, die Figur hebt den Kopf, dazu ein kurzer Ton.'],
+  [klein(keks(80, 80, 44, true)), 'Das ist gemeint', 'Ein ruhiger gelber Schein, der langsam pulsiert.'],
+  [klein(daumen(80, 80, 66)), 'Fertig', 'Grüner Knopf mit Daumen, immer unten in der Mitte.'],
+  [klein(daumen(44, 80, 36) + daumen(118, 80, 36, { runter: true, farbe: '#5B6170' })), 'Ja oder Nein', 'Daumen hoch und Daumen runter. Die Form zeigt den Unterschied, nicht nur die Farbe.'],
+  [klein(kartenzeichen(25, 25, 110)), 'Karte', 'Immer oben links.'],
+  [klein(punktkarte(20, 14, 5, 120)), 'Zahl als Antwort', 'Punktbild wie auf dem Würfel, später Ziffern.'],
+].map(([bild, name, text]) => `<div>${bild}<b>${name}</b><br><span class="hinweis">${text}</span></div>`).join('');
+
+// ---------- Farben
+const namen = {
+  himmel: 'Himmel', wiese: 'Wiese', wieseDunkel: 'Büsche', holz: 'Holz, Wege', decke: 'Decke', papier: 'Papier, Karten',
+  keks: 'Keks', leuchten: 'Leuchten', fertig: 'Fertig', tinte: 'Tinte', musterBlau: 'Muster 1 (Kreis)', musterOrange: 'Muster 2 (Quadrat)',
+};
+$('farben').innerHTML = Object.entries(namen)
+  .map(([k, n]) => `<div class="farbe"><i style="background:${F[k]}"></i><span>${n}<br><code>${F[k]}</code></span></div>`).join('');
+</script>
+</body>
+</html>

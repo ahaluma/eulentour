@@ -250,6 +250,7 @@ eulentour/
 │       ├── picknick.js
 │       └── …
 ├── bilder/
+├── entwurf/                  Entwürfe der Gestaltung zum Ansehen (docs/gestaltung.md)
 ├── ton/
 ├── werkzeuge/
 │   ├── pruefe-inhalt.mjs     jede Frage hat einen Ort, Vorstufen ohne Kreis
@@ -276,7 +277,7 @@ eulentour/
 | Meilenstein | Inhalt | Ergebnis |
 |---|---|---|
 | **1. Rechenkern** | Inhalt als Daten für alle 39 Fähigkeiten und 149 Fragen, Lernstand, Einstufung, Auswahl, Inhaltsprüfung, Simulation. Noch kein Bild. | Simulation zeigt, wie lange Kinder bis zum Meistern brauchen. |
-| **2. UI-Gestaltung** | Bildstil, Farben, Figuren zur Auswahl, Eule, Stimme. | Gestaltungsleitfaden und Entwürfe zum Freigeben. |
+| **2. UI-Gestaltung** | Bildstil, Farben, Figuren zur Auswahl, Eule, Stimme. | [Gestaltungsleitfaden](gestaltung.md) und Entwürfe in `entwurf/` zum Freigeben. |
 | **3. Picknick als Prototyp** | Grundgerüst, Profil, Karte mit einem Ort, Picknick vollständig, Sprachausgabe des Geräts. | Spielbar auf dem Handy, Test mit einigen Kindern. |
 | **4. Nachschärfen** | Was der Test zeigt, in UX-Leitfaden und Bauplan übernehmen. | |
 | **5. Weitere Orte** | Ein Ort pro Pull Request: Würfelspiel, Tisch decken, Perlen, Spielplatz, Teich, Bauecke. | |

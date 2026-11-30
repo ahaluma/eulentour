@@ -18,6 +18,7 @@ Die Herleitung, in dieser Reihenfolge:
 6. [Situationen](docs/situationen.md): sieben Orte und ihre Handlungen
 7. [UX-Leitfaden](docs/ux-leitfaden.md): wie man das Spiel bedient
 8. [Bauplan](docs/bauplan.md): wie es technisch aufgebaut ist
+9. [Gestaltungsleitfaden](docs/gestaltung.md): wie es aussieht und klingt, mit Entwürfen in `entwurf/`
 9. [Simulation](docs/simulation.md): ob die Regeln tragen
 
 Dazu das [Review vom 30.11.2026](docs/review-2026-11-30.md).
