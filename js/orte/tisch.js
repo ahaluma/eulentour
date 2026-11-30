@@ -85,11 +85,11 @@ fragen['Z5·An'] = decke((n) => `${n === 1 ? 'Einer kommt' : `${gross(zahl(n))} 
 fragen['Z6·Er'] = ({ zufall: z, raum }) => {
   const n = anzahl(z, raum);
   return {
-    form: 'A3', ...optionen(n), kurz: 'Wie viele Teller?',
+    form: 'A3', ...optionen(n), kurz: 'Wie viele Teller auf dem Tisch?',
     async vor(s, e) {
       s.lege('eule', n);
       s.leuchteAlle('eule', true);
-      await e.sag('Wie viele Teller?');
+      await e.sag('Wie viele Teller auf dem Tisch?');
     },
     async nach(s, e, ok) {
       s.leuchteAlle('eule', false);
@@ -191,7 +191,7 @@ fragen['Z19·An'] = ({ zufall: z, raum }) => {
     async vor(s, e) {
       s.lege('eule', teller);
       s.lege('kind', becher, { art: 'becher' });
-      await e.sag('Jeder Teller braucht einen Becher. Wie viele fehlen?');
+      await e.sag('Jeder Teller braucht einen Becher. Wie viele Becher fehlen?');
     },
     async nach(s, e, ok) {
       const ohne = s.auf('eule').slice(becher);
@@ -212,10 +212,10 @@ fragen['Z9·An'] = ({ zufall: z, raum }) => {
   const [a, b] = BEREICH[raum];
   const n = zw(z, Math.max(1, a - 1), b - 1);
   return {
-    form: 'A3', ...optionen(n + 1, [n, n + 2]), kurz: 'Noch einer kommt. Wie viele Teller dann?',
+    form: 'A3', ...optionen(n + 1, [n, n + 2]), kurz: 'Noch einer kommt. Wie viele Teller brauchen wir dann?',
     async vor(s, e) {
       s.lege('eule', n);
-      await e.sag('Noch einer kommt. Wie viele Teller dann?');
+      await e.sag('Noch einer kommt. Wie viele Teller brauchen wir dann?');
     },
     async nach(s, e, ok) {
       const [neu] = s.lege('eule', 1);
@@ -234,11 +234,11 @@ fragen['Z15·An'] = ({ zufall: z, raum }) => {
   const da = zw(z, 1, n - 1);
   const noch = n - da;
   return {
-    form: 'A3', ...optionen(noch, [da, n]), kurz: 'Wie viele kommen noch?',
+    form: 'A3', ...optionen(noch, [da, n]), kurz: 'Wie viele Gäste kommen noch?',
     async vor(s, e) {
       s.lege('eule', n);
       s.lege('kind', da, { art: 'gast' });
-      await e.sag('Jeder Teller bekommt einen Gast. Wie viele kommen noch?');
+      await e.sag('Jeder Teller bekommt einen Gast. Wie viele Gäste kommen noch?');
     },
     async nach(s, e, ok) {
       const neu = s.lege('kind', noch, { art: 'gast' });
@@ -256,12 +256,12 @@ fragen['Z16·An'] = ({ zufall: z, raum }) => {
   const dazu = zw(z, 2, Math.max(2, Math.min(5, max - 1)));
   const da = zw(z, 1, max - dazu);
   return {
-    form: 'A3', ...optionen(da + dazu, [da, dazu, da + dazu + 1]), kurz: `${gross(zahl(dazu))} kommen dazu. Wie viele dann?`,
+    form: 'A3', ...optionen(da + dazu, [da, dazu, da + dazu + 1]), kurz: `${gross(zahl(dazu))} kommen dazu. Wie viele Gäste sind es dann?`,
     async vor(s, e) {
       s.zeigeMoebel(['platte', 'teller']);
       s.lege('kind', da, { art: 'gast' });
       s.lege('korb', dazu, { art: 'gast' });
-      await e.sag(`${gross(zahl(dazu))} kommen dazu. Wie viele dann?`);
+      await e.sag(`${gross(zahl(dazu))} kommen dazu. Wie viele Gäste sind es dann?`);
     },
     async nach(s, e, ok) {
       await s.gib('korb', 'kind', dazu);
@@ -301,11 +301,11 @@ fragen['Z12·Ma'] = ({ zufall: z }) => {
 fragen['Z12·Vo'] = ({ zufall: z }) => {
   const n = [4, 6, 8, 10][zw(z, 0, 3)];
   return {
-    form: 'A3', ...optionen(n / 2, [n, n / 2 + 1]), kurz: 'Wie viele Stücke für jeden?',
+    form: 'A3', ...optionen(n / 2, [n, n / 2 + 1]), kurz: 'Wie viele Stücke Kuchen für jeden?',
     async vor(s, e) {
       s.zeigeMoebel(KUCHEN);
       s.lege('korb', n, { art: 'kuchen' });
-      await e.sag(`${gross(menge(n, 'kuchen', 'wer'))} für uns zwei. Wie viele für jeden?`);
+      await e.sag(`${gross(menge(n, 'kuchen', 'wer'))} für uns zwei. Wie viele Stücke für jeden?`);
     },
     async nach(s, e, ok) {
       await teileAus(s, n);

@@ -61,7 +61,7 @@ Nach dem zweiten Test waren die Sätze immer noch zu lang und passten nicht imme
 | **Was das Kind sieht, sagt die Eule nicht.** Passiert etwas offen im Bild, sagt sie nur „Schau!“ und stellt dann die Frage. Zahlen nennt sie nur, wenn etwas verdeckt ist. | „Vier Kekse. Die Eule isst drei Kekse. Wie viele sind übrig?“ | „Schau!“, dann „Wie viele jetzt?“ |
 | **Die Eule spricht von sich als „ich“.** Kein „Die Eule sagt:“ mehr. Eine Behauptung ist einfach ein Satz der Eule mit „Stimmt das?“. | „Die Eule sagt: Jetzt sind es elf. Stimmt das?“ | „Elf! Stimmt das?“ |
 | **Die Wörter passen zu den Karten.** Wonach gefragt wird, ist auf den Karten zu sehen. | „Welche Kekse können wir drei gerecht teilen?“ mit Würfelpunkten | „Jeder gleich viele. Keiner bleibt übrig. Welche Kekse passen?“ mit Karten voller Kekse |
-| **Teller heißen nach ihrer Farbe.** Meint die Eule einen Teller, sagt sie, welchen. | „Wie viele Kekse sind auf dem Teller?“ | „Wie viele Kekse auf dem orangen Teller?“ |
+| **„Wie viele?“ ist immer genau:** was gezählt wird und wo. Teller heißen nach ihrer Farbe. | „Wie viele Kekse sind auf dem Teller?“ | „Wie viele Kekse auf dem orangen Teller?“ |
 | **Die Kurzform hat höchstens zehn Wörter.** Ein Test prüft das für jede Frage. | | |
 
 Dazu kommen zwei Hilfen im Bild, die Sätze ersetzen:

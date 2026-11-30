@@ -134,14 +134,14 @@ const VOEGEL = ['Ein Vogel', 'Vögel'];
 fragen['Z16·An'] = ({ zufall: z, raum }) => {
   const r = rechnung(z, 'Z16', raum);
   return {
-    form: 'A3', ...optionen(r.ergebnis, [r.start, r.k, r.ergebnis + 1]), kurz: 'Wie viele Kinder jetzt?',
+    form: 'A3', ...optionen(r.ergebnis, [r.start, r.k, r.ergebnis + 1]), kurz: 'Wie viele Kinder jetzt auf der Bank?',
     async vor(s, e) {
       s.zeigeMoebel(['bank']);
       s.lege('reihe', r.start);
       s.lege('korb', r.k);
       await e.sag('Schau!');
       await s.gib('korb', 'reihe', r.k);
-      await e.sag('Wie viele Kinder jetzt?');
+      await e.sag('Wie viele Kinder jetzt auf der Bank?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel(['bank']);
@@ -153,13 +153,13 @@ fragen['Z16·An'] = ({ zufall: z, raum }) => {
 fragen['Z17·An'] = ({ zufall: z, raum }) => {
   const r = rechnung(z, 'Z17', raum);
   return {
-    form: 'A3', ...optionen(r.ergebnis, [r.start, r.k, r.ergebnis + 1]), kurz: 'Wie viele Vögel jetzt?',
+    form: 'A3', ...optionen(r.ergebnis, [r.start, r.k, r.ergebnis + 1]), kurz: 'Wie viele Vögel jetzt auf dem Zaun?',
     async vor(s, e) {
       s.zeigeMoebel(['zaun']);
       s.lege('reihe', r.start, { art: 'vogel' });
       await e.sag('Schau!');
       await s.iss('reihe', r.k, [1500, 60]);
-      await e.sag('Wie viele Vögel jetzt?');
+      await e.sag('Wie viele Vögel jetzt auf dem Zaun?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel(['zaun']);

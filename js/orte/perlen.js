@@ -605,12 +605,12 @@ async function zeigeUnterschied(s, e, u, zaehlen) {
 fragen['Z19·Er'] = ({ zufall: z, raum }) => {
   const u = unterschied(z, raum);
   return {
-    form: 'A3', ...optionen(u.d, [u.eule, u.kind]), kurz: 'Wie viele hast du mehr als ich?',
+    form: 'A3', ...optionen(u.d, [u.eule, u.kind]), kurz: 'Wie viele Perlen hast du mehr als ich?',
     async vor(s, e) {
       s.zeigeMoebel(['platte', 'teller']);
       s.lege('eule', u.eule);
       s.lege('kind', u.kind);
-      await e.sag('Wie viele hast du mehr als ich?');
+      await e.sag('Wie viele Perlen hast du mehr als ich?');
     },
     nach: (s, e, ok) => zeigeUnterschied(s, e, u, !ok),
   };
@@ -638,14 +638,14 @@ fragen['Z19·Pr'] = ({ zufall: z, raum }) => {
 fragen['Z19·Vo'] = ({ zufall: z, raum }) => {
   const u = unterschied(z, raum);
   return {
-    form: 'A3', ...optionen(u.d, [u.eule, u.kind]), kurz: `Du ${eine(u.kind)}, ich ${eine(u.eule)}. Wie viele hast du mehr?`,
+    form: 'A3', ...optionen(u.d, [u.eule, u.kind]), kurz: `Du ${eine(u.kind)}, ich ${eine(u.eule)}. Wie viele Perlen hast du mehr?`,
     async vor(s, e) {
       s.zeigeMoebel(['platte', 'teller']);
       s.lege('eule', u.eule);
       s.lege('kind', u.kind);
       s.decke('eule', true, { schild: u.eule });
       s.decke('kind', true, { schild: u.kind });
-      await e.sag(`Du ${eine(u.kind)}, ich ${eine(u.eule)}. Wie viele hast du mehr?`);
+      await e.sag(`Du ${eine(u.kind)}, ich ${eine(u.eule)}. Wie viele Perlen hast du mehr?`);
     },
     async nach(s, e, ok) {
       s.decke('eule', false);

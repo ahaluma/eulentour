@@ -18,6 +18,10 @@ test('Die Eule spricht von sich als ich: kein „Die Eule sagt“ mehr', () => {
   }
 });
 
+test('„Wie viele?“ sagt immer, was gezählt wird: nie nur „Wie viele?“, „Wie viele jetzt?“ oder „Wie viele dann?“', () => {
+  for (const datei of orte) assert.doesNotMatch(readFileSync(new URL(datei, ordner), 'utf8'), /Wie viele( jetzt| dann| noch| zusammen| fehlen| sind darunter)?\?/, datei);
+});
+
 test('Die Kurzform jeder Frage hat höchstens 10 Wörter', async () => {
   let a = 1;
   const zufall = () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296; };

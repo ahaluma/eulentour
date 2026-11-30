@@ -66,12 +66,12 @@ function aufEinenBlick(von, bis) {
     const n = zw(z, von, bis);
     const zahlen = bis <= 3 ? [1, 2, 3] : [n === 4 ? 6 : n - 1, n, n === 6 ? 4 : n + 1].sort((a, b) => a - b);
     return {
-      form: 'A3', richtig: zahlen.indexOf(n), kurz: 'Wie viele Punkte?',
+      form: 'A3', richtig: zahlen.indexOf(n), kurz: 'Wie viele Punkte auf dem Würfel?',
       // Die Karten zeigen die Punkte in einer Reihe, nicht als Würfelbild: Sonst vergliche das Kind nur zwei gleiche Bilder.
       karten: zahlen.map((punkte) => ({ punkte, reihe: true })),
       async vor(s, e) {
         await wuerfle(s, e, n);
-        await e.sag('Wie viele Punkte?');
+        await e.sag('Wie viele Punkte auf dem Würfel?');
       },
       async nach(s, e, ok) {
         s.stelle(GROSS(wuerfel(n)));
