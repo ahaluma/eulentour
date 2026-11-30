@@ -52,3 +52,8 @@
 ## H. Erweiterbarkeit
 
 29. Das Spiel lässt sich später auf die Grundschule erweitern. Fähigkeiten, Vorstufen, Orte und Lernstand sind so angelegt, dass Inhalte der Grundschule, etwa ein größerer Zahlenraum, Rechnen mit Zeichen oder die Uhr, an das Bestehende anschließen, ohne es umzubauen. Vorerst bleibt der Fokus bei 3 bis 6 Jahren.
+
+## I. Das Kind und die Eule
+
+30. Die Hauptfigur ist das Kind selbst. Es wählt zu Beginn eine wiedererkennbare Figur aus mehreren Alternativen, etwa Einhorn oder Dinosaurier, und diese Figur ist in jeder Szene dabei. Die Eule ist Begleiterin und Vorbild: Sie zeigt, fragt, macht beim Prüfen absichtlich Fehler und spielt mit, steht aber nie im Mittelpunkt.
+31. Jedes Kind hat ein Profil mit seiner Figur, seinem Alter als Startpunkt und seinem Lernstand, alles nur auf dem Gerät. Mehrere Kinder können sich ein Gerät teilen. Wie die Figuren aussehen und wie man das Profil wählt, gehört zur Gestaltung.
