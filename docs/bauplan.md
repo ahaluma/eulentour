@@ -113,14 +113,14 @@ Pro Kind (31):
 {
   version: 1,
   profil: { figur: "dino", alter: 4, angelegt: "2026-12-01" },
-  sitzungen: [{ start: "…", dauerMin: 10 }],     // nur Datum und Dauer
+  sitzungen: [{ id: "s1", start: 0, ende: 0 }],   // nur Beginn und Ende
   stand: {
     "Z14@5": {                                    // Fähigkeit@Zahlenraum
       perspektiven: {
-        "Ma": { antworten: [1, 1, 0, 1], richtigIn: ["s3", "s5"], sicher: true },
-        "Vo": { antworten: [1, 0], richtigIn: ["s5"], sicher: false }
+        "Ma": [{ r: 1, s: "s3" }, { r: 1, s: "s3" }, { r: 0, s: "s5" }, { r: 1, s: "s5" }],
+        "Vo": [{ r: 1, s: "s5" }, { r: 0, s: "s5" }]   // r: richtig, s: Sitzung
       },
-      zustand: "offen",                           // gesperrt, offen, gemeistert
+      gemeistert: false,                          // gesperrt und offen werden berechnet
       angenommen: false,                          // aus Einstufung, noch nicht gezeigt
       wiederholung: { stufe: 0, faellig: null }
     }
@@ -259,7 +259,7 @@ eulentour/
 
 - **Inhaltsprüfung** (`pruefe-inhalt.mjs`): Jede Fähigkeit hat ihre Fragen, jede Frage mindestens einen Ort, jede Zahl-Fähigkeit mindestens zwei Orte, alle Vorstufen existieren und bilden keinen Kreis, jede Fähigkeit kann gemeistert werden.
 - **Regeltests** für Lernstand, Einstufung und Auswahl, mit dem in Node eingebauten Testwerkzeug, ohne zusätzliche Pakete.
-- **Aufwand im Blick:** Jede Fähigkeit braucht bis zum Meistern mindestens neun gewertete Antworten in zwei Sitzungen. Bei rund 65 Lernschritten sind das für ein Kind, das bei null anfängt, mindestens etwa 600 Fragen, also grob 20 bis 30 Sitzungen. Die Simulation zeigt, ob das stimmt und ob es zu viel ist.
+- **Aufwand im Blick:** Jede Fähigkeit braucht bis zum Meistern mindestens neun gewertete Antworten in zwei Sitzungen. Bei 63 Lernschritten sind das für ein Kind, das bei null anfängt, mindestens etwa 600 Fragen. Die [Simulation](simulation.md) kommt auf 1100 bis 1700 Fragen in 43 bis 65 Sitzungen und nennt Vorschläge, das zu verkürzen.
 - **Simulierte Kinder** (`simuliere.mjs`): Kinder mit verschiedenen Startständen und Lerntempo spielen viele Sitzungen. Gemessen werden Fragen und Minuten bis zum Meistern jeder Fähigkeit, die Erfolgsquote pro Sitzung und ob ein Kind irgendwo festhängt.
 - **Leistung:** Der erste Ort wird auf einem günstigen Android-Handy gemessen, Ziel ist eine Reaktion unter 0,1 Sekunden (UX 4).
 - **Alle Prüfungen laufen vor jedem Pull Request,** auch als GitHub-Aktion.

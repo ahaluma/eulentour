@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as L from '../js/lernstand.js';
+import { kandidaten, waehle, erfolgsquote, vorschlag } from '../js/auswahl.js';
+import { kleinerInhalt, antworte } from './hilfen.mjs';
+
+const inhalt = kleinerInhalt();
+const neu = () => L.neuerStand({ figur: 'dino', alter: 4 });
+const ctx = (mehr = {}) => ({ sitzung: 's9', jetzt: 100 * L.TAG, verlauf: [], zufall: () => 0.5, ...mehr });
+const namen = (liste) => liste.map((k) => `${k.key}·${k.perspektive}`).sort();
+
+test('Am Anfang kommen nur offene Fähigkeiten, zuerst Machen und Erkennen (E9)', () => {
+  const k = kandidaten(inhalt, neu(), inhalt.ort.eins, ctx());
+  assert.deepEqual(namen(k), ['A·Er', 'A·Ma', 'C@3·Ma']);
+});
+
+test('Vorhersagen und Prüfen kommen, sobald Machen und Erkennen sicher sind oder ruhen', () => {
+  const s = neu();
+  antworte(L, inhalt, s, 'A', 'Ma', ['s9', 's9', 's9']);
+  antworte(L, inhalt, s, 'A', 'Er', ['s9', 's9', 's9']);
+  const k = kandidaten(inhalt, s, inhalt.ort.eins, ctx());
+  assert.deepEqual(namen(k).filter((n) => n.startsWith('A')), ['A·Pr', 'A·Vo']);
+});
+
+test('Anwenden erst, wenn eine andere Perspektive sicher ist (E26)', () => {
+  const s = neu();
+  assert.deepEqual(kandidaten(inhalt, s, inhalt.ort.zwei, ctx()), []);
+  antworte(L, inhalt, s, 'A', 'Ma', ['s1', 's1', 's2']);
+  assert.deepEqual(namen(kandidaten(inhalt, s, inhalt.ort.zwei, ctx())), ['A·An']);
+});
+
+test('Gesperrte Fähigkeiten werden nie gefragt (Konzept 22)', () => {
+  const s = neu();
+  for (let i = 0; i < 50; i += 1) {
+    const w = waehle(inhalt, s, inhalt.ort.eins, ctx({ zufall: Math.random }));
+    if (!w) break;
+    if (w.art === 'neu') assert.ok(L.istOffen(inhalt, s, w.key), `${w.key} ist nicht offen`);
+    else assert.ok(L.istGemeistert(s, w.key), `${w.key} wird wiederholt, ohne gemeistert zu sein`);
+    L.werte(inhalt, s, { key: w.key, perspektive: w.perspektive, richtig: true, sitzung: `s${i % 7}`, jetzt: 0 });
+  }
+});
+
+test('Fällige Wiederholung hat Vorrang, aber höchstens eine pro fünf Fragen', () => {
+  const s = neu();
+  L.nimmAn(s, 'A');
+  const w = waehle(inhalt, s, inhalt.ort.eins, ctx());
+  assert.equal(w.art, 'wiederholung');
+  const verlauf = [{ faehigkeit: 'A', richtig: true, art: 'wiederholung' }];
+  L.nimmAn(s, 'C@3');
+  const danach = waehle(inhalt, s, inhalt.ort.eins, ctx({ verlauf }));
+  assert.equal(danach.art, 'neu');
+});
+
+test('Nicht dreimal hintereinander dieselbe Fähigkeit', () => {
+  const verlauf = [
+    { faehigkeit: 'A', richtig: true, art: 'neu' },
+    { faehigkeit: 'A', richtig: true, art: 'neu' },
+  ];
+  const w = waehle(inhalt, neu(), inhalt.ort.eins, ctx({ verlauf }));
+  assert.equal(w.faehigkeit, 'C');
+});
+
+test('Hohe Erfolgsquote wählt die schwerste offene Stufe, niedrige die leichteste', () => {
+  const s = neu();
+  L.nimmAn(s, 'A');
+  s.stand.A.wiederholung.faellig = null;
+  L.nimmAn(s, 'C@3');
+  s.stand['C@3'].wiederholung.faellig = null;
+  const lauf = (richtig) => Array.from({ length: 10 }, (_, i) => ({ faehigkeit: `X${i}`, richtig: i < richtig, art: 'neu' }));
+  assert.equal(waehle(inhalt, s, inhalt.ort.eins, ctx({ verlauf: lauf(10) })).faehigkeit, 'D');
+  assert.equal(waehle(inhalt, s, inhalt.ort.eins, ctx({ verlauf: lauf(5) })).faehigkeit, 'C');
+  assert.equal(erfolgsquote(lauf(8)), 0.8);
+  assert.equal(erfolgsquote(lauf(8).slice(0, 3)), null, 'zu wenige Antworten');
+});
+
+test('Bleibt bei der laufenden Handlung, wenn sie eine passende Frage trägt', () => {
+  const w = waehle(inhalt, neu(), inhalt.ort.eins, ctx({ handlung: 'eins-2' }));
+  assert.equal(w.handlung, 'eins-2');
+});
+
+test('Nichts zu tun: kein Kandidat, und die Eule schlägt einen anderen Ort vor', () => {
+  const s = neu();
+  assert.equal(waehle(inhalt, s, inhalt.ort.zwei, ctx()), null);
+  assert.equal(vorschlag(inhalt, s, ctx()), 'eins');
+});

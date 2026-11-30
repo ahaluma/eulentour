@@ -1,0 +1,10 @@
+{
+  "name": "eulentour",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pruefe": "node werkzeuge/pruefe-inhalt.mjs",
+    "test": "node --test",
+    "simuliere": "node werkzeuge/simuliere.mjs"
+  }
+}
