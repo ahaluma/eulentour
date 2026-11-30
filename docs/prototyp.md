@@ -15,6 +15,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 - Beim ersten Öffnen legt ein Elternteil ein Kind an: Figur und Alter.
 - **Pause überspringen:** Nach einer Sitzung schläft die Eule eine Stunde. Im Elternbereich gibt es dafür im Prototyp einen Knopf.
 - **Sätze als Text:** im Elternbereich einschaltbar. Hat das Gerät keine deutsche Stimme, erscheint der Text von selbst.
+- Mit `?alle` an der Adresse zeigt das Picknick alle Fragen der Reihe nach, ohne Wertung. Mit `?alle=Z14` nur die Fragen einer Fähigkeit.
 - Mit `?schnell` an der Adresse läuft das Spiel ohne Sprache und fast ohne Pausen. Das ist für automatische Tests gedacht.
 
 ## Was gebaut ist
@@ -32,7 +33,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 
 ### Fragen im Picknick
 
-Gebaut sind 28 der 53 Fragen, aus den ersten fünf Handlungen:
+Alle 53 Fragen aus den zwölf Handlungen des Picknicks sind gebaut:
 
 | Fähigkeit | Perspektiven |
 |---|---|
@@ -42,20 +43,39 @@ Gebaut sind 28 der 53 Fragen, aus den ersten fünf Handlungen:
 | Z4 Eins-zu-eins zählen | Machen, Prüfen |
 | Z5 Anzahl geben | Machen, Prüfen |
 | Z6 Anzahl bestimmen | Erkennen, Vorhersagen, Prüfen |
-| Z8 Mengen genau vergleichen | Erkennen, Prüfen |
+| Z7 Anzahl bleibt gleich | Erkennen, Vorhersagen, Prüfen |
+| Z8 Mengen genau vergleichen | Machen, Erkennen, Prüfen |
 | Z9 Eins mehr, eins weniger | Machen, Erkennen, Vorhersagen, Prüfen |
+| Z12 Gerecht verteilen | Machen, Erkennen, Vorhersagen, Prüfen, Anwenden |
+| Z13 Strukturiert erfassen | Erkennen, Prüfen |
+| Z14 Zerlegen | Machen, Erkennen, Vorhersagen, Prüfen |
+| Z15 Fehlender Teil | Erkennen, Vorhersagen, Prüfen |
 | Z16 Dazutun | Machen, Erkennen, Vorhersagen, Prüfen |
 | Z17 Wegnehmen | Machen, Erkennen, Vorhersagen, Prüfen |
+| Z18 Weiterzählen | Machen, Vorhersagen |
+| G3 Gewicht vergleichen | Anwenden |
+| G4 Inhalt vergleichen | Erkennen, Vorhersagen, Prüfen |
+
+### Wo der Prototyp von der Beschreibung abweicht
+
+| Frage | In [fragen.md](fragen.md) | Im Prototyp | Grund |
+|---|---|---|---|
+| Z7 Erkennen | „Sind es mehr, weniger oder gleich viele?“ | „Wie viele sind es jetzt?“ mit drei Punktbildern | Für „mehr, weniger, gleich“ gibt es noch keine Bilder, die ein Kind ohne Lesen versteht. |
+| Z7 | bis Zahlenraum 10 | höchstens fünf Kekse | Auseinanderschieben braucht freie Plätze im Zehnerfeld. |
+| Z13 | Würfelbild oder Fingerbild blitzt auf | Kekse im Zehnerfeld blitzen auf | Die Antwortkarten sind schon Würfelbilder. Sonst würde das Kind nur zwei gleiche Bilder vergleichen. |
+| Z14 Machen | Die Zerlegung der Eule bleibt auf den Tellern sichtbar | Sie bleibt als Karte oben sichtbar | Das Kind braucht beide Teller selbst. |
+| Z18 | Keksdose mit Zahl am Deckel | Serviette mit Punktbild | Ziffern kommen erst mit Z20 (E6). |
+| Z12, Z14 | Gäste als dritte Empfänger | nur die Eule und das Kind | Gäste fehlen noch. |
 
 ## Was noch fehlt
 
-1. **Sieben Handlungen des Picknicks:** Auseinanderschieben (Z7), Verteilen (Z12), Zerlegen (Z14), Fehlender Teil (Z15), Fingerbild (Z13), Keksdose (Z18), Saft (G4), Korb tragen (G3).
-2. **Hilfe bei Stille:** Nach sechs und nach vierzehn Sekunden wiederholt die Eule die Frage. Dass sie den ersten Schritt vormacht oder leichter fragt (UX 5), fehlt noch.
-3. **Einführung jeder Antwortform** beim ersten Mal (UX 12). Bisher macht die Eule nur neue Fähigkeiten vor.
-4. **Offline** ohne Netz (Service Worker).
-5. **Gäste** ab Zahlenraum 5 und die Fragen mit „weniger“ beim Vergleichen.
+1. **Hilfe bei Stille:** Nach sechs und nach vierzehn Sekunden wiederholt die Eule die Frage. Dass sie den ersten Schritt vormacht oder leichter fragt (UX 5), fehlt noch.
+2. **Einführung jeder Antwortform** beim ersten Mal (UX 12). Bisher macht die Eule nur neue Fähigkeiten vor.
+3. **Offline** ohne Netz (Service Worker).
+4. **Gäste** ab Zahlenraum 5.
+5. **Die anderen sechs Orte.**
 
 ## Was der Prototyp schon gezeigt hat
 
 - **Tippflächen:** Der UX-Leitfaden verlangt 15 mm. Zehn Kekse nebeneinander passen damit auf kein Handy. Im Prototyp sind die Kekse etwa 8 mm groß mit 9 mm Abstand. Ob das für Dreijährige reicht, muss der Test zeigen.
-- **Ein Ort allein reicht nicht zum Meistern.** Viele Fähigkeiten brauchen Vorhersagen oder Anwenden, und das liegt oft in einem anderen Ort (E20). Mit nur dem Picknick bleiben etwa Z1 und Z5 offen. Ist im Picknick nichts Neues mehr möglich, spielt das Kind dort frei weiter, ohne Wertung.
+- **Ein Ort allein reicht nicht zum Meistern.** Viele Fähigkeiten brauchen Vorhersagen oder Anwenden, und das liegt oft in einem anderen Ort (E20). Mit nur dem Picknick bleiben etwa Z1 und Z5 offen, und was darauf aufbaut (Z8, Z14, Z15), wird nur über die Einstufung oder eine Schnellprobe erreichbar. Ist im Picknick nichts Neues mehr möglich, spielt das Kind dort frei weiter, ohne Wertung.

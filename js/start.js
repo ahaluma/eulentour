@@ -94,7 +94,7 @@ async function spieleOrt(lage) {
     inhalt, ort: gebauterOrt(inhalt.ort.picknick, KANN), erzeuge, stand: kind.stand, lage, buehne, eule, kindBild: bildVon(kind), sichere,
   });
   window.eulentour = { spiel, buehne }; // zum Ausprobieren und für Tests
-  const ausgang = await spiel.spiele();
+  const ausgang = parameter.has('alle') ? await spiel.zeigeAlle(parameter.get('alle')) : await spiel.spiele();
   eule.schweig();
   sichere();
   if (ausgang === 'ende') zeigeSchlaf();

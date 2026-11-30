@@ -17,10 +17,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--wiese)
 .hebt { animation: heben .6s ease-in-out 2; }
 .karte, .knopf { transition: opacity .2s; }
 
-/* Hochkant: Das Spiel wartet, bis das Handy gedreht ist (UX 9). */
-#drehen { position: fixed; inset: 0; z-index: 10; display: none; place-items: center; background: var(--wiese); }
-#drehen svg { width: 50vw; height: 50vw; }
-@media (orientation: portrait) and (max-width: 700px) { #drehen { display: grid; } }
+/* Hochkant: Das Spiel legt sich von selbst quer, auch wenn die Drehsperre an ist (UX 9).
+   Der Elternbereich bleibt aufrecht, weil man dort liest. */
+@media (orientation: portrait) {
+  .schirm:not(#eltern) { inset: auto; top: 0; left: 0; width: 100vh; height: 100vw; width: 100dvh; height: 100dvw;
+    transform-origin: top left; transform: rotate(90deg) translateY(-100%); }
+}
 
 /* Elternbereich: der einzige Ort mit Schrift (Gestaltung 9). */
 #eltern { background: var(--papier); overflow-y: auto; touch-action: pan-y; -webkit-user-select: text; user-select: text; }

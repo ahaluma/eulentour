@@ -107,7 +107,7 @@ Ein Kind, das nichts tut, verliert nichts, und die Frage zählt nicht für den L
 
 ## 9. Bildschirm
 
-- **Querformat.** Die Orte sind breite Szenen. Hält das Kind das Handy hochkant, zeigt das Spiel ein gedrehtes Handy und wartet.
+- **Querformat.** Die Orte sind breite Szenen. Hält das Kind das Handy hochkant, legt sich das Bild von selbst quer. Das Spiel wartet nicht und zeigt kein Zeichen, denn ein Kind kann die Drehsperre nicht lösen.
 - **Feste Plätze:** Die Eule ist immer an derselben Stelle (unten links), die Figur des Kindes gegenüber (unten rechts), die Karte erreicht man immer oben links.
 - **Vollbild,** sobald das Kind das erste Mal tippt, damit die Browserleiste nicht stört.
 
