@@ -1,6 +1,6 @@
 # Prototyp: Stand
 
-Der Prototyp ist Meilenstein 3 aus dem [Bauplan](bauplan.md): das Picknick, spielbar im Browser und auf dem Handy. Dazu kommt als zweiter Ort der Küchentisch („Tisch decken“).
+Der Prototyp ist Meilenstein 3 aus dem [Bauplan](bauplan.md): das Picknick, spielbar im Browser und auf dem Handy. Dazu kommen der Küchentisch („Tisch decken“) und der Spielplatz.
 
 ## Ausprobieren
 
@@ -24,7 +24,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 | Teil | Stand |
 |---|---|
 | Start mit den Figuren der Kinder, Elternsperre, Elternbereich | gebaut |
-| Karte | gebaut, mit zwei Orten. Der Tisch erscheint, sobald die Einstufung im Picknick vorbei ist. |
+| Karte | gebaut, mit drei Orten. Tisch und Spielplatz erscheinen, sobald die Einstufung im Picknick vorbei ist. |
 | Einstufung im Picknick | gebaut: „Gib der Eule n Kekse“ und „Wer hat mehr?“ |
 | Auswahl der nächsten Frage, Lernstand, Wiederholungen | gebaut, das ist der Rechenkern aus Meilenstein 1 |
 | Vormachen bei neuen Fähigkeiten (E31) | gebaut |
@@ -98,6 +98,24 @@ Alle 28 Fragen aus den elf Handlungen des Orts „Tisch decken“ sind gebaut. G
 | R3 Links und rechts | Machen, Erkennen, Prüfen | neben dem Teller |
 | R4 Formen erkennen | Anwenden | Teller, Serviette, Brot |
 
+### Fragen auf dem Spielplatz
+
+Alle 19 Fragen aus den zehn Handlungen des Spielplatzes sind gebaut. Neu ist das Hüpfkästchen: eine gerade Bahn von 1 bis 10, auf der die Eule beim Hüpfen ab der aktuellen Zahl mitzählt (E19, E27).
+
+| Fähigkeit | Perspektiven | Lage |
+|---|---|---|
+| Z10 Zahlenbahn | Machen, Erkennen, Vorhersagen, Prüfen, Anwenden | Hüpfkästchen mit Fahne am Ziel |
+| Z11 Ordnungszahlen | Machen, Erkennen, Prüfen, Anwenden | Reihe an der Rutsche, Reihe an der Schaukel |
+| Z16 Dazutun | Anwenden | Kinder setzen sich auf die Bank |
+| Z17 Wegnehmen | Anwenden | Vögel fliegen vom Zaun |
+| Z20 Ziffern | Anwenden | „Spring auf die Vier!“ |
+| G1 Länge direkt vergleichen | Anwenden | Wer ist größer? |
+| G3 Gewicht vergleichen | Erkennen, Vorhersagen, Prüfen | Wippe |
+| G4 Inhalt vergleichen | Anwenden | großer und kleiner Eimer |
+| R1, R2 Lage | Anwenden | Die Maus hat sich versteckt |
+
+Die anderen Tiere auf dem Spielplatz sind die Spielfiguren außer der eigenen. Bank und Zaun sind eine Reihe mit zehn Plätzen und einer Lücke nach dem fünften.
+
 ### Wo der Prototyp von der Beschreibung abweicht
 
 | Frage | In [fragen.md](fragen.md) | Im Prototyp | Grund |
@@ -113,6 +131,10 @@ Alle 28 Fragen aus den elf Handlungen des Orts „Tisch decken“ sind gebaut. G
 | R3 Erkennen | „Ist die Tasse links oder rechts vom Teller?“ | „Welcher Becher steht links vom Teller?“ mit einem Becher auf jeder Seite | Eine Antwort „links“ lässt sich ohne Lesen nur durch Zeigen geben. |
 | Z8 Anwenden | „Jedes Kind will einen Becher. Reichen die Becher?“ | „Wovon sind es mehr, Teller oder Becher? Oder gleich viele?“ | Die Antwortform hat drei Karten; so passt die Frage dazu. |
 | Z19 Anwenden | Kinder und Stühle | Teller und Becher | dieselben Dinge wie in der Handlung davor |
+| Z10 Machen | „Geh n Felder weiter“ | Jeder Tipp auf ein Feld weiter vorn ist ein Hüpfer, ein Tipp dahinter geht einen zurück | So macht das Kind jeden Schritt selbst, und die Eule nennt jedes Feld. |
+| Z10 Vorhersagen | „Wo wird sie landen?“ | Antwort mit drei Punktbildern | Ziffern kommen erst mit Z20 (E6). Die Felder tragen Ziffern, das Kind muss sie aber nicht lesen. |
+| Z20 Anwenden | „Der Bus mit der Nummer 4“ | „Spring auf die Vier!“ mit drei Ziffernkarten | passt zum Hüpfkästchen (situationen.md) |
+| R1, R2 Anwenden | „Such {F}“ | „Such die Maus. Sie ist unter der Bank.“ Das Kind tippt auf die Stelle. | dieselbe Maus wie am Tisch |
 | M1 Machen | rote und blaue Dinge | blaue und orange Becher | Blau und Orange sind auch bei Rot-Grün-Schwäche unterscheidbar (Gestaltung). |
 
 ## Was noch fehlt
@@ -121,10 +143,10 @@ Alle 28 Fragen aus den elf Handlungen des Orts „Tisch decken“ sind gebaut. G
 2. **Einführung jeder Antwortform** beim ersten Mal (UX 12). Bisher macht die Eule nur neue Fähigkeiten vor.
 3. **Offline** ohne Netz (Service Worker).
 4. **Gäste** ab Zahlenraum 5.
-5. **Die anderen fünf Orte.**
+5. **Die anderen vier Orte.**
 6. **Hinweis auf der Karte**, an welchem Ort es Neues gibt.
 
 ## Was der Prototyp schon gezeigt hat
 
 - **Tippflächen:** Der UX-Leitfaden verlangt 15 mm. Zehn Kekse nebeneinander passen damit auf kein Handy. Im Prototyp sind die Kekse etwa 8 mm groß mit 9 mm Abstand. Ob das für Dreijährige reicht, muss der Test zeigen.
-- **Ein Ort allein reicht nicht zum Meistern.** Viele Fähigkeiten brauchen Vorhersagen oder Anwenden, und das liegt oft in einem anderen Ort (E20). Mit nur dem Picknick blieben etwa Z5 und Z8 offen. Der Tisch liefert das Anwenden für Z5, Z9, Z15 und Z16; diese Fähigkeiten sind damit in allen Perspektiven gebaut, ebenso M1. Z1 und Z8 brauchen noch das Vorhersagen aus einem weiteren Ort. Ist an einem Ort nichts Neues mehr möglich, spielt das Kind dort frei weiter, ohne Wertung.
+- **Ein Ort allein reicht nicht zum Meistern.** Viele Fähigkeiten brauchen Vorhersagen oder Anwenden, und das liegt oft in einem anderen Ort (E20). Mit nur dem Picknick blieben etwa Z5 und Z8 offen. Der Tisch liefert das Anwenden für Z5, Z9, Z15 und Z16; diese Fähigkeiten sind damit in allen Perspektiven gebaut, ebenso M1. Z1 und Z8 brauchen noch das Vorhersagen aus einem weiteren Ort. Der Spielplatz macht Z10, Z11 und G3 erreichbar und liefert das Anwenden für Z17, R1 und R2. Ist an einem Ort nichts Neues mehr möglich, spielt das Kind dort frei weiter, ohne Wertung.
