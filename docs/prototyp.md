@@ -21,7 +21,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 - **Keine Stimme zu hören?** Lautstärke für Medien prüfen und den Stumm-Schalter. Auf Android muss unter Einstellungen, Bedienungshilfen, Sprachausgabe eine deutsche Stimme installiert sein.
 - Mit `?alle` an der Adresse zeigt ein Ort alle Fragen der Reihe nach, ohne Wertung. Mit `?alle=Z14` nur die Fragen einer Fähigkeit.
 - Mit `?schnell` an der Adresse läuft das Spiel ohne Sprache und fast ohne Pausen. Das ist für automatische Tests gedacht.
-- Mit `?baumhaus=wuerfeln`, `?baumhaus=memory-3` oder `?baumhaus=memory-6` führt ein Tipp auf einen beliebigen Ort direkt ins geheime Baumhaus. Sonst kommt man nur auf Einladung der Eule hin.
+- Mit `?baumhaus=kugeln-5`, `?baumhaus=kugeln-10`, `?baumhaus=memory-3` oder `?baumhaus=memory-6` führt ein Tipp auf einen beliebigen Ort direkt ins geheime Baumhaus. Sonst kommt man nur auf Einladung der Eule hin.
 - Mit `?text` erscheinen die Sätze der Eule auch als Text.
 
 ## Was gebaut ist
@@ -41,7 +41,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 | Hilfe bei Stille (UX 5) | gebaut, siehe unten |
 | Sitzung von zehn Minuten, danach schlafende Eule | gebaut |
 | Geschichte an jedem Ort: Gast, Anlass und Abschluss aus Bausteinen, mit verstecktem Muster und Ratefrage „Wer kommt heute?“ (UX 10) | gebaut, eine Engine für alle sieben Orte (`js/geschichte.js`) |
-| Geheimes Baumhaus: Einladung am Ende der Sitzung, „Dose voll würfeln“ und Memory mit 3 oder 6 Paaren (UX 10) | gebaut (`js/baumhaus.js`) |
+| Geheimes Baumhaus: Einladung am Ende der Sitzung, Kugelautomat (bis 5 oder bis 10 Bälle) und Memory (3 oder 6 Paare) (UX 10) | gebaut (`js/baumhaus.js`) |
 | Zweiter Versuch bei drei Karten, drei Bildern und Handlungen; Lösungsschild der Eule (UX 6) | gebaut |
 | Tippen und Ziehen als zwei Wege für dieselbe Handlung (UX 2) | gebaut; Ausnahmen: Spielfigur und Drehen in der Bauecke |
 | Während die Eule spricht, zählt kein Tippen (UX 4) | gebaut |

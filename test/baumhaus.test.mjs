@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ladeEin, naechstesSpiel, memoryPaare, merkeMemory, eulenzug, restKarten, spieleBaumhaus, SPIELE } from '../js/baumhaus.js';
+import { ladeEin, naechstesSpiel, memoryPaare, merkeMemory, eulenzug, restKarten, kugelZiel, merkeKugeln, KUGELN, spieleBaumhaus, SPIELE } from '../js/baumhaus.js';
 import { Abbruch } from '../js/buehne.js';
 
 function zufallsquelle(start) {
@@ -72,10 +72,15 @@ test('Die Eule deckt immer zwei verschiedene verdeckte Karten auf und findet ein
 // Eine Bühne nur aus Zählern: Das Kind tippt sofort, die Eule spricht ins Protokoll.
 function probe(tippe) {
   const log = [];
-  const auf = { doseKind: 0, doseEule: 0 };
+  const auf = { doseKind: 0, doseEule: 0, dose5Kind: 0, dose5Eule: 0 };
+  const automat = { drin: [], raus: 0, rein: 0 };
   const s = {
     log, zeigeMoebel() {}, stelle() {}, dran() {}, warte: async () => {}, leuchtePlatz() {},
-    waehleDing: async () => 0,
+    waehleAutomat: async () => true,
+    zeigeAutomat: (farben) => { automat.drin = [...farben]; },
+    kugelRaus: async (i, farbe) => { assert.equal(automat.drin[i], farbe); automat.raus += 1; },
+    kugelRein: (i, farbe) => { automat.drin[i] = farbe; automat.rein += 1; },
+    kugelWeg() {},
     waehleKarte: async () => 1,
     antworten: {},
     auf: (p) => ({ length: auf[p] }),
@@ -86,36 +91,65 @@ function probe(tippe) {
     waehleMemory: async (erlaubt) => tippe(erlaubt),
   };
   const e = { sag: async (t) => log.push(t), ton() {} };
-  return { s, e, log, auf };
+  return { s, e, log, auf, automat };
 }
 
-test('Dose voll würfeln: Das Kind fängt an, keine Dose hat mehr als zehn, und wer zuerst voll ist, gewinnt', async () => {
-  const sieger = { kind: 0, eule: 0 };
-  let fragen = 0;
-  for (let start = 1; start <= 200; start += 1) {
-    const { s, e, log, auf } = probe();
-    const ausgang = await spieleBaumhaus({ s, e, name: 'wuerfeln', zufall: zufallsquelle(start) });
-    sieger[ausgang] += 1;
-    assert.equal(auf[ausgang === 'kind' ? 'doseKind' : 'doseEule'], 10);
-    assert.ok(auf.doseKind <= 10 && auf.doseEule <= 10);
-    assert.equal(log[0], 'Wir würfeln Kekse. Wer hat die Dose zuerst voll?');
-    assert.match(log.at(-1), ausgang === 'kind' ? /Du hast gewonnen!/ : /Diesmal habe ich gewonnen\./);
-    const gefragt = log.filter((x) => x === 'Wie viele Kekse brauchst du noch?').length;
-    assert.ok(gefragt <= 2, 'höchstens zweimal je Spiel');
-    fragen += gefragt;
-    // Nach jeder Frage sagt die Eule die Zahl, ob richtig oder falsch.
-    log.forEach((x, i) => x === 'Wie viele Kekse brauchst du noch?' && assert.match(log[i + 1], /^(Ja, noch|Schau: Du brauchst noch) (einen Keks|[^ ]+ Kekse)\.$/));
+test('Kugelautomat: Blau für das Kind, Rot für die Eule, Gelb für keinen; wer zuerst das Ziel hat, gewinnt', async () => {
+  for (const ziel of [5, 10]) {
+    const sieger = { kind: 0, eule: 0 };
+    let fragen = 0;
+    let drehungen = 0;
+    for (let start = 1; start <= 200; start += 1) {
+      const { s, e, log, auf, automat } = probe();
+      const ausgang = await spieleBaumhaus({ s, e, name: 'kugeln', zufall: zufallsquelle(start), ziel });
+      sieger[ausgang] += 1;
+      const [kind, eule] = ziel === 5 ? ['dose5Kind', 'dose5Eule'] : ['doseKind', 'doseEule'];
+      assert.equal(auf[ausgang === 'kind' ? kind : eule], ziel);
+      assert.ok(auf[kind] <= ziel && auf[eule] <= ziel);
+      assert.equal(log[0], `Blau ist für dich, Rot ist für mich. Wer hat zuerst ${ziel === 5 ? 'fünf' : 'zehn'} Bälle?`);
+      assert.match(log.at(-1), ausgang === 'kind' ? /Du hast gewonnen!/ : /Diesmal habe ich gewonnen\./);
+      // Jede Drehung: ein Ball raus, ein Ball rein, es bleiben immer zwölf.
+      assert.equal(automat.raus, automat.rein);
+      assert.equal(automat.drin.length, 12);
+      assert.equal(log.filter((x) => x === 'Blau! Für dich.').length, auf[kind]);
+      assert.equal(log.filter((x) => x === 'Rot! Für mich.').length, auf[eule]);
+      drehungen += automat.raus;
+      const gefragt = log.filter((x) => x === 'Wie viele Bälle brauchst du noch?').length;
+      assert.ok(gefragt <= 2, 'höchstens zweimal je Spiel');
+      fragen += gefragt;
+      log.forEach((x, i) => x === 'Wie viele Bälle brauchst du noch?' && assert.match(log[i + 1], /^(Ja, noch|Schau: Du brauchst noch) (einen Ball|[^ ]+ Bälle)\.$/));
+    }
+    assert.ok(sieger.kind > sieger.eule, `das Kind gewinnt öfter, weil mehr Blau im Automaten ist: ${JSON.stringify(sieger)}`);
+    assert.ok(sieger.eule > 30, `die Eule gewinnt auch: ${JSON.stringify(sieger)}`);
+    assert.ok(fragen > 60, 'die Eule fragt ab und zu');
+    const mittel = drehungen / 200;
+    assert.ok(mittel < (ziel === 5 ? 16 : 32), `im Mittel ${mittel} Drehungen bis ${ziel}`);
   }
-  assert.ok(sieger.kind > sieger.eule, `das Kind gewinnt öfter, weil es anfängt: ${JSON.stringify(sieger)}`);
-  assert.ok(fragen > 100, 'die Eule fragt ab und zu');
 });
 
-test('Die Karten zur Frage nach dem Rest: drei Zahlen von 1 bis 10, die richtige ist dabei', () => {
-  for (let rest = 1; rest <= 9; rest += 1) {
-    const { zahlen, richtig } = restKarten(rest);
-    assert.equal(zahlen[richtig], rest);
-    assert.equal(new Set(zahlen).size, 3);
-    assert.ok(zahlen.every((z) => z >= 1 && z <= 10));
+test('Am Anfang sind zwölf Bälle im Automaten, in drei Farben', () => {
+  assert.deepEqual(Object.keys(KUGELN), ['blau', 'rot', 'gelb']);
+  assert.equal(Object.values(KUGELN).reduce((a, b) => a + b), 12);
+});
+
+test('Kugelautomat: leicht bis 5, schwer bis 10; Dreijährige spielen immer leicht', () => {
+  const b = {};
+  assert.equal(kugelZiel(b, 5), 5);
+  merkeKugeln(b, 'kind');
+  assert.equal(kugelZiel(b, 5), 10);
+  assert.equal(kugelZiel(b, 3), 5);
+  merkeKugeln(b, 'eule');
+  assert.equal(kugelZiel(b, 5), 5);
+});
+
+test('Die Karten zur Frage nach dem Rest: drei verschiedene Zahlen bis zum Ziel, die richtige ist dabei', () => {
+  for (const max of [5, 10]) {
+    for (let rest = 1; rest < max; rest += 1) {
+      const { zahlen, richtig } = restKarten(rest, max);
+      assert.equal(zahlen[richtig], rest);
+      assert.equal(new Set(zahlen).size, 3);
+      assert.ok(zahlen.every((z) => z >= 1 && z <= max));
+    }
   }
 });
 

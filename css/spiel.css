@@ -66,3 +66,5 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--wiese)
   .pulsiert, .hebt, .schild, .eulenbild .kopf, .besucher { animation: none !important; }
   .keks { transition: opacity .3s !important; }
 }
+/* Kugelautomat: Der Griff dreht sich sichtbar, wenn das Kind dreht. */
+.automat .griff { transition: transform .22s ease-in-out; }

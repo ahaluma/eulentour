@@ -185,12 +185,14 @@ Das Baumhaus der Eule steht nicht auf der Karte. Dorthin kommt das Kind nur, wen
 
 | Spiel | Regel | Wer gewinnt |
 |---|---|---|
-| **Dose voll würfeln** | Abwechselnd würfeln, so viele Kekse in die eigene Dose. Die Dosen sind durchsichtig, die Kekse liegen übereinander, und an jedem Platz steht die Zahl von 1 bis 10. Das Kind würfelt, indem es den Becher antippt. Am Ende muss es nicht genau passen. Höchstens zweimal je Spiel fragt die Eule „Wie viele Kekse brauchst du noch?“ mit drei Zahlen zur Wahl; ohne Wertung, sie sagt die Antwort danach selbst. | Wer die Dose zuerst voll hat. Reiner Zufall; das Kind fängt an und gewinnt deshalb etwas öfter. |
+| **Kugelautomat** | Im Automaten liegen zwölf Bälle in drei Farben. Das Kind dreht am großen gelben Knopf, ein zufälliger Ball fällt heraus. Blau bekommt das Kind, Rot die Eule, Gelb keiner. Nach jeder Drehung kommt ein neuer Ball mit zufälliger Farbe hinein. Die Bälle sammeln sich in zwei durchsichtigen Dosen mit Zahlen an jedem Platz. Leicht: bis 5. Schwer: bis 10. Höchstens zweimal je Spiel fragt die Eule „Wie viele Bälle brauchst du noch?“ mit drei Zahlen zur Wahl; ohne Wertung, sie sagt die Antwort danach selbst. | Wer zuerst 5 oder 10 Bälle hat. Zufall; am Anfang sind fünf blaue, vier rote und drei gelbe Bälle darin, das Kind gewinnt deshalb etwas öfter. |
 | **Memory** | Verdeckte Würfelbilder, immer zwei gleiche (keine Ziffern, damit kein Satz Punkte und Ziffern mischt). Abwechselnd deckt jeder zwei auf. Leicht: 3 Paare. Schwer: 6 Paare. | Wer mehr Paare hat. Die Eule merkt sich Karten nur halb so gut wie nötig. |
 
-Memory-Stufe: Dreijährige spielen immer leicht. Sonst wird es schwer, wenn das Kind leicht gewonnen hat, und wieder leicht, wenn es schwer verloren hat.
+Stufen: Bei beiden Spielen spielen Dreijährige immer leicht. Sonst wird es schwer, wenn das Kind leicht gewonnen hat, und wieder leicht, wenn es schwer verloren hat.
 
-Ein neues Spiel ist eine Funktion in `SPIELE` in `js/baumhaus.js`. Zum Ausprobieren führt `?baumhaus=wuerfeln`, `?baumhaus=memory-3` oder `?baumhaus=memory-6` von jedem Ort direkt ins Baumhaus. Weitere Ideen: Der letzte Keks, Höher würfeln, Perlen klauen, Türme bauen, Muster-Duell, Schatzsuche, Drei in einer Reihe.
+Das erste Würfelspiel („Teller voll würfeln“) ist wieder entfallen: Mit einem Würfel war die Zehn manchmal nach zwei Runden voll, und große Mengen auf einmal sind für kleine Kinder schwer zu zählen. Beim Kugelautomaten kommt immer genau ein Ball dazu.
+
+Ein neues Spiel ist eine Funktion in `SPIELE` in `js/baumhaus.js`. Zum Ausprobieren führt `?baumhaus=kugeln-5`, `?baumhaus=kugeln-10`, `?baumhaus=memory-3` oder `?baumhaus=memory-6` von jedem Ort direkt ins Baumhaus. Weitere Ideen: Der letzte Keks, Perlen klauen, Türme bauen, Muster-Duell, Schatzsuche, Drei in einer Reihe.
 
 ### Ende der Sitzung
 

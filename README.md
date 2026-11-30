@@ -4,7 +4,7 @@ Ein Mathe-Lernspiel für Vorschulkinder von 3 bis 6 Jahren. Es läuft im Browser
 
 ## Stand
 
-Drei von sechs Meilensteinen sind begonnen oder fertig: der **Rechenkern** (Inhalte als Daten, Regeln für Lernstand, Einstufung und Auswahl), die **Gestaltung** (Figuren, Farben, Zeichen) und der **Prototyp**: das Picknick mit allen 52 Fragen, der Küchentisch mit 28 Fragen, der Spielplatz mit 19 Fragen, das Würfelspiel mit 18 Fragen, der Perlentisch mit 40 Fragen, die Bauecke mit 18 Fragen und der Teich im Park mit 14 Fragen, spielbar im Browser und auf dem Handy. Jeder Ort erzählt bei jedem Besuch eine andere kurze Geschichte aus Bausteinen, und manchmal lädt die Eule in ihr geheimes Baumhaus zu einem Spiel ein (Dose voll würfeln, Memory). Wie man es ausprobiert, steht in [docs/prototyp.md](docs/prototyp.md).
+Drei von sechs Meilensteinen sind begonnen oder fertig: der **Rechenkern** (Inhalte als Daten, Regeln für Lernstand, Einstufung und Auswahl), die **Gestaltung** (Figuren, Farben, Zeichen) und der **Prototyp**: das Picknick mit allen 52 Fragen, der Küchentisch mit 28 Fragen, der Spielplatz mit 19 Fragen, das Würfelspiel mit 18 Fragen, der Perlentisch mit 40 Fragen, die Bauecke mit 18 Fragen und der Teich im Park mit 14 Fragen, spielbar im Browser und auf dem Handy. Jeder Ort erzählt bei jedem Besuch eine andere kurze Geschichte aus Bausteinen, und manchmal lädt die Eule in ihr geheimes Baumhaus zu einem Spiel ein (Kugelautomat, Memory). Wie man es ausprobiert, steht in [docs/prototyp.md](docs/prototyp.md).
 
 ## Dokumente
 
