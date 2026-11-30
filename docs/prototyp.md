@@ -73,6 +73,10 @@ Im Mittel hat ein Einstieg jetzt etwa 7 statt 10 Wörter, das Vorzählen eingere
 
 Beim Umschütten (G4, Prüfen) passte die Behauptung nicht zum Bild: Der Saft war zurück im hohen Becher, der breite war leer, und die Eule behauptete, im hohen sei mehr. Jetzt schüttet die Eule um, der Saft steht flach im breiten Becher, und sie sagt: „Jetzt ist es weniger Saft. Stimmt das?“
 
+Die Frage „Welche Kekse passen?“ (Z12, Anwenden) kam als Schnellprobe, also als allererste Frage zum gerechten Teilen. Dafür ist sie zu schwer. Sie ist jetzt von der Schnellprobe ausgenommen (`"probe": false` in `inhalt/fragen.js`) und kommt erst, wenn das Kind eine andere Form des Teilens sicher kann. Als Probe dient die Vorhersage „Wie viele Kekse für jeden?“.
+
+Nach einem Update zeigte das Spiel bis zu zehn Minuten lang die alte Fassung, weil der Browser die Dateien zwischengespeichert hatte. Der Service Worker holt jetzt jede Datei am Zwischenspeicher vorbei.
+
 ### Hilfe bei Stille
 
 | Zeit ohne Tippen | Was passiert |
