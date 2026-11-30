@@ -275,4 +275,4 @@ eulentour/
 | **5. Weitere Orte** | Ein Ort pro Pull Request: Würfelspiel, Tisch decken, Perlen, Spielplatz, Teich, Bauecke. | |
 | **6. Ton und Elternbereich** | Echte Aufnahmen, Elternbereich vollständig. | Erste Version für Familien. |
 
-Der UX-Leitfaden sah die UI-Gestaltung vor dem Bauplan-Ende vor. Der Rechenkern braucht aber kein Bild, deshalb kann er zuerst kommen, und die Gestaltung nutzt dann schon die Zahlen aus der Simulation.
+Vereinbart war die Folge Bauplan, UI-Gestaltung, erster Ort. Der Rechenkern kommt davor, weil er kein Bild braucht und die Simulation früh zeigt, ob die Regeln tragen.
