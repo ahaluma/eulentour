@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inhalt } from '../inhalt/index.js';
 import { neuerStand, beendeSitzung, STUNDE } from '../js/lernstand.js';
-import { sitzungsLage, gebauterOrt } from '../js/spiel.js';
+import { sitzungsLage, gebauterOrt, antwortArt, SO_ANTWORTEST_DU } from '../js/spiel.js';
 import { KANN } from '../js/orte/picknick.js';
 import { lade, speichere, leer } from '../js/speicher.js';
 
@@ -46,4 +46,14 @@ test('Speicher: lesen, schreiben, unlesbarer Stand', () => {
   assert.deepEqual(lade(lager), d);
   lager.daten.eulentour = '{kaputt';
   assert.deepEqual(lade(lager), leer());
+});
+
+test('Antwortform: Karten, Bilder, Seiten und Daumen werden je einmal eingeführt, Handlungen nicht', () => {
+  assert.equal(antwortArt({ form: 'A3', karten: [] }), 'karten');
+  assert.equal(antwortArt({ form: 'A3', waehle() {} }), 'bilder');
+  assert.equal(antwortArt({ form: 'A2', dinge: true }), 'bilder');
+  assert.equal(antwortArt({ form: 'A2' }), 'seiten');
+  assert.equal(antwortArt({ form: 'JN' }), 'daumen');
+  assert.equal(antwortArt({ form: 'H' }), null);
+  for (const art of ['karten', 'bilder', 'seiten', 'daumen']) assert.ok(SO_ANTWORTEST_DU[art]);
 });

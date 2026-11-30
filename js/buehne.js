@@ -422,6 +422,13 @@ export class Buehne {
     });
   }
 
+  // Zeigt beim ersten Mal, wo man antwortet: Karten oder Daumen pulsieren kurz (UX 12).
+  zeigeAntworten(dauer = 3600) {
+    const els = [...this.antworten.children];
+    els.forEach((el) => el.classList.add('pulsiert'));
+    setTimeout(() => els.forEach((el) => el.classList.remove('pulsiert')), dauer);
+  }
+
   // Ja oder Nein: Daumen hoch und Daumen runter (UX 4).
   async jaNein() {
     this.antworten.innerHTML = '';
