@@ -13,7 +13,7 @@ Hier steht, **wo** jede Frage gestellt wird, **mit welcher Vorgeschichte** und *
 3. **Nur das Gemeinte fällt auf** (14). Was zählbar ist, aber nicht gefragt wird, bleibt im Hintergrund oder fehlt.
 4. **Eine Handlung, mehrere Fragen.** Jede Handlung führt zu einer Lage, aus der mehrere Fähigkeiten und Perspektiven gefragt werden können. Das Spiel wählt darunter nach dem Stand des Kindes (24).
 5. **Kein Mischen.** Ein Ort holt keine Dinge aus einem anderen Ort.
-6. **Kernkonzepte in mindestens zwei Orten** (16, E20). Die Perspektive Anwenden kommt bevorzugt im zweiten Ort.
+6. **Kernkonzepte in mindestens zwei Orten** (16, E20). Die Perspektive Anwenden kommt bevorzugt im zweiten Ort. Trotzdem bietet jeder Ort auch Fragen zum Machen oder Erkennen, damit ein Kind dort anfangen kann.
 7. **Das Kind ist mittendrin** (30). Seine gewählte Figur ist in jedem Ort sichtbar dabei. Wo eine Frage „du“ sagt, ist diese Figur gemeint: „Wer hat mehr, du oder die Eule?“ vergleicht die Teller der beiden Figuren.
 
 ## 2. Die sieben Orte
@@ -46,11 +46,11 @@ Bei der Kurzschreibweise steht zuerst die Fähigkeit, dann die Perspektive: **Z5
 | Die Eule hat Hunger und bittet um Kekse. | Leerer Teller, voller Korb. | Z5·Ma, Z5·Pr, Z4·Ma, Z4·Pr, Z3·Ma, Z3·Pr, Z1·Ma |
 | Die Eule legt Kekse dazu. | Mehr Kekse auf dem Teller. | Z9·Ma, Z9·Er, Z9·Pr, Z16·Ma, Z16·Er, Z16·Pr |
 | Die Eule isst Kekse. | Weniger Kekse auf dem Teller. | Z17·Ma, Z17·Er, Z17·Pr |
-| Die Serviette deckt Kekse zu. | Kekse verdeckt, Anzahl vorher gesehen. | Z2·Er, Z2·Vo, Z2·Pr, Z6·Vo, Z9·Vo, Z15·Er, Z15·Vo, Z15·Pr, Z16·Vo, Z17·Vo |
+| Die Serviette deckt Kekse zu. | Kekse verdeckt, Anzahl vorher gesehen. | Z2·Er, Z2·Pr, Z6·Vo, Z9·Vo, Z15·Er, Z15·Vo, Z15·Pr, Z16·Vo, Z17·Vo |
 | Die Eule schiebt Kekse auf dem Teller auseinander. | Gleiche Anzahl, andere Anordnung. | Z7·Er, Z7·Vo, Z7·Pr |
 | Gäste kommen, die Kekse werden verteilt. | Zwei oder drei Teller, eine Menge. | Z12·Ma, Z12·Er, Z12·Vo, Z12·Pr, Z12·An, Z8·Ma |
 | Die Eule legt Kekse auf zwei Teller. | Eine Menge in zwei Teilen. | Z14·Ma, Z14·Er, Z14·Vo, Z14·Pr |
-| Die Eule zeigt mit den Flügelfedern, wie viele sie will. | Fingerbild kurz sichtbar. | Z13·Vo, Z13·Pr |
+| Die Eule zeigt mit den Flügelfedern, wie viele sie will. | Fingerbild kurz sichtbar. | Z13·Er, Z13·Pr |
 | Die Keksdose kommt mit Zahl am Deckel. | Ein Teil verdeckt, ein Teil sichtbar. | Z18·Ma, Z18·Vo |
 | Saft wird in Becher geschenkt. | Zwei Becher, verschieden voll. | G4·Er, G4·Vo, G4·Pr |
 | Die Eule fragt, wer vom Picknick zurück den Korb trägt. | Feder, Buch, voller Korb. | G3·An |
@@ -65,8 +65,10 @@ Bei der Kurzschreibweise steht zuerst die Fähigkeit, dann die Perspektive: **Z5
 
 | Handlung | Neue Lage | Fragen |
 |---|---|---|
+| Die Eule bittet um Teller aus dem Schrank. | Leerer Tisch, Teller im Schrank. | Z5·Ma, Z4·Ma |
+| Teller stehen auf dem Tisch. | Eine Reihe Teller. | Z6·Er, Z6·Pr |
 | Die Eule sagt, wie viele zum Essen kommen. | Leerer Tisch, Anzahl nur gesagt. | Z5·An |
-| Teller stehen schon, Becher kommen dazu. | Zwei Arten von Dingen, die zueinander gehören. | Z8·An, Z19·An |
+| Teller stehen schon, Becher kommen dazu. | Zwei Arten von Dingen, die zueinander gehören. | Z8·Ma, Z8·Er, Z8·An, Z19·An |
 | Noch jemand klingelt. | Ein Gast mehr. | Z9·An |
 | Ein Teil der Familie sitzt schon. | Volle und leere Plätze. | Z15·An, Z16·An |
 | Kuchen wird verteilt. | Ein Kuchen in Stücken, mehrere Teller. | Z12·Ma, Z12·Vo |
@@ -89,6 +91,7 @@ Bei der Kurzschreibweise steht zuerst die Fähigkeit, dann die Perspektive: **Z5
 | Tiere setzen sich auf die Bank, andere kommen dazu. | Bank füllt sich. | Z16·An |
 | Vögel sitzen auf dem Zaun, einige fliegen weg. | Weniger Vögel. | Z17·An |
 | Die Figur des Kindes oder die Eule hüpft im Hüpfkästchen. | Figur auf einem Feld. | Z10·Ma, Z10·Er, Z10·Vo, Z10·Pr |
+| Beide stehen im Hüpfkästchen auf verschiedenen Feldern. | Zwei Figuren, Ende der Bahn sichtbar. | Z10·An |
 | Die Eule ruft eine Ziffer, das Kind springt. | Felder mit Ziffern. | Z20·An |
 | Zwei Tiere setzen sich auf die Wippe. | Wippe waagerecht oder geneigt. | G3·Er, G3·Vo, G3·Pr |
 | Tiere stellen sich nebeneinander. | Zwei verschieden große Tiere. | G1·An |
@@ -105,11 +108,12 @@ Bei der Kurzschreibweise steht zuerst die Fähigkeit, dann die Perspektive: **Z5
 
 | Handlung | Neue Lage | Fragen |
 |---|---|---|
-| Würfeln. | Würfelbild sichtbar oder kurz sichtbar. | Z2·Er, Z13·Er, Z13·Vo, Z13·Pr |
-| Ziehen. | Figur auf neuem Feld. | Z10·Ma, Z10·Pr, Z3·Ma, Z4·Ma |
+| Würfeln. | Würfelbild sichtbar oder kurz sichtbar. | Z2·Er, Z13·Er, Z13·Pr |
+| Die Punkte auf dem Würfel werden gezählt. | Würfel groß im Bild, Punkte antippbar. | Z3·Ma, Z3·Pr, Z4·Ma, Z4·Pr |
+| Ziehen. | Figur auf neuem Feld. | Z10·Ma, Z10·Pr |
 | Beide Figuren stehen auf der Bahn. | Zwei Positionen. | Z10·Er, Z10·Vo |
 | Die Eule würfelt, bevor sie zieht. | Augenzahl bekannt, Ziel offen. | Z9·Ma, Z18·An |
-| Die Felder sind abgedeckt, nur die Figur ist sichtbar. | Zahlenbahn im Kopf. | Z18·An, Z10·An |
+| Die Felder sind abgedeckt, nur die Figur ist sichtbar. | Zahlenbahn im Kopf. | Z18·An |
 | Die Felder zeigen Ziffern. | Ziffern statt Punkte. | Z20·Ma, Z20·Er, Z20·Pr |
 | Die lange Bahn bis 20. | Mehr Felder. | Z21·Ma, Z21·Pr |
 
@@ -181,7 +185,7 @@ Bei der Kurzschreibweise steht zuerst die Fähigkeit, dann die Perspektive: **Z5
 
 ### Fragen ohne festen Ort
 
-Keine. Jede der 147 Fragen aus [fragen.md](fragen.md) hat mindestens einen Ort, geprüft per Skript über alle Paare aus Fähigkeit und Perspektive.
+Keine. Jede der 149 Fragen aus [fragen.md](fragen.md) hat mindestens einen Ort, geprüft per Skript über alle Paare aus Fähigkeit und Perspektive.
 
 ### Zahl und Menge in mindestens zwei Orten
 
@@ -190,9 +194,9 @@ Keine. Jede der 147 Fragen aus [fragen.md](fragen.md) hat mindestens einen Ort, 
 | Z1 Mengen grob vergleichen | Picknick, Perlen |
 | Z2 Kleine Mengen auf einen Blick | Picknick, Würfelspiel |
 | Z3 Zahlwortreihe | Picknick, Würfelspiel |
-| Z4 Eins-zu-eins zählen | Picknick, Würfelspiel, Perlen |
+| Z4 Eins-zu-eins zählen | Picknick, Tisch, Würfelspiel, Perlen |
 | Z5 Anzahl geben | Picknick, Tisch, Perlen |
-| Z6 Anzahl bestimmen | Picknick, Teich |
+| Z6 Anzahl bestimmen | Picknick, Tisch, Teich |
 | Z7 Anzahl bleibt gleich | Picknick, Perlen |
 | Z8 Mengen genau vergleichen | Picknick, Tisch, Perlen |
 | Z9 Eins mehr, eins weniger | Picknick, Tisch, Würfelspiel |

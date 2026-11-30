@@ -125,6 +125,7 @@ Start ──► Profil wählen ──► Karte ──► Ort ──► Karte ─
 
 - Der Startbildschirm zeigt die Figuren aller Kinder auf dem Gerät, groß nebeneinander (31). Das Kind tippt auf seine Figur.
 - Gibt es nur ein Profil, ist es sofort gewählt.
+- **Jede Figur gibt es pro Gerät nur einmal.** Wollen zwei Geschwister dieselbe Figur, bekommt die zweite eine andere Farbe und ein kleines Erkennungszeichen, etwa ein Halstuch.
 - **Ein neues Profil** legen Eltern an, im Elternbereich. Ein Kind kann kein Profil anlegen oder löschen.
 
 ### Karte
@@ -142,7 +143,8 @@ Start ──► Profil wählen ──► Karte ──► Ort ──► Karte ─
 
 - Nach etwa zehn Minuten beendet die Eule die Sitzung an der nächsten natürlichen Stelle, also nach einer Handlung und nie mitten in einer Frage (7).
 - Das Ende ist ein kleiner Abschluss im Ort: Die Eule gähnt, die Figur des Kindes winkt, die Eule sagt, was heute schön war.
-- Danach zeigt das Spiel ein ruhiges Schlussbild. Es gibt keinen Knopf „weiterspielen“ für das Kind. Ob und wann am selben Tag eine neue Sitzung möglich ist, legt der Bauplan fest.
+- Danach zeigt das Spiel ein ruhiges Schlussbild. Es gibt keinen Knopf „weiterspielen“ für das Kind. Wann eine neue Sitzung möglich ist, legt der Bauplan fest.
+- **Öffnet das Kind das Spiel während der Pause,** sieht es die schlafende Eule und seine Figur daneben. Es gibt keinen Zähler und keine Uhr. Ein Tipp lässt die Eule kurz blinzeln und weiterschlafen.
 
 ---
 

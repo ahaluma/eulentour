@@ -101,3 +101,15 @@ Die ersten Aufgaben eines Kindes springen in großen Schritten, bis der Stand ge
 ## 7. Sitzung
 
 **E23. Zehn Minuten bleiben das Maß** (7). Das liegt deutlich unter der WHO-Empfehlung von höchstens einer Stunde Bildschirmzeit am Tag für 3- bis 4-Jährige und reicht für ein bis zwei Orte.
+
+---
+
+## 8. Nachträge aus dem Review vom 30.11.2026
+
+**E24. Bei zwei Möglichkeiten gilt eine strengere Schwelle.** Bei Ja/Nein und bei Auswahl aus zwei rät ein Kind zur Hälfte richtig. Eine solche Perspektive ist deshalb erst sicher, wenn vier der letzten fünf Antworten richtig sind, statt drei der letzten vier.
+
+**E25. Sechs Fähigkeiten brauchen kein Vorhersagen oder Anwenden.** Das sind die vier Abläufe Z3, Z4, Z21 und M2 und die zwei Blick-Fähigkeiten Z2 und Z13. Sie gelten als gemeistert, wenn alle ihre Perspektiven sicher sind. Das ergänzt E10.
+
+**E26. Anwenden kommt erst, wenn eine andere Perspektive der Fähigkeit sicher ist.** Das schärft E9. Sonst bekäme ein Kind in einem Ort, der eine Fähigkeit nur als Anwenden kennt, die schwerste Form zuerst.
+
+**E27. Auf der Zahlenbahn wird nie von eins an gezählt** (E19). Abzählen von eins an gehört zu den Würfelpunkten, den Keksen und den Perlen, nicht zum Ziehen.
