@@ -91,7 +91,7 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 |---|---|---|
 | **Du bist dran** | Der Boden unter der eigenen Figur leuchtet gelb, die Figur hebt den Kopf, dazu ein kurzer, immer gleicher Ton. | bei der Figur |
 | **Das ist gemeint** | Ein gelber Schein um das Ding, der ruhig pulsiert, etwa einmal pro Sekunde. | am Ding |
-| **Fertig** | Ein runder gelber Weiter-Knopf mit dunklem Pfeil. Er leuchtet und der Pfeil stupst nach rechts, sobald das Kind gehandelt hat und innehält. Bis 30.11.2026 war es eine Klingel. | unten in der Mitte |
+| **Fertig** | Ein runder gelber Weiter-Knopf mit dunklem Pfeil. Er leuchtet und der Pfeil stupst nach rechts, sobald das Kind gehandelt hat und innehält. Bis 30.11.2026 war es eine Klingel. | oben rechts, gegenüber der Karte |
 | **Ja oder Nein** | Daumen hoch in Grün, Daumen runter in Grau. Die Richtung zeigt den Unterschied, nicht nur die Farbe. | oben in der Mitte |
 | **Karte** | Gefaltete Karte mit rotem Punkt. | oben links |
 | **Zahl als Antwort** | Helle Karte mit Punktbild, über sechs als Zehnerfeld. Wo nach Keksen gefragt wird, zeigt die Karte Kekse. | oben in der Mitte |

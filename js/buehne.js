@@ -112,7 +112,7 @@ export class Buehne {
       // Im Park: eine Wiese, darauf der Teich. Die zwei Buchten sind die Teller.
       svg.append(gruppe(`
         <rect width="1600" height="900" fill="${F.himmel}"/>
-        <circle cx="1400" cy="110" r="64" fill="#FFF3C4"/>
+        <circle cx="1180" cy="110" r="64" fill="#FFF3C4"/>
         <path d="M0 330 Q400 230 800 310 T1600 280 V900 H0 Z" fill="${F.wieseDunkel}" opacity=".6"/>
         <path d="M0 370 Q500 310 900 360 T1600 340 V900 H0 Z" fill="${F.wiese}"/>`));
       const [x1, x2] = [PLATZ.reihe.slots[0][0] - 60, PLATZ.reihe.slots[9][0] + 60];
@@ -129,7 +129,7 @@ export class Buehne {
       const baum = (x, y, g) => `<g transform="translate(${x} ${y}) scale(${g})"><rect x="-10" y="0" width="20" height="70" fill="#B98F58"/><circle cy="-30" r="56" fill="${F.wieseDunkel}"/><circle cx="-34" cy="0" r="34" fill="${F.wieseDunkel}"/><circle cx="34" cy="0" r="34" fill="${F.wieseDunkel}"/></g>`;
       svg.append(gruppe(`
         <rect width="1600" height="900" fill="${F.himmel}"/>
-        <circle cx="1420" cy="110" r="64" fill="#FFF3C4"/>
+        <circle cx="1200" cy="110" r="64" fill="#FFF3C4"/>
         ${baum(180, 270, 1.3)}${baum(1250, 300, 1)}${baum(480, 310, 0.8)}
         <path d="M0 370 Q500 320 900 360 T1600 340 V900 H0 Z" fill="${F.wiese}"/>
         <path d="M0 800 Q800 770 1600 800 V900 H0 Z" fill="${F.decke}"/>`));
@@ -143,7 +143,7 @@ export class Buehne {
     } else {
       svg.append(gruppe(`
         <rect width="1600" height="900" fill="${F.himmel}"/>
-        <circle cx="1400" cy="110" r="64" fill="#FFF3C4"/>
+        <circle cx="1180" cy="110" r="64" fill="#FFF3C4"/>
         <path d="M0 330 Q400 230 800 310 T1600 280 V900 H0 Z" fill="${F.wieseDunkel}" opacity=".6"/>
         <path d="M0 370 Q500 310 900 360 T1600 340 V900 H0 Z" fill="${F.wiese}"/>
         <path d="M330 360 H1270 L1400 880 H200 Z" fill="${F.decke}"/>
@@ -168,7 +168,7 @@ export class Buehne {
     this.decken = gruppe('', 'decken');
     this.blasen = gruppe('', 'blasen');
     this.antworten = gruppe('', 'antworten');
-    this.fertig = gruppe(`<circle class="ruf" cx="800" cy="836" r="84" fill="${F.leuchten}" opacity="0"/><g class="pfeil">${weiterknopf(800, 838, 50)}</g>`, 'fertig knopf');
+    this.fertig = gruppe(`<circle class="ruf" cx="1492" cy="102" r="80" fill="${F.leuchten}" opacity="0"/><g class="pfeil">${weiterknopf(1492, 102, 52)}</g>`, 'fertig knopf');
     this.beiFertigBereit = () => {};
     this.fertig.style.display = 'none';
     this.karte = gruppe(kartenzeichen(56, 50, 104), 'knopf');
