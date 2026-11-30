@@ -158,6 +158,12 @@ function zeigeSchlaf() {
     ${kind ? an(880, 430, 1.5, bildVon(kind)) : ''}
     ${elternzeichen}`;
   tippe(svg.querySelector('#zu-eltern'), () => zeigeEltern(false));
+  // Ein Tipp lässt die Eule kurz blinzeln, dann schläft sie weiter (UX 10).
+  const schlaefer = svg.querySelector('.eule');
+  tippe(schlaefer, () => {
+    schlaefer.innerHTML = figur('eule');
+    setTimeout(() => { schlaefer.innerHTML = figur('eule', { schlaeft: true }); }, 500);
+  });
   zeige('schlaf');
 }
 

@@ -171,7 +171,7 @@ export class Buehne {
     this.fertig = gruppe(`<circle class="ruf" cx="800" cy="836" r="84" fill="${F.leuchten}" opacity="0"/><g class="glocke">${klingel(800, 842, 54)}</g>`, 'fertig knopf');
     this.beiFertigBereit = () => {};
     this.fertig.style.display = 'none';
-    this.karte = gruppe(kartenzeichen(36, 36, 104), 'knopf');
+    this.karte = gruppe(kartenzeichen(56, 50, 104), 'knopf');
     svg.append(this.eulenbild, this.kindbild, this.dingbilder, this.bahn, this.dinge, this.decken, this.blasen, this.antworten, this.fertig, this.karte);
     this.dran(false);
 

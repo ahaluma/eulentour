@@ -30,6 +30,18 @@ export function naechsteSitzung(stand, lage, jetzt) {
   lage.endeUm = jetzt + lage.dauer;
 }
 
+// Beim ersten Besuch stellt die Eule den Ort mit einem Satz vor (UX 12).
+// Am Ende einer Sitzung sagt sie, was heute schön war (UX 10).
+export const ORT_SATZ = {
+  picknick: ['Wir machen ein Picknick!', 'Das Picknick war schön!'],
+  tisch: ['Wir decken den Tisch!', 'Schön gedeckt heute!'],
+  spielplatz: ['Ab auf den Spielplatz!', 'Der Spielplatz war schön!'],
+  wuerfelspiel: ['Wir würfeln!', 'Schön gewürfelt heute!'],
+  perlen: ['Wir fädeln Perlen!', 'Schöne Ketten heute!'],
+  bauecke: ['Wir bauen!', 'Schön gebaut heute!'],
+  teich: ['Wir gehen zum Teich!', 'Schön war es am Teich!'],
+};
+
 // Wie man antwortet: Das sagt die Eule bei der ersten Frage jeder Antwortform (UX 12).
 export const SO_ANTWORTEST_DU = {
   karten: 'Tipp auf das richtige Bild.',
@@ -81,6 +93,8 @@ export class Spiel {
       await this.stufeEin();
       if (this.raus) return this.raus;
     }
+    await this.stelleOrtVor();
+    if (this.raus) return this.raus;
     while (!this.raus) {
       if (this.jetzt() >= this.lage.endeUm && this.lage.zeitlimit === false) {
         naechsteSitzung(stand, this.lage, this.jetzt());
@@ -90,7 +104,7 @@ export class Spiel {
         beendeSitzung(stand, this.jetzt());
         this.sichere();
         this.s.leere();
-        await this.eule.sag('Das war schön heute. Ich bin müde. Bis bald!');
+        await this.eule.sag(`${ORT_SATZ[this.ort.id]?.[1] ?? 'Das war schön heute!'} Ich bin müde. Bis bald!`);
         return 'ende';
       }
       const wahl = waehle(inhalt, stand, this.ort, { sitzung: this.lage.id, jetzt: this.jetzt(), verlauf: this.verlauf, handlung: this.handlung, zufall: this.zufall });
@@ -146,7 +160,7 @@ export class Spiel {
   // Einstufung: „Gib der Eule n Kekse“ und „Wer hat mehr?“ (Bauplan 5).
   async stufeEin() {
     const einstufung = neueEinstufung(this.inhalt, this.stand);
-    await this.eule.sag('Wir machen ein Picknick!');
+    await this.stelleOrtVor();
     await this.macheVor(this.erzeuge('Z5·Ma', { raum: 3, n: 2, kind: this.kindBild, zufall: this.zufall }));
     while (!einstufung.fertig && !this.raus) {
       const n = einstufung.naechste();
@@ -157,6 +171,17 @@ export class Spiel {
     if (this.raus) return;
     this.stand.profil.eingestuft = true;
     this.sichere();
+  }
+
+  // Nur beim ersten Besuch eines Orts: ein Satz, worum es hier geht (UX 12).
+  async stelleOrtVor() {
+    const gezeigt = (this.stand.profil.gezeigt ??= {});
+    const orte = (gezeigt.orte ??= {});
+    const satz = ORT_SATZ[this.ort.id]?.[0];
+    if (!satz || orte[this.ort.id] || this.nurZeigen) return;
+    orte[this.ort.id] = true;
+    this.sichere();
+    await this.eule.sag(satz);
   }
 
   // Die Eule macht eine neue Fähigkeit einmal vor (E31).

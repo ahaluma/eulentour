@@ -49,17 +49,18 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 
 ![Picknick, das Kind handelt](gestaltung/szene1.png)
 
-*Die Eule sagt: „Die Eule hat Hunger. Gib ihr drei Kekse.“*
+*Die Eule sagt: „Drei Kekse auf den orangen Teller!“ (Entwurf; wie die Eule spricht, regelt [fragen.md](fragen.md), Satzbau.)*
 
 - **Feste Plätze** (UX 9): die Eule unten links, die Figur des Kindes unten rechts, die Karte oben links, das Fertig-Zeichen unten in der Mitte.
 - **Die Bühne liegt in der Mitte:** die Decke mit Korb und Tellern. Dort passiert alles.
 - **Der Himmel bleibt frei.** Dort erscheinen die Antworten, wenn es welche gibt.
 - **Nur was gemeint ist, leuchtet** (12): hier die Kekse im Korb.
+- **Jeder Teller hat seine Farbe:** Orange bei der Eule, Blau beim Kind, Lila beim Gast. Die Eule nennt einen Teller mit seiner Farbe („auf dem orangen Teller“). Die Teller unterscheiden sich auch durch ihren Platz und die Figur daneben, sodass die Farbe nicht das einzige Merkmal ist (UX 8). Orange und Blau sind auch bei Rot-Grün-Schwäche gut zu unterscheiden; Lila und Blau nicht immer, deshalb nennt die Eule den lila Teller nie allein über die Farbe.
 - **Die Teller sind viereckig und haben zehn feste Plätze,** zwei Reihen zu je fünf. So sieht ein Kind auf einen Blick, dass eine Reihe fünf ist und beide zusammen zehn, und es sieht, wie viele Plätze noch frei sind. Das ist das Zehnerfeld aus der Grundschule. Es gilt in allen Orten, wo Dinge auf einem Platz gesammelt werden.
 
 ![Picknick, Vorhersagen](gestaltung/szene2.png)
 
-*Die Eule sagt: „Unter der Serviette sind vier Kekse. Die Eule isst einen. Wie viele sind noch da?“*
+*Die Eule sagt: „Vier Kekse versteckt.“ – „Einer raus.“ – „Wie viele Kekse jetzt unter der Serviette?“ (Entwurf)*
 
 - **Auswahl aus drei** liegt immer an derselben Stelle, oben in der Mitte, drei gleich große Karten (UX 3).
 - **Zahlen sind Punktbilder,** später Ziffern (E6). **Regel: Ein Würfel zeigt nie mehr als sechs.** Bis sechs sieht das Punktbild aus wie ein Würfel. Darüber ist es ein Zehnerfeld wie die Teller: ein Gitter mit zwei Reihen zu je fünf, ab elf zwei Felder. Zeigt eine Karte einer Frage mehr als sechs, sind alle Karten dieser Frage Zehnerfelder. Ein Test prüft die Regel.
@@ -73,7 +74,7 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 ![Karte](gestaltung/karte.png)
 
 - **Sieben Orte als runde Bilder,** jedes zeigt ein Ding, das für den Ort steht. Kein Text, keine Schlösser, keine Sterne, kein Fortschritt (E17, 24).
-- **Alle Orte sehen gleich offen aus.** Die Eule fliegt zu dem Ort, den sie vorschlägt. Die Figur des Kindes steht dort, wo es zuletzt war.
+- **Alle Orte sehen gleich offen aus.** Die Eule steht bei dem Ort, den sie vorschlägt. Die Figur des Kindes steht immer an derselben Stelle unten links, nicht dort, wo es zuletzt war: So findet das Kind sich selbst sofort.
 
 ![Start](gestaltung/start.png)
 
@@ -93,7 +94,8 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 | **Fertig** | Eine goldene Klingel mit grünem Knopf. Sie wackelt und leuchtet, sobald das Kind gehandelt hat und innehält. | unten in der Mitte |
 | **Ja oder Nein** | Daumen hoch in Grün, Daumen runter in Grau. Die Richtung zeigt den Unterschied, nicht nur die Farbe. | oben in der Mitte |
 | **Karte** | Gefaltete Karte mit rotem Punkt. | oben links |
-| **Zahl als Antwort** | Helle Karte mit Punktbild. | oben in der Mitte |
+| **Zahl als Antwort** | Helle Karte mit Punktbild, über sechs als Zehnerfeld. Wo nach Keksen gefragt wird, zeigt die Karte Kekse. | oben in der Mitte |
+| **Zahl, die jemand sagt** | Sprechblase mit Punktbild über der Eule oder der Figur. Sie bleibt stehen, solange die Frage gilt. | über der Figur |
 
 **Gelb heißt immer „hier geht es weiter“.** Gelb kommt deshalb in keinem Hintergrund und bei keinem Zählding als Hauptfarbe vor.
 
@@ -126,8 +128,8 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 ## 7. Bewegung
 
 - **Dinge bewegen sich weich und kurz,** höchstens eine Sekunde, mit sanftem Abbremsen (UX 8).
-- **Figuren atmen leicht,** wenn nichts passiert, damit das Bild lebt. Sonst bewegt sich im Hintergrund nichts.
-- **Getipptes antwortet sofort:** Es wird kurz größer und federt zurück (UX 4).
+- **Figuren stehen still,** wenn nichts passiert. Das ursprünglich geplante leichte Atmen ist weggelassen: Ständige Bewegung lenkt ab (E17) und kostet auf günstigen Handys Kraft (27). Im Hintergrund bewegt sich nichts.
+- **Getipptes antwortet sofort** (UX 4): Ein Keks leuchtet und rutscht an seinen Platz, eine Karte bekommt einen gelben Rahmen, dazu ein leises Klicken.
 - **Bei „Bewegung reduzieren“** blendet das Spiel nur ein und aus.
 
 ---
