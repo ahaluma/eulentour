@@ -75,6 +75,18 @@ Beim Umschütten (G4, Prüfen) passte die Behauptung nicht zum Bild: Der Saft wa
 
 Die Frage „Welche Kekse passen?“ (Z12, Anwenden) kam als Schnellprobe, also als allererste Frage zum gerechten Teilen. Dafür ist sie zu schwer. Sie ist jetzt von der Schnellprobe ausgenommen (`"probe": false` in `inhalt/fragen.js`) und kommt erst, wenn das Kind eine andere Form des Teilens sicher kann. Als Probe dient die Vorhersage „Wie viele Kekse für jeden?“.
 
+Danach habe ich die Schnellprobe aller Fähigkeiten in allen Orten geprüft (62 Proben). Als erste Begegnung zu schwer sind auch diese sieben; sie sind ebenfalls ausgenommen und kommen erst im normalen Ablauf, nach einer leichteren Form:
+
+| Frage | Warum zu schwer als erste Frage |
+|---|---|
+| G4 Vorhersagen: Saft umschütten, „Wie hoch dann?“ | Verlangt, dass die Menge beim Umschütten gleich bleibt. Das können viele Kinder erst mit sechs. |
+| G5 Vorhersagen: größere Klötze, „weniger, gleich viele oder mehr?“ | Umgekehrter Zusammenhang: größere Klötze, kleinere Zahl. |
+| Z8 Vorhersagen bei den Perlen: zwei verdeckte Mengen nur nach Gehör vergleichen | Lang, und nichts ist zu sehen. |
+| M4 Anwenden: Fehler in einer Folge aus Stampfen und Klatschen | Lang und nur zu hören. |
+| M6 Anwenden: gleiches Muster mit anderen Dingen | Sehr abstrakt ohne Vorerfahrung mit Mustern. |
+| M7 Anwenden: Welche Kette ist aus diesem Stück? | Ebenso. |
+| R5 Anwenden: Haus bauen ohne Umriss | Die Form mit Umriss sollte zuerst kommen. |
+
 Nach einem Update zeigte das Spiel bis zu zehn Minuten lang die alte Fassung, weil der Browser die Dateien zwischengespeichert hatte. Der Service Worker holt jetzt jede Datei am Zwischenspeicher vorbei.
 
 ### Hilfe bei Stille

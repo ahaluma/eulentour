@@ -124,3 +124,15 @@ test('Die Eule macht Neues einmal vor, Proben und Nachprüfungen nicht (E31)', (
   L.nimmAn(t, 'A');
   assert.equal(waehle(inhalt, t, inhalt.ort.eins, ctx()).vormachen, false);
 });
+
+test('Eine Frage mit "probe": false kommt nicht als Schnellprobe', async () => {
+  const s = neu();
+  inhalt.frage = { ...(inhalt.frage ?? {}), 'A·Vo': { ...(inhalt.frage?.['A·Vo'] ?? {}), probe: false } };
+  assert.ok(!proben(inhalt, s, inhalt.ort.eins).some((p) => `${p.key}·${p.perspektive}` === 'A·Vo'));
+  delete inhalt.frage['A·Vo'].probe;
+  const echt = (await import('../inhalt/index.js')).inhalt;
+  const { neuerStand } = await import('../js/lernstand.js');
+  for (const ort of Object.values(echt.ort)) {
+    for (const p of proben(echt, neuerStand({}), ort)) assert.notEqual(echt.frage[`${p.faehigkeit}·${p.perspektive}`].probe, false, `${p.faehigkeit}·${p.perspektive}`);
+  }
+});

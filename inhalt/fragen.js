@@ -161,7 +161,8 @@ export default [
     "perspektive": "Vo",
     "antwort": "A3",
     "satz": "„In jedem Korb sind {D}. Die Eule zählt sie dir vor. Wer wird mehr haben?“",
-    "szene": "Beide Mengen nur gezählt, nicht sichtbar. Danach aufdecken."
+    "szene": "Beide Mengen nur gezählt, nicht sichtbar. Danach aufdecken.",
+    "probe": false
   },
   {
     "faehigkeit": "Z8",
@@ -652,7 +653,8 @@ export default [
     "perspektive": "An",
     "antwort": "H",
     "satz": "„Hör gut zu: klatsch, stampf, klatsch, stampf, stampf. Wo war der Fehler?“",
-    "szene": "Anderes Material, hier ein Klangmuster mit Bild je Laut."
+    "szene": "Anderes Material, hier ein Klangmuster mit Bild je Laut.",
+    "probe": false
   },
   {
     "faehigkeit": "M5",
@@ -701,7 +703,8 @@ export default [
     "perspektive": "An",
     "antwort": "A3",
     "satz": "„Welche Kette hat das gleiche Muster?“",
-    "szene": "Vorbild und drei Ketten aus anderen Dingen."
+    "szene": "Vorbild und drei Ketten aus anderen Dingen.",
+    "probe": false
   },
   {
     "faehigkeit": "M7",
@@ -729,7 +732,8 @@ export default [
     "perspektive": "An",
     "antwort": "A3",
     "satz": "„Die Eule baut ein Muster aus diesem Stück. Welche Kette ist es?“",
-    "szene": "Kern gegeben, drei lange Ketten."
+    "szene": "Kern gegeben, drei lange Ketten.",
+    "probe": false
   },
   {
     "faehigkeit": "R1",
@@ -862,7 +866,8 @@ export default [
     "perspektive": "An",
     "antwort": "H",
     "satz": "„Bau ein Haus aus diesen Steinen.“ (Vorbild nur als Umriss)",
-    "szene": "Andere Figur, Umriss ohne innere Linien."
+    "szene": "Andere Figur, Umriss ohne innere Linien.",
+    "probe": false
   },
   {
     "faehigkeit": "R6",
@@ -995,7 +1000,8 @@ export default [
     "perspektive": "Vo",
     "antwort": "A3",
     "satz": "„Die Eule schüttet den Saft in den breiten Becher. Wie hoch wird er stehen?“",
-    "szene": "Umschütten erst nach der Antwort."
+    "szene": "Umschütten erst nach der Antwort.",
+    "probe": false
   },
   {
     "faehigkeit": "G4",
@@ -1030,7 +1036,8 @@ export default [
     "perspektive": "Vo",
     "antwort": "A3",
     "satz": "„Die Bank ist {n} Klötze lang. Der Tisch ist länger. Braucht er mehr, weniger oder gleich viele Klötze?“ Später mit größeren Klötzen: „Braucht man davon mehr oder weniger?“",
-    "szene": "Zweites, längeres Ding oder größere Klötze; Anlegen erst nach der Antwort."
+    "szene": "Zweites, längeres Ding oder größere Klötze; Anlegen erst nach der Antwort.",
+    "probe": false
   },
   {
     "faehigkeit": "G5",
