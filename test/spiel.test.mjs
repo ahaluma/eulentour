@@ -116,6 +116,16 @@ test('Zweiter Versuch: nach dem ersten Fehler tritt die falsche Karte zurück, d
   assert.deepEqual(gleich.log, ['vor', 'wahl weg=null', 'ton richtig', 'nickt', 'nach true']);
 });
 
+test('Zweiter Versuch: bei „Was passt nicht dazu?" bleiben alle drei Karten liegen', async () => {
+  const q = { form: 'A3', alle: true, karten: [{}, {}, {}], richtig: 2 };
+  const r = await spieleFrage(q, [0, 2]);
+  assert.deepEqual(r.log, ['vor', 'wahl weg=null', 'schaut', 'Schau noch mal. Zwei sind gleich.', 'wahl weg=null', 'ton richtig', 'nickt', 'nach true']);
+  for (const ort of ['tisch', 'perlen']) {
+    const { erzeuge } = await import(`../js/orte/${ort}.js`);
+    assert.equal(erzeuge('M1·Er', { raum: [3, 5], zufall: () => 0.3, kind: '' }).alle, true, ort);
+  }
+});
+
 test('Zweiter Versuch: eine Handlung beginnt noch einmal von vorn; Ja/Nein und die Einstufung haben nur einen Versuch', async () => {
   const h = await spieleFrage({ form: 'H' }, [false, true]);
   assert.deepEqual(h.log, ['vor', 'schaut', 'Noch mal!', 'vor', 'ton richtig', 'nickt', 'nach true']);

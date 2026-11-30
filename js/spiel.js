@@ -232,7 +232,8 @@ export class Spiel {
     if (!ok && zweiter && zweiterVersuch(q)) {
       s.eulenkopf('schaut');
       if (q.form === 'A3') {
-        await e.sag('Schau noch mal.');
+        // Bei „Was passt nicht dazu?" bleiben alle drei Karten: Mit nur zweien ergäbe die Frage keinen Sinn.
+        await e.sag(q.alle ? 'Schau noch mal. Zwei sind gleich.' : 'Schau noch mal.');
       } else {
         await e.sag('Noch mal!');
         if (this.raus) return null;
@@ -240,7 +241,7 @@ export class Spiel {
         await q.vor(s, e);
       }
       if (this.raus) return null;
-      ok = await this.hoereAntwort(q, { weg: this.wahl, hilfe: true });
+      ok = await this.hoereAntwort(q, { weg: q.alle ? null : this.wahl, hilfe: true });
       this.geholfen = geholfen;
       if (ok === null || this.raus) return null;
     }
@@ -331,7 +332,11 @@ export class Spiel {
       return;
     }
     this.hilfeGegeben = q;
-    if (q.form === 'A3' && s.hilfe?.nimmWeg) {
+    if (q.form === 'A3' && q.alle) {
+      // Hier darf keine Karte fehlen; die Eule sagt, worauf man schaut.
+      this.geholfen = true;
+      e.ruf(`Zwei sind gleich. ${q.kurz}`);
+    } else if (q.form === 'A3' && s.hilfe?.nimmWeg) {
       // drei Bilder auf der Bühne statt drei Karten
       this.geholfen = true;
       await s.hilfe.nimmWeg(q.richtig);
