@@ -39,16 +39,19 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 |---|---|
 | 6 Sekunden | Die Eule wiederholt die Frage in Kurzform. |
 | 14 Sekunden | Die Eule hilft, einmal je Frage. |
-| 34 Sekunden | Das Spiel geht zur Karte zurück. |
+| 34 Sekunden | Die Eule fragt: „Möchtest du eine Pause? Dann gehen wir jetzt zur Karte.“ |
+| 42 Sekunden | Das Spiel geht zur Karte zurück. Der Stand bleibt erhalten. Tippt das Kind vorher, geht es normal weiter. |
 
 Wie die Eule hilft, hängt von der Antwortform ab:
 
 | Antwortform | Hilfe | Zählt die Antwort danach? |
 |---|---|---|
 | Handlung mit Dingen | Die Eule macht den ersten Schritt: Sie legt eins dazu, nimmt eins weg, tippt das erste an oder legt das erste Ding an seinen Platz. „Schau, ich fange an. Mach du weiter.“ | nein |
+| Handlung mit freien Bildern (Ketten, Bauecke, Stöcke) | Das Bild, mit dem es richtig weitergeht, leuchtet: die nächste Perle, der passende Stein, der kleinste Turm, die Kiste mit Klötzen. Beim Auswählen mehrerer Bilder wählt die Eule das erste aus. „Schau, hier geht es weiter.“ | nein |
 | drei Karten | Eine falsche Karte tritt zurück, es bleiben zwei. | nein |
+| drei Bilder auf der Bühne (Ketten, Türme) | Ein falsches Bild tritt zurück. „Eins davon ist es nicht.“ | nein |
 | Ja oder Nein | Beide Daumen pulsieren, die Eule sagt, was sie bedeuten. | ja |
-| zwei Seiten, Tipp auf eine Stelle | Die Eule wiederholt die Frage. | ja |
+| zwei Seiten, ein einziger Tipp auf eine Stelle | Die Eule wiederholt die Frage. Der erste Schritt wäre hier schon die Lösung. | ja |
 
 Eine Antwort nach echter Hilfe zählt weder als richtig noch als falsch (Bauplan 6). In der Einstufung gilt sie als „noch nicht gekonnt“.
 
@@ -225,12 +228,10 @@ Die zwei Buchten sind dieselben Zehnerfelder wie die Teller beim Picknick.
 
 ## Was noch fehlt
 
-1. **Pause anbieten:** Nach langer Stille geht das Spiel ohne Frage zur Karte zurück. Laut UX 5 fragt die Eule vorher, ob das Kind eine Pause möchte.
-2. **Einführung jeder Antwortform** beim ersten Mal (UX 12). Bisher macht die Eule nur neue Fähigkeiten vor.
-3. **Offline** ohne Netz (Service Worker).
-4. **Gäste** ab Zahlenraum 5.
-5. **Hinweis auf der Karte**, an welchem Ort es Neues gibt.
-6. **Hilfe bei Stille an den Ketten, in der Bauecke und bei den Stöcken am Teich:** Dort wiederholt die Eule bisher nur die Frage. Den ersten Schritt macht sie noch nicht vor.
+1. **Einführung jeder Antwortform** beim ersten Mal (UX 12). Bisher macht die Eule nur neue Fähigkeiten vor.
+2. **Offline** ohne Netz (Service Worker).
+3. **Gäste** ab Zahlenraum 5.
+4. **Hinweis auf der Karte**, an welchem Ort es Neues gibt.
 
 ## Was der Prototyp schon gezeigt hat
 

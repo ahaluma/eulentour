@@ -260,6 +260,7 @@ fragen['G1·Ma'] = ({ zufall: z }) => {
       const lage = [...start];
       for (;;) {
         s.stelle(szene(lage));
+        if (lage[0] !== lage[1]) s.tipp = lage[0] > lage[1] ? 0 : 1; // der Stock, der weiter rechts anfängt
         const wahl = await s.waehleDing({ leuchten: false, fertig: true });
         if (wahl === null) break;
         lage[wahl] = (lage[wahl] + 2) % 3; // ein Stück nach links, vom Anfang wieder nach rechts
