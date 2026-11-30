@@ -136,7 +136,7 @@ export class Spiel {
     if (q.form === 'H') {
       await q.zeige(s, e);
     } else {
-      if (q.form === 'A3') {
+      if (q.form === 'A3' && q.karten) {
         s.zeigeKarten(q.karten);
         await s.warte(700);
         s.zeigeKarte(q.richtig);
@@ -159,7 +159,7 @@ export class Spiel {
     s.beiEule = () => e.ruf(q.kurz);
     let ok;
     try {
-      if (q.form === 'A3') ok = (await s.waehleKarte(q.karten)) === q.richtig;
+      if (q.form === 'A3') ok = (await (q.waehle ? q.waehle(s) : s.waehleKarte(q.karten))) === q.richtig;
       else if (q.form === 'JN') ok = (await s.jaNein()) === q.richtig;
       else if (q.form === 'A2') ok = (await (q.waehle ? q.waehle(s) : q.dinge ? s.waehleDing() : s.waehlePlatz())) === q.richtig;
       else ok = await q.tu(s, e);
@@ -172,7 +172,7 @@ export class Spiel {
     s.dran(false);
     if (ok === null || this.raus) return null;
     if (ok) e.ton('richtig');
-    else if (q.form === 'A3') s.zeigeKarte(q.richtig);
+    else if (q.form === 'A3' && q.karten) s.zeigeKarte(q.richtig);
     await q.nach(s, e, ok);
     await s.warte(700);
     return this.raus ? null : ok;
@@ -188,7 +188,7 @@ export class Spiel {
       return;
     }
     this.hilfeGegeben = q;
-    if (q.form === 'A3') {
+    if (q.form === 'A3' && s.hilfe) {
       this.geholfen = true;
       await s.hilfe?.(q.richtig);
       e.ruf(`Eine Karte lege ich weg. ${q.kurz}`);

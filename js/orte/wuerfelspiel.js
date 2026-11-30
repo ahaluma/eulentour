@@ -7,7 +7,7 @@ import { zahl, gross, menge } from '../sprache.js';
 import { zw, muenze, fragen as picknick } from './picknick.js';
 import { fragen as spielplatz, ziffer, AEHNLICH } from './spielplatz.js';
 
-const fragen = {};
+export const fragen = {};
 
 function mische(z, liste) {
   const a = [...liste];
@@ -20,7 +20,7 @@ function mische(z, liste) {
 
 // Leiht eine Frage von einem anderen Ort: stellt die Möbel dieses Orts hin und
 // tauscht Wörter in allem, was die Eule sagt.
-function leihe(quelle, moebel, tausche = (t) => t) {
+export function leihe(quelle, moebel, tausche = (t) => t) {
   return (ctx) => {
     const q = quelle(ctx);
     const eule = (e) => ({ sag: (t) => e.sag(tausche(t)), ruf: (t) => e.ruf(tausche(t)) });
