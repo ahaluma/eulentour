@@ -426,7 +426,7 @@ export class Buehne {
     this.antworten.innerHTML = '';
     const els = karten.map((karte, i) => {
       const x = 800 - breite / 2 + i * (g + abstand);
-      const el = gruppe(this.kartenbild(karte, x, g), 'karte knopf');
+      const el = gruppe(this.kartenbild(karte, x, g, karten.some((k) => k.punkte > 6)), 'karte knopf');
       this.antworten.append(el);
       return el;
     });
@@ -444,8 +444,9 @@ export class Buehne {
     return i;
   }
 
-  kartenbild(karte, x, g) {
-    if (karte.punkte != null) return punktkarte(x, 40, karte.punkte, g, karte.reihe);
+  // feld: Zeigt eine Karte der Frage mehr als sechs, sind alle Karten Zehnerfelder (nie ein Würfel über sechs).
+  kartenbild(karte, x, g, feld = false) {
+    if (karte.punkte != null) return punktkarte(x, 40, karte.punkte, g, feld || karte.reihe);
     if (karte.paar) return paarkarte(x, 40, karte.paar, g);
     return bildkarte(x, 40, karte.bild, g);
   }
@@ -482,7 +483,7 @@ export class Buehne {
     this.antworten.innerHTML = '';
     karten.forEach((karte, i) => {
       const x = 800 - breite / 2 + i * (g + abstand);
-      this.antworten.append(gruppe(this.kartenbild(karte, x, g), 'karte'));
+      this.antworten.append(gruppe(this.kartenbild(karte, x, g, karten.some((k) => k.punkte > 6)), 'karte'));
     });
   }
 

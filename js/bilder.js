@@ -279,15 +279,28 @@ function kartenrahmen(x, y, g) {
   return `<rect x="${x + 4}" y="${y + 8}" width="${g}" height="${g}" rx="${g * 0.18}" fill="#000" opacity=".1"/><rect class="rahmen" x="${x}" y="${y}" width="${g}" height="${g}" rx="${g * 0.18}" fill="${FARBEN.papier}" stroke="${FARBEN.tinte}" stroke-opacity=".15" stroke-width="3"/>`;
 }
 
-// reihe: Punkte in Fünferreihen statt als Würfelbild, auch bei kleinen Zahlen.
-export function punktkarte(x, y, n, g = 190, reihe = false) {
-  let punkte;
-  if (n <= 6 && !reihe) {
-    punkte = WUERFEL[n].map(([dx, dy]) => `<circle cx="${x + g / 2 + dx * g * 0.24}" cy="${y + g / 2 + dy * g * 0.24}" r="${g * 0.085}" fill="${FARBEN.tinte}"/>`).join('');
-  } else {
-    punkte = Array.from({ length: n }, (_, i) => `<circle cx="${x + g * (0.16 + 0.17 * (i % 5))}" cy="${y + g * (n <= 5 ? 0.5 : i < 5 ? 0.38 : 0.62)}" r="${g * 0.065}" fill="${FARBEN.tinte}"/>`).join('');
+// Regel: Ein Würfel zeigt nie mehr als sechs. Bis sechs sieht die Karte aus wie ein Würfel,
+// darüber ist sie ein Zehnerfeld wie die Teller: ein Gitter mit zwei Reihen zu je fünf, ab elf zwei Felder.
+// feld: auch kleine Zahlen als Zehnerfeld zeigen, damit alle Karten einer Frage gleich aussehen.
+export function punktkarte(x, y, n, g = 190, feld = false) {
+  if (n <= 6 && !feld) {
+    const punkte = WUERFEL[n].map(([dx, dy]) => `<circle cx="${x + g / 2 + dx * g * 0.24}" cy="${y + g / 2 + dy * g * 0.24}" r="${g * 0.085}" fill="${FARBEN.tinte}"/>`).join('');
+    return kartenrahmen(x, y, g) + punkte;
   }
-  return kartenrahmen(x, y, g) + punkte;
+  const z = g * 0.16; // Seitenlänge eines Kästchens
+  const felder = n > 10 ? 2 : 1;
+  const zeichne = (i0, y0) => {
+    let aus = `<rect x="${x + g * 0.1}" y="${y0}" width="${z * 5}" height="${z * 2}" rx="${z * 0.2}" fill="#fff" stroke="${FARBEN.tinte}" stroke-opacity=".45" stroke-width="2.5"/>
+      <path d="M${x + g * 0.1} ${y0 + z} h${z * 5}${[1, 2, 3, 4].map((s) => ` M${x + g * 0.1 + s * z} ${y0} v${z * 2}`).join('')}" stroke="${FARBEN.tinte}" stroke-opacity=".3" stroke-width="2"/>`;
+    for (let i = i0; i < Math.min(n, i0 + 10); i += 1) {
+      const k = i - i0;
+      aus += `<circle cx="${x + g * 0.1 + z * (0.5 + (k % 5))}" cy="${y0 + z * (0.5 + Math.floor(k / 5))}" r="${z * 0.36}" fill="${FARBEN.tinte}"/>`;
+    }
+    return aus;
+  };
+  const hoehe = felder * z * 2 + (felder - 1) * z * 0.5;
+  const y0 = y + g / 2 - hoehe / 2;
+  return kartenrahmen(x, y, g) + zeichne(0, y0) + (felder === 2 ? zeichne(10, y0 + z * 2.5) : '');
 }
 
 // Antwortkarte mit zwei Mengen nebeneinander, etwa zwei Teller (Zerlegen).
