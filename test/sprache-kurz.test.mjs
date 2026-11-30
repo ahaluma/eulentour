@@ -40,7 +40,7 @@ test('Die Kurzform jeder Frage hat höchstens 10 Wörter', async () => {
 // Eine Frage braucht ein Verb, sonst klingt sie beim Vorlesen nicht wie eine Frage. Sie beginnt mit
 // dem Verb („Ist alles richtig?“) oder mit einem Fragewort, auf das gleich das Verb folgt oder das ein Verb im Satz hat.
 const FRAGEWORT = /^(Wie|Wer|Was|Wo|Wovon|Welche[rs]?) /;
-const VERB_VORN = /^(Ist|Sind|Stimmt|Passt|Habe|Bin|Bist|Hilfst|Machen|Brauche|Oder sind) /;
+const VERB_VORN = /^(Ist|Sind|Stimmt|Passt|Habe|Bin|Bist|Hilfst|Spielst|Machen|Brauche|Oder sind) /;
 const VERB = /\b(ist|sind|war|waren|hat|hast|haben|kommt|kommen|passt|passen|fehlt|fehlen|steht|stehen|sitzen|sieht|geht|gilt|reicht|füllt|füllen|muss|lande|landest|bekommt|brauchen)\b/;
 
 test('Jede Frage ist ein ganzer Fragesatz mit Verb', () => {

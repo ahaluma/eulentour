@@ -1,5 +1,6 @@
 // Einstieg und Bildschirme: Start, Karte, Ort, schlafende Eule, Elternbereich
 // (docs/ux-leitfaden.md 10 bis 12).
+import { spieleBaumhaus, naechstesSpiel, memoryPaare, merkeMemory } from './baumhaus.js';
 import { inhalt } from '../inhalt/index.js';
 import { FARBEN as F, FIGUREN, SPIELFIGUREN, figur, figurSvg, keks, ding, wuerfel } from './bilder.js';
 import { neuerStand, STUNDE } from './lernstand.js';
@@ -132,6 +133,11 @@ function zeigeKarte(lage) {
 // ---------- Ort
 
 async function spieleOrt(lage, id) {
+  // Nur zum Ausprobieren: ?baumhaus=wuerfeln, memory-3 oder memory-6 führt von jedem Ort direkt ins Baumhaus.
+  if (parameter.get('baumhaus')) {
+    await spieleImBaumhaus(parameter.get('baumhaus'));
+    return zeigeSchlaf();
+  }
   zeige('ort');
   const { KANN, erzeuge } = ORTE[id];
   const buehne = new Buehne($('buehne'), { figurId: kind.figur, zweite: kind.zweite, tuch: kind.zweite ? TUCH : null, eule, kulisse: id });
@@ -142,8 +148,26 @@ async function spieleOrt(lage, id) {
   const ausgang = parameter.has('alle') ? await spiel.zeigeAlle(parameter.get('alle')) : await spiel.spiele();
   eule.schweig();
   sichere();
-  if (ausgang === 'ende') zeigeSchlaf();
+  if (ausgang === 'baumhaus') await spieleImBaumhaus();
+  if (ausgang === 'ende' || ausgang === 'baumhaus') zeigeSchlaf();
   else zeigeKarte(lage);
+}
+
+// ---------- Das geheime Baumhaus: ein Spiel gegen die Eule, nur auf Einladung (baumhaus.js)
+
+async function spieleImBaumhaus(wunsch = null) {
+  zeige('ort');
+  const buehne = new Buehne($('buehne'), { figurId: kind.figur, zweite: kind.zweite, tuch: kind.zweite ? TUCH : null, eule, kulisse: 'baumhaus' });
+  buehne.karte.style.display = 'none'; // das Baumhaus steht nicht auf der Karte; das Spiel ist kurz
+  const b = (kind.stand.profil.baumhaus ??= {});
+  const [name, stufe] = (wunsch ?? naechstesSpiel(b)).split('-');
+  const paare = Number(stufe) || memoryPaare(b, kind.stand.profil.alter);
+  window.eulentour = { buehne };
+  const ausgang = await spieleBaumhaus({ s: buehne, e: eule, name, paare });
+  if (name === 'memory') merkeMemory(b, ausgang);
+  sichere();
+  await eule.sag('Das war lustig! Ich bin müde. Bis bald!');
+  eule.schweig();
 }
 
 // ---------- Pause: Die Eule schläft, es gibt keine Uhr (UX 10).

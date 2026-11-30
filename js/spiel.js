@@ -4,6 +4,7 @@ import { werte, merkeVorgemacht, istOffen, istGemeistert, schluessel, sitzungErl
 import { neueEinstufung } from './einstufung.js';
 import { waehle } from './auswahl.js';
 import { Abbruch } from './buehne.js';
+import { ladeEin } from './baumhaus.js';
 import { ORTE, waehleGeschichte, erzaehle, rateGaeste, RATEN_AB } from './geschichte.js';
 import { figur } from './bilder.js';
 
@@ -95,7 +96,8 @@ export class Spiel {
     this.s.abbrechen();
   }
 
-  // Spielt, bis die Sitzung endet ('ende'), das Kind zur Karte geht ('karte')
+  // Spielt, bis die Sitzung endet ('ende', oder 'baumhaus', wenn die Eule danach noch zum Spiel einlädt),
+  // das Kind zur Karte geht ('karte')
   // oder lange nichts passiert ('pause').
   async spiele() {
     const { stand, inhalt } = this;
@@ -115,6 +117,7 @@ export class Spiel {
         this.sichere();
         this.s.leere();
         await this.schliesseAb();
+        if (await this.ladeInsBaumhaus()) return 'baumhaus';
         await this.eule.sag(`${ORT_SATZ[this.ort.id]?.[1] ?? 'Das war schön heute!'} Ich bin müde. Bis bald!`);
         return 'ende';
       }
@@ -222,6 +225,28 @@ export class Spiel {
     if (!ORTE[this.ort.id]) return;
     this.s.zeigeAbschluss();
     await this.eule.sag(erzaehle(this.geschichte()).ende);
+  }
+
+  // Manchmal lädt die Eule am Ende der Sitzung in ihr geheimes Baumhaus ein (baumhaus.js). Das Kind darf
+  // ablehnen; antwortet es nicht, endet die Sitzung wie sonst. Meldet, ob es ins Baumhaus geht.
+  async ladeInsBaumhaus() {
+    const b = (this.stand.profil.baumhaus ??= {});
+    const heute = ladeEin(b, this.zufall);
+    this.sichere();
+    if (!heute) return false;
+    this.s.leere();
+    await this.eule.sag('Psst! Spielst du mit mir im Baumhaus?');
+    if (this.raus) return false;
+    const genug = setTimeout(() => this.s.wartend?.abbrechen(), STILLE.frage);
+    let ja = false;
+    try {
+      ja = await this.s.jaNein();
+    } catch (fehler) {
+      if (!(fehler instanceof Abbruch)) throw fehler;
+    }
+    clearTimeout(genug);
+    this.s.leere();
+    return ja && !this.raus;
   }
 
   // Das versteckte Muster wird zum Spiel: Ab dem sechsten Besuch fragt die Eule manchmal, wer heute kommt.
