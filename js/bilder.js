@@ -181,6 +181,7 @@ const DING = {
   loeffel: (r) => `<rect x="${-0.1 * r}" y="${-0.1 * r}" width="${0.2 * r}" height="${1.05 * r}" rx="${0.1 * r}" fill="#8E9BA8"/><ellipse cy="${-0.5 * r}" rx="${0.36 * r}" ry="${0.48 * r}" fill="#A9B5C1" stroke="#8E9BA8" stroke-width="${r * 0.07}"/><ellipse cx="${-0.08 * r}" cy="${-0.58 * r}" rx="${0.12 * r}" ry="${0.2 * r}" fill="#fff" opacity=".5"/>`,
   kuchen: (r) => `<path d="M${-0.85 * r} ${0.55 * r} Q0 ${0.95 * r} ${0.85 * r} ${0.55 * r} L0 ${-0.9 * r} Z" fill="#F3C969" stroke="#D9A441" stroke-width="${r * 0.07}" stroke-linejoin="round"/><path d="M${-0.62 * r} ${0.42 * r} Q0 ${0.72 * r} ${0.62 * r} ${0.42 * r}" fill="none" stroke="#F27FA8" stroke-width="${r * 0.16}" stroke-linecap="round"/><circle cy="${-0.12 * r}" r="${r * 0.15}" fill="#E0465A"/>`,
   vogel: (r) => `<ellipse cy="${0.15 * r}" rx="${0.78 * r}" ry="${0.62 * r}" fill="#4AA3C7"/><circle cx="${-0.38 * r}" cy="${-0.45 * r}" r="${0.42 * r}" fill="#4AA3C7"/><path d="M${0.2 * r} ${0.1 * r} Q${0.95 * r} ${-0.5 * r} ${1.02 * r} ${0.3 * r} Q${0.6 * r} ${0.55 * r} ${0.2 * r} ${0.1 * r} Z" fill="#2F82A6"/><path d="M${-0.78 * r} ${-0.5 * r} L${-1.08 * r} ${-0.38 * r} L${-0.76 * r} ${-0.3 * r} Z" fill="#F2A33A"/><circle cx="${-0.46 * r}" cy="${-0.52 * r}" r="${0.09 * r}" fill="${T}"/><path d="M${-0.2 * r} ${0.75 * r} v${0.2 * r} M${0.2 * r} ${0.75 * r} v${0.2 * r}" stroke="#F2A33A" stroke-width="${0.09 * r}" stroke-linecap="round"/>`,
+  stein: (r) => `<circle cy="${r * 0.1}" r="${r * 0.9}" fill="#000" opacity=".14"/><circle r="${r * 0.9}" fill="#F25F5C"/><circle r="${r * 0.62}" fill="none" stroke="#fff" stroke-width="${r * 0.1}" opacity=".55"/>`,
   gast: (r) => `<circle cy="${r * 0.08}" r="${r * 0.92}" fill="#000" opacity=".12"/><circle r="${r * 0.92}" fill="#F6C445"/><circle cx="${-0.32 * r}" cy="${-0.15 * r}" r="${r * 0.11}" fill="${T}"/><circle cx="${0.32 * r}" cy="${-0.15 * r}" r="${r * 0.11}" fill="${T}"/><path d="M${-0.36 * r} ${0.25 * r} Q0 ${0.62 * r} ${0.36 * r} ${0.25 * r}" fill="none" stroke="${T}" stroke-width="${r * 0.1}" stroke-linecap="round"/>`,
 };
 
@@ -199,6 +200,12 @@ export const FORMDING = {
   Viereck: `<rect x="24" y="44" width="152" height="152" rx="6" fill="#F27FA8"/><rect x="40" y="60" width="120" height="120" fill="none" stroke="#fff" stroke-width="6" opacity=".7"/>`,
   Dreieck: `<path d="M20 196 H180 L100 44 Z" fill="#F3D9A4" stroke="#C98A4B" stroke-width="12" stroke-linejoin="round"/><path d="M52 176 H148 L100 86 Z" fill="#8CC66B" opacity=".75"/>`,
 };
+
+// Ein großer Würfel mit n Augen und der Becher, der ihn verdeckt, im Raster 200 × 240.
+export function wuerfel(n) {
+  return `<rect x="14" y="38" width="180" height="180" rx="34" fill="#000" opacity=".1"/><rect x="10" y="30" width="180" height="180" rx="34" fill="#fff" stroke="${FARBEN.tellerRand}" stroke-width="5"/>${WUERFEL[n].map(([dx, dy]) => `<circle cx="${100 + dx * 48}" cy="${120 + dy * 48}" r="19" fill="${T}"/>`).join('')}`;
+}
+export const WUERFELBECHER = `<path d="M30 30 H170 L190 214 Q100 236 10 214 Z" fill="#8A6248"/><path d="M30 30 H170 L173 58 Q100 72 27 58 Z" fill="#6E4C37"/><path d="M52 90 L44 190" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".25"/>`;
 
 // Die Maus, die sich in der Küche versteckt (R1 bis R3). Um den Nullpunkt, etwa 90 breit.
 export function maus() {
@@ -244,12 +251,13 @@ function kartenrahmen(x, y, g) {
   return `<rect x="${x + 4}" y="${y + 8}" width="${g}" height="${g}" rx="${g * 0.18}" fill="#000" opacity=".1"/><rect class="rahmen" x="${x}" y="${y}" width="${g}" height="${g}" rx="${g * 0.18}" fill="${FARBEN.papier}" stroke="${FARBEN.tinte}" stroke-opacity=".15" stroke-width="3"/>`;
 }
 
-export function punktkarte(x, y, n, g = 190) {
+// reihe: Punkte in Fünferreihen statt als Würfelbild, auch bei kleinen Zahlen.
+export function punktkarte(x, y, n, g = 190, reihe = false) {
   let punkte;
-  if (n <= 6) {
+  if (n <= 6 && !reihe) {
     punkte = WUERFEL[n].map(([dx, dy]) => `<circle cx="${x + g / 2 + dx * g * 0.24}" cy="${y + g / 2 + dy * g * 0.24}" r="${g * 0.085}" fill="${FARBEN.tinte}"/>`).join('');
   } else {
-    punkte = Array.from({ length: n }, (_, i) => `<circle cx="${x + g * (0.16 + 0.17 * (i % 5))}" cy="${y + g * (i < 5 ? 0.38 : 0.62)}" r="${g * 0.065}" fill="${FARBEN.tinte}"/>`).join('');
+    punkte = Array.from({ length: n }, (_, i) => `<circle cx="${x + g * (0.16 + 0.17 * (i % 5))}" cy="${y + g * (n <= 5 ? 0.5 : i < 5 ? 0.38 : 0.62)}" r="${g * 0.065}" fill="${FARBEN.tinte}"/>`).join('');
   }
   return kartenrahmen(x, y, g) + punkte;
 }

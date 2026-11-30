@@ -1,7 +1,7 @@
 // Einstieg und Bildschirme: Start, Karte, Ort, schlafende Eule, Elternbereich
 // (docs/ux-leitfaden.md 10 bis 12).
 import { inhalt } from '../inhalt/index.js';
-import { FARBEN as F, FIGUREN, SPIELFIGUREN, figur, figurSvg, keks, ding } from './bilder.js';
+import { FARBEN as F, FIGUREN, SPIELFIGUREN, figur, figurSvg, keks, ding, wuerfel } from './bilder.js';
 import { neuerStand, STUNDE } from './lernstand.js';
 import { nachAlter } from './einstufung.js';
 import { lade, speichere } from './speicher.js';
@@ -11,9 +11,10 @@ import { Spiel, sitzungsLage, gebauterOrt } from './spiel.js';
 import * as picknick from './orte/picknick.js';
 import * as tisch from './orte/tisch.js';
 import * as spielplatz from './orte/spielplatz.js';
+import * as wuerfelspiel from './orte/wuerfelspiel.js';
 
 // Die gebauten Orte, in der Reihenfolge auf der Karte.
-const ORTE = { picknick, tisch, spielplatz };
+const ORTE = { picknick, tisch, spielplatz, wuerfelspiel };
 
 const TUCH = '#F25F5C';
 const parameter = new URLSearchParams(location.search);
@@ -73,7 +74,7 @@ function waehleKind(p) {
   return zeigeKarte(lage);
 }
 
-// ---------- Karte: drei Orte. Tisch und Spielplatz kommen dazu, sobald das Kind eingestuft ist
+// ---------- Karte: vier Orte. Alle außer dem Picknick kommen dazu, sobald das Kind eingestuft ist
 // (die ersten Fragen stellt die Eule immer beim Picknick).
 
 const ORTSBILD = {
@@ -85,14 +86,17 @@ const ORTSBILD = {
     <path d="M-150 120 V-90 M-104 120 V-90 M-150 -40 H-104 M-150 10 H-104 M-150 60 H-104" stroke="#8E9BA8" stroke-width="10" stroke-linecap="round"/>
     <path d="M-104 -84 Q-30 -70 0 40 Q16 100 60 116" fill="none" stroke="#F25F5C" stroke-width="26" stroke-linecap="round"/>
     ${[0, 1, 2].map((i) => `<rect x="${52 + i * 44}" y="20" width="40" height="44" rx="8" fill="${F.papier}" stroke="${F.tinte}" stroke-opacity=".3" stroke-width="4"/><text x="${72 + i * 44}" y="54" font-size="28" font-weight="700" text-anchor="middle" fill="${F.tinte}" opacity=".6" font-family="system-ui, sans-serif">${i + 1}</text>`).join('')}`,
+  wuerfelspiel: `<rect x="-190" y="40" width="380" height="110" rx="24" fill="#8CC6A0" stroke="#6BAA84" stroke-width="8"/>
+    ${[0, 1, 2, 3, 4].map((i) => `<rect x="${-170 + i * 70}" y="64" width="60" height="62" rx="10" fill="${F.papier}" stroke="${F.tinte}" stroke-opacity=".25" stroke-width="4"/>`).join('')}
+    <g transform="translate(-74 -150) scale(.74)">${wuerfel(5)}</g>`,
 };
 
 function zeigeKarte(lage) {
   const svg = $('karte').querySelector('svg');
   const offen = Object.keys(ORTE).filter((id) => id === 'picknick' || kind.stand.profil.eingestuft);
   const n = offen.length;
-  const mitten = n === 1 ? [[800, 470]] : n === 2 ? [[610, 500], [1190, 500]] : [[470, 560], [860, 420], [1250, 560]];
-  const g = [1, 0.86, 0.66][n - 1];
+  const mitten = n === 1 ? [[800, 470]] : n === 2 ? [[610, 500], [1190, 500]] : n === 3 ? [[470, 560], [860, 420], [1250, 560]] : [[440, 600], [740, 380], [1060, 620], [1360, 400]];
+  const g = [1, 0.86, 0.66, 0.56][n - 1];
   const weg = mitten.map(([x, y]) => `${x} ${y}`).join(' L');
   svg.innerHTML = `
     <rect width="1600" height="900" fill="${F.wiese}"/>
@@ -101,8 +105,8 @@ function zeigeKarte(lage) {
     ${n > 1 ? `<path d="M${weg}" fill="none" stroke="${F.decke}" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
     ${offen.map((id, i) => `<g id="zu-${id}" class="knopf" transform="translate(${mitten[i][0]} ${mitten[i][1]}) scale(${g})">
       <ellipse cy="246" rx="230" ry="26" fill="#000" opacity=".08"/><circle r="250" fill="${F.papier}" stroke="#fff" stroke-width="14"/>${ORTSBILD[id]}</g>`).join('')}
-    ${an(n === 1 ? 870 : n === 2 ? 810 : 1180, n === 1 ? 110 : 60, 0.9, figur('eule'))}
-    ${an(n === 1 ? 380 : 30, n === 3 ? 600 : 560, n === 3 ? 1.1 : 1.2, bildVon(kind))}`;
+    ${an(n === 1 ? 870 : n === 2 ? 810 : n === 3 ? 1180 : 960, n === 1 ? 110 : n === 4 ? 30 : 60, 0.9, figur('eule'))}
+    ${an(n === 1 ? 380 : 30, n >= 3 ? 600 : 560, n >= 3 ? 1.1 : 1.2, bildVon(kind))}`;
   for (const id of offen) tippe(svg.querySelector(`#zu-${id}`), () => spieleOrt(lage, id));
   zeige('karte');
 }

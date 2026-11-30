@@ -1,5 +1,6 @@
 // Wörter und Satzbausteine. Immer dieselben Wörter für dasselbe (E5).
-const ZAHL = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
+const ZAHL = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf',
+  'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn', 'zwanzig'];
 
 export function zahl(n) {
   return ZAHL[n];
@@ -18,6 +19,7 @@ export function gross(text) {
 // Dasselbe für die Dinge am Tisch: „einen Teller“, „ein Teller“, „drei Teller“.
 const DING = {
   keks: ['einen Keks', 'ein Keks', 'Kekse', 'jeden Keks'],
+  stein: ['einen Stein', 'ein Stein', 'Steine', 'jeden Stein'],
   teller: ['einen Teller', 'ein Teller', 'Teller', 'jeden Teller'],
   becher: ['einen Becher', 'ein Becher', 'Becher', 'jeden Becher'],
   loeffel: ['einen Löffel', 'ein Löffel', 'Löffel', 'jeden Löffel'],

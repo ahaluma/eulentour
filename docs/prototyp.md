@@ -1,6 +1,6 @@
 # Prototyp: Stand
 
-Der Prototyp ist Meilenstein 3 aus dem [Bauplan](bauplan.md): das Picknick, spielbar im Browser und auf dem Handy. Dazu kommen der Küchentisch („Tisch decken“) und der Spielplatz.
+Der Prototyp ist Meilenstein 3 aus dem [Bauplan](bauplan.md): das Picknick, spielbar im Browser und auf dem Handy. Dazu kommen der Küchentisch („Tisch decken“), der Spielplatz und das Würfelspiel.
 
 ## Ausprobieren
 
@@ -24,7 +24,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 | Teil | Stand |
 |---|---|
 | Start mit den Figuren der Kinder, Elternsperre, Elternbereich | gebaut |
-| Karte | gebaut, mit drei Orten. Tisch und Spielplatz erscheinen, sobald die Einstufung im Picknick vorbei ist. |
+| Karte | gebaut, mit vier Orten. Tisch, Spielplatz und Würfelspiel erscheinen, sobald die Einstufung im Picknick vorbei ist. |
 | Einstufung im Picknick | gebaut: „Gib der Eule n Kekse“ und „Wer hat mehr?“ |
 | Auswahl der nächsten Frage, Lernstand, Wiederholungen | gebaut, das ist der Rechenkern aus Meilenstein 1 |
 | Vormachen bei neuen Fähigkeiten (E31) | gebaut |
@@ -116,6 +116,24 @@ Alle 19 Fragen aus den zehn Handlungen des Spielplatzes sind gebaut. Neu ist das
 
 Die anderen Tiere auf dem Spielplatz sind die Spielfiguren außer der eigenen. Bank und Zaun sind eine Reihe mit zehn Plätzen und einer Lücke nach dem fünften.
 
+### Fragen beim Würfelspiel
+
+Alle 18 Fragen aus den acht Handlungen des Würfelspiels sind gebaut. Gezählt werden rote Spielsteine. Die Bahn auf dem Spielbrett ist dieselbe wie das Hüpfkästchen.
+
+| Fähigkeit | Perspektiven | Lage |
+|---|---|---|
+| Z2 Kleine Mengen auf einen Blick | Erkennen | Der Würfel ist eine Sekunde zu sehen, dann kommt der Becher darüber |
+| Z13 Strukturiert erfassen | Erkennen, Prüfen | dasselbe mit vier bis sechs Augen |
+| Z3 Zahlwortreihe | Machen, Prüfen | Spielsteine |
+| Z4 Eins-zu-eins zählen | Machen, Prüfen | Spielsteine |
+| Z9 Eins mehr, eins weniger | Machen | Spielsteine |
+| Z10 Zahlenbahn | Machen, Erkennen, Vorhersagen, Prüfen | Spielbrett |
+| Z18 Weiterzählen | Anwenden | Die Felder vor der Figur sind zugedeckt |
+| Z20 Ziffern | Machen, Erkennen, Prüfen | Schilder mit Ziffern |
+| Z21 Zählen bis 20 | Machen, Prüfen | beide Zehnerfelder, 11 bis 20 Steine |
+
+Fragen, die es an einem anderen Ort schon gibt (Z3, Z4, Z9 vom Picknick, Z10 vom Spielplatz), sind hier dieselben mit anderen Dingen und Wörtern.
+
 ### Wo der Prototyp von der Beschreibung abweicht
 
 | Frage | In [fragen.md](fragen.md) | Im Prototyp | Grund |
@@ -131,6 +149,10 @@ Die anderen Tiere auf dem Spielplatz sind die Spielfiguren außer der eigenen. B
 | R3 Erkennen | „Ist die Tasse links oder rechts vom Teller?“ | „Welcher Becher steht links vom Teller?“ mit einem Becher auf jeder Seite | Eine Antwort „links“ lässt sich ohne Lesen nur durch Zeigen geben. |
 | Z8 Anwenden | „Jedes Kind will einen Becher. Reichen die Becher?“ | „Wovon sind es mehr, Teller oder Becher? Oder gleich viele?“ | Die Antwortform hat drei Karten; so passt die Frage dazu. |
 | Z19 Anwenden | Kinder und Stühle | Teller und Becher | dieselben Dinge wie in der Handlung davor |
+| Z2, Z13 (Würfelspiel) | Antwort mit Würfelbildern | Antwortkarten zeigen die Punkte in einer Reihe | Sonst vergliche das Kind nur zwei gleiche Bilder. |
+| Würfelspiel | Felder zeigen Punkte, ab Z20 Ziffern | Felder zeigen immer Ziffern | Zehn Punkte passen nicht lesbar in ein Feld. Das Kind muss die Ziffern nicht lesen. |
+| Z21 | lange Bahn bis 20 | zwei Zehnerfelder mit 11 bis 20 Steinen | Zwanzig Felder nebeneinander wären auf dem Handy zu klein zum Tippen. |
+| Würfelspiel | „Wer zuerst am Ende ist, darf das nächste Spiel aussuchen.“ | kein durchgehendes Spiel, einzelne Fragen | Die Auswahl der Fragen folgt dem Lernstand, nicht dem Spielverlauf. |
 | Z10 Machen | „Geh n Felder weiter“ | Jeder Tipp auf ein Feld weiter vorn ist ein Hüpfer, ein Tipp dahinter geht einen zurück | So macht das Kind jeden Schritt selbst, und die Eule nennt jedes Feld. |
 | Z10 Vorhersagen | „Wo wird sie landen?“ | Antwort mit drei Punktbildern | Ziffern kommen erst mit Z20 (E6). Die Felder tragen Ziffern, das Kind muss sie aber nicht lesen. |
 | Z20 Anwenden | „Der Bus mit der Nummer 4“ | „Spring auf die Vier!“ mit drei Ziffernkarten | passt zum Hüpfkästchen (situationen.md) |
@@ -143,7 +165,7 @@ Die anderen Tiere auf dem Spielplatz sind die Spielfiguren außer der eigenen. B
 2. **Einführung jeder Antwortform** beim ersten Mal (UX 12). Bisher macht die Eule nur neue Fähigkeiten vor.
 3. **Offline** ohne Netz (Service Worker).
 4. **Gäste** ab Zahlenraum 5.
-5. **Die anderen vier Orte.**
+5. **Die anderen drei Orte:** Perlen fädeln, Bauecke, Teich im Park.
 6. **Hinweis auf der Karte**, an welchem Ort es Neues gibt.
 
 ## Was der Prototyp schon gezeigt hat
