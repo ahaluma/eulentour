@@ -1,0 +1,203 @@
+// Einstieg und Bildschirme: Start, Karte, Ort, schlafende Eule, Elternbereich
+// (docs/ux-leitfaden.md 10 bis 12).
+import { inhalt } from '../inhalt/index.js';
+import { FARBEN as F, FIGUREN, SPIELFIGUREN, figur, figurSvg, keks } from './bilder.js';
+import { neuerStand, STUNDE } from './lernstand.js';
+import { nachAlter } from './einstufung.js';
+import { lade, speichere } from './speicher.js';
+import { Eule } from './eule.js';
+import { Buehne } from './buehne.js';
+import { Spiel, sitzungsLage, gebauterOrt } from './spiel.js';
+import { KANN, erzeuge } from './orte/picknick.js';
+
+const TUCH = '#F25F5C';
+const parameter = new URLSearchParams(location.search);
+const schnell = parameter.has('schnell'); // nur für Tests: keine Sprache, kaum Pausen
+const daten = lade();
+const sichere = () => speichere(daten);
+const $ = (id) => document.getElementById(id);
+const eule = new Eule({ untertitel: $('untertitel'), tempo: schnell ? 0.02 : 1, stumm: schnell });
+eule.zeigeText = daten.einstellungen.untertitel || parameter.has('text');
+let kind = null; // das gewählte Profil
+
+function zeige(id) {
+  for (const el of document.querySelectorAll('.schirm')) el.classList.toggle('an', el.id === id);
+}
+
+function tippe(el, fn) {
+  el.addEventListener('pointerdown', (ev) => {
+    if (!ev.isPrimary) return;
+    if (ev.pointerType === 'touch') document.documentElement.requestFullscreen?.().catch(() => {});
+    fn(ev);
+  });
+}
+
+const an = (x, y, s, inhaltSvg, klasse = '') => `<g class="${klasse}" transform="translate(${x} ${y}) scale(${s})">${inhaltSvg}</g>`;
+const bildVon = (p, opt = {}) => figur(p.figur, { zweite: p.zweite, tuch: p.zweite ? TUCH : null, ...opt });
+const wiese = `
+  <rect width="1600" height="900" fill="${F.himmel}"/>
+  <circle cx="1380" cy="130" r="70" fill="#FFF3C4"/>
+  <path d="M0 420 Q400 300 800 400 T1600 360 V900 H0 Z" fill="${F.wieseDunkel}" opacity=".6"/>
+  <path d="M0 470 Q500 400 900 460 T1600 440 V900 H0 Z" fill="${F.wiese}"/>`;
+const elternzeichen = `<g id="zu-eltern" class="knopf" transform="translate(1470 40)"><rect width="90" height="90" rx="22" fill="${F.papier}" stroke="${F.tinte}" stroke-opacity=".15" stroke-width="3"/><circle cx="34" cy="34" r="12" fill="${F.tinte}" opacity=".55"/><path d="M14 72 q20 -34 40 0 Z" fill="${F.tinte}" opacity=".55"/><circle cx="62" cy="44" r="9" fill="${F.tinte}" opacity=".35"/><path d="M48 72 q14 -24 28 0 Z" fill="${F.tinte}" opacity=".35"/></g>`;
+
+// ---------- Start: Jedes Kind tippt auf seine Figur.
+
+function zeigeStart() {
+  kind = null;
+  if (!daten.profile.length) return zeigeEltern(true);
+  const svg = $('start').querySelector('svg');
+  const n = daten.profile.length;
+  const groesse = n <= 3 ? 2.1 : 1.5;
+  const breite = 200 * groesse;
+  const luecke = (1600 - n * breite) / (n + 1);
+  svg.innerHTML = `${wiese}${an(40, 30, 0.8, figur('eule'))}${elternzeichen}${daten.profile
+    .map((p, i) => an(luecke + i * (breite + luecke), 820 - 240 * groesse, groesse, bildVon(p), `knopf profil-${i}`)).join('')}`;
+  daten.profile.forEach((p, i) => tippe(svg.querySelector(`.profil-${i}`), () => waehleKind(p)));
+  tippe(svg.querySelector('#zu-eltern'), () => zeigeEltern(false));
+  zeige('start');
+  return undefined;
+}
+
+function waehleKind(p) {
+  kind = p;
+  const lage = sitzungsLage(p.stand, Date.now(), daten.einstellungen.minuten * 60000);
+  sichere();
+  if (!lage) return zeigeSchlaf();
+  return zeigeKarte(lage);
+}
+
+// ---------- Karte: im Prototyp mit einem Ort.
+
+function zeigeKarte(lage) {
+  const svg = $('karte').querySelector('svg');
+  svg.innerHTML = `
+    <rect width="1600" height="900" fill="${F.wiese}"/>
+    <path d="M0 0 H1600 V120 Q1200 190 800 130 T0 150 Z" fill="${F.himmel}"/>
+    <g fill="${F.wieseDunkel}" opacity=".7"><circle cx="220" cy="560" r="70"/><circle cx="1420" cy="700" r="80"/><circle cx="1280" cy="300" r="50"/></g>
+    <g id="zum-picknick" class="knopf" transform="translate(800 470)">
+      <ellipse cy="246" rx="230" ry="26" fill="#000" opacity=".08"/><circle r="250" fill="${F.papier}" stroke="#fff" stroke-width="14"/>
+      <path d="M-150 10 H150 L190 130 H-190 Z" fill="${F.decke}" stroke="${F.deckeStreifen}" stroke-width="10"/>${keks(-56, 48, 42)}${keks(52, 66, 42)}
+    </g>
+    ${an(870, 110, 0.9, figur('eule'))}
+    ${an(380, 520, 1.2, bildVon(kind))}`;
+  tippe(svg.querySelector('#zum-picknick'), () => spieleOrt(lage));
+  zeige('karte');
+}
+
+// ---------- Ort
+
+async function spieleOrt(lage) {
+  zeige('ort');
+  const buehne = new Buehne($('buehne'), { figurId: kind.figur, zweite: kind.zweite, tuch: kind.zweite ? TUCH : null, eule });
+  const spiel = new Spiel({
+    inhalt, ort: gebauterOrt(inhalt.ort.picknick, KANN), erzeuge, stand: kind.stand, lage, buehne, eule, kindBild: bildVon(kind), sichere,
+  });
+  window.eulentour = { spiel, buehne }; // zum Ausprobieren und für Tests
+  const ausgang = await spiel.spiele();
+  eule.schweig();
+  sichere();
+  if (ausgang === 'ende') zeigeSchlaf();
+  else zeigeKarte(lage);
+}
+
+// ---------- Pause: Die Eule schläft, es gibt keine Uhr (UX 10).
+
+function zeigeSchlaf() {
+  const svg = $('schlaf').querySelector('svg');
+  svg.innerHTML = `
+    <rect width="1600" height="900" fill="#C9D6E8"/>
+    <circle cx="1320" cy="150" r="60" fill="#FFF3C4"/><circle cx="1345" cy="135" r="52" fill="#C9D6E8"/>
+    <path d="M0 520 Q500 440 900 500 T1600 480 V900 H0 Z" fill="#B4CDA6"/>
+    ${an(520, 380, 1.7, figur('eule', { schlaeft: true }), 'knopf eule')}
+    ${kind ? an(880, 430, 1.5, bildVon(kind)) : ''}
+    ${elternzeichen}`;
+  tippe(svg.querySelector('#zu-eltern'), () => zeigeEltern(false));
+  zeige('schlaf');
+}
+
+// ---------- Elternbereich
+
+const WORTE = ['Eins', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun'];
+
+function zeigeEltern(ohneSperre) {
+  const innen = $('eltern').querySelector('.innen');
+  zeige('eltern');
+  if (ohneSperre) return zeigeElternInhalt(innen);
+  // Elternsperre: Zahlwörter lesen (UX 11).
+  const a = Math.floor(Math.random() * 9);
+  const b = (a + 1 + Math.floor(Math.random() * 8)) % 9;
+  let schritt = 0;
+  innen.innerHTML = `<h1>Für Eltern</h1><p>Tippe auf <b>${WORTE[a]}</b>, dann auf <b>${WORTE[b]}</b>.</p>
+    <div class="reihe tor">${[...WORTE].sort(() => Math.random() - 0.5).map((w) => `<button data-w="${w}">${w}</button>`).join('')}</div>
+    <p><button id="zurueck">Zurück</button></p>`;
+  for (const knopf of innen.querySelectorAll('.tor button')) {
+    knopf.onclick = () => {
+      if (knopf.dataset.w === WORTE[[a, b][schritt]]) {
+        schritt += 1;
+        if (schritt === 2) zeigeElternInhalt(innen);
+      } else {
+        zeigeStart();
+      }
+    };
+  }
+  innen.querySelector('#zurueck').onclick = zeigeStart;
+  return undefined;
+}
+
+function zeigeElternInhalt(innen) {
+  let wahl = null;
+  const frei = (id) => daten.profile.filter((p) => p.figur === id).length < 2;
+  const ort = inhalt.ort.picknick;
+  const male = () => {
+    innen.innerHTML = `<h1>Für Eltern</h1>
+      <h2>Kinder auf diesem Gerät</h2>
+      ${daten.profile.map((p, i) => `<div class="profil">${figurSvg(p.figur, { zweite: p.zweite, tuch: p.zweite ? TUCH : null })}
+        <span>${FIGUREN[p.figur].name}, ${p.stand.profil.alter} Jahre</span> <button data-weg="${i}">Löschen</button></div>`).join('') || '<p class="hinweis">Noch kein Kind angelegt.</p>'}
+      <h2>Neues Kind</h2>
+      <p>Wählen Sie zusammen mit Ihrem Kind eine Figur.</p>
+      <div class="reihe">${SPIELFIGUREN.map((id) => `<button class="figur ${wahl === id ? 'gewaehlt' : ''}" data-figur="${id}" ${frei(id) ? '' : 'disabled'} aria-label="${FIGUREN[id].name}">
+        ${figurSvg(id, { zweite: daten.profile.some((p) => p.figur === id), tuch: daten.profile.some((p) => p.figur === id) ? TUCH : null })}</button>`).join('')}</div>
+      <p class="reihe"><label>Alter: <select id="alter">${[3, 4, 5, 6].map((a) => `<option value="${a}" ${a === 4 ? 'selected' : ''}>${a} Jahre</option>`).join('')}</select></label>
+        <button id="anlegen" class="haupt" ${wahl ? '' : 'disabled'}>Kind anlegen</button></p>
+      <h2>Einstellungen</h2>
+      <p class="reihe"><label>Länge einer Sitzung: <select id="minuten">${[5, 10, 15].map((m) => `<option value="${m}" ${m === daten.einstellungen.minuten ? 'selected' : ''}>${m} Minuten</option>`).join('')}</select></label></p>
+      <p><label><input type="checkbox" id="text" ${daten.einstellungen.untertitel ? 'checked' : ''}> Sätze der Eule auch als Text zeigen</label></p>
+      <p><button id="pause-weg">Pause überspringen</button> <span class="hinweis">Nur im Prototyp, zum Ausprobieren.</span></p>
+      <h2>${ort.name}</h2>
+      <p>${ort.eltern.satz}</p><p class="hinweis">${ort.eltern.vorschlag}</p>
+      <p><button id="fertig" class="haupt" ${daten.profile.length ? '' : 'disabled'}>Zum Spiel</button></p>`;
+    for (const k of innen.querySelectorAll('[data-figur]')) k.onclick = () => { wahl = k.dataset.figur; male(); };
+    for (const k of innen.querySelectorAll('[data-weg]')) {
+      k.onclick = () => {
+        if (!confirm('Dieses Kind und seinen Lernstand löschen?')) return;
+        daten.profile.splice(Number(k.dataset.weg), 1);
+        sichere();
+        male();
+      };
+    }
+    innen.querySelector('#anlegen').onclick = () => {
+      const alter = Number(innen.querySelector('#alter').value);
+      const stand = neuerStand({ figur: wahl, alter, angelegt: new Date().toISOString().slice(0, 10) });
+      nachAlter(inhalt, stand, alter);
+      daten.profile.push({ figur: wahl, zweite: daten.profile.some((p) => p.figur === wahl), stand });
+      wahl = null;
+      sichere();
+      male();
+    };
+    innen.querySelector('#minuten').onchange = (ev) => { daten.einstellungen.minuten = Number(ev.target.value); sichere(); };
+    innen.querySelector('#text').onchange = (ev) => { daten.einstellungen.untertitel = ev.target.checked; eule.zeigeText = ev.target.checked; sichere(); };
+    innen.querySelector('#pause-weg').onclick = () => {
+      for (const p of daten.profile) {
+        const letzte = p.stand.sitzungen.at(-1);
+        if (letzte) letzte.ende = Date.now() - STUNDE;
+      }
+      sichere();
+      innen.querySelector('#pause-weg').textContent = 'Pause übersprungen';
+    };
+    innen.querySelector('#fertig').onclick = zeigeStart;
+  };
+  male();
+}
+
+zeigeStart();

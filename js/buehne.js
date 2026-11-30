@@ -1,0 +1,396 @@
+// Die Bühne des Picknicks: zeichnet Decke, Teller, Korb und Kekse und nimmt
+// das Tippen entgegen (docs/gestaltung.md, docs/ux-leitfaden.md 2 bis 4).
+import { FARBEN as F, figur, keks as keksBild, daumen, kartenzeichen, punktkarte, bildkarte } from './bilder.js';
+import { zahl } from './sprache.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const R = 42; // Radius eines Kekses
+
+function raster(x0, y0, spalten, zeilen, dx, dy) {
+  const plaetze = [];
+  for (let z = 0; z < zeilen; z += 1) for (let s = 0; s < spalten; s += 1) plaetze.push([x0 + s * dx, y0 + z * dy]);
+  return plaetze;
+}
+
+// Feste Plätze für Kekse. Die Teller sind Zehnerfelder (zwei Reihen zu je fünf), der Korb fasst zwölf.
+const PLATZ = {
+  korb: { mitte: [800, 478], slots: raster(550, 436, 6, 2, 100, 88) },
+  eule: { mitte: [540, 690], slots: raster(356, 646, 5, 2, 92, 88) },
+  kind: { mitte: [1060, 690], slots: raster(876, 646, 5, 2, 92, 88) },
+};
+const SCHNABEL = [200, 640];
+
+function gruppe(html, klasse) {
+  const g = document.createElementNS(NS, 'g');
+  if (klasse) g.setAttribute('class', klasse);
+  g.innerHTML = html;
+  return g;
+}
+
+export class Abbruch extends Error {}
+
+export class Buehne {
+  constructor(svg, { figurId, zweite = false, tuch = null, eule }) {
+    this.svg = svg;
+    this.eule = eule;
+    this.kekse = [];
+    this.wartend = null; // { abbrechen } solange das Kind dran ist
+    this.beiTipp = () => {};
+    this.beiEule = () => {};
+    this.beiKarte = () => {};
+    svg.setAttribute('viewBox', '0 0 1600 900');
+    svg.innerHTML = '';
+    // Viereckige Teller mit zehn festen Plätzen, zwei Reihen zu je fünf (Zehnerfeld).
+    const teller = (p) => {
+      const [x, y] = PLATZ[p].mitte;
+      const felder = PLATZ[p].slots.map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="${R - 2}" fill="${F.tellerFeld}"/>`).join('');
+      return `<rect class="schein" data-platz="${p}" x="${x - 262}" y="${y - 118}" width="524" height="236" rx="50" fill="${F.leuchten}" opacity="0"/>
+        <rect x="${x - 240}" y="${y - 88}" width="480" height="192" rx="34" fill="#000" opacity=".08"/>
+        <rect class="teller" data-platz="${p}" x="${x - 240}" y="${y - 96}" width="480" height="192" rx="34" fill="${F.teller}" stroke="${F.tellerRand}" stroke-width="4"/>${felder}`;
+    };
+    svg.append(gruppe(`
+      <rect width="1600" height="900" fill="${F.himmel}"/>
+      <circle cx="1400" cy="110" r="64" fill="#FFF3C4"/>
+      <path d="M0 330 Q400 230 800 310 T1600 280 V900 H0 Z" fill="${F.wieseDunkel}" opacity=".6"/>
+      <path d="M0 370 Q500 310 900 360 T1600 340 V900 H0 Z" fill="${F.wiese}"/>
+      <path d="M330 360 H1270 L1400 880 H200 Z" fill="${F.decke}"/>
+      <g stroke="${F.deckeStreifen}" stroke-width="22" opacity=".9"><path d="M560 360 L480 880"/><path d="M800 360 V880"/><path d="M1040 360 L1120 880"/><path d="M290 540 H1310"/></g>
+      <ellipse cx="800" cy="492" rx="330" ry="118" fill="#000" opacity=".08"/>
+      <ellipse cx="800" cy="480" rx="330" ry="118" fill="#B98F58"/><ellipse cx="800" cy="476" rx="306" ry="100" fill="#D9B27C"/>
+      ${teller('eule')}${teller('kind')}`));
+    this.eulenbild = gruppe(`<g transform="translate(10 520) scale(1.45)">${figur('eule')}</g>`, 'eulenbild');
+    this.kindbild = gruppe('', 'kindbild');
+    this.figurWahl = { figurId, zweite, tuch };
+    this.dinge = gruppe('', 'dinge');
+    this.decken = gruppe('', 'decken');
+    this.antworten = gruppe('', 'antworten');
+    this.fertig = gruppe(daumen(800, 842, 54), 'fertig knopf');
+    this.fertig.style.display = 'none';
+    this.karte = gruppe(kartenzeichen(36, 36, 104), 'knopf');
+    svg.append(this.eulenbild, this.kindbild, this.dinge, this.decken, this.antworten, this.fertig, this.karte);
+    this.dran(false);
+
+    svg.addEventListener('pointerdown', (ev) => {
+      if (!ev.isPrimary) return; // nur der erste Finger zählt (UX 2)
+      this.beiTipp();
+    });
+    this.eulenbild.addEventListener('pointerdown', (ev) => ev.isPrimary && this.beiEule());
+    this.karte.addEventListener('pointerdown', (ev) => ev.isPrimary && this.beiKarte());
+  }
+
+  warte(ms) {
+    return this.eule.warte(ms);
+  }
+
+  // ---------- Kekse
+
+  auf(platz) {
+    return this.kekse.filter((k) => k.platz === platz).sort((a, b) => a.slot - b.slot);
+  }
+
+  freierSlot(platz) {
+    const belegt = new Set(this.auf(platz).map((k) => k.slot));
+    return PLATZ[platz].slots.findIndex((_, i) => !belegt.has(i));
+  }
+
+  setze(k, x, y, extra = '') {
+    k.el.style.transform = `translate(${x}px, ${y}px) ${extra}`;
+  }
+
+  lege(platz, n = 1, { wackel = 0, zufall = Math.random } = {}) {
+    const neu = [];
+    for (let i = 0; i < n; i += 1) {
+      const slot = this.freierSlot(platz);
+      const el = gruppe(`<circle class="schein" r="${R * 1.3}" fill="${F.leuchten}" opacity="0"/>${keksBild(0, 0, R)}<circle class="marke" r="${R * 0.5}" fill="${F.papier}" opacity="0"/><circle r="${R + 6}" fill="transparent"/>`, 'keks');
+      const k = { el, platz, slot, markiert: false, dx: (zufall() - 0.5) * wackel, dy: (zufall() - 0.5) * wackel };
+      const [x, y] = PLATZ[platz].slots[slot];
+      el.style.transition = 'none';
+      this.setze(k, x + k.dx, y + k.dy);
+      this.dinge.append(el);
+      this.kekse.push(k);
+      neu.push(k);
+    }
+    return neu;
+  }
+
+  async bewege(k, platz, dauer = 380) {
+    const slot = this.freierSlot(platz);
+    if (slot < 0) return;
+    k.platz = platz;
+    k.slot = slot;
+    k.dx = 0;
+    k.dy = 0;
+    this.dinge.append(k.el); // nach oben holen
+    k.el.style.transition = `transform ${dauer * this.eule.tempo}ms ease-out, opacity 300ms`;
+    const [x, y] = PLATZ[platz].slots[slot];
+    this.setze(k, x, y);
+    await this.warte(dauer);
+  }
+
+  async gib(von, nach, n) {
+    for (let i = 0; i < n; i += 1) {
+      const k = this.auf(von).at(-1);
+      if (!k) return;
+      await this.bewege(k, nach);
+    }
+  }
+
+  // Die Eule isst n Kekse von einem Platz.
+  async iss(platz, n) {
+    for (let i = 0; i < n; i += 1) {
+      const k = this.auf(platz).at(-1);
+      if (!k) return;
+      k.platz = null;
+      this.dinge.append(k.el);
+      k.el.style.transition = `transform ${500 * this.eule.tempo}ms ease-in, opacity ${500 * this.eule.tempo}ms`;
+      this.setze(k, SCHNABEL[0], SCHNABEL[1], 'scale(0.2)');
+      k.el.style.opacity = '0';
+      await this.warte(520);
+      k.el.remove();
+      this.kekse = this.kekse.filter((x) => x !== k);
+    }
+  }
+
+  leuchte(k, an = true) {
+    k.el.querySelector('.schein').setAttribute('opacity', an ? '.8' : '0');
+    k.el.classList.toggle('pulsiert', an);
+  }
+
+  leuchteAlle(platz, an = true) {
+    for (const k of this.auf(platz)) this.leuchte(k, an);
+  }
+
+  leuchtePlatz(platz, an = true) {
+    const s = this.svg.querySelector(`.schein[data-platz="${platz}"]`);
+    s.setAttribute('opacity', an ? '.75' : '0');
+    s.classList.toggle('pulsiert', an);
+  }
+
+  markiere(k, an = true) {
+    k.markiert = an;
+    k.el.querySelector('.marke').setAttribute('opacity', an ? '.85' : '0');
+  }
+
+  // Die Eule zählt sichtbar: Jeder Keks leuchtet zu seinem Zahlwort (E18).
+  async zaehle(platz, { ab = 0, folge = null } = {}) {
+    const liste = this.auf(platz);
+    for (let i = 0; i < liste.length; i += 1) {
+      this.leuchte(liste[i], true);
+      await this.eule.sag(zahl(folge ? folge[i] : ab + i + 1));
+      this.leuchte(liste[i], false);
+    }
+  }
+
+  // Serviette über einem Teller.
+  decke(platz, an = true) {
+    this.decken.querySelector(`[data-platz="${platz}"]`)?.remove();
+    if (!an) return;
+    const [x, y] = PLATZ[platz].mitte;
+    this.decken.append(gruppe(`
+      <rect class="pulsiert" x="${x - 268}" y="${y - 126}" width="536" height="252" rx="56" fill="${F.leuchten}" opacity=".7"/>
+      <path d="M${x - 252} ${y + 96} Q${x - 262} ${y - 116} ${x} ${y - 112} Q${x + 262} ${y - 116} ${x + 252} ${y + 96} Q${x + 120} ${y + 124} ${x} ${y + 110} Q${x - 120} ${y + 124} ${x - 252} ${y + 96} Z" fill="#F7F3EA" stroke="#D9D2C3" stroke-width="4"/>
+      <path d="M${x - 120} ${y - 80} Q${x - 100} ${y} ${x - 140} ${y + 70} M${x + 100} ${y - 86} Q${x + 88} ${y} ${x + 128} ${y + 70}" fill="none" stroke="#D9D2C3" stroke-width="4" stroke-linecap="round"/>`));
+    this.decken.lastChild.dataset.platz = platz;
+  }
+
+  leere() {
+    for (const k of this.kekse) k.el.remove();
+    this.kekse = [];
+    this.decken.innerHTML = '';
+    this.antworten.innerHTML = '';
+    this.gewaehlt = null;
+    this.fertig.style.display = 'none';
+    for (const p of ['eule', 'kind']) this.leuchtePlatz(p, false);
+  }
+
+  // ---------- Zeichen
+
+  // „Du bist dran“: Der Boden unter der eigenen Figur leuchtet.
+  dran(an) {
+    const { figurId, zweite, tuch } = this.figurWahl;
+    this.kindbild.innerHTML = `<g transform="translate(1300 520) scale(1.45)" class="${an ? 'hebt' : ''}">${figur(figurId, { zweite, tuch, dran: an })}</g>`;
+    if (an) this.eule.ton('dran');
+  }
+
+  // ---------- Eingaben. Jede wartet auf das Kind und kann abgebrochen werden.
+
+  warteAuf(einrichten) {
+    return new Promise((fertig, abbruch) => {
+      const aufraeumen = [];
+      const hoere = (el, fn) => {
+        const h = (ev) => {
+          if (!ev.isPrimary) return;
+          this.eule.ton('tipp');
+          fn(ev);
+        };
+        el.addEventListener('pointerdown', h);
+        aufraeumen.push(() => el.removeEventListener('pointerdown', h));
+      };
+      const ende = (wert) => {
+        aufraeumen.forEach((f) => f());
+        this.wartend = null;
+        fertig(wert);
+      };
+      this.wartend = {
+        abbrechen: () => {
+          aufraeumen.forEach((f) => f());
+          this.wartend = null;
+          abbruch(new Abbruch());
+        },
+      };
+      einrichten(hoere, ende);
+    });
+  }
+
+  abbrechen() {
+    this.wartend?.abbrechen();
+  }
+
+  // Auswahl aus drei (oder zwei) Karten, immer oben in der Mitte (UX 3).
+  async waehleKarte(karten) {
+    const g = 190;
+    const abstand = 60;
+    const breite = karten.length * g + (karten.length - 1) * abstand;
+    this.antworten.innerHTML = '';
+    const els = karten.map((karte, i) => {
+      const x = 800 - breite / 2 + i * (g + abstand);
+      const html = karte.punkte != null ? punktkarte(x, 40, karte.punkte, g) : bildkarte(x, 40, karte.bild, g);
+      const el = gruppe(html, 'karte knopf');
+      this.antworten.append(el);
+      return el;
+    });
+    const i = await this.warteAuf((hoere, ende) => els.forEach((el, j) => hoere(el, () => ende(j))));
+    this.gewaehlt = els[i];
+    this.zeigeWahl(els[i]);
+    return i;
+  }
+
+  zeigeWahl(el) {
+    const r = el.querySelector('.rahmen');
+    if (r) {
+      r.setAttribute('stroke', F.leuchten);
+      r.setAttribute('stroke-opacity', '1');
+      r.setAttribute('stroke-width', '12');
+    }
+  }
+
+  // Die richtige Karte hervorheben (beim Vormachen und nach einem Fehler).
+  // Eine falsch gewählte Karte tritt dabei zurück, ohne Rot und ohne Kreuz.
+  zeigeKarte(i) {
+    const el = this.antworten.children[i];
+    if (!el) return;
+    if (this.gewaehlt && this.gewaehlt !== el) {
+      const r = this.gewaehlt.querySelector('.rahmen');
+      r.setAttribute('stroke', F.tinte);
+      r.setAttribute('stroke-opacity', '.15');
+      r.setAttribute('stroke-width', '3');
+      this.gewaehlt.setAttribute('opacity', '.35');
+    }
+    this.zeigeWahl(el);
+  }
+
+  // Karten zeigen, ohne auf eine Antwort zu warten (Vormachen).
+  zeigeKarten(karten) {
+    const g = 190;
+    const abstand = 60;
+    const breite = karten.length * g + (karten.length - 1) * abstand;
+    this.antworten.innerHTML = '';
+    karten.forEach((karte, i) => {
+      const x = 800 - breite / 2 + i * (g + abstand);
+      this.antworten.append(gruppe(karte.punkte != null ? punktkarte(x, 40, karte.punkte, g) : bildkarte(x, 40, karte.bild, g), 'karte'));
+    });
+  }
+
+  // Ja oder Nein: Daumen hoch und Daumen runter (UX 4).
+  async jaNein() {
+    this.antworten.innerHTML = '';
+    const ja = gruppe(daumen(680, 136, 92), 'knopf');
+    const nein = gruppe(daumen(920, 136, 92, { runter: true, farbe: '#5B6170' }), 'knopf');
+    this.antworten.append(ja, nein);
+    const antwort = await this.warteAuf((hoere, ende) => {
+      hoere(ja, () => ende(true));
+      hoere(nein, () => ende(false));
+    });
+    (antwort ? nein : ja).setAttribute('opacity', '.25');
+    return antwort;
+  }
+
+  // Auswahl aus zwei Seiten: Das Kind tippt auf einen der beiden Teller.
+  async waehlePlatz() {
+    const plaetze = ['eule', 'kind'];
+    plaetze.forEach((p) => this.leuchtePlatz(p, true));
+    const wahl = await this.warteAuf((hoere, ende) => {
+      for (const p of plaetze) {
+        hoere(this.svg.querySelector(`.teller[data-platz="${p}"]`), () => ende(p));
+        for (const k of this.auf(p)) hoere(k.el, () => ende(p));
+      }
+    });
+    plaetze.forEach((p) => this.leuchtePlatz(p, false));
+    return wahl;
+  }
+
+  // Handlung: Ein Tipp auf einen Keks bringt ihn an den anderen Platz, noch ein
+  // Tipp bringt ihn zurück. Fertig ist, wenn das Kind auf den Daumen tippt.
+  async schiebe(a, b) {
+    this.fertig.style.display = '';
+    let bewegt = false;
+    await this.warteAuf((hoere, ende) => {
+      for (const k of this.kekse) {
+        hoere(k.el, () => {
+          if (k.platz !== a && k.platz !== b) return;
+          bewegt = true;
+          this.bewege(k, k.platz === a ? b : a, 260);
+        });
+      }
+      hoere(this.fertig, () => ende());
+    });
+    this.fertig.style.display = 'none';
+    await this.warte(300);
+    return bewegt;
+  }
+
+  // Handlung: jedes Ding einmal antippen. beiTipp(k, schonMarkiert) meldet jeden Tipp.
+  // Endet von selbst, wenn alle markiert sind, oder wenn bis() wahr wird.
+  async tippeAn(platz, beiTipp) {
+    const liste = this.auf(platz);
+    let doppelt = 0;
+    await this.warteAuf((hoere, ende) => {
+      for (const k of liste) {
+        hoere(k.el, () => {
+          if (k.markiert) {
+            doppelt += 1;
+          } else {
+            this.markiere(k, true);
+          }
+          beiTipp?.(k, liste.filter((x) => x.markiert).length);
+          if (liste.every((x) => x.markiert)) ende();
+        });
+      }
+    });
+    return { doppelt };
+  }
+
+  // Handlung im Takt: Die Eule zählt im eigenen Tempo, das Kind tippt mit.
+  async tippeImTakt(platz, n, takt = 1700) {
+    const liste = this.auf(platz);
+    let tipps = 0;
+    const h = [];
+    for (const k of liste) {
+      const fn = (ev) => {
+        if (!ev.isPrimary) return;
+        tipps += 1;
+        this.eule.ton('tipp');
+        if (!k.markiert) this.markiere(k, true);
+      };
+      k.el.addEventListener('pointerdown', fn);
+      h.push(() => k.el.removeEventListener('pointerdown', fn));
+    }
+    for (let i = 1; i <= n; i += 1) {
+      this.eule.ruf(zahl(i));
+      await this.warte(takt);
+    }
+    await this.warte(800);
+    h.forEach((f) => f());
+    return { tipps, markiert: liste.filter((k) => k.markiert).length };
+  }
+}
