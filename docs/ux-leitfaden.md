@@ -55,7 +55,7 @@ Der Ablauf ist immer gleich (20):
 
 **Bei Machen (H)** endet Schritt 3 erst, wenn das Kind fertig ist. Woher das Spiel das weiß:
 - Wenn der fertige Zustand eindeutig ist (alle Becher einmal angetippt), erkennt das Spiel ihn selbst.
-- Wenn das Kind auch zu viel tun könnte (Kekse geben), tippt es auf ein festes **Fertig-Zeichen**: eine Klingel. Sie ist überall dieselbe und sieht anders aus als die Daumen für Ja und Nein. Hat das Kind gehandelt und hält etwa zweieinhalb Sekunden inne, meldet sich die Klingel von selbst: Sie wackelt und leuchtet. Die ersten drei Male sagt die Eule dazu „Fertig? Dann klingel.“ Wartet das Kind danach weiter, klingelt die Eule nach 14 Sekunden für das Kind.
+- Wenn das Kind auch zu viel tun könnte (Kekse geben), tippt es auf ein festes **Fertig-Zeichen**: einen runden Weiter-Knopf mit Pfeil. Er ist überall derselbe und sieht anders aus als die Daumen für Ja und Nein. Hat das Kind gehandelt und hält etwa zweieinhalb Sekunden inne, meldet sich die Klingel von selbst: Sie wackelt und leuchtet. Die ersten drei Male sagt die Eule dazu „Fertig? Dann klingel.“ Wartet das Kind danach weiter, klingelt die Eule nach 14 Sekunden für das Kind.
 
 **Bei Vorhersagen** wird das Versteck erst nach der Antwort gelüftet. Das Aufdecken ist Teil der Rückmeldung.
 

@@ -50,8 +50,8 @@ export const SO_ANTWORTEST_DU = {
   daumen: 'Daumen hoch: ja. Daumen runter: nein.',
 };
 
-// Hat das Kind gehandelt und hält inne, erinnert die Eule an die Klingel. Nur die ersten Male spricht sie dazu.
-export const FERTIG_SATZ = 'Fertig? Dann klingel.';
+// Hat das Kind gehandelt und hält inne, erinnert die Eule an den Weiter-Knopf. Nur die ersten Male spricht sie dazu.
+export const FERTIG_SATZ = 'Fertig? Dann tipp auf den Pfeil.';
 const FERTIG_SAGEN = 3;
 
 // Die Art zu antworten, die eine Frage braucht. Handlungen macht die Eule mit jeder neuen Fähigkeit vor (E31).
@@ -264,9 +264,9 @@ export class Spiel {
   async hilf(q) {
     const { s, eule: e } = this;
     if (s.wartend && s.reif) {
-      // Das Kind hat gehandelt und wartet: Die Eule klingelt für es. Die Antwort zählt normal.
-      await e.sag('Ich klingle für dich.');
-      if (s.wartend && s.reif) s.klingle();
+      // Das Kind hat gehandelt und wartet: Die Eule tippt für es auf Weiter. Die Antwort zählt normal.
+      await e.sag('Ich tippe für dich auf den Pfeil.');
+      if (s.wartend && s.reif) s.tippeWeiter();
       return;
     }
     if (!s.wartend || this.hilfeGegeben === q) {
