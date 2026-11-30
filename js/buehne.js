@@ -1,6 +1,6 @@
-// Die Bühne des Picknicks: zeichnet Decke, Teller, Korb und Kekse und nimmt
+// Die Bühne eines Orts (Picknick oder Küchentisch): zeichnet Kulisse, Teller, Vorrat und Dinge und nimmt
 // das Tippen entgegen (docs/gestaltung.md, docs/ux-leitfaden.md 2 bis 4).
-import { FARBEN as F, figur, keks as keksBild, daumen, kartenzeichen, punktkarte, bildkarte, paarkarte } from './bilder.js';
+import { FARBEN as F, figur, ding as dingBild, daumen, kartenzeichen, punktkarte, bildkarte, paarkarte } from './bilder.js';
 import { zahl } from './sprache.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -30,10 +30,12 @@ function gruppe(html, klasse) {
 export class Abbruch extends Error {}
 
 export class Buehne {
-  constructor(svg, { figurId, zweite = false, tuch = null, eule }) {
+  constructor(svg, { figurId, zweite = false, tuch = null, eule, kulisse = 'picknick' }) {
     this.svg = svg;
     this.eule = eule;
     this.kekse = [];
+    this.grundArt = kulisse === 'tisch' ? 'teller' : 'keks';
+    this.art = this.grundArt;
     this.wartend = null; // { abbrechen } solange das Kind dran ist
     this.beiTipp = () => {};
     this.beiEule = () => {};
@@ -41,23 +43,43 @@ export class Buehne {
     svg.setAttribute('viewBox', '0 0 1600 900');
     svg.innerHTML = '';
     // Viereckige Teller mit zehn festen Plätzen, zwei Reihen zu je fünf (Zehnerfeld).
+    // Am Küchentisch sind es Tischsets in Blau, damit weiße Teller darauf auffallen.
+    const amTisch = kulisse === 'tisch';
     const teller = (p) => {
       const [x, y] = PLATZ[p].mitte;
-      const felder = PLATZ[p].slots.map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="${R - 2}" fill="${F.tellerFeld}" pointer-events="none"/>`).join('');
+      const felder = PLATZ[p].slots.map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="${R - 2}" fill="${amTisch ? F.setFeld : F.tellerFeld}" pointer-events="none"/>`).join('');
       return `<rect class="schein" data-platz="${p}" x="${x - 262}" y="${y - 118}" width="524" height="236" rx="50" fill="${F.leuchten}" opacity="0"/>
         <rect x="${x - 240}" y="${y - 88}" width="480" height="192" rx="34" fill="#000" opacity=".08"/>
-        <rect class="teller" data-platz="${p}" x="${x - 240}" y="${y - 96}" width="480" height="192" rx="34" fill="${F.teller}" stroke="${F.tellerRand}" stroke-width="4"/>${felder}`;
+        <rect class="teller" data-platz="${p}" x="${x - 240}" y="${y - 96}" width="480" height="192" rx="34" fill="${amTisch ? F.set : F.teller}" stroke="${amTisch ? '#9DBFDD' : F.tellerRand}" stroke-width="4"/>${felder}`;
     };
-    svg.append(gruppe(`
-      <rect width="1600" height="900" fill="${F.himmel}"/>
-      <circle cx="1400" cy="110" r="64" fill="#FFF3C4"/>
-      <path d="M0 330 Q400 230 800 310 T1600 280 V900 H0 Z" fill="${F.wieseDunkel}" opacity=".6"/>
-      <path d="M0 370 Q500 310 900 360 T1600 340 V900 H0 Z" fill="${F.wiese}"/>
-      <path d="M330 360 H1270 L1400 880 H200 Z" fill="${F.decke}"/>
-      <g stroke="${F.deckeStreifen}" stroke-width="22" opacity=".9"><path d="M560 360 L480 880"/><path d="M800 360 V880"/><path d="M1040 360 L1120 880"/><path d="M290 540 H1310"/></g>
-      <ellipse cx="800" cy="492" rx="330" ry="118" fill="#000" opacity=".08"/>
-      <ellipse cx="800" cy="480" rx="330" ry="118" fill="#B98F58"/><ellipse cx="800" cy="476" rx="306" ry="100" fill="#D9B27C"/>
-      ${teller('eule')}${teller('kind')}`));
+    if (amTisch) {
+      svg.append(gruppe(`
+        <rect width="1600" height="900" fill="${F.wand}"/>
+        <rect x="1320" y="60" width="220" height="210" rx="16" fill="${F.himmel}" stroke="#fff" stroke-width="14"/><path d="M1430 60 V270 M1320 165 H1540" stroke="#fff" stroke-width="10"/>
+        <rect y="770" width="1600" height="130" fill="${F.boden}"/>`));
+      this.moebel = {
+        platte: gruppe(`<rect x="250" y="566" width="1100" height="20" rx="8" fill="#000" opacity=".08"/><path d="M270 560 H1330 Q1350 560 1354 580 L1400 900 H200 L246 580 Q250 560 270 560 Z" fill="${F.holz}"/><path d="M300 600 H1300 M280 840 H1320" stroke="#DCC49C" stroke-width="6" opacity=".6"/>`),
+        schrank: gruppe(`<rect x="480" y="372" width="640" height="212" rx="18" fill="#D9BE94"/><rect x="494" y="386" width="612" height="184" rx="8" fill="#F1E2C6"/><rect x="494" y="476" width="612" height="10" fill="#D9BE94"/>`),
+        platter: gruppe(`<ellipse cx="800" cy="492" rx="330" ry="118" fill="#000" opacity=".08"/><ellipse cx="800" cy="480" rx="330" ry="118" fill="#C9D3DC"/><ellipse cx="800" cy="476" rx="310" ry="104" fill="#fff"/>`),
+        teller: gruppe(teller('eule') + teller('kind')),
+      };
+    } else {
+      svg.append(gruppe(`
+        <rect width="1600" height="900" fill="${F.himmel}"/>
+        <circle cx="1400" cy="110" r="64" fill="#FFF3C4"/>
+        <path d="M0 330 Q400 230 800 310 T1600 280 V900 H0 Z" fill="${F.wieseDunkel}" opacity=".6"/>
+        <path d="M0 370 Q500 310 900 360 T1600 340 V900 H0 Z" fill="${F.wiese}"/>
+        <path d="M330 360 H1270 L1400 880 H200 Z" fill="${F.decke}"/>
+        <g stroke="${F.deckeStreifen}" stroke-width="22" opacity=".9"><path d="M560 360 L480 880"/><path d="M800 360 V880"/><path d="M1040 360 L1120 880"/><path d="M290 540 H1310"/></g>`));
+      this.moebel = {
+        schrank: gruppe(`<ellipse cx="800" cy="492" rx="330" ry="118" fill="#000" opacity=".08"/>
+          <ellipse cx="800" cy="480" rx="330" ry="118" fill="#B98F58"/><ellipse cx="800" cy="476" rx="306" ry="100" fill="#D9B27C"/>`),
+        teller: gruppe(teller('eule') + teller('kind')),
+      };
+    }
+    this.grundMoebel = amTisch ? ['platte', 'schrank', 'teller'] : ['schrank', 'teller'];
+    svg.append(...Object.values(this.moebel));
+    this.zeigeMoebel();
     this.eulenbild = gruppe(`<g transform="translate(10 520) scale(1.45)">${figur('eule')}</g>`, 'eulenbild');
     this.kindbild = gruppe('', 'kindbild');
     this.figurWahl = { figurId, zweite, tuch };
@@ -83,7 +105,14 @@ export class Buehne {
     return this.eule.warte(ms);
   }
 
-  // ---------- Kekse
+  // Welche Möbel zu sehen sind: 'platte' (Tischplatte), 'schrank' (Vorrat; beim
+  // Picknick der Korb), 'platter' (Kuchenplatte), 'teller' (die zwei Zehnerfelder).
+  // Ohne Angabe die üblichen des Orts.
+  zeigeMoebel(liste = this.grundMoebel) {
+    for (const [name, el] of Object.entries(this.moebel)) el.style.display = liste.includes(name) ? '' : 'none';
+  }
+
+  // ---------- Dinge zum Zählen (Kekse, Teller, Becher ...)
 
   auf(platz) {
     return this.kekse.filter((k) => k.platz === platz).sort((a, b) => a.slot - b.slot);
@@ -99,12 +128,12 @@ export class Buehne {
   }
 
   // slots: bestimmte Plätze statt der Reihe nach (etwa auseinandergeschoben).
-  lege(platz, n = 1, { wackel = 0, zufall = Math.random, slots = null } = {}) {
+  lege(platz, n = 1, { wackel = 0, zufall = Math.random, slots = null, art = this.art } = {}) {
     const neu = [];
     for (let i = 0; i < n; i += 1) {
       const slot = slots ? slots[i] : this.freierSlot(platz);
-      const el = gruppe(`<circle class="schein" r="${R * 1.3}" fill="${F.leuchten}" opacity="0"/>${keksBild(0, 0, R)}<circle class="marke" r="${R * 0.5}" fill="${F.papier}" opacity="0"/><circle r="${R + 6}" fill="transparent"/>`, 'keks');
-      const k = { el, platz, slot, markiert: false, dx: (zufall() - 0.5) * wackel, dy: (zufall() - 0.5) * wackel };
+      const el = gruppe(`<circle class="schein" r="${R * 1.3}" fill="${F.leuchten}" opacity="0"/>${dingBild(art, R)}<circle class="marke" r="${R * 0.5}" fill="${art === 'keks' ? F.papier : F.fertig}" opacity="0"/><circle r="${R + 6}" fill="transparent"/>`, 'keks');
+      const k = { el, platz, slot, art, markiert: false, dx: (zufall() - 0.5) * wackel, dy: (zufall() - 0.5) * wackel };
       const [x, y] = PLATZ[platz].slots[slot];
       el.style.transition = 'none';
       this.setze(k, x + k.dx, y + k.dy);
@@ -215,6 +244,8 @@ export class Buehne {
     this.antworten.innerHTML = '';
     this.gewaehlt = null;
     this.fertig.style.display = 'none';
+    this.art = this.grundArt;
+    this.zeigeMoebel();
     for (const p of ['eule', 'kind']) this.leuchtePlatz(p, false);
   }
 
@@ -263,7 +294,7 @@ export class Buehne {
 
   // Auswahl aus drei (oder zwei) Karten, immer oben in der Mitte (UX 3).
   async waehleKarte(karten) {
-    const g = 190;
+    const g = karten.some((k) => k.gross) ? 270 : 190; // Bilder mit Einzelheiten brauchen Platz
     const abstand = 60;
     const breite = karten.length * g + (karten.length - 1) * abstand;
     this.antworten.innerHTML = '';
@@ -311,7 +342,7 @@ export class Buehne {
 
   // Karten zeigen, ohne auf eine Antwort zu warten (Vormachen).
   zeigeKarten(karten) {
-    const g = 190;
+    const g = karten.some((k) => k.gross) ? 270 : 190; // Bilder mit Einzelheiten brauchen Platz
     const abstand = 60;
     const breite = karten.length * g + (karten.length - 1) * abstand;
     this.antworten.innerHTML = '';
@@ -403,11 +434,22 @@ export class Buehne {
 
   // Zwei große Bilder nebeneinander auf dem Tablett (Becher, Feder und Buch).
   zeigeDinge(bilder) {
+    this.stelle(bilder.map((bild, i) => ({ bild, x: [560, 1040][i] - 114, y: 306, g: 1.14 })));
+  }
+
+  // Freie Bilder auf der Bühne. Jedes: { bild, x, y (linke obere Ecke), g (Maßstab),
+  // b, h (Größe im eigenen Raster), tippbar }. Tippbare Bilder kann waehleDing melden.
+  stelle(liste) {
     this.dingbilder.innerHTML = '';
-    bilder.forEach((bild, i) => {
-      const x = [560, 1040][i];
-      this.dingbilder.append(gruppe(`<ellipse class="schein" cx="${x}" cy="446" rx="150" ry="150" fill="${F.leuchten}" opacity="0"/><g transform="translate(${x - 114} 306) scale(1.14)">${bild}</g><rect x="${x - 150}" y="300" width="300" height="290" fill="transparent"/>`, 'ding knopf'));
-    });
+    for (const { bild, x, y, g = 1, b = 200, h = 240, tippbar = true } of liste) {
+      const mx = x + (b * g) / 2;
+      const my = y + (h * g) / 2;
+      const r = Math.max(b, h) * g * 0.55;
+      const el = gruppe(`<ellipse class="schein" cx="${mx}" cy="${my}" rx="${r}" ry="${r}" fill="${F.leuchten}" opacity="0"/><g transform="translate(${x} ${y}) scale(${g})">${bild}</g>${tippbar ? `<rect x="${mx - r}" y="${my - r}" width="${2 * r}" height="${2 * r}" fill="transparent"/>` : ''}`, tippbar ? 'ding knopf' : 'ding');
+      if (!tippbar) el.setAttribute('pointer-events', 'none');
+      el.dataset.tippbar = tippbar ? '1' : '';
+      this.dingbilder.append(el);
+    }
   }
 
   leuchteDing(i, an = true) {
@@ -417,10 +459,12 @@ export class Buehne {
     s.classList.toggle('pulsiert', an);
   }
 
-  async waehleDing() {
+  // Wartet auf einen Tipp auf eines der tippbaren Bilder und meldet seine Nummer.
+  async waehleDing({ leuchten = true } = {}) {
     const els = [...this.dingbilder.children];
-    els.forEach((_, i) => this.leuchteDing(i, true));
-    const wahl = await this.warteAuf((hoere, ende) => els.forEach((el, i) => hoere(el, () => ende(i))));
+    const tippbar = (el) => el.dataset.tippbar === '1';
+    if (leuchten) els.forEach((el, i) => tippbar(el) && this.leuchteDing(i, true));
+    const wahl = await this.warteAuf((hoere, ende) => els.forEach((el, i) => tippbar(el) && hoere(el, () => ende(i))));
     els.forEach((_, i) => this.leuchteDing(i, false));
     return wahl;
   }

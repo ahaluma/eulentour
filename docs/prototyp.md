@@ -1,6 +1,6 @@
 # Prototyp: Stand
 
-Der Prototyp ist Meilenstein 3 aus dem [Bauplan](bauplan.md): das Picknick, spielbar im Browser und auf dem Handy.
+Der Prototyp ist Meilenstein 3 aus dem [Bauplan](bauplan.md): das Picknick, spielbar im Browser und auf dem Handy. Dazu kommt als zweiter Ort der Küchentisch („Tisch decken“).
 
 ## Ausprobieren
 
@@ -16,7 +16,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 - **Pause überspringen:** Nach einer Sitzung schläft die Eule eine Stunde. Im Elternbereich gibt es dafür im Prototyp einen Knopf.
 - **Sätze als Text:** im Elternbereich einschaltbar. Hat das Gerät gar keine Sprachausgabe, erscheint der Text von selbst.
 - **Keine Stimme zu hören?** Lautstärke für Medien prüfen und den Stumm-Schalter. Auf Android muss unter Einstellungen, Bedienungshilfen, Sprachausgabe eine deutsche Stimme installiert sein.
-- Mit `?alle` an der Adresse zeigt das Picknick alle Fragen der Reihe nach, ohne Wertung. Mit `?alle=Z14` nur die Fragen einer Fähigkeit.
+- Mit `?alle` an der Adresse zeigt ein Ort alle Fragen der Reihe nach, ohne Wertung. Mit `?alle=Z14` nur die Fragen einer Fähigkeit.
 - Mit `?schnell` an der Adresse läuft das Spiel ohne Sprache und fast ohne Pausen. Das ist für automatische Tests gedacht.
 
 ## Was gebaut ist
@@ -24,7 +24,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 | Teil | Stand |
 |---|---|
 | Start mit den Figuren der Kinder, Elternsperre, Elternbereich | gebaut |
-| Karte | gebaut, mit einem Ort |
+| Karte | gebaut, mit zwei Orten. Der Tisch erscheint, sobald die Einstufung im Picknick vorbei ist. |
 | Einstufung im Picknick | gebaut: „Gib der Eule n Kekse“ und „Wer hat mehr?“ |
 | Auswahl der nächsten Frage, Lernstand, Wiederholungen | gebaut, das ist der Rechenkern aus Meilenstein 1 |
 | Vormachen bei neuen Fähigkeiten (E31) | gebaut |
@@ -57,6 +57,27 @@ Alle 53 Fragen aus den zwölf Handlungen des Picknicks sind gebaut:
 | G3 Gewicht vergleichen | Anwenden |
 | G4 Inhalt vergleichen | Erkennen, Vorhersagen, Prüfen |
 
+### Fragen am Tisch
+
+Alle 28 Fragen aus den elf Handlungen des Orts „Tisch decken“ sind gebaut. Gezählt werden Teller, Becher, Löffel, Kuchenstücke und Gäste; die Zehnerfelder sind hier Tischsets.
+
+| Fähigkeit | Perspektiven | Lage |
+|---|---|---|
+| Z4 Eins-zu-eins zählen | Machen | Teller im Schrank antippen |
+| Z5 Anzahl geben | Machen, Anwenden | Teller auf den Tisch stellen; „Gleich kommen vier zum Essen“ |
+| Z6 Anzahl bestimmen | Erkennen, Prüfen | Teller auf dem Tisch |
+| Z8 Mengen genau vergleichen | Machen, Erkennen, Anwenden | zu jedem Teller ein Becher |
+| Z9 Eins mehr | Anwenden | Es klingelt, noch einer kommt |
+| Z12 Gerecht verteilen | Machen, Vorhersagen | Kuchen teilen |
+| Z15 Fehlender Teil | Anwenden | Tisch für fünf gedeckt, drei sitzen schon |
+| Z16 Dazutun | Anwenden | Gäste kommen dazu |
+| Z19 Unterschied | Anwenden | Wie viele Becher fehlen? |
+| M1 Sortieren | Machen, Erkennen, Prüfen, Anwenden | Becher nach Farbe, Geschirr nach Art |
+| R1 Lage: auf, unter, neben, in | Machen, Erkennen, Prüfen | Die Maus und der Tisch |
+| R2 Lage: vor, hinter, zwischen | Machen, Erkennen, Prüfen | Die Maus und die Kisten |
+| R3 Links und rechts | Machen, Erkennen, Prüfen | neben dem Teller |
+| R4 Formen erkennen | Anwenden | Teller, Serviette, Brot |
+
 ### Wo der Prototyp von der Beschreibung abweicht
 
 | Frage | In [fragen.md](fragen.md) | Im Prototyp | Grund |
@@ -67,6 +88,12 @@ Alle 53 Fragen aus den zwölf Handlungen des Picknicks sind gebaut:
 | Z14 Machen | Die Zerlegung der Eule bleibt auf den Tellern sichtbar | Sie bleibt als Karte oben sichtbar | Das Kind braucht beide Teller selbst. |
 | Z18 | Keksdose mit Zahl am Deckel | Serviette mit Punktbild | Ziffern kommen erst mit Z20 (E6). |
 | Z12, Z14 | Gäste als dritte Empfänger | nur die Eule und das Kind | Gäste fehlen noch. |
+| R1, R2 (Tisch) | Die Katze versteckt sich | Eine Maus versteckt sich | Die Katze ist eine der Spielfiguren. „Setz die Katze unter den Tisch“ wäre für ein Kind mit dieser Figur verwirrend. |
+| R1, R2 Erkennen | Die Figur ist an einer Stelle, drei Bildkarten zeigen Lagen | „Auf welchem Bild ist die Maus unter dem Tisch?“ mit drei Bildern | So muss das Kind das Wort verstehen. Sonst würde es nur zwei gleiche Bilder vergleichen. |
+| R3 Erkennen | „Ist die Tasse links oder rechts vom Teller?“ | „Welcher Becher steht links vom Teller?“ mit einem Becher auf jeder Seite | Eine Antwort „links“ lässt sich ohne Lesen nur durch Zeigen geben. |
+| Z8 Anwenden | „Jedes Kind will einen Becher. Reichen die Becher?“ | „Wovon sind es mehr, Teller oder Becher? Oder gleich viele?“ | Die Antwortform hat drei Karten; so passt die Frage dazu. |
+| Z19 Anwenden | Kinder und Stühle | Teller und Becher | dieselben Dinge wie in der Handlung davor |
+| M1 Machen | rote und blaue Dinge | blaue und orange Becher | Blau und Orange sind auch bei Rot-Grün-Schwäche unterscheidbar (Gestaltung). |
 
 ## Was noch fehlt
 
@@ -74,9 +101,10 @@ Alle 53 Fragen aus den zwölf Handlungen des Picknicks sind gebaut:
 2. **Einführung jeder Antwortform** beim ersten Mal (UX 12). Bisher macht die Eule nur neue Fähigkeiten vor.
 3. **Offline** ohne Netz (Service Worker).
 4. **Gäste** ab Zahlenraum 5.
-5. **Die anderen sechs Orte.**
+5. **Die anderen fünf Orte.**
+6. **Hinweis auf der Karte**, an welchem Ort es Neues gibt.
 
 ## Was der Prototyp schon gezeigt hat
 
 - **Tippflächen:** Der UX-Leitfaden verlangt 15 mm. Zehn Kekse nebeneinander passen damit auf kein Handy. Im Prototyp sind die Kekse etwa 8 mm groß mit 9 mm Abstand. Ob das für Dreijährige reicht, muss der Test zeigen.
-- **Ein Ort allein reicht nicht zum Meistern.** Viele Fähigkeiten brauchen Vorhersagen oder Anwenden, und das liegt oft in einem anderen Ort (E20). Mit nur dem Picknick bleiben etwa Z1 und Z5 offen, und was darauf aufbaut (Z8, Z14, Z15), wird nur über die Einstufung oder eine Schnellprobe erreichbar. Ist im Picknick nichts Neues mehr möglich, spielt das Kind dort frei weiter, ohne Wertung.
+- **Ein Ort allein reicht nicht zum Meistern.** Viele Fähigkeiten brauchen Vorhersagen oder Anwenden, und das liegt oft in einem anderen Ort (E20). Mit nur dem Picknick blieben etwa Z5 und Z8 offen. Der Tisch liefert das Anwenden für Z5, Z9, Z15 und Z16; diese Fähigkeiten sind damit in allen Perspektiven gebaut, ebenso M1. Z1 und Z8 brauchen noch das Vorhersagen aus einem weiteren Ort. Ist an einem Ort nichts Neues mehr möglich, spielt das Kind dort frei weiter, ohne Wertung.
