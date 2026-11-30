@@ -16,14 +16,20 @@ const mische = (liste, zufall) => {
 
 // ---------- Einladung
 
-// Lädt die Eule heute ein? b: der Stand des Baumhauses im Profil (wird fortgeschrieben).
-// Nie in zwei Sitzungen hintereinander, im Mittel etwa jede dritte Sitzung, spätestens nach vier ohne.
-// Es hängt nicht davon ab, wie gut das Kind geantwortet hat: Das Spiel ist keine Belohnung für Leistung.
-export function ladeEin(b, zufall = Math.random) {
-  const seit = b.seit ?? 1; // Sitzungen seit der letzten Einladung
-  const heute = seit >= 1 && (seit >= 4 || zufall() < 0.4);
-  b.seit = heute ? 0 : seit + 1;
-  return heute;
+// Lädt die Eule jetzt ein? b: der Stand des Baumhauses im Profil (wird fortgeschrieben); tag: das heutige
+// Datum. Nach der ersten Sitzung eines Tages lädt sie immer ein, nach jeder weiteren mit einem Drittel
+// Wahrscheinlichkeit. Es hängt nicht davon ab, wie gut das Kind geantwortet hat: Das Spiel ist keine
+// Belohnung für Leistung.
+export function ladeEin(b, zufall = Math.random, tag = tagVon(Date.now())) {
+  const erste = b.tag !== tag;
+  b.tag = tag;
+  return erste || zufall() < 1 / 3;
+}
+
+// Das Datum am Ort des Geräts, etwa "2026-11-30".
+export function tagVon(ms) {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 // Welches Spiel heute dran ist: jedes Mal ein anderes, in einer festen Reihenfolge je Kind.

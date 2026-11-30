@@ -4,7 +4,7 @@ import { werte, merkeVorgemacht, istOffen, istGemeistert, schluessel, sitzungErl
 import { neueEinstufung } from './einstufung.js';
 import { waehle } from './auswahl.js';
 import { Abbruch } from './buehne.js';
-import { ladeEin } from './baumhaus.js';
+import { ladeEin, tagVon } from './baumhaus.js';
 import { ORTE, waehleGeschichte, erzaehle, rateGaeste, RATEN_AB } from './geschichte.js';
 import { figur } from './bilder.js';
 
@@ -231,7 +231,7 @@ export class Spiel {
   // ablehnen; antwortet es nicht, endet die Sitzung wie sonst. Meldet, ob es ins Baumhaus geht.
   async ladeInsBaumhaus() {
     const b = (this.stand.profil.baumhaus ??= {});
-    const heute = ladeEin(b, this.zufall);
+    const heute = ladeEin(b, this.zufall, tagVon(this.jetzt()));
     this.sichere();
     if (!heute) return false;
     this.s.leere();

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ladeEin, naechstesSpiel, memoryPaare, merkeMemory, eulenzug, restKarten, kugelZiel, merkeKugeln, KUGELN, spieleBaumhaus, SPIELE } from '../js/baumhaus.js';
+import { ladeEin, tagVon, naechstesSpiel, memoryPaare, merkeMemory, eulenzug, restKarten, kugelZiel, merkeKugeln, KUGELN, spieleBaumhaus, SPIELE } from '../js/baumhaus.js';
 import { Abbruch } from '../js/buehne.js';
 
 function zufallsquelle(start) {
@@ -15,18 +15,19 @@ function zufallsquelle(start) {
   };
 }
 
-test('Einladung: nie zweimal hintereinander, spätestens nach vier Sitzungen ohne, im Mittel etwa jede dritte', () => {
+test('Einladung: nach der ersten Sitzung des Tages immer, nach jeder weiteren mit einem Drittel Wahrscheinlichkeit', () => {
   const zufall = zufallsquelle(5);
   const b = {};
-  const folge = Array.from({ length: 3000 }, () => ladeEin(b, zufall));
-  let ohne = 0;
-  folge.forEach((ja, i) => {
-    if (ja) assert.ok(!folge[i - 1], 'zwei Einladungen hintereinander');
-    ohne = ja ? 0 : ohne + 1;
-    assert.ok(ohne <= 4, 'zu lange keine Einladung');
-  });
-  const anteil = folge.filter(Boolean).length / folge.length;
-  assert.ok(anteil > 0.25 && anteil < 0.4, `Anteil ${anteil}`);
+  let weitere = 0;
+  for (let tag = 1; tag <= 300; tag += 1) {
+    const datum = `2026-12-${tag}`;
+    assert.equal(ladeEin(b, zufall, datum), true, 'erste Sitzung des Tages');
+    for (let i = 0; i < 10; i += 1) weitere += ladeEin(b, zufall, datum) ? 1 : 0;
+  }
+  const anteil = weitere / 3000;
+  assert.ok(anteil > 0.3 && anteil < 0.37, `Anteil ${anteil}`);
+  assert.equal(tagVon(new Date(2026, 10, 30, 23, 59).getTime()), '2026-11-30');
+  assert.notEqual(tagVon(new Date(2026, 10, 30, 23, 59).getTime()), tagVon(new Date(2026, 11, 1, 0, 1).getTime()));
 });
 
 test('Das Baumhaus steht nicht auf der Karte', () => {
@@ -176,13 +177,14 @@ test('Geht das Kind mitten im Spiel weg, endet das Spiel ohne Fehler', async () 
 
 test('Einladung am Ende der Sitzung: Die Eule fragt, und das Kind darf ablehnen', async () => {
   const { Spiel } = await import('../js/spiel.js');
-  const probiere = async (seit, antwort) => {
+  const jetzt = new Date(2026, 10, 30, 17, 0).getTime();
+  const probiere = async (tag, antwort) => {
     const log = [];
     const s = { leere() {}, jaNein: async () => antwort, wartend: null };
-    const spiel = Object.assign(Object.create(Spiel.prototype), { s, eule: { sag: async (t) => log.push(t) }, stand: { profil: { baumhaus: { seit } } }, sichere() {}, zufall: () => 0.99 });
-    return [await spiel.ladeInsBaumhaus(), log, spiel.stand.profil.baumhaus.seit];
+    const spiel = Object.assign(Object.create(Spiel.prototype), { s, eule: { sag: async (t) => log.push(t) }, stand: { profil: { baumhaus: { tag } } }, sichere() {}, zufall: () => 0.99, jetzt: () => jetzt });
+    return [await spiel.ladeInsBaumhaus(), log, spiel.stand.profil.baumhaus.tag];
   };
-  assert.deepEqual(await probiere(4, true), [true, ['Psst! Spielst du mit mir im Baumhaus?'], 0]);
-  assert.deepEqual(await probiere(4, false), [false, ['Psst! Spielst du mit mir im Baumhaus?'], 0]);
-  assert.deepEqual(await probiere(2, true), [false, [], 3], 'heute keine Einladung');
+  assert.deepEqual(await probiere('2026-11-29', true), [true, ['Psst! Spielst du mit mir im Baumhaus?'], '2026-11-30']);
+  assert.deepEqual(await probiere('2026-11-29', false), [false, ['Psst! Spielst du mit mir im Baumhaus?'], '2026-11-30']);
+  assert.deepEqual(await probiere('2026-11-30', true), [false, [], '2026-11-30'], 'heute schon gespielt, und der Zufall sagt nein');
 });

@@ -178,7 +178,7 @@ Regeln: Die Geschichte bleibt in einer Sitzung dieselbe. Gast und Grund sind and
 
 Das Baumhaus der Eule steht nicht auf der Karte. Dorthin kommt das Kind nur, wenn die Eule es einlädt: Am Ende einer Sitzung flüstert sie manchmal „Psst! Spielst du mit mir im Baumhaus?“, und das Kind antwortet mit dem Daumen. Sagt es nein oder antwortet es nicht, endet die Sitzung wie sonst.
 
-- **Wann:** unregelmäßig, im Mittel etwa jede dritte Sitzung, nie in zwei Sitzungen hintereinander, spätestens nach vier Sitzungen ohne. Die Einladung hängt nicht von richtigen Antworten ab; das Spiel ist keine Belohnung für Leistung.
+- **Wann:** nach der ersten Sitzung eines Tages immer, nach jeder weiteren Sitzung desselben Tages mit einem Drittel Wahrscheinlichkeit. Die Einladung hängt nicht von richtigen Antworten ab; das Spiel ist keine Belohnung für Leistung.
 - **Was:** ein kurzes Spiel gegen die Eule, jedes Mal ein anderes, in einer festen Reihenfolge je Kind. Danach schläft die Eule wie nach jeder Sitzung.
 - **Wertung:** keine. Nichts im Baumhaus zählt für den Lernstand, es gibt keine Punkte und keine Sticker. Die Eule freut sich, wenn das Kind gewinnt („Du hast gewonnen!“), und bleibt freundlich, wenn sie gewinnt („Diesmal habe ich gewonnen.“).
 - **Sonst gelten alle Regeln:** kurze Ansagen, kein Tippen, solange die Eule spricht, kein Zeitdruck.
