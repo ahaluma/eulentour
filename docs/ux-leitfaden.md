@@ -155,10 +155,12 @@ Eine Runde hat einen Grund und einen Abschluss, damit das Kind nicht nur Fragen 
 | Baustein | Am Picknick | Anzahl |
 |---|---|---|
 | **Gast** | Bär, Hase, Einhorn, Dino, Katze, Roboter; nie die Figur des Kindes | 5 |
-| **Grund** | hat großen Hunger, hat heute Geburtstag, war lange wandern, bringt einen Ball mit, bringt Blumen mit | 5 |
+| **Grund** | hat großen Hunger, hat Geburtstag, war lange wandern, bringt einen Ball mit, bringt Blumen mit, bringt einen Drachen mit | 6 |
 | **Schluss** | zwei je Grund, etwa „Alles Gute zum Geburtstag!“ oder „Wir feiern mit Keksen.“ | 2 |
 
-Das ergibt 50 Geschichten. Beim ersten Besuch sagt die Eule „Wir machen ein Picknick! Gleich kommt der Dino. Er war lange wandern. Hilfst du mir?“, und der Dino winkt mit seinem Rucksack vom Hügel. Bei jedem weiteren Besuch sagt sie einmal je Sitzung nur „Gleich kommt die Katze. Sie bringt Blumen mit.“ Endet die Sitzung am Picknick, sitzt der Gast mit seinem Mitbringsel auf der Decke, alle haben Kekse, und die Eule sagt den Schluss: „Die Katze ist da! Danke für die Blumen!“
+Das ergibt 60 Geschichten. Beim ersten Besuch sagt die Eule „Wir machen ein Picknick! Gleich kommt der Dino. Er war lange wandern. Hilfst du mir?“, und der Dino winkt mit seinem Rucksack vom Hügel. Bei jedem weiteren Besuch sagt sie einmal je Sitzung nur „Gleich kommt die Katze. Sie bringt Blumen mit.“ Endet die Sitzung am Picknick, sitzt der Gast mit seinem Mitbringsel auf der Decke, alle haben Kekse, und die Eule sagt den Schluss: „Die Katze ist da! Danke für die Blumen!“
+
+**Verstecktes Muster.** Das Kind soll das Muster mit der Zeit entdecken, aber nicht sofort; Muster erkennen ist selbst Mathe (M3 bis M7). Die Gäste kommen in einer festen Reihenfolge, die sich nach 5 Besuchen wiederholt. Die Gründe kommen in einer eigenen Reihenfolge, die sich nach 6 Besuchen wiederholt. Weil 5 und 6 keinen gemeinsamen Teiler haben, kommt dasselbe Paar erst nach 30 Besuchen wieder. Wer nur auf den Gast achtet, kann nach etwa zehn Besuchen vorhersagen, wer kommt; beide Reihen zusammen sind schwer. Jedes Kind hat seine eigenen, gemischten Reihenfolgen. Schluss und Satzanfang („Gleich kommt …“ oder „Heute besucht uns …“) sind Zufall, damit der Satzbau das Muster nicht verrät. Wer einen Baustein ergänzt, achtet darauf, dass die beiden Längen teilerfremd bleiben.
 
 Regeln: Die Geschichte bleibt in einer Sitzung dieselbe. Gast und Grund sind andere als in der Sitzung davor. Der Anlass kommt einmal je Runde, nie vor jeder Frage. Während die Eule davon spricht, gibt es etwas zu sehen. Zwischen den Fragen bleibt es so knapp wie sonst. Ein neuer Baustein ist eine Zeile in `js/geschichte.js`, bei einem Mitbringsel dazu ein Bild in `js/bilder.js`. Grundlage: Lerninhalt in einer kleinen Geschichte hält Kinder bei der Sache (Hirsh-Pasek u. a. 2015). Die anderen sechs Orte haben noch keinen Anlass.
 

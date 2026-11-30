@@ -1,6 +1,13 @@
 // Geschichten aus Bausteinen (UX 10): Aus wenigen Teilen entsteht bei jedem Besuch ein anderer Anlass.
 // Eine Geschichte hat drei Bausteine: wer kommt (Gast), warum (Grund) und wie es ausgeht (Schluss).
-// Am Picknick: 5 Gäste × 5 Gründe × 2 Schlüsse = 50 Geschichten. Neue Bausteine sind je eine Zeile.
+// Am Picknick: 5 Gäste × 6 Gründe × 2 Schlüsse = 60 Geschichten. Neue Bausteine sind je eine Zeile.
+//
+// Dahinter steckt ein Muster, das ein Kind mit der Zeit entdecken kann, aber nicht sofort (Muster sind
+// selbst Mathe, M3 bis M7): Die Gäste kommen in einer festen Reihenfolge, die sich nach 5 Besuchen
+// wiederholt. Die Gründe kommen in einer eigenen festen Reihenfolge, die sich nach 6 Besuchen wiederholt.
+// Weil 5 und 6 keinen gemeinsamen Teiler haben, kommt dasselbe Paar erst nach 30 Besuchen wieder.
+// Wer nur auf den Gast achtet, findet das Muster nach etwa zehn Besuchen; beide zusammen sind schwer.
+// Die Reihenfolgen sind für jedes Kind anders gemischt. Schluss und Satzform sind Zufall.
 
 // Gast: Name mit Artikel und das Fürwort dazu. Der Gast ist nie die Figur des Kindes.
 export const GAESTE = {
@@ -15,30 +22,54 @@ export const GAESTE = {
 // Grund: was die Eule über den Gast sagt, was er dabei hat (Bild) und zwei mögliche Schlüsse.
 export const GRUENDE = {
   hunger: { satz: 'hat großen Hunger', ding: null, schluss: ['Jetzt essen wir Kekse.', 'Guten Appetit!'] },
-  geburtstag: { satz: 'hat heute Geburtstag', ding: 'geschenk', schluss: ['Alles Gute zum Geburtstag!', 'Wir feiern mit Keksen.'] },
+  geburtstag: { satz: 'hat Geburtstag', ding: 'geschenk', schluss: ['Alles Gute zum Geburtstag!', 'Wir feiern mit Keksen.'] },
   wandern: { satz: 'war lange wandern', ding: 'rucksack', schluss: ['Jetzt ruhen wir uns aus.', 'Kekse machen wieder stark.'] },
   ball: { satz: 'bringt einen Ball mit', ding: 'ball', schluss: ['Erst essen wir, dann spielen wir Ball.', 'Nach den Keksen spielen wir.'] },
   blumen: { satz: 'bringt Blumen mit', ding: 'blumen', schluss: ['Danke für die Blumen!', 'Die Blumen sind schön.'] },
+  drachen: { satz: 'bringt einen Drachen mit', ding: 'drachen', schluss: ['Nach dem Essen fliegt der Drachen.', 'Der Drachen ist schön bunt.'] },
 };
 
 const gross = (text) => text[0].toUpperCase() + text.slice(1);
 
-// Wählt eine Geschichte. Gast und Grund sind andere als beim letzten Mal, damit es neu klingt.
-// figurId: die Figur des Kindes; letzte: die Geschichte vom letzten Besuch (oder nichts).
+const mische = (liste, zufall) => {
+  const a = [...liste];
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const k = Math.floor(zufall() * (i + 1));
+    [a[i], a[k]] = [a[k], a[i]];
+  }
+  return a;
+};
+
+// Zwei Anfänge für denselben Inhalt, damit der Satzbau das Muster nicht verrät.
+const KOMMT = [(name) => `Gleich kommt ${name}.`, (name) => `Heute besucht uns ${name}.`];
+
+// Wählt die Geschichte für den nächsten Besuch. figurId: die Figur des Kindes; letzte: die Geschichte vom
+// letzten Besuch (oder nichts). Die beiden Reihenfolgen werden beim ersten Mal gemischt und dann behalten.
 export function waehleGeschichte({ figurId, letzte = null, zufall = Math.random }) {
-  const aus = (liste) => liste[Math.floor(zufall() * liste.length)];
-  const gast = aus(Object.keys(GAESTE).filter((g) => g !== figurId && g !== letzte?.gast));
-  const grund = aus(Object.keys(GRUENDE).filter((g) => g !== letzte?.grund));
-  return { gast, grund, schluss: Math.floor(zufall() * GRUENDE[grund].schluss.length) };
+  const gaeste = Object.keys(GAESTE).filter((g) => g !== figurId);
+  const gruende = Object.keys(GRUENDE);
+  const passt = (folge, alle) => Array.isArray(folge) && folge.length === alle.length && alle.every((x) => folge.includes(x));
+  const weiter = letzte && passt(letzte.gastFolge, gaeste) && passt(letzte.grundFolge, gruende);
+  const gastFolge = weiter ? letzte.gastFolge : mische(gaeste, zufall);
+  const grundFolge = weiter ? letzte.grundFolge : mische(gruende, zufall);
+  const nr = weiter ? letzte.nr + 1 : 0;
+  const grund = grundFolge[nr % grundFolge.length];
+  return {
+    nr, gastFolge, grundFolge,
+    gast: gastFolge[nr % gastFolge.length], grund,
+    schluss: Math.floor(zufall() * GRUENDE[grund].schluss.length),
+    form: Math.floor(zufall() * KOMMT.length),
+  };
 }
 
 // Die Sätze einer Geschichte. lang: beim ersten Besuch; kurz: bei jedem weiteren; ende: wenn der Gast da ist.
-export function erzaehle({ gast, grund, schluss }) {
+export function erzaehle({ gast, grund, schluss, form = 0 }) {
   const [name, fuerwort] = GAESTE[gast];
+  const kommt = KOMMT[form](name);
   const warum = `${gross(fuerwort)} ${GRUENDE[grund].satz}.`;
   return {
-    lang: `Wir machen ein Picknick! Gleich kommt ${name}. ${warum} Hilfst du mir?`,
-    kurz: `Gleich kommt ${name}. ${warum}`,
+    lang: `Wir machen ein Picknick! ${kommt} ${warum} Hilfst du mir?`,
+    kurz: `${kommt} ${warum}`,
     ende: `${gross(name)} ist da! ${GRUENDE[grund].schluss[schluss]}`,
     ding: GRUENDE[grund].ding,
   };
