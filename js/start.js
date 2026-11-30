@@ -245,4 +245,9 @@ function zeigeElternInhalt(innen) {
 // Auch ein Klick im Elternbereich schaltet Sprache und Ton frei.
 document.addEventListener('pointerdown', () => eule.wecke(), { once: true });
 
+// Ohne Netz spielbar: Der Service Worker legt alle Dateien ab (siehe sw.js).
+if ('serviceWorker' in navigator && !parameter.has('ohnevorrat')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
 zeigeStart();

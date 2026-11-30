@@ -26,6 +26,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 | Start mit den Figuren der Kinder, Elternsperre, Elternbereich | gebaut |
 | Karte | gebaut, mit sieben Orten. Alle Orte außer dem Picknick erscheinen, sobald die Einstufung im Picknick vorbei ist. Die Eule steht neben dem Ort, den das Spiel als Nächstes vorschlägt, und der Ort leuchtet. Das Kind darf trotzdem jeden Ort wählen. |
 | Einführung der Antwortformen (UX 12) | gebaut, siehe unten |
+| Spielen ohne Netz | gebaut, siehe unten |
 | Einstufung im Picknick | gebaut: „Gib der Eule n Kekse“ und „Wer hat mehr?“ |
 | Auswahl der nächsten Frage, Lernstand, Wiederholungen | gebaut, das ist der Rechenkern aus Meilenstein 1 |
 | Vormachen bei neuen Fähigkeiten (E31) | gebaut |
@@ -240,10 +241,20 @@ Die zwei Buchten sind dieselben Zehnerfelder wie die Teller beim Picknick.
 | Z17 Anwenden (Teich) | Vögel auf dem Zaun | dieselbe Frage wie am Spielplatz, der Zaun steht am Teich | Erkennen nutzt hier schon die Enten; Anwenden braucht eine andere Lage. |
 | Z14 Anwenden | „Zeig noch eine andere Art.“ | Das Kind verteilt zweimal. Richtig ist, wenn beide Male alle Enten verteilt sind, jede Bucht mindestens eine hat und die zweite Art anders ist. | So zählt jede neue Zerlegung. |
 
+## Spielen ohne Netz
+
+Beim ersten Besuch legt ein Service Worker (`sw.js`) alle Dateien des Spiels auf dem Gerät ab. Danach startet das Spiel auch ohne Internet.
+
+- **Mit Netz** kommt jede Datei frisch vom Server, und der Vorrat wird dabei erneuert. Eine neue Version ist also beim nächsten Öffnen da, ohne dass jemand etwas tun muss.
+- **Ohne Netz**, oder wenn das Netz länger als drei Sekunden braucht, kommt die Datei aus dem Vorrat.
+- Die Liste der Dateien steht in `sw.js`. Ein Test (`test/ohne-netz.test.mjs`) schlägt fehl, wenn eine neue Datei dort fehlt.
+- Der Lernstand lag schon vorher nur auf dem Gerät und braucht kein Netz.
+- Die Stimme der Eule kommt vom Gerät. Ob sie ohne Netz spricht, hängt davon ab, ob die deutsche Stimme auf dem Gerät installiert ist.
+
 ## Was noch fehlt
 
-1. **Offline** ohne Netz (Service Worker).
-2. **Gäste** ab Zahlenraum 5.
+1. **Gäste** ab Zahlenraum 5.
+2. **Auf den Startbildschirm legen** (Web-App-Manifest mit Symbol), damit das Spiel wie eine App startet.
 
 ## Was der Prototyp schon gezeigt hat
 
