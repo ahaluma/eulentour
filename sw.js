@@ -36,6 +36,7 @@ const DATEIEN = [
   'js/spiel.js',
   'js/sprache.js',
   'js/start.js',
+  'js/uebersicht.js',
   'eulentour.webmanifest',
   'symbol/eule.svg',
   'symbol/eule-180.png',

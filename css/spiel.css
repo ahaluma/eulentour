@@ -32,6 +32,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--wiese)
 #eltern button, #eltern select { font: inherit; padding: 10px 16px; border-radius: 12px; border: 1px solid #C9D3DC; background: #fff; color: var(--tinte); cursor: pointer; }
 #eltern button.haupt { background: var(--gruen); border-color: var(--gruen); color: #fff; font-weight: 600; }
 #eltern button:disabled { opacity: .35; cursor: default; }
+#eltern h3 { font-size: 17px; margin: 0 0 6px; }
+#eltern h2.mitfigur { display: flex; align-items: center; gap: 10px; }
+#eltern h2.mitfigur svg { width: 44px; height: 53px; flex: none; }
+#eltern .bereich { background: #fff; border: 1px solid #E3E8ED; border-radius: 14px; padding: 12px 16px; margin: 10px 0; }
+#eltern .bereich .titel { margin: 8px 0 2px; font-weight: 600; }
+#eltern .bereich .titel.uebt { color: #1F7A4D; }
+#eltern .bereich ul { margin: 0 0 6px; padding-left: 22px; }
+#eltern .bereich li { margin: 3px 0; }
+#eltern .bereich summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
 #eltern .reihe { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 #eltern .figur { width: 96px; padding: 6px; }
 #eltern .figur.gewaehlt { outline: 4px solid var(--gelb); }

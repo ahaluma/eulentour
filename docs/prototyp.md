@@ -24,6 +24,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 | Teil | Stand |
 |---|---|
 | Start mit den Figuren der Kinder, Elternsperre, Elternbereich | gebaut |
+| Übersicht für Eltern: was das Kind lernt (UX 11) | gebaut, siehe unten |
 | Karte | gebaut, mit sieben Orten. Alle Orte außer dem Picknick erscheinen, sobald die Einstufung im Picknick vorbei ist. Die Eule steht neben dem Ort, den das Spiel als Nächstes vorschlägt, und der Ort leuchtet. Das Kind darf trotzdem jeden Ort wählen. |
 | Einführung der Antwortformen (UX 12) | gebaut, siehe unten |
 | Spielen ohne Netz | gebaut, siehe unten |
@@ -253,6 +254,16 @@ Beim gerechten Verteilen (Z12) kommt in etwa der Hälfte der Fragen ein Kuschelt
 - **Fragen:** Machen (3, 6 oder 9 Kekse an drei), Vorhersagen (6, 9 oder 12), Prüfen und Anwenden. Erkennen bleibt zu zweit.
 - **Geliehene Fragen** an anderen Orten (Perlentisch) bleiben zu zweit.
 
+## Übersicht für Eltern
+
+Im Elternbereich steht für jedes Kind, was es gerade lernt. Die Übersicht ist nach den vier Bereichen geordnet: Zahlen und Mengen, Muster, Raum und Formen, Größen und Messen.
+
+- **Übt gerade:** offen und schon gespielt.
+- **Kommt als Nächstes:** offen, aber noch nicht gespielt. Gezeigt werden höchstens drei pro Bereich.
+- **Kann schon:** gemeistert, zum Aufklappen. Bei Fähigkeiten mit Zahlenräumen steht der größte gekonnte, etwa „zählt Dinge einzeln ab (bis 5)“.
+
+Jede der 39 Fähigkeiten hat dafür einen Satz in Alltagssprache (`js/uebersicht.js`). Es gibt keine Prozente und keine Noten. Was die Einstufung nur angenommen hat, steht ebenfalls unter „Kann schon“, bis das Spiel es anders sieht.
+
 ## Spielen ohne Netz
 
 Beim ersten Besuch legt ein Service Worker (`sw.js`) alle Dateien des Spiels auf dem Gerät ab. Danach startet das Spiel auch ohne Internet.
@@ -274,7 +285,7 @@ Die Angaben stehen in `eulentour.webmanifest`, das Symbol in `symbol/`. `werkzeu
 
 ## Was noch fehlt
 
-Aus der Liste des Prototyps ist nichts mehr offen. Als Nächstes stehen an: der Test mit Kindern auf echten Geräten und die späteren Meilensteine aus dem Bauplan.
+Im Elternbereich fehlen noch: Figur und Alter eines Kindes ändern und die Lautstärke (UX 11). Sonst ist aus der Liste des Prototyps nichts mehr offen. Als Nächstes stehen an: der Test mit Kindern auf echten Geräten und die späteren Meilensteine aus dem Bauplan.
 
 ## Was der Prototyp schon gezeigt hat
 
