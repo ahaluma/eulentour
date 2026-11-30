@@ -75,5 +75,15 @@ export function erzaehle({ gast, grund, schluss, form = 0 }) {
   };
 }
 
+// Ab diesem Besuch (gezählt ab 0) darf das Kind manchmal raten, wer kommt: Dann war jeder Gast schon einmal da.
+export const RATEN_AB = 5;
+
+// Drei Gäste zur Wahl: der richtige und zwei andere aus der Reihenfolge des Kindes, gemischt.
+export function rateGaeste(g, zufall = Math.random) {
+  const andere = mische(g.gastFolge.filter((x) => x !== g.gast), zufall).slice(0, 2);
+  const gaeste = mische([g.gast, ...andere], zufall);
+  return { gaeste, richtig: gaeste.indexOf(g.gast) };
+}
+
 // Wie viele verschiedene Geschichten ein Kind hören kann.
 export const anzahlGeschichten = () => (Object.keys(GAESTE).length - 1) * Object.values(GRUENDE).reduce((n, g) => n + g.schluss.length, 0);

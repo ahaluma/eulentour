@@ -4,7 +4,8 @@ import { werte, merkeVorgemacht, istOffen, istGemeistert, schluessel, sitzungErl
 import { neueEinstufung } from './einstufung.js';
 import { waehle } from './auswahl.js';
 import { Abbruch } from './buehne.js';
-import { waehleGeschichte, erzaehle } from './geschichte.js';
+import { waehleGeschichte, erzaehle, rateGaeste, RATEN_AB } from './geschichte.js';
+import { figur } from './bilder.js';
 
 // Zeiten ohne Tippen (UX 5): wiederholen, helfen, Pause anbieten.
 export const STILLE = { wiederholen: 6000, hilfe: 14000, frage: 34000, pause: 42000 };
@@ -226,9 +227,38 @@ export class Spiel {
     if (anlass ? orte[this.ort.id] === this.lage.id : !erstesMal) return;
     orte[this.ort.id] = anlass ? this.lage.id : true;
     this.sichere();
+    const geraten = anlass && !erstesMal ? await this.rate(g) : null;
+    if (this.raus) return;
     anlass?.zeige(this.s, true);
-    await this.eule.sag(satz);
+    await this.eule.sag(geraten ? `Ja! ${satz}` : satz);
     anlass?.zeige(this.s, false);
+  }
+
+  // Das versteckte Muster wird zum Spiel: Ab dem sechsten Besuch fragt die Eule manchmal, wer heute kommt.
+  // Drei Gäste stehen zur Wahl. Es ist ein Raten ohne Wertung: kein zweiter Versuch, kein Lernstand.
+  // Antwortet das Kind nicht, löst die Eule nach einer Weile selbst auf. Meldet, ob richtig geraten wurde.
+  async rate(g) {
+    const { s, eule: e } = this;
+    if (g.nr < RATEN_AB || this.zufall() >= 0.5) return false;
+    const { gaeste, richtig } = rateGaeste(g, this.zufall);
+    await e.sag('Wer kommt heute?');
+    if (this.raus) return false;
+    const genug = setTimeout(() => s.wartend?.abbrechen(), STILLE.hilfe);
+    let wahl = null;
+    try {
+      wahl = await s.waehleKarte(gaeste.map((id) => ({ bild: figur(id) })));
+    } catch (fehler) {
+      if (!(fehler instanceof Abbruch)) throw fehler;
+    }
+    clearTimeout(genug);
+    if (this.raus) return false;
+    if (wahl === richtig) {
+      e.ton('richtig');
+      s.eulenkopf('nickt');
+    }
+    await s.warte(500);
+    s.leere();
+    return wahl === richtig;
   }
 
   // Die Eule macht eine neue Fähigkeit einmal vor (E31).
