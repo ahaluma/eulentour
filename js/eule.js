@@ -8,13 +8,41 @@ export class Eule {
     this.tempo = tempo;
     this.stumm = stumm || typeof speechSynthesis === 'undefined';
     this.zeigeText = false;
+    this.ohneSprache = typeof speechSynthesis === 'undefined'; // dann zeigt das Spiel die Sätze als Text
     this.audio = null;
+    this.bereit = false;
+    if (!this.stumm) {
+      // Viele Handys laden die Stimmen erst nach und nach.
+      speechSynthesis.getVoices();
+      speechSynthesis.addEventListener?.('voiceschanged', () => speechSynthesis.getVoices());
+    }
   }
 
+  // Eine deutsche Stimme, wenn das Gerät schon eine nennt. Sonst wählt das Gerät
+  // selbst eine zur Sprache „de-DE“.
   stimme() {
     if (this.stumm) return null;
     const alle = speechSynthesis.getVoices();
-    return alle.find((v) => v.lang === 'de-DE') ?? alle.find((v) => v.lang.startsWith('de')) ?? null;
+    return alle.find((v) => v.lang.replace('_', '-') === 'de-DE') ?? alle.find((v) => v.lang.startsWith('de')) ?? null;
+  }
+
+  // Handys erlauben Sprache und Ton erst nach einem Tipp. Beim ersten Tipp
+  // schaltet das Spiel beides frei.
+  wecke() {
+    if (this.bereit) return;
+    this.bereit = true;
+    if (!this.stumm) {
+      const leer = new SpeechSynthesisUtterance(' ');
+      leer.volume = 0;
+      leer.lang = 'de-DE';
+      speechSynthesis.speak(leer);
+    }
+    try {
+      this.audio ??= new (window.AudioContext ?? window.webkitAudioContext)();
+      this.audio.resume?.();
+    } catch {
+      // Ohne Ton bleibt das Spiel bedienbar.
+    }
   }
 
   warte(ms) {
@@ -25,8 +53,8 @@ export class Eule {
   sag(text) {
     this.schreibe(text);
     const dauer = 600 + text.length * 75;
+    if (this.stumm) return this.warte(dauer);
     const stimme = this.stimme();
-    if (!stimme) return this.warte(dauer);
     return new Promise((fertig) => {
       let erledigt = false;
       const ende = () => {
@@ -34,11 +62,23 @@ export class Eule {
         erledigt = true;
         fertig();
       };
-      speechSynthesis.cancel();
+      // Nur abbrechen, wenn noch etwas läuft: Manche Handys verschlucken sonst den neuen Satz.
+      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
       const a = new SpeechSynthesisUtterance(text.replace(/[„“]/g, ''));
-      a.voice = stimme;
+      if (stimme) a.voice = stimme;
       a.lang = 'de-DE';
       a.rate = 0.85;
+      // Kommt keine Stimme in Gang, zeigt das Spiel den Satz als Text.
+      let laeuft = false;
+      a.onstart = () => {
+        laeuft = true;
+        this.ohneSprache = false;
+      };
+      setTimeout(() => {
+        if (laeuft || erledigt) return;
+        this.ohneSprache = true;
+        this.schreibe(text);
+      }, 1500);
       a.onend = ende;
       a.onerror = ende;
       speechSynthesis.speak(a);
@@ -60,7 +100,7 @@ export class Eule {
   schreibe(text) {
     if (!this.untertitel) return;
     this.untertitel.textContent = text;
-    this.untertitel.hidden = !text || !(this.zeigeText || !this.stimme());
+    this.untertitel.hidden = !text || !(this.zeigeText || this.ohneSprache);
   }
 
   // Töne: 'dran' (zwei aufsteigende), 'richtig' (weich, hell), 'tipp' (leises Klicken).

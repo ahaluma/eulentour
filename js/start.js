@@ -28,6 +28,7 @@ function tippe(el, fn) {
   el.addEventListener('pointerdown', (ev) => {
     if (!ev.isPrimary) return;
     if (ev.pointerType === 'touch') document.documentElement.requestFullscreen?.().catch(() => {});
+    eule.wecke();
     fn(ev);
   });
 }
@@ -137,7 +138,10 @@ function zeigeEltern(ohneSperre) {
         schritt += 1;
         if (schritt === 2) zeigeElternInhalt(innen);
       } else {
-        zeigeStart();
+        // Auch ein Klick im Elternbereich schaltet Sprache und Ton frei.
+document.addEventListener('pointerdown', () => eule.wecke(), { once: true });
+
+zeigeStart();
       }
     };
   }
