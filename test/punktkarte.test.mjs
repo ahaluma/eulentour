@@ -1,4 +1,4 @@
-// Regel: Ein Würfel zeigt nie mehr als sechs. Größere Zahlen stehen im Zehnerfeld.
+// Regel: Mehr als sechs steht nie als Punkte da. Größere Zahlen und die Null sind Ziffern.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { punktkarte } from '../js/bilder.js';
@@ -6,16 +6,25 @@ import { punktkarte } from '../js/bilder.js';
 const punkte = (svg) => (svg.match(/<circle/g) ?? []).length;
 const gitter = (svg) => (svg.match(/<path/g) ?? []).length; // jedes Zehnerfeld hat ein Gitter
 
-test('Bis sechs ein Würfelbild, darüber ein Zehnerfeld, ab elf zwei', () => {
-  for (let n = 1; n <= 20; n += 1) {
+test('Bis sechs ein Würfelbild, die Null und alles über sechs eine Ziffer ohne Punkte', () => {
+  for (let n = 0; n <= 20; n += 1) {
     const svg = punktkarte(0, 0, n);
-    assert.equal(punkte(svg), n, `${n} Punkte`);
-    assert.equal(gitter(svg), n <= 6 ? 0 : n <= 10 ? 1 : 2, `Gitter bei ${n}`);
+    assert.equal(punkte(svg), n >= 1 && n <= 6 ? n : 0, `Punkte bei ${n}`);
+    assert.equal(/<text/.test(svg), n < 1 || n > 6, `Ziffer bei ${n}`);
+    assert.equal(gitter(svg), 0);
   }
 });
 
-test('Auf Wunsch sind auch kleine Zahlen ein Zehnerfeld, damit alle Karten einer Frage gleich aussehen', () => {
+test('Auf Wunsch stehen eins bis sechs als Punkte in einer Reihe; über sechs bleibt es die Ziffer', () => {
   assert.equal(gitter(punktkarte(0, 0, 5, 190, true)), 1);
+  assert.equal(punkte(punktkarte(0, 0, 8, 190, true)), 0);
+});
+
+test('Paarkarte: eine Hälfte über sechs ist eine Ziffer', async () => {
+  const { paarkarte } = await import('../js/bilder.js');
+  assert.equal(punkte(paarkarte(0, 0, [3, 7])), 3);
+  assert.match(paarkarte(0, 0, [3, 7]), />7<\/text>/);
+  assert.equal(punkte(paarkarte(0, 0, [6, 4])), 10);
 });
 
 test('Zahlkarte für das Schild der Eule: eine Ziffer, keine Punkte', async () => {

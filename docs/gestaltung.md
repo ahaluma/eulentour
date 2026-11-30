@@ -63,7 +63,7 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 *Die Eule sagt: „Vier Kekse versteckt.“ – „Einer raus.“ – „Wie viele Kekse jetzt unter der Serviette?“ (Entwurf)*
 
 - **Auswahl aus drei** liegt immer an derselben Stelle, oben in der Mitte, drei gleich große Karten (UX 3).
-- **Zahlen sind Punktbilder,** später Ziffern (E6). **Regel: Ein Würfel zeigt nie mehr als sechs.** Bis sechs sieht das Punktbild aus wie ein Würfel. Darüber ist es ein Zehnerfeld wie die Teller: ein Gitter mit zwei Reihen zu je fünf, ab elf zwei Felder. Zeigt eine Karte einer Frage mehr als sechs, sind alle Karten dieser Frage Zehnerfelder. Ein Test prüft die Regel.
+- **Zahlen sind Punktbilder,** später Ziffern (E6). **Regel: Mehr als sechs steht nie als Punkte da, auf keiner Karte.** Eins bis sechs sieht aus wie ein Würfel. Die Null und alles über sechs ist eine Ziffer. Das gilt für Antwortkarten, Sprechblasen, das Schild der Eule und die Karten mit zwei Mengen. Bilder von Dingen, etwa Kekse auf einer Karte, sind keine Punkte und bleiben.
 - **Das Versteck leuchtet,** nicht die Antwortkarten.
 - Was nicht zur Frage gehört, ist leer oder fehlt: Der Teller des Kindes ist leer, der Korb auch.
 
@@ -94,9 +94,9 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 | **Fertig** | Ein runder gelber Weiter-Knopf mit dunklem Pfeil. Er leuchtet und der Pfeil stupst nach rechts, sobald das Kind gehandelt hat und innehält. Bis 30.11.2026 war es eine Klingel. | oben rechts, gegenüber der Karte |
 | **Ja oder Nein** | Daumen hoch in Grün, Daumen runter in Grau. Die Richtung zeigt den Unterschied, nicht nur die Farbe. | oben in der Mitte |
 | **Karte** | Gefaltete Karte mit rotem Punkt. | oben links |
-| **Zahl als Antwort** | Helle Karte mit Punktbild, über sechs als Zehnerfeld. Wo nach Keksen gefragt wird, zeigt die Karte Kekse. | oben in der Mitte |
+| **Zahl als Antwort** | Helle Karte mit Punktbild, die Null und alles über sechs als Ziffer. Wo nach Keksen gefragt wird, zeigt die Karte Kekse. | oben in der Mitte |
 | **Zahl, die jemand sagt** | Sprechblase mit Punktbild über der Eule oder der Figur. Sie bleibt stehen, solange die Frage gilt. | über der Figur |
-| **Lösung** | Ein Holzschild am Stiel, das die Eule hochhält, mit grünem Rand um das Bild: die richtige Karte, der richtige Daumen oder die Anzahl. Eins bis sechs stehen als Würfelpunkte darauf, die Null und alles über sechs als Ziffer. Es kommt erst, wenn die Eule die Lösung zeigt. | über der Eule |
+| **Lösung** | Ein Holzschild am Stiel, das die Eule hochhält, mit grünem Rand um das Bild: die richtige Karte, der richtige Daumen oder die Anzahl. Bei Ja/Nein steht der Daumen auch nach einer richtigen Antwort darauf; dafür sagt die Eule nicht mehr „Das stimmt.“ oder „Das stimmt nicht.“ Eins bis sechs stehen als Würfelpunkte darauf, die Null und alles über sechs als Ziffer. Es kommt erst, wenn die Eule die Lösung zeigt. | über der Eule |
 | **Richtig oder noch nicht** | Die Eule nickt zweimal, oder sie schaut einmal nach links und rechts. Nur der Kopf bewegt sich, etwa eine Sekunde lang. | an der Eule |
 
 **Gelb heißt immer „hier geht es weiter“.** Gelb kommt deshalb in keinem Hintergrund und bei keinem Zählding als Hauptfarbe vor.
