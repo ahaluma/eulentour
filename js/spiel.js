@@ -20,6 +20,21 @@ export function sitzungsLage(stand, jetzt, dauer) {
   return { id: beginneSitzung(stand, jetzt), endeUm: jetzt + dauer };
 }
 
+// Wie man antwortet: Das sagt die Eule bei der ersten Frage jeder Antwortform (UX 12).
+export const SO_ANTWORTEST_DU = {
+  karten: 'Tipp auf das richtige Bild.',
+  bilder: 'Tipp auf das Richtige.',
+  seiten: 'Tipp auf die richtige Seite.',
+  daumen: 'Daumen hoch heißt ja. Daumen runter heißt nein.',
+};
+
+// Die Art zu antworten, die eine Frage braucht. Handlungen macht die Eule mit jeder neuen Fähigkeit vor (E31).
+export function antwortArt(q) {
+  if (q.form === 'A3') return q.karten ? 'karten' : 'bilder';
+  if (q.form === 'A2') return q.dinge || q.waehle ? 'bilder' : 'seiten';
+  return q.form === 'JN' ? 'daumen' : null;
+}
+
 // Der Ort mit nur den Fragen, die schon gebaut sind.
 export function gebauterOrt(ort, kann) {
   return {
@@ -86,6 +101,7 @@ export class Spiel {
 
   // Nur zum Ansehen (Adresse mit ?alle): alle Fragen der Reihe nach, ohne Wertung.
   async zeigeAlle(filter = '') {
+    this.nurZeigen = true;
     for (const name of this.ort.handlungen.flatMap((h) => h.fragen).filter((n) => n.startsWith(filter))) {
       const f = this.inhalt.faehigkeit[name.split('·')[0]];
       for (const raum of f.zahlenraeume.length ? f.zahlenraeume : [null]) {
@@ -155,6 +171,7 @@ export class Spiel {
     if (this.raus) return null;
     s.dran(true);
     this.geholfen = false;
+    this.fuehreEin(q);
     const stille = this.achteAufStille(q);
     s.beiEule = () => e.ruf(q.kurz);
     let ok;
@@ -176,6 +193,20 @@ export class Spiel {
     await q.nach(s, e, ok);
     await s.warte(700);
     return this.raus ? null : ok;
+  }
+
+  // Bei der ersten Frage jeder Antwortform zeigt die Eule, wie man antwortet. Danach nie wieder (UX 12).
+  fuehreEin(q) {
+    const art = antwortArt(q);
+    const gezeigt = (this.stand.profil.gezeigt ??= {});
+    if (!art || gezeigt[art] || this.nurZeigen) return;
+    setTimeout(() => {
+      if (!this.s.wartend || gezeigt[art]) return; // schon geantwortet: beim nächsten Mal
+      gezeigt[art] = true;
+      this.sichere();
+      this.s.zeigeAntworten();
+      this.eule.ruf(SO_ANTWORTEST_DU[art]);
+    }, 300);
   }
 
   // Hilfe nach längerer Stille, einmal je Frage: Die Eule macht den ersten Schritt vor

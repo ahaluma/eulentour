@@ -24,7 +24,8 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 | Teil | Stand |
 |---|---|
 | Start mit den Figuren der Kinder, Elternsperre, Elternbereich | gebaut |
-| Karte | gebaut, mit sieben Orten. Alle Orte außer dem Picknick erscheinen, sobald die Einstufung im Picknick vorbei ist. |
+| Karte | gebaut, mit sieben Orten. Alle Orte außer dem Picknick erscheinen, sobald die Einstufung im Picknick vorbei ist. Die Eule steht neben dem Ort, den das Spiel als Nächstes vorschlägt, und der Ort leuchtet. Das Kind darf trotzdem jeden Ort wählen. |
+| Einführung der Antwortformen (UX 12) | gebaut, siehe unten |
 | Einstufung im Picknick | gebaut: „Gib der Eule n Kekse“ und „Wer hat mehr?“ |
 | Auswahl der nächsten Frage, Lernstand, Wiederholungen | gebaut, das ist der Rechenkern aus Meilenstein 1 |
 | Vormachen bei neuen Fähigkeiten (E31) | gebaut |
@@ -54,6 +55,19 @@ Wie die Eule hilft, hängt von der Antwortform ab:
 | zwei Seiten, ein einziger Tipp auf eine Stelle | Die Eule wiederholt die Frage. Der erste Schritt wäre hier schon die Lösung. | ja |
 
 Eine Antwort nach echter Hilfe zählt weder als richtig noch als falsch (Bauplan 6). In der Einstufung gilt sie als „noch nicht gekonnt“.
+
+### Einführung der Antwortformen
+
+Kommt eine Antwortform zum ersten Mal, pulsieren die Antwortflächen kurz und die Eule sagt einen Satz dazu. Das passiert je Kind und Antwortform genau einmal.
+
+| Antwortform | Satz der Eule |
+|---|---|
+| drei Karten | „Tipp auf das richtige Bild.“ |
+| drei Bilder auf der Bühne | „Tipp auf das Richtige.“ |
+| zwei Seiten | „Tipp auf die richtige Seite.“ |
+| Daumen | „Daumen hoch heißt ja. Daumen runter heißt nein.“ |
+
+Antwortet das Kind schon, bevor die Eule dazu kommt, entfällt die Einführung und kommt beim nächsten Mal. Das Handeln auf der Bühne (Legen, Schieben, Verteilen) braucht keine eigene Einführung: Dort macht die Eule jede neue Fähigkeit ohnehin vor.
 
 ### Fragen im Picknick
 
@@ -228,10 +242,8 @@ Die zwei Buchten sind dieselben Zehnerfelder wie die Teller beim Picknick.
 
 ## Was noch fehlt
 
-1. **Einführung jeder Antwortform** beim ersten Mal (UX 12). Bisher macht die Eule nur neue Fähigkeiten vor.
-2. **Offline** ohne Netz (Service Worker).
-3. **Gäste** ab Zahlenraum 5.
-4. **Hinweis auf der Karte**, an welchem Ort es Neues gibt.
+1. **Offline** ohne Netz (Service Worker).
+2. **Gäste** ab Zahlenraum 5.
 
 ## Was der Prototyp schon gezeigt hat
 

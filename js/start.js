@@ -4,6 +4,7 @@ import { inhalt } from '../inhalt/index.js';
 import { FARBEN as F, FIGUREN, SPIELFIGUREN, figur, figurSvg, keks, ding, wuerfel } from './bilder.js';
 import { neuerStand, STUNDE } from './lernstand.js';
 import { nachAlter } from './einstufung.js';
+import { vorschlag } from './auswahl.js';
 import { lade, speichere } from './speicher.js';
 import { Eule } from './eule.js';
 import { Buehne } from './buehne.js';
@@ -107,14 +108,20 @@ function zeigeKarte(lage) {
   const mitten = n === 1 ? [[800, 470]] : n === 2 ? [[610, 500], [1190, 500]] : n === 3 ? [[470, 560], [860, 420], [1250, 560]] : n === 4 ? [[440, 600], [740, 380], [1060, 620], [1360, 400]] : n === 5 ? [[400, 640], [600, 350], [900, 620], [1160, 340], [1400, 620]] : n === 6 ? [[400, 640], [600, 360], [800, 640], [1000, 360], [1200, 640], [1400, 360]] : Array.from({ length: n }, (_, i) => [380 + i * 172, i % 2 ? 360 : 640]);
   const g = [1, 0.86, 0.66, 0.56, 0.5, 0.45, 0.42][n - 1];
   const weg = mitten.map(([x, y]) => `${x} ${y}`).join(' L');
+  // Die Eule fliegt zu dem Ort, an dem es am meisten Neues gibt (UX 10). Das Kind muss nicht folgen.
+  const tipp = n > 1 ? offen.indexOf(vorschlag(inhalt, kind.stand, { sitzung: lage.id, jetzt: Date.now() })) : -1;
+  const eulenplatz = tipp >= 0
+    ? an(mitten[tipp][0] + 60 * g, mitten[tipp][1] - 470 * g, 0.62, figur('eule'))
+    : an(n === 1 ? 870 : n === 2 ? 810 : n === 3 ? 1180 : n === 4 ? 960 : n === 5 ? 780 : n === 6 ? 712 : 240, n === 1 ? 110 : n >= 4 ? 30 : 60, 0.9, figur('eule'));
   svg.innerHTML = `
     <rect width="1600" height="900" fill="${F.wiese}"/>
     <path d="M0 0 H1600 V120 Q1200 190 800 130 T0 150 Z" fill="${F.himmel}"/>
     <g fill="${F.wieseDunkel}" opacity=".7"><circle cx="150" cy="330" r="60"/><circle cx="1480" cy="300" r="70"/><circle cx="900" cy="830" r="50"/></g>
     ${n > 1 ? `<path d="M${weg}" fill="none" stroke="${F.decke}" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
     ${offen.map((id, i) => `<g id="zu-${id}" class="knopf" transform="translate(${mitten[i][0]} ${mitten[i][1]}) scale(${g})">
+      ${i === tipp ? `<circle class="pulsiert" r="290" fill="${F.leuchten}" opacity=".8"/>` : ''}
       <ellipse cy="246" rx="230" ry="26" fill="#000" opacity=".08"/><circle r="250" fill="${F.papier}" stroke="#fff" stroke-width="14"/>${ORTSBILD[id]}</g>`).join('')}
-    ${an(n === 1 ? 870 : n === 2 ? 810 : n === 3 ? 1180 : n === 4 ? 960 : n === 5 ? 780 : n === 6 ? 712 : 240, n === 1 ? 110 : n >= 4 ? 30 : 60, 0.9, figur('eule'))}
+    ${eulenplatz}
     ${an(n === 1 ? 380 : 30, n >= 3 ? 600 : 560, n >= 3 ? 1.1 : 1.2, bildVon(kind))}`;
   for (const id of offen) tippe(svg.querySelector(`#zu-${id}`), () => spieleOrt(lage, id));
   zeige('karte');
