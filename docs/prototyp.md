@@ -105,6 +105,7 @@ Wie die Eule hilft, hängt von der Antwortform ab:
 | Handlung mit Dingen | Die Eule macht den ersten Schritt: Sie legt eins dazu, nimmt eins weg, tippt das erste an oder legt das erste Ding an seinen Platz. „Ich fange an. Mach du weiter.“ | nein |
 | Handlung mit freien Bildern (Ketten, Bauecke, Stöcke) | Das Bild, mit dem es richtig weitergeht, leuchtet: die nächste Perle, der passende Stein, der kleinste Turm, die Kiste mit Klötzen. Beim Auswählen mehrerer Bilder wählt die Eule das erste aus. „Schau, hier geht es weiter.“ | nein |
 | drei Karten | Eine falsche Karte tritt zurück, es bleiben zwei. | nein |
+| drei Karten bei „Was passt nicht dazu?“ | Keine Karte geht weg. „Zwei sind gleich.“ | nein |
 | drei Bilder auf der Bühne (Ketten, Türme) | Ein falsches Bild tritt zurück. „Eins davon ist es nicht.“ | nein |
 | Ja oder Nein | Beide Daumen pulsieren, die Eule sagt, was sie bedeuten. | ja |
 | zwei Seiten, ein einziger Tipp auf eine Stelle | Die Eule wiederholt die Frage. Der erste Schritt wäre hier schon die Lösung. | ja |

@@ -398,7 +398,7 @@ fragen['M1·Er'] = ({ zufall: z }) => {
   ][zw(z, 0, 3)];
   const richtig = zw(z, 0, 2);
   return {
-    form: 'A3', richtig, kurz: 'Was passt nicht dazu?',
+    form: 'A3', alle: true, richtig, kurz: 'Was passt nicht dazu?',
     karten: [0, 1, 2].map((i) => ({ bild: dingBild(i === richtig ? einer : viele) })),
     async vor(s, e) {
       await e.sag('Was passt nicht dazu?');

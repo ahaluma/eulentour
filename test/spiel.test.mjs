@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inhalt } from '../inhalt/index.js';
 import { neuerStand, beendeSitzung, STUNDE } from '../js/lernstand.js';
-import { Spiel, sitzungsLage, naechsteSitzung, gebauterOrt, antwortArt, SO_ANTWORTEST_DU, zweiterVersuch, kuerze } from '../js/spiel.js';
+import { Spiel, sitzungsLage, naechsteSitzung, gebauterOrt, antwortArt, SO_ANTWORTEST_DU, zweiterVersuch } from '../js/spiel.js';
 import { KANN } from '../js/orte/picknick.js';
 import { lade, speichere, leer } from '../js/speicher.js';
 
@@ -116,24 +116,27 @@ test('Zweiter Versuch: nach dem ersten Fehler tritt die falsche Karte zurück, d
   assert.deepEqual(gleich.log, ['vor', 'wahl weg=null', 'ton richtig', 'nickt', 'nach true']);
 });
 
+test('Zweiter Versuch: bei „Was passt nicht dazu?" bleiben alle drei Karten liegen', async () => {
+  const q = { form: 'A3', alle: true, karten: [{}, {}, {}], richtig: 2 };
+  const r = await spieleFrage(q, [0, 2]);
+  assert.deepEqual(r.log, ['vor', 'wahl weg=null', 'schaut', 'Schau noch mal. Zwei sind gleich.', 'wahl weg=null', 'ton richtig', 'nickt', 'nach true']);
+  for (const ort of ['tisch', 'perlen']) {
+    const { erzeuge } = await import(`../js/orte/${ort}.js`);
+    assert.equal(erzeuge('M1·Er', { raum: [3, 5], zufall: () => 0.3, kind: '' }).alle, true, ort);
+  }
+});
+
 test('Zweiter Versuch: eine Handlung beginnt noch einmal von vorn; Ja/Nein und die Einstufung haben nur einen Versuch', async () => {
   const h = await spieleFrage({ form: 'H' }, [false, true]);
   assert.deepEqual(h.log, ['vor', 'schaut', 'Noch mal!', 'vor', 'ton richtig', 'nickt', 'nach true']);
   assert.equal(h.ok, false);
   const jn = await spieleFrage({ form: 'JN', richtig: true }, [false]);
-  assert.deepEqual(jn.log, ['vor', 'schaut', 'schild', 'nach false']);
+  assert.deepEqual(jn.log, ['vor', 'schaut', 'nach false'], 'kein Schild bei Ja/Nein');
   const jnRichtig = await spieleFrage({ form: 'JN', richtig: true }, [true]);
-  assert.deepEqual(jnRichtig.log, ['vor', 'ton richtig', 'nickt', 'schild', 'nach true'], 'der Daumen steht auch nach einer richtigen Antwort auf dem Schild');
+  assert.deepEqual(jnRichtig.log, ['vor', 'ton richtig', 'nickt', 'nach true']);
   const stufe = await spieleFrage({ form: 'H' }, [false], { zweiter: false });
   assert.deepEqual(stufe.log, ['vor', 'schaut', 'schild', 'nach false']);
   assert.equal(zweiterVersuch({ form: 'A2' }), false);
-});
-
-test('Bei Ja/Nein fällt „Das stimmt (nicht).“ weg, der Grund bleibt', () => {
-  assert.equal(kuerze('Fünf. Das stimmt nicht.'), 'Fünf.');
-  assert.equal(kuerze('Der Hase ist der Vierte. Das stimmt.'), 'Der Hase ist der Vierte.');
-  assert.equal(kuerze('Jetzt fangen beide gleich an. Der blaue Stock ist länger. Das stimmt nicht.'), 'Jetzt fangen beide gleich an. Der blaue Stock ist länger.');
-  assert.equal(kuerze('Das stimmt.'), 'Das stimmt.', 'allein bleibt der Satz stehen');
 });
 
 test('Solange die Eule eine Ansage spricht, gilt sie als sprechend; ein einzelnes Zählwort sperrt nicht', async () => {

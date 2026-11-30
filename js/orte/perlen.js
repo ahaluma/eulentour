@@ -55,7 +55,7 @@ fragen['M1·Er'] = ({ zufall: z }) => {
   const [viele, eine] = mische(z, PERLEN);
   const richtig = zw(z, 0, 2);
   return {
-    form: 'A3', richtig, kurz: 'Welche Perle passt nicht dazu?',
+    form: 'A3', alle: true, richtig, kurz: 'Welche Perle passt nicht dazu?',
     karten: [0, 1, 2].map((i) => ({ bild: dingBild(i === richtig ? eine : viele) })),
     async vor(s, e) {
       await e.sag('Welche Perle passt nicht dazu?');
