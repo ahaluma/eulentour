@@ -1,7 +1,8 @@
 // Geschichten aus Bausteinen: wenige Teile, viele Geschichten, nie zweimal dasselbe hintereinander.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GAESTE, GRUENDE, waehleGeschichte, erzaehle, anzahlGeschichten } from '../js/geschichte.js';
+import { GAESTE, ORTE, waehleGeschichte, erzaehle, anzahlGeschichten } from '../js/geschichte.js';
+import { ORT_SATZ } from '../js/spiel.js';
 import { ding } from '../js/bilder.js';
 
 function zufallsquelle(start) {
@@ -12,8 +13,9 @@ function zufallsquelle(start) {
   };
 }
 
-test('Aus fünf Gästen, sechs Gründen und zwei Schlüssen werden 60 Geschichten', () => {
-  assert.equal(anzahlGeschichten(), 60);
+test('Eine Engine für alle Orte: Jeder Ort hat Bausteine, und an jedem Ort werden daraus 60 Geschichten', () => {
+  assert.deepEqual(Object.keys(ORTE).sort(), Object.keys(ORT_SATZ).sort());
+  for (const ort of Object.keys(ORTE)) assert.equal(anzahlGeschichten(ort), 60, ort);
 });
 
 const folge = (figurId, start, laenge) => {
@@ -60,24 +62,43 @@ test('Ein alter oder kaputter Spielstand fängt eine neue Reihenfolge an', () =>
   assert.ok(!g.gastFolge.includes('hase'));
 });
 
-test('Die Sätze stimmen in Artikel und Fürwort und bleiben kurz', () => {
+test('Die Sätze stimmen in Artikel, Fall und Fürwort', () => {
   assert.equal(erzaehle({ gast: 'katze', grund: 'blumen', schluss: 0 }).kurz, 'Gleich kommt die Katze. Sie bringt Blumen mit.');
   assert.equal(erzaehle({ gast: 'katze', grund: 'geburtstag', schluss: 0, form: 1 }).kurz, 'Heute besucht uns die Katze. Sie hat Geburtstag.');
-  assert.equal(erzaehle({ gast: 'einhorn', grund: 'wandern', schluss: 0 }).lang, 'Wir machen ein Picknick! Gleich kommt das Einhorn. Es war lange wandern. Hilfst du mir?');
   assert.equal(erzaehle({ gast: 'roboter', grund: 'ball', schluss: 1 }).ende, 'Der Roboter ist da! Nach den Keksen spielen wir.');
-  for (const gast of Object.keys(GAESTE)) for (const grund of Object.keys(GRUENDE)) for (const schluss of [0, 1]) for (const form of [0, 1]) {
-    const g = erzaehle({ gast, grund, schluss, form });
-    assert.ok(g.kurz.split(' ').length <= 10, g.kurz);
-    assert.ok(g.ende.split(' ').length <= 11, g.ende);
-    for (const satz of Object.values(g)) assert.doesNotMatch(String(satz), /undefined/);
+  assert.equal(erzaehle({ ort: 'perlen', gast: 'baer', grund: 'oma', schluss: 0 }).kurz, 'Die Kette ist für den Bären. Er besucht seine Oma.');
+  assert.equal(erzaehle({ ort: 'bauecke', gast: 'katze', grund: 'teddy', schluss: 0 }).kurz, 'Heute baut die Katze mit. Sie baut für ihren Teddy.');
+  assert.equal(erzaehle({ ort: 'teich', gast: 'katze', grund: 'boot', schluss: 1, form: 1 }).ende, 'Schau! Ihr Boot schwimmt weit.');
+  assert.equal(erzaehle({ ort: 'tisch', gast: 'einhorn', grund: 'suppe', schluss: 0 }).kurz, 'Gleich kommt das Einhorn zum Essen. Es gibt Suppe.');
+});
+
+test('An jedem Ort bleibt jede Geschichte kurz, und kein Platzhalter bleibt stehen', () => {
+  for (const [ort, o] of Object.entries(ORTE)) {
+    assert.equal(o.kommt.length, 2, ort);
+    assert.match(o.frage, /^(Hilfst|Machst|Kommst|Spielst) du/, ort);
+    for (const gast of Object.keys(GAESTE)) for (const grund of Object.keys(o.was)) for (const schluss of [0, 1]) for (const form of [0, 1]) {
+      const g = erzaehle({ ort, gast, grund, schluss, form });
+      assert.ok(g.kurz.split(' ').length <= 10, g.kurz);
+      assert.ok(g.ende.split(' ').length <= 11, g.ende);
+      for (const satz of [g.kurz, g.ende]) assert.doesNotMatch(satz, /undefined|[{}]/);
+    }
   }
 });
 
 test('Zu jedem Mitbringsel gibt es ein Bild', () => {
-  for (const g of Object.values(GRUENDE)) if (g.ding) assert.match(ding(g.ding, 30), /^</, g.ding);
+  for (const o of Object.values(ORTE)) for (const [, bild] of Object.values(o.was)) if (bild) assert.match(ding(bild, 30), /^</, bild);
 });
 
-test('Die Längen der beiden Reihen haben keinen gemeinsamen Teiler, sonst wiederholen sich Paare zu früh', () => {
+test('Die Längen der beiden Reihen haben an jedem Ort keinen gemeinsamen Teiler, sonst wiederholen sich Paare zu früh', () => {
   const ggt = (a, b) => (b ? ggt(b, a % b) : a);
-  assert.equal(ggt(Object.keys(GAESTE).length - 1, Object.keys(GRUENDE).length), 1);
+  for (const [ort, o] of Object.entries(ORTE)) assert.equal(ggt(Object.keys(GAESTE).length - 1, Object.keys(o.was).length), 1, ort);
+});
+
+test('Jeder Ort hat seine eigene Reihenfolge', () => {
+  const z = zufallsquelle(7);
+  const a = waehleGeschichte({ ort: 'teich', figurId: 'hase', zufall: z });
+  assert.equal(a.ort, 'teich');
+  assert.ok(Object.keys(ORTE.teich.was).includes(a.grund));
+  // Die Geschichte eines anderen Orts setzt die Reihe nicht fort: Die Bausteine passen nicht.
+  assert.equal(waehleGeschichte({ ort: 'tisch', figurId: 'hase', letzte: a, zufall: z }).nr, 0);
 });

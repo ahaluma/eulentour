@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inhalt } from '../inhalt/index.js';
 import { neuerStand, beendeSitzung, STUNDE } from '../js/lernstand.js';
-import { Spiel, sitzungsLage, naechsteSitzung, gebauterOrt, antwortArt, SO_ANTWORTEST_DU, zweiterVersuch, ANLASS } from '../js/spiel.js';
+import { Spiel, sitzungsLage, naechsteSitzung, gebauterOrt, antwortArt, SO_ANTWORTEST_DU, zweiterVersuch } from '../js/spiel.js';
 import { KANN } from '../js/orte/picknick.js';
 import { lade, speichere, leer } from '../js/speicher.js';
 
@@ -160,9 +160,9 @@ test('Solange die Eule eine Ansage spricht, gilt sie als sprechend; ein einzelne
   assert.equal(eule.spricht, false);
 });
 
-test('Anlass am Picknick: beim ersten Besuch lang, danach einmal je Sitzung kurz, mit dem Besuch im Bild', async () => {
+test('Geschichte an jedem Ort: beim ersten Besuch mit Einladung, danach einmal je Sitzung kurz, mit dem Gast im Bild', async () => {
   const log = [];
-  const s = { figurWahl: { figurId: 'hase' }, setzeGast: (id, ding) => log.push(`gast ${id} ${ding}`), zeigeBesuch: (an) => log.push(`besuch ${an}`) };
+  const s = { figurWahl: { figurId: 'hase' }, setzeGast: (id, ding) => log.push(`gast ${id} ${ding}`), zeigeBesuch: (an) => log.push(`besuch ${an}`), zeigeAbschluss: () => log.push('abschluss') };
   const eule = { sag: async (t) => log.push(t) };
   const spiel = Object.assign(Object.create(Spiel.prototype), { s, eule, ort: { id: 'picknick' }, stand: { profil: {} }, lage: { id: 's1' }, sichere() {}, zufall: () => 0 });
   await spiel.stelleOrtVor();
@@ -176,15 +176,23 @@ test('Anlass am Picknick: beim ersten Besuch lang, danach einmal je Sitzung kurz
   // neue Sitzung: der nächste Gast und der nächste Grund der Reihenfolgen dieses Kindes
   assert.deepEqual(log, ['gast dino rucksack', 'besuch true', 'Gleich kommt der Dino. Er war lange wandern.', 'besuch false']);
   log.length = 0;
-  await ANLASS.picknick.ende({ zeigeMoebel() {}, lege() {} }, eule, spiel.geschichte());
-  assert.deepEqual(log, ['Der Dino ist da! Jetzt ruhen wir uns aus.']);
-  // Orte ohne Anlass: wie bisher ein Satz, nur beim ersten Besuch.
+  await spiel.schliesseAb();
+  assert.deepEqual(log, ['abschluss', 'Der Dino ist da! Jetzt ruhen wir uns aus.']);
+  // Dieselbe Engine an einem anderen Ort, mit dessen Bausteinen und eigener Reihenfolge.
   log.length = 0;
   spiel.ort = { id: 'teich' };
   await spiel.stelleOrtVor();
+  assert.equal(log.length, 4);
+  assert.match(log[2], /^Wir gehen zum Teich! Gleich kommt|^Wir gehen zum Teich! (Heute geht .* mit|.* kommt heute mit)\. .* Kommst du mit\?$/);
+  log.length = 0;
+  await spiel.schliesseAb();
+  assert.match(log[1], /^Schau! /);
+  // Ein Kind, das den Ort von früher kennt (alter Spielstand), hört gleich die kurze Form.
+  spiel.ort = { id: 'tisch' };
+  spiel.stand.profil.gezeigt.orte.tisch = true;
+  log.length = 0;
   await spiel.stelleOrtVor();
-  assert.deepEqual(log, ['Wir gehen zum Teich!']);
-  assert.deepEqual(Object.keys(ANLASS), ['picknick'], 'bisher nur das Picknick, als Probe');
+  assert.doesNotMatch(log[2], /Wir decken|Hilfst/);
 });
 
 test('Raten, wer kommt: ab dem sechsten Besuch manchmal, ohne Wertung, und die Eule löst immer auf', async () => {
