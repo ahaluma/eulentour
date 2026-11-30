@@ -54,7 +54,7 @@ export const SO_ANTWORTEST_DU = {
 // Die Eule ohne den Satz „Das stimmt.“ oder „Das stimmt nicht.“: Den zeigt der Daumen auf dem Schild.
 
 // Einen zweiten Versuch gibt es bei drei Karten und bei Handlungen.
-export const zweiterVersuch = (q) => (q.form === 'A3' && !!q.karten && !q.waehle) || q.form === 'H';
+export const zweiterVersuch = (q) => q.form === 'A3' || q.form === 'H';
 
 export const FERTIG_SATZ = 'Fertig? Dann tipp auf den Pfeil.';
 const FERTIG_SAGEN = 3;
@@ -281,7 +281,7 @@ export class Spiel {
     this.wahl = null;
     try {
       if (q.form === 'A3') {
-        this.wahl = await (q.waehle ? q.waehle(s) : s.waehleKarte(q.karten, weg));
+        this.wahl = await (q.waehle ? q.waehle(s, weg) : s.waehleKarte(q.karten, weg));
         ok = this.wahl === q.richtig;
       } else if (q.form === 'JN') ok = (await s.jaNein()) === q.richtig;
       else if (q.form === 'A2') ok = (await (q.waehle ? q.waehle(s) : q.dinge ? s.waehleDing() : s.waehlePlatz())) === q.richtig;

@@ -261,9 +261,11 @@ fragen['G1·Ma'] = ({ zufall: z }) => {
       for (;;) {
         s.stelle(szene(lage));
         if (lage[0] !== lage[1]) s.tipp = lage[0] > lage[1] ? 0 : 1; // der Stock, der weiter rechts anfängt
-        const wahl = await s.waehleDing({ leuchten: false, fertig: true });
+        // Tippen: ein Stück nach links, vom Anfang wieder nach rechts. Ziehen: dorthin, wo der Finger loslässt.
+        const wahl = await s.waehleDing({ leuchten: false, fertig: true, zug: { achse: 'x', ab: () => true } });
         if (wahl === null) break;
-        lage[wahl] = (lage[wahl] + 2) % 3; // ein Stück nach links, vom Anfang wieder nach rechts
+        if (typeof wahl === 'object') lage[wahl.i] = Math.max(0, Math.min(2, Math.round(lage[wahl.i] + wahl.dx / SCHRITT)));
+        else lage[wahl] = (lage[wahl] + 2) % 3;
       }
       return lage[0] === lage[1];
     },

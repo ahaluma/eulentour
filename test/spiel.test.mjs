@@ -137,6 +137,8 @@ test('Zweiter Versuch: eine Handlung beginnt noch einmal von vorn; Ja/Nein und d
   const stufe = await spieleFrage({ form: 'H' }, [false], { zweiter: false });
   assert.deepEqual(stufe.log, ['vor', 'schaut', 'schild', 'nach false']);
   assert.equal(zweiterVersuch({ form: 'A2' }), false);
+  const bilder = await spieleFrage({ form: 'A3', richtig: 1, waehle: async (_s, weg) => (weg == null ? 0 : 1) }, []);
+  assert.deepEqual(bilder.log, ['vor', 'schaut', 'Schau noch mal.', 'ton richtig', 'nickt', 'nach true'], 'auch drei Bilder auf der Bühne haben einen zweiten Versuch');
 });
 
 test('Solange die Eule eine Ansage spricht, gilt sie als sprechend; ein einzelnes Zählwort sperrt nicht', async () => {

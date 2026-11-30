@@ -320,6 +320,47 @@ export class Buehne {
     };
   }
 
+  // Ein Bild auf der Bühne (stelle) tippen oder ziehen. Tipp: melde(null). Zug, den zug.ab annimmt:
+  // melde({ dx, dy, x, y }) mit dem Weg und dem Punkt des Loslassens. Sonst rutscht das Bild zurück.
+  zieheBild(el, zug, melde) {
+    const punkt = (ev) => new DOMPoint(ev.clientX, ev.clientY).matrixTransform(this.svg.getScreenCTM().inverse());
+    el.addEventListener('pointerdown', (ev) => {
+      if (!ev.isPrimary || !this.wartend || (this.eule.spricht && !this.eulenTipp)) return;
+      const start = punkt(ev);
+      const weg = (e) => {
+        const p = punkt(e);
+        return { dx: p.x - start.x, dy: zug.achse === 'x' ? 0 : p.y - start.y, x: p.x, y: p.y };
+      };
+      let zieht = false;
+      const bewegt = (e) => {
+        if (!e.isPrimary) return;
+        const w = weg(e);
+        if (!zieht && Math.hypot(e.clientX - ev.clientX, e.clientY - ev.clientY) < 10) return;
+        zieht = true;
+        el.setAttribute('transform', `translate(${w.dx} ${w.dy})`);
+      };
+      const hoch = (e) => {
+        if (e.type !== 'pointercancel' && !e.isPrimary) return;
+        window.removeEventListener('pointermove', bewegt);
+        window.removeEventListener('pointerup', hoch);
+        window.removeEventListener('pointercancel', hoch);
+        if (!el.isConnected || !this.wartend) return;
+        const w = weg(e);
+        const weit = zieht && e.type !== 'pointercancel' && Math.hypot(e.clientX - ev.clientX, e.clientY - ev.clientY) >= 40;
+        if (zieht && !(weit && zug.ab(w))) {
+          el.removeAttribute('transform');
+          if (weit || e.type === 'pointercancel') return; // daneben abgelegt: zurück, weiter warten
+        }
+        this.eule.ton('tipp');
+        melde(weit && zieht ? w : null);
+        this.merkeTat(el);
+      };
+      window.addEventListener('pointermove', bewegt);
+      window.addEventListener('pointerup', hoch);
+      window.addEventListener('pointercancel', hoch);
+    });
+  }
+
   // Legt ein gezogenes Ding auf dem Platz ab, wenn dort frei ist; sonst rutscht es zurück.
   legeAb(k, platz) {
     if (platz && platz !== k.platz && this.freierSlot(platz) >= 0) this.bewege(k, platz, 200);
@@ -800,13 +841,21 @@ export class Buehne {
 
   // Wartet auf einen Tipp auf eines der tippbaren Bilder und meldet seine Nummer.
   // fertig: Der Daumen ist auch zu sehen; ein Tipp darauf meldet null.
-  async waehleDing({ leuchten = true, fertig = false } = {}) {
+  // weg: das Bild, das beim ersten Versuch falsch gewählt war; es tritt zurück.
+  // zug: Die Bilder lassen sich auch ziehen. { achse: 'x' } hält sie in der Zeile; ab(zug) entscheidet beim
+  // Loslassen, ob der Zug zählt (sonst rutscht das Bild zurück). Dann meldet waehleDing { i, dx, dy, x, y }.
+  // Mit zug zählt ein Tipp erst beim Loslassen, damit der Finger vorher ziehen kann.
+  async waehleDing({ leuchten = true, fertig = false, weg = null, zug = null } = {}) {
     const els = [...this.dingbilder.children];
-    const tippbar = (el) => el.dataset.tippbar === '1';
+    if (weg != null && els[weg]) {
+      els[weg].setAttribute('opacity', '.25');
+      els[weg].setAttribute('pointer-events', 'none');
+    }
+    const tippbar = (el) => el.dataset.tippbar === '1' && el !== els[weg];
     if (leuchten) els.forEach((el, i) => tippbar(el) && this.leuchteDing(i, true));
     if (fertig) this.fertig.style.display = '';
     const wahl = await this.warteAuf((hoere, ende) => {
-      els.forEach((el, i) => tippbar(el) && hoere(el, () => ende(i)));
+      els.forEach((el, i) => tippbar(el) && (zug ? this.zieheBild(el, zug, (z) => ende(z ? { i, ...z } : i)) : hoere(el, () => ende(i))));
       if (fertig) hoere(this.fertig, () => ende(null));
       // Hilfe bei einer Handlung: Das Bild, mit dem es richtig weitergeht, leuchtet.
       // Hilfe bei einer Auswahl aus dreien: Ein falsches Bild tritt zurück.

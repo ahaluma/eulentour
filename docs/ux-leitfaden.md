@@ -22,10 +22,12 @@ Die Zahlen hier sind Startwerte. Wir prüfen sie am ersten Prototyp mit echten K
 | Geste | Erlaubt | Wofür |
 |---|---|---|
 | **Tippen** | Ja, die Hauptgeste | Alles: wählen, antippen, Dinge bewegen |
-| **Ziehen** | Ja, als zweiter Weg (gebaut für Kekse, Becher und andere Dinge auf Tellern und im Korb) | Dinge bewegen, für Kinder, die es von sich aus versuchen |
+| **Ziehen** | Ja, als zweiter Weg (gebaut für Kekse, Becher und andere Dinge auf Tellern und im Korb, für die Stöcke am Teich und für die Perlen, die auf die Kette kommen) | Dinge bewegen, für Kinder, die es von sich aus versuchen |
 | Doppeltippen, lange drücken, Wischen, zwei Finger | Nein | Kleine Kinder können sie nicht zuverlässig. Sie lösen nichts aus. |
 
 **Dinge bewegen geht immer auch ohne Ziehen.** Ein Tipp auf ein Ding bringt es an den naheliegenden Platz: der Keks auf den Teller der Eule, die Perle auf die Schnur. Gibt es mehrere mögliche Plätze, hebt der erste Tipp das Ding an (es leuchtet und wackelt), der zweite Tipp auf den Platz legt es ab. Ein Tipp daneben legt es zurück.
+
+**Regel: Ziehen geht überall, wo ein Ding an einen Ort soll.** Zwei Ausnahmen: Die Spielfigur hüpft Feld für Feld, weil das Kind dabei mitzählt, und das Puzzleteil dreht sich durch Antippen. Bei Bildern, die sich ziehen lassen (Stöcke, Perlen im Vorrat), zählt ein Tipp erst beim Loslassen.
 
 **Ziehen ist großzügig.** Ein Ding, das ungefähr in der Nähe des Ziels losgelassen wird, springt an seinen Platz. Ein Ding, das irgendwo losgelassen wird, gleitet zurück.
 
@@ -59,7 +61,7 @@ Der Ablauf ist immer gleich (20):
 
 **Bei Machen (H)** endet Schritt 3 erst, wenn das Kind fertig ist. Woher das Spiel das weiß:
 - Wenn der fertige Zustand eindeutig ist (alle Becher einmal angetippt), erkennt das Spiel ihn selbst.
-- Wenn das Kind auch zu viel tun könnte (Kekse geben), tippt es auf ein festes **Fertig-Zeichen**: einen runden Weiter-Knopf mit Pfeil. Er ist überall derselbe und sieht anders aus als die Daumen für Ja und Nein. Hat das Kind gehandelt und hält etwa zweieinhalb Sekunden inne, meldet sich die Klingel von selbst: Sie wackelt und leuchtet. Die ersten drei Male sagt die Eule dazu „Fertig? Dann klingel.“ Wartet das Kind danach weiter, klingelt die Eule nach 14 Sekunden für das Kind.
+- Wenn das Kind auch zu viel tun könnte (Kekse geben), tippt es auf ein festes **Fertig-Zeichen**: einen runden Weiter-Knopf mit Pfeil. Er ist überall derselbe und sieht anders aus als die Daumen für Ja und Nein. Hat das Kind gehandelt und hält etwa zweieinhalb Sekunden inne, meldet sich der Knopf von selbst: Er leuchtet, und der Pfeil stupst nach rechts. Die ersten drei Male sagt die Eule dazu „Fertig? Dann tipp auf den Pfeil.“ Wartet das Kind danach weiter, tippt die Eule nach 14 Sekunden für das Kind auf den Pfeil.
 
 **Bei Vorhersagen** wird das Versteck erst nach der Antwort gelüftet. Das Aufdecken ist Teil der Rückmeldung.
 
@@ -85,7 +87,7 @@ Ein Kind, das nichts tut, verliert nichts, und die Frage zählt nicht für den L
 ## 6. Rückmeldung
 
 - **Richtig:** Ein kurzer freundlicher Ton und ein kurzer Satz der Eule mit der Zahl oder dem Wort („Ja, fünf.“). Höchstens zwei Sekunden.
-- **Falsch:** Kein roter Haken, kein Fehlerton, kein Tadel. Die Eule schaut kurz nach links und rechts; bei einer richtigen Antwort nickt sie. Nach dem ersten Fehler gibt es einen zweiten Versuch mit Hilfe: Bei drei Karten sagt die Eule „Schau noch mal.“ und die falsche Karte tritt zurück (außer bei „Was passt nicht dazu?“: dort bleiben alle drei liegen, weil die Frage mit zweien keinen Sinn ergibt, und die Eule sagt „Zwei sind gleich.“); eine Handlung beginnt mit „Noch mal!“ von vorn, und die Eule macht den ersten Schritt vor. Bei Ja/Nein und bei zwei Möglichkeiten gibt es nur einen Versuch, weil der zweite nur das Gegenteil wäre; auch die Einstufung fragt nur einmal. Für den Lernstand zählt immer der erste Versuch. Erst danach zeigt die Eule, wie es richtig ist, meist durch gemeinsames Nachzählen (E18), und hält dazu ein Holzschild mit der Lösung hoch: die richtige Karte oder die Anzahl. Bei Ja/Nein gibt es kein Schild: Die Eule nickt oder schaut nur nach links und rechts und sagt den Grund mit „Das stimmt (nicht).“ Der Satz danach ist kurz. Das Nachzählen dauert so lange wie das Zählen selbst, bei zehn Keksen also länger als fünf Sekunden; das ist gewollt, weil das Kind dabei mitzählt.
+- **Falsch:** Kein roter Haken, kein Fehlerton, kein Tadel. Die Eule schaut kurz nach links und rechts; bei einer richtigen Antwort nickt sie. Nach dem ersten Fehler gibt es einen zweiten Versuch mit Hilfe: Bei drei Karten und bei drei Bildern auf der Bühne sagt die Eule „Schau noch mal.“ und die falsche Wahl tritt zurück (außer bei „Was passt nicht dazu?“: dort bleiben alle drei liegen, weil die Frage mit zweien keinen Sinn ergibt, und die Eule sagt „Zwei sind gleich.“); eine Handlung beginnt mit „Noch mal!“ von vorn, und die Eule macht den ersten Schritt vor. Bei Ja/Nein und bei zwei Möglichkeiten gibt es nur einen Versuch, weil der zweite nur das Gegenteil wäre; auch die Einstufung fragt nur einmal. Für den Lernstand zählt immer der erste Versuch. Erst danach zeigt die Eule, wie es richtig ist, meist durch gemeinsames Nachzählen (E18), und hält dazu ein Holzschild mit der Lösung hoch: die richtige Karte oder die Anzahl. Bei Ja/Nein gibt es kein Schild: Die Eule nickt oder schaut nur nach links und rechts und sagt den Grund mit „Das stimmt (nicht).“ Der Satz danach ist kurz. Das Nachzählen dauert so lange wie das Zählen selbst, bei zehn Keksen also länger als fünf Sekunden; das ist gewollt, weil das Kind dabei mitzählt.
 - **Nach einem Fehler** kommt keine sofortige Wiederholung derselben Frage, sondern die Handlung geht weiter. Das Spiel stellt die Fähigkeit später in einer neuen Lage wieder.
 - **Keine Zähler auf dem Bildschirm:** keine Punkte, Sterne, Fortschrittsbalken für das Kind (E17).
 

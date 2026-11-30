@@ -92,6 +92,7 @@ fragen['Z1·Vo'] = ({ zufall: z }) => {
 
 const R = 44;
 const DX = 110;
+const VORRAT_AB = 600; // darunter liegt der Vorrat; wer eine Perle höher loslässt, hat sie gelegt
 const OBEN = 300; // Kette der Eule
 const UNTEN = 440; // Kette des Kindes
 const xVon = (n, i) => 800 - ((n - 1) * DX) / 2 + i * DX;
@@ -118,7 +119,9 @@ async function fuelle(s, szene, plaetze, sorten, ziel = null) {
     s.stelle([...bilder, ...vorrat(sorten)]);
     const richtig = typeof ziel === 'function' ? ziel(gelegt) : ziel?.[gelegt.length];
     if (richtig) s.tipp = bilder.length + sorten.indexOf(richtig);
-    gelegt.push(sorten[(await s.waehleDing({ leuchten: false })) - bilder.length]);
+    // Tippen legt die Perle auf den nächsten Platz. Ziehen auch, wenn der Finger über dem Vorrat loslässt.
+    const wahl = await s.waehleDing({ leuchten: false, zug: { ab: (w) => w.y < VORRAT_AB } });
+    gelegt.push(sorten[(wahl?.i ?? wahl) - bilder.length]);
   }
   s.stelle(szene(gelegt));
   await s.warte(400);
@@ -442,7 +445,7 @@ fragen['M6·An'] = ({ zufall: z }) => {
   const bilder = dreiZeilen(folge(mit(kerne[0], perlen), 6), reihenfolge.map((k) => folge(mit(k, mische(z, BLAETTER)), 6)));
   return {
     form: 'A3', richtig, kurz: 'Welche Blätter haben das gleiche Muster?',
-    waehle: (s) => s.waehleDing(),
+    waehle: (s, weg) => s.waehleDing({ weg }),
     async vor(s, e) {
       s.zeigeMoebel([]);
       s.stelle(bilder);
@@ -496,7 +499,7 @@ fragen['M7·Er'] = ({ zufall: z }) => {
   const richtig = stuecke.indexOf(m.k);
   return {
     form: 'A3', richtig, kurz: 'Welches Stück kommt immer wieder?',
-    waehle: (s) => s.waehleDing(),
+    waehle: (s, weg) => s.waehleDing({ weg }),
     async vor(s, e) {
       s.zeigeMoebel([]);
       s.stelle(dreiZeilen(m.lang, stuecke));
@@ -537,7 +540,7 @@ fragen['M7·An'] = ({ zufall: z }) => {
   const k = mit(kerne[0], perlen);
   return {
     form: 'A3', richtig, kurz: 'Welche Kette ist aus diesem Stück?',
-    waehle: (s) => s.waehleDing(),
+    waehle: (s, weg) => s.waehleDing({ weg }),
     async vor(s, e) {
       s.zeigeMoebel([]);
       s.stelle(dreiZeilen(k, reihenfolge.map((x) => folge(mit(x, perlen), 6))));

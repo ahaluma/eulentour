@@ -441,7 +441,7 @@ fragen['G2·Er'] = ({ zufall: z }) => {
   const frage = hoch ? 'Welcher Turm ist der höchste?' : 'Welcher Turm ist der niedrigste?';
   return {
     form: 'A3', richtig, kurz: frage,
-    waehle: (s) => s.waehleDing(),
+    waehle: (s, weg) => s.waehleDing({ weg }),
     async vor(s, e) {
       s.stelle(hoehen.map((n, i) => turm(n, xIn(3, i, 330), 720, true)));
       await e.sag(frage);
