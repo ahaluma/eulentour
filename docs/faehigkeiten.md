@@ -9,7 +9,7 @@ Hier steht, *was* ein Kind können soll und *was davor sicher sein muss*. Fragen
 - **Stufe:** Platz im Fünf-Stufen-Gerüst (E7). Stufe 1 ist die früheste.
 - **Vorstufen:** Diese Fähigkeiten müssen sicher sein, bevor die Fähigkeit gefragt wird (22). Wo eine Vorstufe nur für einen Teil gilt, steht es dabei.
 - **Prüfhandlung:** Eine kurze Aufgabe, an der man sieht, ob das Kind die Fähigkeit hat. Sie ist ein Beispiel, noch keine fertige Frage.
-- **Perspektiven:** Welche der fünf Perspektiven sinnvoll sind (E9 bis E11): **Ma** Machen, **Er** Erkennen, **Vo** Vorhersagen, **Pr** Prüfen, **An** Anwenden. Gemeistert ist eine Fähigkeit bei drei sicheren Perspektiven, darunter Vo oder An (E10). Ausnahme sind die vier **Abläufe** Z3, Z4, Z21 und M2: Sie sind Handgriffe, keine Konzepte, und gelten als gemeistert, wenn alle ihre Perspektiven sicher sind.
+- **Perspektiven:** Welche der fünf Perspektiven sinnvoll sind (E9 bis E11): **Ma** Machen, **Er** Erkennen, **Vo** Vorhersagen, **Pr** Prüfen, **An** Anwenden. Gemeistert ist eine Fähigkeit bei drei sicheren Perspektiven, darunter Vo oder An (E10). Ausnahme sind die vier **Abläufe** Z3, Z4, Z21 und M2 und die zwei **Blick-Fähigkeiten** Z2 und Z13: Sie sind Handgriffe oder Wahrnehmung, keine Konzepte, und lassen sich nicht vorhersagen. Sie gelten als gemeistert, wenn alle ihre Perspektiven sicher sind.
 - **Alter:** Grober Durchschnitt, wann Kinder die Fähigkeit meist erwerben. Er bestimmt nur, wo das Spiel anfängt zu suchen (24), und die Streuung ist groß.
 - **Zahlenraum:** Fähigkeiten mit ↻ laufen getrennt je Zahlenraum: bis 3, bis 5, bis 10 (E4). „Bis 5 sicher“ ist dann Vorstufe für „bis 10“. Alle anderen gelten einmal.
 
@@ -24,7 +24,7 @@ Kinder können die Antwort nicht sprechen und kaum lesen. Antworten sind deshalb
 | ID | Fähigkeit | Vorstufen | Prüfhandlung | Perspektiven | Alter |
 |---|---|---|---|---|---|
 | **Z1** | **Mengen grob vergleichen:** sieht ohne Zählen, wo deutlich mehr ist (etwa 3 gegen 8). | – | „Wo sind mehr Kekse?“ Zwei Teller, Kind tippt. | Ma Er Vo Pr | ab 3 |
-| **Z2** | **Kleine Mengen auf einen Blick:** erkennt 1 bis 3 ohne Zählen. | – | Drei Beeren blitzen kurz auf und sind wieder verdeckt. Kind wählt das gleich große Bild. | Er Vo Pr | ab 3 |
+| **Z2** | **Kleine Mengen auf einen Blick:** erkennt 1 bis 3 ohne Zählen. | – | Drei Beeren blitzen kurz auf und sind wieder verdeckt. Kind wählt das gleich große Bild. | Er Pr | ab 3 |
 | **Z3** | **Zahlwortreihe:** kennt die Zahlwörter in fester Folge. ↻ | – | Die Eule zählt und lässt eine Zahl aus oder vertauscht zwei. Kind merkt es (Pr). Oder: Die Eule zählt bis vier und stockt, Kind tippt das nächste Ding, die Eule sagt „fünf“. | Ma Pr | bis 5: 3, bis 10: 4 |
 
 ### Stufe 2: Zahlwort und Anzahl verbinden
@@ -50,7 +50,7 @@ Kinder können die Antwort nicht sprechen und kaum lesen. Antworten sind deshalb
 
 | ID | Fähigkeit | Vorstufen | Prüfhandlung | Perspektiven | Alter |
 |---|---|---|---|---|---|
-| **Z13** | **Strukturiert erfassen:** sieht Würfelbilder, Fingerbilder und 4 bis 6 als Teile auf einen Blick („drei und zwei“). | Z2, Z6 bis 5 | Würfelbild blitzt kurz auf. „Wie viele Punkte?“ | Er Vo Pr | 5 |
+| **Z13** | **Strukturiert erfassen:** sieht Würfelbilder, Fingerbilder und 4 bis 6 als Teile auf einen Blick („drei und zwei“). | Z2, Z6 bis 5 | Würfelbild blitzt kurz auf. „Wie viele Punkte?“ | Er Pr | 5 |
 | **Z14** | **Zerlegen:** weiß, dass eine Menge aus zwei Teilen besteht, und findet verschiedene Zerlegungen (5 ist 4 und 1, 3 und 2). ↻ | Z7, Z5 | Fünf Kekse, zwei Teller. „Leg die Kekse anders auf die Teller als die Eule.“ | Ma Er Vo Pr An | 5–6 |
 | **Z15** | **Fehlender Teil:** weiß bei bekanntem Ganzen und einem Teil, wie groß der andere Teil ist. ↻ | Z14 | „Es sind fünf Kekse. Zwei siehst du. Wie viele sind unter der Serviette?“ | Er Vo Pr An | 5½–6 |
 

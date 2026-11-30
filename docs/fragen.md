@@ -76,10 +76,11 @@ Fähigkeiten mit ↻ laufen je Zahlenraum (bis 3, bis 5, bis 10). Die Fragen sin
 | Perspektive | Die Eule sagt | Antwort | Die Szene braucht |
 |---|---|---|---|
 | Er | „Schau genau! … **Wo sind genauso viele?**“ | A3 | Menge blitzt eine Sekunde auf, dann verdeckt. Drei Bilder mit 1, 2, 3. |
-| Vo | „Gleich kommen {D} heraus, ganz kurz. **Wie viele werden es sein?**“, danach Auswahl. | A3 | Wie Er; das Kind wählt nach dem Aufblitzen. |
 | Pr | „Die Eule hat ganz kurz geschaut. Sie sagt: zwei. **Stimmt das?**“ | JN | Menge blitzt auf, danach die Behauptung. |
 
 ### Z3 Zahlwortreihe ↻
+
+Das Kind spricht nicht mit dem Spiel. Ob es die Zahlwortreihe kennt, zeigt sich deshalb vor allem beim Prüfen und später beim Abzählen in Z4.
 
 | Perspektive | Die Eule sagt | Antwort | Die Szene braucht |
 |---|---|---|---|
@@ -135,7 +136,7 @@ Fähigkeiten mit ↻ laufen je Zahlenraum (bis 3, bis 5, bis 10). Die Fragen sin
 | Ma | „Hier sind {n} {D}. **Mach, dass es einer mehr ist.**“ (später auch: einer weniger) | H | Menge und Vorrat. |
 | Er | „{n} {D}. Die Eule legt **einen dazu**. **Wie viele sind es jetzt?**“ | A3 | Dazulegen sichtbar. Kind soll nicht neu zählen müssen; die Menge ist so angeordnet, dass Neuzählen mühsam wäre. |
 | Vo | „Unter [verdeckt] sind {n} {D}. Die Eule schiebt **einen dazu**. **Wie viele sind es jetzt?**“ | A3 | Verdeckt; danach aufdecken und nachzählen. |
-| Pr | „{n} und einer dazu. Die Eule sagt: {n}+2. **Stimmt das?**“ | JN | Wie Er. |
+| Pr | „{n} und einer dazu. Die Eule sagt eine Zahl, manchmal die übernächste. **Stimmt das?**“ | JN | Wie Er. |
 | An | „Du bist {n} Jahre alt. **Wie alt wirst du an deinem nächsten Geburtstag?**“ Oder: „Noch ein Kind kommt. Wie viele Teller brauchen wir jetzt?“ | A3 | Eine Lage, in der „eins mehr“ ohne Dazulegen gemeint ist. |
 
 ### Z10 Zahlenbahn
@@ -146,7 +147,7 @@ Fähigkeiten mit ↻ laufen je Zahlenraum (bis 3, bis 5, bis 10). Die Fragen sin
 | Er | „**Wer ist weiter vorn**, du oder die Eule?“ | A2 | Zwei Figuren auf der Bahn. |
 | Vo | „Die Eule steht auf {n} und würfelt {m}. **Wo wird sie landen?**“ | A3 (drei Felder) | Bahn sichtbar, Ziehen erst nach der Antwort. |
 | Pr | „Die Eule ist von {n} {m} weiter gegangen. **Ist sie richtig gegangen?**“ | JN | Die Eule zieht sichtbar, manchmal eins zu weit. |
-| An | „**Welche Zahl ist größer**, {n} oder {m}?“ ohne Bahn, Antwort als zwei Punktbilder oder Ziffern. | A2 | Keine Bahn sichtbar. Zeigt, ob die Vorstellung der Bahn im Kopf ist. |
+| An | „Du stehst auf dem {n}. Feld, die Eule auf dem {m}. **Wer muss noch weiter hüpfen bis zum Ende?**“ | A2 | Eine andere Bahn als beim Üben, etwa das Hüpfkästchen. Wer weiter vorn steht, hat den kürzeren Weg; das dreht die gewohnte Frage um. |
 
 ### Z11 Ordnungszahlen
 
@@ -165,14 +166,13 @@ Fähigkeiten mit ↻ laufen je Zahlenraum (bis 3, bis 5, bis 10). Die Fragen sin
 | Er | „Hat **jeder gleich viele**?“ mit Auswahl, wer zu wenig hat | A3 | Fertig verteilte Mengen, eine ungleich. |
 | Vo | „Die Eule verteilt {n} {D} an zwei. **Wie viele bekommt jeder?**“ | A3 | Verteilen erst nach der Antwort. |
 | Pr | „Die Eule hat verteilt. Sie sagt: Jetzt ist es gerecht. **Stimmt das?**“ | JN | Verteilte Mengen, gleich oder ungleich. |
-| An | „Es bleibt **einer übrig**. **Was machen wir?**“ (teilen, der Eule geben, zurücklegen) | A3 | Menge, die nicht aufgeht. Alle drei Antworten sind sinnvoll, nur „noch einem mehr geben“ ist falsch. |
+| An | „Zwei Kuscheltiere wollen **gleich viele** {D}. **Welchen Korb können sie gerecht teilen?**“ | A3 | Drei Körbe mit 3, 4 und 5 Dingen. Nur einer geht auf. |
 
 ### Z13 Strukturiert erfassen
 
 | Perspektive | Die Eule sagt | Antwort | Die Szene braucht |
 |---|---|---|---|
 | Er | „Schau genau! … **Wie viele Punkte waren es?**“ | A3 | Würfelbild oder Fingerbild 4 bis 6, eine Sekunde sichtbar. |
-| Vo | „Gleich zeigt die Eule ihre Finger, ganz kurz. **Wie viele werden es sein?**“, danach Auswahl. | A3 | Wie Er, mit Fingerbild. |
 | Pr | „Die Eule sagt: Das sind fünf Punkte. **Stimmt das?**“ | JN | Würfelbild kurz sichtbar. |
 
 ### Z14 Zerlegen ↻
@@ -399,7 +399,7 @@ Wie M3 und M4, mit längerem Kern. Ma, Er, Vo, Pr.
 |---|---|---|---|
 | Ma | „**Leg Klötze an die Bank, von einem Ende bis zum anderen.**“ | H | Ding und gleiche Klötze. Klötze rasten ohne Lücke ein. |
 | Er | „**Wie viele Klötze lang** ist die Bank?“ | A3 | Klötze liegen schon an. |
-| Vo | „Die Bank ist 4 Klötze lang. **Wie viele Klötze lang ist die doppelt so lange Bank?**“ Später: „Wie viele große Klötze braucht man?“ | A3 | Zweite Bank oder größere Klötze; Anlegen erst nach der Antwort. |
+| Vo | „Die Bank ist {n} Klötze lang. Der Tisch ist länger. **Braucht er mehr, weniger oder gleich viele Klötze?**“ Später mit größeren Klötzen: „Braucht man davon mehr oder weniger?“ | A3 | Zweites, längeres Ding oder größere Klötze; Anlegen erst nach der Antwort. |
 | Pr | „Die Eule hat gemessen: fünf Klötze. **Stimmt das?**“ | JN | Klötze mit Lücke oder Überlappung gelegt. |
 | An | „**Wie viele Schritte** ist der Weg lang?“ | A3 | Andere Einheit (Fußspuren) und ein Weg. |
 
@@ -407,6 +407,6 @@ Wie M3 und M4, mit längerem Kern. Ma, Er, Vo, Pr.
 
 ## 6. Zahlen zu den Fragen
 
-- 147 Fragen für 39 Fähigkeiten, also im Mittel knapp vier Perspektiven pro Fähigkeit. 141 stehen ausgeschrieben in den Tabellen, 6 entstehen aus M5 und Z21, die wie M3, M4 und Z3, Z4 laufen.
+- 149 Fragen für 39 Fähigkeiten, also im Mittel knapp vier Perspektiven pro Fähigkeit. 139 Zeilen stehen ausgeschrieben in den Tabellen. Die vier Zeilen zur Lage gelten für R1 und R2 und zählen deshalb doppelt, und 6 Fragen entstehen aus M5 und Z21, die wie M3, M4 und Z3, Z4 laufen.
 - Antwortformen in den Tabellen: knapp die Hälfte Auswahl (A3 oder A2), gut ein Viertel Handlung, ein Viertel Ja/Nein (nur Prüfen).
-- Jede Fähigkeit hat Vorhersagen oder Anwenden, außer den vier Abläufen Z3, Z4, Z21 und M2 (siehe Fähigkeitenliste).
+- Jede Fähigkeit hat Vorhersagen oder Anwenden, außer den vier Abläufen Z3, Z4, Z21 und M2 und den zwei Blick-Fähigkeiten Z2 und Z13 (siehe Fähigkeitenliste).

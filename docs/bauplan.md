@@ -135,9 +135,9 @@ Gespeichert werden nur die letzten acht Antworten pro Perspektive. Das hält den
 | Begriff | Regel | Grundlage |
 |---|---|---|
 | **Offen** | Alle Vorstufen sind gemeistert. Vorher ist die Fähigkeit gesperrt. | 22 |
-| **Perspektive sicher** | Drei der letzten vier Antworten richtig, und mindestens eine richtige Antwort lag in einer anderen Sitzung als die erste. | E14 |
-| **Gemeistert** | Mindestens drei Perspektiven sicher, darunter Vorhersagen oder Anwenden. Bei Abläufen alle Perspektiven sicher. | E10 |
-| **Ja/Nein** | Prüfen zählt nur mit, wenn schon zwei andere Perspektiven sicher sind. | E11 |
+| **Perspektive sicher** | Drei der letzten vier Antworten richtig, und mindestens eine richtige Antwort lag in einer anderen Sitzung als die erste. Bei Ja/Nein und Auswahl aus zwei: vier der letzten fünf. | E14, E24 |
+| **Gemeistert** | Mindestens drei Perspektiven sicher, darunter Vorhersagen oder Anwenden. Bei den vier Abläufen und den zwei Blick-Fähigkeiten alle Perspektiven sicher. | E10, E25 |
+| **Ja/Nein** | Prüfen zählt nur mit, wenn schon zwei andere Perspektiven sicher sind. Hat die Fähigkeit nur zwei Perspektiven, genügt die andere. | E11 |
 | **Wiederholung** | Nach dem Meistern kommt die Fähigkeit nach 2, 7, 21 und 60 Tagen einmal kurz wieder. Gelingt sie, steigt die Stufe. Misslingt sie, wird sie wieder offen, die Perspektive verliert „sicher“, und die Eule macht sie nicht mehr selbst. | E15, E16, 25 |
 | **Nicht geantwortet** | Zählt nicht. Weder richtig noch falsch. | 12 |
 | **Mit Hilfe geantwortet** | Hat die Eule den ersten Schritt vorgemacht, zählt eine richtige Antwort nicht als richtig, eine falsche nicht als falsch. | 12 |
@@ -166,7 +166,8 @@ Die Auswahl läuft jedes Mal, wenn in einem Ort eine Handlung zu Ende ist.
 Alle Fragen, die **im aktuellen Ort** möglich sind und zu einer der folgenden Gruppen gehören:
 
 - **Fällige Wiederholungen** gemeisterter Fähigkeiten.
-- **Offene Fähigkeiten**, bei denen die Perspektive noch nicht sicher ist. Die Reihenfolge der Perspektiven gilt: erst Machen und Erkennen, dann Vorhersagen und Prüfen, zuletzt Anwenden (E9).
+- **Offene Fähigkeiten**, bei denen die Perspektive noch nicht sicher ist. Die Reihenfolge der Perspektiven gilt: erst Machen und Erkennen, dann Vorhersagen und Prüfen, zuletzt Anwenden (E9). Anwenden kommt erst, wenn eine andere Perspektive der Fähigkeit sicher ist (E26).
+- **Nicht in dieser Sitzung:** Eine Perspektive, die nur noch die richtige Antwort in einer späteren Sitzung braucht, ruht bis zur nächsten Sitzung.
 
 ### Schritt 2: Gewichten
 
@@ -258,6 +259,7 @@ eulentour/
 
 - **Inhaltsprüfung** (`pruefe-inhalt.mjs`): Jede Fähigkeit hat ihre Fragen, jede Frage mindestens einen Ort, jede Zahl-Fähigkeit mindestens zwei Orte, alle Vorstufen existieren und bilden keinen Kreis, jede Fähigkeit kann gemeistert werden.
 - **Regeltests** für Lernstand, Einstufung und Auswahl, mit dem in Node eingebauten Testwerkzeug, ohne zusätzliche Pakete.
+- **Aufwand im Blick:** Jede Fähigkeit braucht bis zum Meistern mindestens neun gewertete Antworten in zwei Sitzungen. Bei rund 65 Lernschritten sind das für ein Kind, das bei null anfängt, mindestens etwa 600 Fragen, also grob 20 bis 30 Sitzungen. Die Simulation zeigt, ob das stimmt und ob es zu viel ist.
 - **Simulierte Kinder** (`simuliere.mjs`): Kinder mit verschiedenen Startständen und Lerntempo spielen viele Sitzungen. Gemessen werden Fragen und Minuten bis zum Meistern jeder Fähigkeit, die Erfolgsquote pro Sitzung und ob ein Kind irgendwo festhängt.
 - **Leistung:** Der erste Ort wird auf einem günstigen Android-Handy gemessen, Ziel ist eine Reaktion unter 0,1 Sekunden (UX 4).
 - **Alle Prüfungen laufen vor jedem Pull Request,** auch als GitHub-Aktion.
@@ -268,7 +270,7 @@ eulentour/
 
 | Meilenstein | Inhalt | Ergebnis |
 |---|---|---|
-| **1. Rechenkern** | Inhalt als Daten für alle 39 Fähigkeiten und 147 Fragen, Lernstand, Einstufung, Auswahl, Inhaltsprüfung, Simulation. Noch kein Bild. | Simulation zeigt, wie lange Kinder bis zum Meistern brauchen. |
+| **1. Rechenkern** | Inhalt als Daten für alle 39 Fähigkeiten und 149 Fragen, Lernstand, Einstufung, Auswahl, Inhaltsprüfung, Simulation. Noch kein Bild. | Simulation zeigt, wie lange Kinder bis zum Meistern brauchen. |
 | **2. UI-Gestaltung** | Bildstil, Farben, Figuren zur Auswahl, Eule, Stimme. | Gestaltungsleitfaden und Entwürfe zum Freigeben. |
 | **3. Picknick als Prototyp** | Grundgerüst, Profil, Karte mit einem Ort, Picknick vollständig, Sprachausgabe des Geräts. | Spielbar auf dem Handy, Test mit einigen Kindern. |
 | **4. Nachschärfen** | Was der Test zeigt, in UX-Leitfaden und Bauplan übernehmen. | |
