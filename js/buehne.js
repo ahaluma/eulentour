@@ -1,6 +1,6 @@
 // Die Bühne des Picknicks: zeichnet Decke, Teller, Korb und Kekse und nimmt
 // das Tippen entgegen (docs/gestaltung.md, docs/ux-leitfaden.md 2 bis 4).
-import { FARBEN as F, figur, keks as keksBild, daumen, kartenzeichen, punktkarte, bildkarte } from './bilder.js';
+import { FARBEN as F, figur, keks as keksBild, daumen, kartenzeichen, punktkarte, bildkarte, paarkarte } from './bilder.js';
 import { zahl } from './sprache.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -43,7 +43,7 @@ export class Buehne {
     // Viereckige Teller mit zehn festen Plätzen, zwei Reihen zu je fünf (Zehnerfeld).
     const teller = (p) => {
       const [x, y] = PLATZ[p].mitte;
-      const felder = PLATZ[p].slots.map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="${R - 2}" fill="${F.tellerFeld}"/>`).join('');
+      const felder = PLATZ[p].slots.map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="${R - 2}" fill="${F.tellerFeld}" pointer-events="none"/>`).join('');
       return `<rect class="schein" data-platz="${p}" x="${x - 262}" y="${y - 118}" width="524" height="236" rx="50" fill="${F.leuchten}" opacity="0"/>
         <rect x="${x - 240}" y="${y - 88}" width="480" height="192" rx="34" fill="#000" opacity=".08"/>
         <rect class="teller" data-platz="${p}" x="${x - 240}" y="${y - 96}" width="480" height="192" rx="34" fill="${F.teller}" stroke="${F.tellerRand}" stroke-width="4"/>${felder}`;
@@ -62,12 +62,13 @@ export class Buehne {
     this.kindbild = gruppe('', 'kindbild');
     this.figurWahl = { figurId, zweite, tuch };
     this.dinge = gruppe('', 'dinge');
+    this.dingbilder = gruppe('', 'dingbilder');
     this.decken = gruppe('', 'decken');
     this.antworten = gruppe('', 'antworten');
     this.fertig = gruppe(daumen(800, 842, 54), 'fertig knopf');
     this.fertig.style.display = 'none';
     this.karte = gruppe(kartenzeichen(36, 36, 104), 'knopf');
-    svg.append(this.eulenbild, this.kindbild, this.dinge, this.decken, this.antworten, this.fertig, this.karte);
+    svg.append(this.eulenbild, this.kindbild, this.dingbilder, this.dinge, this.decken, this.antworten, this.fertig, this.karte);
     this.dran(false);
 
     svg.addEventListener('pointerdown', (ev) => {
@@ -97,10 +98,11 @@ export class Buehne {
     k.el.style.transform = `translate(${x}px, ${y}px) ${extra}`;
   }
 
-  lege(platz, n = 1, { wackel = 0, zufall = Math.random } = {}) {
+  // slots: bestimmte Plätze statt der Reihe nach (etwa auseinandergeschoben).
+  lege(platz, n = 1, { wackel = 0, zufall = Math.random, slots = null } = {}) {
     const neu = [];
     for (let i = 0; i < n; i += 1) {
-      const slot = this.freierSlot(platz);
+      const slot = slots ? slots[i] : this.freierSlot(platz);
       const el = gruppe(`<circle class="schein" r="${R * 1.3}" fill="${F.leuchten}" opacity="0"/>${keksBild(0, 0, R)}<circle class="marke" r="${R * 0.5}" fill="${F.papier}" opacity="0"/><circle r="${R + 6}" fill="transparent"/>`, 'keks');
       const k = { el, platz, slot, markiert: false, dx: (zufall() - 0.5) * wackel, dy: (zufall() - 0.5) * wackel };
       const [x, y] = PLATZ[platz].slots[slot];
@@ -124,6 +126,16 @@ export class Buehne {
     k.el.style.transition = `transform ${dauer * this.eule.tempo}ms ease-out, opacity 300ms`;
     const [x, y] = PLATZ[platz].slots[slot];
     this.setze(k, x, y);
+    await this.warte(dauer);
+  }
+
+  // Schiebt die Kekse eines Platzes auf andere Plätze desselben Tellers.
+  async ordne(platz, slots, dauer = 700) {
+    this.auf(platz).forEach((k, i) => {
+      k.slot = slots[i];
+      k.el.style.transition = `transform ${dauer * this.eule.tempo}ms ease-in-out`;
+      this.setze(k, ...PLATZ[platz].slots[k.slot]);
+    });
     await this.warte(dauer);
   }
 
@@ -182,7 +194,8 @@ export class Buehne {
   }
 
   // Serviette über einem Teller.
-  decke(platz, an = true) {
+  // schild: Punktbild auf dem Versteck, das sagt, wie viele darunter sind.
+  decke(platz, an = true, { schild = null } = {}) {
     this.decken.querySelector(`[data-platz="${platz}"]`)?.remove();
     if (!an) return;
     const [x, y] = PLATZ[platz].mitte;
@@ -190,6 +203,7 @@ export class Buehne {
       <rect class="pulsiert" x="${x - 268}" y="${y - 126}" width="536" height="252" rx="56" fill="${F.leuchten}" opacity=".7"/>
       <path d="M${x - 252} ${y + 96} Q${x - 262} ${y - 116} ${x} ${y - 112} Q${x + 262} ${y - 116} ${x + 252} ${y + 96} Q${x + 120} ${y + 124} ${x} ${y + 110} Q${x - 120} ${y + 124} ${x - 252} ${y + 96} Z" fill="#F7F3EA" stroke="#D9D2C3" stroke-width="4"/>
       <path d="M${x - 120} ${y - 80} Q${x - 100} ${y} ${x - 140} ${y + 70} M${x + 100} ${y - 86} Q${x + 88} ${y} ${x + 128} ${y + 70}" fill="none" stroke="#D9D2C3" stroke-width="4" stroke-linecap="round"/>`));
+    if (schild != null) this.decken.lastChild.append(gruppe(punktkarte(x - 65, y - 70, schild, 130)));
     this.decken.lastChild.dataset.platz = platz;
   }
 
@@ -197,6 +211,7 @@ export class Buehne {
     for (const k of this.kekse) k.el.remove();
     this.kekse = [];
     this.decken.innerHTML = '';
+    this.dingbilder.innerHTML = '';
     this.antworten.innerHTML = '';
     this.gewaehlt = null;
     this.fertig.style.display = 'none';
@@ -254,8 +269,7 @@ export class Buehne {
     this.antworten.innerHTML = '';
     const els = karten.map((karte, i) => {
       const x = 800 - breite / 2 + i * (g + abstand);
-      const html = karte.punkte != null ? punktkarte(x, 40, karte.punkte, g) : bildkarte(x, 40, karte.bild, g);
-      const el = gruppe(html, 'karte knopf');
+      const el = gruppe(this.kartenbild(karte, x, g), 'karte knopf');
       this.antworten.append(el);
       return el;
     });
@@ -263,6 +277,12 @@ export class Buehne {
     this.gewaehlt = els[i];
     this.zeigeWahl(els[i]);
     return i;
+  }
+
+  kartenbild(karte, x, g) {
+    if (karte.punkte != null) return punktkarte(x, 40, karte.punkte, g);
+    if (karte.paar) return paarkarte(x, 40, karte.paar, g);
+    return bildkarte(x, 40, karte.bild, g);
   }
 
   zeigeWahl(el) {
@@ -297,7 +317,7 @@ export class Buehne {
     this.antworten.innerHTML = '';
     karten.forEach((karte, i) => {
       const x = 800 - breite / 2 + i * (g + abstand);
-      this.antworten.append(gruppe(karte.punkte != null ? punktkarte(x, 40, karte.punkte, g) : bildkarte(x, 40, karte.bild, g), 'karte'));
+      this.antworten.append(gruppe(this.kartenbild(karte, x, g), 'karte'));
     });
   }
 
@@ -347,6 +367,62 @@ export class Buehne {
     this.fertig.style.display = 'none';
     await this.warte(300);
     return bewegt;
+  }
+
+  // Handlung mit zwei Zielen (UX 2): Der erste Tipp hebt einen Keks an, der
+  // zweite Tipp auf einen Teller legt ihn ab. Ein Tipp auf einen Keks, der schon
+  // auf einem Teller liegt, bringt ihn zurück.
+  async verteile(von, ziele) {
+    this.fertig.style.display = '';
+    let oben = null;
+    const lege = (platz) => {
+      this.leuchte(oben, false);
+      this.bewege(oben, platz, 260);
+      oben = null;
+    };
+    await this.warteAuf((hoere, ende) => {
+      for (const k of this.kekse) {
+        hoere(k.el, () => {
+          if (k.platz === von) {
+            if (oben) this.leuchte(oben, false);
+            oben = k;
+            this.leuchte(k, true);
+          } else if (ziele.includes(k.platz)) {
+            if (oben) lege(k.platz);
+            else this.bewege(k, von, 260);
+          }
+        });
+      }
+      for (const p of ziele) hoere(this.svg.querySelector(`.teller[data-platz="${p}"]`), () => oben && lege(p));
+      hoere(this.fertig, () => ende());
+    });
+    if (oben) this.leuchte(oben, false);
+    this.fertig.style.display = 'none';
+    await this.warte(300);
+  }
+
+  // Zwei große Bilder nebeneinander auf dem Tablett (Becher, Feder und Buch).
+  zeigeDinge(bilder) {
+    this.dingbilder.innerHTML = '';
+    bilder.forEach((bild, i) => {
+      const x = [560, 1040][i];
+      this.dingbilder.append(gruppe(`<ellipse class="schein" cx="${x}" cy="446" rx="150" ry="150" fill="${F.leuchten}" opacity="0"/><g transform="translate(${x - 114} 306) scale(1.14)">${bild}</g><rect x="${x - 150}" y="300" width="300" height="290" fill="transparent"/>`, 'ding knopf'));
+    });
+  }
+
+  leuchteDing(i, an = true) {
+    const s = this.dingbilder.children[i]?.querySelector('.schein');
+    if (!s) return;
+    s.setAttribute('opacity', an ? '.75' : '0');
+    s.classList.toggle('pulsiert', an);
+  }
+
+  async waehleDing() {
+    const els = [...this.dingbilder.children];
+    els.forEach((_, i) => this.leuchteDing(i, true));
+    const wahl = await this.warteAuf((hoere, ende) => els.forEach((el, i) => hoere(el, () => ende(i))));
+    els.forEach((_, i) => this.leuchteDing(i, false));
+    return wahl;
   }
 
   // Handlung: jedes Ding einmal antippen. beiTipp(k, schonMarkiert) meldet jeden Tipp.

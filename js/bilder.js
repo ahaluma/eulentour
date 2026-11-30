@@ -218,6 +218,12 @@ export function punktkarte(x, y, n, g = 190) {
   return kartenrahmen(x, y, g) + punkte;
 }
 
+// Antwortkarte mit zwei Mengen nebeneinander, etwa zwei Teller (Zerlegen).
+export function paarkarte(x, y, [a, b], g = 190) {
+  const haelfte = (n, mx) => Array.from({ length: n }, (_, i) => `<circle cx="${mx + g * (i % 2 === 0 ? -0.09 : 0.09)}" cy="${y + g * (0.2 + 0.15 * Math.floor(i / 2))}" r="${g * 0.055}" fill="${FARBEN.tinte}"/>`).join('');
+  return `${kartenrahmen(x, y, g)}<path d="M${x + g / 2} ${y + g * 0.1} V${y + g * 0.9}" stroke="${FARBEN.tinte}" stroke-opacity=".25" stroke-width="3"/>${haelfte(a, x + g * 0.27)}${haelfte(b, x + g * 0.73)}`;
+}
+
 // Antwortkarte mit einem Bild, etwa einer Figur. inhalt wird im Raster 200 × 240 gezeichnet.
 export function bildkarte(x, y, inhalt, g = 190) {
   const s = (g * 0.8) / 240;

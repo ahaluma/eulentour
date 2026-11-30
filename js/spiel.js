@@ -82,6 +82,18 @@ export class Spiel {
     return this.raus;
   }
 
+  // Nur zum Ansehen (Adresse mit ?alle): alle Fragen der Reihe nach, ohne Wertung.
+  async zeigeAlle(filter = '') {
+    for (const name of this.ort.handlungen.flatMap((h) => h.fragen).filter((n) => n.startsWith(filter))) {
+      const f = this.inhalt.faehigkeit[name.split('·')[0]];
+      for (const raum of f.zahlenraeume.length ? f.zahlenraeume : [null]) {
+        if (this.raus) return this.raus;
+        await this.frage(this.erzeuge(name, { raum, kind: this.kindBild, zufall: this.zufall }));
+      }
+    }
+    return 'karte';
+  }
+
   freieFrage() {
     const moeglich = this.ort.handlungen.flatMap((h) => h.fragen).flatMap((name) => {
       const f = this.inhalt.faehigkeit[name.split('·')[0]];
@@ -144,7 +156,7 @@ export class Spiel {
     try {
       if (q.form === 'A3') ok = (await s.waehleKarte(q.karten)) === q.richtig;
       else if (q.form === 'JN') ok = (await s.jaNein()) === q.richtig;
-      else if (q.form === 'A2') ok = (await s.waehlePlatz()) === q.richtig;
+      else if (q.form === 'A2') ok = (await (q.dinge ? s.waehleDing() : s.waehlePlatz())) === q.richtig;
       else ok = await q.tu(s, e);
     } catch (fehler) {
       if (!(fehler instanceof Abbruch)) throw fehler;

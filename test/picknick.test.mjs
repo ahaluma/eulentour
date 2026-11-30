@@ -40,11 +40,12 @@ test('Jede Frage ist für jeden Zahlenraum und viele Zufälle gültig', () => {
           const punkte = q.karten.map((k) => k.punkte).filter((p) => p != null);
           assert.equal(new Set(punkte).size, punkte.length, `${wo}: doppelte Karte`);
           for (const p of punkte) assert.ok(p >= 1 && p <= 10, `${wo}: Karte ${p}`);
+          for (const k of q.karten) if (k.paar) assert.ok(k.paar.every((x) => x >= 0 && x <= 10), `${wo}: Paar ${k.paar}`);
           if (raum && punkte.length) assert.ok(punkte[q.richtig] <= raum, `${wo}: Ergebnis über dem Zahlenraum`);
         } else if (q.form === 'JN') {
           assert.equal(typeof q.richtig, 'boolean', wo);
         } else if (q.form === 'A2') {
-          assert.ok(['eule', 'kind'].includes(q.richtig), wo);
+          assert.ok((q.dinge ? [0, 1] : ['eule', 'kind']).includes(q.richtig), wo);
         } else {
           assert.equal(typeof q.tu, 'function', wo);
           assert.equal(typeof q.zeige, 'function', wo);
@@ -59,4 +60,9 @@ test('Auswahlkarten: richtige Zahl und zwei verschiedene typische Fehler', () =>
   assert.equal(optionen(3, [5, 2]).richtig, 1);
   assert.deepEqual(optionen(1).karten.map((k) => k.punkte), [1, 2, 3]);
   assert.deepEqual(optionen(10).karten.map((k) => k.punkte), [8, 9, 10]);
+});
+
+test('Das Picknick ist vollständig: Jede Frage des Orts ist gebaut', () => {
+  const imOrt = inhalt.ort.picknick.handlungen.flatMap((h) => h.fragen);
+  assert.deepEqual(imOrt.filter((f) => !KANN.includes(f)), []);
 });
