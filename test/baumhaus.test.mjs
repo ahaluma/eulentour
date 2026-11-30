@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ladeEin, naechstesSpiel, memoryPaare, merkeMemory, eulenzug, spieleBaumhaus, SPIELE } from '../js/baumhaus.js';
+import { ladeEin, naechstesSpiel, memoryPaare, merkeMemory, eulenzug, restKarten, spieleBaumhaus, SPIELE } from '../js/baumhaus.js';
 import { Abbruch } from '../js/buehne.js';
 
 function zufallsquelle(start) {
@@ -72,10 +72,12 @@ test('Die Eule deckt immer zwei verschiedene verdeckte Karten auf und findet ein
 // Eine Bühne nur aus Zählern: Das Kind tippt sofort, die Eule spricht ins Protokoll.
 function probe(tippe) {
   const log = [];
-  const auf = { kind: 0, eule: 0 };
+  const auf = { doseKind: 0, doseEule: 0 };
   const s = {
     log, zeigeMoebel() {}, stelle() {}, dran() {}, warte: async () => {}, leuchtePlatz() {},
     waehleDing: async () => 0,
+    waehleKarte: async () => 1,
+    antworten: {},
     auf: (p) => ({ length: auf[p] }),
     lege: (p, n) => { auf[p] += n; },
     legeMemory(bilder) { this.offen = bilder.map(() => false); },
@@ -87,18 +89,34 @@ function probe(tippe) {
   return { s, e, log, auf };
 }
 
-test('Teller voll würfeln: Das Kind fängt an, kein Teller hat mehr als zehn, und wer zuerst voll ist, gewinnt', async () => {
+test('Dose voll würfeln: Das Kind fängt an, keine Dose hat mehr als zehn, und wer zuerst voll ist, gewinnt', async () => {
   const sieger = { kind: 0, eule: 0 };
+  let fragen = 0;
   for (let start = 1; start <= 200; start += 1) {
     const { s, e, log, auf } = probe();
     const ausgang = await spieleBaumhaus({ s, e, name: 'wuerfeln', zufall: zufallsquelle(start) });
     sieger[ausgang] += 1;
-    assert.equal(auf[ausgang], 10);
-    assert.ok(auf.kind <= 10 && auf.eule <= 10);
-    assert.equal(log[0], 'Wir würfeln Kekse. Wer hat den Teller zuerst voll?');
+    assert.equal(auf[ausgang === 'kind' ? 'doseKind' : 'doseEule'], 10);
+    assert.ok(auf.doseKind <= 10 && auf.doseEule <= 10);
+    assert.equal(log[0], 'Wir würfeln Kekse. Wer hat die Dose zuerst voll?');
     assert.match(log.at(-1), ausgang === 'kind' ? /Du hast gewonnen!/ : /Diesmal habe ich gewonnen\./);
+    const gefragt = log.filter((x) => x === 'Wie viele Kekse brauchst du noch?').length;
+    assert.ok(gefragt <= 2, 'höchstens zweimal je Spiel');
+    fragen += gefragt;
+    // Nach jeder Frage sagt die Eule die Zahl, ob richtig oder falsch.
+    log.forEach((x, i) => x === 'Wie viele Kekse brauchst du noch?' && assert.match(log[i + 1], /^(Ja, noch|Schau: Du brauchst noch) (einen Keks|[^ ]+ Kekse)\.$/));
   }
   assert.ok(sieger.kind > sieger.eule, `das Kind gewinnt öfter, weil es anfängt: ${JSON.stringify(sieger)}`);
+  assert.ok(fragen > 100, 'die Eule fragt ab und zu');
+});
+
+test('Die Karten zur Frage nach dem Rest: drei Zahlen von 1 bis 10, die richtige ist dabei', () => {
+  for (let rest = 1; rest <= 9; rest += 1) {
+    const { zahlen, richtig } = restKarten(rest);
+    assert.equal(zahlen[richtig], rest);
+    assert.equal(new Set(zahlen).size, 3);
+    assert.ok(zahlen.every((z) => z >= 1 && z <= 10));
+  }
 });
 
 test('Memory: Alle Paare werden gefunden, und die Eule sagt am Ende, wer wie viele hat', async () => {

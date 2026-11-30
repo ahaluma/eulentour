@@ -25,6 +25,9 @@ const PLATZ = {
   eule3: { mitte: [458, 718], g: 0.7, slots: raster(330, 687, 5, 2, 64, 62) },
   gast: { mitte: [800, 718], g: 0.7, slots: raster(672, 687, 5, 2, 64, 62) },
   kind3: { mitte: [1142, 718], g: 0.7, slots: raster(1014, 687, 5, 2, 64, 62) },
+  // Zwei durchsichtige Dosen im Baumhaus: zehn Plätze übereinander, von unten nach oben, mit den Zahlen 1 bis 10.
+  doseEule: { mitte: [480, 520], g: 0.62, slots: Array.from({ length: 10 }, (_, i) => [480, 770 - i * 55]) },
+  doseKind: { mitte: [1120, 520], g: 0.62, slots: Array.from({ length: 10 }, (_, i) => [1120, 770 - i * 55]) },
   reihe: { mitte: [800, 690], slots: Array.from({ length: 10 }, (_, i) => [380 + i * 88 + (i >= 5 ? 48 : 0), 690]) },
 };
 const SCHNABEL = [200, 640];
@@ -128,6 +131,15 @@ export class Buehne {
         brett: gruppe(`<rect x="310" y="606" width="1010" height="200" rx="30" fill="#000" opacity=".08"/><rect x="310" y="598" width="1010" height="200" rx="30" fill="#8CC6A0" stroke="#6BAA84" stroke-width="6"/>`),
       };
     } else if (kulisse === 'baumhaus') {
+      // Eine durchsichtige Dose mit einer Zahl an jedem Platz; seite: auf welcher Seite die Zahlen stehen.
+      const dose = (p, farbe, seite) => {
+        const [x] = PLATZ[p].mitte;
+        const zahlen = PLATZ[p].slots.map(([, y], i) => `<path d="M${x + seite * 48} ${y} h${seite * 14}" stroke="${F.tinte}" stroke-width="4" opacity=".5"/><text x="${x + seite * 86}" y="${y + 11}" text-anchor="middle" font-size="32" font-weight="700" fill="${F.tinte}">${i + 1}</text>`).join('');
+        return `<rect class="schein" data-platz="${p}" x="${x - 66}" y="222" width="132" height="598" rx="34" fill="${F.leuchten}" opacity="0"/>
+          <rect x="${x - 48}" y="240" width="96" height="562" rx="22" fill="#fff" opacity=".4"/><rect x="${x - 48}" y="240" width="96" height="562" rx="22" fill="none" stroke="#fff" stroke-width="6" opacity=".95"/>
+          <path d="M${x - 30} 270 V770" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".6"/>
+          <rect x="${x - 56}" y="228" width="112" height="22" rx="10" fill="${farbe}"/><rect x="${x - 56}" y="792" width="112" height="16" rx="8" fill="${farbe}"/>${zahlen}`;
+      };
       // Das Baumhaus der Eule am Abend: Bretterwand, rundes Fenster mit Mond, eine Laterne, ein Spielteppich.
       const sterne = [[1340, 120], [1452, 104], [1404, 232], [1470, 190], [1350, 214]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#FFF3C4"/>`).join('');
       svg.append(gruppe(`
@@ -140,7 +152,7 @@ export class Buehne {
         <rect y="770" width="1600" height="130" fill="#8A6248"/><rect y="770" width="1600" height="12" fill="#000" opacity=".12"/>`));
       this.moebel = {
         teppich: gruppe(`<ellipse cx="800" cy="716" rx="640" ry="176" fill="#000" opacity=".1"/><ellipse cx="800" cy="706" rx="640" ry="176" fill="#C0584F"/><ellipse cx="800" cy="706" rx="590" ry="146" fill="none" stroke="#F3C969" stroke-width="10" stroke-dasharray="4 30" stroke-linecap="round"/>`),
-        teller: gruppe(teller('eule') + teller('kind')),
+        dosen: gruppe(dose('doseEule', '#E0524A', 1) + dose('doseKind', '#3D8BD3', -1)),
       };
     } else if (kulisse === 'bauecke') {
       // Ein Zimmer mit viel Boden und einem Teppich zum Bauen.
@@ -562,7 +574,7 @@ export class Buehne {
     this.artTausch = {};
     this.tipp = null;
     this.zeigeMoebel();
-    for (const p of ['eule', 'kind', 'eule3', 'gast', 'kind3']) this.leuchtePlatz(p, false);
+    for (const p of ['eule', 'kind', 'eule3', 'gast', 'kind3', 'doseEule', 'doseKind']) this.leuchtePlatz(p, false);
   }
 
   // ---------- Zeichen

@@ -3,7 +3,7 @@
 // Nichts davon zählt für den Lernstand. Ein neues Spiel ist eine Funktion in SPIELE.
 import { Abbruch } from './buehne.js';
 import { wuerfel, WUERFELBECHER } from './bilder.js';
-import { zahl, gross } from './sprache.js';
+import { zahl, gross, kekse } from './sprache.js';
 
 const mische = (liste, zufall) => {
   const a = [...liste];
@@ -47,14 +47,42 @@ export function merkeMemory(b, ausgang) {
   else if (ausgang === 'eule') b.paare = 3;
 }
 
-// ---------- Teller voll würfeln
+// ---------- Dose voll würfeln
 
-// Abwechselnd würfeln und so viele Kekse auf den eigenen Teller legen. Wer den Zehnerteller zuerst voll hat,
-// gewinnt. Das Kind fängt an; am Ende muss es nicht genau passen.
+const DOSE = { kind: 'doseKind', eule: 'doseEule' };
+
+// Drei Zahlen zur Wahl: die richtige und zwei daneben, alle von 1 bis 10, der Größe nach.
+export function restKarten(rest) {
+  const zahlen = rest === 1 ? [1, 2, 3] : rest === 10 ? [8, 9, 10] : [rest - 1, rest, rest + 1];
+  return { zahlen, richtig: zahlen.indexOf(rest) };
+}
+
+// Ab und zu fragt die Eule, wie viele Kekse dem Kind noch fehlen. Ohne Wertung und ohne zweiten Versuch;
+// antwortet das Kind nicht, sagt die Eule es selbst.
+async function frageRest(s, e, rest) {
+  const { zahlen, richtig } = restKarten(rest);
+  await e.sag('Wie viele Kekse brauchst du noch?');
+  const genug = setTimeout(() => s.wartend?.abbrechen(), 20000);
+  let wahl = null;
+  try {
+    wahl = await s.waehleKarte(zahlen.map((punkte) => ({ punkte })));
+  } catch (fehler) {
+    if (!(fehler instanceof Abbruch)) throw fehler;
+  }
+  clearTimeout(genug);
+  if (wahl === richtig) e.ton('richtig');
+  await e.sag(wahl === richtig ? `Ja, noch ${kekse(rest)}.` : `Schau: Du brauchst noch ${kekse(rest)}.`);
+  s.antworten.innerHTML = '';
+}
+
+// Abwechselnd würfeln und so viele Kekse in die eigene Dose legen. Die Dosen sind durchsichtig und haben die
+// Zahlen 1 bis 10 an der Seite. Wer seine Dose zuerst voll hat, gewinnt. Das Kind fängt an; am Ende muss es
+// nicht genau passen. Höchstens zweimal je Spiel fragt die Eule, wie viele Kekse noch fehlen.
 async function wuerfeln({ s, e, zufall }) {
   const zeige = (bild, tippbar) => s.stelle([{ bild, x: 680, y: 262, g: 1.2, tippbar }]);
-  s.zeigeMoebel(['teppich', 'teller']);
-  await e.sag('Wir würfeln Kekse. Wer hat den Teller zuerst voll?');
+  let gefragt = 0;
+  s.zeigeMoebel(['teppich', 'dosen']);
+  await e.sag('Wir würfeln Kekse. Wer hat die Dose zuerst voll?');
   for (let runde = 0; ; runde += 1) {
     for (const wer of ['kind', 'eule']) {
       zeige(WUERFELBECHER, wer === 'kind');
@@ -70,17 +98,23 @@ async function wuerfeln({ s, e, zufall }) {
       const n = 1 + Math.floor(zufall() * 6);
       zeige(wuerfel(n), false);
       await e.sag(`${gross(zahl(n))}!`);
-      const frei = 10 - s.auf(wer).length;
+      const frei = 10 - s.auf(DOSE[wer]).length;
       for (let i = 0; i < Math.min(n, frei); i += 1) {
-        s.lege(wer, 1);
+        s.lege(DOSE[wer], 1);
         e.ton('tipp');
         await s.warte(220);
       }
-      if (s.auf(wer).length === 10) {
-        s.leuchtePlatz(wer, true);
+      const rest = 10 - s.auf(DOSE[wer]).length;
+      if (rest === 0) {
+        s.leuchtePlatz(DOSE[wer], true);
         e.ton('richtig');
-        await e.sag(wer === 'kind' ? 'Dein Teller ist voll. Du hast gewonnen!' : 'Mein Teller ist voll. Diesmal habe ich gewonnen.');
+        await e.sag(wer === 'kind' ? 'Deine Dose ist voll. Du hast gewonnen!' : 'Meine Dose ist voll. Diesmal habe ich gewonnen.');
         return wer;
+      }
+      if (wer === 'kind' && gefragt < 2 && zufall() < 0.5) {
+        gefragt += 1;
+        s.stelle([]);
+        await frageRest(s, e, rest);
       }
       await s.warte(500);
     }

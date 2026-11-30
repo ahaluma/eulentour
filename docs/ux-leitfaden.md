@@ -185,7 +185,7 @@ Das Baumhaus der Eule steht nicht auf der Karte. Dorthin kommt das Kind nur, wen
 
 | Spiel | Regel | Wer gewinnt |
 |---|---|---|
-| **Teller voll würfeln** | Abwechselnd würfeln, so viele Kekse auf den eigenen Zehnerteller. Das Kind würfelt, indem es den Becher antippt. Am Ende muss es nicht genau passen. | Wer den Teller zuerst voll hat. Reiner Zufall; das Kind fängt an und gewinnt deshalb etwas öfter. |
+| **Dose voll würfeln** | Abwechselnd würfeln, so viele Kekse in die eigene Dose. Die Dosen sind durchsichtig, die Kekse liegen übereinander, und an jedem Platz steht die Zahl von 1 bis 10. Das Kind würfelt, indem es den Becher antippt. Am Ende muss es nicht genau passen. Höchstens zweimal je Spiel fragt die Eule „Wie viele Kekse brauchst du noch?“ mit drei Zahlen zur Wahl; ohne Wertung, sie sagt die Antwort danach selbst. | Wer die Dose zuerst voll hat. Reiner Zufall; das Kind fängt an und gewinnt deshalb etwas öfter. |
 | **Memory** | Verdeckte Würfelbilder, immer zwei gleiche (keine Ziffern, damit kein Satz Punkte und Ziffern mischt). Abwechselnd deckt jeder zwei auf. Leicht: 3 Paare. Schwer: 6 Paare. | Wer mehr Paare hat. Die Eule merkt sich Karten nur halb so gut wie nötig. |
 
 Memory-Stufe: Dreijährige spielen immer leicht. Sonst wird es schwer, wenn das Kind leicht gewonnen hat, und wieder leicht, wenn es schwer verloren hat.
