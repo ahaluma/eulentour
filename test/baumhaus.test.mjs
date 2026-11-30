@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ladeEin, tagVon, naechstesSpiel, memoryPaare, merkeMemory, eulenzug, restKarten, kugelZiel, merkeKugeln, KUGELN, spieleBaumhaus, SPIELE } from '../js/baumhaus.js';
+import { ladeEin, tagVon, naechstesSpiel, memoryPaare, merkeMemory, eulenzug, restKarten, kugelZiel, merkeKugeln, KUGELN, euleRaet, ketteLaenge, merkePerlen, klauHoechstens, spieleBaumhaus, SPIELE } from '../js/baumhaus.js';
 import { Abbruch } from '../js/buehne.js';
 
 function zufallsquelle(start) {
@@ -75,6 +75,7 @@ function probe(tippe) {
   const log = [];
   const auf = { doseKind: 0, doseEule: 0, dose5Kind: 0, dose5Eule: 0 };
   const automat = { drin: [], raus: 0, rein: 0 };
+  const perlenStand = { geklaut: [] };
   const s = {
     log, zeigeMoebel() {}, stelle() {}, dran() {}, warte: async () => {}, leuchtePlatz() {},
     waehleAutomat: async () => true,
@@ -82,6 +83,9 @@ function probe(tippe) {
     kugelRaus: async (i, farbe) => { assert.equal(automat.drin[i], farbe); automat.raus += 1; },
     kugelRein: (i, farbe) => { automat.drin[i] = farbe; automat.rein += 1; },
     kugelWeg() {},
+    deckeKette() {}, augenZu() {}, zeigeSterne() {}, gibZurueck: async () => {}, jaNein: async () => true,
+    klaue: async (platz, beutel, n) => { perlenStand.geklaut.push(n); },
+    klaueSelbst: async () => 1,
     waehleKarte: async () => 1,
     antworten: {},
     auf: (p) => ({ length: auf[p] }),
@@ -92,7 +96,7 @@ function probe(tippe) {
     waehleMemory: async (erlaubt) => tippe(erlaubt),
   };
   const e = { sag: async (t) => log.push(t), ton() {} };
-  return { s, e, log, auf, automat };
+  return { s, e, log, auf, automat, perlenStand };
 }
 
 test('Kugelautomat: Blau für das Kind, Rot für die Eule, Gelb für keinen; wer zuerst das Ziel hat, gewinnt', async () => {
@@ -152,6 +156,51 @@ test('Die Karten zur Frage nach dem Rest: drei verschiedene Zahlen bis zum Ziel,
       assert.ok(zahlen.every((z) => z >= 1 && z <= max));
     }
   }
+});
+
+test('Perlen klauen: zwei Runden, jeder klaut zweimal, Sterne für richtiges Merken', async () => {
+  for (const kette of [5, 10]) {
+    const ausgaenge = { kind: 0, eule: 0, gleich: 0 };
+    let eulenTreffer = 0;
+    for (let start = 1; start <= 200; start += 1) {
+      const zufall = zufallsquelle(start);
+      const { s, e, log, perlenStand } = probe();
+      // Das Kind tippt beim Raten eine zufällige Karte und klaut eine zufällige Zahl Perlen.
+      s.waehleKarte = async (karten) => Math.floor(zufall() * karten.length);
+      s.klaueSelbst = async () => 1 + Math.floor(zufall() * (kette - 1));
+      const ausgang = await spieleBaumhaus({ s, e, name: 'perlen', zufall, kette });
+      ausgaenge[ausgang] += 1;
+      assert.equal(log.filter((x) => x === 'Wie viele Perlen habe ich geklaut?').length, 2);
+      assert.equal(log.filter((x) => /^Hm\. Hast du (eine Perle|[^ ]+ Perlen) geklaut\?$/.test(x)).length, 2);
+      const sterneKind = log.filter((x) => x.endsWith('Ein Stern für dich!')).length;
+      const sterneEule = log.filter((x) => x.endsWith('Ein Stern für mich.')).length;
+      eulenTreffer += sterneEule;
+      assert.equal(ausgang, sterneKind > sterneEule ? 'kind' : sterneKind < sterneEule ? 'eule' : 'gleich');
+      assert.deepEqual(perlenStand.geklaut.every((n) => n >= 1 && n <= klauHoechstens(kette)), true);
+      for (const x of log) assert.doesNotMatch(x, /undefined|null|NaN/);
+    }
+    assert.ok(eulenTreffer > 120 && eulenTreffer < 280, `die Eule liegt etwa jedes zweite Mal richtig: ${eulenTreffer} von 400`);
+    assert.ok(ausgaenge.kind && ausgaenge.eule && ausgaenge.gleich, JSON.stringify(ausgaenge));
+  }
+});
+
+test('Die Eule rät richtig oder um eins daneben, nie unter eins und nie über das Höchste', () => {
+  const zufall = zufallsquelle(4);
+  for (let i = 0; i < 500; i += 1) {
+    const n = 1 + (i % 9);
+    const rat = euleRaet(n, 9, zufall);
+    assert.ok(Math.abs(rat - n) <= 1 && rat >= 1 && rat <= 9);
+  }
+});
+
+test('Perlen klauen: leicht mit 5 Perlen, schwer mit 10; Dreijährige spielen immer leicht', () => {
+  const b = {};
+  assert.equal(ketteLaenge(b, 5), 5);
+  merkePerlen(b, 'kind');
+  assert.equal(ketteLaenge(b, 5), 10);
+  assert.equal(ketteLaenge(b, 3), 5);
+  merkePerlen(b, 'eule');
+  assert.equal(ketteLaenge(b, 5), 5);
 });
 
 test('Memory: Alle Paare werden gefunden, und die Eule sagt am Ende, wer wie viele hat', async () => {

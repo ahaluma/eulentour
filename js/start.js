@@ -1,6 +1,6 @@
 // Einstieg und Bildschirme: Start, Karte, Ort, schlafende Eule, Elternbereich
 // (docs/ux-leitfaden.md 10 bis 12).
-import { spieleBaumhaus, naechstesSpiel, memoryPaare, merkeMemory, kugelZiel, merkeKugeln } from './baumhaus.js';
+import { spieleBaumhaus, naechstesSpiel, memoryPaare, merkeMemory, kugelZiel, merkeKugeln, ketteLaenge, merkePerlen } from './baumhaus.js';
 import { inhalt } from '../inhalt/index.js';
 import { FARBEN as F, FIGUREN, SPIELFIGUREN, figur, figurSvg, keks, ding, wuerfel } from './bilder.js';
 import { neuerStand, STUNDE } from './lernstand.js';
@@ -133,7 +133,7 @@ function zeigeKarte(lage) {
 // ---------- Ort
 
 async function spieleOrt(lage, id) {
-  // Nur zum Ausprobieren: ?baumhaus=kugeln-5, kugeln-10, memory-3 oder memory-6 führt von jedem Ort direkt ins Baumhaus.
+  // Nur zum Ausprobieren: ?baumhaus=kugeln-5, kugeln-10, memory-3, memory-6, perlen-5 oder perlen-10 führt von jedem Ort direkt ins Baumhaus.
   if (parameter.get('baumhaus')) {
     await spieleImBaumhaus(parameter.get('baumhaus'));
     return zeigeSchlaf();
@@ -163,10 +163,12 @@ async function spieleImBaumhaus(wunsch = null) {
   const [name, stufe] = (wunsch ?? naechstesSpiel(b)).split('-');
   const paare = Number(stufe) || memoryPaare(b, kind.stand.profil.alter);
   const ziel = Number(stufe) || kugelZiel(b, kind.stand.profil.alter);
+  const kette = Number(stufe) || ketteLaenge(b, kind.stand.profil.alter);
   window.eulentour = { buehne };
-  const ausgang = await spieleBaumhaus({ s: buehne, e: eule, name, paare, ziel });
+  const ausgang = await spieleBaumhaus({ s: buehne, e: eule, name, paare, ziel, kette });
   if (name === 'memory') merkeMemory(b, ausgang);
   if (name === 'kugeln') merkeKugeln(b, ausgang);
+  if (name === 'perlen') merkePerlen(b, ausgang);
   sichere();
   await eule.sag('Das war lustig! Ich bin müde. Bis bald!');
   eule.schweig();

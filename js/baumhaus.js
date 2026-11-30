@@ -135,6 +135,98 @@ async function kugeln({ s, e, zufall, ziel = 5 }) {
   }
 }
 
+// ---------- Perlen klauen
+
+// Die Kette hat 5 Perlen (leicht) oder 10 (schwer), nach derselben Regel wie beim Memory.
+export function ketteLaenge(b, alter) {
+  return alter <= 3 ? 5 : (b.kette ?? 5);
+}
+export function merkePerlen(b, ausgang) {
+  if (ausgang === 'kind') b.kette = 10;
+  else if (ausgang === 'eule') b.kette = 5;
+}
+
+// Wie viele Perlen die Eule klaut: 1 oder 2 bei 5 Perlen, 1 bis 4 bei 10.
+export const klauHoechstens = (kette) => (kette === 5 ? 2 : 4);
+
+// Die Eule rät, wie viele das Kind geklaut hat. Sie liegt etwa jedes zweite Mal richtig, sonst um eins daneben.
+export function euleRaet(n, max, zufall = Math.random) {
+  if (zufall() < 0.5) return n;
+  const daneben = [n - 1, n + 1].filter((x) => x >= 1 && x <= max);
+  return daneben[Math.floor(zufall() * daneben.length)];
+}
+
+const perlenText = (n) => (n === 1 ? 'eine Perle' : `${zahl(n)} Perlen`);
+
+// Zwei Runden. In jeder klaut zuerst die Eule unter einem Tuch, und das Kind sagt, wie viele fehlen.
+// Dann klaut das Kind, während die Eule die Augen zuhält, und die Eule rät. Wer richtig liegt, bekommt einen Stern.
+async function perlen({ s, e, zufall, kette = 5 }) {
+  const platz = kette === 5 ? 'kette5' : 'kette10';
+  const sterne = { kind: 0, eule: 0 };
+  s.zeigeMoebel(['teppich', kette === 5 ? 'schnur5' : 'schnur10', 'beutel']);
+  s.zeigeSterne(sterne);
+  s.lege(platz, kette, { art: 'perleBlau' });
+  await e.sag(`Wir klauen Perlen. An der Kette sind ${zahl(kette)} Perlen.`);
+  for (let runde = 0; runde < 2; runde += 1) {
+    // Die Eule klaut.
+    await e.sag(runde === 0 ? 'Ich decke die Kette zu und klaue.' : 'Ich klaue wieder.');
+    s.deckeKette(platz, true);
+    await s.warte(500);
+    const n = 1 + Math.floor(zufall() * klauHoechstens(kette));
+    await s.klaue(platz, 'beutelEule', n, zufall);
+    await s.warte(400);
+    s.deckeKette(platz, false);
+    await e.sag('Wie viele Perlen habe ich geklaut?');
+    const { zahlen, richtig } = restKarten(n, kette - 1);
+    const genug = setTimeout(() => s.wartend?.abbrechen(), 20000);
+    let wahl = null;
+    try {
+      wahl = await s.waehleKarte(zahlen.map((punkte) => ({ punkte })));
+    } catch (fehler) {
+      if (!(fehler instanceof Abbruch)) throw fehler;
+    }
+    clearTimeout(genug);
+    if (wahl === richtig) {
+      sterne.kind += 1;
+      e.ton('richtig');
+      s.zeigeSterne(sterne);
+    }
+    s.antworten.innerHTML = '';
+    await s.gibZurueck('beutelEule', platz);
+    await e.sag(wahl === richtig ? `Ja, ${perlenText(n)}. Ein Stern für dich!` : `Ich habe ${perlenText(n)} geklaut.`);
+
+    // Das Kind klaut.
+    s.augenZu(true);
+    await e.sag(runde === 0 ? 'Jetzt klaust du. Ich halte mir die Augen zu. Tipp die Perlen an.' : 'Jetzt klaust du.');
+    s.dran(true);
+    const m = await s.klaueSelbst(platz, 'beutelKind');
+    s.dran(false);
+    s.augenZu(false);
+    await s.warte(500);
+    const rat = euleRaet(m, kette - 1, zufall);
+    await e.sag(`Hm. Hast du ${perlenText(rat)} geklaut?`);
+    const genug2 = setTimeout(() => s.wartend?.abbrechen(), 20000);
+    try {
+      await s.jaNein();
+    } catch (fehler) {
+      if (!(fehler instanceof Abbruch)) throw fehler;
+    }
+    clearTimeout(genug2);
+    s.antworten.innerHTML = '';
+    await s.gibZurueck('beutelKind', platz);
+    if (rat === m) {
+      sterne.eule += 1;
+      s.zeigeSterne(sterne);
+      await e.sag('Ich habe es gemerkt! Ein Stern für mich.');
+    } else {
+      await e.sag(`Huch! Es waren ${zahl(m)}. Falsch geraten.`);
+    }
+  }
+  const ausgang = sterne.kind > sterne.eule ? 'kind' : sterne.kind < sterne.eule ? 'eule' : 'gleich';
+  await e.sag({ kind: 'Du hast mehr Sterne. Du hast gewonnen!', eule: 'Ich habe mehr Sterne. Diesmal habe ich gewonnen.', gleich: 'Gleich viele Sterne. Unentschieden!' }[ausgang]);
+  return ausgang;
+}
+
 // ---------- Memory
 
 // Der Zug der Eule: Sie merkt sich Karten nur halb so gut wie nötig. karten: der Wert jeder Karte;
@@ -203,12 +295,12 @@ async function memory({ s, e, zufall, paare = 3 }) {
   return ausgang;
 }
 
-export const SPIELE = { kugeln, memory };
+export const SPIELE = { kugeln, memory, perlen };
 
 // Spielt ein Spiel im Baumhaus. Meldet 'kind', 'eule', 'gleich' oder nichts, wenn das Kind zur Karte geht.
-export async function spieleBaumhaus({ s, e, name, zufall = Math.random, paare, ziel }) {
+export async function spieleBaumhaus({ s, e, name, zufall = Math.random, paare, ziel, kette }) {
   try {
-    return await SPIELE[name]({ s, e, zufall, paare, ziel });
+    return await SPIELE[name]({ s, e, zufall, paare, ziel, kette });
   } catch (fehler) {
     if (!(fehler instanceof Abbruch)) throw fehler;
     return null;
