@@ -174,6 +174,24 @@ Ein neuer Ort oder ein neuer Baustein ist eine Zeile in `ORTE` in `js/geschichte
 
 Regeln: Die Geschichte bleibt in einer Sitzung dieselbe. Gast und Grund sind andere als in der Sitzung davor. Der Anlass kommt einmal je Runde, nie vor jeder Frage. Während die Eule davon spricht, gibt es etwas zu sehen. Zwischen den Fragen bleibt es so knapp wie sonst. Grundlage: Lerninhalt in einer kleinen Geschichte hält Kinder bei der Sache (Hirsh-Pasek u. a. 2015). Die anderen sechs Orte haben noch keinen Anlass.
 
+### Das geheime Baumhaus
+
+Das Baumhaus der Eule steht nicht auf der Karte. Dorthin kommt das Kind nur, wenn die Eule es einlädt: Am Ende einer Sitzung flüstert sie manchmal „Psst! Spielst du mit mir im Baumhaus?“, und das Kind antwortet mit dem Daumen. Sagt es nein oder antwortet es nicht, endet die Sitzung wie sonst.
+
+- **Wann:** unregelmäßig, im Mittel etwa jede dritte Sitzung, nie in zwei Sitzungen hintereinander, spätestens nach vier Sitzungen ohne. Die Einladung hängt nicht von richtigen Antworten ab; das Spiel ist keine Belohnung für Leistung.
+- **Was:** ein kurzes Spiel gegen die Eule, jedes Mal ein anderes, in einer festen Reihenfolge je Kind. Danach schläft die Eule wie nach jeder Sitzung.
+- **Wertung:** keine. Nichts im Baumhaus zählt für den Lernstand, es gibt keine Punkte und keine Sticker. Die Eule freut sich, wenn das Kind gewinnt („Du hast gewonnen!“), und bleibt freundlich, wenn sie gewinnt („Diesmal habe ich gewonnen.“).
+- **Sonst gelten alle Regeln:** kurze Ansagen, kein Tippen, solange die Eule spricht, kein Zeitdruck.
+
+| Spiel | Regel | Wer gewinnt |
+|---|---|---|
+| **Dose voll würfeln** | Abwechselnd würfeln, so viele Kekse in die eigene Dose. Die Dosen sind durchsichtig, die Kekse liegen übereinander, und an jedem Platz steht die Zahl von 1 bis 10. Das Kind würfelt, indem es den Becher antippt. Am Ende muss es nicht genau passen. Höchstens zweimal je Spiel fragt die Eule „Wie viele Kekse brauchst du noch?“ mit drei Zahlen zur Wahl; ohne Wertung, sie sagt die Antwort danach selbst. | Wer die Dose zuerst voll hat. Reiner Zufall; das Kind fängt an und gewinnt deshalb etwas öfter. |
+| **Memory** | Verdeckte Würfelbilder, immer zwei gleiche (keine Ziffern, damit kein Satz Punkte und Ziffern mischt). Abwechselnd deckt jeder zwei auf. Leicht: 3 Paare. Schwer: 6 Paare. | Wer mehr Paare hat. Die Eule merkt sich Karten nur halb so gut wie nötig. |
+
+Memory-Stufe: Dreijährige spielen immer leicht. Sonst wird es schwer, wenn das Kind leicht gewonnen hat, und wieder leicht, wenn es schwer verloren hat.
+
+Ein neues Spiel ist eine Funktion in `SPIELE` in `js/baumhaus.js`. Zum Ausprobieren führt `?baumhaus=wuerfeln`, `?baumhaus=memory-3` oder `?baumhaus=memory-6` von jedem Ort direkt ins Baumhaus. Weitere Ideen: Der letzte Keks, Höher würfeln, Perlen klauen, Türme bauen, Muster-Duell, Schatzsuche, Drei in einer Reihe.
+
 ### Ende der Sitzung
 
 - Nach etwa zehn Minuten beendet die Eule die Sitzung an der nächsten natürlichen Stelle, also nach einer Handlung und nie mitten in einer Frage (7).

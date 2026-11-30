@@ -25,6 +25,9 @@ const PLATZ = {
   eule3: { mitte: [458, 718], g: 0.7, slots: raster(330, 687, 5, 2, 64, 62) },
   gast: { mitte: [800, 718], g: 0.7, slots: raster(672, 687, 5, 2, 64, 62) },
   kind3: { mitte: [1142, 718], g: 0.7, slots: raster(1014, 687, 5, 2, 64, 62) },
+  // Zwei durchsichtige Dosen im Baumhaus: zehn Plätze übereinander, von unten nach oben, mit den Zahlen 1 bis 10.
+  doseEule: { mitte: [480, 520], g: 0.62, slots: Array.from({ length: 10 }, (_, i) => [480, 770 - i * 55]) },
+  doseKind: { mitte: [1120, 520], g: 0.62, slots: Array.from({ length: 10 }, (_, i) => [1120, 770 - i * 55]) },
   reihe: { mitte: [800, 690], slots: Array.from({ length: 10 }, (_, i) => [380 + i * 88 + (i >= 5 ? 48 : 0), 690]) },
 };
 const SCHNABEL = [200, 640];
@@ -127,6 +130,30 @@ export class Buehne {
         teller: gruppe(teller('eule') + teller('kind')),
         brett: gruppe(`<rect x="310" y="606" width="1010" height="200" rx="30" fill="#000" opacity=".08"/><rect x="310" y="598" width="1010" height="200" rx="30" fill="#8CC6A0" stroke="#6BAA84" stroke-width="6"/>`),
       };
+    } else if (kulisse === 'baumhaus') {
+      // Eine durchsichtige Dose mit einer Zahl an jedem Platz; seite: auf welcher Seite die Zahlen stehen.
+      const dose = (p, farbe, seite) => {
+        const [x] = PLATZ[p].mitte;
+        const zahlen = PLATZ[p].slots.map(([, y], i) => `<path d="M${x + seite * 48} ${y} h${seite * 14}" stroke="${F.tinte}" stroke-width="4" opacity=".5"/><text x="${x + seite * 86}" y="${y + 11}" text-anchor="middle" font-size="32" font-weight="700" fill="${F.tinte}">${i + 1}</text>`).join('');
+        return `<rect class="schein" data-platz="${p}" x="${x - 66}" y="222" width="132" height="598" rx="34" fill="${F.leuchten}" opacity="0"/>
+          <rect x="${x - 48}" y="240" width="96" height="562" rx="22" fill="#fff" opacity=".4"/><rect x="${x - 48}" y="240" width="96" height="562" rx="22" fill="none" stroke="#fff" stroke-width="6" opacity=".95"/>
+          <path d="M${x - 30} 270 V770" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".6"/>
+          <rect x="${x - 56}" y="228" width="112" height="22" rx="10" fill="${farbe}"/><rect x="${x - 56}" y="792" width="112" height="16" rx="8" fill="${farbe}"/>${zahlen}`;
+      };
+      // Das Baumhaus der Eule am Abend: Bretterwand, rundes Fenster mit Mond, eine Laterne, ein Spielteppich.
+      const sterne = [[1340, 120], [1452, 104], [1404, 232], [1470, 190], [1350, 214]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#FFF3C4"/>`).join('');
+      svg.append(gruppe(`
+        <rect width="1600" height="900" fill="#B08A63"/>
+        <g stroke="#9C7750" stroke-width="5">${[200, 400, 600, 800, 1000, 1200, 1400].map((x) => `<path d="M${x} 0 V770"/>`).join('')}</g>
+        <circle cx="1400" cy="170" r="122" fill="#6E4C37"/><circle cx="1400" cy="170" r="104" fill="#2F3F66"/>${sterne}
+        <circle cx="1420" cy="150" r="34" fill="#FFF3C4"/><circle cx="1436" cy="140" r="30" fill="#2F3F66"/>
+        <circle cx="330" cy="150" r="230" fill="#FFD23F" opacity=".22"/><circle cx="330" cy="150" r="120" fill="#FFD23F" opacity=".25"/>
+        <path d="M330 0 V70" stroke="#6E4C37" stroke-width="8"/><rect x="290" y="70" width="80" height="110" rx="14" fill="#FFE58A" stroke="#6E4C37" stroke-width="10"/><rect x="278" y="60" width="104" height="18" rx="8" fill="#6E4C37"/><rect x="278" y="172" width="104" height="18" rx="8" fill="#6E4C37"/>
+        <rect y="770" width="1600" height="130" fill="#8A6248"/><rect y="770" width="1600" height="12" fill="#000" opacity=".12"/>`));
+      this.moebel = {
+        teppich: gruppe(`<ellipse cx="800" cy="716" rx="640" ry="176" fill="#000" opacity=".1"/><ellipse cx="800" cy="706" rx="640" ry="176" fill="#C0584F"/><ellipse cx="800" cy="706" rx="590" ry="146" fill="none" stroke="#F3C969" stroke-width="10" stroke-dasharray="4 30" stroke-linecap="round"/>`),
+        dosen: gruppe(dose('doseEule', '#E0524A', 1) + dose('doseKind', '#3D8BD3', -1)),
+      };
     } else if (kulisse === 'bauecke') {
       // Ein Zimmer mit viel Boden und einem Teppich zum Bauen.
       svg.append(gruppe(`
@@ -185,7 +212,7 @@ export class Buehne {
         dritt: gruppe(`<g class="gastfigur"></g>${kleinerTeller('eule3')}${kleinerTeller('gast')}${kleinerTeller('kind3')}`),
       };
     }
-    this.grundMoebel = { tisch: ['platte', 'schrank', 'teller'], spielplatz: [], wuerfelspiel: ['platte'], perlen: ['platte'], bauecke: ['teppich'], teich: [] }[kulisse] ?? ['schrank', 'teller'];
+    this.grundMoebel = { tisch: ['platte', 'schrank', 'teller'], spielplatz: [], wuerfelspiel: ['platte'], perlen: ['platte'], bauecke: ['teppich'], teich: [], baumhaus: ['teppich'] }[kulisse] ?? ['schrank', 'teller'];
     svg.append(...Object.values(this.moebel));
     if (!this.besucher) neuerBesucher();
     this.setzeGast(this.gastId);
@@ -547,7 +574,7 @@ export class Buehne {
     this.artTausch = {};
     this.tipp = null;
     this.zeigeMoebel();
-    for (const p of ['eule', 'kind', 'eule3', 'gast', 'kind3']) this.leuchtePlatz(p, false);
+    for (const p of ['eule', 'kind', 'eule3', 'gast', 'kind3', 'doseEule', 'doseKind']) this.leuchtePlatz(p, false);
   }
 
   // ---------- Zeichen
@@ -907,6 +934,53 @@ export class Buehne {
     this.fertig.style.display = 'none';
     els.forEach((_, i) => this.leuchteDing(i, false));
     return wahl;
+  }
+
+  // ---------- Memory (Baumhaus): verdeckte Karten in einem Raster
+
+  // Legt die Karten verdeckt aus. bilder: das Bild jeder Karte im Raster 200 × 240 (wie der Würfel).
+  legeMemory(bilder) {
+    const spalten = bilder.length > 6 ? 4 : 3;
+    const zeilen = Math.ceil(bilder.length / spalten);
+    const g = bilder.length > 6 ? 160 : 190;
+    const luecke = 26;
+    const x0 = 800 - (spalten * g + (spalten - 1) * luecke) / 2;
+    const y0 = 470 - (zeilen * g + (zeilen - 1) * luecke) / 2;
+    const m = g / 200;
+    this.dingbilder.innerHTML = '';
+    this.memory = bilder.map((bild, i) => {
+      const x = x0 + (i % spalten) * (g + luecke);
+      const y = y0 + Math.floor(i / spalten) * (g + luecke);
+      const el = gruppe(`<rect class="schein" x="${x - 4}" y="${y - 4}" width="${g + 8}" height="${g + 8}" rx="${40 * m}" fill="none" stroke="none" stroke-width="12"/>
+        <g class="vorn" style="display:none" transform="translate(${x} ${y - 20 * m}) scale(${m})">${bild}</g>
+        <g class="hinten"><rect x="${x + 14 * m}" y="${y + 18 * m}" width="${180 * m}" height="${180 * m}" rx="${34 * m}" fill="#000" opacity=".12"/><rect x="${x + 10 * m}" y="${y + 10 * m}" width="${180 * m}" height="${180 * m}" rx="${34 * m}" fill="#6E4C37" stroke="#4E3526" stroke-width="5"/>
+          <path d="M${x + 60 * m} ${y + 80 * m} l${40 * m} ${34 * m} l${40 * m} ${-34 * m} M${x + 60 * m} ${y + 118 * m} l${40 * m} ${34 * m} l${40 * m} ${-34 * m}" fill="none" stroke="#F3E3C8" stroke-width="${12 * m}" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/></g>`, 'memokarte knopf');
+      this.dingbilder.append(el);
+      return el;
+    });
+  }
+
+  dreheMemory(i, offen) {
+    const el = this.memory[i];
+    el.querySelector('.vorn').style.display = offen ? '' : 'none';
+    el.querySelector('.hinten').style.display = offen ? 'none' : '';
+  }
+
+  // Ein gefundenes Paar bleibt offen und bekommt einen Rand in der Farbe dessen, der es gefunden hat.
+  nimmMemory(nummern, wer) {
+    for (const i of nummern) {
+      this.dreheMemory(i, true);
+      this.memory[i].querySelector('.schein').setAttribute('stroke', wer === 'kind' ? '#3D8BD3' : '#E0524A');
+      this.memory[i].setAttribute('pointer-events', 'none');
+    }
+  }
+
+  // Wartet, bis das Kind eine der erlaubten verdeckten Karten antippt, und meldet ihre Nummer.
+  async waehleMemory(erlaubt) {
+    return this.warteAuf((hoere, ende) => {
+      for (const i of erlaubt) hoere(this.memory[i], () => ende(i));
+      this.hilfe = async () => erlaubt.forEach((i) => this.memory[i].classList.add('pulsiert'));
+    }).finally(() => this.memory.forEach((el) => el.classList.remove('pulsiert')));
   }
 
   // ---------- Hüpfkästchen: eine gerade Bahn von 1 bis 10 mit zwei Spielfiguren (E19)
