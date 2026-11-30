@@ -35,7 +35,7 @@ export const SO_ANTWORTEST_DU = {
   karten: 'Tipp auf das richtige Bild.',
   bilder: 'Tipp auf das Richtige.',
   seiten: 'Tipp auf die richtige Seite.',
-  daumen: 'Daumen hoch heißt ja. Daumen runter heißt nein.',
+  daumen: 'Daumen hoch: ja. Daumen runter: nein.',
 };
 
 // Hat das Kind gehandelt und hält inne, erinnert die Eule an die Klingel. Nur die ersten Male spricht sie dazu.
@@ -90,7 +90,7 @@ export class Spiel {
         beendeSitzung(stand, this.jetzt());
         this.sichere();
         this.s.leere();
-        await this.eule.sag('Das war schön heute. Die Eule ist müde. Bis bald!');
+        await this.eule.sag('Das war schön heute. Ich bin müde. Bis bald!');
         return 'ende';
       }
       const wahl = waehle(inhalt, stand, this.ort, { sitzung: this.lage.id, jetzt: this.jetzt(), verlauf: this.verlauf, handlung: this.handlung, zufall: this.zufall });
@@ -269,11 +269,11 @@ export class Spiel {
       await s.hilfe();
     } else if (q.form === 'H' && s.hilfe) {
       this.geholfen = true;
-      e.ruf('Schau, ich fange an. Mach du weiter.');
+      e.ruf('Ich fange an. Mach du weiter.');
       await s.hilfe(q.soll?.(s));
     } else if (q.form === 'JN') {
       await s.hilfe?.();
-      e.ruf(`${q.kurz} Daumen hoch heißt ja. Daumen runter heißt nein.`);
+      e.ruf(`${q.kurz} Daumen hoch: ja. Daumen runter: nein.`);
     } else {
       e.ruf(q.kurz);
     }
@@ -288,7 +288,7 @@ export class Spiel {
       uhren = [
         setTimeout(() => this.eule.ruf(this.s.reif ? FERTIG_SATZ : q.kurz), STILLE.wiederholen),
         setTimeout(() => this.hilf(q), STILLE.hilfe),
-        setTimeout(() => this.eule.ruf('Möchtest du eine Pause? Dann gehen wir jetzt zur Karte.'), STILLE.frage),
+        setTimeout(() => this.eule.ruf('Pause? Wir gehen zur Karte.'), STILLE.frage),
         setTimeout(() => this.verlasse('pause'), STILLE.pause),
       ];
     };

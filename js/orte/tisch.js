@@ -79,17 +79,17 @@ function decke(auftrag, einstieg) {
   };
 }
 
-fragen['Z5·Ma'] = decke((n) => `Stell ${menge(n, 'teller')} auf den Tisch.`, () => '');
-fragen['Z5·An'] = decke(() => 'Stell für jeden einen Teller hin.', (n) => `Gleich kommen ${zahl(n)} zum Essen.`);
+fragen['Z5·Ma'] = decke((n) => `Stell ${menge(n, 'teller')} hin.`, () => '');
+fragen['Z5·An'] = decke((n) => `${n === 1 ? 'Einer kommt' : `${gross(zahl(n))} kommen`}. Für jeden einen Teller!`, () => '');
 
 fragen['Z6·Er'] = ({ zufall: z, raum }) => {
   const n = anzahl(z, raum);
   return {
-    form: 'A3', ...optionen(n), kurz: 'Wie viele Teller stehen auf dem Tisch?',
+    form: 'A3', ...optionen(n), kurz: 'Wie viele Teller?',
     async vor(s, e) {
       s.lege('eule', n);
       s.leuchteAlle('eule', true);
-      await e.sag('Wie viele Teller stehen auf dem Tisch?');
+      await e.sag('Wie viele Teller?');
     },
     async nach(s, e, ok) {
       s.leuchteAlle('eule', false);
@@ -108,13 +108,13 @@ fragen['Z8·Ma'] = ({ zufall: z, raum }) => {
   const versuch = Math.max(0, Math.min(10, teller + [-2, -1, 1][zw(z, 0, 2)]));
   const becher = versuch === teller ? teller - 1 : versuch;
   return {
-    form: 'H', kurz: 'Mach, dass es gleich viele Becher wie Teller sind.',
+    form: 'H', kurz: 'Für jeden Teller einen Becher!',
     async vor(s, e) {
       s.lege('eule', teller);
       s.lege('kind', becher, { art: 'becher' });
       s.lege('korb', 4, { art: 'becher' });
       s.leuchtePlatz('kind', true);
-      await e.sag('Mach, dass es gleich viele Becher wie Teller sind.');
+      await e.sag('Für jeden Teller einen Becher!');
     },
     soll: () => teller,
     async tu(s) {
@@ -138,21 +138,21 @@ fragen['Z8·Er'] = ({ zufall: z, raum, kind }) => {
   const eule = figur('eule');
   const beide = `<g transform="translate(-14 60) scale(.56)">${eule}</g><g transform="translate(102 60) scale(.56)">${kind}</g>`;
   return {
-    form: 'A3', kurz: 'Wer hat mehr Becher, du oder die Eule? Oder gleich viele?',
+    form: 'A3', kurz: 'Wer hat mehr? Oder gleich viele?',
     karten: [{ bild: eule }, { bild: beide }, { bild: kind }],
     richtig: m.eule > m.kind ? 0 : m.eule === m.kind ? 1 : 2,
     async vor(s, e) {
       s.lege('eule', m.eule, { art: 'becher' });
       s.lege('kind', m.kind, { art: 'becher' });
-      await e.sag('Wer hat mehr Becher, du oder die Eule? Oder gleich viele?');
+      await e.sag('Wer hat mehr? Oder gleich viele?');
     },
     async nach(s, e, ok) {
       if (!ok) {
         await s.zaehle('eule');
         await s.zaehle('kind');
       }
-      const ende = m.eule === m.kind ? 'Das sind gleich viele.' : m.eule > m.kind ? 'Die Eule hat mehr.' : 'Du hast mehr.';
-      await e.sag(`Die Eule hat ${zahl(m.eule)}. Du hast ${zahl(m.kind)}. ${ende}`);
+      const ende = m.eule === m.kind ? 'Gleich viele.' : m.eule > m.kind ? 'Ich habe mehr.' : 'Du hast mehr.';
+      await e.sag(`Ich ${zahl(m.eule)}, du ${zahl(m.kind)}. ${ende}`);
     },
   };
 };
@@ -163,13 +163,13 @@ fragen['Z8·An'] = ({ zufall: z, raum }) => {
   const m = knapp(z, raum);
   const [teller, becher] = [m.eule, m.kind];
   return {
-    form: 'A3', kurz: 'Wovon sind es mehr, Teller oder Becher? Oder gleich viele?',
+    form: 'A3', kurz: 'Wovon sind es mehr? Oder gleich viele?',
     karten: [{ bild: dingBild('teller') }, { bild: PAAR }, { bild: dingBild('becher') }],
     richtig: teller > becher ? 0 : teller === becher ? 1 : 2,
     async vor(s, e) {
       s.lege('eule', teller);
       s.lege('kind', becher, { art: 'becher' });
-      await e.sag('Wovon sind es mehr, Teller oder Becher? Oder gleich viele?');
+      await e.sag('Wovon sind es mehr? Oder gleich viele?');
     },
     async nach(s, e, ok) {
       if (!ok) {
@@ -191,7 +191,7 @@ fragen['Z19·An'] = ({ zufall: z, raum }) => {
     async vor(s, e) {
       s.lege('eule', teller);
       s.lege('kind', becher, { art: 'becher' });
-      await e.sag('Zu jedem Teller gehört ein Becher. Wie viele Becher fehlen?');
+      await e.sag('Jeder Teller braucht einen Becher. Wie viele fehlen?');
     },
     async nach(s, e, ok) {
       const ohne = s.auf('eule').slice(becher);
@@ -212,10 +212,10 @@ fragen['Z9·An'] = ({ zufall: z, raum }) => {
   const [a, b] = BEREICH[raum];
   const n = zw(z, Math.max(1, a - 1), b - 1);
   return {
-    form: 'A3', ...optionen(n + 1, [n, n + 2]), kurz: 'Noch einer kommt. Wie viele Teller brauchen wir jetzt?',
+    form: 'A3', ...optionen(n + 1, [n, n + 2]), kurz: 'Noch einer kommt. Wie viele Teller dann?',
     async vor(s, e) {
       s.lege('eule', n);
-      await e.sag(`${gross(menge(n, 'teller', 'wer'))}. Noch einer kommt. Wie viele Teller brauchen wir jetzt?`);
+      await e.sag('Noch einer kommt. Wie viele Teller dann?');
     },
     async nach(s, e, ok) {
       const [neu] = s.lege('eule', 1);
@@ -238,7 +238,7 @@ fragen['Z15·An'] = ({ zufall: z, raum }) => {
     async vor(s, e) {
       s.lege('eule', n);
       s.lege('kind', da, { art: 'gast' });
-      await e.sag(`Der Tisch ist für ${zahl(n)} gedeckt. ${sitzen(da)} schon. Wie viele kommen noch?`);
+      await e.sag('Jeder Teller bekommt einen Gast. Wie viele kommen noch?');
     },
     async nach(s, e, ok) {
       const neu = s.lege('kind', noch, { art: 'gast' });
@@ -256,12 +256,12 @@ fragen['Z16·An'] = ({ zufall: z, raum }) => {
   const dazu = zw(z, 2, Math.max(2, Math.min(5, max - 1)));
   const da = zw(z, 1, max - dazu);
   return {
-    form: 'A3', ...optionen(da + dazu, [da, dazu, da + dazu + 1]), kurz: 'Wie viele sitzen dann am Tisch?',
+    form: 'A3', ...optionen(da + dazu, [da, dazu, da + dazu + 1]), kurz: `${gross(zahl(dazu))} kommen dazu. Wie viele dann?`,
     async vor(s, e) {
       s.zeigeMoebel(['platte', 'teller']);
       s.lege('kind', da, { art: 'gast' });
       s.lege('korb', dazu, { art: 'gast' });
-      await e.sag(`${sitzen(da)} schon am Tisch. ${gross(zahl(dazu))} kommen dazu. Wie viele sitzen dann am Tisch?`);
+      await e.sag(`${gross(zahl(dazu))} kommen dazu. Wie viele dann?`);
     },
     async nach(s, e, ok) {
       await s.gib('korb', 'kind', dazu);
@@ -277,11 +277,11 @@ const KUCHEN = ['platte', 'platter', 'teller'];
 fragen['Z12·Ma'] = ({ zufall: z }) => {
   const n = [4, 6, 8][zw(z, 0, 2)];
   return {
-    form: 'H', kurz: 'Gib jedem gleich viele Stücke Kuchen.',
+    form: 'H', kurz: 'Jeder gleich viel Kuchen!',
     async vor(s, e) {
       s.zeigeMoebel(KUCHEN);
       s.lege('korb', n, { art: 'kuchen' });
-      await e.sag('Gib jedem gleich viele Stücke Kuchen.');
+      await e.sag('Jeder gleich viel Kuchen!');
     },
     async tu(s) {
       await s.verteile('korb', ['eule', 'kind']);
@@ -301,11 +301,11 @@ fragen['Z12·Ma'] = ({ zufall: z }) => {
 fragen['Z12·Vo'] = ({ zufall: z }) => {
   const n = [4, 6, 8, 10][zw(z, 0, 3)];
   return {
-    form: 'A3', ...optionen(n / 2, [n, n / 2 + 1]), kurz: 'Wie viele Stücke bekommt jeder?',
+    form: 'A3', ...optionen(n / 2, [n, n / 2 + 1]), kurz: 'Wie viele Stücke für jeden?',
     async vor(s, e) {
       s.zeigeMoebel(KUCHEN);
       s.lege('korb', n, { art: 'kuchen' });
-      await e.sag(`${gross(menge(n, 'kuchen', 'wer'))} für uns zwei. Wie viele bekommt jeder?`);
+      await e.sag(`${gross(menge(n, 'kuchen', 'wer'))} für uns zwei. Wie viele für jeden?`);
     },
     async nach(s, e, ok) {
       await teileAus(s, n);
@@ -318,9 +318,9 @@ fragen['Z12·Vo'] = ({ zufall: z }) => {
 // ---------- M1 Sortieren: nach Farbe (Ma, Pr) und nach Art (An)
 
 const SORTEN = {
-  farbe: { arten: ['becher', 'becherOrange'], auftrag: 'Die blauen Becher zu den blauen, die orangen zu den orangen.' },
+  farbe: { arten: ['becher', 'becherOrange'], auftrag: 'Blau zu Blau, Orange zu Orange.' },
   art: { arten: ['teller', 'loeffel'], auftrag: 'Teller zu Tellern, Löffel zu Löffeln.' },
-  perlen: { arten: ['perleBlau', 'perleOrange'], auftrag: 'Die blauen Perlen zu den blauen, die orangen zu den orangen.' },
+  perlen: { arten: ['perleBlau', 'perleOrange'], auftrag: 'Blau zu Blau, Orange zu Orange.' },
 };
 
 async function sortiere(s, links, rechts) {
@@ -366,18 +366,18 @@ fragen['M1·Pr'] = ({ zufall: z }) => {
   const [links, rechts] = mische(z, SORTEN.farbe.arten);
   const falsch = muenze(z) ? null : muenze(z) ? 'eule' : 'kind';
   return {
-    form: 'JN', richtig: falsch === null, kurz: 'Die Eule hat die Becher sortiert. Ist alles richtig?',
+    form: 'JN', richtig: falsch === null, kurz: 'Ich habe sortiert. Alles richtig?',
     async vor(s, e) {
       for (const [platz, art, fremd] of [['eule', links, rechts], ['kind', rechts, links]]) {
         const reihe = Array(3).fill(art);
         if (falsch === platz) reihe.splice(zw(z, 0, 3), 0, fremd);
         for (const a of reihe) s.lege(platz, 1, { art: a });
       }
-      await e.sag('Die Eule hat die Becher sortiert. Ist alles richtig?');
+      await e.sag('Ich habe sortiert. Alles richtig?');
     },
     async nach(s, e) {
       if (falsch === null) {
-        await e.sag('Blau bei Blau, Orange bei Orange. Alles ist richtig.');
+        await e.sag('Blau bei Blau, Orange bei Orange. Alles richtig.');
         return;
       }
       const fremd = s.auf(falsch).find((k) => k.art !== (falsch === 'eule' ? links : rechts));
@@ -398,10 +398,10 @@ fragen['M1·Er'] = ({ zufall: z }) => {
   ][zw(z, 0, 3)];
   const richtig = zw(z, 0, 2);
   return {
-    form: 'A3', richtig, kurz: 'Welches gehört nicht dazu?',
+    form: 'A3', richtig, kurz: 'Was passt nicht dazu?',
     karten: [0, 1, 2].map((i) => ({ bild: dingBild(i === richtig ? einer : viele) })),
     async vor(s, e) {
-      await e.sag('Welches gehört nicht dazu?');
+      await e.sag('Was passt nicht dazu?');
     },
     async nach(s, e) {
       await e.sag(grund);
@@ -456,12 +456,12 @@ function lageFragen(id) {
     const ziel = namen[zw(z, 0, namen.length - 1)];
     const zeigeMaus = (s, lage) => s.stelle([gross0(id, lage)]);
     return {
-      form: 'H', kurz: `Setz die Maus ${L[ziel].wohin}.`,
+      form: 'H', kurz: `Die Maus ${L[ziel].wohin}!`,
       async vor(s, e) {
         s.zeigeMoebel([]);
         s.stelle([gross0(id, null), ...namen.map((n) => zone(L[n].ort)), WARTET]);
         s.leuchteDing(namen.length + 1, true);
-        await e.sag(`Setz die Maus ${L[ziel].wohin}.`);
+        await e.sag(`Die Maus ${L[ziel].wohin}!`);
       },
       async tu(s) {
         const wahl = namen[(await s.waehleDing({ leuchten: false })) - 1];
@@ -484,7 +484,7 @@ function lageFragen(id) {
   fragen[`${id}·Er`] = ({ zufall: z }) => {
     const drei = mische(z, namen).slice(0, 3);
     const richtig = zw(z, 0, 2);
-    const frage = `Auf welchem Bild ist die Maus ${L[drei[richtig]].wo}?`;
+    const frage = `Wo ist die Maus ${L[drei[richtig]].wo}?`;
     return {
       form: 'A3', richtig, kurz: frage, karten: drei.map((n) => karte(id, n)),
       async vor(s, e) {
@@ -503,11 +503,11 @@ function lageFragen(id) {
     const andere = namen.filter((n) => n !== ist);
     const sagt = muenze(z) ? ist : andere[zw(z, 0, andere.length - 1)];
     return {
-      form: 'JN', richtig: sagt === ist, kurz: `Die Eule sagt: Die Maus ist ${L[sagt].wo}. Stimmt das?`,
+      form: 'JN', richtig: sagt === ist, kurz: `Die Maus ist ${L[sagt].wo}. Stimmt das?`,
       async vor(s, e) {
         s.zeigeMoebel([]);
         s.stelle([gross0(id, ist)]);
-        await e.sag(`Die Eule sagt: Die Maus ist ${L[sagt].wo}. Stimmt das?`);
+        await e.sag(`Die Maus ist ${L[sagt].wo}. Stimmt das?`);
       },
       async nach(s, e) {
         s.zeigeMoebel([]);
@@ -562,11 +562,11 @@ fragen['R3·Ma'] = ({ zufall: z }) => {
 fragen['R3·Er'] = ({ zufall: z }) => {
   const richtig = zw(z, 0, 1);
   return {
-    form: 'A2', dinge: true, richtig, kurz: `Welcher Becher steht ${SEITE[richtig]} vom Teller?`,
+    form: 'A2', dinge: true, richtig, kurz: `Welcher Becher steht ${SEITE[richtig]}?`,
     async vor(s, e) {
       s.zeigeMoebel(NUR_PLATTE);
       s.stelle([neben('becher', 0, true), neben('becher', 1, true), grossTeller]);
-      await e.sag(`Welcher Becher steht ${SEITE[richtig]} vom Teller?`);
+      await e.sag(`Welcher Becher steht ${SEITE[richtig]}?`);
     },
     async nach(s, e, ok) {
       s.zeigeMoebel(NUR_PLATTE);
@@ -580,11 +580,11 @@ fragen['R3·Pr'] = ({ zufall: z }) => {
   const ist = zw(z, 0, 1);
   const sagt = muenze(z) ? ist : 1 - ist;
   return {
-    form: 'JN', richtig: sagt === ist, kurz: `Die Eule sagt: Der Becher steht ${SEITE[sagt]} vom Teller. Stimmt das?`,
+    form: 'JN', richtig: sagt === ist, kurz: `Der Becher steht ${SEITE[sagt]}. Stimmt das?`,
     async vor(s, e) {
       s.zeigeMoebel(NUR_PLATTE);
       s.stelle([grossTeller, neben('becher', ist)]);
-      await e.sag(`Die Eule sagt: Der Becher steht ${SEITE[sagt]} vom Teller. Stimmt das?`);
+      await e.sag(`Der Becher steht ${SEITE[sagt]}. Stimmt das?`);
     },
     async nach(s, e) {
       s.zeigeMoebel(NUR_PLATTE);

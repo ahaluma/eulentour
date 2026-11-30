@@ -166,12 +166,13 @@ export class Buehne {
     this.dinge = gruppe('', 'dinge');
     this.dingbilder = gruppe('', 'dingbilder');
     this.decken = gruppe('', 'decken');
+    this.blasen = gruppe('', 'blasen');
     this.antworten = gruppe('', 'antworten');
     this.fertig = gruppe(`<circle class="ruf" cx="800" cy="836" r="84" fill="${F.leuchten}" opacity="0"/><g class="glocke">${klingel(800, 842, 54)}</g>`, 'fertig knopf');
     this.beiFertigBereit = () => {};
     this.fertig.style.display = 'none';
     this.karte = gruppe(kartenzeichen(36, 36, 104), 'knopf');
-    svg.append(this.eulenbild, this.kindbild, this.dingbilder, this.bahn, this.dinge, this.decken, this.antworten, this.fertig, this.karte);
+    svg.append(this.eulenbild, this.kindbild, this.dingbilder, this.bahn, this.dinge, this.decken, this.blasen, this.antworten, this.fertig, this.karte);
     this.dran(false);
 
     svg.addEventListener('pointerdown', (ev) => {
@@ -320,10 +321,18 @@ export class Buehne {
     this.decken.lastChild.dataset.platz = platz;
   }
 
+  // Sprechblase mit einem Punktbild über der Eule oder dem Kind: zeigt eine Zahl, die jemand behauptet
+  // oder gewürfelt hat. So muss die Eule sie nicht in einen langen Satz packen, und sie bleibt stehen.
+  blase(n, wer = 'eule') {
+    const x = wer === 'eule' ? 150 : 1445;
+    this.blasen.innerHTML = `<g class="blase">${punktkarte(x - 70, 356, n, 140)}<path d="M${x - 18} 494 L${x} 524 L${x + 18} 494 Z" fill="${F.papier}"/></g>`;
+  }
+
   leere() {
     for (const k of this.kekse) k.el.remove();
     this.kekse = [];
     this.decken.innerHTML = '';
+    this.blasen.innerHTML = '';
     this.dingbilder.innerHTML = '';
     this.bahn.innerHTML = '';
     this.steine = {};

@@ -1,4 +1,4 @@
-// Die Eule spricht knapp (Konzept 12), und der Daumen heißt nur noch ja oder nein.
+// Die Eule spricht knapp (Konzept 12) und in der Ich-Form, und der Daumen heißt nur noch ja oder nein.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -11,7 +11,14 @@ test('Kein Auftrag schickt das Kind zum Daumen: Fertig ist die Klingel, und sie 
   for (const datei of orte) assert.doesNotMatch(readFileSync(new URL(datei, ordner), 'utf8'), /tipp auf den Daumen/i, datei);
 });
 
-test('Die Kurzform jeder Frage hat höchstens 14 Wörter', async () => {
+test('Die Eule spricht von sich als ich: kein „Die Eule sagt“ mehr', () => {
+  for (const datei of orte) {
+    const text = readFileSync(new URL(datei, ordner), 'utf8').split('\n').filter((z) => !/^\s*\/\/|\.replace\(/.test(z)).join('\n');
+    assert.doesNotMatch(text, /['`][^'`\n]*\b[Dd](ie|er) Eule\b/, datei);
+  }
+});
+
+test('Die Kurzform jeder Frage hat höchstens 10 Wörter', async () => {
   let a = 1;
   const zufall = () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296; };
   for (const datei of orte) {
@@ -20,7 +27,7 @@ test('Die Kurzform jeder Frage hat höchstens 14 Wörter', async () => {
       const raeume = inhalt.faehigkeit[name.split('·')[0]].zahlenraeume;
       for (const raum of raeume.length ? raeume : [null]) {
         const q = ort.erzeuge(name, { raum, zufall, kind: '' });
-        assert.ok(q.kurz.split(/\s+/).length <= 14, `${datei} ${name}: ${q.kurz}`);
+        assert.ok(q.kurz.split(/\s+/).length <= 10, `${datei} ${name}: ${q.kurz}`);
       }
     }
   }

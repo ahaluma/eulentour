@@ -27,11 +27,11 @@ const BUCHTEN = ['teich', 'teller'];
 fragen['Z6·Er'] = ({ zufall: z, raum }) => {
   const n = anzahl(z, raum);
   return {
-    form: 'A3', ...optionen(n), kurz: 'Wie viele Enten sind auf dem Teich?',
+    form: 'A3', ...optionen(n), kurz: 'Wie viele Enten?',
     async vor(s, e) {
       s.zeigeMoebel(TEICH);
       s.lege('korb', n, { wackel: 26, zufall: z, slots: mische(z, [...Array(12).keys()]) });
-      await e.sag('Wie viele Enten sind auf dem Teich?');
+      await e.sag('Wie viele Enten?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel(TEICH);
@@ -43,11 +43,11 @@ fragen['Z6·Er'] = ({ zufall: z, raum }) => {
 fragen['Z6·An'] = ({ zufall: z, raum }) => {
   const n = anzahl(z, raum);
   return {
-    form: 'A3', ...optionen(n), kurz: 'Wo ist ein Bild mit genauso vielen?',
+    form: 'A3', ...optionen(n), kurz: 'Wo sind genauso viele?',
     async vor(s, e) {
       s.zeigeMoebel(TEICH);
       s.lege('reihe', n);
-      await e.sag('Wo ist ein Bild mit genauso vielen?');
+      await e.sag('Wo sind genauso viele?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel(TEICH);
@@ -66,7 +66,7 @@ fragen['Z14·An'] = ({ zufall: z, raum }) => {
   const n = { 3: 3, 5: zw(z, 4, 5), 10: zw(z, 6, 10) }[raum];
   const lage = (s) => [s.auf('eule').length, s.auf('kind').length];
   const gilt = (s) => s.auf('korb').length === 0 && lage(s).every((x) => x >= 1);
-  const auftrag = 'Verteil alle Enten auf die zwei Buchten.';
+  const auftrag = 'Alle Enten in die zwei Buchten!';
   return {
     form: 'H', kurz: auftrag,
     async vor(s, e) {
@@ -78,7 +78,7 @@ fragen['Z14·An'] = ({ zufall: z, raum }) => {
       await s.verteile('korb', ['eule', 'kind']);
       if (!gilt(s)) return false;
       const [a, b] = lage(s);
-      await e.sag(`${gross(zahl(a))} und ${zahl(b)}. Zeig noch eine andere Art.`);
+      await e.sag(`${gross(zahl(a))} und ${zahl(b)}. Und jetzt anders!`);
       await zurueck(s);
       await s.verteile('korb', ['eule', 'kind']);
       return gilt(s) && lage(s)[0] !== a;
@@ -88,7 +88,7 @@ fragen['Z14·An'] = ({ zufall: z, raum }) => {
         await zurueck(s);
         await s.gib('korb', 'eule', a);
         await s.gib('korb', 'kind', n - a);
-        await e.sag(`${gross(zahl(a))} und ${zahl(n - a)} sind ${zahl(n)}.${a === 1 ? ' Und noch eine andere Art.' : ''}`);
+        await e.sag(`${gross(zahl(a))} und ${zahl(n - a)} sind ${zahl(n)}.${a === 1 ? ' Und jetzt anders!' : ''}`);
       }
     },
     async nach(s, e, ok) {
@@ -113,15 +113,15 @@ fragen['Z14·An'] = ({ zufall: z, raum }) => {
 fragen['Z16·Er'] = ({ zufall: z, raum }) => {
   const r = rechnung(z, 'Z16', raum);
   return {
-    form: 'A3', ...optionen(r.ergebnis, [r.start, r.k, r.ergebnis + 1]), kurz: 'Wie viele Enten sind jetzt auf dem Teich?',
+    form: 'A3', ...optionen(r.ergebnis, [r.start, r.k, r.ergebnis + 1]), kurz: 'Wie viele Enten jetzt?',
     async vor(s, e) {
       s.zeigeMoebel(TEICH);
       s.lege('korb', r.start);
-      await e.sag(`${r.start === 1 ? 'Eine Ente schwimmt' : `${gross(zahl(r.start))} Enten schwimmen`} auf dem Teich. ${gross(zahl(r.k))} landen dazu.`);
+      await e.sag('Schau!');
       for (const k of s.lege('korb', r.k)) s.leuchte(k, true);
       await s.warte(900);
       s.leuchteAlle('korb', false);
-      await e.sag('Wie viele Enten sind jetzt auf dem Teich?');
+      await e.sag('Wie viele Enten jetzt?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel(TEICH);
@@ -133,13 +133,13 @@ fragen['Z16·Er'] = ({ zufall: z, raum }) => {
 fragen['Z17·Er'] = ({ zufall: z, raum }) => {
   const r = rechnung(z, 'Z17', raum);
   return {
-    form: 'A3', ...optionen(r.ergebnis, [r.start, r.k, r.ergebnis + 1]), kurz: 'Wie viele Enten sind noch auf dem Teich?',
+    form: 'A3', ...optionen(r.ergebnis, [r.start, r.k, r.ergebnis + 1]), kurz: 'Wie viele Enten jetzt?',
     async vor(s, e) {
       s.zeigeMoebel(TEICH);
       s.lege('korb', r.start);
-      await e.sag(`${gross(zahl(r.start))} Enten schwimmen auf dem Teich. ${r.k === 1 ? 'Eine fliegt' : `${gross(zahl(r.k))} fliegen`} weg.`);
+      await e.sag('Schau!');
       await s.iss('korb', r.k, [1500, 60]);
-      await e.sag('Wie viele Enten sind noch auf dem Teich?');
+      await e.sag('Wie viele Enten jetzt?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel(TEICH);
@@ -165,7 +165,7 @@ fragen['Z11·Er'] = ({ zufall: z }) => {
   const reihe = mische(z, KUEKEN); // reihe[0] schwimmt gleich hinter der Mama
   const [stelle, wort] = [[0, 'erste'], [1, 'zweite'], [2, 'dritte'], [3, 'letzte']][zw(z, 0, 3)];
   const karten = mische(z, [reihe[stelle], ...mische(z, reihe.filter((_, i) => i !== stelle)).slice(0, 2)]);
-  const frage = `Welches Küken ist das ${wort} hinter der Mama?`;
+  const frage = `Welches Küken ist das ${wort}?`;
   const szene = [
     { bild: `<g transform="translate(110 110)">${ding('ente', 86)}</g>`, x: 1060, y: 500, g: 1, b: 220, h: 220, tippbar: false },
     ...reihe.map((k, i) => ({ bild: `<g transform="translate(70 70)">${kueken(k, 48)}</g>`, x: 880 - i * 150, y: 570, g: 1, b: 140, h: 140, tippbar: false })),
@@ -232,15 +232,15 @@ fragen['G1·Pr'] = ({ zufall: z }) => {
   const versatz = [0, 0];
   if (muenze(z)) versatz[1 - p.laenger] = Math.abs(p.laengen[0] - p.laengen[1]) + 60;
   return {
-    form: 'JN', richtig: sagt === p.laenger, kurz: `Die Eule sagt: ${p.farben[sagt].gross} ist länger. Stimmt das?`,
+    form: 'JN', richtig: sagt === p.laenger, kurz: `${p.farben[sagt].gross} ist länger. Stimmt das?`,
     async vor(s, e) {
       s.stelle(p.szene(versatz));
-      await e.sag(`Die Eule sagt: ${p.farben[sagt].gross} ist länger. Stimmt das?`);
+      await e.sag(`${p.farben[sagt].gross} ist länger. Stimmt das?`);
     },
     async nach(s, e) {
       s.stelle([...p.szene(), LINIE]);
       s.leuchteDing(p.laenger, true);
-      await e.sag(`Beide fangen jetzt an derselben Stelle an. ${p.farben[p.laenger].gross} ist länger. ${sagt === p.laenger ? 'Das stimmt.' : 'Das stimmt nicht.'}`);
+      await e.sag(`Jetzt fangen beide gleich an. ${p.farben[p.laenger].gross} ist länger. ${sagt === p.laenger ? 'Das stimmt.' : 'Das stimmt nicht.'}`);
     },
   };
 };
@@ -251,10 +251,10 @@ fragen['G1·Ma'] = ({ zufall: z }) => {
   const start = mische(z, [[0, 1], [1, 0], [0, 2], [2, 0], [1, 2], [2, 1]])[0];
   const szene = (lage, tippbar = true) => [...p.szene(lage.map((k) => k * SCHRITT), tippbar), LINIE];
   return {
-    form: 'H', kurz: 'Tipp einen Stock an, dann rutscht er. Leg beide gleich an.',
+    form: 'H', kurz: 'Tipp einen Stock an. Leg beide an die Linie.',
     async vor(s, e) {
       s.stelle(szene(start));
-      await e.sag('Welcher Stock ist länger? Tipp einen an, dann rutscht er. Leg beide gleich an.');
+      await e.sag('Welcher ist länger? Tipp einen Stock an. Leg beide an die Linie.');
     },
     async tu(s) {
       const lage = [...start];
@@ -274,7 +274,7 @@ fragen['G1·Ma'] = ({ zufall: z }) => {
     async nach(s, e, ok) {
       s.stelle(szene([0, 0], false));
       s.leuchteDing(p.laenger, true);
-      await e.sag(`${ok ? 'Ja. ' : 'Schau: '}Beide fangen an derselben Stelle an. Jetzt sieht man es: ${p.farben[p.laenger].gross} ist länger.`);
+      await e.sag(`${ok ? 'Ja. ' : 'Schau: '}Beide an der Linie. ${p.farben[p.laenger].gross} ist länger.`);
     },
   };
 };
@@ -312,7 +312,7 @@ const stehend = (n, x, y, tippbar = false) => ({
 });
 fragen['G2·Ma'] = ordne({
   zeichne: () => stehend, groessen: [1, 2, 3, 4, 5], hoechstens: 5, abstand: 200,
-  einstieg: 'Wir haben Stöcke gesammelt.',
+  einstieg: '',
   auftrag: 'Tipp immer den kürzesten Stock an.',
   lob: 'Vom kürzesten Stock zum längsten.', wort: ['der kürzeste', 'der längste'],
 });
@@ -356,7 +356,7 @@ const SEITE = ['links', 'rechts'];
 fragen['R3·An'] = ({ zufall: z, kind }) => {
   const richtig = zw(z, 0, 1);
   const figur = (x, y) => ({ bild: kind, x: x - 100, y: y - 210, g: 1, tippbar: false });
-  const auftrag = `Bieg hier ${SEITE[richtig]} ab. Tipp auf den Weg.`;
+  const auftrag = `Nach ${SEITE[richtig]}! Tipp auf den Weg.`;
   return {
     form: 'H', kurz: auftrag,
     async vor(s, e) {

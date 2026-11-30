@@ -40,7 +40,7 @@ export function leihe(quelle, moebel, tausche = (t) => t) {
 const STEINE = ['platte', 'schrank', 'teller'];
 const BRETT = ['platte', 'brett'];
 const steinStattKeks = (t) => t.replace(/Kekse/g, 'Steine').replace(/Keks/g, 'Stein');
-const ziehen = (t) => t.replace('Wir hüpfen zur Fahne.', 'Wir ziehen zur Fahne.');
+const ziehen = (t) => t.replace('Wir hüpfen zur Fahne.', 'Wir ziehen zur Fahne.').replace(/^Hüpf /, 'Zieh ').replace('gehüpft', 'gezogen').replace('weiter hüpfen', 'weiter ziehen');
 
 // ---------- Zählen mit Spielsteinen (wie beim Picknick, nur mit anderen Dingen)
 
@@ -55,7 +55,7 @@ for (const name of ['Z10·Ma', 'Z10·Pr', 'Z10·Er', 'Z10·Vo']) fragen[name] = 
 const GROSS = (bild) => [{ bild, x: 800 - 150, y: 330, g: 1.5, tippbar: false }];
 
 async function wuerfle(s, e, n) {
-  await e.sag('Die Eule würfelt. Schau genau!');
+  await e.sag('Schau!');
   s.stelle(GROSS(wuerfel(n)));
   await s.warte(1000);
   s.stelle(GROSS(WUERFELBECHER));
@@ -66,12 +66,12 @@ function aufEinenBlick(von, bis) {
     const n = zw(z, von, bis);
     const zahlen = bis <= 3 ? [1, 2, 3] : [n === 4 ? 6 : n - 1, n, n === 6 ? 4 : n + 1].sort((a, b) => a - b);
     return {
-      form: 'A3', richtig: zahlen.indexOf(n), kurz: 'Wie viele Punkte waren es?',
+      form: 'A3', richtig: zahlen.indexOf(n), kurz: 'Wie viele Punkte?',
       // Die Karten zeigen die Punkte in einer Reihe, nicht als Würfelbild: Sonst vergliche das Kind nur zwei gleiche Bilder.
       karten: zahlen.map((punkte) => ({ punkte, reihe: true })),
       async vor(s, e) {
         await wuerfle(s, e, n);
-        await e.sag('Wie viele Punkte waren es?');
+        await e.sag('Wie viele Punkte?');
       },
       async nach(s, e, ok) {
         s.stelle(GROSS(wuerfel(n)));
@@ -88,10 +88,11 @@ fragen['Z13·Pr'] = ({ zufall: z }) => {
   const n = zw(z, 4, 6);
   const sagt = muenze(z) ? n : n === 4 ? 5 : n === 6 ? 5 : n + (muenze(z) ? 1 : -1);
   return {
-    form: 'JN', richtig: sagt === n, kurz: `Die Eule sagt: Das waren ${zahl(sagt)} Punkte. Stimmt das?`,
+    form: 'JN', richtig: sagt === n, kurz: `${gross(zahl(sagt))}! Stimmt das?`,
     async vor(s, e) {
       await wuerfle(s, e, n);
-      await e.sag(`Die Eule sagt: Das waren ${zahl(sagt)} Punkte. Stimmt das?`);
+      s.blase(sagt);
+      await e.sag(`${gross(zahl(sagt))}! Stimmt das?`);
     },
     async nach(s, e) {
       s.stelle(GROSS(wuerfel(n)));
@@ -109,19 +110,20 @@ fragen['Z18·An'] = ({ zufall: z }) => {
   if (werte.length < 3) werte.unshift(m + k - 2);
   return {
     form: 'A3', karten: werte.map((punkte) => ({ punkte })), richtig: werte.indexOf(m + k),
-    kurz: `Du stehst auf der ${gross(zahl(m))} und würfelst ${zahl(k)}. Wo kommst du hin?`,
+    kurz: `Du würfelst ${zahl(k)}. Wo landest du?`,
     async vor(s, e) {
       s.zeigeMoebel(BRETT);
       s.zeigeBahn({ kind: m });
       s.deckeBahn(m);
-      await e.sag(`Du stehst auf der ${gross(zahl(m))} und würfelst ${zahl(k)}. Wo kommst du hin?`);
+      s.blase(k, 'kind');
+      await e.sag(`Du würfelst ${zahl(k)}. Wo landest du?`);
     },
     async nach(s, e) {
       s.deckeBahn(null);
       await e.sag(zahl(m));
       await s.huepfe('kind', k);
       s.leuchteFeld(m + k, true);
-      await e.sag(`Du kommst auf die ${gross(zahl(m + k))}.`);
+      await e.sag(`Auf der ${gross(zahl(m + k))}.`);
     },
   };
 };
@@ -133,21 +135,21 @@ const SCHILD = (n) => `<rect x="14" y="24" width="172" height="192" rx="22" fill
 fragen['Z20·Ma'] = ({ zufall: z }) => {
   const n = zw(z, 1, 9);
   return {
-    form: 'H', kurz: 'Leg so viele Steine hin, wie auf dem Schild steht.',
+    form: 'H', kurz: 'Schau auf die Zahl. Leg so viele Steine.',
     soll: () => n,
     async vor(s, e) {
       s.zeigeMoebel(STEINE);
       s.lege('korb', Math.min(12, n + 3));
       s.zeigeKarten([{ bild: ziffer(n) }]);
       s.leuchtePlatz('eule', true);
-      await e.sag('Leg so viele Steine hin, wie auf dem Schild steht.');
+      await e.sag('Schau auf die Zahl. Leg so viele Steine.');
     },
     async tu(s) {
       await s.schiebe('korb', 'eule');
       return s.auf('eule').length === n;
     },
     async zeige(s, e) {
-      await e.sag(`Auf dem Schild steht die ${gross(zahl(n))}.`);
+      await e.sag(`Das ist die ${gross(zahl(n))}.`);
       for (let i = 1; i <= n; i += 1) {
         await s.gib('korb', 'eule', 1);
         await e.sag(zahl(i));
@@ -167,12 +169,12 @@ fragen['Z20·Er'] = ({ zufall: z }) => {
   const n = zw(z, 1, 10);
   const zahlen = mische(z, [n, ...AEHNLICH[n]]);
   return {
-    form: 'A3', richtig: zahlen.indexOf(n), kurz: 'Auf welchem Schild steht, wie viele Steine das sind?',
+    form: 'A3', richtig: zahlen.indexOf(n), kurz: 'Welche Zahl passt zu den Steinen?',
     karten: zahlen.map((k) => ({ bild: ziffer(k) })),
     async vor(s, e) {
       s.zeigeMoebel(['platte', 'teller']);
       s.lege('eule', n);
-      await e.sag('Auf welchem Schild steht, wie viele Steine das sind?');
+      await e.sag('Welche Zahl passt zu den Steinen?');
     },
     async nach(s, e, ok) {
       if (!ok) await s.zaehle('eule');
@@ -185,16 +187,16 @@ fragen['Z20·Pr'] = ({ zufall: z }) => {
   const n = zw(z, 2, 9);
   const schild = muenze(z) ? n : n + (muenze(z) ? 1 : -1);
   return {
-    form: 'JN', richtig: schild === n, kurz: 'Steht auf dem Schild, wie viele Steine das sind?',
+    form: 'JN', richtig: schild === n, kurz: 'Passt die Zahl zu den Steinen?',
     async vor(s, e) {
       s.zeigeMoebel(['platte', 'teller']);
       s.lege('eule', n);
       s.stelle([{ bild: SCHILD(schild), x: 800 - 100, y: 330, g: 1, tippbar: false }]);
-      await e.sag('Steht auf dem Schild, wie viele Steine das sind?');
+      await e.sag('Passt die Zahl zu den Steinen?');
     },
     async nach(s, e) {
       await s.zaehle('eule');
-      await e.sag(`Es sind ${zahl(n)}. Auf dem Schild steht die ${gross(zahl(schild))}. ${schild === n ? 'Das stimmt.' : 'Das stimmt nicht.'}`);
+      await e.sag(`${gross(menge(n, 'stein', 'wer'))}. Die Zahl ist die ${gross(zahl(schild))}. ${schild === n ? 'Das stimmt.' : 'Das stimmt nicht.'}`);
     },
   };
 };
@@ -237,11 +239,11 @@ fragen['Z21·Pr'] = ({ zufall: z }) => {
   const fehler = muenze(z) ? null : muenze(z) ? 'aus' : 'doppelt';
   const stelle = zw(z, 2, n - 2);
   return {
-    form: 'JN', richtig: fehler === null, kurz: 'Hat die Eule jeden einmal gezählt?',
+    form: 'JN', richtig: fehler === null, kurz: 'Jeden einmal gezählt?',
     async vor(s, e) {
       s.zeigeMoebel(['platte', 'teller']);
       const liste = s.lege('zwanzig', n);
-      await e.sag('Die Eule zählt.');
+      await e.sag('Ich zähle.');
       let wort = 0;
       for (let i = 0; i < n; i += 1) {
         if (fehler === 'aus' && i === stelle) continue;
@@ -254,12 +256,12 @@ fragen['Z21·Pr'] = ({ zufall: z }) => {
           s.leuchte(liste[i], false);
         }
       }
-      await e.sag('Hat sie jeden einmal gezählt?');
+      await e.sag('Jeden einmal gezählt?');
     },
     async nach(s, e) {
       for (const k of s.auf('zwanzig')) s.markiere(k, false);
       await s.zaehle('zwanzig');
-      await e.sag(fehler === null ? 'Jeden einmal. Das stimmt.' : fehler === 'aus' ? 'Die Eule hat einen ausgelassen.' : 'Die Eule hat einen zweimal gezählt.');
+      await e.sag(fehler === null ? 'Jeden einmal. Das stimmt.' : fehler === 'aus' ? 'Einer fehlt.' : 'Einer war zweimal dran.');
     },
   };
 };
