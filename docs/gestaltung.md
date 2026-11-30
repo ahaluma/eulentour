@@ -62,7 +62,7 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 *Die Eule sagt: „Unter der Serviette sind vier Kekse. Die Eule isst einen. Wie viele sind noch da?“*
 
 - **Auswahl aus drei** liegt immer an derselben Stelle, oben in der Mitte, drei gleich große Karten (UX 3).
-- **Zahlen sind Punktbilder** wie auf dem Würfel, später Ziffern (E6).
+- **Zahlen sind Punktbilder,** später Ziffern (E6). **Regel: Ein Würfel zeigt nie mehr als sechs.** Bis sechs sieht das Punktbild aus wie ein Würfel. Darüber ist es ein Zehnerfeld wie die Teller: ein Gitter mit zwei Reihen zu je fünf, ab elf zwei Felder. Zeigt eine Karte einer Frage mehr als sechs, sind alle Karten dieser Frage Zehnerfelder. Ein Test prüft die Regel.
 - **Das Versteck leuchtet,** nicht die Antwortkarten.
 - Was nicht zur Frage gehört, ist leer oder fehlt: Der Teller des Kindes ist leer, der Korb auch.
 
