@@ -18,3 +18,10 @@ test('Zwischen zwei Tellern gewinnt der nähere', () => {
   assert.equal(platzBei(780, 690, ['eule', 'kind']), 'eule');
   assert.equal(platzBei(820, 690, ['eule', 'kind']), 'kind');
 });
+
+test('Stöcke am Teich und Perlen für die Kette lassen sich auch ziehen', async () => {
+  const { readFileSync } = await import('node:fs');
+  const lies = (d) => readFileSync(new URL(`../js/orte/${d}.js`, import.meta.url), 'utf8');
+  assert.match(lies('teich'), /waehleDing\(\{[^}]*zug: \{ achse: 'x'/);
+  assert.match(lies('perlen'), /waehleDing\(\{[^}]*zug: \{ ab:/);
+});

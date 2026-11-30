@@ -570,10 +570,10 @@ fragen['Z7·Er'] = ({ zufall: z, raum }) => {
 fragen['Z7·Vo'] = ({ zufall: z, raum }) => {
   const n = wenige(z, raum);
   return {
-    form: 'A3', ...optionen(n, [n - 1, n - 2]), kurz: 'Ich schiebe die Kekse zusammen. Wie viele sind es dann?',
+    form: 'A3', ...optionen(n, [n - 1, n - 2]), kurz: 'Ich schiebe zusammen. Wie viele Kekse sind es dann?',
     async vor(s, e) {
       s.lege('eule', n, { slots: WEIT[n] });
-      await e.sag('Ich schiebe die Kekse zusammen. Wie viele sind es dann?');
+      await e.sag('Ich schiebe zusammen. Wie viele Kekse sind es dann?');
     },
     async nach(s, e, ok) {
       await s.ordne('eule', ENG(n));
@@ -859,11 +859,11 @@ fragen['Z14·Vo'] = ({ zufall: z, raum }) => {
   const n = ganzes(z, raum);
   const m = zw(z, 1, n - 1);
   return {
-    form: 'A3', ...optionen(n - m, [n, m]), kurz: `Zusammen ${kekse(n, 'wer')}. Wie viele fehlen auf dem blauen Teller?`,
+    form: 'A3', ...optionen(n - m, [n, m]), kurz: `Zusammen ${zahl(n)}. Wie viele Kekse fehlen auf dem blauen Teller?`,
     async vor(s, e) {
       s.lege('eule', m);
       s.leuchtePlatz('kind', true);
-      await e.sag(`Zusammen ${kekse(n, 'wer')}. Wie viele fehlen auf dem blauen Teller?`);
+      await e.sag(`Zusammen ${zahl(n)}. Wie viele Kekse fehlen auf dem blauen Teller?`);
     },
     async nach(s, e, ok) {
       s.leuchtePlatz('kind', false);

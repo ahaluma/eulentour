@@ -22,10 +22,12 @@ Die Zahlen hier sind Startwerte. Wir prüfen sie am ersten Prototyp mit echten K
 | Geste | Erlaubt | Wofür |
 |---|---|---|
 | **Tippen** | Ja, die Hauptgeste | Alles: wählen, antippen, Dinge bewegen |
-| **Ziehen** | Ja, als zweiter Weg (gebaut für Kekse, Becher und andere Dinge auf Tellern und im Korb) | Dinge bewegen, für Kinder, die es von sich aus versuchen |
+| **Ziehen** | Ja, als zweiter Weg (gebaut für Kekse, Becher und andere Dinge auf Tellern und im Korb, für die Stöcke am Teich und für die Perlen, die auf die Kette kommen) | Dinge bewegen, für Kinder, die es von sich aus versuchen |
 | Doppeltippen, lange drücken, Wischen, zwei Finger | Nein | Kleine Kinder können sie nicht zuverlässig. Sie lösen nichts aus. |
 
 **Dinge bewegen geht immer auch ohne Ziehen.** Ein Tipp auf ein Ding bringt es an den naheliegenden Platz: der Keks auf den Teller der Eule, die Perle auf die Schnur. Gibt es mehrere mögliche Plätze, hebt der erste Tipp das Ding an (es leuchtet und wackelt), der zweite Tipp auf den Platz legt es ab. Ein Tipp daneben legt es zurück.
+
+**Regel: Ziehen geht überall, wo ein Ding an einen Ort soll.** Zwei Ausnahmen: Die Spielfigur hüpft Feld für Feld, weil das Kind dabei mitzählt, und das Puzzleteil dreht sich durch Antippen. Bei Bildern, die sich ziehen lassen (Stöcke, Perlen im Vorrat), zählt ein Tipp erst beim Loslassen.
 
 **Ziehen ist großzügig.** Ein Ding, das ungefähr in der Nähe des Ziels losgelassen wird, springt an seinen Platz. Ein Ding, das irgendwo losgelassen wird, gleitet zurück.
 

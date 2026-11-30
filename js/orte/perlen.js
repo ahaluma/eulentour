@@ -92,6 +92,7 @@ fragen['Z1·Vo'] = ({ zufall: z }) => {
 
 const R = 44;
 const DX = 110;
+const VORRAT_AB = 600; // darunter liegt der Vorrat; wer eine Perle höher loslässt, hat sie gelegt
 const OBEN = 300; // Kette der Eule
 const UNTEN = 440; // Kette des Kindes
 const xVon = (n, i) => 800 - ((n - 1) * DX) / 2 + i * DX;
@@ -118,7 +119,9 @@ async function fuelle(s, szene, plaetze, sorten, ziel = null) {
     s.stelle([...bilder, ...vorrat(sorten)]);
     const richtig = typeof ziel === 'function' ? ziel(gelegt) : ziel?.[gelegt.length];
     if (richtig) s.tipp = bilder.length + sorten.indexOf(richtig);
-    gelegt.push(sorten[(await s.waehleDing({ leuchten: false })) - bilder.length]);
+    // Tippen legt die Perle auf den nächsten Platz. Ziehen auch, wenn der Finger über dem Vorrat loslässt.
+    const wahl = await s.waehleDing({ leuchten: false, zug: { ab: (w) => w.y < VORRAT_AB } });
+    gelegt.push(sorten[(wahl?.i ?? wahl) - bilder.length]);
   }
   s.stelle(szene(gelegt));
   await s.warte(400);
