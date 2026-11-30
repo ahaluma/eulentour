@@ -116,22 +116,26 @@ Lernpfad nach Rittle-Johnson und Clements & Sarama: nachlegen, fortsetzen, ergä
 ## Übersicht der Vorstufen (Kern)
 
 ```
-Z1 ─────────────┐
-Z2 ────────────────────────────────── Z13
-Z3 ── Z4 ┬─ Z5 ─┤                      │
-         │      │                      │
-         └─ Z6 ─┼─ Z7 ── Z14 ── Z15 ───┼─ Z19
-                ├─ Z8 ─────────────────┤
-                ├─ Z9 ┬─ Z16 ┬─ Z18    │
-                │     └─ Z17 │         │
-                │            │         │
-                └─ Z10 ──────┘         │
-            Z4 ── Z11                  │
-            Z4, Z8 ── Z12              │
-            Z6 bis 10 ── Z20           │
+Stufe 1   Z1        Z2        Z3
+                              │
+Stufe 2             Z4 ◄──────┘
+                    ├──► Z5
+                    └──► Z6 ──► Z7
+Stufe 3   Z8  ◄── Z1, Z6
+          Z9  ◄── Z6, Z3
+          Z10 ◄── Z3, Z9
+          Z11 ◄── Z4
+          Z12 ◄── Z4, Z8
+Stufe 4   Z13 ◄── Z2, Z6
+          Z14 ◄── Z7, Z5
+          Z15 ◄── Z14
+Stufe 5   Z16 ◄── Z9, Z6
+          Z17 ◄── Z9, Z6
+          Z18 ◄── Z16, Z10
+          Z19 ◄── Z8, Z15
 ```
 
-Jede Kante bedeutet: Die linke Fähigkeit muss sicher sein, bevor die rechte kommt. Die genauen Vorstufen stehen in den Tabellen.
+Ein Pfeil bedeutet: Die Fähigkeit am Pfeilende braucht die genannten Vorstufen. Die genauen Vorstufen stehen in den Tabellen.
 
 ## Einstufung
 
