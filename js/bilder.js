@@ -173,6 +173,9 @@ export function teller(x, y, r = 110) {
 }
 
 // Zähldinge, um den Nullpunkt gezeichnet und etwa so groß wie ein Keks mit Radius r.
+// Ein glänzender Ball in einer Farbe.
+export const kugel = (r, farbe) => `<circle cy="${r * 0.08}" r="${r * 0.92}" fill="#000" opacity=".12"/><circle r="${r * 0.92}" fill="${farbe}"/><ellipse cx="${-0.32 * r}" cy="${-0.36 * r}" rx="${0.22 * r}" ry="${0.3 * r}" fill="#fff" opacity=".55"/>`;
+
 // Eine Schüssel von der Seite; das Essen liegt darin (Geschichten am Tisch).
 const schuessel = (r) => `<path d="M${-0.92 * r} ${-0.1 * r} H${0.92 * r} Q${0.85 * r} ${0.85 * r} 0 ${0.85 * r} Q${-0.85 * r} ${0.85 * r} ${-0.92 * r} ${-0.1 * r} Z" fill="#fff" stroke="#AEBBC7" stroke-width="${0.08 * r}" stroke-linejoin="round"/><path d="M${-0.6 * r} ${0.4 * r} Q0 ${0.62 * r} ${0.6 * r} ${0.4 * r}" fill="none" stroke="#3D8BD3" stroke-width="${0.1 * r}" stroke-linecap="round"/>`;
 
@@ -208,6 +211,10 @@ const DING = {
   pfannkuchen: (r) => `<ellipse cy="${0.55 * r}" rx="${0.95 * r}" ry="${0.3 * r}" fill="#fff" stroke="#AEBBC7" stroke-width="${0.07 * r}"/>${[0.4, 0.15, -0.1].map((y) => `<ellipse cy="${y * r}" rx="${0.7 * r}" ry="${0.22 * r}" fill="#E9B45C" stroke="#C98A4B" stroke-width="${0.06 * r}"/>`).join('')}<ellipse cy="${-0.14 * r}" rx="${0.3 * r}" ry="${0.09 * r}" fill="#E0465A"/>`,
   apfel: (r) => `<path d="M0 ${-0.55 * r} q${0.1 * r} ${-0.3 * r} ${0.3 * r} ${-0.4 * r}" fill="none" stroke="#6B4226" stroke-width="${0.1 * r}" stroke-linecap="round"/><circle cx="${-0.3 * r}" cy="${0.1 * r}" r="${0.62 * r}" fill="#E0465A"/><circle cx="${0.3 * r}" cy="${0.1 * r}" r="${0.62 * r}" fill="#E0465A"/><ellipse cx="${-0.4 * r}" cy="${-0.15 * r}" rx="${0.13 * r}" ry="${0.22 * r}" fill="#fff" opacity=".5"/>`,
   kakao: (r) => `<path d="M${0.55 * r} ${-0.2 * r} q${0.5 * r} ${0.3 * r} 0 ${0.65 * r}" fill="none" stroke="#3D8BD3" stroke-width="${0.16 * r}"/><path d="M${-0.7 * r} ${-0.6 * r} H${0.7 * r} L${0.56 * r} ${0.8 * r} Q0 ${0.95 * r} ${-0.56 * r} ${0.8 * r} Z" fill="#3D8BD3"/><ellipse cy="${-0.6 * r}" rx="${0.7 * r}" ry="${0.18 * r}" fill="#8A5A3A"/>`,
+  // Die Bälle aus dem Kugelautomaten im Baumhaus: Blau gehört dem Kind, Rot der Eule, Gelb keinem.
+  kugelBlau: (r) => kugel(r, '#3D8BD3'),
+  kugelRot: (r) => kugel(r, '#E0524A'),
+  kugelGelb: (r) => kugel(r, '#F6C445'),
   // Was der Gast am Teich dabeihat.
   fernglas: (r) => `<rect x="${-0.2 * r}" y="${-0.25 * r}" width="${0.4 * r}" height="${0.4 * r}" fill="#2F3440"/>${[-0.48, 0.48].map((x) => `<rect x="${(x - 0.36) * r}" y="${-0.7 * r}" width="${0.72 * r}" height="${1.4 * r}" rx="${0.2 * r}" fill="#4A5160"/><ellipse cx="${x * r}" cy="${0.62 * r}" rx="${0.36 * r}" ry="${0.16 * r}" fill="#9BD3EA"/>`).join('')}`,
   boot: (r) => `<path d="M${-0.05 * r} ${0.25 * r} V${-0.95 * r} L${0.7 * r} ${0.15 * r} Z" fill="#fff" stroke="#AEBBC7" stroke-width="${0.07 * r}" stroke-linejoin="round"/><path d="M${-0.95 * r} ${0.3 * r} H${0.95 * r} L${0.6 * r} ${0.85 * r} H${-0.6 * r} Z" fill="#F25F5C"/>`,

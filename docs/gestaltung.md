@@ -66,7 +66,8 @@ Zu Beginn einer Runde erzählt die Eule, wer heute dazukommt (UX 10). Solange si
 
 Das geheime Baumhaus sieht anders aus als alle Orte, damit das Kind sofort merkt, dass es etwas Besonderes ist: Bretterwand, Abend, eine leuchtende Laterne oben links, ein rundes Fenster mit Mond und Sternen oben rechts, ein roter Spielteppich. Eule und Kind stehen an ihren festen Plätzen. Es gibt keinen Karten-Knopf.
 
-- **Dosen beim Würfeln:** zwei durchsichtige, hohe Dosen. Die Kekse liegen übereinander, an jedem Platz steht die Zahl von 1 bis 10. Die Dose der Eule hat einen roten Rand, die des Kindes einen blauen, wie die Teller.
+- **Kugelautomat:** eine Glaskugel mit zwölf Bällen auf rotem Sockel, in der Mitte der Bühne. Der Drehknopf ist groß, gelb wie der Weiter-Knopf und leuchtet, wenn das Kind dran ist; er ist das Einzige, was sich antippen lässt. Der Griff dreht sich sichtbar, der Ball fällt unten in den Auswurf. Blau gehört dem Kind, Rot der Eule, wie bei den Tellern; Gelb gehört keinem.
+- **Dosen:** zwei durchsichtige, hohe Dosen neben dem Automaten. Die Bälle liegen übereinander, an jedem Platz steht die Zahl. Im leichten Spiel sind es fünf große Plätze, im schweren zehn. Die Dose der Eule hat einen roten Rand, die des Kindes einen blauen.
 - **Memory-Karten:** Rückseite braun mit dem Brustmuster der Eule, Vorderseite ein Würfelbild. Ein gefundenes Paar bleibt offen und bekommt einen Rand in Blau (Kind) oder Rot (Eule).
 
 ![Picknick, Vorhersagen](gestaltung/szene2.png)

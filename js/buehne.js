@@ -1,9 +1,12 @@
 // Die Bühne eines Orts (Picknick oder Küchentisch): zeichnet Kulisse, Teller, Vorrat und Dinge und nimmt
 // das Tippen entgegen (docs/gestaltung.md, docs/ux-leitfaden.md 2 bis 4).
-import { FARBEN as F, figur, ding as dingBild, daumen, weiterknopf, kartenzeichen, punktkarte, bildkarte, paarkarte } from './bilder.js';
+import { FARBEN as F, figur, ding as dingBild, daumen, weiterknopf, kartenzeichen, punktkarte, bildkarte, paarkarte, kugel } from './bilder.js';
 import { zahl } from './sprache.js';
 
 const BESUCH = { picknick: [1010, 222, 0.5], tisch: [1150, 390, 0.8], spielplatz: [820, 170, 0.8], wuerfelspiel: [1150, 390, 0.8], perlen: [1150, 390, 0.8], bauecke: [1130, 175, 0.9], teich: [1000, 180, 0.8] };
+// Kugelautomat: zwölf feste Plätze in der Glaskugel (von unten: drei, fünf, vier) und die drei Farben.
+const KUGELPLATZ = [[752, 496], [800, 496], [848, 496], [704, 450], [752, 450], [800, 450], [848, 450], [896, 450], [728, 404], [776, 404], [824, 404], [872, 404]];
+const KUGELFARBE = { blau: '#3D8BD3', rot: '#E0524A', gelb: '#F6C445' };
 const NS = 'http://www.w3.org/2000/svg';
 const R = 42; // Radius eines Kekses
 
@@ -28,6 +31,9 @@ const PLATZ = {
   // Zwei durchsichtige Dosen im Baumhaus: zehn Plätze übereinander, von unten nach oben, mit den Zahlen 1 bis 10.
   doseEule: { mitte: [480, 520], g: 0.62, slots: Array.from({ length: 10 }, (_, i) => [480, 770 - i * 55]) },
   doseKind: { mitte: [1120, 520], g: 0.62, slots: Array.from({ length: 10 }, (_, i) => [1120, 770 - i * 55]) },
+  // Dieselben Dosen für das leichte Spiel: fünf Plätze, dafür größer.
+  dose5Eule: { mitte: [480, 600], g: 0.9, slots: Array.from({ length: 5 }, (_, i) => [480, 762 - i * 82]) },
+  dose5Kind: { mitte: [1120, 600], g: 0.9, slots: Array.from({ length: 5 }, (_, i) => [1120, 762 - i * 82]) },
   reihe: { mitte: [800, 690], slots: Array.from({ length: 10 }, (_, i) => [380 + i * 88 + (i >= 5 ? 48 : 0), 690]) },
 };
 const SCHNABEL = [200, 640];
@@ -134,11 +140,15 @@ export class Buehne {
       // Eine durchsichtige Dose mit einer Zahl an jedem Platz; seite: auf welcher Seite die Zahlen stehen.
       const dose = (p, farbe, seite) => {
         const [x] = PLATZ[p].mitte;
-        const zahlen = PLATZ[p].slots.map(([, y], i) => `<path d="M${x + seite * 48} ${y} h${seite * 14}" stroke="${F.tinte}" stroke-width="4" opacity=".5"/><text x="${x + seite * 86}" y="${y + 11}" text-anchor="middle" font-size="32" font-weight="700" fill="${F.tinte}">${i + 1}</text>`).join('');
-        return `<rect class="schein" data-platz="${p}" x="${x - 66}" y="222" width="132" height="598" rx="34" fill="${F.leuchten}" opacity="0"/>
-          <rect x="${x - 48}" y="240" width="96" height="562" rx="22" fill="#fff" opacity=".4"/><rect x="${x - 48}" y="240" width="96" height="562" rx="22" fill="none" stroke="#fff" stroke-width="6" opacity=".95"/>
-          <path d="M${x - 30} 270 V770" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".6"/>
-          <rect x="${x - 56}" y="228" width="112" height="22" rx="10" fill="${farbe}"/><rect x="${x - 56}" y="792" width="112" height="16" rx="8" fill="${farbe}"/>${zahlen}`;
+        const plaetze = PLATZ[p].slots;
+        const halb = R * PLATZ[p].g + 20; // halbe Breite der Dose
+        const unten = plaetze[0][1] + halb + 4;
+        const oben = plaetze.at(-1)[1] - halb - 4;
+        const zahlen = plaetze.map(([, y], i) => `<path d="M${x + seite * halb} ${y} h${seite * 14}" stroke="${F.tinte}" stroke-width="4" opacity=".5"/><text x="${x + seite * (halb + 40)}" y="${y + 12}" text-anchor="middle" font-size="${PLATZ[p].g > 0.8 ? 40 : 32}" font-weight="700" fill="${F.tinte}">${i + 1}</text>`).join('');
+        return `<rect class="schein" data-platz="${p}" x="${x - halb - 18}" y="${oben - 18}" width="${2 * halb + 36}" height="${unten - oben + 36}" rx="34" fill="${F.leuchten}" opacity="0"/>
+          <rect x="${x - halb}" y="${oben}" width="${2 * halb}" height="${unten - oben}" rx="22" fill="#fff" opacity=".4"/><rect x="${x - halb}" y="${oben}" width="${2 * halb}" height="${unten - oben}" rx="22" fill="none" stroke="#fff" stroke-width="6" opacity=".95"/>
+          <path d="M${x - halb + 18} ${oben + 30} V${unten - 30}" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".6"/>
+          <rect x="${x - halb - 8}" y="${oben - 12}" width="${2 * halb + 16}" height="22" rx="10" fill="${farbe}"/><rect x="${x - halb - 8}" y="${unten - 10}" width="${2 * halb + 16}" height="16" rx="8" fill="${farbe}"/>${zahlen}`;
       };
       // Das Baumhaus der Eule am Abend: Bretterwand, rundes Fenster mit Mond, eine Laterne, ein Spielteppich.
       const sterne = [[1340, 120], [1452, 104], [1404, 232], [1470, 190], [1350, 214]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#FFF3C4"/>`).join('');
@@ -153,6 +163,7 @@ export class Buehne {
       this.moebel = {
         teppich: gruppe(`<ellipse cx="800" cy="716" rx="640" ry="176" fill="#000" opacity=".1"/><ellipse cx="800" cy="706" rx="640" ry="176" fill="#C0584F"/><ellipse cx="800" cy="706" rx="590" ry="146" fill="none" stroke="#F3C969" stroke-width="10" stroke-dasharray="4 30" stroke-linecap="round"/>`),
         dosen: gruppe(dose('doseEule', '#E0524A', 1) + dose('doseKind', '#3D8BD3', -1)),
+        dosen5: gruppe(dose('dose5Eule', '#E0524A', 1) + dose('dose5Kind', '#3D8BD3', -1)),
       };
     } else if (kulisse === 'bauecke') {
       // Ein Zimmer mit viel Boden und einem Teppich zum Bauen.
@@ -574,7 +585,7 @@ export class Buehne {
     this.artTausch = {};
     this.tipp = null;
     this.zeigeMoebel();
-    for (const p of ['eule', 'kind', 'eule3', 'gast', 'kind3', 'doseEule', 'doseKind']) this.leuchtePlatz(p, false);
+    for (const p of ['eule', 'kind', 'eule3', 'gast', 'kind3', 'doseEule', 'doseKind', 'dose5Eule', 'dose5Kind']) this.leuchtePlatz(p, false);
   }
 
   // ---------- Zeichen
@@ -934,6 +945,64 @@ export class Buehne {
     this.fertig.style.display = 'none';
     els.forEach((_, i) => this.leuchteDing(i, false));
     return wahl;
+  }
+
+  // ---------- Kugelautomat (Baumhaus): eine Glaskugel mit zwölf Bällen, ein Drehknopf, ein Auswurf
+
+  // farben: die Farbe jedes der zwölf Bälle ('blau', 'rot' oder 'gelb').
+  zeigeAutomat(farben) {
+    const el = gruppe(`<ellipse cx="800" cy="776" rx="170" ry="22" fill="#000" opacity=".14"/>
+      <path d="M690 528 H910 L940 700 H660 Z" fill="#C0392B"/><path d="M690 528 H910 L916 562 H684 Z" fill="#A93226"/>
+      <rect x="650" y="696" width="300" height="70" rx="16" fill="#8E2A20"/><rect x="740" y="716" width="120" height="50" rx="12" fill="#2F3440"/>
+      <circle cx="800" cy="400" r="150" fill="#fff" opacity=".45"/><g class="kugeln"></g>
+      <circle cx="800" cy="400" r="150" fill="none" stroke="#fff" stroke-width="8" opacity=".95"/><path d="M700 330 Q720 280 770 262" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".7"/>
+      <rect x="760" y="236" width="80" height="26" rx="12" fill="#A93226"/>
+      <g class="auswurf"></g>
+      <g class="dreh knopf"><circle class="schein" cx="800" cy="622" r="92" fill="${F.leuchten}" opacity="0"/><circle cx="800" cy="628" r="66" fill="#000" opacity=".18"/><circle cx="800" cy="622" r="66" fill="#F6C445" stroke="#D9A21B" stroke-width="6"/>
+        <g class="griff"><rect x="782" y="566" width="36" height="112" rx="16" fill="#2F3440"/><circle cx="800" cy="578" r="9" fill="#F6C445"/></g><circle cx="800" cy="622" r="96" fill="transparent"/></g>`, 'automat');
+    this.dingbilder.innerHTML = '';
+    this.dingbilder.append(el);
+    this.automat = el;
+    farben.forEach((farbe, i) => this.kugelRein(i, farbe));
+  }
+
+  // Ein Ball der Farbe liegt auf Platz i in der Glaskugel.
+  kugelRein(i, farbe) {
+    const [x, y] = KUGELPLATZ[i];
+    this.automat.querySelector(`.kugeln [data-i="${i}"]`)?.remove();
+    const el = gruppe(`<g transform="translate(${x} ${y})">${kugel(24, KUGELFARBE[farbe])}</g>`);
+    el.dataset.i = i;
+    this.automat.querySelector('.kugeln').append(el);
+  }
+
+  // Der Ball von Platz i fällt in den Auswurf.
+  async kugelRaus(i, farbe) {
+    const griff = this.automat.querySelector('.griff');
+    griff.setAttribute('transform', 'rotate(90 800 622)');
+    this.eule.ton('tipp');
+    await this.warte(250);
+    this.automat.querySelector(`.kugeln [data-i="${i}"]`)?.remove();
+    griff.removeAttribute('transform');
+    this.automat.querySelector('.auswurf').innerHTML = `<g transform="translate(800 742)">${kugel(30, KUGELFARBE[farbe])}</g>`;
+  }
+
+  kugelWeg() {
+    this.automat.querySelector('.auswurf').innerHTML = '';
+  }
+
+  // Wartet, bis das Kind am Knopf dreht.
+  async waehleAutomat() {
+    const knopf = this.automat.querySelector('.dreh');
+    const schein = knopf.querySelector('.schein');
+    const leuchte = (an) => {
+      schein.setAttribute('opacity', an ? '.75' : '0');
+      schein.classList.toggle('pulsiert', an);
+    };
+    leuchte(true);
+    return this.warteAuf((hoere, ende) => {
+      hoere(knopf, () => ende(true));
+      this.hilfe = async () => leuchte(true);
+    }).finally(() => leuchte(false));
   }
 
   // ---------- Memory (Baumhaus): verdeckte Karten in einem Raster
