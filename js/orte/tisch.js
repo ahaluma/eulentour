@@ -24,7 +24,7 @@ fragen['Z4·Ma'] = ({ zufall: z, raum }) => {
     form: 'H', kurz: `Tipp ${jedes('teller')} einmal an.`,
     async vor(s, e) {
       s.lege('korb', n, { wackel: 12, zufall: z });
-      await e.sag(`Im Schrank stehen Teller. Tipp ${jedes('teller')} einmal an. Ich zähle mit.`);
+      await e.sag(`Tipp ${jedes('teller')} einmal an.`);
     },
     async tu(s, e) {
       let tipps = 0;
@@ -57,7 +57,7 @@ function decke(auftrag, einstieg) {
       async vor(s, e) {
         s.lege('korb', Math.min(12, n + 3));
         s.leuchtePlatz('eule', true);
-        await e.sag(`${einstieg(n)} ${auftrag(n)}`);
+        await e.sag(`${einstieg(n)} ${auftrag(n)}`.trim());
       },
       soll: () => n,
       async tu(s) {
@@ -79,7 +79,7 @@ function decke(auftrag, einstieg) {
   };
 }
 
-fragen['Z5·Ma'] = decke((n) => `Stell ${menge(n, 'teller')} auf den Tisch.`, () => 'Gleich gibt es Essen.');
+fragen['Z5·Ma'] = decke((n) => `Stell ${menge(n, 'teller')} auf den Tisch.`, () => '');
 fragen['Z5·An'] = decke(() => 'Stell für jeden einen Teller hin.', (n) => `Gleich kommen ${zahl(n)} zum Essen.`);
 
 fragen['Z6·Er'] = ({ zufall: z, raum }) => {
@@ -114,7 +114,7 @@ fragen['Z8·Ma'] = ({ zufall: z, raum }) => {
       s.lege('kind', becher, { art: 'becher' });
       s.lege('korb', 4, { art: 'becher' });
       s.leuchtePlatz('kind', true);
-      await e.sag('Zu jedem Teller gehört ein Becher. Mach, dass es gleich viele Becher wie Teller sind.');
+      await e.sag('Mach, dass es gleich viele Becher wie Teller sind.');
     },
     soll: () => teller,
     async tu(s) {
@@ -144,7 +144,7 @@ fragen['Z8·Er'] = ({ zufall: z, raum, kind }) => {
     async vor(s, e) {
       s.lege('eule', m.eule, { art: 'becher' });
       s.lege('kind', m.kind, { art: 'becher' });
-      await e.sag('Wir tragen Becher zum Tisch. Wer hat mehr Becher, du oder die Eule? Oder gleich viele?');
+      await e.sag('Wer hat mehr Becher, du oder die Eule? Oder gleich viele?');
     },
     async nach(s, e, ok) {
       if (!ok) {
@@ -169,7 +169,7 @@ fragen['Z8·An'] = ({ zufall: z, raum }) => {
     async vor(s, e) {
       s.lege('eule', teller);
       s.lege('kind', becher, { art: 'becher' });
-      await e.sag('Zu jedem Teller gehört ein Becher. Wovon sind es mehr, Teller oder Becher? Oder gleich viele?');
+      await e.sag('Wovon sind es mehr, Teller oder Becher? Oder gleich viele?');
     },
     async nach(s, e, ok) {
       if (!ok) {
@@ -215,7 +215,7 @@ fragen['Z9·An'] = ({ zufall: z, raum }) => {
     form: 'A3', ...optionen(n + 1, [n, n + 2]), kurz: 'Noch einer kommt. Wie viele Teller brauchen wir jetzt?',
     async vor(s, e) {
       s.lege('eule', n);
-      await e.sag(`Auf dem Tisch ${n === 1 ? 'steht' : 'stehen'} ${menge(n, 'teller', 'wer')}. Es klingelt. Noch einer kommt zum Essen. Wie viele Teller brauchen wir jetzt?`);
+      await e.sag(`${gross(menge(n, 'teller', 'wer'))}. Noch einer kommt. Wie viele Teller brauchen wir jetzt?`);
     },
     async nach(s, e, ok) {
       const [neu] = s.lege('eule', 1);
@@ -281,7 +281,7 @@ fragen['Z12·Ma'] = ({ zufall: z }) => {
     async vor(s, e) {
       s.zeigeMoebel(KUCHEN);
       s.lege('korb', n, { art: 'kuchen' });
-      await e.sag('Die Eule und du, ihr teilt den Kuchen. Gib jedem gleich viele Stücke.');
+      await e.sag('Gib jedem gleich viele Stücke Kuchen.');
     },
     async tu(s) {
       await s.verteile('korb', ['eule', 'kind']);
@@ -305,7 +305,7 @@ fragen['Z12·Vo'] = ({ zufall: z }) => {
     async vor(s, e) {
       s.zeigeMoebel(KUCHEN);
       s.lege('korb', n, { art: 'kuchen' });
-      await e.sag(`Die Eule verteilt ${menge(n, 'kuchen')} an uns zwei. Wie viele Stücke bekommt jeder?`);
+      await e.sag(`${gross(menge(n, 'kuchen', 'wer'))} für uns zwei. Wie viele bekommt jeder?`);
     },
     async nach(s, e, ok) {
       await teileAus(s, n);
@@ -340,7 +340,7 @@ export function raeumeAuf(sorte, einstieg) {
         for (const art of mischung) s.lege('korb', 1, { art });
         s.lege('eule', 1, { art: links });
         s.lege('kind', 1, { art: rechts });
-        await e.sag(`${einstieg} ${SORTEN[sorte].auftrag}`);
+        await e.sag(`${einstieg} ${SORTEN[sorte].auftrag}`.trim());
       },
       soll: () => (k) => (k.art === links ? 'eule' : 'kind'),
       async tu(s) {
@@ -359,8 +359,8 @@ export function raeumeAuf(sorte, einstieg) {
   };
 }
 
-fragen['M1·Ma'] = raeumeAuf('farbe', 'Räum die Becher auf.');
-fragen['M1·An'] = raeumeAuf('art', 'Nach dem Essen räumen wir auf. Was gehört zusammen?');
+fragen['M1·Ma'] = raeumeAuf('farbe', '');
+fragen['M1·An'] = raeumeAuf('art', 'Räum auf.');
 
 fragen['M1·Pr'] = ({ zufall: z }) => {
   const [links, rechts] = mische(z, SORTEN.farbe.arten);
@@ -401,7 +401,7 @@ fragen['M1·Er'] = ({ zufall: z }) => {
     form: 'A3', richtig, kurz: 'Welches gehört nicht dazu?',
     karten: [0, 1, 2].map((i) => ({ bild: dingBild(i === richtig ? einer : viele) })),
     async vor(s, e) {
-      await e.sag('Schau dir die drei Bilder an. Welches gehört nicht dazu?');
+      await e.sag('Welches gehört nicht dazu?');
     },
     async nach(s, e) {
       await e.sag(grund);
@@ -461,7 +461,7 @@ function lageFragen(id) {
         s.zeigeMoebel([]);
         s.stelle([gross0(id, null), ...namen.map((n) => zone(L[n].ort)), WARTET]);
         s.leuchteDing(namen.length + 1, true);
-        await e.sag(`Die Maus will sich verstecken. Setz die Maus ${L[ziel].wohin}.`);
+        await e.sag(`Setz die Maus ${L[ziel].wohin}.`);
       },
       async tu(s) {
         const wahl = namen[(await s.waehleDing({ leuchten: false })) - 1];
@@ -606,7 +606,7 @@ fragen['R4·An'] = ({ zufall: z }) => {
     form: 'A3', richtig, kurz: `Was sieht aus wie ein ${form}?`,
     karten: formen.map((f) => ({ bild: FORMDING[f] })),
     async vor(s, e) {
-      await e.sag(`Schau dich am Tisch um. Was sieht aus wie ein ${form}?`);
+      await e.sag(`Was sieht aus wie ein ${form}?`);
     },
     async nach(s, e, ok) {
       await e.sag(`${ok ? 'Ja. ' : ''}${FORMNAME[form]} sieht aus wie ein ${form}.`);

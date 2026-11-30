@@ -114,7 +114,7 @@ fragen['Z18·An'] = ({ zufall: z }) => {
       s.zeigeMoebel(BRETT);
       s.zeigeBahn({ kind: m });
       s.deckeBahn(m);
-      await e.sag(`Die Felder sind zugedeckt. Du stehst auf der ${gross(zahl(m))} und würfelst ${zahl(k)}. Wo kommst du hin?`);
+      await e.sag(`Du stehst auf der ${gross(zahl(m))} und würfelst ${zahl(k)}. Wo kommst du hin?`);
     },
     async nach(s, e) {
       s.deckeBahn(null);
@@ -140,7 +140,7 @@ fragen['Z20·Ma'] = ({ zufall: z }) => {
       s.lege('korb', Math.min(12, n + 3));
       s.zeigeKarten([{ bild: ziffer(n) }]);
       s.leuchtePlatz('eule', true);
-      await e.sag('Schau auf das Schild. Leg so viele Steine hin, wie auf dem Schild steht.');
+      await e.sag('Leg so viele Steine hin, wie auf dem Schild steht.');
     },
     async tu(s) {
       await s.schiebe('korb', 'eule');
@@ -185,12 +185,12 @@ fragen['Z20·Pr'] = ({ zufall: z }) => {
   const n = zw(z, 2, 9);
   const schild = muenze(z) ? n : n + (muenze(z) ? 1 : -1);
   return {
-    form: 'JN', richtig: schild === n, kurz: 'Steht auf dem Schild, wie viele Steine das sind? Stimmt das?',
+    form: 'JN', richtig: schild === n, kurz: 'Steht auf dem Schild, wie viele Steine das sind?',
     async vor(s, e) {
       s.zeigeMoebel(['platte', 'teller']);
       s.lege('eule', n);
       s.stelle([{ bild: SCHILD(schild), x: 800 - 100, y: 330, g: 1, tippbar: false }]);
-      await e.sag('Die Eule hat ein Schild zu den Steinen gestellt. Steht darauf, wie viele Steine das sind? Stimmt das?');
+      await e.sag('Steht auf dem Schild, wie viele Steine das sind?');
     },
     async nach(s, e) {
       await s.zaehle('eule');
@@ -208,7 +208,7 @@ fragen['Z21·Ma'] = ({ zufall: z }) => {
     async vor(s, e) {
       s.zeigeMoebel(['platte', 'teller']);
       s.lege('zwanzig', n);
-      await e.sag('Das sind viele Steine. Tipp jeden Stein einmal an. Ich zähle mit.');
+      await e.sag('Tipp jeden Stein einmal an.');
     },
     async tu(s, e) {
       let tipps = 0;

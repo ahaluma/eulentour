@@ -31,7 +31,7 @@ fragen['Z6·Er'] = ({ zufall: z, raum }) => {
     async vor(s, e) {
       s.zeigeMoebel(TEICH);
       s.lege('korb', n, { wackel: 26, zufall: z, slots: mische(z, [...Array(12).keys()]) });
-      await e.sag('Die Enten schwimmen auf dem Teich. Wie viele Enten sind auf dem Teich?');
+      await e.sag('Wie viele Enten sind auf dem Teich?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel(TEICH);
@@ -47,7 +47,7 @@ fragen['Z6·An'] = ({ zufall: z, raum }) => {
     async vor(s, e) {
       s.zeigeMoebel(TEICH);
       s.lege('reihe', n);
-      await e.sag('Die Enten schwimmen in einer Reihe. Wo ist ein Bild mit genauso vielen?');
+      await e.sag('Wo ist ein Bild mit genauso vielen?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel(TEICH);
@@ -66,13 +66,13 @@ fragen['Z14·An'] = ({ zufall: z, raum }) => {
   const n = { 3: 3, 5: zw(z, 4, 5), 10: zw(z, 6, 10) }[raum];
   const lage = (s) => [s.auf('eule').length, s.auf('kind').length];
   const gilt = (s) => s.auf('korb').length === 0 && lage(s).every((x) => x >= 1);
-  const auftrag = 'Verteil alle Enten auf die zwei Buchten. Dann tipp auf den Daumen.';
+  const auftrag = 'Verteil alle Enten auf die zwei Buchten.';
   return {
     form: 'H', kurz: auftrag,
     async vor(s, e) {
       s.zeigeMoebel(BUCHTEN);
       s.lege('korb', n);
-      await e.sag(`${gross(enten(n))}. Wie können sie sich auf die zwei Buchten verteilen? ${auftrag}`);
+      await e.sag(auftrag);
     },
     async tu(s, e) {
       await s.verteile('korb', ['eule', 'kind']);
@@ -176,7 +176,7 @@ fragen['Z11·Er'] = ({ zufall: z }) => {
     async vor(s, e) {
       s.zeigeMoebel(TEICH);
       s.stelle(szene);
-      await e.sag(`Die Küken schwimmen hinter der Mama her. ${frage}`);
+      await e.sag(frage);
     },
     async nach(s, e, ok) {
       s.zeigeMoebel(TEICH);
@@ -213,10 +213,10 @@ function zweiStoecke(z) {
 fragen['G1·Er'] = ({ zufall: z }) => {
   const p = zweiStoecke(z);
   return {
-    form: 'A2', dinge: true, richtig: p.laenger, kurz: 'Welcher Stock ist länger? Tipp ihn an.',
+    form: 'A2', dinge: true, richtig: p.laenger, kurz: 'Welcher Stock ist länger?',
     async vor(s, e) {
       s.stelle([...p.szene([0, 0], true), LINIE]);
-      await e.sag('Am Ufer liegen zwei Stöcke. Welcher Stock ist länger? Tipp ihn an.');
+      await e.sag('Welcher Stock ist länger?');
     },
     async nach(s, e, ok) {
       s.leuchteDing(p.laenger, true);
@@ -251,10 +251,10 @@ fragen['G1·Ma'] = ({ zufall: z }) => {
   const start = mische(z, [[0, 1], [1, 0], [0, 2], [2, 0], [1, 2], [2, 1]])[0];
   const szene = (lage, tippbar = true) => [...p.szene(lage.map((k) => k * SCHRITT), tippbar), LINIE];
   return {
-    form: 'H', kurz: 'Tipp einen Stock an, dann rutscht er. Leg beide so, dass sie an derselben Stelle anfangen. Dann tipp auf den Daumen.',
+    form: 'H', kurz: 'Tipp einen Stock an, dann rutscht er. Leg beide gleich an.',
     async vor(s, e) {
       s.stelle(szene(start));
-      await e.sag('Welcher Stock ist länger? So sieht man es schlecht. Tipp einen Stock an, dann rutscht er. Leg beide so, dass sie an derselben Stelle anfangen. Dann tipp auf den Daumen.');
+      await e.sag('Welcher Stock ist länger? Tipp einen an, dann rutscht er. Leg beide gleich an.');
     },
     async tu(s) {
       const lage = [...start];
@@ -291,10 +291,10 @@ fragen['G1·Vo'] = ({ zufall: z }) => {
   const vorher = [0, 1].map((i) => stock(farben[i], laengen[i], i === richtig ? 420 : 420 + zw(z, 2, 4) * 40, ZEILE[i], true));
   const drueber = [0, 1].map((i) => stock(farben[i], laengen[i], BACH[0] - 50, ZEILE[i]));
   return {
-    form: 'A2', dinge: true, richtig, kurz: 'Welcher Stock reicht über den Bach? Tipp ihn an.',
+    form: 'A2', dinge: true, richtig, kurz: 'Welcher Stock reicht über den Bach?',
     async vor(s, e) {
       s.stelle([...vorher, bach]);
-      await e.sag('Die Eule will über den Bach. Welcher Stock reicht über den Bach? Tipp ihn an.');
+      await e.sag('Welcher Stock reicht über den Bach?');
     },
     async nach(s, e, ok) {
       s.stelle([bach, ...drueber]);
@@ -313,7 +313,7 @@ const stehend = (n, x, y, tippbar = false) => ({
 fragen['G2·Ma'] = ordne({
   zeichne: () => stehend, groessen: [1, 2, 3, 4, 5], hoechstens: 5, abstand: 200,
   einstieg: 'Wir haben Stöcke gesammelt.',
-  auftrag: 'Stell die Stöcke der Länge nach auf: vom kürzesten zum längsten. Tipp immer den kürzesten an, der noch oben steht.',
+  auftrag: 'Tipp immer den kürzesten Stock an.',
   lob: 'Vom kürzesten Stock zum längsten.', wort: ['der kürzeste', 'der längste'],
 });
 
@@ -332,7 +332,7 @@ fragen['G5·An'] = ({ zufall: z }) => {
     form: 'A3', ...optionen(n, [n - 1, n + 1]), kurz: 'Wie viele Schritte ist der Weg lang?',
     async vor(s, e) {
       s.stelle([weg, ...spuren]);
-      await e.sag('Die Eule ist über den Sand gelaufen. Wie viele Schritte ist der Weg lang?');
+      await e.sag('Wie viele Schritte ist der Weg lang?');
     },
     async nach(s, e, ok) {
       if (!ok) {
@@ -362,7 +362,7 @@ fragen['R3·An'] = ({ zufall: z, kind }) => {
     async vor(s, e) {
       // Die Ziele liegen über dem Weg, damit man sie sieht und antippen kann.
       s.stelle([WEG, figur(800, 800), ziel(0), ziel(1)]);
-      await e.sag(`Wir gehen spazieren. Der Weg teilt sich. ${auftrag}`);
+      await e.sag(auftrag);
     },
     async tu(s) {
       const wahl = (await s.waehleDing({ leuchten: false })) - 2;

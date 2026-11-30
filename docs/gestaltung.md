@@ -90,7 +90,7 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 |---|---|---|
 | **Du bist dran** | Der Boden unter der eigenen Figur leuchtet gelb, die Figur hebt den Kopf, dazu ein kurzer, immer gleicher Ton. | bei der Figur |
 | **Das ist gemeint** | Ein gelber Schein um das Ding, der ruhig pulsiert, etwa einmal pro Sekunde. | am Ding |
-| **Fertig** | Grüner runder Knopf mit weißem Daumen. | unten in der Mitte |
+| **Fertig** | Eine goldene Klingel mit grünem Knopf. Sie wackelt und leuchtet, sobald das Kind gehandelt hat und innehält. | unten in der Mitte |
 | **Ja oder Nein** | Daumen hoch in Grün, Daumen runter in Grau. Die Richtung zeigt den Unterschied, nicht nur die Farbe. | oben in der Mitte |
 | **Karte** | Gefaltete Karte mit rotem Punkt. | oben links |
 | **Zahl als Antwort** | Helle Karte mit Punktbild. | oben in der Mitte |
@@ -156,4 +156,4 @@ Am Prototyp mit echten Kindern:
 - Findet jedes Kind unter den sechs Figuren eine, die es mag? Fehlt eine?
 - Verstehen Dreijährige den leuchtenden Boden als „ich bin dran“?
 - Ist der blasse Hintergrund hell genug bei Sonne und auf einem günstigen Handy?
-- Wird der Daumen als „fertig“ verstanden?
+- Wird die Klingel als „fertig“ verstanden? (Der Daumen wurde es im ersten Test nicht und war mit Ja und Nein doppelt belegt.)

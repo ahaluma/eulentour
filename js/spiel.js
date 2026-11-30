@@ -38,6 +38,10 @@ export const SO_ANTWORTEST_DU = {
   daumen: 'Daumen hoch heißt ja. Daumen runter heißt nein.',
 };
 
+// Hat das Kind gehandelt und hält inne, erinnert die Eule an die Klingel. Nur die ersten Male spricht sie dazu.
+export const FERTIG_SATZ = 'Fertig? Dann klingel.';
+const FERTIG_SAGEN = 3;
+
 // Die Art zu antworten, die eine Frage braucht. Handlungen macht die Eule mit jeder neuen Fähigkeit vor (E31).
 export function antwortArt(q) {
   if (q.form === 'A3') return q.karten ? 'karten' : 'bilder';
@@ -188,6 +192,11 @@ export class Spiel {
     this.fuehreEin(q);
     const stille = this.achteAufStille(q);
     s.beiEule = () => e.ruf(q.kurz);
+    s.beiFertigBereit = () => {
+      const gezeigt = (this.stand.profil.gezeigt ??= {});
+      gezeigt.klingel = (gezeigt.klingel ?? 0) + 1;
+      if (gezeigt.klingel <= FERTIG_SAGEN && !this.nurZeigen) e.ruf(FERTIG_SATZ);
+    };
     let ok;
     try {
       if (q.form === 'A3') ok = (await (q.waehle ? q.waehle(s) : s.waehleKarte(q.karten))) === q.richtig;
@@ -200,6 +209,7 @@ export class Spiel {
     }
     stille.aus();
     s.beiEule = () => {};
+    s.beiFertigBereit = () => {};
     s.dran(false);
     if (ok === null || this.raus) return null;
     if (ok) e.ton('richtig');
@@ -228,6 +238,12 @@ export class Spiel {
   // zwei Seiten zeigt sie nur noch einmal, wo man tippt; das zählt nicht als Hilfe.
   async hilf(q) {
     const { s, eule: e } = this;
+    if (s.wartend && s.reif) {
+      // Das Kind hat gehandelt und wartet: Die Eule klingelt für es. Die Antwort zählt normal.
+      await e.sag('Ich klingle für dich.');
+      if (s.wartend && s.reif) s.klingle();
+      return;
+    }
     if (!s.wartend || this.hilfeGegeben === q) {
       e.ruf(q.kurz);
       return;
@@ -270,7 +286,7 @@ export class Spiel {
     const stelle = () => {
       uhren.forEach(clearTimeout);
       uhren = [
-        setTimeout(() => this.eule.ruf(q.kurz), STILLE.wiederholen),
+        setTimeout(() => this.eule.ruf(this.s.reif ? FERTIG_SATZ : q.kurz), STILLE.wiederholen),
         setTimeout(() => this.hilf(q), STILLE.hilfe),
         setTimeout(() => this.eule.ruf('Möchtest du eine Pause? Dann gehen wir jetzt zur Karte.'), STILLE.frage),
         setTimeout(() => this.verlasse('pause'), STILLE.pause),

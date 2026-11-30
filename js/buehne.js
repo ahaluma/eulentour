@@ -1,6 +1,6 @@
 // Die Bühne eines Orts (Picknick oder Küchentisch): zeichnet Kulisse, Teller, Vorrat und Dinge und nimmt
 // das Tippen entgegen (docs/gestaltung.md, docs/ux-leitfaden.md 2 bis 4).
-import { FARBEN as F, figur, ding as dingBild, daumen, kartenzeichen, punktkarte, bildkarte, paarkarte } from './bilder.js';
+import { FARBEN as F, figur, ding as dingBild, daumen, klingel, kartenzeichen, punktkarte, bildkarte, paarkarte } from './bilder.js';
 import { zahl } from './sprache.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -59,23 +59,33 @@ export class Buehne {
     // Am Küchentisch sind es Tischsets in Blau, damit weiße Teller darauf auffallen.
     const amTisch = ['tisch', 'wuerfelspiel', 'perlen'].includes(kulisse);
     // Füllung, Rand und Felder der Teller; am Teich sind es zwei Buchten.
-    const tellerFarbe = kulisse === 'teich' ? ['#BFE3F3', '#fff', '#A6D5EC'] : amTisch ? [F.set, '#9DBFDD', F.setFeld] : [F.teller, F.tellerRand, F.tellerFeld];
+    // Jeder Teller hat seine Farbe: Orange für die Eule, Blau für das Kind, Lila für den Gast.
+    // So sieht das Kind sofort, welcher Teller wem gehört. Am Teich sind es zwei gleiche Buchten.
+    const FARBE_VON = {
+      eule: ['#FFF3DC', '#F2A33A', '#FBE3B8'], kind: ['#E6F1FC', '#3D8BD3', '#CCE2F7'], gast: ['#F1EAFB', '#8E6BC9', '#E0D3F4'],
+    };
+    FARBE_VON.eule3 = FARBE_VON.eule;
+    FARBE_VON.kind3 = FARBE_VON.kind;
+    const farbeVon = (p) => (kulisse === 'teich' ? ['#BFE3F3', '#fff', '#A6D5EC'] : FARBE_VON[p]);
+    const randBreite = kulisse === 'teich' ? 4 : 8;
     const teller = (p) => {
       const [x, y] = PLATZ[p].mitte;
+      const tellerFarbe = farbeVon(p);
       const felder = PLATZ[p].slots.map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="${R - 2}" fill="${tellerFarbe[2]}" pointer-events="none"/>`).join('');
       return `<rect class="schein" data-platz="${p}" x="${x - 262}" y="${y - 118}" width="524" height="236" rx="50" fill="${F.leuchten}" opacity="0"/>
         <rect x="${x - 240}" y="${y - 88}" width="480" height="192" rx="34" fill="#000" opacity=".08"/>
-        <rect class="teller" data-platz="${p}" x="${x - 240}" y="${y - 96}" width="480" height="192" rx="34" fill="${tellerFarbe[0]}" stroke="${tellerFarbe[1]}" stroke-width="4"/>${felder}`;
+        <rect class="teller" data-platz="${p}" x="${x - 240}" y="${y - 96}" width="480" height="192" rx="34" fill="${tellerFarbe[0]}" stroke="${tellerFarbe[1]}" stroke-width="${randBreite}"/>${felder}`;
     };
     // Der Gast: ein Kuscheltier, das nicht die Figur des Kindes ist.
     this.gastId = figurId === 'baer' ? 'hase' : 'baer';
     this.gastName = { baer: 'der Bär', hase: 'der Hase' }[this.gastId];
     const kleinerTeller = (p) => {
       const [x, y] = PLATZ[p].mitte;
+      const tellerFarbe = farbeVon(p);
       const felder = PLATZ[p].slots.map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="${R * 0.7 - 2}" fill="${tellerFarbe[2]}" pointer-events="none"/>`).join('');
       return `<rect class="schein" data-platz="${p}" x="${x - 180}" y="${y - 80}" width="360" height="160" rx="36" fill="${F.leuchten}" opacity="0"/>
         <rect x="${x - 166}" y="${y - 60}" width="332" height="132" rx="24" fill="#000" opacity=".08"/>
-        <rect class="teller" data-platz="${p}" x="${x - 166}" y="${y - 66}" width="332" height="132" rx="24" fill="${tellerFarbe[0]}" stroke="${tellerFarbe[1]}" stroke-width="4"/>${felder}`;
+        <rect class="teller" data-platz="${p}" x="${x - 166}" y="${y - 66}" width="332" height="132" rx="24" fill="${tellerFarbe[0]}" stroke="${tellerFarbe[1]}" stroke-width="6"/>${felder}`;
     };
     if (amTisch) {
       svg.append(gruppe(`
@@ -157,7 +167,8 @@ export class Buehne {
     this.dingbilder = gruppe('', 'dingbilder');
     this.decken = gruppe('', 'decken');
     this.antworten = gruppe('', 'antworten');
-    this.fertig = gruppe(daumen(800, 842, 54), 'fertig knopf');
+    this.fertig = gruppe(`<circle class="ruf" cx="800" cy="836" r="84" fill="${F.leuchten}" opacity="0"/><g class="glocke">${klingel(800, 842, 54)}</g>`, 'fertig knopf');
+    this.beiFertigBereit = () => {};
     this.fertig.style.display = 'none';
     this.karte = gruppe(kartenzeichen(36, 36, 104), 'knopf');
     svg.append(this.eulenbild, this.kindbild, this.dingbilder, this.bahn, this.dinge, this.decken, this.antworten, this.fertig, this.karte);
@@ -345,11 +356,13 @@ export class Buehne {
           if (!ev.isPrimary) return;
           this.eule.ton('tipp');
           fn(ev);
+          this.merkeTat(el);
         };
         el.addEventListener('pointerdown', h);
         aufraeumen.push(() => el.removeEventListener('pointerdown', h));
       };
       const ende = (wert) => {
+        this.klingelRuft(false);
         aufraeumen.forEach((f) => f());
         this.wartend = null;
         this.hilfe = null;
@@ -357,6 +370,7 @@ export class Buehne {
       };
       this.wartend = {
         abbrechen: () => {
+          this.klingelRuft(false);
           aufraeumen.forEach((f) => f());
           this.wartend = null;
           this.hilfe = null;
@@ -369,6 +383,30 @@ export class Buehne {
 
   abbrechen() {
     this.wartend?.abbrechen();
+  }
+
+  // Die Klingel meldet sich: Hat das Kind etwas getan und hält dann kurz inne,
+  // pulsiert und wackelt sie. So findet das Kind von selbst zum Fertig-Zeichen.
+  merkeTat(el) {
+    clearTimeout(this.reifUhr);
+    if (this.fertig.style.display === 'none' || el === this.fertig) return;
+    this.klingelRuft(false);
+    this.reifUhr = setTimeout(() => {
+      if (!this.wartend || this.fertig.style.display === 'none') return;
+      this.klingelRuft(true);
+      this.beiFertigBereit();
+    }, Math.max(2500 * this.eule.tempo, 60));
+  }
+
+  // Die Eule klingelt für das Kind.
+  klingle() {
+    this.fertig.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true, bubbles: true }));
+  }
+
+  klingelRuft(an) {
+    if (!an) clearTimeout(this.reifUhr);
+    this.reif = an;
+    this.fertig.classList.toggle('ruft', an);
   }
 
   // Auswahl aus drei (oder zwei) Karten, immer oben in der Mitte (UX 3).
