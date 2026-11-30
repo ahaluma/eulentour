@@ -20,6 +20,10 @@ const PLATZ = {
   // Beide Zehnerfelder zusammen: zwanzig Plätze (Zählen bis 20).
   zwanzig: { mitte: [800, 690], slots: [...raster(356, 646, 5, 2, 92, 88), ...raster(876, 646, 5, 2, 92, 88)] },
   // Eine Reihe mit zehn Plätzen und einer Lücke nach dem fünften (Bank, Zaun).
+  // Zu dritt: drei kleinere Zehnerfelder für die Eule, den Gast und das Kind.
+  eule3: { mitte: [458, 718], g: 0.7, slots: raster(330, 687, 5, 2, 64, 62) },
+  gast: { mitte: [800, 718], g: 0.7, slots: raster(672, 687, 5, 2, 64, 62) },
+  kind3: { mitte: [1142, 718], g: 0.7, slots: raster(1014, 687, 5, 2, 64, 62) },
   reihe: { mitte: [800, 690], slots: Array.from({ length: 10 }, (_, i) => [380 + i * 88 + (i >= 5 ? 48 : 0), 690]) },
 };
 const SCHNABEL = [200, 640];
@@ -62,6 +66,16 @@ export class Buehne {
       return `<rect class="schein" data-platz="${p}" x="${x - 262}" y="${y - 118}" width="524" height="236" rx="50" fill="${F.leuchten}" opacity="0"/>
         <rect x="${x - 240}" y="${y - 88}" width="480" height="192" rx="34" fill="#000" opacity=".08"/>
         <rect class="teller" data-platz="${p}" x="${x - 240}" y="${y - 96}" width="480" height="192" rx="34" fill="${tellerFarbe[0]}" stroke="${tellerFarbe[1]}" stroke-width="4"/>${felder}`;
+    };
+    // Der Gast: ein Kuscheltier, das nicht die Figur des Kindes ist.
+    this.gastId = figurId === 'baer' ? 'hase' : 'baer';
+    this.gastName = { baer: 'der Bär', hase: 'der Hase' }[this.gastId];
+    const kleinerTeller = (p) => {
+      const [x, y] = PLATZ[p].mitte;
+      const felder = PLATZ[p].slots.map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="${R * 0.7 - 2}" fill="${tellerFarbe[2]}" pointer-events="none"/>`).join('');
+      return `<rect class="schein" data-platz="${p}" x="${x - 180}" y="${y - 80}" width="360" height="160" rx="36" fill="${F.leuchten}" opacity="0"/>
+        <rect x="${x - 166}" y="${y - 60}" width="332" height="132" rx="24" fill="#000" opacity=".08"/>
+        <rect class="teller" data-platz="${p}" x="${x - 166}" y="${y - 66}" width="332" height="132" rx="24" fill="${tellerFarbe[0]}" stroke="${tellerFarbe[1]}" stroke-width="4"/>${felder}`;
     };
     if (amTisch) {
       svg.append(gruppe(`
@@ -128,6 +142,8 @@ export class Buehne {
         schrank: gruppe(`<ellipse cx="800" cy="492" rx="330" ry="118" fill="#000" opacity=".08"/>
           <ellipse cx="800" cy="480" rx="330" ry="118" fill="#B98F58"/><ellipse cx="800" cy="476" rx="306" ry="100" fill="#D9B27C"/>`),
         teller: gruppe(teller('eule') + teller('kind')),
+        // Zu dritt: Der Gast sitzt hinter seinem Teller in der Mitte.
+        dritt: gruppe(`<g transform="translate(735 524) scale(.65)">${figur(this.gastId)}</g>${kleinerTeller('eule3')}${kleinerTeller('gast')}${kleinerTeller('kind3')}`),
       };
     }
     this.grundMoebel = { tisch: ['platte', 'schrank', 'teller'], spielplatz: [], wuerfelspiel: ['platte'], perlen: ['platte'], bauecke: ['teppich'], teich: [] }[kulisse] ?? ['schrank', 'teller'];
@@ -178,7 +194,8 @@ export class Buehne {
   }
 
   setze(k, x, y, extra = '') {
-    k.el.style.transform = `translate(${x}px, ${y}px) ${extra}`;
+    const g = PLATZ[k.platz]?.g; // auf den kleinen Tellern sind auch die Dinge kleiner
+    k.el.style.transform = `translate(${x}px, ${y}px) ${g ? `scale(${g})` : ''} ${extra}`;
   }
 
   // slots: bestimmte Plätze statt der Reihe nach (etwa auseinandergeschoben).
@@ -306,7 +323,7 @@ export class Buehne {
     this.artTausch = {};
     this.tipp = null;
     this.zeigeMoebel();
-    for (const p of ['eule', 'kind']) this.leuchtePlatz(p, false);
+    for (const p of ['eule', 'kind', 'eule3', 'gast', 'kind3']) this.leuchtePlatz(p, false);
   }
 
   // ---------- Zeichen

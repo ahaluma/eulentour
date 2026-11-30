@@ -162,7 +162,8 @@ Fragen, die es an einem anderen Ort schon gibt (Z3, Z4, Z9 vom Picknick, Z10 vom
 | Z13 | Würfelbild oder Fingerbild blitzt auf | Kekse im Zehnerfeld blitzen auf | Die Antwortkarten sind schon Würfelbilder. Sonst würde das Kind nur zwei gleiche Bilder vergleichen. |
 | Z14 Machen | Die Zerlegung der Eule bleibt auf den Tellern sichtbar | Sie bleibt als Karte oben sichtbar | Das Kind braucht beide Teller selbst. |
 | Z18 | Keksdose mit Zahl am Deckel | Serviette mit Punktbild | Ziffern kommen erst mit Z20 (E6). |
-| Z12, Z14 | Gäste als dritte Empfänger | nur die Eule und das Kind | Gäste fehlen noch. |
+| Z12 Erkennen | mit Gästen | nur die Eule und das Kind | „Wer hat weniger?“ bräuchte mit drei Empfängern vier Antworten; die Antwortform hat drei Karten. |
+| Z14 | Gäste als dritte Empfänger | nur die Eule und das Kind | Zerlegen heißt hier: eine Menge in zwei Teile. Ein dritter Teller wäre eine andere Aufgabe. |
 | R1, R2 (Tisch) | Die Katze versteckt sich | Eine Maus versteckt sich | Die Katze ist eine der Spielfiguren. „Setz die Katze unter den Tisch“ wäre für ein Kind mit dieser Figur verwirrend. |
 | R1, R2 Erkennen | Die Figur ist an einer Stelle, drei Bildkarten zeigen Lagen | „Auf welchem Bild ist die Maus unter dem Tisch?“ mit drei Bildern | So muss das Kind das Wort verstehen. Sonst würde es nur zwei gleiche Bilder vergleichen. |
 | R3 Erkennen | „Ist die Tasse links oder rechts vom Teller?“ | „Welcher Becher steht links vom Teller?“ mit einem Becher auf jeder Seite | Eine Antwort „links“ lässt sich ohne Lesen nur durch Zeigen geben. |
@@ -242,6 +243,16 @@ Die zwei Buchten sind dieselben Zehnerfelder wie die Teller beim Picknick.
 | Z17 Anwenden (Teich) | Vögel auf dem Zaun | dieselbe Frage wie am Spielplatz, der Zaun steht am Teich | Erkennen nutzt hier schon die Enten; Anwenden braucht eine andere Lage. |
 | Z14 Anwenden | „Zeig noch eine andere Art.“ | Das Kind verteilt zweimal. Richtig ist, wenn beide Male alle Enten verteilt sind, jede Bucht mindestens eine hat und die zweite Art anders ist. | So zählt jede neue Zerlegung. |
 
+## Gäste beim Picknick
+
+Beim gerechten Verteilen (Z12) kommt in etwa der Hälfte der Fragen ein Kuscheltier zu Besuch. Dann wird an drei verteilt: an die Eule, den Gast und das Kind.
+
+- **Wann:** Z12 setzt Zählen und Vergleichen im Zahlenraum 5 voraus. Die Gäste kommen also von selbst erst ab Zahlenraum 5.
+- **Wer:** der Bär. Spielt das Kind selbst mit dem Bären, kommt der Hase.
+- **Bühne:** drei kleinere Zehnerfelder nebeneinander, der Gast sitzt hinter dem mittleren. Die Kekse sind dort etwa ein Drittel kleiner.
+- **Fragen:** Machen (3, 6 oder 9 Kekse an drei), Vorhersagen (6, 9 oder 12), Prüfen und Anwenden. Erkennen bleibt zu zweit.
+- **Geliehene Fragen** an anderen Orten (Perlentisch) bleiben zu zweit.
+
 ## Spielen ohne Netz
 
 Beim ersten Besuch legt ein Service Worker (`sw.js`) alle Dateien des Spiels auf dem Gerät ab. Danach startet das Spiel auch ohne Internet.
@@ -263,7 +274,7 @@ Die Angaben stehen in `eulentour.webmanifest`, das Symbol in `symbol/`. `werkzeu
 
 ## Was noch fehlt
 
-1. **Gäste** ab Zahlenraum 5.
+Aus der Liste des Prototyps ist nichts mehr offen. Als Nächstes stehen an: der Test mit Kindern auf echten Geräten und die späteren Meilensteine aus dem Bauplan.
 
 ## Was der Prototyp schon gezeigt hat
 

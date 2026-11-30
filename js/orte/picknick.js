@@ -629,10 +629,18 @@ fragen['Z8·Ma'] = ({ zufall: z, raum }) => {
 };
 
 // ---------- Z12 Gerecht verteilen
+// Mit Gästen (ctx.gaeste, nur beim Picknick selbst) kommt manchmal ein Kuscheltier dazu.
+// Dann wird an drei verteilt: auf drei kleinere Teller für die Eule, den Gast und das Kind.
 
-export async function teileAus(s, n) {
-  for (const p of ['eule', 'kind']) while (s.auf(p).length) await s.gib(p, 'korb', 1);
-  for (let i = 0; i < n; i += 1) await s.gib('korb', i % 2 ? 'kind' : 'eule', 1);
+const ZWEI = ['eule', 'kind'];
+const DREI = ['eule3', 'gast', 'kind3'];
+const MIT_GAST = ['schrank', 'dritt'];
+const zuDritt = (z, gaeste) => Boolean(gaeste) && muenze(z);
+const jeder = (n) => (n === 1 ? 'einen' : zahl(n)); // „Jeder hat einen.“
+
+export async function teileAus(s, n, plaetze = ZWEI) {
+  for (const p of plaetze) while (s.auf(p).length) await s.gib(p, 'korb', 1);
+  for (let i = 0; i < n; i += 1) await s.gib('korb', plaetze[i % plaetze.length], 1);
 }
 
 function verteilt(z) {
@@ -642,25 +650,39 @@ function verteilt(z) {
   return { eule: art === 1 ? h - Math.min(d, h - 1) : h, kind: art === 2 ? h - Math.min(d, h - 1) : h };
 }
 
-fragen['Z12·Ma'] = ({ zufall: z }) => {
-  const n = [4, 6, 8][zw(z, 0, 2)];
+// Zu dritt: alle gleich, oder einer hat weniger oder mehr.
+function verteiltZuDritt(z) {
+  const h = zw(z, 2, 3);
+  const mengen = [h, h, h];
+  if (muenze(z)) mengen[zw(z, 0, 2)] += muenze(z) ? 1 : -1;
+  return mengen;
+}
+
+fragen['Z12·Ma'] = ({ zufall: z, gaeste }) => {
+  const dritt = zuDritt(z, gaeste);
+  const plaetze = dritt ? DREI : ZWEI;
+  const n = dritt ? [3, 6, 9][zw(z, 0, 2)] : [4, 6, 8][zw(z, 0, 2)];
+  const je = n / plaetze.length;
   return {
     form: 'H', kurz: 'Gib jedem gleich viele Kekse.',
     async vor(s, e) {
+      if (dritt) s.zeigeMoebel(MIT_GAST);
       s.lege('korb', n);
-      await e.sag('Die Eule und du, ihr teilt alle Kekse. Gib jedem gleich viele.');
+      await e.sag(dritt
+        ? `Schau, ${s.gastName} ist zu Besuch. Die Eule, ${s.gastName} und du, ihr teilt alle Kekse. Gib jedem gleich viele.`
+        : 'Die Eule und du, ihr teilt alle Kekse. Gib jedem gleich viele.');
     },
     async tu(s) {
-      await s.verteile('korb', ['eule', 'kind']);
-      return s.auf('korb').length === 0 && s.auf('eule').length === s.auf('kind').length;
+      await s.verteile('korb', plaetze);
+      return s.auf('korb').length === 0 && plaetze.every((p) => s.auf(p).length === je);
     },
     async zeige(s, e) {
-      await teileAus(s, n);
-      await e.sag(`Jeder hat ${zahl(n / 2)}. Das ist gerecht.`);
+      await teileAus(s, n, plaetze);
+      await e.sag(`Jeder hat ${jeder(je)}. Das ist gerecht.`);
     },
     async nach(s, e, ok) {
-      if (!ok) await teileAus(s, n);
-      await e.sag(ok ? `Ja, jeder hat ${zahl(n / 2)}.` : `So hat jeder ${zahl(n / 2)}. Das ist gerecht.`);
+      if (!ok) await teileAus(s, n, plaetze);
+      await e.sag(ok ? `Ja, jeder hat ${jeder(je)}.` : `So hat jeder ${jeder(je)}. Das ist gerecht.`);
     },
   };
 };
@@ -689,51 +711,69 @@ fragen['Z12·Er'] = ({ zufall: z, kind }) => {
   };
 };
 
-fragen['Z12·Vo'] = ({ zufall: z }) => {
-  const n = [4, 6, 8, 10][zw(z, 0, 3)];
+fragen['Z12·Vo'] = ({ zufall: z, gaeste }) => {
+  const dritt = zuDritt(z, gaeste);
+  const plaetze = dritt ? DREI : ZWEI;
+  const n = dritt ? [6, 9, 12][zw(z, 0, 2)] : [4, 6, 8, 10][zw(z, 0, 3)];
+  const je = n / plaetze.length;
   return {
-    form: 'A3', ...optionen(n / 2, [n, n / 2 + 1]), kurz: 'Wie viele bekommt jeder?',
+    form: 'A3', ...optionen(je, dritt ? [je + 1, je - 1] : [n, je + 1]), kurz: 'Wie viele bekommt jeder?',
     async vor(s, e) {
+      if (dritt) s.zeigeMoebel(MIT_GAST);
       s.lege('korb', n);
-      await e.sag(`Die Eule verteilt ${kekse(n)} an uns zwei. Wie viele bekommt jeder?`);
+      await e.sag(dritt
+        ? `Schau, ${s.gastName} ist zu Besuch. Die Eule verteilt ${kekse(n)} an uns drei. Wie viele bekommt jeder?`
+        : `Die Eule verteilt ${kekse(n)} an uns zwei. Wie viele bekommt jeder?`);
     },
     async nach(s, e, ok) {
-      await teileAus(s, n);
-      if (!ok) await s.zaehle('kind');
-      await e.sag(`Jeder bekommt ${zahl(n / 2)}.`);
+      await teileAus(s, n, plaetze);
+      if (!ok) await s.zaehle(plaetze.at(-1));
+      await e.sag(`Jeder bekommt ${jeder(je)}.`);
     },
   };
 };
 
-fragen['Z12·Pr'] = ({ zufall: z }) => {
-  const m = verteilt(z);
+fragen['Z12·Pr'] = ({ zufall: z, gaeste }) => {
+  const dritt = zuDritt(z, gaeste);
+  const plaetze = dritt ? DREI : ZWEI;
+  const paar = verteilt(z);
+  const mengen = dritt ? verteiltZuDritt(z) : [paar.eule, paar.kind];
+  const gerecht = mengen.every((m) => m === mengen[0]);
   return {
-    form: 'JN', richtig: m.eule === m.kind, kurz: 'Ist es gerecht? Stimmt das?',
+    form: 'JN', richtig: gerecht, kurz: 'Ist es gerecht? Stimmt das?',
     async vor(s, e) {
-      s.lege('eule', m.eule);
-      s.lege('kind', m.kind);
-      await e.sag('Die Eule hat verteilt. Sie sagt: Jetzt ist es gerecht. Stimmt das?');
+      if (dritt) s.zeigeMoebel(MIT_GAST);
+      plaetze.forEach((p, i) => s.lege(p, mengen[i]));
+      await e.sag(dritt
+        ? `Schau, ${s.gastName} ist zu Besuch. Die Eule hat verteilt. Sie sagt: Jetzt ist es gerecht. Stimmt das?`
+        : 'Die Eule hat verteilt. Sie sagt: Jetzt ist es gerecht. Stimmt das?');
     },
     async nach(s, e) {
-      await s.zaehle('eule');
-      await s.zaehle('kind');
-      await e.sag(`${gross(zahl(m.eule))} und ${zahl(m.kind)}. ${m.eule === m.kind ? 'Das ist gerecht.' : 'Das ist nicht gerecht.'}`);
+      for (const p of plaetze) await s.zaehle(p);
+      const reihe = mengen.length === 3 ? `${gross(zahl(mengen[0]))}, ${zahl(mengen[1])} und ${zahl(mengen[2])}` : `${gross(zahl(mengen[0]))} und ${zahl(mengen[1])}`;
+      await e.sag(`${reihe}. ${gerecht ? 'Das ist gerecht.' : 'Das ist nicht gerecht.'}`);
     },
   };
 };
 
-fragen['Z12·An'] = ({ zufall: z }) => {
-  const gerade = [4, 6, 8][zw(z, 0, 2)];
+fragen['Z12·An'] = ({ zufall: z, gaeste }) => {
+  const dritt = zuDritt(z, gaeste);
+  const plaetze = dritt ? DREI : ZWEI;
+  const passt = dritt ? [3, 6, 9][zw(z, 0, 2)] : [4, 6, 8][zw(z, 0, 2)];
+  const je = passt / plaetze.length;
   return {
-    form: 'A3', karten: [gerade - 1, gerade, gerade + 1].map((punkte) => ({ punkte })), richtig: 1,
+    form: 'A3', karten: [passt - 1, passt, passt + 1].map((punkte) => ({ punkte })), richtig: 1,
     kurz: 'Welche Kekse können wir gerecht teilen?',
     async vor(s, e) {
-      await e.sag('Die Eule und du, ihr wollt gleich viele Kekse. Welche Kekse könnt ihr gerecht teilen?');
+      if (dritt) s.zeigeMoebel(MIT_GAST);
+      await e.sag(dritt
+        ? `Schau, ${s.gastName} ist zu Besuch. Die Eule, ${s.gastName} und du, ihr wollt gleich viele Kekse. Welche Kekse könnt ihr gerecht teilen?`
+        : 'Die Eule und du, ihr wollt gleich viele Kekse. Welche Kekse könnt ihr gerecht teilen?');
     },
     async nach(s, e) {
-      s.lege('korb', gerade);
-      await teileAus(s, gerade);
-      await e.sag(`${gross(kekse(gerade, 'wer'))}: Jeder bekommt ${zahl(gerade / 2)}. Das ist gerecht.`);
+      s.lege('korb', passt);
+      await teileAus(s, passt, plaetze);
+      await e.sag(`${gross(kekse(passt, 'wer'))}: Jeder bekommt ${jeder(je)}. Das ist gerecht.`);
     },
   };
 };
@@ -1121,5 +1161,5 @@ export const KANN = Object.keys(fragen);
 
 // Baut eine Frage. ctx: { raum, zufall, kind (Bild der Figur), n (nur Einstufung) }
 export function erzeuge(name, ctx) {
-  return fragen[name]({ zufall: Math.random, ...ctx });
+  return fragen[name]({ zufall: Math.random, gaeste: true, ...ctx }); // Gäste gibt es nur hier, nicht in geliehenen Fragen
 }
