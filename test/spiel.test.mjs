@@ -162,22 +162,23 @@ test('Solange die Eule eine Ansage spricht, gilt sie als sprechend; ein einzelne
 
 test('Anlass am Picknick: beim ersten Besuch lang, danach einmal je Sitzung kurz, mit dem Besuch im Bild', async () => {
   const log = [];
-  const s = { gastName: 'der Bär', zeigeBesuch: (an) => log.push(`besuch ${an}`) };
+  const s = { figurWahl: { figurId: 'hase' }, setzeGast: (id, ding) => log.push(`gast ${id} ${ding}`), zeigeBesuch: (an) => log.push(`besuch ${an}`) };
   const eule = { sag: async (t) => log.push(t) };
-  const spiel = Object.assign(Object.create(Spiel.prototype), { s, eule, ort: { id: 'picknick' }, stand: { profil: {} }, lage: { id: 's1' }, sichere() {} });
+  const spiel = Object.assign(Object.create(Spiel.prototype), { s, eule, ort: { id: 'picknick' }, stand: { profil: {} }, lage: { id: 's1' }, sichere() {}, zufall: () => 0 });
   await spiel.stelleOrtVor();
-  assert.deepEqual(log, ['besuch true', 'Wir machen ein Picknick! Gleich kommt der Bär. Hilfst du mir?', 'besuch false']);
+  // Zufall 0: erster Gast außer dem Hasen (Bär), erster Grund (Hunger)
+  assert.deepEqual(log, ['gast baer null', 'besuch true', 'Wir machen ein Picknick! Gleich kommt der Bär. Er hat großen Hunger. Hilfst du mir?', 'besuch false']);
   log.length = 0;
   await spiel.stelleOrtVor();
-  assert.deepEqual(log, [], 'in derselben Sitzung kein zweites Mal');
+  assert.deepEqual(log, ['gast baer null'], 'in derselben Sitzung kein zweites Mal, der Gast bleibt');
   spiel.lage = { id: 's2' };
-  await spiel.stelleOrtVor();
-  assert.deepEqual(log, ['besuch true', 'Gleich kommt der Bär!', 'besuch false']);
-  // Ein Stand von früher (true statt Sitzungsnummer) bekommt die kurze Fassung.
   log.length = 0;
-  spiel.stand.profil.gezeigt.orte.picknick = true;
   await spiel.stelleOrtVor();
-  assert.equal(log[1], 'Gleich kommt der Bär!');
+  // neue Sitzung: anderer Gast (Einhorn) und anderer Grund (Geburtstag)
+  assert.deepEqual(log, ['gast einhorn geschenk', 'besuch true', 'Gleich kommt das Einhorn. Es hat heute Geburtstag.', 'besuch false']);
+  log.length = 0;
+  await ANLASS.picknick.ende({ zeigeMoebel() {}, lege() {} }, eule, spiel.geschichte());
+  assert.deepEqual(log, ['Das Einhorn ist da! Alles Gute zum Geburtstag!']);
   // Orte ohne Anlass: wie bisher ein Satz, nur beim ersten Besuch.
   log.length = 0;
   spiel.ort = { id: 'teich' };

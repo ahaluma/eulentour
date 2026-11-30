@@ -4,7 +4,7 @@ import { werte, merkeVorgemacht, istOffen, istGemeistert, schluessel, sitzungErl
 import { neueEinstufung } from './einstufung.js';
 import { waehle } from './auswahl.js';
 import { Abbruch } from './buehne.js';
-import { gross } from './sprache.js';
+import { waehleGeschichte, erzaehle } from './geschichte.js';
 
 // Zeiten ohne Tippen (UX 5): wiederholen, helfen, Pause anbieten.
 export const STILLE = { wiederholen: 6000, hilfe: 14000, frage: 34000, pause: 42000 };
@@ -44,17 +44,19 @@ export const ORT_SATZ = {
 };
 
 // Der Anlass einer Runde (UX 10): ein Grund, warum hier etwas zu tun ist, und ein Abschluss, der ihn einlöst.
+// Die Geschichte dazu entsteht aus Bausteinen (geschichte.js) und ist je Sitzung eine andere.
 // lang: beim ersten Besuch; kurz: bei jedem weiteren, einmal je Sitzung. zeige: das Bild, solange die Eule
 // davon spricht. ende: der Abschluss, wenn die Sitzung hier endet. Bisher nur das Picknick, als Probe.
 export const ANLASS = {
   picknick: {
-    lang: (s) => `Wir machen ein Picknick! Gleich kommt ${s.gastName}. Hilfst du mir?`,
-    kurz: (s) => `Gleich kommt ${s.gastName}!`,
+    lang: (s, g) => erzaehle(g).lang,
+    kurz: (s, g) => erzaehle(g).kurz,
+    bereite: (s, g) => s.setzeGast(g.gast, erzaehle(g).ding),
     zeige: (s, an) => s.zeigeBesuch(an),
-    async ende(s, e) {
+    async ende(s, e, g) {
       s.zeigeMoebel(['dritt']);
       for (const platz of ['eule3', 'gast', 'kind3']) s.lege(platz, 2);
-      await e.sag(`${gross(s.gastName)} ist da! Jetzt essen wir Kekse.`);
+      await e.sag(erzaehle(g).ende);
     },
   },
 };
@@ -126,7 +128,7 @@ export class Spiel {
         beendeSitzung(stand, this.jetzt());
         this.sichere();
         this.s.leere();
-        await ANLASS[this.ort.id]?.ende(this.s, this.eule);
+        await ANLASS[this.ort.id]?.ende(this.s, this.eule, this.geschichte());
         await this.eule.sag(`${ORT_SATZ[this.ort.id]?.[1] ?? 'Das war schön heute!'} Ich bin müde. Bis bald!`);
         return 'ende';
       }
@@ -196,15 +198,31 @@ export class Spiel {
     this.sichere();
   }
 
+  // Die Geschichte dieser Sitzung an diesem Ort: einmal gewählt, bleibt sie bis zum Ende der Sitzung.
+  // Gast und Grund sind andere als in der Sitzung davor.
+  geschichte() {
+    const gezeigt = (this.stand.profil.gezeigt ??= {});
+    const alle = (gezeigt.geschichten ??= {});
+    const letzte = alle[this.ort.id];
+    if (letzte?.sitzung === this.lage.id) return letzte;
+    const neu = { sitzung: this.lage.id, ...waehleGeschichte({ figurId: this.s.figurWahl?.figurId, letzte, zufall: this.zufall ?? Math.random }) };
+    alle[this.ort.id] = neu;
+    this.sichere();
+    return neu;
+  }
+
   // Beim ersten Besuch eines Orts: ein Satz, worum es hier geht (UX 12). Hat der Ort einen Anlass,
   // sagt die Eule ihn beim ersten Besuch lang und danach einmal je Sitzung kurz, mit Bild dazu.
   async stelleOrtVor() {
     const gezeigt = (this.stand.profil.gezeigt ??= {});
     const orte = (gezeigt.orte ??= {});
     const anlass = ANLASS[this.ort.id];
+    if (this.nurZeigen) return;
+    const g = anlass ? this.geschichte() : null;
+    anlass?.bereite(this.s, g);
     const erstesMal = !orte[this.ort.id];
-    const satz = anlass ? (erstesMal ? anlass.lang(this.s) : anlass.kurz(this.s)) : ORT_SATZ[this.ort.id]?.[0];
-    if (!satz || this.nurZeigen) return;
+    const satz = anlass ? (erstesMal ? anlass.lang(this.s, g) : anlass.kurz(this.s, g)) : ORT_SATZ[this.ort.id]?.[0];
+    if (!satz) return;
     if (anlass ? orte[this.ort.id] === this.lage.id : !erstesMal) return;
     orte[this.ort.id] = anlass ? this.lage.id : true;
     this.sichere();

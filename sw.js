@@ -24,6 +24,7 @@ const DATEIEN = [
   'js/buehne.js',
   'js/einstufung.js',
   'js/eule.js',
+  'js/geschichte.js',
   'js/lernstand.js',
   'js/orte/bauecke.js',
   'js/orte/perlen.js',
