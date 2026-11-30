@@ -167,6 +167,11 @@ export class Buehne {
         <path d="M0 370 Q500 310 900 360 T1600 340 V900 H0 Z" fill="${F.wiese}"/>
         <path d="M330 360 H1270 L1400 880 H200 Z" fill="${F.decke}"/>
         <g stroke="${F.deckeStreifen}" stroke-width="22" opacity=".9"><path d="M560 360 L480 880"/><path d="M800 360 V880"/><path d="M1040 360 L1120 880"/><path d="M290 540 H1310"/></g>`));
+      // Der Besuch, der gleich kommt: klein auf dem Hügel hinter der Decke (Anlass der Runde).
+      this.besucher = gruppe(`<g transform="translate(1010 222) scale(.5)">${figur(this.gastId)}</g>`, 'besucher');
+      this.besucher.style.display = 'none';
+      this.besucher.setAttribute('pointer-events', 'none');
+      svg.append(this.besucher);
       this.moebel = {
         schrank: gruppe(`<ellipse cx="800" cy="492" rx="330" ry="118" fill="#000" opacity=".08"/>
           <ellipse cx="800" cy="480" rx="330" ry="118" fill="#B98F58"/><ellipse cx="800" cy="476" rx="306" ry="100" fill="#D9B27C"/>`),
@@ -205,6 +210,11 @@ export class Buehne {
 
   warte(ms) {
     return this.eule.warte(ms);
+  }
+
+  // Der Besuch winkt vom Hügel (an) oder ist nicht zu sehen. Orte ohne Besuch tun nichts.
+  zeigeBesuch(an = true) {
+    if (this.besucher) this.besucher.style.display = an ? '' : 'none';
   }
 
   // Welche Möbel zu sehen sind: 'platte' (Tischplatte), 'schrank' (Vorrat; beim

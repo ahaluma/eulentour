@@ -148,6 +148,10 @@ Start ──► Profil wählen ──► Karte ──► Ort ──► Karte ─
 - Ein kleines Kartenbild oben links führt jederzeit zur Karte zurück. Ein Tipp genügt, es gibt keine Rückfrage, weil nichts verloren geht.
 - Der Stand im Ort wird gespeichert. Kommt das Kind zurück, beginnt der Ort mit dem festen Aufbau, nicht mitten in einer Frage.
 
+### Anlass einer Runde (Probe am Picknick)
+
+Eine Runde hat einen Grund und einen Abschluss, damit das Kind nicht nur Fragen beantwortet. Am Picknick sagt die Eule beim ersten Besuch „Wir machen ein Picknick! Gleich kommt der Bär. Hilfst du mir?“, und der Bär winkt dabei vom Hügel. Bei jedem weiteren Besuch sagt sie einmal je Sitzung nur „Gleich kommt der Bär!“. Endet die Sitzung am Picknick, sitzt der Bär mit auf der Decke, alle haben Kekse, und die Eule sagt „Der Bär ist da! Jetzt essen wir Kekse.“ Regeln: Der Anlass kommt einmal je Runde, nie vor jeder Frage. Während die Eule davon spricht, gibt es etwas zu sehen. Zwischen den Fragen bleibt es so knapp wie sonst. Grundlage: Lerninhalt in einer kleinen Geschichte hält Kinder bei der Sache (Hirsh-Pasek u. a. 2015). Die anderen sechs Orte haben noch keinen Anlass.
+
 ### Ende der Sitzung
 
 - Nach etwa zehn Minuten beendet die Eule die Sitzung an der nächsten natürlichen Stelle, also nach einer Handlung und nie mitten in einer Frage (7).

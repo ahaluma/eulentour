@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inhalt } from '../inhalt/index.js';
 import { neuerStand, beendeSitzung, STUNDE } from '../js/lernstand.js';
-import { Spiel, sitzungsLage, naechsteSitzung, gebauterOrt, antwortArt, SO_ANTWORTEST_DU, zweiterVersuch } from '../js/spiel.js';
+import { Spiel, sitzungsLage, naechsteSitzung, gebauterOrt, antwortArt, SO_ANTWORTEST_DU, zweiterVersuch, ANLASS } from '../js/spiel.js';
 import { KANN } from '../js/orte/picknick.js';
 import { lade, speichere, leer } from '../js/speicher.js';
 
@@ -158,4 +158,31 @@ test('Solange die Eule eine Ansage spricht, gilt sie als sprechend; ein einzelne
   assert.equal(eule.spricht, true, 'die zweite Ansage läuft noch');
   eule.schweig();
   assert.equal(eule.spricht, false);
+});
+
+test('Anlass am Picknick: beim ersten Besuch lang, danach einmal je Sitzung kurz, mit dem Besuch im Bild', async () => {
+  const log = [];
+  const s = { gastName: 'der Bär', zeigeBesuch: (an) => log.push(`besuch ${an}`) };
+  const eule = { sag: async (t) => log.push(t) };
+  const spiel = Object.assign(Object.create(Spiel.prototype), { s, eule, ort: { id: 'picknick' }, stand: { profil: {} }, lage: { id: 's1' }, sichere() {} });
+  await spiel.stelleOrtVor();
+  assert.deepEqual(log, ['besuch true', 'Wir machen ein Picknick! Gleich kommt der Bär. Hilfst du mir?', 'besuch false']);
+  log.length = 0;
+  await spiel.stelleOrtVor();
+  assert.deepEqual(log, [], 'in derselben Sitzung kein zweites Mal');
+  spiel.lage = { id: 's2' };
+  await spiel.stelleOrtVor();
+  assert.deepEqual(log, ['besuch true', 'Gleich kommt der Bär!', 'besuch false']);
+  // Ein Stand von früher (true statt Sitzungsnummer) bekommt die kurze Fassung.
+  log.length = 0;
+  spiel.stand.profil.gezeigt.orte.picknick = true;
+  await spiel.stelleOrtVor();
+  assert.equal(log[1], 'Gleich kommt der Bär!');
+  // Orte ohne Anlass: wie bisher ein Satz, nur beim ersten Besuch.
+  log.length = 0;
+  spiel.ort = { id: 'teich' };
+  await spiel.stelleOrtVor();
+  await spiel.stelleOrtVor();
+  assert.deepEqual(log, ['Wir gehen zum Teich!']);
+  assert.deepEqual(Object.keys(ANLASS), ['picknick'], 'bisher nur das Picknick, als Probe');
 });
