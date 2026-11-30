@@ -4,7 +4,7 @@ Ein Mathe-Lernspiel für Vorschulkinder von 3 bis 6 Jahren. Es läuft im Browser
 
 ## Stand
 
-Drei von sechs Meilensteinen sind begonnen oder fertig: der **Rechenkern** (Inhalte als Daten, Regeln für Lernstand, Einstufung und Auswahl), die **Gestaltung** (Figuren, Farben, Zeichen) und der **Prototyp**: das Picknick mit allen 53 Fragen , der Küchentisch mit 28 Fragen und der Spielplatz mit 19 Fragen, spielbar im Browser und auf dem Handy. Wie man es ausprobiert, steht in [docs/prototyp.md](docs/prototyp.md).
+Drei von sechs Meilensteinen sind begonnen oder fertig: der **Rechenkern** (Inhalte als Daten, Regeln für Lernstand, Einstufung und Auswahl), die **Gestaltung** (Figuren, Farben, Zeichen) und der **Prototyp**: das Picknick mit allen 53 Fragen, der Küchentisch mit 28 Fragen, der Spielplatz mit 19 Fragen und das Würfelspiel mit 18 Fragen, spielbar im Browser und auf dem Handy. Wie man es ausprobiert, steht in [docs/prototyp.md](docs/prototyp.md).
 
 ## Dokumente
 

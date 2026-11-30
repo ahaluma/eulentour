@@ -17,6 +17,8 @@ const PLATZ = {
   korb: { mitte: [800, 478], slots: raster(550, 436, 6, 2, 100, 88) },
   eule: { mitte: [540, 690], slots: raster(356, 646, 5, 2, 92, 88) },
   kind: { mitte: [1060, 690], slots: raster(876, 646, 5, 2, 92, 88) },
+  // Beide Zehnerfelder zusammen: zwanzig Plätze (Zählen bis 20).
+  zwanzig: { mitte: [800, 690], slots: [...raster(356, 646, 5, 2, 92, 88), ...raster(876, 646, 5, 2, 92, 88)] },
   // Eine Reihe mit zehn Plätzen und einer Lücke nach dem fünften (Bank, Zaun).
   reihe: { mitte: [800, 690], slots: Array.from({ length: 10 }, (_, i) => [380 + i * 88 + (i >= 5 ? 48 : 0), 690]) },
 };
@@ -38,7 +40,7 @@ export class Buehne {
     this.svg = svg;
     this.eule = eule;
     this.kekse = [];
-    this.grundArt = { tisch: 'teller', spielplatz: 'gast' }[kulisse] ?? 'keks';
+    this.grundArt = { tisch: 'teller', spielplatz: 'gast', wuerfelspiel: 'stein' }[kulisse] ?? 'keks';
     this.art = this.grundArt;
     this.wartend = null; // { abbrechen } solange das Kind dran ist
     this.hilfe = null; // der erste Schritt, den die Eule bei Stille vormachen kann (UX 5)
@@ -49,7 +51,7 @@ export class Buehne {
     svg.innerHTML = '';
     // Viereckige Teller mit zehn festen Plätzen, zwei Reihen zu je fünf (Zehnerfeld).
     // Am Küchentisch sind es Tischsets in Blau, damit weiße Teller darauf auffallen.
-    const amTisch = kulisse === 'tisch';
+    const amTisch = kulisse === 'tisch' || kulisse === 'wuerfelspiel';
     const teller = (p) => {
       const [x, y] = PLATZ[p].mitte;
       const felder = PLATZ[p].slots.map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="${R - 2}" fill="${amTisch ? F.setFeld : F.tellerFeld}" pointer-events="none"/>`).join('');
@@ -67,6 +69,7 @@ export class Buehne {
         schrank: gruppe(`<rect x="480" y="372" width="640" height="212" rx="18" fill="#D9BE94"/><rect x="494" y="386" width="612" height="184" rx="8" fill="#F1E2C6"/><rect x="494" y="476" width="612" height="10" fill="#D9BE94"/>`),
         platter: gruppe(`<ellipse cx="800" cy="492" rx="330" ry="118" fill="#000" opacity=".08"/><ellipse cx="800" cy="480" rx="330" ry="118" fill="#C9D3DC"/><ellipse cx="800" cy="476" rx="310" ry="104" fill="#fff"/>`),
         teller: gruppe(teller('eule') + teller('kind')),
+        brett: gruppe(`<rect x="310" y="606" width="1010" height="200" rx="30" fill="#000" opacity=".08"/><rect x="310" y="598" width="1010" height="200" rx="30" fill="#8CC6A0" stroke="#6BAA84" stroke-width="6"/>`),
       };
     } else if (kulisse === 'spielplatz') {
       const baum = (x, y, g) => `<g transform="translate(${x} ${y}) scale(${g})"><rect x="-10" y="0" width="20" height="70" fill="#B98F58"/><circle cy="-30" r="56" fill="${F.wieseDunkel}"/><circle cx="-34" cy="0" r="34" fill="${F.wieseDunkel}"/><circle cx="34" cy="0" r="34" fill="${F.wieseDunkel}"/></g>`;
@@ -97,7 +100,7 @@ export class Buehne {
         teller: gruppe(teller('eule') + teller('kind')),
       };
     }
-    this.grundMoebel = { tisch: ['platte', 'schrank', 'teller'], spielplatz: [] }[kulisse] ?? ['schrank', 'teller'];
+    this.grundMoebel = { tisch: ['platte', 'schrank', 'teller'], spielplatz: [], wuerfelspiel: ['platte'] }[kulisse] ?? ['schrank', 'teller'];
     svg.append(...Object.values(this.moebel));
     this.zeigeMoebel();
     this.eulenbild = gruppe(`<g transform="translate(10 520) scale(1.45)">${figur('eule')}</g>`, 'eulenbild');
@@ -345,7 +348,7 @@ export class Buehne {
   }
 
   kartenbild(karte, x, g) {
-    if (karte.punkte != null) return punktkarte(x, 40, karte.punkte, g);
+    if (karte.punkte != null) return punktkarte(x, 40, karte.punkte, g, karte.reihe);
     if (karte.paar) return paarkarte(x, 40, karte.paar, g);
     return bildkarte(x, 40, karte.bild, g);
   }
@@ -537,6 +540,14 @@ export class Buehne {
       this.steine[name] = { el, feld: wer[name], dy };
       this.stelleStein(name, wer[name], 0);
     }
+  }
+
+  // Verdeckt die Felder hinter dem Feld ab (Zahlenbahn im Kopf); ohne Angabe wieder offen.
+  deckeBahn(ab = null) {
+    this.bahn.querySelector('.tuch')?.remove();
+    if (ab == null || ab >= 10) return;
+    const x = FELD.x0 + ab * FELD.b;
+    this.bahn.querySelector('[data-feld="10"]').after(gruppe(`<rect x="${x - 2}" y="${FELD.y - 8}" width="${(10 - ab) * FELD.b + 6}" height="${FELD.h + 16}" rx="18" fill="#F7F3EA" stroke="#D9D2C3" stroke-width="4"/>`, 'tuch'));
   }
 
   stelleStein(name, feld, dauer = 300) {

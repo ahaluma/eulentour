@@ -6,7 +6,7 @@ import { figur, dingBild, maus, FARBEN as F } from '../bilder.js';
 import { zahl, gross } from '../sprache.js';
 import { zw, muenze, optionen, rechnung, zeigeAnzahl } from './picknick.js';
 
-const fragen = {};
+export const fragen = {};
 
 function mische(z, liste) {
   const a = [...liste];
@@ -285,8 +285,8 @@ fragen['Z10·Pr'] = ({ zufall: z }) => {
 
 // ---------- Z20 Ziffern: Die Eule ruft eine Zahl
 
-const ziffer = (n) => `<text x="100" y="190" font-size="${n === 10 ? 150 : 200}" font-weight="700" text-anchor="middle" fill="${F.tinte}" font-family="system-ui, sans-serif">${n}</text>`;
-const AEHNLICH = { 1: [7, 4], 2: [5, 7], 3: [8, 5], 4: [1, 9], 5: [2, 3], 6: [9, 8], 7: [1, 2], 8: [3, 6], 9: [6, 4], 10: [1, 8] };
+export const ziffer = (n) => `<text x="100" y="190" font-size="${n === 10 ? 150 : 200}" font-weight="700" text-anchor="middle" fill="${F.tinte}" font-family="system-ui, sans-serif">${n}</text>`;
+export const AEHNLICH = { 1: [7, 4], 2: [5, 7], 3: [8, 5], 4: [1, 9], 5: [2, 3], 6: [9, 8], 7: [1, 2], 8: [3, 6], 9: [6, 4], 10: [1, 8] };
 
 fragen['Z20·An'] = ({ zufall: z }) => {
   const n = zw(z, 1, 10);
