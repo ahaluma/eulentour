@@ -68,6 +68,7 @@ Das geheime Baumhaus sieht anders aus als alle Orte, damit das Kind sofort merkt
 
 - **Kugelautomat:** eine Glaskugel mit zwölf Bällen auf rotem Sockel, in der Mitte der Bühne. Der Drehknopf ist groß, gelb wie der Weiter-Knopf und leuchtet, wenn das Kind dran ist; er ist das Einzige, was sich antippen lässt. Der Griff dreht sich sichtbar, der Ball fällt unten in den Auswurf. Blau gehört dem Kind, Rot der Eule, wie bei den Tellern; Gelb gehört keinem.
 - **Dosen:** zwei durchsichtige, hohe Dosen neben dem Automaten. Die Bälle liegen übereinander, an jedem Platz steht die Zahl. Im leichten Spiel sind es fünf große Plätze, im schweren zehn. Die Dose der Eule hat einen roten Rand, die des Kindes einen blauen.
+- **Perlen klauen:** eine braune Schnur mit Knoten und blauen Perlen quer über der Mitte, ein lila Beutel beim Kind. Das Tuch der Eule ist so breit wie die Kette. Hält die Eule sich die Augen zu, hat sie geschlossene Augen wie beim Schlafen. Wer richtig liegt, bekommt einen gelben Stern über seiner Figur.
 - **Memory-Karten:** Rückseite braun mit dem Brustmuster der Eule, Vorderseite ein Würfelbild. Ein gefundenes Paar bleibt offen und bekommt einen Rand in Blau (Kind) oder Rot (Eule).
 
 ![Picknick, Vorhersagen](gestaltung/szene2.png)

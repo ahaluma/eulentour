@@ -120,7 +120,7 @@ Pro Kind (31):
       orte: { picknick: "s5" },                   // Sitzung, in der die Geschichte des Orts zuletzt erzählt wurde
       geschichten: { picknick: { sitzung: "s5", nr: 4, gastFolge: [], grundFolge: [], gast: "baer", grund: "ball", schluss: 0, form: 1 } }
     },                                            // dazu die eingeführten Antwortformen (UX 12)
-    baumhaus: { tag: "2026-12-01", folge: ["memory", "kugeln"], nr: 3, paare: 6, ziel: 10 }   // Einladung, Reihenfolge der Spiele, Stufen von Memory und Kugelautomat
+    baumhaus: { tag: "2026-12-01", folge: ["memory", "kugeln"], nr: 3, paare: 6, ziel: 10, kette: 5 }   // Einladung, Reihenfolge der Spiele, Stufen der Spiele
   },
   sitzungen: [{ id: "s1", start: 0, ende: 0 }],   // nur Beginn und Ende
   stand: {

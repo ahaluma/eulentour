@@ -1,6 +1,6 @@
 // Die Bühne eines Orts (Picknick oder Küchentisch): zeichnet Kulisse, Teller, Vorrat und Dinge und nimmt
 // das Tippen entgegen (docs/gestaltung.md, docs/ux-leitfaden.md 2 bis 4).
-import { FARBEN as F, figur, ding as dingBild, daumen, weiterknopf, kartenzeichen, punktkarte, bildkarte, paarkarte, kugel } from './bilder.js';
+import { FARBEN as F, figur, ding as dingBild, daumen, weiterknopf, kartenzeichen, punktkarte, bildkarte, paarkarte, kugel, saeckchen } from './bilder.js';
 import { zahl } from './sprache.js';
 
 const BESUCH = { picknick: [1010, 222, 0.5], tisch: [1150, 390, 0.8], spielplatz: [820, 170, 0.8], wuerfelspiel: [1150, 390, 0.8], perlen: [1150, 390, 0.8], bauecke: [1130, 175, 0.9], teich: [1000, 180, 0.8] };
@@ -31,6 +31,11 @@ const PLATZ = {
   // Zwei durchsichtige Dosen im Baumhaus: zehn Plätze übereinander, von unten nach oben, mit den Zahlen 1 bis 10.
   doseEule: { mitte: [480, 520], g: 0.62, slots: Array.from({ length: 10 }, (_, i) => [480, 770 - i * 55]) },
   doseKind: { mitte: [1120, 520], g: 0.62, slots: Array.from({ length: 10 }, (_, i) => [1120, 770 - i * 55]) },
+  // Perlen klauen (Baumhaus): eine Kette mit 5 oder 10 Perlen, ein Beutel beim Kind, einer bei der Eule.
+  kette5: { mitte: [800, 470], slots: Array.from({ length: 5 }, (_, i) => [620 + i * 90, 470]) },
+  kette10: { mitte: [800, 470], g: 0.66, slots: Array.from({ length: 10 }, (_, i) => [530 + i * 60, 470]) },
+  beutelKind: { mitte: [1150, 720], slots: Array.from({ length: 10 }, () => [1150, 700]) },
+  beutelEule: { mitte: [430, 720], slots: Array.from({ length: 10 }, () => [430, 700]) },
   // Dieselben Dosen für das leichte Spiel: fünf Plätze, dafür größer.
   dose5Eule: { mitte: [480, 600], g: 0.9, slots: Array.from({ length: 5 }, (_, i) => [480, 762 - i * 82]) },
   dose5Kind: { mitte: [1120, 600], g: 0.9, slots: Array.from({ length: 5 }, (_, i) => [1120, 762 - i * 82]) },
@@ -138,6 +143,13 @@ export class Buehne {
       };
     } else if (kulisse === 'baumhaus') {
       // Eine durchsichtige Dose mit einer Zahl an jedem Platz; seite: auf welcher Seite die Zahlen stehen.
+      // Die Schnur einer Kette mit einem Knoten an jedem Ende.
+      const schnur = (p) => {
+        const s = PLATZ[p].slots;
+        const [a, b] = [s[0][0] - 70, s.at(-1)[0] + 70];
+        const y = s[0][1];
+        return `<path d="M${a} ${y} H${b}" stroke="#8A6248" stroke-width="8" stroke-linecap="round"/><circle cx="${a}" cy="${y}" r="13" fill="#6E4C37"/><circle cx="${b}" cy="${y}" r="13" fill="#6E4C37"/>`;
+      };
       const dose = (p, farbe, seite) => {
         const [x] = PLATZ[p].mitte;
         const plaetze = PLATZ[p].slots;
@@ -164,6 +176,9 @@ export class Buehne {
         teppich: gruppe(`<ellipse cx="800" cy="716" rx="640" ry="176" fill="#000" opacity=".1"/><ellipse cx="800" cy="706" rx="640" ry="176" fill="#C0584F"/><ellipse cx="800" cy="706" rx="590" ry="146" fill="none" stroke="#F3C969" stroke-width="10" stroke-dasharray="4 30" stroke-linecap="round"/>`),
         dosen: gruppe(dose('doseEule', '#E0524A', 1) + dose('doseKind', '#3D8BD3', -1)),
         dosen5: gruppe(dose('dose5Eule', '#E0524A', 1) + dose('dose5Kind', '#3D8BD3', -1)),
+        schnur5: gruppe(schnur('kette5')),
+        schnur10: gruppe(schnur('kette10')),
+        beutel: gruppe(`<g transform="translate(1050 560) scale(1)">${saeckchen(true)}</g>`),
       };
     } else if (kulisse === 'bauecke') {
       // Ein Zimmer mit viel Boden und einem Teppich zum Bauen.
@@ -1003,6 +1018,84 @@ export class Buehne {
       hoere(knopf, () => ende(true));
       this.hilfe = async () => leuchte(true);
     }).finally(() => leuchte(false));
+  }
+
+  // ---------- Perlen klauen (Baumhaus)
+
+  // Ein Tuch über der ganzen Kette, so breit wie die Kette.
+  deckeKette(platz, an) {
+    this.decken.querySelector(`[data-platz="${platz}"]`)?.remove();
+    if (!an) return;
+    const s = PLATZ[platz].slots;
+    const [a, b] = [s[0][0] - 110, s.at(-1)[0] + 110];
+    const y = s[0][1];
+    const el = gruppe(`<path d="M${a} ${y + 70} Q${a - 10} ${y - 80} ${(a + b) / 2} ${y - 78} Q${b + 10} ${y - 80} ${b} ${y + 70} Q${(a + b) / 2} ${y + 96} ${a} ${y + 70} Z" fill="#F7F3EA" stroke="#D9D2C3" stroke-width="4"/>
+      <path d="M${a + 80} ${y - 50} Q${a + 96} ${y} ${a + 66} ${y + 50} M${b - 80} ${y - 50} Q${b - 96} ${y} ${b - 66} ${y + 50}" fill="none" stroke="#D9D2C3" stroke-width="4" stroke-linecap="round"/>`);
+    el.dataset.platz = platz;
+    this.decken.append(el);
+  }
+
+  // Legt n zufällige Perlen der Kette unsichtbar in einen Beutel und schiebt die übrigen zusammen.
+  async klaue(platz, beutel, n, zufall = Math.random) {
+    const alle = [...this.auf(platz)];
+    for (let i = 0; i < n; i += 1) {
+      const k = alle.splice(Math.floor(zufall() * alle.length), 1)[0];
+      k.el.style.transition = 'none';
+      k.el.style.opacity = '0'; // unter dem Tuch: Man sieht keine Perle wegfliegen
+      await this.bewege(k, beutel, 0);
+    }
+    await this.ordne(platz, this.auf(platz).map((_, i) => i), 400);
+  }
+
+  // Die geklauten Perlen kommen aus dem Beutel zurück ans Ende der Kette.
+  async gibZurueck(beutel, platz) {
+    for (const k of [...this.auf(beutel)]) {
+      k.el.style.opacity = '1';
+      await this.bewege(k, platz, 300);
+    }
+  }
+
+  // Das Kind tippt Perlen an; jede wandert in seinen Beutel. Fertig mit dem Weiter-Knopf, sobald es
+  // mindestens eine hat. Höchstens so viele, dass eine an der Kette bleibt.
+  async klaueSelbst(platz, beutel) {
+    const liste = [...this.auf(platz)];
+    this.leuchteAlle(platz, true);
+    const n = await this.warteAuf((hoere, ende) => {
+      let genommen = 0;
+      for (const k of liste) {
+        hoere(k.el, () => {
+          if (k.platz !== platz || this.auf(platz).length <= 1) return;
+          this.leuchte(k, false);
+          genommen += 1;
+          if (genommen === 1) this.fertig.style.display = '';
+          this.bewege(k, beutel, 300).then(() => { k.el.style.opacity = '0'; });
+        });
+      }
+      hoere(this.fertig, () => genommen && ende(genommen));
+      this.hilfe = async () => this.leuchteAlle(platz, true);
+    });
+    this.fertig.style.display = 'none';
+    this.leuchteAlle(platz, false);
+    await this.warte(320);
+    await this.ordne(platz, this.auf(platz).map((_, i) => i), 400);
+    return n;
+  }
+
+  // Die Eule hält sich die Augen zu (sie sieht aus wie schlafend) oder schaut wieder.
+  augenZu(zu) {
+    this.eulenbild.innerHTML = `<g transform="translate(10 520) scale(1.45)">${figur('eule', { schlaeft: zu })}</g>`;
+  }
+
+  // Punkte als Sterne über der Eule und dem Kind.
+  zeigeSterne({ eule = 0, kind = 0 }) {
+    if (!this.sterne) {
+      this.sterne = gruppe('', 'sterne');
+      this.sterne.setAttribute('pointer-events', 'none');
+      this.svg.append(this.sterne);
+    }
+    const stern = (x, y) => `<path transform="translate(${x} ${y})" d="M0 -30 L9 -10 L30 -8 L14 6 L19 28 L0 16 L-19 28 L-14 6 L-30 -8 L-9 -10 Z" fill="#FFD23F" stroke="#D9A21B" stroke-width="4" stroke-linejoin="round"/>`;
+    const reihe = (n, x0) => Array.from({ length: n }, (_, i) => stern(x0 + i * 70, 440)).join('');
+    this.sterne.innerHTML = reihe(eule, 120) + reihe(kind, 1340);
   }
 
   // ---------- Memory (Baumhaus): verdeckte Karten in einem Raster
