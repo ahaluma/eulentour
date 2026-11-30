@@ -579,8 +579,8 @@ fragen['G5·Vo'] = ({ zufall: z }) => {
   const m = grosseKloetze ? n / 2 : n + zw(z, 1, 2); // so viele Klötze braucht es wirklich
   const karten = [Math.max(1, n - 2), n, n + 2].map((k) => ({ bild: mengenkarte(n, k), gross: true }));
   const frage = grosseKloetze
-    ? 'Jetzt mit größeren Klötzen. Weniger, gleich viele oder mehr?'
-    : 'Der Tisch ist länger. Weniger Klötze, gleich viele oder mehr?';
+    ? 'Jetzt größere Klötze. Brauche ich weniger, gleich viele oder mehr?'
+    : 'Längerer Tisch. Brauche ich weniger Klötze, gleich viele oder mehr?';
   const oben = [moebel(n, 490), ...kloetze(n, n, 490)];
   const unten = (k) => (grosseKloetze ? [moebel(n, 740), ...kloetze(k, n, 740, 2 * U)] : [moebel(m, 740, true), ...kloetze(k, m, 740)]);
   return {

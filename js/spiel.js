@@ -56,7 +56,7 @@ export const SO_ANTWORTEST_DU = {
 // Einen zweiten Versuch gibt es bei drei Karten und bei Handlungen.
 export const zweiterVersuch = (q) => q.form === 'A3' || q.form === 'H';
 
-export const FERTIG_SATZ = 'Fertig? Dann tipp auf den Pfeil.';
+export const FERTIG_SATZ = 'Bist du fertig? Dann tipp auf den Pfeil.';
 const FERTIG_SAGEN = 3;
 
 // Die Art zu antworten, die eine Frage braucht. Handlungen macht die Eule mit jeder neuen Fähigkeit vor (E31).
@@ -369,7 +369,7 @@ export class Spiel {
       uhren = [
         setTimeout(() => this.eule.ruf(this.s.reif ? FERTIG_SATZ : q.kurz), STILLE.wiederholen),
         setTimeout(() => this.hilf(q), STILLE.hilfe),
-        setTimeout(() => this.eule.ruf('Pause? Wir gehen zur Karte.'), STILLE.frage),
+        setTimeout(() => this.eule.ruf('Machen wir eine Pause? Wir gehen zur Karte.'), STILLE.frage),
         setTimeout(() => this.verlasse('pause'), STILLE.pause),
       ];
     };

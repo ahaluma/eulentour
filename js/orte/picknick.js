@@ -205,12 +205,12 @@ fragen['Z3·Pr'] = ({ zufall: z, raum }) => {
   const luecke = zw(z, 1, n - 1); // ab hier lässt die Eule eine Zahl aus
   const folge = Array.from({ length: n }, (_, i) => (stimmt || i < luecke ? i + 1 : i + 2));
   return {
-    form: 'JN', richtig: stimmt, kurz: 'Richtig gezählt?',
+    form: 'JN', richtig: stimmt, kurz: 'Habe ich richtig gezählt?',
     async vor(s, e) {
       s.lege('korb', n);
       await e.sag('Hör zu!');
       await s.zaehle('korb', { folge });
-      await e.sag('Richtig gezählt?');
+      await e.sag('Habe ich richtig gezählt?');
     },
     async nach(s, e) {
       await s.zaehle('korb');
@@ -256,7 +256,7 @@ fragen['Z4·Pr'] = ({ zufall: z, raum }) => {
   const fehler = muenze(z) ? null : muenze(z) ? 'aus' : 'doppelt';
   const stelle = zw(z, 0, n - 1);
   return {
-    form: 'JN', richtig: fehler === null, kurz: 'Richtig gezählt?',
+    form: 'JN', richtig: fehler === null, kurz: 'Habe ich richtig gezählt?',
     async vor(s, e) {
       const liste = s.lege('korb', n, { wackel: 16, zufall: z });
       await e.sag('Ich zähle.');
@@ -272,7 +272,7 @@ fragen['Z4·Pr'] = ({ zufall: z, raum }) => {
           s.leuchte(liste[i], false);
         }
       }
-      await e.sag('Richtig gezählt?');
+      await e.sag('Habe ich richtig gezählt?');
     },
     async nach(s, e) {
       for (const k of s.auf('korb')) s.markiere(k, false);
@@ -332,11 +332,11 @@ fragen['Z5·Pr'] = ({ zufall: z, raum }) => {
 fragen['Z6·Er'] = ({ zufall: z, raum }) => {
   const n = anzahl(z, raum);
   return {
-    form: 'A3', ...optionen(n), kurz: 'Wie viele Kekse auf dem roten Teller?',
+    form: 'A3', ...optionen(n), kurz: 'Wie viele Kekse sind auf dem roten Teller?',
     async vor(s, e) {
       s.lege('eule', n);
       s.leuchteAlle('eule', true);
-      await e.sag('Wie viele Kekse auf dem roten Teller?');
+      await e.sag('Wie viele Kekse sind auf dem roten Teller?');
     },
     async nach(s, e, ok) {
       s.leuchteAlle('eule', false);
@@ -403,13 +403,13 @@ fragen['Z8·Er'] = ({ zufall: z, raum, kind }) => {
   const eule = figur('eule');
   const beide = `<g transform="translate(-14 60) scale(.56)">${eule}</g><g transform="translate(102 60) scale(.56)">${kind}</g>`;
   return {
-    form: 'A3', kurz: 'Wer hat mehr? Oder gleich viele?',
+    form: 'A3', kurz: 'Wer hat mehr? Oder sind es gleich viele?',
     karten: [{ bild: eule }, { bild: beide }, { bild: kind }],
     richtig: m.eule > m.kind ? 0 : m.eule === m.kind ? 1 : 2,
     async vor(s, e) {
       s.lege('eule', m.eule);
       s.lege('kind', m.kind);
-      await e.sag('Wer hat mehr? Oder gleich viele?');
+      await e.sag('Wer hat mehr? Oder sind es gleich viele?');
     },
     async nach(s, e, ok) {
       if (!ok) {
@@ -465,8 +465,8 @@ function rechne(id, perspektive) {
     const fehler = [r.start, r.k, r.ergebnis + 1, r.ergebnis - 1].filter((x) => x !== r.ergebnis);
     const verdeckt = perspektive === 'Vo';
     const frage = verdeckt
-      ? 'Wie viele Kekse jetzt unter der Serviette?'
-      : 'Wie viele Kekse jetzt auf dem roten Teller?';
+      ? 'Wie viele Kekse sind jetzt unter der Serviette?'
+      : 'Wie viele Kekse sind jetzt auf dem roten Teller?';
 
     async function lage(s, e) {
       s.lege('eule', r.start);
@@ -556,12 +556,12 @@ const wenige = (z, raum) => (raum === 3 ? zw(z, 2, 3) : zw(z, 4, 5));
 fragen['Z7·Er'] = ({ zufall: z, raum }) => {
   const n = wenige(z, raum);
   return {
-    form: 'A3', ...optionen(n, [n + 1, n + 2]), kurz: 'Wie viele Kekse jetzt auf dem roten Teller?',
+    form: 'A3', ...optionen(n, [n + 1, n + 2]), kurz: 'Wie viele Kekse sind jetzt auf dem roten Teller?',
     async vor(s, e) {
       s.lege('eule', n);
       await e.sag('Schau!');
       await s.ordne('eule', WEIT[n]);
-      await e.sag('Wie viele Kekse jetzt auf dem roten Teller?');
+      await e.sag('Wie viele Kekse sind jetzt auf dem roten Teller?');
     },
     nach: (s, e, ok) => zeigeAnzahl(s, e, ok, 'eule', n),
   };
@@ -695,13 +695,13 @@ fragen['Z12·Er'] = ({ zufall: z, kind }) => {
   const eule = figur('eule');
   const beide = `<g transform="translate(-14 60) scale(.56)">${eule}</g><g transform="translate(102 60) scale(.56)">${kind}</g>`;
   return {
-    form: 'A3', kurz: 'Wer hat weniger? Oder gleich viele?',
+    form: 'A3', kurz: 'Wer hat weniger? Oder sind es gleich viele?',
     karten: [{ bild: eule }, { bild: beide }, { bild: kind }],
     richtig: m.eule < m.kind ? 0 : m.eule === m.kind ? 1 : 2,
     async vor(s, e) {
       s.lege('eule', m.eule);
       s.lege('kind', m.kind);
-      await e.sag('Wer hat weniger? Oder gleich viele?');
+      await e.sag('Wer hat weniger? Oder sind es gleich viele?');
     },
     async nach(s, e, ok) {
       if (!ok) {
@@ -720,11 +720,11 @@ fragen['Z12·Vo'] = ({ zufall: z, gaeste }) => {
   const n = dritt ? [6, 9, 12][zw(z, 0, 2)] : [4, 6, 8, 10][zw(z, 0, 3)];
   const je = n / plaetze.length;
   return {
-    form: 'A3', ...optionen(je, dritt ? [je + 1, je - 1] : [n, je + 1]), kurz: 'Wie viele Kekse für jeden?',
+    form: 'A3', ...optionen(je, dritt ? [je + 1, je - 1] : [n, je + 1]), kurz: 'Wie viele Kekse bekommt jeder?',
     async vor(s, e) {
       if (dritt) s.zeigeMoebel(MIT_GAST);
       s.lege('korb', n);
-      await e.sag(`${gross(kekse(n, 'wer'))} für uns ${dritt ? 'drei' : 'zwei'}. Wie viele Kekse für jeden?`);
+      await e.sag(`${gross(kekse(n, 'wer'))} für uns ${dritt ? 'drei' : 'zwei'}. Wie viele Kekse bekommt jeder?`);
     },
     async nach(s, e, ok) {
       await teileAus(s, n, plaetze);
@@ -1037,12 +1037,12 @@ fragen['Z18·Ma'] = ({ zufall: z }) => {
 fragen['Z18·Vo'] = ({ zufall: z }) => {
   const w = weiter(z);
   return {
-    form: 'A3', ...optionen(w.n, [w.m, w.k]), kurz: 'Wie viele Kekse zusammen?',
+    form: 'A3', ...optionen(w.n, [w.m, w.k]), kurz: 'Wie viele Kekse sind es zusammen?',
     async vor(s, e) {
       s.lege('eule', w.m);
       s.decke('eule', true, { schild: w.m });
       s.lege('kind', w.k);
-      await e.sag(`${gross(zahl(w.m))} versteckt, ${zahl(w.k)} hier. Wie viele Kekse zusammen?`);
+      await e.sag(`${gross(zahl(w.m))} versteckt, ${zahl(w.k)} hier. Wie viele Kekse sind es zusammen?`);
     },
     async nach(s, e, ok) {
       s.decke('eule', false);

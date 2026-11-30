@@ -93,7 +93,7 @@ Nach einem Update zeigte das Spiel bis zu zehn Minuten lang die alte Fassung, we
 
 | Zeit ohne Tippen | Was passiert |
 |---|---|
-| 6 Sekunden | Die Eule wiederholt die Frage in Kurzform. Hat das Kind schon gehandelt, sagt sie stattdessen „Fertig? Dann tipp auf den Pfeil.“ |
+| 6 Sekunden | Die Eule wiederholt die Frage in Kurzform. Hat das Kind schon gehandelt, sagt sie stattdessen „Bist du fertig? Dann tipp auf den Pfeil.“ |
 | 14 Sekunden | Die Eule hilft, einmal je Frage. Hat das Kind schon gehandelt, tippt die Eule für das Kind auf den Pfeil; die Antwort zählt dann normal. |
 | 34 Sekunden | Die Eule fragt: „Pause? Wir gehen zur Karte.“ |
 | 42 Sekunden | Das Spiel geht zur Karte zurück. Der Stand bleibt erhalten. Tippt das Kind vorher, geht es normal weiter. |
