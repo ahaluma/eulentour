@@ -13,9 +13,10 @@ import * as tisch from './orte/tisch.js';
 import * as spielplatz from './orte/spielplatz.js';
 import * as wuerfelspiel from './orte/wuerfelspiel.js';
 import * as perlen from './orte/perlen.js';
+import * as bauecke from './orte/bauecke.js';
 
 // Die gebauten Orte, in der Reihenfolge auf der Karte.
-const ORTE = { picknick, tisch, spielplatz, wuerfelspiel, perlen };
+const ORTE = { picknick, tisch, spielplatz, wuerfelspiel, perlen, bauecke };
 
 const TUCH = '#F25F5C';
 const parameter = new URLSearchParams(location.search);
@@ -92,14 +93,16 @@ const ORTSBILD = {
     <g transform="translate(-74 -150) scale(.74)">${wuerfel(5)}</g>`,
   perlen: `<path d="M-190 -20 Q0 150 190 -20" fill="none" stroke="#8A6248" stroke-width="10" stroke-linecap="round"/>
     ${[[-150, 12, 'perleBlau'], [-90, 50, 'perleOrange'], [-30, 70, 'perleBlau'], [30, 70, 'perleOrange'], [90, 50, 'perleBlau'], [150, 12, 'perleOrange']].map(([x, y, art]) => `<g transform="translate(${x} ${y})">${ding(art, 34)}</g>`).join('')}`,
+  bauecke: `<rect x="-150" y="60" width="130" height="80" rx="12" fill="#2E7DD1"/><rect x="-10" y="60" width="130" height="80" rx="12" fill="#F28C28"/>
+    <rect x="-80" y="-24" width="130" height="80" rx="12" fill="#5DB075"/><path d="M-90 -30 H60 L-15 -130 Z" fill="#E0485B"/><circle cx="130" cy="-40" r="46" fill="#F2C230"/>`,
 };
 
 function zeigeKarte(lage) {
   const svg = $('karte').querySelector('svg');
   const offen = Object.keys(ORTE).filter((id) => id === 'picknick' || kind.stand.profil.eingestuft);
   const n = offen.length;
-  const mitten = n === 1 ? [[800, 470]] : n === 2 ? [[610, 500], [1190, 500]] : n === 3 ? [[470, 560], [860, 420], [1250, 560]] : n === 4 ? [[440, 600], [740, 380], [1060, 620], [1360, 400]] : [[400, 640], [600, 350], [900, 620], [1160, 340], [1400, 620]];
-  const g = [1, 0.86, 0.66, 0.56, 0.5][n - 1];
+  const mitten = n === 1 ? [[800, 470]] : n === 2 ? [[610, 500], [1190, 500]] : n === 3 ? [[470, 560], [860, 420], [1250, 560]] : n === 4 ? [[440, 600], [740, 380], [1060, 620], [1360, 400]] : n === 5 ? [[400, 640], [600, 350], [900, 620], [1160, 340], [1400, 620]] : [[400, 640], [600, 360], [800, 640], [1000, 360], [1200, 640], [1400, 360]];
+  const g = [1, 0.86, 0.66, 0.56, 0.5, 0.45][n - 1];
   const weg = mitten.map(([x, y]) => `${x} ${y}`).join(' L');
   svg.innerHTML = `
     <rect width="1600" height="900" fill="${F.wiese}"/>
@@ -108,7 +111,7 @@ function zeigeKarte(lage) {
     ${n > 1 ? `<path d="M${weg}" fill="none" stroke="${F.decke}" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
     ${offen.map((id, i) => `<g id="zu-${id}" class="knopf" transform="translate(${mitten[i][0]} ${mitten[i][1]}) scale(${g})">
       <ellipse cy="246" rx="230" ry="26" fill="#000" opacity=".08"/><circle r="250" fill="${F.papier}" stroke="#fff" stroke-width="14"/>${ORTSBILD[id]}</g>`).join('')}
-    ${an(n === 1 ? 870 : n === 2 ? 810 : n === 3 ? 1180 : n === 4 ? 960 : 780, n === 1 ? 110 : n >= 4 ? 30 : 60, 0.9, figur('eule'))}
+    ${an(n === 1 ? 870 : n === 2 ? 810 : n === 3 ? 1180 : n === 4 ? 960 : n === 5 ? 780 : 712, n === 1 ? 110 : n >= 4 ? 30 : 60, 0.9, figur('eule'))}
     ${an(n === 1 ? 380 : 30, n >= 3 ? 600 : 560, n >= 3 ? 1.1 : 1.2, bildVon(kind))}`;
   for (const id of offen) tippe(svg.querySelector(`#zu-${id}`), () => spieleOrt(lage, id));
   zeige('karte');

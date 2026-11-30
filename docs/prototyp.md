@@ -1,6 +1,6 @@
 # Prototyp: Stand
 
-Der Prototyp ist Meilenstein 3 aus dem [Bauplan](bauplan.md): das Picknick, spielbar im Browser und auf dem Handy. Dazu kommen der Küchentisch („Tisch decken“), der Spielplatz, das Würfelspiel und der Perlentisch („Perlen fädeln“).
+Der Prototyp ist Meilenstein 3 aus dem [Bauplan](bauplan.md): das Picknick, spielbar im Browser und auf dem Handy. Dazu kommen der Küchentisch („Tisch decken“), der Spielplatz, das Würfelspiel, der Perlentisch („Perlen fädeln“) und die Bauecke.
 
 ## Ausprobieren
 
@@ -24,7 +24,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 | Teil | Stand |
 |---|---|
 | Start mit den Figuren der Kinder, Elternsperre, Elternbereich | gebaut |
-| Karte | gebaut, mit fünf Orten. Tisch, Spielplatz, Würfelspiel und Perlentisch erscheinen, sobald die Einstufung im Picknick vorbei ist. |
+| Karte | gebaut, mit sechs Orten. Tisch, Spielplatz, Würfelspiel, Perlentisch und Bauecke erscheinen, sobald die Einstufung im Picknick vorbei ist. |
 | Einstufung im Picknick | gebaut: „Gib der Eule n Kekse“ und „Wer hat mehr?“ |
 | Auswahl der nächsten Frage, Lernstand, Wiederholungen | gebaut, das ist der Rechenkern aus Meilenstein 1 |
 | Vormachen bei neuen Fähigkeiten (E31) | gebaut |
@@ -183,17 +183,36 @@ Eine Kette baut das Kind, indem es unten auf eine Sorte tippt: Die Perle springt
 | Perlen | zwei Schalen, zwei Schnüre | Zum Zählen liegen die Perlen auf zwei Matten mit zehn Plätzen | dieselbe Ordnung wie auf den Tellern (zwei Reihen mit je fünf) |
 | Z19 Vorhersagen | Die Ketten kommen in Dosen | Tücher mit Punktbild | Ziffern kommen erst mit Z20 (E6). |
 
+### Fragen in der Bauecke
+
+Alle 18 Fragen aus den sechs Handlungen sind gebaut. Alles liegt auf einem Teppich. Hier gibt es keine Zahlenräume: Es geht um Formen, Raum und Messen.
+
+| Fähigkeit | Perspektiven | Lage |
+|---|---|---|
+| R4 Formen erkennen | Erkennen, Prüfen | acht Klötze, auch schmale, gedrehte und große; „Tipp alle Dreiecke an.“ |
+| R5 Formen zusammensetzen | Machen, Vorhersagen, Prüfen, Anwenden | Haus, Rakete oder Wagen aus Steinen; zwei Steine ergeben ein Quadrat |
+| R6 Gleich, nur gedreht | Machen, Erkennen, Vorhersagen, Prüfen | Teile aus vier Kästchen und eine Lücke im Brett |
+| G2 Der Größe nach ordnen | Machen, Erkennen, Prüfen, Anwenden | Türme aus Klötzen, beim Anwenden Kuscheltiere |
+| G5 Mit Einheiten messen | Machen, Erkennen, Vorhersagen, Prüfen | eine Bank und gleich lange Klötze |
+
+Das Kuscheltier ist ein Bär. Spielt das Kind selbst den Bären, ist es ein Hase.
+| R5 Machen, Anwenden | Steine ziehen, sie rasten ein | Ein Tipp auf einen Stein legt ihn auf den leuchtenden Platz. Ohne Umriss (Anwenden) sucht der Stein sich einen freien Platz seiner Form. | Ziehen ist für kleine Finger auf dem Handy schwer; alles im Spiel geht mit Tippen. Ein falscher Stein bleibt sichtbar liegen. |
+| R6 Machen | Puzzleteil dreht sich durch Antippen | ebenso, fertig mit dem Daumen | Das Kind entscheidet selbst, wann das Teil passt. |
+| G2 Machen | „Leg die Stöcke vom kürzesten zum längsten.“ | Türme; das Kind tippt immer den kleinsten an, er springt auf den nächsten Platz | passt zur Handlung „Die Eule baut Türme“ |
+| G5 Vorhersagen | Antwort „mehr, weniger oder gleich viele“ | Drei Karten: oben grau so viele Klötze wie an der Bank, darunter blau weniger, gleich viele oder mehr | ohne Lesen und ohne Ziffern |
+| G5 Prüfen | Klötze mit Lücke oder Überlappung | nur mit Lücken | Überlappende Klötze sind in der flachen Ansicht schwer zu erkennen. |
+
 ## Was noch fehlt
 
 1. **Pause anbieten:** Nach langer Stille geht das Spiel ohne Frage zur Karte zurück. Laut UX 5 fragt die Eule vorher, ob das Kind eine Pause möchte.
 2. **Einführung jeder Antwortform** beim ersten Mal (UX 12). Bisher macht die Eule nur neue Fähigkeiten vor.
 3. **Offline** ohne Netz (Service Worker).
 4. **Gäste** ab Zahlenraum 5.
-5. **Die anderen zwei Orte:** Bauecke, Teich im Park.
+5. **Der letzte Ort:** Teich im Park.
 6. **Hinweis auf der Karte**, an welchem Ort es Neues gibt.
-7. **Hilfe bei Stille an den Ketten:** Beim Fädeln wiederholt die Eule bisher nur die Frage. Den ersten Schritt macht sie dort noch nicht vor.
+7. **Hilfe bei Stille an den Ketten und in der Bauecke:** Dort wiederholt die Eule bisher nur die Frage. Den ersten Schritt macht sie noch nicht vor.
 
 ## Was der Prototyp schon gezeigt hat
 
 - **Tippflächen:** Der UX-Leitfaden verlangt 15 mm. Zehn Kekse nebeneinander passen damit auf kein Handy. Im Prototyp sind die Kekse etwa 8 mm groß mit 9 mm Abstand. Ob das für Dreijährige reicht, muss der Test zeigen.
-- **Ein Ort allein reicht nicht zum Meistern.** Viele Fähigkeiten brauchen Vorhersagen oder Anwenden, und das liegt oft in einem anderen Ort (E20). Mit nur dem Picknick blieben etwa Z5 und Z8 offen. Der Tisch liefert das Anwenden für Z5, Z9, Z15 und Z16; diese Fähigkeiten sind damit in allen Perspektiven gebaut, ebenso M1. Das Vorhersagen für Z1 und Z8 liefert der Perlentisch, dazu alle Muster von M2 bis M7 und den Unterschied (Z19). Der Spielplatz macht Z10, Z11 und G3 erreichbar und liefert das Anwenden für Z17, R1 und R2. Ist an einem Ort nichts Neues mehr möglich, spielt das Kind dort frei weiter, ohne Wertung.
+- **Ein Ort allein reicht nicht zum Meistern.** Viele Fähigkeiten brauchen Vorhersagen oder Anwenden, und das liegt oft in einem anderen Ort (E20). Mit nur dem Picknick blieben etwa Z5 und Z8 offen. Der Tisch liefert das Anwenden für Z5, Z9, Z15 und Z16; diese Fähigkeiten sind damit in allen Perspektiven gebaut, ebenso M1. Das Vorhersagen für Z1 und Z8 liefert der Perlentisch, dazu alle Muster von M2 bis M7 und den Unterschied (Z19). Die Bauecke bringt Formen (R4 bis R6), das Ordnen nach Größe (G2) und das Messen (G5). Der Spielplatz macht Z10, Z11 und G3 erreichbar und liefert das Anwenden für Z17, R1 und R2. Ist an einem Ort nichts Neues mehr möglich, spielt das Kind dort frei weiter, ohne Wertung.
