@@ -9,7 +9,7 @@ Hier steht, *was* ein Kind können soll und *was davor sicher sein muss*. Fragen
 - **Stufe:** Platz im Fünf-Stufen-Gerüst (E7). Stufe 1 ist die früheste.
 - **Vorstufen:** Diese Fähigkeiten müssen sicher sein, bevor die Fähigkeit gefragt wird (22). Wo eine Vorstufe nur für einen Teil gilt, steht es dabei.
 - **Prüfhandlung:** Eine kurze Aufgabe, an der man sieht, ob das Kind die Fähigkeit hat. Sie ist ein Beispiel, noch keine fertige Frage.
-- **Perspektiven:** Welche der fünf Perspektiven sinnvoll sind (E9 bis E11): **Ma** Machen, **Er** Erkennen, **Vo** Vorhersagen, **Pr** Prüfen, **An** Anwenden. Gemeistert ist eine Fähigkeit bei drei sicheren Perspektiven, darunter Vo oder An (E10).
+- **Perspektiven:** Welche der fünf Perspektiven sinnvoll sind (E9 bis E11): **Ma** Machen, **Er** Erkennen, **Vo** Vorhersagen, **Pr** Prüfen, **An** Anwenden. Gemeistert ist eine Fähigkeit bei drei sicheren Perspektiven, darunter Vo oder An (E10). Ausnahme sind die vier **Abläufe** Z3, Z4, Z21 und M2: Sie sind Handgriffe, keine Konzepte, und gelten als gemeistert, wenn alle ihre Perspektiven sicher sind.
 - **Alter:** Grober Durchschnitt, wann Kinder die Fähigkeit meist erwerben. Er bestimmt nur, wo das Spiel anfängt zu suchen (24), und die Streuung ist groß.
 - **Zahlenraum:** Fähigkeiten mit ↻ laufen getrennt je Zahlenraum: bis 3, bis 5, bis 10 (E4). „Bis 5 sicher“ ist dann Vorstufe für „bis 10“. Alle anderen gelten einmal.
 
@@ -43,7 +43,7 @@ Kinder können die Antwort nicht sprechen und kaum lesen. Antworten sind deshalb
 | **Z8** | **Mengen genau vergleichen:** vergleicht auch knappe Mengen (5 gegen 6) durch Zählen oder Zuordnen, erkennt „gleich viele“. ↻ | Z1, Z6 | „Wer hat mehr Kekse, du oder die Eule? Oder gleich viele?“ | Ma Er Vo Pr An | 4–5 |
 | **Z9** | **Eins mehr, eins weniger:** weiß, dass nach einem Dazutun die nächste Zahl kommt. ↻ | Z6, Z3 | Vier Kekse, die Eule legt einen dazu. „Wie viele sind es jetzt?“, ohne neu zu zählen. | Ma Er Vo Pr An | 4½–5 |
 | **Z10** | **Zahlenbahn:** Zahlen haben feste Plätze auf einer geraden Reihe; weiter vorn ist kleiner, weiter hinten größer. | Z3 bis 10, Z9 bis 5 | Auf der Bahn von 1 bis 10: „Wer ist weiter, die Eule auf 7 oder du auf 4?“ Oder: „Zieh zwei weiter“, und das Kind zählt beim Ziehen „fünf, sechs“ (E19). | Ma Er Vo Pr An | 4½–6 |
-| **Z11** | **Ordnungszahlen:** erster, zweiter, dritter, letzter in einer Reihe. | Z4 bis 5 | „Der dritte Vogel darf zuerst trinken. Tipp ihn an.“ | Ma Er Pr | 5 |
+| **Z11** | **Ordnungszahlen:** erster, zweiter, dritter, letzter in einer Reihe. | Z4 bis 5 | „Der dritte Vogel darf zuerst trinken. Tipp ihn an.“ | Ma Er Pr An | 5 |
 | **Z12** | **Gerecht verteilen:** teilt eine Menge gleichmäßig auf zwei oder drei auf, durch Zuordnen. | Z4 bis 5, Z8 bis 5 | „Gib jedem Kuscheltier gleich viele Beeren.“ Danach: „Haben alle gleich viele?“ | Ma Er Vo Pr An | 4½–5 |
 
 ### Stufe 4: Zerlegen und Zusammensetzen
@@ -81,10 +81,10 @@ Lernpfad nach Rittle-Johnson und Clements & Sarama: nachlegen, fortsetzen, ergä
 | **M1** | **Sortieren:** ordnet Dinge nach einem Merkmal (Farbe, Form, Art). | – | „Die roten Perlen in die eine Schale, die blauen in die andere.“ | Ma Er Pr An | ab 3 |
 | **M2** | **Muster nachlegen:** legt eine AB-Kette genau nach. | M1 | Die Eule legt rot-blau-rot-blau. „Leg deine Kette genauso.“ | Ma Pr | 3½–4 |
 | **M3** | **AB-Muster fortsetzen.** | M2 | „Was kommt als Nächstes?“ | Ma Er Vo Pr | 4 |
-| **M4** | **Lücke und Fehler finden** in einem AB-Muster. | M3 | „Hier fehlt eine Perle. Welche?“ Oder: „Wo hat die Eule sich vertan?“ | Ma Er Pr | 4½ |
+| **M4** | **Lücke und Fehler finden** in einem AB-Muster. | M3 | „Hier fehlt eine Perle. Welche?“ Oder: „Wo hat die Eule sich vertan?“ | Ma Er Pr An | 4½ |
 | **M5** | **Längere Muster:** ABB, AAB, ABC fortsetzen und ergänzen. | M4 | Wie M3 und M4, mit längerem Kern. | Ma Er Vo Pr | 5 |
 | **M6** | **Muster übertragen:** baut dasselbe Muster mit anderen Dingen (rot-blau wird Stern-Herz oder klatschen-stampfen). | M3 | „Mach das gleiche Muster mit den Blättern.“ | Ma Pr An | 5–6 |
-| **M7** | **Musterkern erkennen:** zeigt, welches Stück sich wiederholt. | M5 | „Welches Stück kommt immer wieder?“ Kind tippt den Kern an. | Ma Er Pr | 5½–6 |
+| **M7** | **Musterkern erkennen:** zeigt, welches Stück sich wiederholt. | M5 | „Welches Stück kommt immer wieder?“ Kind tippt den Kern an. | Ma Er Pr An | 5½–6 |
 
 ---
 
@@ -94,7 +94,7 @@ Lernpfad nach Rittle-Johnson und Clements & Sarama: nachlegen, fortsetzen, ergä
 |---|---|---|---|---|---|
 | **R1** | **Lage I:** auf, unter, in, neben. | – | „Setz die Katze unter den Tisch.“ | Ma Er Pr An | ab 3 |
 | **R2** | **Lage II:** vor, hinter, zwischen. | R1 | „Setz die Ente zwischen die zwei Bäume.“ | Ma Er Pr An | 4 |
-| **R3** | **Links und rechts** aus eigener Sicht. Erweiterung. | R2 | „Leg den Löffel rechts neben den Teller.“ | Ma Er Pr | 5½–6 |
+| **R3** | **Links und rechts** aus eigener Sicht. Erweiterung. | R2 | „Leg den Löffel rechts neben den Teller.“ | Ma Er Pr An | 5½–6 |
 | **R4** | **Formen erkennen:** Kreis, Dreieck, Quadrat, Rechteck, auch gedreht, groß oder schmal. | M1 | „Tipp alle Dreiecke an.“ Dabei auch ungewöhnliche Dreiecke. | Er Pr An | 3½–5 |
 | **R5** | **Formen zusammensetzen:** füllt eine Umrissfläche mit Formen, setzt zwei Dreiecke zu einem Quadrat. | R4 | „Füll das Dach mit den Steinen.“ | Ma Vo Pr An | 4½–6 |
 | **R6** | **Gleich, nur gedreht:** erkennt eine Form oder ein Bild nach Drehen wieder. | R4 | „Welches Puzzleteil passt in die Lücke?“, bei gedrehten Teilen. | Ma Er Vo Pr | 5–6 |
@@ -106,7 +106,7 @@ Lernpfad nach Rittle-Johnson und Clements & Sarama: nachlegen, fortsetzen, ergä
 | ID | Fähigkeit | Vorstufen | Prüfhandlung | Perspektiven | Alter |
 |---|---|---|---|---|---|
 | **G1** | **Länge direkt vergleichen:** länger, kürzer, gleich lang; dafür an derselben Stelle anlegen. | – | „Welcher Stock reicht über den Bach?“ | Ma Er Vo Pr An | ab 3½ |
-| **G2** | **Nach Länge ordnen:** drei oder mehr Dinge der Länge nach legen. | G1 | „Leg die Stöcke vom kürzesten zum längsten.“ | Ma Er Pr | 4½–5 |
+| **G2** | **Nach Länge ordnen:** drei oder mehr Dinge der Länge nach legen. | G1 | „Leg die Stöcke vom kürzesten zum längsten.“ | Ma Er Pr An | 4½–5 |
 | **G3** | **Gewicht vergleichen:** schwerer, leichter, mit Wippe oder Waage. | – | „Wer ist schwerer, der Igel oder die Maus?“ Dann zeigt die Wippe es. | Er Vo Pr An | 4 |
 | **G4** | **Inhalt vergleichen:** in welchem Gefäß ist mehr. | Z1 | „In welchem Becher ist mehr Saft?“, auch bei unterschiedlich breiten Bechern. | Er Vo Pr An | 4½–5 |
 | **G5** | **Mit Einheiten messen:** misst eine Länge mit gleichen Stücken ohne Lücke und Überlappung. | G1, Z6 bis 10 | „Wie viele Klötze lang ist die Bank?“ Kind legt Klötze an. | Ma Er Vo Pr An | 5½–6 |
