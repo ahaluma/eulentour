@@ -1,0 +1,184 @@
+// Ablauf im Ort: Einstufung, Auswahl der nächsten Frage, Ablauf einer Frage,
+// Zeiten bei Stille, Ende der Sitzung (docs/ux-leitfaden.md 4 und 5, docs/bauplan.md 5 bis 7).
+import { werte, merkeVorgemacht, istOffen, istGemeistert, schluessel, sitzungErlaubt, beginneSitzung, beendeSitzung } from './lernstand.js';
+import { neueEinstufung } from './einstufung.js';
+import { waehle } from './auswahl.js';
+import { Abbruch } from './buehne.js';
+
+export const STILLE = { wiederholen: 6000, nochmal: 14000, pause: 34000 };
+
+// Welche Sitzung gilt jetzt? Eine offene läuft weiter, bis ihre Zeit um ist.
+// Meldet null, solange die Pause nach der letzten Sitzung noch läuft.
+export function sitzungsLage(stand, jetzt, dauer) {
+  const letzte = stand.sitzungen.at(-1);
+  if (letzte && letzte.ende == null) {
+    if (jetzt - letzte.start < dauer) return { id: letzte.id, endeUm: letzte.start + dauer };
+    letzte.ende = letzte.start + dauer;
+  }
+  if (!sitzungErlaubt(stand, jetzt)) return null;
+  return { id: beginneSitzung(stand, jetzt), endeUm: jetzt + dauer };
+}
+
+// Der Ort mit nur den Fragen, die schon gebaut sind.
+export function gebauterOrt(ort, kann) {
+  return {
+    ...ort,
+    handlungen: ort.handlungen.map((h) => ({ ...h, fragen: h.fragen.filter((f) => kann.includes(f)) })).filter((h) => h.fragen.length),
+  };
+}
+
+export class Spiel {
+  constructor({ inhalt, ort, erzeuge, stand, lage, buehne, eule, kindBild, sichere, jetzt = () => Date.now(), zufall = Math.random }) {
+    Object.assign(this, { inhalt, ort, erzeuge, stand, lage, eule, kindBild, sichere, jetzt, zufall });
+    this.s = buehne;
+    this.verlauf = [];
+    this.handlung = null;
+    this.raus = null;
+    this.s.beiKarte = () => this.verlasse('karte');
+  }
+
+  verlasse(grund) {
+    this.raus = grund;
+    this.eule.schweig();
+    this.s.abbrechen();
+  }
+
+  // Spielt, bis die Sitzung endet ('ende'), das Kind zur Karte geht ('karte')
+  // oder lange nichts passiert ('pause').
+  async spiele() {
+    const { stand, inhalt } = this;
+    if (!stand.profil.eingestuft) {
+      await this.stufeEin();
+      if (this.raus) return this.raus;
+    }
+    while (!this.raus) {
+      if (this.jetzt() >= this.lage.endeUm) {
+        beendeSitzung(stand, this.jetzt());
+        this.sichere();
+        this.s.leere();
+        await this.eule.sag('Das war schön heute. Die Eule ist müde. Bis bald!');
+        return 'ende';
+      }
+      const wahl = waehle(inhalt, stand, this.ort, { sitzung: this.lage.id, jetzt: this.jetzt(), verlauf: this.verlauf, handlung: this.handlung, zufall: this.zufall });
+      if (!wahl) {
+        // Hier gibt es gerade nichts Neues: freies Spiel mit Bekanntem, ohne Wertung (Konzept 23).
+        await this.frage(this.freieFrage());
+        continue;
+      }
+      this.handlung = wahl.handlung;
+      const baue = () => this.erzeuge(`${wahl.faehigkeit}·${wahl.perspektive}`, { raum: wahl.raum, kind: this.kindBild, zufall: this.zufall });
+      if (wahl.vormachen) {
+        await this.macheVor(baue());
+        if (this.raus) break;
+        merkeVorgemacht(stand, wahl.key);
+        this.sichere();
+      }
+      const ok = await this.frage(baue());
+      if (ok === null) continue; // nicht geantwortet zählt nicht (Konzept 12)
+      werte(inhalt, stand, { key: wahl.key, perspektive: wahl.perspektive, richtig: ok, sitzung: this.lage.id, jetzt: this.jetzt(), probe: wahl.art === 'probe' });
+      this.verlauf.push({ key: wahl.key, faehigkeit: wahl.faehigkeit, richtig: ok, art: wahl.art });
+      this.sichere();
+    }
+    return this.raus;
+  }
+
+  freieFrage() {
+    const moeglich = this.ort.handlungen.flatMap((h) => h.fragen).flatMap((name) => {
+      const f = this.inhalt.faehigkeit[name.split('·')[0]];
+      return (f.zahlenraeume.length ? f.zahlenraeume : [null])
+        .filter((raum) => istOffen(this.inhalt, this.stand, schluessel(f.id, raum)) || istGemeistert(this.stand, schluessel(f.id, raum)))
+        .map((raum) => ({ name, raum }));
+    });
+    const pick = moeglich[Math.floor(this.zufall() * moeglich.length)] ?? { name: 'Z1·Er', raum: null };
+    return this.erzeuge(pick.name, { raum: pick.raum, kind: this.kindBild, zufall: this.zufall });
+  }
+
+  // Einstufung: „Gib der Eule n Kekse“ und „Wer hat mehr?“ (Bauplan 5).
+  async stufeEin() {
+    const einstufung = neueEinstufung(this.inhalt, this.stand);
+    await this.eule.sag('Wir machen ein Picknick!');
+    await this.macheVor(this.erzeuge('Z5·Ma', { raum: 3, n: 2, kind: this.kindBild, zufall: this.zufall }));
+    while (!einstufung.fertig && !this.raus) {
+      const n = einstufung.naechste();
+      const ok = await this.frage(this.erzeuge(n.frage, { raum: n.raum, n: n.n, kind: this.kindBild, zufall: this.zufall }));
+      if (ok === null) return;
+      einstufung.antwort(ok);
+    }
+    if (this.raus) return;
+    this.stand.profil.eingestuft = true;
+    this.sichere();
+  }
+
+  // Die Eule macht eine neue Fähigkeit einmal vor (E31).
+  async macheVor(q) {
+    const { s, eule: e } = this;
+    s.leere();
+    await e.sag('Schau, ich zeige es dir.');
+    if (this.raus) return;
+    await q.vor(s, e);
+    if (this.raus) return;
+    if (q.form === 'H') {
+      await q.zeige(s, e);
+    } else {
+      if (q.form === 'A3') {
+        s.zeigeKarten(q.karten);
+        await s.warte(700);
+        s.zeigeKarte(q.richtig);
+      }
+      await q.nach(s, e, false);
+    }
+    await s.warte(600);
+    if (!this.raus) await e.sag('Jetzt du.');
+  }
+
+  // Ablauf einer Frage (UX 4). Meldet wahr, falsch oder null (nicht geantwortet).
+  async frage(q) {
+    const { s, eule: e } = this;
+    s.leere();
+    await q.vor(s, e);
+    if (this.raus) return null;
+    s.dran(true);
+    const stille = this.achteAufStille(q);
+    s.beiEule = () => e.ruf(q.kurz);
+    let ok;
+    try {
+      if (q.form === 'A3') ok = (await s.waehleKarte(q.karten)) === q.richtig;
+      else if (q.form === 'JN') ok = (await s.jaNein()) === q.richtig;
+      else if (q.form === 'A2') ok = (await s.waehlePlatz()) === q.richtig;
+      else ok = await q.tu(s, e);
+    } catch (fehler) {
+      if (!(fehler instanceof Abbruch)) throw fehler;
+      ok = null;
+    }
+    stille.aus();
+    s.beiEule = () => {};
+    s.dran(false);
+    if (ok === null || this.raus) return null;
+    if (ok) e.ton('richtig');
+    else if (q.form === 'A3') s.zeigeKarte(q.richtig);
+    await q.nach(s, e, ok);
+    await s.warte(700);
+    return this.raus ? null : ok;
+  }
+
+  // Wenn nichts passiert (UX 5): wiederholen, noch einmal wiederholen, dann Pause.
+  achteAufStille(q) {
+    let uhren = [];
+    const stelle = () => {
+      uhren.forEach(clearTimeout);
+      uhren = [
+        setTimeout(() => this.eule.ruf(q.kurz), STILLE.wiederholen),
+        setTimeout(() => this.eule.ruf(q.kurz), STILLE.nochmal),
+        setTimeout(() => this.verlasse('pause'), STILLE.pause),
+      ];
+    };
+    stelle();
+    this.s.beiTipp = stelle;
+    return {
+      aus: () => {
+        uhren.forEach(clearTimeout);
+        this.s.beiTipp = () => {};
+      },
+    };
+  }
+}

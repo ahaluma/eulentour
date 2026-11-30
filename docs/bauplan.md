@@ -229,19 +229,21 @@ Eine **neue Sitzung** im Sinne der Regel „sicher“ (E14) beginnt, wenn seit d
 ```
 eulentour/
 ├── index.html
-├── sw.js                     Service Worker für offline
 ├── css/
 │   └── spiel.css
 ├── js/
-│   ├── start.js              Einstieg, Bildschirme
+│   ├── start.js              Einstieg und Bildschirme: Start, Karte, Ort, Pause, Elternbereich
 │   ├── lernstand.js          Regeln aus Abschnitt 4
 │   ├── einstufung.js         Abschnitt 5
 │   ├── auswahl.js            Abschnitt 6
-│   ├── ort.js                Ortsmaschine
-│   ├── ablauf.js             Ablauf einer Frage, Zeiten bei Stille
-│   ├── eule.js               Sprechen, Zeigen, Vormachen
-│   ├── eingabe.js            Tippen und Ziehen nach UX 2 und 3
-│   └── speicher.js           localStorage, Versionen, Umzug
+│   ├── spiel.js              Ablauf im Ort: Einstufung, Ablauf einer Frage, Stille, Sitzung
+│   ├── buehne.js             Bild des Orts, Tippen nach UX 2 bis 4
+│   ├── eule.js               Sprechen und Töne
+│   ├── sprache.js            Zahlwörter und Satzbausteine
+│   ├── bilder.js             Figuren, Dinge und Zeichen als Vektorgrafik
+│   ├── speicher.js           localStorage
+│   └── orte/
+│       └── picknick.js       die Fragen des Picknicks
 ├── inhalt/
 │   ├── faehigkeiten.js
 │   ├── fragen.js
@@ -249,15 +251,15 @@ eulentour/
 │   └── orte/
 │       ├── picknick.js
 │       └── …
-├── bilder/
 ├── entwurf/                  Entwürfe der Gestaltung zum Ansehen (docs/gestaltung.md)
-├── ton/
 ├── werkzeuge/
 │   ├── pruefe-inhalt.mjs     jede Frage hat einen Ort, Vorstufen ohne Kreis
 │   └── simuliere.mjs         simulierte Kinder
 ├── test/
 └── docs/
 ```
+
+Der Service Worker für offline (`sw.js`) und der Ordner `ton/` kommen mit Meilenstein 6.
 
 ---
 
@@ -278,7 +280,7 @@ eulentour/
 |---|---|---|
 | **1. Rechenkern** | Inhalt als Daten für alle 39 Fähigkeiten und 149 Fragen, Lernstand, Einstufung, Auswahl, Inhaltsprüfung, Simulation. Noch kein Bild. | Simulation zeigt, wie lange Kinder bis zum Meistern brauchen. |
 | **2. UI-Gestaltung** | Bildstil, Farben, Figuren zur Auswahl, Eule, Stimme. | [Gestaltungsleitfaden](gestaltung.md) und Entwürfe in `entwurf/` zum Freigeben. |
-| **3. Picknick als Prototyp** | Grundgerüst, Profil, Karte mit einem Ort, Picknick vollständig, Sprachausgabe des Geräts. | Spielbar auf dem Handy, Test mit einigen Kindern. |
+| **3. Picknick als Prototyp** | Grundgerüst, Profil, Karte mit einem Ort, Picknick, Sprachausgabe des Geräts. Teil 1 ist gebaut: 28 Fragen aus den ersten fünf Handlungen (siehe [prototyp.md](prototyp.md)). Teil 2: die übrigen sieben Handlungen. | Spielbar auf dem Handy, Test mit einigen Kindern. |
 | **4. Nachschärfen** | Was der Test zeigt, in UX-Leitfaden und Bauplan übernehmen. | |
 | **5. Weitere Orte** | Ein Ort pro Pull Request: Würfelspiel, Tisch decken, Perlen, Spielplatz, Teich, Bauecke. | |
 | **6. Ton und Elternbereich** | Echte Aufnahmen, Elternbereich vollständig. | Erste Version für Familien. |

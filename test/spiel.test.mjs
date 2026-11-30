@@ -1,0 +1,49 @@
+// Sitzungen und der Zuschnitt des Orts auf gebaute Fragen.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { inhalt } from '../inhalt/index.js';
+import { neuerStand, beendeSitzung, STUNDE } from '../js/lernstand.js';
+import { sitzungsLage, gebauterOrt } from '../js/spiel.js';
+import { KANN } from '../js/orte/picknick.js';
+import { lade, speichere, leer } from '../js/speicher.js';
+
+const MIN = 60000;
+
+test('Sitzung: eine offene läuft weiter, nach ihrem Ende gilt die Pause von einer Stunde', () => {
+  const s = neuerStand({ figur: 'dino', alter: 4 });
+  const erste = sitzungsLage(s, 0, 10 * MIN);
+  assert.deepEqual(erste, { id: 's1', endeUm: 10 * MIN });
+  assert.deepEqual(sitzungsLage(s, 4 * MIN, 10 * MIN), erste, 'zur Karte und zurück: dieselbe Sitzung');
+  assert.equal(sitzungsLage(s, 30 * MIN, 10 * MIN), null, 'Zeit um, Pause läuft');
+  assert.equal(s.sitzungen[0].ende, 10 * MIN, 'die liegen gelassene Sitzung wird geschlossen');
+  assert.equal(sitzungsLage(s, 10 * MIN + STUNDE - 1, 10 * MIN), null);
+  assert.equal(sitzungsLage(s, 10 * MIN + STUNDE, 10 * MIN).id, 's2');
+});
+
+test('Sitzung: ordentlich beendet, dann eine Stunde Pause', () => {
+  const s = neuerStand({ figur: 'dino', alter: 4 });
+  sitzungsLage(s, 0, 10 * MIN);
+  beendeSitzung(s, 9 * MIN);
+  assert.equal(sitzungsLage(s, 20 * MIN, 10 * MIN), null);
+  assert.ok(sitzungsLage(s, 9 * MIN + STUNDE, 10 * MIN));
+});
+
+test('Der gebaute Ort enthält nur Fragen, die es gibt, und keine leeren Handlungen', () => {
+  const ort = gebauterOrt(inhalt.ort.picknick, KANN);
+  const fragen = ort.handlungen.flatMap((h) => h.fragen);
+  assert.ok(fragen.length >= 28);
+  for (const f of fragen) assert.ok(KANN.includes(f));
+  for (const h of ort.handlungen) assert.ok(h.fragen.length > 0);
+  assert.equal(inhalt.ort.picknick.handlungen.length, 12, 'der Inhalt selbst bleibt unverändert');
+});
+
+test('Speicher: lesen, schreiben, unlesbarer Stand', () => {
+  const lager = { daten: {}, getItem(k) { return this.daten[k] ?? null; }, setItem(k, v) { this.daten[k] = v; } };
+  assert.deepEqual(lade(lager), leer());
+  const d = leer();
+  d.profile.push({ figur: 'dino', zweite: false, stand: neuerStand({ figur: 'dino', alter: 4 }) });
+  speichere(d, lager);
+  assert.deepEqual(lade(lager), d);
+  lager.daten.eulentour = '{kaputt';
+  assert.deepEqual(lade(lager), leer());
+});

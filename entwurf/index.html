@@ -47,7 +47,7 @@
 
   <h2>3. Picknick: Das Kind ist dran und handelt</h2>
   <figure><div class="bild" id="szene1"></div>
-  <figcaption><b>Die Eule sagt: „Die Eule hat Hunger. Gib ihr drei Kekse.“</b> Der Hintergrund ist blass, die Kekse sind kräftig und leuchten. Der Boden unter der Figur des Kindes leuchtet: Du bist dran. Unten in der Mitte das Fertig-Zeichen.</figcaption></figure>
+  <figcaption><b>Die Eule sagt: „Die Eule hat Hunger. Gib ihr drei Kekse.“</b> Der Hintergrund ist blass, die Kekse sind kräftig und leuchten. Die Teller sind viereckig und haben zehn Plätze in zwei Fünferreihen. Der Boden unter der Figur des Kindes leuchtet: Du bist dran. Unten in der Mitte das Fertig-Zeichen.</figcaption></figure>
 
   <h2>4. Picknick: Vorhersagen mit Auswahl aus drei</h2>
   <figure><div class="bild" id="szene2"></div>
@@ -69,7 +69,7 @@
 </main>
 
 <script type="module">
-import { FARBEN, FIGUREN, SPIELFIGUREN, figur, figurSvg, keks, teller, daumen, kartenzeichen, punktkarte } from './bilder.js';
+import { FARBEN, FIGUREN, SPIELFIGUREN, figur, figurSvg, keks, zehnerteller, daumen, kartenzeichen, punktkarte } from '../js/bilder.js';
 
 const $ = (id) => document.getElementById(id);
 const F = FARBEN;
@@ -99,12 +99,15 @@ const korb = (x, y, kekse) => `
   <ellipse cx="${x}" cy="${y}" rx="150" ry="30" fill="#B98F58"/><ellipse cx="${x}" cy="${y}" rx="132" ry="22" fill="#8F6B3E"/>
   ${kekse}`;
 
+const tellerEule = zehnerteller(520, 720, 30);
+const tellerKind = zehnerteller(1080, 720, 30);
+
 // ---------- Szene 1: Gib der Eule drei Kekse
 const kekseImKorb = [[-88, -6], [-44, -18], [0, -8], [44, -18], [88, -6]].map(([dx, dy]) => keks(800 + dx, 560 + dy, 30, true)).join('');
 $('szene1').innerHTML = svg(`${wiese}${decke}
   ${korb(800, 560, kekseImKorb)}
-  ${teller(520, 730, 120)}${keks(486, 722, 32)}${keks(556, 730, 32)}
-  ${teller(1080, 730, 120)}
+  ${tellerEule.bild}${keks(...tellerEule.plaetze[0], 28)}${keks(...tellerEule.plaetze[1], 28)}
+  ${tellerKind.bild}
   ${an(60, 440, 1.6, figur('eule'))}
   ${an(1220, 440, 1.6, figur('einhorn', { dran: true }))}
   ${daumen(800, 800, 62)}
@@ -112,13 +115,13 @@ $('szene1').innerHTML = svg(`${wiese}${decke}
 
 // ---------- Szene 2: Vorhersagen
 const serviette = (x, y) => `
-  <ellipse cx="${x}" cy="${y}" rx="150" ry="80" fill="${F.leuchten}" opacity=".7"/>
-  <path d="M${x - 120} ${y + 30} Q${x - 110} ${y - 70} ${x} ${y - 60} Q${x + 110} ${y - 70} ${x + 120} ${y + 30} Q${x + 60} ${y + 50} ${x} ${y + 40} Q${x - 60} ${y + 50} ${x - 120} ${y + 30} Z" fill="#F7F3EA" stroke="#D9D2C3" stroke-width="4"/>
-  <path d="M${x - 60} ${y - 40} Q${x - 50} ${y} ${x - 70} ${y + 34} M${x + 50} ${y - 44} Q${x + 44} ${y} ${x + 64} ${y + 34}" fill="none" stroke="#D9D2C3" stroke-width="4" stroke-linecap="round"/>`;
+  <rect x="${x - 200}" y="${y - 96}" width="400" height="200" rx="44" fill="${F.leuchten}" opacity=".7"/>
+  <path d="M${x - 184} ${y + 76} Q${x - 190} ${y - 80} ${x} ${y - 76} Q${x + 190} ${y - 80} ${x + 184} ${y + 76} Q${x + 80} ${y + 96} ${x} ${y + 86} Q${x - 80} ${y + 96} ${x - 184} ${y + 76} Z" fill="#F7F3EA" stroke="#D9D2C3" stroke-width="4"/>
+  <path d="M${x - 90} ${y - 50} Q${x - 76} ${y + 10} ${x - 104} ${y + 60} M${x + 76} ${y - 54} Q${x + 66} ${y + 10} ${x + 96} ${y + 60}" fill="none" stroke="#D9D2C3" stroke-width="4" stroke-linecap="round"/>`;
 $('szene2').innerHTML = svg(`${wiese}${decke}
   ${korb(800, 540, '')}
-  ${teller(520, 730, 120)}${serviette(520, 716)}
-  ${teller(1080, 730, 120)}
+  ${tellerEule.bild}${serviette(520, 716)}
+  ${tellerKind.bild}
   ${an(60, 440, 1.6, figur('eule'))}
   ${keks(300, 640, 30)}
   ${an(1220, 440, 1.6, figur('dino', { dran: true }))}

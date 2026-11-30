@@ -1,11 +1,11 @@
-// Entwurf der Figuren und Zeichen (docs/gestaltung.md). Alles ist Vektorgrafik
+// Figuren, Dinge und Zeichen (docs/gestaltung.md). Alles ist Vektorgrafik
 // aus wenigen flachen Formen, damit es klein bleibt und auf jedem Handy scharf ist.
 
 export const FARBEN = {
   // Hintergrund: ruhig und blass, damit das Gemeinte auffällt (Konzept 14).
   himmel: '#DCEEF5', wiese: '#CFE5BE', wieseDunkel: '#B9D6A4', holz: '#E8D5B5', decke: '#F6EBD9', deckeStreifen: '#EBD9BF',
   // Zähldinge und alles, was gemeint ist: kräftig.
-  keks: '#C98A4B', keksPunkt: '#6B4226', teller: '#FFFFFF', tellerRand: '#C9D3DC',
+  keks: '#C98A4B', keksPunkt: '#6B4226', teller: '#FFFFFF', tellerRand: '#C9D3DC', tellerFeld: '#EEF1F4',
   // Zeichen
   leuchten: '#FFD23F', fertig: '#3DAA6D', tinte: '#2F3440', papier: '#FFFDF8',
   // Musterfarben: auch bei Rot-Grün-Schwäche unterscheidbar, immer zusammen mit einer Form.
@@ -40,7 +40,7 @@ const ZEICHNUNG = {
     <path d="M46 52 L40 16 L78 40 Z M154 52 L160 16 L122 40 Z" fill="${f.dunkel}"/>
     <ellipse cx="100" cy="82" rx="62" ry="54" fill="${f.koerper}"/>
     <circle cx="74" cy="84" r="29" fill="${f.hell}"/><circle cx="126" cy="84" r="29" fill="${f.hell}"/>
-    ${auge(76, 84, 13)}${auge(124, 84, 13)}
+    ${f.schlaeft ? `<path d="M62 86 q14 12 28 0 M110 86 q14 12 28 0" fill="none" stroke="${T}" stroke-width="5" stroke-linecap="round"/>` : auge(76, 84, 13) + auge(124, 84, 13)}
     <path d="M90 98 L110 98 L100 116 Z" fill="${f.akzent}"/>
     <path d="M70 222 q8 -12 16 0 M114 222 q8 -12 16 0" fill="none" stroke="${f.akzent}" stroke-width="8" stroke-linecap="round"/>`,
 
@@ -145,9 +145,9 @@ export const SPIELFIGUREN = ['einhorn', 'dino', 'baer', 'hase', 'katze', 'robote
 
 // Zeichnet eine Figur als Gruppe im Raster 200 × 240.
 // zweite: zweite Farbe für Geschwister; tuch: Farbe des Halstuchs; dran: leuchtender Boden.
-export function figur(id, { zweite = false, tuch = null, dran = false } = {}) {
+export function figur(id, { zweite = false, tuch = null, dran = false, schlaeft = false } = {}) {
   const def = FIGUREN[id];
-  const farben = { ...def.farben, ...(zweite ? def.zweite : {}) };
+  const farben = { ...def.farben, ...(zweite ? def.zweite : {}), schlaeft };
   const boden = dran
     ? `<ellipse cx="100" cy="228" rx="88" ry="16" fill="${FARBEN.leuchten}" opacity=".85"/>`
     : `<ellipse cx="100" cy="228" rx="64" ry="9" fill="#000" opacity=".1"/>`;
@@ -172,6 +172,18 @@ export function teller(x, y, r = 110) {
   return `<ellipse cx="${x}" cy="${y + 6}" rx="${r}" ry="${r * 0.5}" fill="#000" opacity=".08"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.5}" fill="${FARBEN.teller}" stroke="${FARBEN.tellerRand}" stroke-width="4"/><ellipse cx="${x}" cy="${y}" rx="${r * 0.7}" ry="${r * 0.33}" fill="none" stroke="${FARBEN.tellerRand}" stroke-width="2" opacity=".6"/>`;
 }
 
+// Viereckiger Teller als Zehnerfeld: zehn feste Plätze in zwei Reihen zu je fünf.
+// Meldet das Bild und die Mittelpunkte der Plätze.
+export function zehnerteller(x, y, r = 30) {
+  const dx = r * 2.2;
+  const b = dx * 5 + r * 0.5;
+  const h = dx * 2 + r * 0.5;
+  const plaetze = [];
+  for (let z = 0; z < 2; z += 1) for (let s = 0; s < 5; s += 1) plaetze.push([x + (s - 2) * dx, y + (z - 0.5) * dx]);
+  const bild = `<rect x="${x - b / 2}" y="${y - h / 2 + 6}" width="${b}" height="${h}" rx="${r * 0.8}" fill="#000" opacity=".08"/><rect x="${x - b / 2}" y="${y - h / 2}" width="${b}" height="${h}" rx="${r * 0.8}" fill="${FARBEN.teller}" stroke="${FARBEN.tellerRand}" stroke-width="4"/>${plaetze.map(([px, py]) => `<circle cx="${px}" cy="${py}" r="${r - 2}" fill="${FARBEN.tellerFeld}"/>`).join('')}`;
+  return { bild, plaetze };
+}
+
 // Fertig-Zeichen: überall derselbe grüne Knopf mit Daumen (UX 4).
 export function daumen(x, y, r = 70, { runter = false, farbe = FARBEN.fertig } = {}) {
   const s = r / 70;
@@ -189,10 +201,25 @@ export function kartenzeichen(x, y, g = 110) {
     <circle cx="${g * 0.52}" cy="${g * 0.46}" r="${g * 0.07}" fill="#F25F5C"/></g>`;
 }
 
-// Punktbild wie auf dem Würfel, als Antwortkarte (E6).
-export function punktkarte(x, y, n, g = 190, gewaehlt = false) {
-  const lage = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[n];
-  const punkte = lage.map(([dx, dy]) => `<circle cx="${x + g / 2 + dx * g * 0.24}" cy="${y + g / 2 + dy * g * 0.24}" r="${g * 0.085}" fill="${FARBEN.tinte}"/>`).join('');
-  const rand = gewaehlt ? `stroke="${FARBEN.leuchten}" stroke-width="12"` : `stroke="${FARBEN.tinte}" stroke-opacity=".15" stroke-width="3"`;
-  return `<rect x="${x + 4}" y="${y + 8}" width="${g}" height="${g}" rx="${g * 0.18}" fill="#000" opacity=".1"/><rect x="${x}" y="${y}" width="${g}" height="${g}" rx="${g * 0.18}" fill="${FARBEN.papier}" ${rand}/>${punkte}`;
+// Punktbild als Antwortkarte (E6): bis sechs wie auf dem Würfel, darüber in Fünferreihen.
+const WUERFEL = { 0: [], 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
+
+function kartenrahmen(x, y, g) {
+  return `<rect x="${x + 4}" y="${y + 8}" width="${g}" height="${g}" rx="${g * 0.18}" fill="#000" opacity=".1"/><rect class="rahmen" x="${x}" y="${y}" width="${g}" height="${g}" rx="${g * 0.18}" fill="${FARBEN.papier}" stroke="${FARBEN.tinte}" stroke-opacity=".15" stroke-width="3"/>`;
+}
+
+export function punktkarte(x, y, n, g = 190) {
+  let punkte;
+  if (n <= 6) {
+    punkte = WUERFEL[n].map(([dx, dy]) => `<circle cx="${x + g / 2 + dx * g * 0.24}" cy="${y + g / 2 + dy * g * 0.24}" r="${g * 0.085}" fill="${FARBEN.tinte}"/>`).join('');
+  } else {
+    punkte = Array.from({ length: n }, (_, i) => `<circle cx="${x + g * (0.16 + 0.17 * (i % 5))}" cy="${y + g * (i < 5 ? 0.38 : 0.62)}" r="${g * 0.065}" fill="${FARBEN.tinte}"/>`).join('');
+  }
+  return kartenrahmen(x, y, g) + punkte;
+}
+
+// Antwortkarte mit einem Bild, etwa einer Figur. inhalt wird im Raster 200 × 240 gezeichnet.
+export function bildkarte(x, y, inhalt, g = 190) {
+  const s = (g * 0.8) / 240;
+  return `${kartenrahmen(x, y, g)}<g transform="translate(${x + g / 2 - 100 * s} ${y + g * 0.1}) scale(${s})">${inhalt}</g>`;
 }

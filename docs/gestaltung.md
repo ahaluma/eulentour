@@ -55,6 +55,7 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 - **Die Bühne liegt in der Mitte:** die Decke mit Korb und Tellern. Dort passiert alles.
 - **Der Himmel bleibt frei.** Dort erscheinen die Antworten, wenn es welche gibt.
 - **Nur was gemeint ist, leuchtet** (12): hier die Kekse im Korb.
+- **Die Teller sind viereckig und haben zehn feste Plätze,** zwei Reihen zu je fünf. So sieht ein Kind auf einen Blick, dass eine Reihe fünf ist und beide zusammen zehn, und es sieht, wie viele Plätze noch frei sind. Das ist das Zehnerfeld aus der Grundschule. Es gilt in allen Orten, wo Dinge auf einem Platz gesammelt werden.
 
 ![Picknick, Vorhersagen](gestaltung/szene2.png)
 
