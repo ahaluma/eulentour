@@ -239,7 +239,7 @@ fragen['Z21·Pr'] = ({ zufall: z }) => {
   const fehler = muenze(z) ? null : muenze(z) ? 'aus' : 'doppelt';
   const stelle = zw(z, 2, n - 2);
   return {
-    form: 'JN', richtig: fehler === null, kurz: 'Jeden einmal gezählt?',
+    form: 'JN', richtig: fehler === null, kurz: 'Richtig gezählt?',
     async vor(s, e) {
       s.zeigeMoebel(['platte', 'teller']);
       const liste = s.lege('zwanzig', n);
@@ -256,7 +256,7 @@ fragen['Z21·Pr'] = ({ zufall: z }) => {
           s.leuchte(liste[i], false);
         }
       }
-      await e.sag('Jeden einmal gezählt?');
+      await e.sag('Richtig gezählt?');
     },
     async nach(s, e) {
       for (const k of s.auf('zwanzig')) s.markiere(k, false);

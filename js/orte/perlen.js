@@ -468,10 +468,10 @@ fragen['M7·Ma'] = ({ zufall: z }) => {
   const m = langeKette(z);
   const anfang = Array.from({ length: m.p }, (_, i) => i + 1); // die ersten Perlen der Kette
   return {
-    form: 'H', kurz: 'Tipp das Stück an, das immer wieder kommt.',
+    form: 'H', kurz: 'Was kommt immer wieder? Tipp es an.',
     async vor(s, e) {
       s.stelle(kette(m.lang, UNTEN, true));
-      await e.sag('Tipp das Stück an, das immer wieder kommt.');
+      await e.sag('Was kommt immer wieder? Tipp es an.');
     },
     async tu(s) {
       s.tipp = anfang;

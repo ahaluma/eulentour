@@ -503,10 +503,10 @@ fragen['G5·Ma'] = ({ zufall: z }) => {
   const n = zw(z, 3, 7);
   const szene = (k) => [moebel(n, MESS), ...kloetze(k, n, MESS), KISTE];
   return {
-    form: 'H', kurz: 'Tipp auf die Kiste. Leg Klötze an die ganze Bank.',
+    form: 'H', kurz: 'Klötze an die ganze Bank! Tipp auf die Kiste.',
     async vor(s, e) {
       s.stelle(szene(0));
-      await e.sag('Wie lang ist die Bank? Tipp auf die Kiste.');
+      await e.sag('Klötze an die ganze Bank! Tipp auf die Kiste.');
     },
     async tu(s) {
       let k = 0;

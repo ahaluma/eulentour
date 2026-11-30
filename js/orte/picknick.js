@@ -256,7 +256,7 @@ fragen['Z4·Pr'] = ({ zufall: z, raum }) => {
   const fehler = muenze(z) ? null : muenze(z) ? 'aus' : 'doppelt';
   const stelle = zw(z, 0, n - 1);
   return {
-    form: 'JN', richtig: fehler === null, kurz: 'Jeden einmal gezählt?',
+    form: 'JN', richtig: fehler === null, kurz: 'Richtig gezählt?',
     async vor(s, e) {
       const liste = s.lege('korb', n, { wackel: 16, zufall: z });
       await e.sag('Ich zähle.');
@@ -272,7 +272,7 @@ fragen['Z4·Pr'] = ({ zufall: z, raum }) => {
           s.leuchte(liste[i], false);
         }
       }
-      await e.sag('Jeden einmal gezählt?');
+      await e.sag('Richtig gezählt?');
     },
     async nach(s, e) {
       for (const k of s.auf('korb')) s.markiere(k, false);
@@ -799,7 +799,7 @@ fragen['Z14·Ma'] = ({ zufall: z, raum }) => {
   const a = zw(z, 1, n - 1);
   const anders = a > 1 ? a - 1 : a + 1;
   return {
-    form: 'H', kurz: 'Leg alle Kekse anders hin.',
+    form: 'H', kurz: 'Verteil die Kekse anders auf die Teller.',
     async vor(s, e) {
       s.lege('eule', a);
       s.lege('kind', n - a);
@@ -807,7 +807,7 @@ fragen['Z14·Ma'] = ({ zufall: z, raum }) => {
       await e.sag(`${gross(zahl(a))} und ${zahl(n - a)}.`);
       await s.gib('eule', 'korb', a);
       await s.gib('kind', 'korb', n - a);
-      await e.sag('Jetzt du: anders!');
+      await e.sag('Jetzt du! Verteil die Kekse anders.');
     },
     async tu(s) {
       await s.verteile('korb', ['eule', 'kind']);
@@ -1003,12 +1003,12 @@ function weiter(z) {
 fragen['Z18·Ma'] = ({ zufall: z }) => {
   const w = weiter(z);
   return {
-    form: 'H', kurz: 'Zähl weiter: Tipp die anderen an.',
+    form: 'H', kurz: 'Zähl weiter: Tipp die Kekse im Korb an.',
     async vor(s, e) {
       s.lege('eule', w.m);
       s.decke('eule', true, { schild: w.m });
       s.lege('korb', w.k);
-      await e.sag(`${gross(zahl(w.m))} sind versteckt. Zähl weiter: Tipp die anderen an.`);
+      await e.sag(`${gross(zahl(w.m))} unter der Serviette. Zähl weiter: Tipp die Kekse im Korb an.`);
     },
     async tu(s, e) {
       let dazu = 0;
@@ -1091,10 +1091,10 @@ fragen['G4·Vo'] = ({ zufall: z }) => {
   const hoehen = muenze(z) ? [0.12, FLACH, HOCH] : [FLACH, 0.55, HOCH];
   return {
     form: 'A3', karten: hoehen.map((h) => ({ bild: becher(BREIT, h) })), richtig: hoehen.indexOf(FLACH),
-    kurz: 'Ich schütte um. Wie hoch dann?',
+    kurz: 'Ich schütte um. Wie hoch steht der Saft dann?',
     async vor(s, e) {
       s.zeigeDinge([becher(SCHMAL, HOCH), becher(BREIT, 0)]);
-      await e.sag('Ich schütte um. Wie hoch dann?');
+      await e.sag('Ich schütte um. Wie hoch steht der Saft dann?');
     },
     async nach(s, e) {
       s.zeigeDinge([becher(SCHMAL, 0), becher(BREIT, FLACH)]);
