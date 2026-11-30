@@ -259,7 +259,7 @@ eulentour/
 
 - **Inhaltsprüfung** (`pruefe-inhalt.mjs`): Jede Fähigkeit hat ihre Fragen, jede Frage mindestens einen Ort, jede Zahl-Fähigkeit mindestens zwei Orte, alle Vorstufen existieren und bilden keinen Kreis, jede Fähigkeit kann gemeistert werden.
 - **Regeltests** für Lernstand, Einstufung und Auswahl, mit dem in Node eingebauten Testwerkzeug, ohne zusätzliche Pakete.
-- **Aufwand im Blick:** Jede Fähigkeit braucht bis zum Meistern mindestens neun gewertete Antworten in zwei Sitzungen. Bei 63 Lernschritten sind das für ein Kind, das bei null anfängt, mindestens etwa 600 Fragen. Die [Simulation](simulation.md) kommt auf 1100 bis 1700 Fragen in 43 bis 65 Sitzungen und nennt Vorschläge, das zu verkürzen.
+- **Aufwand im Blick:** Jede Fähigkeit braucht bis zum Meistern mindestens neun gewertete Antworten in zwei Sitzungen. Bei 63 Lernschritten sind das für ein Kind, das bei null anfängt, mindestens etwa 600 Fragen. Die [Simulation](simulation.md) kommt auf 1300 bis 1600 Fragen in 49 bis 59 Sitzungen und nennt Vorschläge, das zu verkürzen.
 - **Simulierte Kinder** (`simuliere.mjs`): Kinder mit verschiedenen Startständen und Lerntempo spielen viele Sitzungen. Gemessen werden Fragen und Minuten bis zum Meistern jeder Fähigkeit, die Erfolgsquote pro Sitzung und ob ein Kind irgendwo festhängt.
 - **Leistung:** Der erste Ort wird auf einem günstigen Android-Handy gemessen, Ziel ist eine Reaktion unter 0,1 Sekunden (UX 4).
 - **Alle Prüfungen laufen vor jedem Pull Request,** auch als GitHub-Aktion.
