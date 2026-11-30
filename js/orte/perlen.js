@@ -561,7 +561,7 @@ fragen['Z8·Vo'] = ({ zufall: z, raum, kind }) => {
   const eule = figur('eule');
   const beide = `<g transform="translate(-14 60) scale(.56)">${eule}</g><g transform="translate(102 60) scale(.56)">${kind}</g>`;
   return {
-    form: 'A3', kurz: 'Wer hat mehr? Oder gleich viele?',
+    form: 'A3', kurz: 'Wer hat mehr? Oder sind es gleich viele?',
     karten: [{ bild: eule }, { bild: beide }, { bild: kind }],
     richtig: m.eule > m.kind ? 0 : m.eule === m.kind ? 1 : 2,
     async vor(s, e) {
@@ -575,7 +575,7 @@ fragen['Z8·Vo'] = ({ zufall: z, raum, kind }) => {
         await e.sag(p === 'eule' ? 'Meine Perlen:' : 'Deine Perlen:');
         for (let i = 1; i <= m[p]; i += 1) await e.sag(zahl(i));
       }
-      await e.sag('Wer hat mehr? Oder gleich viele?');
+      await e.sag('Wer hat mehr? Oder sind es gleich viele?');
     },
     async nach(s, e) {
       s.decke('eule', false);

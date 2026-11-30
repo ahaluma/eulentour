@@ -36,3 +36,24 @@ test('Die Kurzform jeder Frage hat höchstens 10 Wörter', async () => {
     }
   }
 });
+
+// Eine Frage braucht ein Verb, sonst klingt sie beim Vorlesen nicht wie eine Frage. Sie beginnt mit
+// dem Verb („Ist alles richtig?“) oder mit einem Fragewort, auf das gleich das Verb folgt oder das ein Verb im Satz hat.
+const FRAGEWORT = /^(Wie|Wer|Was|Wo|Wovon|Welche[rs]?) /;
+const VERB_VORN = /^(Ist|Sind|Stimmt|Passt|Habe|Bin|Bist|Machen|Brauche|Oder sind) /;
+const VERB = /\b(ist|sind|war|waren|hat|hast|haben|kommt|kommen|passt|passen|fehlt|fehlen|steht|stehen|sitzen|sieht|geht|gilt|reicht|füllt|füllen|muss|lande|landest|bekommt|brauchen)\b/;
+
+test('Jede Frage ist ein ganzer Fragesatz mit Verb', () => {
+  const dateien = [...orte.map((d) => new URL(d, ordner)), new URL('../js/spiel.js', import.meta.url)];
+  let gezaehlt = 0;
+  for (const datei of dateien) {
+    const zeilen = readFileSync(datei, 'utf8').split('\n').filter((z) => !/^\s*\/\//.test(z));
+    for (const zeile of zeilen) {
+      for (const [, frage] of zeile.matchAll(/(?:['`]|[.!?] )([A-ZÄÖÜ][^.!?'"`]*[^ .!?'"`]\?)(?=['` ])/g)) {
+        gezaehlt += 1;
+        assert.ok(VERB_VORN.test(frage) || (FRAGEWORT.test(frage) && VERB.test(frage)), `${datei.pathname.split('/').pop()}: „${frage}“ hat kein Verb`);
+      }
+    }
+  }
+  assert.ok(gezaehlt > 100, `nur ${gezaehlt} Fragen gefunden`);
+});

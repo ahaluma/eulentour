@@ -27,11 +27,11 @@ const BUCHTEN = ['teich', 'teller'];
 fragen['Z6·Er'] = ({ zufall: z, raum }) => {
   const n = anzahl(z, raum);
   return {
-    form: 'A3', ...optionen(n), kurz: 'Wie viele Enten auf dem Teich?',
+    form: 'A3', ...optionen(n), kurz: 'Wie viele Enten sind auf dem Teich?',
     async vor(s, e) {
       s.zeigeMoebel(TEICH);
       s.lege('korb', n, { wackel: 26, zufall: z, slots: mische(z, [...Array(12).keys()]) });
-      await e.sag('Wie viele Enten auf dem Teich?');
+      await e.sag('Wie viele Enten sind auf dem Teich?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel(TEICH);
@@ -113,7 +113,7 @@ fragen['Z14·An'] = ({ zufall: z, raum }) => {
 fragen['Z16·Er'] = ({ zufall: z, raum }) => {
   const r = rechnung(z, 'Z16', raum);
   return {
-    form: 'A3', ...optionen(r.ergebnis, [r.start, r.k, r.ergebnis + 1]), kurz: 'Wie viele Enten jetzt auf dem Teich?',
+    form: 'A3', ...optionen(r.ergebnis, [r.start, r.k, r.ergebnis + 1]), kurz: 'Wie viele Enten sind jetzt auf dem Teich?',
     async vor(s, e) {
       s.zeigeMoebel(TEICH);
       s.lege('korb', r.start);
@@ -121,7 +121,7 @@ fragen['Z16·Er'] = ({ zufall: z, raum }) => {
       for (const k of s.lege('korb', r.k)) s.leuchte(k, true);
       await s.warte(900);
       s.leuchteAlle('korb', false);
-      await e.sag('Wie viele Enten jetzt auf dem Teich?');
+      await e.sag('Wie viele Enten sind jetzt auf dem Teich?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel(TEICH);
@@ -133,13 +133,13 @@ fragen['Z16·Er'] = ({ zufall: z, raum }) => {
 fragen['Z17·Er'] = ({ zufall: z, raum }) => {
   const r = rechnung(z, 'Z17', raum);
   return {
-    form: 'A3', ...optionen(r.ergebnis, [r.start, r.k, r.ergebnis + 1]), kurz: 'Wie viele Enten jetzt auf dem Teich?',
+    form: 'A3', ...optionen(r.ergebnis, [r.start, r.k, r.ergebnis + 1]), kurz: 'Wie viele Enten sind jetzt auf dem Teich?',
     async vor(s, e) {
       s.zeigeMoebel(TEICH);
       s.lege('korb', r.start);
       await e.sag('Schau!');
       await s.iss('korb', r.k, [1500, 60]);
-      await e.sag('Wie viele Enten jetzt auf dem Teich?');
+      await e.sag('Wie viele Enten sind jetzt auf dem Teich?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel(TEICH);

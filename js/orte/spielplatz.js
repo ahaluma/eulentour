@@ -134,14 +134,14 @@ const VOEGEL = ['Ein Vogel', 'Vögel'];
 fragen['Z16·An'] = ({ zufall: z, raum }) => {
   const r = rechnung(z, 'Z16', raum);
   return {
-    form: 'A3', ...optionen(r.ergebnis, [r.start, r.k, r.ergebnis + 1]), kurz: 'Wie viele Kinder jetzt auf der Bank?',
+    form: 'A3', ...optionen(r.ergebnis, [r.start, r.k, r.ergebnis + 1]), kurz: 'Wie viele Kinder sitzen jetzt auf der Bank?',
     async vor(s, e) {
       s.zeigeMoebel(['bank']);
       s.lege('reihe', r.start);
       s.lege('korb', r.k);
       await e.sag('Schau!');
       await s.gib('korb', 'reihe', r.k);
-      await e.sag('Wie viele Kinder jetzt auf der Bank?');
+      await e.sag('Wie viele Kinder sitzen jetzt auf der Bank?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel(['bank']);
@@ -153,13 +153,13 @@ fragen['Z16·An'] = ({ zufall: z, raum }) => {
 fragen['Z17·An'] = ({ zufall: z, raum }) => {
   const r = rechnung(z, 'Z17', raum);
   return {
-    form: 'A3', ...optionen(r.ergebnis, [r.start, r.k, r.ergebnis + 1]), kurz: 'Wie viele Vögel jetzt auf dem Zaun?',
+    form: 'A3', ...optionen(r.ergebnis, [r.start, r.k, r.ergebnis + 1]), kurz: 'Wie viele Vögel sitzen jetzt auf dem Zaun?',
     async vor(s, e) {
       s.zeigeMoebel(['zaun']);
       s.lege('reihe', r.start, { art: 'vogel' });
       await e.sag('Schau!');
       await s.iss('reihe', r.k, [1500, 60]);
-      await e.sag('Wie viele Vögel jetzt auf dem Zaun?');
+      await e.sag('Wie viele Vögel sitzen jetzt auf dem Zaun?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel(['zaun']);
@@ -266,14 +266,14 @@ fragen['Z10·Pr'] = ({ zufall: z }) => {
   const n = zw(z, 1, 10 - m - 1);
   const geht = muenze(z) ? m : m + 1;
   return {
-    form: 'JN', richtig: geht === m, kurz: `Ich würfle ${zahl(m)}. Richtig gehüpft?`,
+    form: 'JN', richtig: geht === m, kurz: `Ich würfle ${zahl(m)}. Bin ich richtig gehüpft?`,
     async vor(s, e) {
       s.zeigeBahn({ eule: n });
       s.leuchteFeld(n, true);
       s.zeigeKarten([{ punkte: m }]);
       await e.sag(`Ich würfle ${zahl(m)}.`);
       await s.huepfe('eule', geht, false);
-      await e.sag('Richtig gehüpft?');
+      await e.sag('Bin ich richtig gehüpft?');
     },
     async nach(s, e) {
       s.stelleStein('eule', n);

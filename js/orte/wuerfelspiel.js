@@ -66,12 +66,12 @@ function aufEinenBlick(von, bis) {
     const n = zw(z, von, bis);
     const zahlen = bis <= 3 ? [1, 2, 3] : [n === 4 ? 6 : n - 1, n, n === 6 ? 4 : n + 1].sort((a, b) => a - b);
     return {
-      form: 'A3', richtig: zahlen.indexOf(n), kurz: 'Wie viele Punkte auf dem Würfel?',
+      form: 'A3', richtig: zahlen.indexOf(n), kurz: 'Wie viele Punkte sind auf dem Würfel?',
       // Die Karten zeigen die Punkte in einer Reihe, nicht als Würfelbild: Sonst vergliche das Kind nur zwei gleiche Bilder.
       karten: zahlen.map((punkte) => ({ punkte, reihe: true })),
       async vor(s, e) {
         await wuerfle(s, e, n);
-        await e.sag('Wie viele Punkte auf dem Würfel?');
+        await e.sag('Wie viele Punkte sind auf dem Würfel?');
       },
       async nach(s, e, ok) {
         s.stelle(GROSS(wuerfel(n)));
@@ -239,7 +239,7 @@ fragen['Z21·Pr'] = ({ zufall: z }) => {
   const fehler = muenze(z) ? null : muenze(z) ? 'aus' : 'doppelt';
   const stelle = zw(z, 2, n - 2);
   return {
-    form: 'JN', richtig: fehler === null, kurz: 'Richtig gezählt?',
+    form: 'JN', richtig: fehler === null, kurz: 'Habe ich richtig gezählt?',
     async vor(s, e) {
       s.zeigeMoebel(['platte', 'teller']);
       const liste = s.lege('zwanzig', n);
@@ -256,7 +256,7 @@ fragen['Z21·Pr'] = ({ zufall: z }) => {
           s.leuchte(liste[i], false);
         }
       }
-      await e.sag('Richtig gezählt?');
+      await e.sag('Habe ich richtig gezählt?');
     },
     async nach(s, e) {
       for (const k of s.auf('zwanzig')) s.markiere(k, false);

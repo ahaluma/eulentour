@@ -63,7 +63,7 @@ Der Ablauf ist immer gleich (20):
 
 **Bei Machen (H)** endet Schritt 3 erst, wenn das Kind fertig ist. Woher das Spiel das weiß:
 - Wenn der fertige Zustand eindeutig ist (alle Becher einmal angetippt), erkennt das Spiel ihn selbst.
-- Wenn das Kind auch zu viel tun könnte (Kekse geben), tippt es auf ein festes **Fertig-Zeichen**: einen runden Weiter-Knopf mit Pfeil. Er ist überall derselbe und sieht anders aus als die Daumen für Ja und Nein. Hat das Kind gehandelt und hält etwa zweieinhalb Sekunden inne, meldet sich der Knopf von selbst: Er leuchtet, und der Pfeil stupst nach rechts. Die ersten drei Male sagt die Eule dazu „Fertig? Dann tipp auf den Pfeil.“ Wartet das Kind danach weiter, tippt die Eule nach 14 Sekunden für das Kind auf den Pfeil.
+- Wenn das Kind auch zu viel tun könnte (Kekse geben), tippt es auf ein festes **Fertig-Zeichen**: einen runden Weiter-Knopf mit Pfeil. Er ist überall derselbe und sieht anders aus als die Daumen für Ja und Nein. Hat das Kind gehandelt und hält etwa zweieinhalb Sekunden inne, meldet sich der Knopf von selbst: Er leuchtet, und der Pfeil stupst nach rechts. Die ersten drei Male sagt die Eule dazu „Bist du fertig? Dann tipp auf den Pfeil.“ Wartet das Kind danach weiter, tippt die Eule nach 14 Sekunden für das Kind auf den Pfeil.
 
 **Bei Vorhersagen** wird das Versteck erst nach der Antwort gelüftet. Das Aufdecken ist Teil der Rückmeldung.
 
@@ -100,6 +100,7 @@ Ein Kind, das nichts tut, verliert nichts, und die Frage zählt nicht für den L
 - **Alles Wichtige wird gesprochen** (11). Es gibt keinen Text, den ein Kind lesen muss.
 - **Keine Hintergrundmusik während einer Frage.** Musik und Geräusche des Ortes werden leiser, sobald die Eule spricht, und schweigen, solange das Kind dran ist.
 - **Ton aus:** Beim Start prüft das Spiel nicht, ob der Ton an ist; es zeigt aber beim ersten Start ein großes Lautsprecher-Bild, bis ein Ton gespielt wurde. Ohne Ton bleibt das Spiel bedienbar, weil das Gemeinte leuchtet und die Eule auf das Ziel zeigt. (Das Lautsprecher-Bild ist im Prototyp noch nicht gebaut.)
+- **Eine Frage ist immer ein ganzer Fragesatz mit Verb.** Sie beginnt mit dem Verb („Ist alles richtig?“, „Habe ich richtig gezählt?“) oder mit einem Fragewort und hat ein Verb („Wie viele Kekse sind auf dem roten Teller?“). Verkürzte Fragen wie „Richtig gezählt?“ oder „Wie viele Kekse zusammen?“ betont die Stimme nicht als Frage. Aufträge und Aussagen dürfen weiter kurz sein. Ein Test prüft das für alle Fragen.
 - **Die Stimme spricht ruhig und deutlich,** in kindgerechtem Tempo, mit kurzen Pausen zwischen Lage und Frage.
 
 ---
