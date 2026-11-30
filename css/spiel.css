@@ -25,6 +25,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--wiese)
 .eulenbild.schaut .kopf { animation: schauen 1.3s ease-in-out; }
 @keyframes heben { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
 .hebt { animation: heben .6s ease-in-out 2; }
+@keyframes winken { 0%, 100% { translate: 0 0; rotate: 0deg; } 25% { translate: 0 -8px; rotate: -6deg; } 75% { translate: 0 -8px; rotate: 6deg; } }
+.besucher { transform-box: fill-box; transform-origin: 50% 100%; animation: winken 1.2s ease-in-out infinite; }
 .karte, .knopf { transition: opacity .2s; }
 
 /* Hochkant: Das Spiel legt sich von selbst quer, auch wenn die Drehsperre an ist (UX 9).
@@ -61,6 +63,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--wiese)
 #eltern .hinweis { color: #5B6170; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pulsiert, .hebt, .schild, .eulenbild .kopf { animation: none !important; }
+  .pulsiert, .hebt, .schild, .eulenbild .kopf, .besucher { animation: none !important; }
   .keks { transition: opacity .3s !important; }
 }

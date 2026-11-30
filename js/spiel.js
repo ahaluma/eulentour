@@ -4,6 +4,7 @@ import { werte, merkeVorgemacht, istOffen, istGemeistert, schluessel, sitzungErl
 import { neueEinstufung } from './einstufung.js';
 import { waehle } from './auswahl.js';
 import { Abbruch } from './buehne.js';
+import { gross } from './sprache.js';
 
 // Zeiten ohne Tippen (UX 5): wiederholen, helfen, Pause anbieten.
 export const STILLE = { wiederholen: 6000, hilfe: 14000, frage: 34000, pause: 42000 };
@@ -40,6 +41,22 @@ export const ORT_SATZ = {
   perlen: ['Wir fädeln Perlen!', 'Schöne Ketten heute!'],
   bauecke: ['Wir bauen!', 'Schön gebaut heute!'],
   teich: ['Wir gehen zum Teich!', 'Schön war es am Teich!'],
+};
+
+// Der Anlass einer Runde (UX 10): ein Grund, warum hier etwas zu tun ist, und ein Abschluss, der ihn einlöst.
+// lang: beim ersten Besuch; kurz: bei jedem weiteren, einmal je Sitzung. zeige: das Bild, solange die Eule
+// davon spricht. ende: der Abschluss, wenn die Sitzung hier endet. Bisher nur das Picknick, als Probe.
+export const ANLASS = {
+  picknick: {
+    lang: (s) => `Wir machen ein Picknick! Gleich kommt ${s.gastName}. Hilfst du mir?`,
+    kurz: (s) => `Gleich kommt ${s.gastName}!`,
+    zeige: (s, an) => s.zeigeBesuch(an),
+    async ende(s, e) {
+      s.zeigeMoebel(['dritt']);
+      for (const platz of ['eule3', 'gast', 'kind3']) s.lege(platz, 2);
+      await e.sag(`${gross(s.gastName)} ist da! Jetzt essen wir Kekse.`);
+    },
+  },
 };
 
 // Wie man antwortet: Das sagt die Eule bei der ersten Frage jeder Antwortform (UX 12).
@@ -109,6 +126,7 @@ export class Spiel {
         beendeSitzung(stand, this.jetzt());
         this.sichere();
         this.s.leere();
+        await ANLASS[this.ort.id]?.ende(this.s, this.eule);
         await this.eule.sag(`${ORT_SATZ[this.ort.id]?.[1] ?? 'Das war schön heute!'} Ich bin müde. Bis bald!`);
         return 'ende';
       }
@@ -178,15 +196,21 @@ export class Spiel {
     this.sichere();
   }
 
-  // Nur beim ersten Besuch eines Orts: ein Satz, worum es hier geht (UX 12).
+  // Beim ersten Besuch eines Orts: ein Satz, worum es hier geht (UX 12). Hat der Ort einen Anlass,
+  // sagt die Eule ihn beim ersten Besuch lang und danach einmal je Sitzung kurz, mit Bild dazu.
   async stelleOrtVor() {
     const gezeigt = (this.stand.profil.gezeigt ??= {});
     const orte = (gezeigt.orte ??= {});
-    const satz = ORT_SATZ[this.ort.id]?.[0];
-    if (!satz || orte[this.ort.id] || this.nurZeigen) return;
-    orte[this.ort.id] = true;
+    const anlass = ANLASS[this.ort.id];
+    const erstesMal = !orte[this.ort.id];
+    const satz = anlass ? (erstesMal ? anlass.lang(this.s) : anlass.kurz(this.s)) : ORT_SATZ[this.ort.id]?.[0];
+    if (!satz || this.nurZeigen) return;
+    if (anlass ? orte[this.ort.id] === this.lage.id : !erstesMal) return;
+    orte[this.ort.id] = anlass ? this.lage.id : true;
     this.sichere();
+    anlass?.zeige(this.s, true);
     await this.eule.sag(satz);
+    anlass?.zeige(this.s, false);
   }
 
   // Die Eule macht eine neue Fähigkeit einmal vor (E31).
