@@ -247,7 +247,8 @@ eulentour/
 │       ├── tisch.js          die Fragen am Küchentisch
 │       ├── spielplatz.js     die Fragen auf dem Spielplatz
 │       ├── wuerfelspiel.js   die Fragen beim Würfelspiel
-│       └── perlen.js         die Fragen beim Perlenfädeln
+│       ├── perlen.js         die Fragen beim Perlenfädeln
+│       └── bauecke.js        die Fragen in der Bauecke
 ├── inhalt/
 │   ├── faehigkeiten.js
 │   ├── fragen.js
@@ -284,7 +285,7 @@ Der Service Worker für offline (`sw.js`) und der Ordner `ton/` kommen mit Meile
 |---|---|---|
 | **1. Rechenkern** | Inhalt als Daten für alle 39 Fähigkeiten und 149 Fragen, Lernstand, Einstufung, Auswahl, Inhaltsprüfung, Simulation. Noch kein Bild. | Simulation zeigt, wie lange Kinder bis zum Meistern brauchen. |
 | **2. UI-Gestaltung** | Bildstil, Farben, Figuren zur Auswahl, Eule, Stimme. | [Gestaltungsleitfaden](gestaltung.md) und Entwürfe in `entwurf/` zum Freigeben. |
-| **3. Picknick als Prototyp** | Grundgerüst, Profil, Karte mit einem Ort, Picknick, Sprachausgabe des Geräts. Gebaut: alle 53 Fragen des Picknicks, dazu der Tisch mit 28 Fragen, der Spielplatz mit 19 Fragen, das Würfelspiel mit 18 Fragen und der Perlentisch mit 40 Fragen (siehe [prototyp.md](prototyp.md)). | Spielbar auf dem Handy, Test mit einigen Kindern. |
+| **3. Picknick als Prototyp** | Grundgerüst, Profil, Karte mit einem Ort, Picknick, Sprachausgabe des Geräts. Gebaut: alle 53 Fragen des Picknicks, dazu der Tisch mit 28 Fragen, der Spielplatz mit 19 Fragen, das Würfelspiel mit 18 Fragen, der Perlentisch mit 40 Fragen und die Bauecke mit 18 Fragen (siehe [prototyp.md](prototyp.md)). | Spielbar auf dem Handy, Test mit einigen Kindern. |
 | **4. Nachschärfen** | Was der Test zeigt, in UX-Leitfaden und Bauplan übernehmen. | |
 | **5. Weitere Orte** | Ein Ort pro Pull Request: Würfelspiel, Tisch decken, Perlen, Spielplatz, Teich, Bauecke. | |
 | **6. Ton und Elternbereich** | Echte Aufnahmen, Elternbereich vollständig. | Erste Version für Familien. |

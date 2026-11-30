@@ -72,6 +72,15 @@ export class Buehne {
         teller: gruppe(teller('eule') + teller('kind')),
         brett: gruppe(`<rect x="310" y="606" width="1010" height="200" rx="30" fill="#000" opacity=".08"/><rect x="310" y="598" width="1010" height="200" rx="30" fill="#8CC6A0" stroke="#6BAA84" stroke-width="6"/>`),
       };
+    } else if (kulisse === 'bauecke') {
+      // Ein Zimmer mit viel Boden und einem Teppich zum Bauen.
+      svg.append(gruppe(`
+        <rect width="1600" height="900" fill="${F.wand}"/>
+        <rect x="1340" y="36" width="200" height="150" rx="16" fill="${F.himmel}" stroke="#fff" stroke-width="14"/><path d="M1440 36 V186 M1340 111 H1540" stroke="#fff" stroke-width="10"/>
+        <rect y="200" width="1600" height="700" fill="${F.boden}"/><rect y="200" width="1600" height="14" fill="#000" opacity=".05"/>`));
+      this.moebel = {
+        teppich: gruppe(`<path d="M360 232 H1240 Q1270 232 1278 260 L1420 850 Q1428 884 1392 884 H208 Q172 884 180 850 L322 260 Q330 232 360 232 Z" fill="#DCEBD3"/><path d="M372 262 H1228 L1372 852 H228 Z" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="4 26" stroke-linecap="round" opacity=".8"/>`),
+      };
     } else if (kulisse === 'spielplatz') {
       const baum = (x, y, g) => `<g transform="translate(${x} ${y}) scale(${g})"><rect x="-10" y="0" width="20" height="70" fill="#B98F58"/><circle cy="-30" r="56" fill="${F.wieseDunkel}"/><circle cx="-34" cy="0" r="34" fill="${F.wieseDunkel}"/><circle cx="34" cy="0" r="34" fill="${F.wieseDunkel}"/></g>`;
       svg.append(gruppe(`
@@ -101,7 +110,7 @@ export class Buehne {
         teller: gruppe(teller('eule') + teller('kind')),
       };
     }
-    this.grundMoebel = { tisch: ['platte', 'schrank', 'teller'], spielplatz: [], wuerfelspiel: ['platte'], perlen: ['platte'] }[kulisse] ?? ['schrank', 'teller'];
+    this.grundMoebel = { tisch: ['platte', 'schrank', 'teller'], spielplatz: [], wuerfelspiel: ['platte'], perlen: ['platte'], bauecke: ['teppich'] }[kulisse] ?? ['schrank', 'teller'];
     svg.append(...Object.values(this.moebel));
     this.zeigeMoebel();
     this.eulenbild = gruppe(`<g transform="translate(10 520) scale(1.45)">${figur('eule')}</g>`, 'eulenbild');
@@ -536,11 +545,17 @@ export class Buehne {
   }
 
   // Wartet auf einen Tipp auf eines der tippbaren Bilder und meldet seine Nummer.
-  async waehleDing({ leuchten = true } = {}) {
+  // fertig: Der Daumen ist auch zu sehen; ein Tipp darauf meldet null.
+  async waehleDing({ leuchten = true, fertig = false } = {}) {
     const els = [...this.dingbilder.children];
     const tippbar = (el) => el.dataset.tippbar === '1';
     if (leuchten) els.forEach((el, i) => tippbar(el) && this.leuchteDing(i, true));
-    const wahl = await this.warteAuf((hoere, ende) => els.forEach((el, i) => tippbar(el) && hoere(el, () => ende(i))));
+    if (fertig) this.fertig.style.display = '';
+    const wahl = await this.warteAuf((hoere, ende) => {
+      els.forEach((el, i) => tippbar(el) && hoere(el, () => ende(i)));
+      if (fertig) hoere(this.fertig, () => ende(null));
+    });
+    this.fertig.style.display = 'none';
     els.forEach((_, i) => this.leuchteDing(i, false));
     return wahl;
   }
