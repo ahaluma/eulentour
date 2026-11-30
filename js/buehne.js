@@ -932,6 +932,31 @@ export class Buehne {
     s.classList.toggle('pulsiert', an);
   }
 
+  // Auswahl eines Feldes der Bahn: meldet seine Zahl. weg: das Feld, das beim ersten Versuch falsch war.
+  // bleiben: die Felder, die bei der Hilfe übrig bleiben; alle anderen treten zurück.
+  async waehleFeld({ weg = null, bleiben = null } = {}) {
+    const felder = [...this.bahn.querySelectorAll('.feld')];
+    const zurueck = (el) => {
+      el.setAttribute('opacity', '.3');
+      el.setAttribute('pointer-events', 'none');
+    };
+    felder.forEach((el) => el.classList.add('knopf'));
+    if (weg != null) zurueck(felder[weg - 1]);
+    const wahl = await this.warteAuf((hoere, ende) => {
+      felder.forEach((el, i) => i + 1 !== weg && hoere(el, () => ende(i + 1)));
+      this.hilfe = Object.assign(async () => {}, {
+        satz: 'Es ist eins von diesen.',
+        nimmWeg: async (richtig) => felder.forEach((el, i) => i + 1 !== richtig && !(bleiben ?? [richtig - 1, richtig + 1]).includes(i + 1) && zurueck(el)),
+      });
+    });
+    felder.forEach((el) => {
+      el.classList.remove('knopf');
+      el.removeAttribute('opacity');
+      el.removeAttribute('pointer-events');
+    });
+    return wahl;
+  }
+
   // Auswahl aus zwei Figuren auf der Bahn.
   async waehleStein() {
     const namen = Object.keys(this.steine);

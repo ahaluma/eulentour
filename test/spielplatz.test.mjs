@@ -34,7 +34,11 @@ test('Jede Frage ist für jeden Zahlenraum und viele Zufälle gültig', () => {
         assert.equal(typeof q.vor, 'function', wo);
         assert.equal(typeof q.nach, 'function', wo);
         assert.ok(q.kurz && !/undefined|NaN/.test(q.kurz), `${wo}: ${q.kurz}`);
-        if (q.form === 'A3') {
+        if (q.form === 'A3' && !q.karten) {
+          // Antwort ist ein Feld der Bahn
+          assert.equal(typeof q.waehle, 'function', wo);
+          assert.ok(q.richtig >= 1 && q.richtig <= 10, `${wo}: Feld ${q.richtig}`);
+        } else if (q.form === 'A3') {
           assert.equal(q.karten.length, 3, wo);
           assert.ok(q.richtig >= 0 && q.richtig < 3, wo);
           const punkte = q.karten.map((k) => k.punkte).filter((p) => p != null);

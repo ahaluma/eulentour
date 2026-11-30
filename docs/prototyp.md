@@ -228,8 +228,8 @@ Fragen, die es an einem anderen Ort schon gibt (Z3, Z4, Z9 vom Picknick, Z10 vom
 | Z21 | lange Bahn bis 20 | zwei Zehnerfelder mit 11 bis 20 Steinen | Zwanzig Felder nebeneinander wären auf dem Handy zu klein zum Tippen. |
 | Würfelspiel | „Wer zuerst am Ende ist, darf das nächste Spiel aussuchen.“ | kein durchgehendes Spiel, einzelne Fragen | Die Auswahl der Fragen folgt dem Lernstand, nicht dem Spielverlauf. |
 | Z10 Machen | „Geh n Felder weiter“ | Jeder Tipp auf ein Feld weiter vorn ist ein Hüpfer, ein Tipp dahinter geht einen zurück | So macht das Kind jeden Schritt selbst, und die Eule nennt jedes Feld. |
-| Z10 Vorhersagen | „Wo wird sie landen?“ | Antwort mit drei Punktbildern | Ziffern kommen erst mit Z20 (E6). Die Felder tragen Ziffern, das Kind muss sie aber nicht lesen. |
-| Z20 Anwenden | „Der Bus mit der Nummer 4“ | „Spring auf die Vier!“ mit drei Ziffernkarten | passt zum Hüpfkästchen (situationen.md) |
+| Z10 Vorhersagen | „Wo wird sie landen?“ | Das Kind tippt das Feld auf der Bahn an | Karten über der Bahn waren doppelt und verwirrten: Man tippt dorthin, wo die Figur landet. Lesen muss das Kind die Ziffern dafür nicht. |
+| Z20 Anwenden | „Der Bus mit der Nummer 4“ | „Wo ist die Vier?“, das Kind tippt das Feld auf der Bahn an | passt zum Hüpfkästchen (situationen.md) |
 | R1, R2 Anwenden | „Such {F}“ | „Such die Maus. Sie ist unter der Bank.“ Das Kind tippt auf die Stelle. | dieselbe Maus wie am Tisch |
 | M1 Machen | rote und blaue Dinge | blaue und orange Becher | Blau und Orange sind auch bei Rot-Grün-Schwäche unterscheidbar (Gestaltung). |
 
