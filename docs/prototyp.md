@@ -51,20 +51,42 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 
 Zur Klingel: Studien mit Vorschulkindern zeigen, dass abstrakte Zeichen wie Häkchen, Kreuz oder Pfeil oft nicht verstanden werden. Besser sind Dinge, die Kinder kennen, dazu Bewegung und ein kurzer gesprochener Hinweis, wenn das Kind nicht weiterkommt.
 
+### Was der zweite Test geändert hat: Die Eule sagt nur, was das Bild nicht zeigt
+
+Nach dem zweiten Test waren die Sätze immer noch zu lang und passten nicht immer zum Bild. Deshalb gelten jetzt diese Regeln für alles, was die Eule sagt:
+
+| Regel | Beispiel vorher | Beispiel nachher |
+|---|---|---|
+| **Kindersprache statt ganzer Sätze.** Satzstücke und Ausrufe sind erwünscht. Kein Nebensatz mit „dass“. | „Mach, dass wir gleich viele Kekse haben.“ | „Mach gleich viele!“ |
+| **Was das Kind sieht, sagt die Eule nicht.** Passiert etwas offen im Bild, sagt sie nur „Schau!“ und stellt dann die Frage. Zahlen nennt sie nur, wenn etwas verdeckt ist. | „Vier Kekse. Die Eule isst drei Kekse. Wie viele sind übrig?“ | „Schau!“, dann „Wie viele jetzt?“ |
+| **Die Eule spricht von sich als „ich“.** Kein „Die Eule sagt:“ mehr. Eine Behauptung ist einfach ein Satz der Eule mit „Stimmt das?“. | „Die Eule sagt: Jetzt sind es elf. Stimmt das?“ | „Elf! Stimmt das?“ |
+| **Die Wörter passen zu den Karten.** Wonach gefragt wird, ist auf den Karten zu sehen. | „Welche Kekse können wir drei gerecht teilen?“ mit Würfelpunkten | „Jeder gleich viele. Keiner bleibt übrig. Welche Kekse passen?“ mit Karten voller Kekse |
+| **„Wie viele?“ ist immer genau:** was gezählt wird und wo. Teller heißen nach ihrer Farbe. | „Wie viele Kekse sind auf dem Teller?“ | „Wie viele Kekse auf dem orangen Teller?“ |
+| **Die Kurzform hat höchstens zehn Wörter.** Ein Test prüft das für jede Frage. | | |
+
+Dazu kommen zwei Hilfen im Bild, die Sätze ersetzen:
+
+- **Sprechblase.** Behauptet die Eule eine Zahl oder würfelt jemand, steht die Zahl als Punktbild in einer Sprechblase über der Figur. Sie bleibt stehen, solange die Frage gilt. Das Kind muss sich die Zahl nicht merken, und die Eule muss sie nicht in einen Satz packen.
+- **Karten mit Keksen.** Wo nach Keksen gefragt wird, zeigen die Antwortkarten Kekse und keine Würfelpunkte.
+
+Im Mittel hat ein Einstieg jetzt etwa 7 statt 10 Wörter, das Vorzählen eingerechnet.
+
+Beim Umschütten (G4, Prüfen) passte die Behauptung nicht zum Bild: Der Saft war zurück im hohen Becher, der breite war leer, und die Eule behauptete, im hohen sei mehr. Jetzt schüttet die Eule um, der Saft steht flach im breiten Becher, und sie sagt: „Jetzt ist es weniger Saft. Stimmt das?“
+
 ### Hilfe bei Stille
 
 | Zeit ohne Tippen | Was passiert |
 |---|---|
 | 6 Sekunden | Die Eule wiederholt die Frage in Kurzform. Hat das Kind schon gehandelt, sagt sie stattdessen „Fertig? Dann klingel.“ |
 | 14 Sekunden | Die Eule hilft, einmal je Frage. Hat das Kind schon gehandelt, klingelt die Eule für das Kind; die Antwort zählt dann normal. |
-| 34 Sekunden | Die Eule fragt: „Möchtest du eine Pause? Dann gehen wir jetzt zur Karte.“ |
+| 34 Sekunden | Die Eule fragt: „Pause? Wir gehen zur Karte.“ |
 | 42 Sekunden | Das Spiel geht zur Karte zurück. Der Stand bleibt erhalten. Tippt das Kind vorher, geht es normal weiter. |
 
 Wie die Eule hilft, hängt von der Antwortform ab:
 
 | Antwortform | Hilfe | Zählt die Antwort danach? |
 |---|---|---|
-| Handlung mit Dingen | Die Eule macht den ersten Schritt: Sie legt eins dazu, nimmt eins weg, tippt das erste an oder legt das erste Ding an seinen Platz. „Schau, ich fange an. Mach du weiter.“ | nein |
+| Handlung mit Dingen | Die Eule macht den ersten Schritt: Sie legt eins dazu, nimmt eins weg, tippt das erste an oder legt das erste Ding an seinen Platz. „Ich fange an. Mach du weiter.“ | nein |
 | Handlung mit freien Bildern (Ketten, Bauecke, Stöcke) | Das Bild, mit dem es richtig weitergeht, leuchtet: die nächste Perle, der passende Stein, der kleinste Turm, die Kiste mit Klötzen. Beim Auswählen mehrerer Bilder wählt die Eule das erste aus. „Schau, hier geht es weiter.“ | nein |
 | drei Karten | Eine falsche Karte tritt zurück, es bleiben zwei. | nein |
 | drei Bilder auf der Bühne (Ketten, Türme) | Ein falsches Bild tritt zurück. „Eins davon ist es nicht.“ | nein |

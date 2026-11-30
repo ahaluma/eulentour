@@ -72,7 +72,7 @@ test('Gerecht verteilen: mit Gästen geht es auch durch drei, und alle Karten ze
   for (let start = 1; start <= 300; start += 1) {
     for (const name of ['Z12·Vo', 'Z12·An']) {
       const q = erzeuge(name, { raum: null, zufall: zufallsquelle(start), kind: '' });
-      const punkte = q.karten.map((k) => k.punkte);
+      const punkte = q.karten.map((k) => k.punkte ?? k.anzahl);
       assert.ok(punkte.every((p) => Number.isInteger(p) && p >= 1 && p <= 12), `${name} Zufall ${start}: ${punkte}`);
       assert.equal(new Set(punkte).size, 3, `${name} Zufall ${start}: ${punkte}`);
       if (name === 'Z12·An' && punkte[1] % 3 === 0 && punkte[1] % 2 === 1) zuDritt += 1;
@@ -85,6 +85,6 @@ test('Geliehene Fragen kommen ohne Gäste aus', async () => {
   const { fragen } = await import('../js/orte/picknick.js');
   for (let start = 1; start <= 100; start += 1) {
     const q = fragen['Z12·An']({ zufall: zufallsquelle(start), kind: '' });
-    assert.equal(q.karten[1].punkte % 2, 0);
+    assert.equal(q.karten[1].anzahl % 2, 0);
   }
 });

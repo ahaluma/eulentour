@@ -20,10 +20,11 @@ Hier steht für jede Fähigkeit und jede sinnvolle Perspektive, **was die Eule s
 
 ### Satzbau
 
-1. **Ein Satz, eine Aufgabe.** Höchstens ein Nebensatz. Erst die Lage, dann die Aufforderung: „Die Eule hat Hunger. Gib ihr drei Kekse.“
+1. **Ein Satz, eine Aufgabe.** Kein Nebensatz. Satzstücke und Ausrufe sind erwünscht: „Gib mir drei Kekse.“, „Mach gleich viele!“
 2. **Beim ersten Mal länger** (12): Die Eule sagt einmal, warum, und zeigt kurz, wie man antwortet. Danach nur noch die Kurzform aus den Tabellen.
 3. **Immer dieselben Wörter** für dasselbe, nach der Wortliste der Fähigkeiten (E5). Also immer „Wie viele?“, nie abwechselnd „Wie viel?“ oder „Welche Anzahl?“.
-4. **Die Eule spricht zum Kind mit „du“** und über sich selbst in der dritten Person nur in Lagebeschreibungen („Die Eule isst zwei“). Fragen sind direkt: „Wie viele sind übrig?“
+4. **Die Eule spricht zum Kind mit „du“ und von sich als „ich“.** Fragen sind direkt: „Wie viele jetzt?“ Eine Behauptung ist ein Satz der Eule mit „Stimmt das?“, ohne „Die Eule sagt:“.
+4a. **Was das Kind im Bild sieht, sagt die Eule nicht.** Passiert etwas offen, sagt sie „Schau!“ und fragt dann. Zahlen nennt sie nur, wenn etwas verdeckt ist. Die Sätze in den Tabellen unten zeigen den Inhalt der Frage; gesprochen wird die kürzere Form aus dem Prototyp (docs/prototyp.md, „Was der zweite Test geändert hat“).
 5. **Das Gemeinte leuchtet,** solange die Frage gilt (12). Bei Vorhersagen leuchtet das Versteck.
 
 ### Antwortformen

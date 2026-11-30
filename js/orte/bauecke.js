@@ -96,21 +96,21 @@ fragen['R4·Er'] = ({ zufall: z }) => {
 
 fragen['R4·Pr'] = ({ zufall: z }) => {
   const fall = eins(z, [
-    { sagt: 'ein Quadrat', f: { typ: 'viereck', b: 230 }, stimmt: true, weil: 'Vier Ecken und vier gleich lange Seiten. Das ist ein Quadrat.' },
-    { sagt: 'ein Quadrat', f: { typ: 'viereck', b: 210, dreh: 45 }, stimmt: true, weil: 'Vier Ecken und vier gleich lange Seiten. Das ist ein Quadrat, auch wenn es gedreht ist.' },
+    { sagt: 'ein Quadrat', f: { typ: 'viereck', b: 230 }, stimmt: true, weil: 'Vier gleich lange Seiten. Das ist ein Quadrat.' },
+    { sagt: 'ein Quadrat', f: { typ: 'viereck', b: 210, dreh: 45 }, stimmt: true, weil: 'Vier gleich lange Seiten. Auch gedreht ist es ein Quadrat.' },
     { sagt: 'ein Quadrat', f: { typ: 'viereck', b: 300, h: 150 }, stimmt: false, weil: 'Zwei Seiten sind länger. Das ist ein Rechteck.' },
     { sagt: 'ein Quadrat', f: { typ: 'viereck', b: 130, h: 280 }, stimmt: false, weil: 'Zwei Seiten sind länger. Das ist ein Rechteck.' },
-    { sagt: 'ein Dreieck', f: { typ: 'dreieck', b: 130, h: 280, dreh: 180 }, stimmt: true, weil: 'Drei Ecken. Das ist ein Dreieck, auch wenn es schmal ist.' },
+    { sagt: 'ein Dreieck', f: { typ: 'dreieck', b: 130, h: 280, dreh: 180 }, stimmt: true, weil: 'Drei Ecken. Auch schmal ist es ein Dreieck.' },
     { sagt: 'ein Dreieck', f: { typ: 'viereck', b: 240, h: 170 }, stimmt: false, weil: 'Das hat vier Ecken. Es ist ein Viereck.' },
     { sagt: 'ein Kreis', f: { typ: 'kreis', b: 250 }, stimmt: true, weil: 'Rund und ohne Ecke. Das ist ein Kreis.' },
     { sagt: 'ein Kreis', f: { typ: 'viereck', b: 220 }, stimmt: false, weil: 'Das hat vier Ecken. Es ist ein Quadrat.' },
   ]);
   const farbe = eins(z, BUNT);
   return {
-    form: 'JN', richtig: fall.stimmt, kurz: `Die Eule sagt: Das ist ${fall.sagt}. Stimmt das?`,
+    form: 'JN', richtig: fall.stimmt, kurz: `Das ist ${fall.sagt}. Stimmt das?`,
     async vor(s, e) {
       s.stelle([bild(voll(fall.f, farbe), 800, 520, 340)]);
-      await e.sag(`Die Eule sagt: Das ist ${fall.sagt}. Stimmt das?`);
+      await e.sag(`Das ist ${fall.sagt}. Stimmt das?`);
     },
     async nach(s, e) {
       await e.sag(`${fall.weil} ${fall.stimmt ? 'Das stimmt.' : 'Das stimmt nicht.'}`);
@@ -203,15 +203,15 @@ fragen['R5·Vo'] = ({ zufall: z }) => {
   const schlecht = mische(z, ['kreise', 'gemischt', 'spitzen', 'ungleich']).slice(0, 2);
   const wahl = mische(z, [gut, ...schlecht]);
   return {
-    form: 'A3', richtig: wahl.indexOf(gut), kurz: 'Welche zwei Steine ergeben zusammen dieses Quadrat?',
+    form: 'A3', richtig: wahl.indexOf(gut), kurz: 'Welche zwei Steine füllen das Quadrat?',
     karten: wahl.map((id) => ({ bild: paarbild(PAARE[id]), gross: true })),
     async vor(s, e) {
       s.stelle([umrissQuadrat(800, 540)]);
-      await e.sag('Welche zwei Steine ergeben zusammen dieses Quadrat?');
+      await e.sag('Welche zwei Steine füllen das Quadrat?');
     },
     async nach(s, e, ok) {
       s.stelle(zusammen(PAARE[gut], 800, 540));
-      await e.sag(`${ok ? 'Ja. ' : 'Schau: '}Diese zwei Steine ergeben zusammen das Quadrat.`);
+      await e.sag(`${ok ? 'Ja. ' : 'Schau: '}Diese zwei füllen das Quadrat.`);
     },
   };
 };
@@ -220,14 +220,14 @@ fragen['R5·Pr'] = ({ zufall: z }) => {
   const id = muenze(z) ? eins(z, ['ecken', 'haelften']) : eins(z, ['kreise', 'gemischt', 'spitzen', 'ungleich']);
   const paar = PAARE[id];
   return {
-    form: 'JN', richtig: paar.passt, kurz: 'Die Eule sagt: Mit diesen zwei Steinen wird es ein Quadrat. Stimmt das?',
+    form: 'JN', richtig: paar.passt, kurz: 'Diese zwei Steine füllen das Quadrat. Stimmt das?',
     async vor(s, e) {
       s.stelle([umrissQuadrat(560, 540), ...paar.steine.map((f, i) => bild(voll(kleiner(f, 0.8), STEINFARBE[f.typ]), [940, 1150][i], 540, Q))]);
-      await e.sag('Die Eule sagt: Mit diesen zwei Steinen wird es ein Quadrat. Stimmt das?');
+      await e.sag('Diese zwei Steine füllen das Quadrat. Stimmt das?');
     },
     async nach(s, e) {
       if (paar.passt) s.stelle(zusammen(paar, 560, 540));
-      await e.sag(paar.passt ? 'Die zwei Steine füllen das Quadrat genau. Das stimmt.' : 'Die zwei Steine füllen das Quadrat nicht. Das stimmt nicht.');
+      await e.sag(paar.passt ? 'Sie füllen das Quadrat genau. Das stimmt.' : 'Sie füllen das Quadrat nicht. Das stimmt nicht.');
     },
   };
 };
@@ -264,9 +264,9 @@ fragen['R6·Ma'] = ({ zufall: z }) => {
   const ziel = TEIL[id];
   const anfang = eins(z, [1, 2, 3].filter((k) => !gleicheZellen(drehe(ziel, k), ziel)));
   const szene = (k, tippbar = true) => [bild(luecke(ziel), 540, 500, 420), bild(stein(id, drehe(ziel, k)), 1040, 500, 340, tippbar)];
-  const auftrag = 'Tipp das Teil an, dann dreht es sich. Dreh es, bis es passt.';
+  const auftrag = 'Tipp das Teil an. Dreh es, bis es passt.';
   return {
-    form: 'H', kurz: 'Dreh das Teil, bis es passt.',
+    form: 'H', kurz: 'Tipp das Teil an. Dreh es, bis es passt.',
     async vor(s, e) {
       s.stelle(szene(anfang));
       await e.sag(auftrag);
@@ -291,7 +291,7 @@ fragen['R6·Ma'] = ({ zufall: z }) => {
     },
     async nach(s, e, ok) {
       s.stelle([bild(luecke(ziel), 540, 500, 420), bild(stein(id, ziel), 540, 500, 340)]);
-      await e.sag(ok ? 'Ja, so passt das Teil in die Lücke.' : 'Schau, so herum passt das Teil in die Lücke.');
+      await e.sag(ok ? 'Ja, so passt es.' : 'Schau, so herum passt es.');
     },
   };
 };
@@ -302,15 +302,15 @@ fragen['R6·Er'] = ({ zufall: z }) => {
   const passend = ids[richtig];
   const gedreht = ids.map((id) => drehe(TEIL[id], id === passend ? eins(z, [1, 2, 3].filter((k) => !gleicheZellen(drehe(TEIL[id], k), TEIL[id]))) : zw(z, 0, 3)));
   return {
-    form: 'A3', richtig, kurz: 'Welches Teil passt in die Lücke?',
+    form: 'A3', richtig, kurz: 'Welches Teil passt?',
     karten: ids.map((id, i) => ({ bild: `<g transform="translate(100 120)">${stein(id, gedreht[i], 46)}</g>`, gross: true })),
     async vor(s, e) {
       s.stelle([bild(luecke(TEIL[passend]), 800, 540, 420)]);
-      await e.sag('Welches Teil passt in die Lücke?');
+      await e.sag('Welches Teil passt?');
     },
     async nach(s, e, ok) {
       s.stelle([bild(luecke(TEIL[passend]), 800, 540, 420), bild(stein(passend, TEIL[passend]), 800, 540, 340)]);
-      await e.sag(`${ok ? 'Ja. ' : 'Schau: '}Gedreht passt dieses Teil in die Lücke.`);
+      await e.sag(`${ok ? 'Ja. ' : 'Schau: '}Gedreht passt dieses Teil.`);
     },
   };
 };
@@ -322,15 +322,15 @@ fragen['R6·Vo'] = ({ zufall: z }) => {
   // Falsch: zweimal gedreht und, beim L, gespiegelt; beim T (sein Spiegelbild ist es selbst) nicht gedreht.
   const karten = mische(z, [danach, drehe(jetzt, 2), id === 'L' ? spiegle(danach) : jetzt]);
   return {
-    form: 'A3', richtig: karten.indexOf(danach), kurz: 'Die Eule dreht das Teil einmal. Wie sieht es dann aus?',
+    form: 'A3', richtig: karten.indexOf(danach), kurz: 'Ich drehe das Teil. Wie sieht es dann aus?',
     karten: karten.map((zellen) => ({ bild: `<g transform="translate(100 120)">${stein(id, zellen, 46)}</g>`, gross: true })),
     async vor(s, e) {
       s.stelle([bild(stein(id, jetzt), 800, 620, 340), bild(PFEIL, 800, 420, 200)]);
-      await e.sag('Die Eule dreht das Teil einmal. Wie sieht es dann aus?');
+      await e.sag('Ich drehe das Teil. Wie sieht es dann aus?');
     },
     async nach(s, e, ok) {
       s.stelle([bild(stein(id, danach), 800, 620, 340), bild(PFEIL, 800, 420, 200)]);
-      await e.sag(`${ok ? 'Ja. ' : 'Schau: '}So sieht das Teil nach dem Drehen aus.`);
+      await e.sag(`${ok ? 'Ja. ' : 'Schau: '}So sieht es dann aus.`);
     },
   };
 };
@@ -342,16 +342,16 @@ fragen['R6·Pr'] = ({ zufall: z }) => {
   const zweites = drehe(stimmt ? erstes : spiegle(erstes), k);
   const szene = (b) => [bild(stein('L', erstes), 560, 520, 340), bild(stein('L', b), 1040, 520, 340)];
   return {
-    form: 'JN', richtig: stimmt, kurz: 'Die Eule sagt: Das sind zwei gleiche Teile, nur gedreht. Stimmt das?',
+    form: 'JN', richtig: stimmt, kurz: 'Zwei gleiche Teile, nur gedreht. Stimmt das?',
     async vor(s, e) {
       s.stelle(szene(zweites));
-      await e.sag('Die Eule sagt: Das sind zwei gleiche Teile, nur gedreht. Stimmt das?');
+      await e.sag('Zwei gleiche Teile, nur gedreht. Stimmt das?');
     },
     async nach(s, e) {
-      await e.sag('Ich drehe das rechte Teil zurück.');
+      await e.sag('Ich drehe eins zurück.');
       s.stelle(szene(drehe(zweites, 4 - k)));
       await s.warte(500);
-      await e.sag(stimmt ? 'Jetzt sehen beide gleich aus. Das stimmt.' : 'Das rechte Teil ist anders herum, wie im Spiegel. Das stimmt nicht.');
+      await e.sag(stimmt ? 'Jetzt sind beide gleich. Das stimmt.' : 'Es ist anders herum, wie im Spiegel. Das stimmt nicht.');
     },
   };
 };
@@ -421,7 +421,7 @@ export function ordne({ zeichne, groessen, hoechstens, abstand, auftrag, einstie
 
 fragen['G2·Ma'] = ordne({
   zeichne: () => turm, groessen: [1, 2, 3, 4, 5], hoechstens: 4, abstand: 260,
-  einstieg: 'Die Eule hat Türme gebaut.',
+  einstieg: '',
   auftrag: 'Tipp immer den kleinsten Turm an.',
   lob: 'Vom kleinsten Turm zum größten.', wort: ['der kleinste', 'der größte'],
 });
@@ -429,7 +429,7 @@ fragen['G2·Ma'] = ordne({
 const KUSCHELTIER = (figurId) => tier(figurId === 'baer' ? 'hase' : 'baer');
 fragen['G2·An'] = ordne({
   zeichne: KUSCHELTIER, groessen: [1, 2, 3, 4, 5], hoechstens: 3, abstand: 330,
-  einstieg: 'Die Kuscheltiere wollen der Größe nach sitzen.',
+  einstieg: '',
   auftrag: 'Tipp immer das kleinste Kuscheltier an.',
   lob: 'Vom kleinsten Kuscheltier zum größten.', wort: ['das kleinste', 'das größte'],
 });
@@ -459,17 +459,17 @@ fragen['G2·Pr'] = ({ zufall: z }) => {
   const stelle = zw(z, 0, 2);
   const reihe = sortiert.map((n, i) => (stimmt ? n : i === stelle ? sortiert[i + 1] : i === stelle + 1 ? sortiert[i - 1] : n));
   return {
-    form: 'JN', richtig: stimmt, kurz: 'Stehen die Türme der Größe nach?',
+    form: 'JN', richtig: stimmt, kurz: 'Von klein nach groß. Stimmt das?',
     async vor(s, e) {
       s.stelle(reihe.map((n, i) => turm(n, xIn(4, i, 240), 760)));
-      await e.sag('Stehen die Türme der Größe nach?');
+      await e.sag('Von klein nach groß. Stimmt das?');
     },
     async nach(s, e) {
       if (!stimmt) {
         s.leuchteDing(stelle, true);
         s.leuchteDing(stelle + 1, true);
       }
-      await e.sag(stimmt ? 'Vom kleinsten Turm zum größten. Das ist richtig.' : 'Diese zwei Türme sind vertauscht. Das ist nicht richtig.');
+      await e.sag(stimmt ? 'Von klein nach groß. Das stimmt.' : 'Diese zwei sind vertauscht. Das stimmt nicht.');
     },
   };
 };
@@ -503,10 +503,10 @@ fragen['G5·Ma'] = ({ zufall: z }) => {
   const n = zw(z, 3, 7);
   const szene = (k) => [moebel(n, MESS), ...kloetze(k, n, MESS), KISTE];
   return {
-    form: 'H', kurz: 'Leg Klötze an die Bank, von einem Ende bis zum anderen.',
+    form: 'H', kurz: 'Tipp auf die Kiste. Leg Klötze an die ganze Bank.',
     async vor(s, e) {
       s.stelle(szene(0));
-      await e.sag('Wie lang ist die Bank? Tipp auf die Kiste und leg Klötze an.');
+      await e.sag('Wie lang ist die Bank? Tipp auf die Kiste.');
     },
     async tu(s) {
       let k = 0;
@@ -520,7 +520,7 @@ fragen['G5·Ma'] = ({ zufall: z }) => {
     },
     async zeige(s, e) {
       await zaehleKloetze(s, e, n);
-      await e.sag(`Von einem Ende bis zum anderen. Die Bank ist ${lang(n)}.`);
+      await e.sag(`Von Ende zu Ende. Die Bank ist ${lang(n)}.`);
     },
     async nach(s, e, ok) {
       if (!ok) await zaehleKloetze(s, e, n);
@@ -550,17 +550,18 @@ fragen['G5·Pr'] = ({ zufall: z }) => {
   const stimmt = muenze(z);
   const k = stimmt ? n : n >= 6 ? n - 2 : n - 1; // mit Lücken gelegt, also zu wenige
   return {
-    form: 'JN', richtig: stimmt, kurz: `Die Eule sagt: ${zahl(k)} Klötze lang. Stimmt das?`,
+    form: 'JN', richtig: stimmt, kurz: `${gross(zahl(k))} Klötze lang. Stimmt das?`,
     async vor(s, e) {
       s.stelle([moebel(n, 560), ...(stimmt ? kloetze(n, n, 560) : mitLuecken(k, n, 560))]);
-      await e.sag(`Die Eule sagt: ${zahl(k)} Klötze lang. Stimmt das?`);
+      s.blase(k);
+      await e.sag(`${gross(zahl(k))} Klötze lang. Stimmt das?`);
     },
     async nach(s, e) {
       if (!stimmt) {
-        await e.sag('Zwischen den Klötzen sind Lücken. So misst man nicht richtig.');
+        await e.sag('Da sind Lücken. So misst man nicht.');
         await zaehleKloetze(s, e, n, 560);
       }
-      await e.sag(stimmt ? `Kein Klotz fehlt, und es gibt keine Lücke. ${gross(zahl(n))} Klötze. Das stimmt.` : `Ohne Lücken sind es ${zahl(n)} Klötze. Das stimmt nicht.`);
+      await e.sag(stimmt ? `Keine Lücke. ${gross(zahl(n))} Klötze. Das stimmt.` : `Ohne Lücken: ${zahl(n)} Klötze. Das stimmt nicht.`);
     },
   };
 };
@@ -578,8 +579,8 @@ fragen['G5·Vo'] = ({ zufall: z }) => {
   const m = grosseKloetze ? n / 2 : n + zw(z, 1, 2); // so viele Klötze braucht es wirklich
   const karten = [Math.max(1, n - 2), n, n + 2].map((k) => ({ bild: mengenkarte(n, k), gross: true }));
   const frage = grosseKloetze
-    ? `Jetzt nimmt die Eule größere Klötze. Braucht sie weniger, gleich viele oder mehr?`
-    : `Der Tisch ist länger als die Bank. Braucht er weniger Klötze, gleich viele oder mehr?`;
+    ? 'Jetzt mit größeren Klötzen. Weniger, gleich viele oder mehr?'
+    : 'Der Tisch ist länger. Weniger Klötze, gleich viele oder mehr?';
   const oben = [moebel(n, 490), ...kloetze(n, n, 490)];
   const unten = (k) => (grosseKloetze ? [moebel(n, 740), ...kloetze(k, n, 740, 2 * U)] : [moebel(m, 740, true), ...kloetze(k, m, 740)]);
   return {
