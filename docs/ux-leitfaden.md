@@ -22,7 +22,7 @@ Die Zahlen hier sind Startwerte. Wir prüfen sie am ersten Prototyp mit echten K
 | Geste | Erlaubt | Wofür |
 |---|---|---|
 | **Tippen** | Ja, die Hauptgeste | Alles: wählen, antippen, Dinge bewegen |
-| **Ziehen** | Ja, als zweiter Weg | Dinge bewegen, für Kinder, die es von sich aus versuchen |
+| **Ziehen** | Ja, als zweiter Weg (im Prototyp noch nicht gebaut) | Dinge bewegen, für Kinder, die es von sich aus versuchen |
 | Doppeltippen, lange drücken, Wischen, zwei Finger | Nein | Kleine Kinder können sie nicht zuverlässig. Sie lösen nichts aus. |
 
 **Dinge bewegen geht immer auch ohne Ziehen.** Ein Tipp auf ein Ding bringt es an den naheliegenden Platz: der Keks auf den Teller der Eule, die Perle auf die Schnur. Gibt es mehrere mögliche Plätze, hebt der erste Tipp das Ding an (es leuchtet und wackelt), der zweite Tipp auf den Platz legt es ab. Ein Tipp daneben legt es zurück.
@@ -81,7 +81,7 @@ Ein Kind, das nichts tut, verliert nichts, und die Frage zählt nicht für den L
 ## 6. Rückmeldung
 
 - **Richtig:** Ein kurzer freundlicher Ton und ein kurzer Satz der Eule mit der Zahl oder dem Wort („Ja, fünf.“). Höchstens zwei Sekunden.
-- **Falsch:** Kein roter Haken, kein Fehlerton, kein Tadel. Die Eule zeigt, wie es richtig ist, meist durch gemeinsames Nachzählen (E18). Höchstens fünf Sekunden.
+- **Falsch:** Kein roter Haken, kein Fehlerton, kein Tadel. Die Eule zeigt, wie es richtig ist, meist durch gemeinsames Nachzählen (E18). Der Satz danach ist kurz. Das Nachzählen dauert so lange wie das Zählen selbst, bei zehn Keksen also länger als fünf Sekunden; das ist gewollt, weil das Kind dabei mitzählt.
 - **Nach einem Fehler** kommt keine sofortige Wiederholung derselben Frage, sondern die Handlung geht weiter. Das Spiel stellt die Fähigkeit später in einer neuen Lage wieder.
 - **Keine Zähler auf dem Bildschirm:** keine Punkte, Sterne, Fortschrittsbalken für das Kind (E17).
 
@@ -91,7 +91,7 @@ Ein Kind, das nichts tut, verliert nichts, und die Frage zählt nicht für den L
 
 - **Alles Wichtige wird gesprochen** (11). Es gibt keinen Text, den ein Kind lesen muss.
 - **Keine Hintergrundmusik während einer Frage.** Musik und Geräusche des Ortes werden leiser, sobald die Eule spricht, und schweigen, solange das Kind dran ist.
-- **Ton aus:** Beim Start prüft das Spiel nicht, ob der Ton an ist; es zeigt aber beim ersten Start ein großes Lautsprecher-Bild, bis ein Ton gespielt wurde. Ohne Ton bleibt das Spiel bedienbar, weil das Gemeinte leuchtet und die Eule auf das Ziel zeigt.
+- **Ton aus:** Beim Start prüft das Spiel nicht, ob der Ton an ist; es zeigt aber beim ersten Start ein großes Lautsprecher-Bild, bis ein Ton gespielt wurde. Ohne Ton bleibt das Spiel bedienbar, weil das Gemeinte leuchtet und die Eule auf das Ziel zeigt. (Das Lautsprecher-Bild ist im Prototyp noch nicht gebaut.)
 - **Die Stimme spricht ruhig und deutlich,** in kindgerechtem Tempo, mit kurzen Pausen zwischen Lage und Frage.
 
 ---
@@ -124,7 +124,7 @@ Start ──► Profil wählen ──► Karte ──► Ort ──► Karte ─
 ### Start und Profil
 
 - Der Startbildschirm zeigt die Figuren aller Kinder auf dem Gerät, groß nebeneinander (31). Das Kind tippt auf seine Figur.
-- Gibt es nur ein Profil, ist es sofort gewählt.
+- Auch mit nur einem Profil zeigt der Start die Figur, und das Kind tippt sie an. Dort liegt das Zeichen für Eltern, und das Antippen der eigenen Figur ist ein kurzer, fester Einstieg.
 - **Jede Figur gibt es pro Gerät nur einmal.** Wollen zwei Geschwister dieselbe Figur, bekommt die zweite eine andere Farbe und ein kleines Erkennungszeichen, etwa ein Halstuch.
 - **Ein neues Profil** legen Eltern an, im Elternbereich. Ein Kind kann kein Profil anlegen oder löschen.
 

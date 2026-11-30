@@ -74,3 +74,12 @@ test('Ohne Zeitlimit gibt es keine Pause, und nach jeder Sitzungslänge zählt e
   assert.equal(ohne.endeUm, 51 * MIN);
   assert.equal(s.sitzungen[1].ende, 41 * MIN);
 });
+
+test('Jeder Ort hat einen Satz zum Vorstellen und einen zum Abschied (UX 10, 12)', async () => {
+  const { ORT_SATZ } = await import('../js/spiel.js');
+  const { inhalt } = await import('../inhalt/index.js');
+  for (const id of Object.keys(inhalt.ort)) {
+    assert.equal(ORT_SATZ[id]?.length, 2, id);
+    for (const satz of ORT_SATZ[id]) assert.ok(satz.split(/\s+/).length <= 5, satz);
+  }
+});

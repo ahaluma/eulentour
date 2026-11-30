@@ -22,7 +22,7 @@ Die Herleitung, in dieser Reihenfolge:
 10. [Simulation](docs/simulation.md): ob die Regeln tragen
 11. [Prototyp](docs/prototyp.md): was schon spielbar ist und wie man es ausprobiert
 
-Dazu das [Review vom 30.11.2026](docs/review-2026-11-30.md).
+Dazu das [Review vom 30.11.2026](docs/review-2026-11-30.md) vor dem ersten Code und das [Review von Konzept und Leitfäden gegen das Spiel](docs/review-produkt.md).
 
 ## Aufbau
 
