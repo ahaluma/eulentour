@@ -56,7 +56,7 @@ Der Kern stimmt: Ablauf einer Frage, Zeichen, Stille, Rückmeldung, Elternbereic
 | Nr. | Regel | Stand | Vorschlag |
 |---|---|---|---|
 | A | **Die Eule macht Gemeistertes selbst, auch in anderen Orten** (Konzept 23, E16) | Nicht gebaut. Hat ein Kind an einem Ort nichts Neues, spielt es dort Bekanntes ohne Wertung. | Der größte Unterschied zwischen Konzept und Spiel. Vorschlag: Ist Zählen gemeistert, zählt die Eule bei anderen Fragen selbst vor, statt das Kind zählen zu lassen. Das verkürzt die Aufgaben spürbar. |
-| B | **Ziehen als zweiter Weg** (UX 2) | Nur Tippen. | Vorschulkinder versuchen oft von sich aus zu ziehen. Wenn ein Ziehen ins Leere geht, wirkt das Spiel kaputt. Ziehen eines Kekses auf einen Teller nachrüsten. |
+| B | **Ziehen als zweiter Weg** (UX 2) | Seit 30.11.2026 gebaut für Dinge auf Tellern und im Korb; Stöcke, Türme, Perlen und Spielsteine noch nur per Tippen. | Vorschulkinder versuchen oft von sich aus zu ziehen. Wenn ein Ziehen ins Leere geht, wirkt das Spiel kaputt. Ziehen eines Kekses auf einen Teller nachrüsten. |
 | C | **Lautsprecher-Bild beim ersten Start** (UX 7) | Nicht gebaut. | Ohne Ton versteht ein Kind kaum etwas. Ein großes Lautsprecher-Bild beim ersten Start, bis die Eule gesprochen hat. |
 | D | Tippflächen 15 mm (UX 3) | Kekse sind etwa 8 mm groß. | Bekannt; im Test mit Kindern prüfen. |
 | E | Prüfliste mit Kindern (UX 13, Gestaltung 10) | Klingel und Teller sind beantwortet, der Rest offen. | Beim nächsten Spiel mit Kindern abarbeiten. |

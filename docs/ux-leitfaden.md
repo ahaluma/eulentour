@@ -22,7 +22,7 @@ Die Zahlen hier sind Startwerte. Wir prüfen sie am ersten Prototyp mit echten K
 | Geste | Erlaubt | Wofür |
 |---|---|---|
 | **Tippen** | Ja, die Hauptgeste | Alles: wählen, antippen, Dinge bewegen |
-| **Ziehen** | Ja, als zweiter Weg (im Prototyp noch nicht gebaut) | Dinge bewegen, für Kinder, die es von sich aus versuchen |
+| **Ziehen** | Ja, als zweiter Weg (gebaut für Kekse, Becher und andere Dinge auf Tellern und im Korb) | Dinge bewegen, für Kinder, die es von sich aus versuchen |
 | Doppeltippen, lange drücken, Wischen, zwei Finger | Nein | Kleine Kinder können sie nicht zuverlässig. Sie lösen nichts aus. |
 
 **Dinge bewegen geht immer auch ohne Ziehen.** Ein Tipp auf ein Ding bringt es an den naheliegenden Platz: der Keks auf den Teller der Eule, die Perle auf die Schnur. Gibt es mehrere mögliche Plätze, hebt der erste Tipp das Ding an (es leuchtet und wackelt), der zweite Tipp auf den Platz legt es ab. Ein Tipp daneben legt es zurück.
@@ -32,6 +32,8 @@ Die Zahlen hier sind Startwerte. Wir prüfen sie am ersten Prototyp mit echten K
 **Nur der erste Finger zählt.** Weitere Berührungen, etwa der Handballen am Rand, werden ignoriert.
 
 ---
+
+**So geht Ziehen:** Der Tipp wirkt wie immer. Bleibt der Finger unten und bewegt sich, folgt das Ding dem Finger. Wer es auf einem Teller oder nahe daran loslässt, legt es dort ab; der Rand um den Teller zählt großzügig mit. Wer im Leeren loslässt, verliert nichts: Das Ding rutscht zurück. Ein verwackelter Tipp mit wenig Weg zählt als Tipp. Grundlage: In einer Studie mit Zwei- bis Dreijährigen gelang Ziehen in 73 bis 84 Prozent der Versuche (Nacher und Jaen, 2015); deshalb bleibt Tippen immer der erste Weg. Noch nur per Tippen: Stöcke, Türme, Perlen an der Kette, Puzzleteile und Spielsteine.
 
 ## 3. Tippflächen
 
