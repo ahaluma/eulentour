@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inhalt } from '../inhalt/index.js';
 import { neuerStand, beendeSitzung, STUNDE } from '../js/lernstand.js';
-import { Spiel, sitzungsLage, naechsteSitzung, gebauterOrt, antwortArt, SO_ANTWORTEST_DU, zweiterVersuch, ANLASS } from '../js/spiel.js';
+import { Spiel, sitzungsLage, naechsteSitzung, gebauterOrt, antwortArt, SO_ANTWORTEST_DU, zweiterVersuch } from '../js/spiel.js';
 import { KANN } from '../js/orte/picknick.js';
 import { lade, speichere, leer } from '../js/speicher.js';
 
@@ -160,30 +160,71 @@ test('Solange die Eule eine Ansage spricht, gilt sie als sprechend; ein einzelne
   assert.equal(eule.spricht, false);
 });
 
-test('Anlass am Picknick: beim ersten Besuch lang, danach einmal je Sitzung kurz, mit dem Besuch im Bild', async () => {
+test('Geschichte an jedem Ort: beim ersten Besuch mit Einladung, danach einmal je Sitzung kurz, mit dem Gast im Bild', async () => {
   const log = [];
-  const s = { figurWahl: { figurId: 'hase' }, setzeGast: (id, ding) => log.push(`gast ${id} ${ding}`), zeigeBesuch: (an) => log.push(`besuch ${an}`) };
+  const s = { figurWahl: { figurId: 'hase' }, setzeGast: (id, ding) => log.push(`gast ${id} ${ding}`), zeigeBesuch: (an) => log.push(`besuch ${an}`), zeigeAbschluss: () => log.push('abschluss') };
   const eule = { sag: async (t) => log.push(t) };
   const spiel = Object.assign(Object.create(Spiel.prototype), { s, eule, ort: { id: 'picknick' }, stand: { profil: {} }, lage: { id: 's1' }, sichere() {}, zufall: () => 0 });
   await spiel.stelleOrtVor();
-  // Zufall 0: erster Gast außer dem Hasen (Bär), erster Grund (Hunger)
-  assert.deepEqual(log, ['gast baer null', 'besuch true', 'Wir machen ein Picknick! Gleich kommt der Bär. Er hat großen Hunger. Hilfst du mir?', 'besuch false']);
+  assert.deepEqual(log, ['gast einhorn geschenk', 'besuch true', 'Wir machen ein Picknick! Gleich kommt das Einhorn. Es hat Geburtstag. Hilfst du mir?', 'besuch false']);
   log.length = 0;
   await spiel.stelleOrtVor();
-  assert.deepEqual(log, ['gast baer null'], 'in derselben Sitzung kein zweites Mal, der Gast bleibt');
+  assert.deepEqual(log, ['gast einhorn geschenk'], 'in derselben Sitzung kein zweites Mal, der Gast bleibt');
   spiel.lage = { id: 's2' };
   log.length = 0;
   await spiel.stelleOrtVor();
-  // neue Sitzung: anderer Gast (Einhorn) und anderer Grund (Geburtstag)
-  assert.deepEqual(log, ['gast einhorn geschenk', 'besuch true', 'Gleich kommt das Einhorn. Es hat heute Geburtstag.', 'besuch false']);
+  // neue Sitzung: der nächste Gast und der nächste Grund der Reihenfolgen dieses Kindes
+  assert.deepEqual(log, ['gast dino rucksack', 'besuch true', 'Gleich kommt der Dino. Er war lange wandern.', 'besuch false']);
   log.length = 0;
-  await ANLASS.picknick.ende({ zeigeMoebel() {}, lege() {} }, eule, spiel.geschichte());
-  assert.deepEqual(log, ['Das Einhorn ist da! Alles Gute zum Geburtstag!']);
-  // Orte ohne Anlass: wie bisher ein Satz, nur beim ersten Besuch.
+  await spiel.schliesseAb();
+  assert.deepEqual(log, ['abschluss', 'Der Dino ist da! Jetzt ruhen wir uns aus.']);
+  // Dieselbe Engine an einem anderen Ort, mit dessen Bausteinen und eigener Reihenfolge.
   log.length = 0;
   spiel.ort = { id: 'teich' };
   await spiel.stelleOrtVor();
+  assert.equal(log.length, 4);
+  assert.match(log[2], /^Wir gehen zum Teich! Gleich kommt|^Wir gehen zum Teich! (Heute geht .* mit|.* kommt heute mit)\. .* Kommst du mit\?$/);
+  log.length = 0;
+  await spiel.schliesseAb();
+  assert.match(log[1], /^Schau! /);
+  // Ein Kind, das den Ort von früher kennt (alter Spielstand), hört gleich die kurze Form.
+  spiel.ort = { id: 'tisch' };
+  spiel.stand.profil.gezeigt.orte.tisch = true;
+  log.length = 0;
   await spiel.stelleOrtVor();
-  assert.deepEqual(log, ['Wir gehen zum Teich!']);
-  assert.deepEqual(Object.keys(ANLASS), ['picknick'], 'bisher nur das Picknick, als Probe');
+  assert.doesNotMatch(log[2], /Wir decken|Hilfst/);
+});
+
+test('Raten, wer kommt: ab dem sechsten Besuch manchmal, ohne Wertung, und die Eule löst immer auf', async () => {
+  const { rateGaeste } = await import('../js/geschichte.js');
+  const folgen = { gastFolge: ['baer', 'dino', 'katze', 'einhorn', 'roboter'], grundFolge: ['hunger', 'ball', 'blumen', 'wandern', 'drachen', 'geburtstag'] };
+  const spiele = async (nr, zufall, antwort) => {
+    const log = [];
+    const s = {
+      figurWahl: { figurId: 'hase' }, setzeGast() {}, zeigeBesuch() {}, leere: () => log.push('leer'), warte: async () => {}, eulenkopf: (a) => log.push(a),
+      waehleKarte: async (karten) => { log.push(`karten ${karten.length}`); return antwort(karten); },
+    };
+    const eule = { sag: async (x) => log.push(x), ton: (x) => log.push(`ton ${x}`) };
+    const stand = { profil: { gezeigt: { orte: { picknick: 's1' }, geschichten: { picknick: { sitzung: 's1', nr: nr - 1, ...folgen } } } } };
+    const spiel = Object.assign(Object.create(Spiel.prototype), { s, eule, ort: { id: 'picknick' }, stand, lage: { id: 's2' }, sichere() {}, zufall });
+    await spiel.stelleOrtVor();
+    return { log, g: stand.profil.gezeigt.geschichten.picknick };
+  };
+  const immer = () => 0.1;
+  // fünfter Besuch (nr 4): noch kein Raten
+  assert.deepEqual((await spiele(4, immer, () => 0)).log, ['Gleich kommt der Roboter. Er bringt einen Drachen mit.']);
+  // sechster Besuch (nr 5): richtig geraten
+  const richtig = await spiele(5, immer, () => rateGaeste({ ...folgen, gast: 'baer' }, immer).richtig);
+  assert.deepEqual(richtig.log, ['Wer kommt heute?', 'karten 3', 'ton richtig', 'nickt', 'leer', 'Ja! Gleich kommt der Bär. Er hat Geburtstag.']);
+  // falsch geraten: kein Tadel, die Eule sagt einfach, wer kommt
+  const falsch = await spiele(5, immer, () => (rateGaeste({ ...folgen, gast: 'baer' }, immer).richtig + 1) % 3);
+  assert.deepEqual(falsch.log, ['Wer kommt heute?', 'karten 3', 'leer', 'Gleich kommt der Bär. Er hat Geburtstag.']);
+  // manchmal heißt: nicht jedes Mal
+  assert.deepEqual((await spiele(5, () => 0.9, () => 0)).log.includes('Wer kommt heute?'), false);
+  // der richtige Gast ist immer unter den dreien, und es sind drei verschiedene
+  for (let i = 0; i < 20; i += 1) {
+    const { gaeste, richtig: r } = rateGaeste({ ...folgen, gast: 'katze' }, Math.random);
+    assert.equal(gaeste[r], 'katze');
+    assert.equal(new Set(gaeste).size, 3);
+  }
 });

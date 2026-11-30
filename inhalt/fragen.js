@@ -118,7 +118,7 @@ export default [
     "faehigkeit": "Z6",
     "perspektive": "An",
     "antwort": "A3",
-    "satz": "„Hier sind die {D}. Wo ist ein Bild mit genauso vielen?“",
+    "satz": "„Hier sind die {D}. Welche Karte passt zu den {D}?“",
     "szene": "Menge in anderer Anordnung als die Bilder, etwa in einer Reihe statt im Haufen."
   },
   {

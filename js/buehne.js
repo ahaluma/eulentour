@@ -3,6 +3,7 @@
 import { FARBEN as F, figur, ding as dingBild, daumen, weiterknopf, kartenzeichen, punktkarte, bildkarte, paarkarte } from './bilder.js';
 import { zahl } from './sprache.js';
 
+const BESUCH = { picknick: [1010, 222, 0.5], tisch: [1150, 390, 0.8], spielplatz: [820, 170, 0.8], wuerfelspiel: [1150, 390, 0.8], perlen: [1150, 390, 0.8], bauecke: [1130, 175, 0.9], teich: [1000, 180, 0.8] };
 const NS = 'http://www.w3.org/2000/svg';
 const R = 42; // Radius eines Kekses
 
@@ -98,6 +99,14 @@ export class Buehne {
     // Der Gast: ein Kuscheltier, das nicht die Figur des Kindes ist.
     // Wer es ist und was er dabeihat, bestimmt die Geschichte der Sitzung (setzeGast).
     this.gastId = figurId === 'baer' ? 'hase' : 'baer';
+    // Der Besuch, der gleich kommt (Anlass der Runde): an jedem Ort an einer freien Stelle, [x, y, Größe].
+    this.besuchOrt = BESUCH[kulisse] ?? BESUCH.picknick;
+    const neuerBesucher = () => {
+      this.besucher = gruppe('', 'besucher');
+      this.besucher.style.display = 'none';
+      this.besucher.setAttribute('pointer-events', 'none');
+      svg.append(this.besucher);
+    };
     const kleinerTeller = (p) => {
       const [x, y] = PLATZ[p].mitte;
       const tellerFarbe = farbeVon(p);
@@ -167,11 +176,7 @@ export class Buehne {
         <path d="M0 370 Q500 310 900 360 T1600 340 V900 H0 Z" fill="${F.wiese}"/>
         <path d="M330 360 H1270 L1400 880 H200 Z" fill="${F.decke}"/>
         <g stroke="${F.deckeStreifen}" stroke-width="22" opacity=".9"><path d="M560 360 L480 880"/><path d="M800 360 V880"/><path d="M1040 360 L1120 880"/><path d="M290 540 H1310"/></g>`));
-      // Der Besuch, der gleich kommt: klein auf dem Hügel hinter der Decke (Anlass der Runde).
-      this.besucher = gruppe('', 'besucher');
-      this.besucher.style.display = 'none';
-      this.besucher.setAttribute('pointer-events', 'none');
-      svg.append(this.besucher);
+      neuerBesucher(); // am Picknick hinter Korb und Tellern: auf dem Hügel hinter der Decke
       this.moebel = {
         schrank: gruppe(`<ellipse cx="800" cy="492" rx="330" ry="118" fill="#000" opacity=".08"/>
           <ellipse cx="800" cy="480" rx="330" ry="118" fill="#B98F58"/><ellipse cx="800" cy="476" rx="306" ry="100" fill="#D9B27C"/>`),
@@ -180,9 +185,10 @@ export class Buehne {
         dritt: gruppe(`<g class="gastfigur"></g>${kleinerTeller('eule3')}${kleinerTeller('gast')}${kleinerTeller('kind3')}`),
       };
     }
-    if (this.besucher) this.setzeGast(this.gastId);
     this.grundMoebel = { tisch: ['platte', 'schrank', 'teller'], spielplatz: [], wuerfelspiel: ['platte'], perlen: ['platte'], bauecke: ['teppich'], teich: [] }[kulisse] ?? ['schrank', 'teller'];
     svg.append(...Object.values(this.moebel));
+    if (!this.besucher) neuerBesucher();
+    this.setzeGast(this.gastId);
     this.zeigeMoebel();
     this.eulenbild = gruppe(`<g transform="translate(10 520) scale(1.45)">${figur('eule')}</g>`, 'eulenbild');
     this.kindbild = gruppe('', 'kindbild');
@@ -213,18 +219,26 @@ export class Buehne {
     return this.eule.warte(ms);
   }
 
-  // Der Gast dieser Sitzung und was er dabeihat (ein Ding aus bilder.js oder nichts): auf dem Hügel und an der Decke.
+  // Der Gast dieser Sitzung und was er dabeihat (ein Ding aus bilder.js oder nichts).
   setzeGast(id, mitbringsel = null) {
-    if (!this.besucher) return;
     this.gastId = id;
     const dabei = (x, y, r) => (mitbringsel ? `<g transform="translate(${x} ${y})">${dingBild(mitbringsel, r)}</g>` : '');
-    this.besucher.innerHTML = `<g transform="translate(1010 222) scale(.5)">${figur(id)}</g>${dabei(1128, 314, 26)}`;
-    this.moebel.dritt.querySelector('.gastfigur').innerHTML = `<g transform="translate(735 524) scale(.65)">${figur(id)}</g>${dabei(900, 640, 34)}`;
+    const [x, y, g] = this.besuchOrt;
+    this.besucher.innerHTML = `<g transform="translate(${x} ${y}) scale(${g})">${figur(id)}</g>${dabei(x + 236 * g, y + 184 * g, 52 * g)}`;
+    const amTeller = this.moebel.dritt?.querySelector('.gastfigur');
+    if (amTeller) amTeller.innerHTML = `<g transform="translate(735 524) scale(.65)">${figur(id)}</g>${dabei(900, 640, 34)}`;
   }
 
-  // Der Besuch winkt vom Hügel (an) oder ist nicht zu sehen. Orte ohne Besuch tun nichts.
+  // Der Besuch winkt (an) oder ist nicht zu sehen.
   zeigeBesuch(an = true) {
-    if (this.besucher) this.besucher.style.display = an ? '' : 'none';
+    this.besucher.style.display = an ? '' : 'none';
+  }
+
+  // Das Bild zum Abschluss der Geschichte: Am Picknick sitzen alle drei vor ihren Keksen, sonst winkt der Gast.
+  zeigeAbschluss() {
+    if (!this.moebel.dritt) return this.zeigeBesuch(true);
+    this.zeigeMoebel(['dritt']);
+    for (const platz of ['eule3', 'gast', 'kind3']) this.lege(platz, 2);
   }
 
   // Welche Möbel zu sehen sind: 'platte' (Tischplatte), 'schrank' (Vorrat; beim

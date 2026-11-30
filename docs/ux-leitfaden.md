@@ -148,19 +148,31 @@ Start ──► Profil wählen ──► Karte ──► Ort ──► Karte ─
 - Ein kleines Kartenbild oben links führt jederzeit zur Karte zurück. Ein Tipp genügt, es gibt keine Rückfrage, weil nichts verloren geht.
 - Der Stand im Ort wird gespeichert. Kommt das Kind zurück, beginnt der Ort mit dem festen Aufbau, nicht mitten in einer Frage.
 
-### Anlass einer Runde (Probe am Picknick)
+### Anlass einer Runde: eine Geschichte an jedem Ort
 
-Eine Runde hat einen Grund und einen Abschluss, damit das Kind nicht nur Fragen beantwortet. Die Geschichte dazu entsteht aus Bausteinen (`js/geschichte.js`), damit sie bei jedem Besuch neu klingt:
+Eine Runde hat einen Grund und einen Abschluss, damit das Kind nicht nur Fragen beantwortet. Die Geschichte dazu entsteht aus Bausteinen, damit sie bei jedem Besuch neu klingt. Dafür gibt es **eine Engine für alle Orte** (`js/geschichte.js`): Jeder Ort liefert nur seine Bausteine als Daten, alles andere (Auswahl, Muster, Sätze, Raten, Bild, Abschluss) ist überall gleich.
 
-| Baustein | Am Picknick | Anzahl |
+| Ort | Erste Reihe: wer (5) | Zweite Reihe: was (6) |
 |---|---|---|
-| **Gast** | Bär, Hase, Einhorn, Dino, Katze, Roboter; nie die Figur des Kindes | 5 |
-| **Grund** | hat großen Hunger, hat heute Geburtstag, war lange wandern, bringt einen Ball mit, bringt Blumen mit | 5 |
-| **Schluss** | zwei je Grund, etwa „Alles Gute zum Geburtstag!“ oder „Wir feiern mit Keksen.“ | 2 |
+| Picknick | Wer kommt zu Besuch? | hat großen Hunger, hat Geburtstag, war lange wandern, bringt einen Ball, Blumen, einen Drachen mit |
+| Tisch decken | Wer kommt zum Essen? | Es gibt Suppe, Nudeln, Pfannkuchen, Brei, Kuchen, Obstsalat |
+| Bauecke | Wer baut mit? | baut für seine Puppe, sein Auto, seinen Teddy, seine Maus, seinen Vogel, seine Ente |
+| Perlen fädeln | Für wen ist die Kette? | hat Geburtstag, feiert ein Fest, geht tanzen, besucht seine Oma, als Dankeschön, will sich verkleiden |
+| Spielplatz | Wer ist auch da? | will zuerst rutschen, wippen, hüpfen, im Sand buddeln, Eimer füllen, bringt einen Ball mit |
+| Teich | Wer geht mit? | hat ein Fernglas, ein Boot, einen Kescher, eine Lupe, einen Schirm dabei, hat Gummistiefel an |
+| Würfelspiel | Wer schaut zu? | drückt die Daumen, zählt leise mit, isst einen Apfel, sitzt ganz still, klatscht, trinkt Kakao |
 
-Das ergibt 50 Geschichten. Beim ersten Besuch sagt die Eule „Wir machen ein Picknick! Gleich kommt der Dino. Er war lange wandern. Hilfst du mir?“, und der Dino winkt mit seinem Rucksack vom Hügel. Bei jedem weiteren Besuch sagt sie einmal je Sitzung nur „Gleich kommt die Katze. Sie bringt Blumen mit.“ Endet die Sitzung am Picknick, sitzt der Gast mit seinem Mitbringsel auf der Decke, alle haben Kekse, und die Eule sagt den Schluss: „Die Katze ist da! Danke für die Blumen!“
+Die Gäste sind überall Bär, Hase, Einhorn, Dino, Katze und Roboter, nie die Figur des Kindes. Zu jedem Baustein der zweiten Reihe gehören zwei Schlüsse. Das ergibt 60 Geschichten je Ort und 420 im ganzen Spiel.
 
-Regeln: Die Geschichte bleibt in einer Sitzung dieselbe. Gast und Grund sind andere als in der Sitzung davor. Der Anlass kommt einmal je Runde, nie vor jeder Frage. Während die Eule davon spricht, gibt es etwas zu sehen. Zwischen den Fragen bleibt es so knapp wie sonst. Ein neuer Baustein ist eine Zeile in `js/geschichte.js`, bei einem Mitbringsel dazu ein Bild in `js/bilder.js`. Grundlage: Lerninhalt in einer kleinen Geschichte hält Kinder bei der Sache (Hirsh-Pasek u. a. 2015). Die anderen sechs Orte haben noch keinen Anlass.
+Beim allerersten Besuch eines Orts sagt die Eule, worum es geht, erzählt die Geschichte und lädt ein: „Wir gehen zum Teich! Heute geht der Roboter mit. Er hat ein Boot dabei. Kommst du mit?“ Bei jedem weiteren Besuch sagt sie einmal je Sitzung nur die zwei Sätze der Geschichte. Solange sie davon spricht, winkt der Gast im Bild, wo es passt mit dem, was er dabeihat. Endet die Sitzung an dem Ort, ist der Gast wieder zu sehen, und die Eule löst die Geschichte ein: „Schau! Das Boot schwimmt zu den Enten.“ Am Picknick sitzen zum Abschluss alle drei vor ihren Keksen.
+
+Ein neuer Ort oder ein neuer Baustein ist eine Zeile in `ORTE` in `js/geschichte.js`, bei einem Bild dazu eine Zeile in `js/bilder.js`. Die Sätze haben Platzhalter für den Gast (`{wer}`, `{wen}`, `{Er}`, `{sein}`), damit Artikel, Fall und Fürwort stimmen. Tests prüfen für jeden Ort: höchstens 10 Wörter am Anfang, 11 am Ende, kein leerer Platzhalter, zu jedem Bild eine Zeichnung, und die Längen der beiden Reihen ohne gemeinsamen Teiler.
+
+**Verstecktes Muster.** Jeder Ort hat seine eigenen zwei Reihenfolgen, damit das Muster eines Orts nicht das des nächsten verrät. Das Kind soll das Muster mit der Zeit entdecken, aber nicht sofort; Muster erkennen ist selbst Mathe (M3 bis M7). Die Gäste kommen in einer festen Reihenfolge, die sich nach 5 Besuchen wiederholt. Die Gründe kommen in einer eigenen Reihenfolge, die sich nach 6 Besuchen wiederholt. Weil 5 und 6 keinen gemeinsamen Teiler haben, kommt dasselbe Paar erst nach 30 Besuchen wieder. Wer nur auf den Gast achtet, kann nach etwa zehn Besuchen vorhersagen, wer kommt; beide Reihen zusammen sind schwer. Jedes Kind hat seine eigenen, gemischten Reihenfolgen. Schluss und Satzanfang („Gleich kommt …“ oder „Heute besucht uns …“) sind Zufall, damit der Satzbau das Muster nicht verrät. Wer einen Baustein ergänzt, achtet darauf, dass die beiden Längen teilerfremd bleiben.
+
+**Raten, wer kommt.** Ab dem sechsten Besuch, wenn jeder Gast einmal da war, fragt die Eule bei etwa jedem zweiten Besuch „Wer kommt heute?“ und zeigt drei Gäste als Karten. Das ist ein Raten ohne Wertung: kein zweiter Versuch, kein Eintrag im Lernstand. Rät das Kind richtig, nickt die Eule und sagt „Ja! Gleich kommt der Bär. …“. Rät es falsch, sagt sie ohne Tadel, wer kommt. Antwortet das Kind 14 Sekunden nicht, löst sie selbst auf. So wird das Muster zu einem Ziel, ohne dass die Eule es erklärt.
+
+Regeln: Die Geschichte bleibt in einer Sitzung dieselbe. Gast und Grund sind andere als in der Sitzung davor. Der Anlass kommt einmal je Runde, nie vor jeder Frage. Während die Eule davon spricht, gibt es etwas zu sehen. Zwischen den Fragen bleibt es so knapp wie sonst. Grundlage: Lerninhalt in einer kleinen Geschichte hält Kinder bei der Sache (Hirsh-Pasek u. a. 2015). Die anderen sechs Orte haben noch keinen Anlass.
 
 ### Ende der Sitzung
 

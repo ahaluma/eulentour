@@ -43,11 +43,11 @@ fragen['Z6·Er'] = ({ zufall: z, raum }) => {
 fragen['Z6·An'] = ({ zufall: z, raum }) => {
   const n = anzahl(z, raum);
   return {
-    form: 'A3', ...optionen(n), kurz: 'Wo sind genauso viele?',
+    form: 'A3', ...optionen(n), kurz: 'Welche Karte passt zu den Enten?',
     async vor(s, e) {
       s.zeigeMoebel(TEICH);
       s.lege('reihe', n);
-      await e.sag('Wo sind genauso viele?');
+      await e.sag('Welche Karte passt zu den Enten?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel(TEICH);

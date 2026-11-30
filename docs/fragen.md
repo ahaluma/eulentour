@@ -110,7 +110,7 @@ Das Kind spricht nicht mit dem Spiel. Ob es die Zahlwortreihe kennt, zeigt sich 
 | Er | „**Wie viele** {D} sind auf {Ort}?“ | A3 | Dinge sichtbar, ungeordnet. |
 | Vo | „Zähl die {D}. … Jetzt deckt die Eule sie zu. **Wie viele sind darunter?**“ | A3 | Erst sichtbar, dann [verdeckt]. Prüft, ob die letzte Zahl als Anzahl behalten wird. |
 | Pr | „Die Eule hat gezählt: {n}. **Stimmt das?**“ | JN | Die Eule zählt sichtbar, manchmal verzählt. |
-| An | „Hier sind die {D}. **Wo ist ein Bild mit genauso vielen?**“ | A3 | Menge in anderer Anordnung als die Bilder, etwa in einer Reihe statt im Haufen. |
+| An | „Hier sind die {D}. **Welche Karte passt zu den {D}?**“ | A3 | Menge in anderer Anordnung als die Bilder, etwa in einer Reihe statt im Haufen. |
 
 ### Z7 Anzahl bleibt gleich ↻
 
