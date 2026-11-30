@@ -1,0 +1,177 @@
+# UX-Leitfaden
+
+Dieser Leitfaden legt fest, **wie man Eulentour bedient**: was ein Tippen bewirkt, wann das Kind dran ist, wie Rückmeldung abläuft, wie man sich bewegt und wie Eltern hineinkommen. Wie es *aussieht* (Bildstil, Farben, Figuren, Stimme), regelt später die UI-Gestaltung.
+
+Grundlage sind das [Konzept](../KONZEPT.md) und die [Entscheidungen](entscheidungen.md). Die Nummern in Klammern verweisen auf Konzeptpunkte (z. B. 20) oder Entscheidungen (z. B. E18).
+
+Die Zahlen hier sind Startwerte. Wir prüfen sie am ersten Prototyp mit echten Kindern und passen sie an.
+
+---
+
+## 1. Grundsätze
+
+1. **Ein Kind von drei Jahren kann alles allein bedienen,** ohne lesen zu können und ohne dass ihm jemand etwas erklärt hat.
+2. **Jede Bedienung wird einmal vorgemacht.** Die Eule zeigt beim ersten Mal, was man tut, und das Kind macht es gleich nach.
+3. **Es gibt keine Sackgassen.** Kein Zustand, aus dem ein Kind ohne Hilfe nicht weiterkommt, und kein Fehler, der etwas kaputt macht.
+4. **Nichts lockt.** Keine blinkenden Knöpfe, keine Belohnungen außerhalb der Aufgabe, keine Hinweise auf „mehr spielen“ (6, E17).
+
+---
+
+## 2. Gesten
+
+| Geste | Erlaubt | Wofür |
+|---|---|---|
+| **Tippen** | Ja, die Hauptgeste | Alles: wählen, antippen, Dinge bewegen |
+| **Ziehen** | Ja, als zweiter Weg | Dinge bewegen, für Kinder, die es von sich aus versuchen |
+| Doppeltippen, lange drücken, Wischen, zwei Finger | Nein | Kleine Kinder können sie nicht zuverlässig. Sie lösen nichts aus. |
+
+**Dinge bewegen geht immer auch ohne Ziehen.** Ein Tipp auf ein Ding bringt es an den naheliegenden Platz: der Keks auf den Teller der Eule, die Perle auf die Schnur. Gibt es mehrere mögliche Plätze, hebt der erste Tipp das Ding an (es leuchtet und wackelt), der zweite Tipp auf den Platz legt es ab. Ein Tipp daneben legt es zurück.
+
+**Ziehen ist großzügig.** Ein Ding, das ungefähr in der Nähe des Ziels losgelassen wird, springt an seinen Platz. Ein Ding, das irgendwo losgelassen wird, gleitet zurück.
+
+**Nur der erste Finger zählt.** Weitere Berührungen, etwa der Handballen am Rand, werden ignoriert.
+
+---
+
+## 3. Tippflächen
+
+- **Mindestens 15 mm** in jede Richtung, auf einem kleinen Handy also etwa so groß wie eine Fingerkuppe eines Erwachsenen. Dinge, die kleiner gezeichnet sind, haben eine unsichtbar größere Tippfläche.
+- **Mindestens 5 mm Abstand** zwischen zwei Tippflächen.
+- **Kein Ziel in den äußeren 5 mm** des Bildschirms, weil Kinder das Handy dort halten.
+- Bei **Auswahl aus drei** (A3) liegen die drei Möglichkeiten nebeneinander, gleich groß, in gleichem Abstand, an derselben Stelle des Bildschirms in jedem Ort.
+
+---
+
+## 4. Ablauf einer Frage
+
+Der Ablauf ist immer gleich (20):
+
+| Schritt | Was passiert | Tippen |
+|---|---|---|
+| **1. Die Eule ist dran** | Die Handlung läuft (die Eule legt, isst, deckt zu), dann spricht die Eule die Frage. Das Gemeinte leuchtet. | Wird ignoriert, außer auf die Eule (siehe 5). |
+| **2. Das Zeichen** | Ein festes Zeichen zeigt, dass das Kind dran ist: Die Figur des Kindes hebt den Kopf und ein kurzer, immer gleicher Ton erklingt. | |
+| **3. Das Kind ist dran** | Das Kind antwortet oder handelt. Jeder Tipp auf ein mögliches Ziel zeigt sofort eine sichtbare Reaktion. | Aktiv |
+| **4. Rückmeldung** | Kurze Rückmeldung (siehe 6), dann geht die Handlung weiter. | Wird ignoriert. |
+
+**Bei Machen (H)** endet Schritt 3 erst, wenn das Kind fertig ist. Woher das Spiel das weiß:
+- Wenn der fertige Zustand eindeutig ist (alle Becher einmal angetippt), erkennt das Spiel ihn selbst.
+- Wenn das Kind auch zu viel tun könnte (Kekse geben), tippt es auf ein festes **Fertig-Zeichen**: einen großen Daumen oder die eigene Figur, die dann nickt. Das Fertig-Zeichen ist überall dasselbe.
+
+**Bei Vorhersagen** wird das Versteck erst nach der Antwort gelüftet. Das Aufdecken ist Teil der Rückmeldung.
+
+**Reaktionszeit:** Jede Berührung im aktiven Schritt zeigt innerhalb von 0,1 Sekunden eine Reaktion, auch auf einem günstigen Handy (27).
+
+---
+
+## 5. Wenn nichts passiert
+
+Nichtstun ist nie ein Fehler (12).
+
+| Zeit ohne Tippen | Was passiert |
+|---|---|
+| sofort und jederzeit | Ein Tipp auf die Eule wiederholt die Frage. |
+| nach 6 Sekunden | Die Eule wiederholt die Frage von selbst, kürzer. |
+| nach weiteren 8 Sekunden | Die Eule macht den ersten Schritt vor (sie zählt den ersten Keks, sie legt die erste Perle) oder stellt eine leichtere Frage derselben Fähigkeit. |
+| nach weiteren 20 Sekunden | Die Eule fragt, ob das Kind eine Pause möchte, und zeigt die Karte. Der Stand bleibt erhalten. |
+
+Ein Kind, das nichts tut, verliert nichts, und die Frage zählt nicht für den Lernstand.
+
+---
+
+## 6. Rückmeldung
+
+- **Richtig:** Ein kurzer freundlicher Ton und ein kurzer Satz der Eule mit der Zahl oder dem Wort („Ja, fünf.“). Höchstens zwei Sekunden.
+- **Falsch:** Kein roter Haken, kein Fehlerton, kein Tadel. Die Eule zeigt, wie es richtig ist, meist durch gemeinsames Nachzählen (E18). Höchstens fünf Sekunden.
+- **Nach einem Fehler** kommt keine sofortige Wiederholung derselben Frage, sondern die Handlung geht weiter. Das Spiel stellt die Fähigkeit später in einer neuen Lage wieder.
+- **Keine Zähler auf dem Bildschirm:** keine Punkte, Sterne, Fortschrittsbalken für das Kind (E17).
+
+---
+
+## 7. Ton und Sprache
+
+- **Alles Wichtige wird gesprochen** (11). Es gibt keinen Text, den ein Kind lesen muss.
+- **Keine Hintergrundmusik während einer Frage.** Musik und Geräusche des Ortes werden leiser, sobald die Eule spricht, und schweigen, solange das Kind dran ist.
+- **Ton aus:** Beim Start prüft das Spiel nicht, ob der Ton an ist; es zeigt aber beim ersten Start ein großes Lautsprecher-Bild, bis ein Ton gespielt wurde. Ohne Ton bleibt das Spiel bedienbar, weil das Gemeinte leuchtet und die Eule auf das Ziel zeigt.
+- **Die Stimme spricht ruhig und deutlich,** in kindgerechtem Tempo, mit kurzen Pausen zwischen Lage und Frage.
+
+---
+
+## 8. Bewegung und Bild
+
+- **Animationen sind kurz** (höchstens eine Sekunde) und zeigen nur, was sich in der Lage ändert (27).
+- **Nichts blinkt schneller als dreimal pro Sekunde.** Leuchten ist ein ruhiges Pulsieren.
+- **Wenn das Gerät „Bewegung reduzieren“ eingestellt hat,** werden Animationen durch einfaches Ein- und Ausblenden ersetzt.
+- **Farbe ist nie das einzige Unterscheidungsmerkmal.** Bei Mustern und Sortieren unterscheiden sich Dinge auch in Form, damit farbenblinde Kinder (etwa jeder zwölfte Junge) mitspielen können.
+
+---
+
+## 9. Bildschirm
+
+- **Querformat.** Die Orte sind breite Szenen. Hält das Kind das Handy hochkant, zeigt das Spiel ein gedrehtes Handy und wartet.
+- **Feste Plätze:** Die Eule ist immer an derselben Stelle (unten links), die Figur des Kindes gegenüber (unten rechts), die Karte erreicht man immer oben links.
+- **Vollbild,** sobald das Kind das erste Mal tippt, damit die Browserleiste nicht stört.
+
+---
+
+## 10. Wege durch das Spiel
+
+```
+Start ──► Profil wählen ──► Karte ──► Ort ──► Karte ──► … ──► Ende der Sitzung
+                │
+                └──► Elternbereich (hinter der Elternsperre)
+```
+
+### Start und Profil
+
+- Der Startbildschirm zeigt die Figuren aller Kinder auf dem Gerät, groß nebeneinander (31). Das Kind tippt auf seine Figur.
+- Gibt es nur ein Profil, ist es sofort gewählt.
+- **Ein neues Profil** legen Eltern an, im Elternbereich. Ein Kind kann kein Profil anlegen oder löschen.
+
+### Karte
+
+- Die Karte zeigt alle Orte als Bilder. Das Kind wählt einen Ort durch Tippen (24).
+- Orte, deren Fragen das Kind gerade nicht braucht, sind trotzdem wählbar. Das Spiel findet dort passende Fragen oder lässt die Eule Gemeistertes vormachen (23).
+- Die Eule schlägt auf der Karte manchmal einen Ort vor, indem sie hinfliegt. Das Kind muss nicht folgen.
+
+### Zurück zur Karte
+
+- Ein kleines Kartenbild oben links führt jederzeit zur Karte zurück. Ein Tipp genügt, es gibt keine Rückfrage, weil nichts verloren geht.
+- Der Stand im Ort wird gespeichert. Kommt das Kind zurück, beginnt der Ort mit dem festen Aufbau, nicht mitten in einer Frage.
+
+### Ende der Sitzung
+
+- Nach etwa zehn Minuten beendet die Eule die Sitzung an der nächsten natürlichen Stelle, also nach einer Handlung und nie mitten in einer Frage (7).
+- Das Ende ist ein kleiner Abschluss im Ort: Die Eule gähnt, die Figur des Kindes winkt, die Eule sagt, was heute schön war.
+- Danach zeigt das Spiel ein ruhiges Schlussbild. Es gibt keinen Knopf „weiterspielen“ für das Kind. Ob und wann am selben Tag eine neue Sitzung möglich ist, legt der Bauplan fest.
+
+---
+
+## 11. Elternbereich
+
+- **Elternsperre:** Ein kleines Symbol auf dem Startbildschirm. Zum Öffnen erscheint eine geschriebene Anweisung, etwa „Tippe auf Sieben, dann auf Zwei“, mit Zahlwörtern statt Ziffern. Wer lesen kann, kommt hinein; Vorschulkinder in der Regel nicht. Eine Rechenaufgabe wäre ungeeignet, weil die Kinder genau das lernen.
+- **Inhalt:**
+  - Profile anlegen, Figur und Alter ändern, löschen.
+  - Was das Kind gerade lernt, in Alltagssprache und pro Bereich, ohne Prozente oder Noten.
+  - Pro Ort der Satz für Eltern und der Alltagsvorschlag (E21).
+  - Sitzungslänge (Voreinstellung zehn Minuten) und Lautstärke.
+- **Texte im Elternbereich** sind kurz, in einfacher Sprache und gut lesbar (mindestens 16 Punkt).
+
+---
+
+## 12. Einführung beim ersten Mal
+
+- **Erstes Öffnen:** Ein Elternteil legt das Profil an (Figur zusammen mit dem Kind auswählen, Alter eingeben). Danach übernimmt das Kind.
+- **Erster Besuch eines Ortes:** Die Eule stellt den Ort mit einem Satz vor („Wir machen ein Picknick!“) und macht die erste Handlung vor.
+- **Erste Frage jeder Antwortform:** Die Eule zeigt, wie man antwortet, etwa indem sie auf eine der drei Möglichkeiten zeigt und sagt „Tipp auf das richtige Bild“. Danach nie wieder.
+
+---
+
+## 13. Was geprüft werden muss
+
+Am ersten Prototyp beobachten wir einige Kinder von drei bis sechs Jahren und prüfen besonders:
+
+- Finden Dreijährige das Zeichen „du bist dran“ ohne Erklärung?
+- Reichen 15 mm für die Tippflächen?
+- Sind die Wartezeiten bei Stille zu kurz oder zu lang?
+- Wird das Fertig-Zeichen verstanden?
+- Kommt ein Kind versehentlich in den Elternbereich oder aus dem Spiel heraus?
