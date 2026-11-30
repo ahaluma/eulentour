@@ -27,6 +27,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 | Karte | gebaut, mit sieben Orten. Alle Orte außer dem Picknick erscheinen, sobald die Einstufung im Picknick vorbei ist. Die Eule steht neben dem Ort, den das Spiel als Nächstes vorschlägt, und der Ort leuchtet. Das Kind darf trotzdem jeden Ort wählen. |
 | Einführung der Antwortformen (UX 12) | gebaut, siehe unten |
 | Spielen ohne Netz | gebaut, siehe unten |
+| Auf den Startbildschirm legen | gebaut, siehe unten |
 | Einstufung im Picknick | gebaut: „Gib der Eule n Kekse“ und „Wer hat mehr?“ |
 | Auswahl der nächsten Frage, Lernstand, Wiederholungen | gebaut, das ist der Rechenkern aus Meilenstein 1 |
 | Vormachen bei neuen Fähigkeiten (E31) | gebaut |
@@ -251,10 +252,18 @@ Beim ersten Besuch legt ein Service Worker (`sw.js`) alle Dateien des Spiels auf
 - Der Lernstand lag schon vorher nur auf dem Gerät und braucht kein Netz.
 - Die Stimme der Eule kommt vom Gerät. Ob sie ohne Netz spricht, hängt davon ab, ob die deutsche Stimme auf dem Gerät installiert ist.
 
+## Auf den Startbildschirm legen
+
+Das Spiel lässt sich wie eine App auf den Startbildschirm legen. Es startet dann im Vollbild, im Querformat und mit eigenem Symbol (die Eule auf der Wiese).
+
+- **Android (Chrome):** Menü mit den drei Punkten, dann „Zum Startbildschirm hinzufügen“ oder „App installieren“.
+- **iPhone und iPad (Safari):** Teilen-Knopf, dann „Zum Home-Bildschirm“.
+
+Die Angaben stehen in `eulentour.webmanifest`, das Symbol in `symbol/`. `werkzeuge/male-symbol.mjs` zeichnet `symbol/eule.svg` aus der Eule des Spiels; die PNG-Dateien sind Abbilder davon in 180, 192 und 512 Pixeln. Auf dem iPhone legt jede so abgelegte App einen eigenen Speicher an: Ein Lernstand aus Safari wandert nicht mit.
+
 ## Was noch fehlt
 
 1. **Gäste** ab Zahlenraum 5.
-2. **Auf den Startbildschirm legen** (Web-App-Manifest mit Symbol), damit das Spiel wie eine App startet.
 
 ## Was der Prototyp schon gezeigt hat
 

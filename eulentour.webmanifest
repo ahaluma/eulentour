@@ -1,0 +1,17 @@
+{
+  "name": "Eulentour",
+  "short_name": "Eulentour",
+  "description": "Mathe-Lernspiel für Kinder von 3 bis 6 Jahren",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#CFE5BE",
+  "theme_color": "#CFE5BE",
+  "icons": [
+    { "src": "symbol/eule-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "symbol/eule-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "symbol/eule.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

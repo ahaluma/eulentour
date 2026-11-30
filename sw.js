@@ -36,6 +36,11 @@ const DATEIEN = [
   'js/spiel.js',
   'js/sprache.js',
   'js/start.js',
+  'eulentour.webmanifest',
+  'symbol/eule.svg',
+  'symbol/eule-180.png',
+  'symbol/eule-192.png',
+  'symbol/eule-512.png',
 ];
 
 self.addEventListener('install', (ev) => {

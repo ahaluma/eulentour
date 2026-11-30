@@ -13,7 +13,7 @@ function alle(ordner) {
 }
 
 test('Der Vorrat enthält jede Datei des Spiels', () => {
-  const noetig = ['index.html', ...alle('css'), ...alle('inhalt'), ...alle('js')].sort();
+  const noetig = ['index.html', 'eulentour.webmanifest', ...alle('css'), ...alle('inhalt'), ...alle('js'), ...alle('symbol')].sort();
   const fehlt = noetig.filter((d) => !liste.includes(d));
   assert.deepEqual(fehlt, [], 'Diese Dateien fehlen in DATEIEN in sw.js');
 });
@@ -26,4 +26,13 @@ test('Der Vorrat nennt nur Dateien, die es gibt', () => {
 
 test('Die Seite meldet den Service Worker an', () => {
   assert.match(readFileSync(new URL('js/start.js', wurzel), 'utf8'), /serviceWorker\.register\('sw\.js'\)/);
+});
+
+test('Das Manifest nennt nur Symbole, die es gibt, und die Seite verweist darauf', () => {
+  const manifest = JSON.parse(readFileSync(new URL('eulentour.webmanifest', wurzel), 'utf8'));
+  for (const s of manifest.icons) assert.ok(existsSync(new URL(s.src, wurzel)), s.src);
+  assert.ok(manifest.icons.some((s) => s.sizes === '192x192') && manifest.icons.some((s) => s.sizes === '512x512'));
+  const seite = readFileSync(new URL('index.html', wurzel), 'utf8');
+  assert.match(seite, /rel="manifest" href="eulentour\.webmanifest"/);
+  assert.ok(existsSync(new URL(seite.match(/rel="apple-touch-icon" href="([^"]+)"/)[1], wurzel)));
 });
