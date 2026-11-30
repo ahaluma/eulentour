@@ -30,6 +30,9 @@ export function optionen(richtig, typischeFehler = []) {
   return { karten: werte.map((punkte) => ({ punkte })), richtig: werte.indexOf(richtig) };
 }
 
+// Die Teller heißen nach ihrer Farbe (Orange bei der Eule, Blau beim Kind, Lila beim Gast):
+// Meint die Eule einen Teller, sagt sie, welchen.
+
 // ---------- Rückmeldungen
 
 export async function zeigeAnzahl(s, e, ok, platz, n) {
@@ -284,11 +287,11 @@ fragen['Z4·Pr'] = ({ zufall: z, raum }) => {
 fragen['Z5·Ma'] = ({ zufall: z, raum, n: fest }) => {
   const n = fest ?? anzahl(z, raum, { min: { 3: 2, 5: 4, 10: 6 }[raum], max: 9 });
   return {
-    form: 'H', kurz: `Gib mir ${kekse(n)}.`,
+    form: 'H', kurz: `${gross(kekse(n, 'wer'))} auf den orangen Teller!`,
     async vor(s, e) {
       s.lege('korb', Math.min(12, n + 3));
       s.leuchtePlatz('eule', true);
-      await e.sag(`Gib mir ${kekse(n)}.`);
+      await e.sag(`${gross(kekse(n, 'wer'))} auf den orangen Teller!`);
     },
     soll: () => n,
     async tu(s) {
@@ -329,11 +332,11 @@ fragen['Z5·Pr'] = ({ zufall: z, raum }) => {
 fragen['Z6·Er'] = ({ zufall: z, raum }) => {
   const n = anzahl(z, raum);
   return {
-    form: 'A3', ...optionen(n), kurz: 'Wie viele Kekse?',
+    form: 'A3', ...optionen(n), kurz: 'Wie viele Kekse auf dem orangen Teller?',
     async vor(s, e) {
       s.lege('eule', n);
       s.leuchteAlle('eule', true);
-      await e.sag('Wie viele Kekse?');
+      await e.sag('Wie viele Kekse auf dem orangen Teller?');
     },
     async nach(s, e, ok) {
       s.leuchteAlle('eule', false);
@@ -463,7 +466,7 @@ function rechne(id, perspektive) {
     const verdeckt = perspektive === 'Vo';
     const frage = verdeckt
       ? (r.dazu ? 'Wie viele jetzt?' : 'Wie viele noch?')
-      : 'Wie viele jetzt?';
+      : 'Wie viele jetzt auf dem orangen Teller?';
 
     async function lage(s, e) {
       s.lege('eule', r.start);
@@ -511,8 +514,8 @@ function rechne(id, perspektive) {
 
     // Machen: Das Kind legt dazu oder nimmt weg.
     const auftrag = id === 'Z9'
-      ? `Einer ${r.dazu ? 'mehr' : 'weniger'}!`
-      : `Mach ${zahl(r.ergebnis)} daraus.`;
+      ? `Einer ${r.dazu ? 'mehr' : 'weniger'} auf dem orangen Teller!`
+      : `Auf dem orangen Teller ${r.ergebnis === 1 ? 'soll es eins' : `sollen es ${zahl(r.ergebnis)}`} sein.`;
     return {
       form: 'H', kurz: auftrag,
       async vor(s, e) {

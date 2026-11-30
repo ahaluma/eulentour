@@ -26,6 +26,7 @@ const perlenStattKekse = (t) => t
   .replace(/jeden Keks/g, 'jede Perle').replace(/einen Keks/g, 'eine Perle').replace(/[Ee]in Keks/g, (m) => `${m[0]}ine Perle`)
   .replace(/Kekse/g, 'Perlen').replace(/Keks/g, 'Perle')
   .replace('Jeden nur einmal', 'Jede nur einmal').replace('auf zwei Tellern', 'auf zwei Matten')
+  .replace('auf den orangen Teller', 'auf die orange Matte').replace('auf dem orangen Teller', 'auf der orangen Matte')
   .replace('Die Eule hat Hunger. Gib ihr', 'Die Eule braucht Perlen für ihre Kette. Gib ihr')
   .replace('ihr teilt alle Perlen', 'ihr teilt die Perlen')
   .replace(/ha(s?)t eins\b/g, 'ha$1t eine');
