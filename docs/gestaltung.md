@@ -58,6 +58,17 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 - **Jeder Teller hat seine Farbe:** Rot bei der Eule, Blau beim Kind, Lila beim Gast. Die Eule nennt einen Teller mit seiner Farbe („auf dem roten Teller“). Die Teller unterscheiden sich auch durch ihren Platz und die Figur daneben, sodass die Farbe nicht das einzige Merkmal ist (UX 8). Rot und Blau sind auch bei Rot-Grün-Schwäche gut zu unterscheiden; Lila und Blau nicht immer, deshalb nennt die Eule den lila Teller nie allein über die Farbe.
 - **Die Teller sind viereckig und haben zehn feste Plätze,** zwei Reihen zu je fünf. So sieht ein Kind auf einen Blick, dass eine Reihe fünf ist und beide zusammen zehn, und es sieht, wie viele Plätze noch frei sind. Das ist das Zehnerfeld aus der Grundschule. Es gilt in allen Orten, wo Dinge auf einem Platz gesammelt werden.
 
+### Der Gast der Geschichte
+
+Zu Beginn einer Runde erzählt die Eule, wer heute dazukommt (UX 10). Solange sie davon spricht, ist der Gast im Bild und winkt: am Picknick klein auf dem Hügel, am Spielplatz und am Teich auf der Wiese, drinnen hinter dem Tisch, in der Bauecke am Teppich. Was er dabeihat, liegt als kleines Bild neben ihm (Geschenk, Ball, Schüssel Suppe, Fernglas). Zum Abschluss der Sitzung ist er wieder zu sehen. Während der Fragen ist er weg, damit nur auffällt, worum es geht (14).
+
+### Das Baumhaus
+
+Das geheime Baumhaus sieht anders aus als alle Orte, damit das Kind sofort merkt, dass es etwas Besonderes ist: Bretterwand, Abend, eine leuchtende Laterne oben links, ein rundes Fenster mit Mond und Sternen oben rechts, ein roter Spielteppich. Eule und Kind stehen an ihren festen Plätzen. Es gibt keinen Karten-Knopf.
+
+- **Dosen beim Würfeln:** zwei durchsichtige, hohe Dosen. Die Kekse liegen übereinander, an jedem Platz steht die Zahl von 1 bis 10. Die Dose der Eule hat einen roten Rand, die des Kindes einen blauen, wie die Teller.
+- **Memory-Karten:** Rückseite braun mit dem Brustmuster der Eule, Vorderseite ein Würfelbild. Ein gefundenes Paar bleibt offen und bekommt einen Rand in Blau (Kind) oder Rot (Eule).
+
 ![Picknick, Vorhersagen](gestaltung/szene2.png)
 
 *Die Eule sagt: „Vier Kekse versteckt.“ – „Einer raus.“ – „Wie viele Kekse jetzt unter der Serviette?“ (Entwurf)*

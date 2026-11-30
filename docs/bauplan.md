@@ -32,6 +32,8 @@ Das Spiel besteht aus wenigen Teilen mit klaren Aufgaben:
 | **Ortsmaschine** | Führt einen Ort aus: fester Aufbau, Handlungen, Lage. Fragt die Auswahl, was als Nächstes passiert. |
 | **Ablauf** | Der feste Ablauf einer Frage aus dem UX-Leitfaden: Eule ist dran, Zeichen, Kind ist dran, Rückmeldung, Zeiten bei Stille. |
 | **Eule** | Spricht Sätze, zeigt, macht vor. Setzt Sätze aus Tonbausteinen zusammen. |
+| **Geschichten** | Eine Engine für alle Orte: wählt je Sitzung und Ort eine Geschichte aus den Bausteinen des Orts und liefert ihre Sätze (UX 10). Reine Rechenregel. |
+| **Baumhaus** | Der geheime Ort: Regel für die Einladung und die Spiele gegen die Eule (UX 10). Schreibt nichts in den Lernstand. |
 | **Bildschirme** | Start, Profilwahl, Karte, Ort, Schluss, Elternbereich. |
 
 **Lernstand und Auswahl sind reine Rechenregeln** ohne Bildschirm. Dadurch lassen sie sich mit simulierten Kindern testen, bevor es ein Bild gibt.
@@ -112,7 +114,14 @@ Pro Kind (31):
 ```js
 {
   version: 1,
-  profil: { figur: "dino", alter: 4, angelegt: "2026-12-01" },
+  profil: {
+    figur: "dino", alter: 4, angelegt: "2026-12-01",
+    gezeigt: {                                    // was das Kind schon einmal gesehen oder gehört hat
+      orte: { picknick: "s5" },                   // Sitzung, in der die Geschichte des Orts zuletzt erzählt wurde
+      geschichten: { picknick: { sitzung: "s5", nr: 4, gastFolge: [], grundFolge: [], gast: "baer", grund: "ball", schluss: 0, form: 1 } }
+    },                                            // dazu die eingeführten Antwortformen (UX 12)
+    baumhaus: { seit: 2, folge: ["memory", "wuerfeln"], nr: 3, paare: 6 }   // Einladung, Reihenfolge der Spiele, Memory-Stufe
+  },
   sitzungen: [{ id: "s1", start: 0, ende: 0 }],   // nur Beginn und Ende
   stand: {
     "Z14@5": {                                    // Fähigkeit@Zahlenraum
@@ -208,8 +217,9 @@ Hat ein Ort keine Kandidaten (alles gemeistert oder gesperrt), spielt die Eule d
 |---|---|
 | **Start** | Profil wählen (UX 10). Beim ersten Mal legt ein Elternteil das Profil an. |
 | **Karte** | Das Kind wählt einen Ort. Beim allerersten Mal fliegt die Eule zum Picknick, wegen der Einstufung. |
-| **Ort** | Handlungen und Fragen nach Abschnitt 6. |
-| **Ende** | Nach zehn Minuten (im Elternbereich änderbar) beendet die Eule die Sitzung an der nächsten natürlichen Stelle (7). |
+| **Ort** | Zuerst die Geschichte von heute, einmal je Sitzung und Ort (UX 10). Dann Handlungen und Fragen nach Abschnitt 6. |
+| **Ende** | Nach zehn Minuten (im Elternbereich änderbar) beendet die Eule die Sitzung an der nächsten natürlichen Stelle (7) und löst die Geschichte des Orts ein. |
+| **Baumhaus** | Manchmal lädt die Eule danach in ihr Baumhaus ein: ein kurzes Spiel gegen die Eule, ohne Wertung (UX 10). |
 | **Danach** | Schlussbild. Eine neue Sitzung ist frühestens nach einer Stunde möglich. Eltern können im Elternbereich jederzeit freigeben. |
 
 Eine **neue Sitzung** im Sinne der Regel „sicher“ (E14) beginnt, wenn seit dem Ende der letzten mindestens eine Stunde vergangen ist.
@@ -229,6 +239,9 @@ Eine **neue Sitzung** im Sinne der Regel „sicher“ (E14) beginnt, wenn seit d
 ```
 eulentour/
 ├── index.html
+├── sw.js                      Spielen ohne Netz: Liste aller Dateien
+├── eulentour.webmanifest      Angaben für den Startbildschirm
+├── symbol/                    das Symbol der App
 ├── css/
 │   └── spiel.css
 ├── js/
@@ -236,7 +249,10 @@ eulentour/
 │   ├── lernstand.js          Regeln aus Abschnitt 4
 │   ├── einstufung.js         Abschnitt 5
 │   ├── auswahl.js            Abschnitt 6
-│   ├── spiel.js              Ablauf im Ort: Einstufung, Ablauf einer Frage, Stille, Sitzung
+│   ├── spiel.js              Ablauf im Ort: Einstufung, Geschichte, Ablauf einer Frage, Stille, Sitzung
+│   ├── geschichte.js         Geschichten aus Bausteinen für alle Orte
+│   ├── baumhaus.js           Einladung ins Baumhaus und die Spiele gegen die Eule
+│   ├── uebersicht.js         Übersicht für Eltern
 │   ├── buehne.js             Bild des Orts, Tippen nach UX 2 bis 4
 │   ├── eule.js               Sprechen und Töne
 │   ├── sprache.js            Zahlwörter und Satzbausteine
@@ -260,12 +276,13 @@ eulentour/
 ├── entwurf/                  Entwürfe der Gestaltung zum Ansehen (docs/gestaltung.md)
 ├── werkzeuge/
 │   ├── pruefe-inhalt.mjs     jede Frage hat einen Ort, Vorstufen ohne Kreis
-│   └── simuliere.mjs         simulierte Kinder
+│   ├── simuliere.mjs         simulierte Kinder
+│   └── male-symbol.mjs       zeichnet das Symbol aus der Eule des Spiels
 ├── test/
 └── docs/
 ```
 
-Der Service Worker für offline (`sw.js`) und der Ordner `ton/` kommen mit Meilenstein 6.
+Der Service Worker (`sw.js`) ist gebaut. Der Ordner `ton/` mit echten Aufnahmen kommt mit Meilenstein 6.
 
 ---
 
@@ -273,6 +290,7 @@ Der Service Worker für offline (`sw.js`) und der Ordner `ton/` kommen mit Meile
 
 - **Inhaltsprüfung** (`pruefe-inhalt.mjs`): Jede Fähigkeit hat ihre Fragen, jede Frage mindestens einen Ort, jede Zahl-Fähigkeit mindestens zwei Orte, alle Vorstufen existieren und bilden keinen Kreis, jede Fähigkeit kann gemeistert werden.
 - **Regeltests** für Lernstand, Einstufung und Auswahl, mit dem in Node eingebauten Testwerkzeug, ohne zusätzliche Pakete.
+- **Tests für das Spiel:** je Ort, dass jede Frage gültig ist; für die Sprache (Kurzform höchstens 10 Wörter, jede Frage ein ganzer Fragesatz mit Verb, „Wie viele“ nennt immer das Ding); für Zahlkarten (kein Satz mischt Punkte und Ziffern); für Ziehen, Geschichten, Baumhaus und die Dateiliste für das Spielen ohne Netz. Stand 30.11.2026: 118 Tests.
 - **Aufwand im Blick:** Jede Fähigkeit braucht bis zum Meistern mindestens neun gewertete Antworten in zwei Sitzungen. Bei 63 Lernschritten sind das für ein Kind, das bei null anfängt, mindestens etwa 600 Fragen. Die [Simulation](simulation.md) kommt auf 1300 bis 1600 Fragen in 49 bis 59 Sitzungen und nennt Vorschläge, das zu verkürzen.
 - **Simulierte Kinder** (`simuliere.mjs`): Kinder mit verschiedenen Startständen und Lerntempo spielen viele Sitzungen. Gemessen werden Fragen und Minuten bis zum Meistern jeder Fähigkeit, die Erfolgsquote pro Sitzung und ob ein Kind irgendwo festhängt.
 - **Leistung:** Der erste Ort wird auf einem günstigen Android-Handy gemessen, Ziel ist eine Reaktion unter 0,1 Sekunden (UX 4).
@@ -286,7 +304,7 @@ Der Service Worker für offline (`sw.js`) und der Ordner `ton/` kommen mit Meile
 |---|---|---|
 | **1. Rechenkern** | Inhalt als Daten für alle 39 Fähigkeiten und 149 Fragen, Lernstand, Einstufung, Auswahl, Inhaltsprüfung, Simulation. Noch kein Bild. | Simulation zeigt, wie lange Kinder bis zum Meistern brauchen. |
 | **2. UI-Gestaltung** | Bildstil, Farben, Figuren zur Auswahl, Eule, Stimme. | [Gestaltungsleitfaden](gestaltung.md) und Entwürfe in `entwurf/` zum Freigeben. |
-| **3. Picknick als Prototyp** | Grundgerüst, Profil, Karte mit einem Ort, Picknick, Sprachausgabe des Geräts. Gebaut: alle 53 Fragen des Picknicks, dazu der Tisch mit 28 Fragen, der Spielplatz mit 19 Fragen, das Würfelspiel mit 18 Fragen, der Perlentisch mit 40 Fragen, die Bauecke mit 18 Fragen und der Teich im Park mit 14 Fragen; damit sind alle sieben Orte gebaut (siehe [prototyp.md](prototyp.md)). | Spielbar auf dem Handy, Test mit einigen Kindern. |
+| **3. Picknick als Prototyp** | Grundgerüst, Profil, Karte mit einem Ort, Picknick, Sprachausgabe des Geräts. Gebaut: alle 52 Fragen des Picknicks, dazu der Tisch mit 28 Fragen, der Spielplatz mit 19 Fragen, das Würfelspiel mit 18 Fragen, der Perlentisch mit 40 Fragen, die Bauecke mit 18 Fragen und der Teich im Park mit 14 Fragen; damit sind alle sieben Orte gebaut (siehe [prototyp.md](prototyp.md)). | Spielbar auf dem Handy, Test mit einigen Kindern. |
 | **4. Nachschärfen** | Was der Test zeigt, in UX-Leitfaden und Bauplan übernehmen. | |
 | **5. Weitere Orte** | Ein Ort pro Pull Request: Würfelspiel, Tisch decken, Perlen, Spielplatz, Teich, Bauecke. | |
 | **6. Ton und Elternbereich** | Echte Aufnahmen, Elternbereich vollständig. | Erste Version für Familien. |

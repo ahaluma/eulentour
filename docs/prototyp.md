@@ -21,6 +21,8 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 - **Keine Stimme zu hören?** Lautstärke für Medien prüfen und den Stumm-Schalter. Auf Android muss unter Einstellungen, Bedienungshilfen, Sprachausgabe eine deutsche Stimme installiert sein.
 - Mit `?alle` an der Adresse zeigt ein Ort alle Fragen der Reihe nach, ohne Wertung. Mit `?alle=Z14` nur die Fragen einer Fähigkeit.
 - Mit `?schnell` an der Adresse läuft das Spiel ohne Sprache und fast ohne Pausen. Das ist für automatische Tests gedacht.
+- Mit `?baumhaus=wuerfeln`, `?baumhaus=memory-3` oder `?baumhaus=memory-6` führt ein Tipp auf einen beliebigen Ort direkt ins geheime Baumhaus. Sonst kommt man nur auf Einladung der Eule hin.
+- Mit `?text` erscheinen die Sätze der Eule auch als Text.
 
 ## Was gebaut ist
 
@@ -38,6 +40,11 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 | Ablauf einer Frage mit „du bist dran“, Rückmeldung, Zeiten bei Stille | gebaut |
 | Hilfe bei Stille (UX 5) | gebaut, siehe unten |
 | Sitzung von zehn Minuten, danach schlafende Eule | gebaut |
+| Geschichte an jedem Ort: Gast, Anlass und Abschluss aus Bausteinen, mit verstecktem Muster und Ratefrage „Wer kommt heute?“ (UX 10) | gebaut, eine Engine für alle sieben Orte (`js/geschichte.js`) |
+| Geheimes Baumhaus: Einladung am Ende der Sitzung, „Dose voll würfeln“ und Memory mit 3 oder 6 Paaren (UX 10) | gebaut (`js/baumhaus.js`) |
+| Zweiter Versuch bei drei Karten, drei Bildern und Handlungen; Lösungsschild der Eule (UX 6) | gebaut |
+| Tippen und Ziehen als zwei Wege für dieselbe Handlung (UX 2) | gebaut; Ausnahmen: Spielfigur und Drehen in der Bauecke |
+| Während die Eule spricht, zählt kein Tippen (UX 4) | gebaut |
 | Sprache | Sprachausgabe des Geräts |
 
 ### Was der erste Test mit einem Kind geändert hat
@@ -95,7 +102,7 @@ Nach einem Update zeigte das Spiel bis zu zehn Minuten lang die alte Fassung, we
 |---|---|
 | 6 Sekunden | Die Eule wiederholt die Frage in Kurzform. Hat das Kind schon gehandelt, sagt sie stattdessen „Bist du fertig? Dann tipp auf den Pfeil.“ |
 | 14 Sekunden | Die Eule hilft, einmal je Frage. Hat das Kind schon gehandelt, tippt die Eule für das Kind auf den Pfeil; die Antwort zählt dann normal. |
-| 34 Sekunden | Die Eule fragt: „Pause? Wir gehen zur Karte.“ |
+| 34 Sekunden | Die Eule fragt: „Machen wir eine Pause? Wir gehen zur Karte.“ |
 | 42 Sekunden | Das Spiel geht zur Karte zurück. Der Stand bleibt erhalten. Tippt das Kind vorher, geht es normal weiter. |
 
 Wie die Eule hilft, hängt von der Antwortform ab:
@@ -292,7 +299,7 @@ Alle 14 Fragen aus den acht Handlungen sind gebaut.
 | R3 Links und rechts | Anwenden | Der Weg teilt sich, Blick in Laufrichtung |
 
 Die zwei Buchten sind dieselben Zehnerfelder wie die Teller beim Picknick.
-| G1 Machen | Stöcke so legen, dass man sieht, welcher länger ist | Ein Tipp lässt einen Stock ein Stück rutschen; fertig mit der Klingel. Richtig ist, wenn beide an derselben Stelle anfangen. | Ziehen ist auf dem Handy schwer. So entscheidet das Kind selbst, wann man es sieht. |
+| G1 Machen | Stöcke so legen, dass man sieht, welcher länger ist | Ein Tipp lässt einen Stock ein Stück rutschen, oder das Kind zieht ihn; fertig mit dem Weiter-Knopf. Richtig ist, wenn beide an derselben Stelle anfangen. | Tippen und Ziehen gehen beide (UX 2). So entscheidet das Kind selbst, wann man es sieht. |
 | Z11 Erkennen (Teich) | „Wer ist der Erste in der Reihe?“ | „Welches Küken ist das erste hinter der Mama?“ mit drei Küken in verschiedenen Farben als Karten | Die Antwort braucht drei unterscheidbare Bilder. |
 | Z17 Anwenden (Teich) | Vögel auf dem Zaun | dieselbe Frage wie am Spielplatz, der Zaun steht am Teich | Erkennen nutzt hier schon die Enten; Anwenden braucht eine andere Lage. |
 | Z14 Anwenden | „Zeig noch eine andere Art.“ | Das Kind verteilt zweimal. Richtig ist, wenn beide Male alle Enten verteilt sind, jede Bucht mindestens eine hat und die zweite Art anders ist. | So zählt jede neue Zerlegung. |
@@ -302,7 +309,7 @@ Die zwei Buchten sind dieselben Zehnerfelder wie die Teller beim Picknick.
 Beim gerechten Verteilen (Z12) kommt in etwa der Hälfte der Fragen ein Kuscheltier zu Besuch. Dann wird an drei verteilt: an die Eule, den Gast und das Kind.
 
 - **Wann:** Z12 setzt Zählen und Vergleichen im Zahlenraum 5 voraus. Die Gäste kommen also von selbst erst ab Zahlenraum 5.
-- **Wer:** der Bär. Spielt das Kind selbst mit dem Bären, kommt der Hase.
+- **Wer:** der Gast aus der Geschichte dieser Sitzung (UX 10), also Bär, Hase, Einhorn, Dino, Katze oder Roboter, nie die Figur des Kindes.
 - **Bühne:** drei kleinere Zehnerfelder nebeneinander, der Gast sitzt hinter dem mittleren. Die Kekse sind dort etwa ein Drittel kleiner.
 - **Fragen:** Machen (3, 6 oder 9 Kekse an drei), Vorhersagen (6, 9 oder 12), Prüfen und Anwenden. Erkennen bleibt zu zweit.
 - **Geliehene Fragen** an anderen Orten (Perlentisch) bleiben zu zweit.

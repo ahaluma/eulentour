@@ -1,5 +1,7 @@
 # Review vom 30.11.2026: Versteht ein dreijähriges Kind das Spiel?
 
+> **Momentaufnahme.** Danach geändert: Fragen sind wieder ganze Fragesätze mit Verb (aus „Richtig gezählt?“ wurde etwa „Habe ich richtig gezählt?“), das Fertig-Zeichen ist ein Weiter-Knopf mit Pfeil statt einer Klingel, und Stöcke lassen sich auch ziehen. Die gültigen Sätze stehen im Code (`js/orte/`).
+
 Geprüft wurden alle 189 Einstiegssätze der Eule (im Mittel 7 Wörter) und der Ablauf einer Frage. Ein Kind mit 3 Jahren bekommt zuerst Z1 bis Z4, M1 und R1, danach Z5, Z6, M2 und G1.
 
 ## Was gut passt
