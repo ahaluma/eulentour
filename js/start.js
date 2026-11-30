@@ -5,6 +5,7 @@ import { FARBEN as F, FIGUREN, SPIELFIGUREN, figur, figurSvg, keks, ding, wuerfe
 import { neuerStand, STUNDE } from './lernstand.js';
 import { nachAlter } from './einstufung.js';
 import { vorschlag } from './auswahl.js';
+import { uebersicht } from './uebersicht.js';
 import { lade, speichere } from './speicher.js';
 import { Eule } from './eule.js';
 import { Buehne } from './buehne.js';
@@ -188,6 +189,20 @@ function zeigeEltern(ohneSperre) {
   return undefined;
 }
 
+// Was ein Kind gerade lernt: pro Bereich in Alltagssprache, ohne Prozente oder Noten (UX 11).
+function lernstandFuerEltern(p) {
+  const liste = (titel, saetze, klasse = '') => (saetze.length ? `<p class="titel ${klasse}">${titel}</p><ul>${saetze.map((s) => `<li>${s}</li>`).join('')}</ul>` : '');
+  const sitzungen = p.stand.sitzungen.length;
+  const bereiche = uebersicht(inhalt, p.stand).map((b) => {
+    const kann = b.kann.length ? `<details><summary>Kann schon (${b.kann.length})</summary><ul>${b.kann.map((s) => `<li>${s}</li>`).join('')}</ul></details>` : '';
+    const innen = liste('Übt gerade', b.uebt, 'uebt') + liste('Kommt als Nächstes', b.kommt.slice(0, 3)) + kann;
+    return `<div class="bereich"><h3>${b.name}</h3>${innen || '<p class="hinweis">Hier ist alles geschafft.</p>'}</div>`;
+  }).join('');
+  return `<div class="lernstand"><h2 class="mitfigur">${figurSvg(p.figur, { zweite: p.zweite, tuch: p.zweite ? TUCH : null })} Was Ihr Kind gerade lernt</h2>
+    <p class="hinweis">${sitzungen ? `${sitzungen === 1 ? 'Eine Sitzung' : `${sitzungen} Sitzungen`} bisher. Ihr Kind …` : 'Noch nicht gespielt. Zu Beginn schaut die Eule, was Ihr Kind schon kann.'}</p>
+    ${bereiche}</div>`;
+}
+
 function zeigeElternInhalt(innen) {
   let wahl = null;
   const frei = (id) => daten.profile.filter((p) => p.figur === id).length < 2;
@@ -196,6 +211,7 @@ function zeigeElternInhalt(innen) {
       <h2>Kinder auf diesem Gerät</h2>
       ${daten.profile.map((p, i) => `<div class="profil">${figurSvg(p.figur, { zweite: p.zweite, tuch: p.zweite ? TUCH : null })}
         <span>${FIGUREN[p.figur].name}, ${p.stand.profil.alter} Jahre</span> <button data-weg="${i}">Löschen</button></div>`).join('') || '<p class="hinweis">Noch kein Kind angelegt.</p>'}
+      ${daten.profile.map((p) => lernstandFuerEltern(p)).join('')}
       <h2>Neues Kind</h2>
       <p>Wählen Sie zusammen mit Ihrem Kind eine Figur.</p>
       <div class="reihe">${SPIELFIGUREN.map((id) => `<button class="figur ${wahl === id ? 'gewaehlt' : ''}" data-figur="${id}" ${frei(id) ? '' : 'disabled'} aria-label="${FIGUREN[id].name}">
