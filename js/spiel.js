@@ -101,7 +101,9 @@ export class Spiel {
         .filter((raum) => istOffen(this.inhalt, this.stand, schluessel(f.id, raum)) || istGemeistert(this.stand, schluessel(f.id, raum)))
         .map((raum) => ({ name, raum }));
     });
-    const pick = moeglich[Math.floor(this.zufall() * moeglich.length)] ?? { name: 'Z1·Er', raum: null };
+    const erste = this.ort.handlungen[0].fragen[0];
+    const pick = moeglich[Math.floor(this.zufall() * moeglich.length)]
+      ?? { name: erste, raum: this.inhalt.faehigkeit[erste.split('·')[0]].zahlenraeume[0] ?? null };
     return this.erzeuge(pick.name, { raum: pick.raum, kind: this.kindBild, zufall: this.zufall });
   }
 

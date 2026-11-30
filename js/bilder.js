@@ -3,7 +3,7 @@
 
 export const FARBEN = {
   // Hintergrund: ruhig und blass, damit das Gemeinte auffällt (Konzept 14).
-  himmel: '#DCEEF5', wiese: '#CFE5BE', wieseDunkel: '#B9D6A4', holz: '#E8D5B5', decke: '#F6EBD9', deckeStreifen: '#EBD9BF',
+  himmel: '#DCEEF5', wiese: '#CFE5BE', wieseDunkel: '#B9D6A4', holz: '#E8D5B5', wand: '#F6EEDF', boden: '#E3D3BC', set: '#CFE3F2', setFeld: '#B7D3EA', decke: '#F6EBD9', deckeStreifen: '#EBD9BF',
   // Zähldinge und alles, was gemeint ist: kräftig.
   keks: '#C98A4B', keksPunkt: '#6B4226', teller: '#FFFFFF', tellerRand: '#C9D3DC', tellerFeld: '#EEF1F4',
   // Zeichen
@@ -170,6 +170,41 @@ export function keks(x, y, r = 30, leuchtet = false) {
 
 export function teller(x, y, r = 110) {
   return `<ellipse cx="${x}" cy="${y + 6}" rx="${r}" ry="${r * 0.5}" fill="#000" opacity=".08"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.5}" fill="${FARBEN.teller}" stroke="${FARBEN.tellerRand}" stroke-width="4"/><ellipse cx="${x}" cy="${y}" rx="${r * 0.7}" ry="${r * 0.33}" fill="none" stroke="${FARBEN.tellerRand}" stroke-width="2" opacity=".6"/>`;
+}
+
+// Zähldinge, um den Nullpunkt gezeichnet und etwa so groß wie ein Keks mit Radius r.
+const DING = {
+  keks: (r) => keks(0, 0, r),
+  teller: (r) => `<circle cy="${r * 0.08}" r="${r}" fill="#000" opacity=".12"/><circle r="${r}" fill="#fff" stroke="#AEBBC7" stroke-width="${r * 0.09}"/><circle r="${r * 0.6}" fill="none" stroke="#AEBBC7" stroke-width="${r * 0.06}" opacity=".7"/>`,
+  becher: (r, farbe = FARBEN.musterBlau) => `<path d="M${-0.72 * r} ${-0.78 * r} H${0.72 * r} L${0.54 * r} ${0.8 * r} Q0 ${0.98 * r} ${-0.54 * r} ${0.8 * r} Z" fill="${farbe}"/><ellipse cy="${-0.78 * r}" rx="${0.72 * r}" ry="${0.17 * r}" fill="#fff" opacity=".55"/><path d="M${-0.4 * r} ${-0.3 * r} L${-0.32 * r} ${0.5 * r}" stroke="#fff" stroke-width="${r * 0.1}" stroke-linecap="round" opacity=".45"/>`,
+  becherOrange: (r) => DING.becher(r, FARBEN.musterOrange),
+  loeffel: (r) => `<rect x="${-0.1 * r}" y="${-0.1 * r}" width="${0.2 * r}" height="${1.05 * r}" rx="${0.1 * r}" fill="#8E9BA8"/><ellipse cy="${-0.5 * r}" rx="${0.36 * r}" ry="${0.48 * r}" fill="#A9B5C1" stroke="#8E9BA8" stroke-width="${r * 0.07}"/><ellipse cx="${-0.08 * r}" cy="${-0.58 * r}" rx="${0.12 * r}" ry="${0.2 * r}" fill="#fff" opacity=".5"/>`,
+  kuchen: (r) => `<path d="M${-0.85 * r} ${0.55 * r} Q0 ${0.95 * r} ${0.85 * r} ${0.55 * r} L0 ${-0.9 * r} Z" fill="#F3C969" stroke="#D9A441" stroke-width="${r * 0.07}" stroke-linejoin="round"/><path d="M${-0.62 * r} ${0.42 * r} Q0 ${0.72 * r} ${0.62 * r} ${0.42 * r}" fill="none" stroke="#F27FA8" stroke-width="${r * 0.16}" stroke-linecap="round"/><circle cy="${-0.12 * r}" r="${r * 0.15}" fill="#E0465A"/>`,
+  gast: (r) => `<circle cy="${r * 0.08}" r="${r * 0.92}" fill="#000" opacity=".12"/><circle r="${r * 0.92}" fill="#F6C445"/><circle cx="${-0.32 * r}" cy="${-0.15 * r}" r="${r * 0.11}" fill="${T}"/><circle cx="${0.32 * r}" cy="${-0.15 * r}" r="${r * 0.11}" fill="${T}"/><path d="M${-0.36 * r} ${0.25 * r} Q0 ${0.62 * r} ${0.36 * r} ${0.25 * r}" fill="none" stroke="${T}" stroke-width="${r * 0.1}" stroke-linecap="round"/>`,
+};
+
+export function ding(art, r = 42) {
+  return DING[art](r);
+}
+
+// Ein Ding groß im Raster 200 × 240, für Antwortkarten und große Bilder.
+export function dingBild(art, r = 78) {
+  return `<g transform="translate(100 120)">${ding(art, r)}</g>`;
+}
+
+// Formen in Alltagsdingen (R4), im Raster 200 × 240.
+export const FORMDING = {
+  Kreis: dingBild('teller', 84),
+  Viereck: `<rect x="24" y="44" width="152" height="152" rx="6" fill="#F27FA8"/><rect x="40" y="60" width="120" height="120" fill="none" stroke="#fff" stroke-width="6" opacity=".7"/>`,
+  Dreieck: `<path d="M20 196 H180 L100 44 Z" fill="#F3D9A4" stroke="#C98A4B" stroke-width="12" stroke-linejoin="round"/><path d="M52 176 H148 L100 86 Z" fill="#8CC66B" opacity=".75"/>`,
+};
+
+// Die Maus, die sich in der Küche versteckt (R1 bis R3). Um den Nullpunkt, etwa 90 breit.
+export function maus() {
+  return `<path d="M34 12 q34 6 30 -22" fill="none" stroke="#B7A7A0" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="0" cy="6" rx="40" ry="26" fill="#9A8F8B"/><circle cx="-12" cy="-22" r="13" fill="#9A8F8B"/><circle cx="-12" cy="-22" r="7" fill="#F5A3B5"/>
+    <circle cx="-34" cy="-18" r="13" fill="#9A8F8B"/><circle cx="-34" cy="-18" r="7" fill="#F5A3B5"/>
+    <circle cx="-26" cy="2" r="5" fill="${T}"/><circle cx="-41" cy="12" r="4.5" fill="#F27FA8"/>`;
 }
 
 // Viereckiger Teller als Zehnerfeld: zehn feste Plätze in zwei Reihen zu je fünf.

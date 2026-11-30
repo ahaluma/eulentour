@@ -243,7 +243,8 @@ eulentour/
 │   ├── bilder.js             Figuren, Dinge und Zeichen als Vektorgrafik
 │   ├── speicher.js           localStorage
 │   └── orte/
-│       └── picknick.js       die Fragen des Picknicks
+│       ├── picknick.js       die Fragen des Picknicks
+│       └── tisch.js          die Fragen am Küchentisch
 ├── inhalt/
 │   ├── faehigkeiten.js
 │   ├── fragen.js
@@ -280,7 +281,7 @@ Der Service Worker für offline (`sw.js`) und der Ordner `ton/` kommen mit Meile
 |---|---|---|
 | **1. Rechenkern** | Inhalt als Daten für alle 39 Fähigkeiten und 149 Fragen, Lernstand, Einstufung, Auswahl, Inhaltsprüfung, Simulation. Noch kein Bild. | Simulation zeigt, wie lange Kinder bis zum Meistern brauchen. |
 | **2. UI-Gestaltung** | Bildstil, Farben, Figuren zur Auswahl, Eule, Stimme. | [Gestaltungsleitfaden](gestaltung.md) und Entwürfe in `entwurf/` zum Freigeben. |
-| **3. Picknick als Prototyp** | Grundgerüst, Profil, Karte mit einem Ort, Picknick, Sprachausgabe des Geräts. Gebaut: alle 53 Fragen des Picknicks (siehe [prototyp.md](prototyp.md)). | Spielbar auf dem Handy, Test mit einigen Kindern. |
+| **3. Picknick als Prototyp** | Grundgerüst, Profil, Karte mit einem Ort, Picknick, Sprachausgabe des Geräts. Gebaut: alle 53 Fragen des Picknicks und als zweiter Ort der Tisch mit 28 Fragen (siehe [prototyp.md](prototyp.md)). | Spielbar auf dem Handy, Test mit einigen Kindern. |
 | **4. Nachschärfen** | Was der Test zeigt, in UX-Leitfaden und Bauplan übernehmen. | |
 | **5. Weitere Orte** | Ein Ort pro Pull Request: Würfelspiel, Tisch decken, Perlen, Spielplatz, Teich, Bauecke. | |
 | **6. Ton und Elternbereich** | Echte Aufnahmen, Elternbereich vollständig. | Erste Version für Familien. |

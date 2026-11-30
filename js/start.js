@@ -1,14 +1,18 @@
 // Einstieg und Bildschirme: Start, Karte, Ort, schlafende Eule, Elternbereich
 // (docs/ux-leitfaden.md 10 bis 12).
 import { inhalt } from '../inhalt/index.js';
-import { FARBEN as F, FIGUREN, SPIELFIGUREN, figur, figurSvg, keks } from './bilder.js';
+import { FARBEN as F, FIGUREN, SPIELFIGUREN, figur, figurSvg, keks, ding } from './bilder.js';
 import { neuerStand, STUNDE } from './lernstand.js';
 import { nachAlter } from './einstufung.js';
 import { lade, speichere } from './speicher.js';
 import { Eule } from './eule.js';
 import { Buehne } from './buehne.js';
 import { Spiel, sitzungsLage, gebauterOrt } from './spiel.js';
-import { KANN, erzeuge } from './orte/picknick.js';
+import * as picknick from './orte/picknick.js';
+import * as tisch from './orte/tisch.js';
+
+// Die gebauten Orte, in der Reihenfolge auf der Karte.
+const ORTE = { picknick, tisch };
 
 const TUCH = '#F25F5C';
 const parameter = new URLSearchParams(location.search);
@@ -68,31 +72,41 @@ function waehleKind(p) {
   return zeigeKarte(lage);
 }
 
-// ---------- Karte: im Prototyp mit einem Ort.
+// ---------- Karte: zwei Orte. Der Tisch kommt dazu, sobald das Kind eingestuft ist
+// (die ersten Fragen stellt die Eule immer beim Picknick).
+
+const ORTSBILD = {
+  picknick: `<path d="M-150 10 H150 L190 130 H-190 Z" fill="${F.decke}" stroke="${F.deckeStreifen}" stroke-width="10"/>${keks(-56, 48, 42)}${keks(52, 66, 42)}`,
+  tisch: `<path d="M-150 -30 H150 Q164 -30 168 -14 L190 130 H-190 L-168 -14 Q-164 -30 -150 -30 Z" fill="${F.holz}"/>
+    <rect x="-130" y="-6" width="260" height="112" rx="20" fill="${F.set}"/>
+    <g transform="translate(-62 50)">${ding('teller', 46)}</g><g transform="translate(58 50)">${ding('becher', 40)}</g>`,
+};
 
 function zeigeKarte(lage) {
   const svg = $('karte').querySelector('svg');
+  const offen = Object.keys(ORTE).filter((id) => id === 'picknick' || kind.stand.profil.eingestuft);
+  const mitten = offen.length === 1 ? [[800, 470]] : [[610, 500], [1190, 500]];
   svg.innerHTML = `
     <rect width="1600" height="900" fill="${F.wiese}"/>
     <path d="M0 0 H1600 V120 Q1200 190 800 130 T0 150 Z" fill="${F.himmel}"/>
-    <g fill="${F.wieseDunkel}" opacity=".7"><circle cx="220" cy="560" r="70"/><circle cx="1420" cy="700" r="80"/><circle cx="1280" cy="300" r="50"/></g>
-    <g id="zum-picknick" class="knopf" transform="translate(800 470)">
-      <ellipse cy="246" rx="230" ry="26" fill="#000" opacity=".08"/><circle r="250" fill="${F.papier}" stroke="#fff" stroke-width="14"/>
-      <path d="M-150 10 H150 L190 130 H-190 Z" fill="${F.decke}" stroke="${F.deckeStreifen}" stroke-width="10"/>${keks(-56, 48, 42)}${keks(52, 66, 42)}
-    </g>
-    ${an(870, 110, 0.9, figur('eule'))}
-    ${an(380, 520, 1.2, bildVon(kind))}`;
-  tippe(svg.querySelector('#zum-picknick'), () => spieleOrt(lage));
+    <g fill="${F.wieseDunkel}" opacity=".7"><circle cx="150" cy="330" r="60"/><circle cx="1480" cy="760" r="70"/><circle cx="900" cy="830" r="50"/></g>
+    ${offen.length > 1 ? `<path d="M610 500 Q900 420 1190 500" fill="none" stroke="${F.decke}" stroke-width="44" stroke-linecap="round"/>` : ''}
+    ${offen.map((id, i) => `<g id="zu-${id}" class="knopf" transform="translate(${mitten[i][0]} ${mitten[i][1]}) scale(${offen.length === 1 ? 1 : 0.86})">
+      <ellipse cy="246" rx="230" ry="26" fill="#000" opacity=".08"/><circle r="250" fill="${F.papier}" stroke="#fff" stroke-width="14"/>${ORTSBILD[id]}</g>`).join('')}
+    ${an(offen.length === 1 ? 870 : 810, offen.length === 1 ? 110 : 60, 0.9, figur('eule'))}
+    ${an(offen.length === 1 ? 380 : 30, 560, 1.2, bildVon(kind))}`;
+  for (const id of offen) tippe(svg.querySelector(`#zu-${id}`), () => spieleOrt(lage, id));
   zeige('karte');
 }
 
 // ---------- Ort
 
-async function spieleOrt(lage) {
+async function spieleOrt(lage, id) {
   zeige('ort');
-  const buehne = new Buehne($('buehne'), { figurId: kind.figur, zweite: kind.zweite, tuch: kind.zweite ? TUCH : null, eule });
+  const { KANN, erzeuge } = ORTE[id];
+  const buehne = new Buehne($('buehne'), { figurId: kind.figur, zweite: kind.zweite, tuch: kind.zweite ? TUCH : null, eule, kulisse: id });
   const spiel = new Spiel({
-    inhalt, ort: gebauterOrt(inhalt.ort.picknick, KANN), erzeuge, stand: kind.stand, lage, buehne, eule, kindBild: bildVon(kind), sichere,
+    inhalt, ort: gebauterOrt(inhalt.ort[id], KANN), erzeuge, stand: kind.stand, lage, buehne, eule, kindBild: bildVon(kind), sichere,
   });
   window.eulentour = { spiel, buehne }; // zum Ausprobieren und für Tests
   const ausgang = parameter.has('alle') ? await spiel.zeigeAlle(parameter.get('alle')) : await spiel.spiele();
@@ -138,10 +152,7 @@ function zeigeEltern(ohneSperre) {
         schritt += 1;
         if (schritt === 2) zeigeElternInhalt(innen);
       } else {
-        // Auch ein Klick im Elternbereich schaltet Sprache und Ton frei.
-document.addEventListener('pointerdown', () => eule.wecke(), { once: true });
-
-zeigeStart();
+        zeigeStart();
       }
     };
   }
@@ -152,7 +163,6 @@ zeigeStart();
 function zeigeElternInhalt(innen) {
   let wahl = null;
   const frei = (id) => daten.profile.filter((p) => p.figur === id).length < 2;
-  const ort = inhalt.ort.picknick;
   const male = () => {
     innen.innerHTML = `<h1>Für Eltern</h1>
       <h2>Kinder auf diesem Gerät</h2>
@@ -168,8 +178,8 @@ function zeigeElternInhalt(innen) {
       <p class="reihe"><label>Länge einer Sitzung: <select id="minuten">${[5, 10, 15].map((m) => `<option value="${m}" ${m === daten.einstellungen.minuten ? 'selected' : ''}>${m} Minuten</option>`).join('')}</select></label></p>
       <p><label><input type="checkbox" id="text" ${daten.einstellungen.untertitel ? 'checked' : ''}> Sätze der Eule auch als Text zeigen</label></p>
       <p><button id="pause-weg">Pause überspringen</button> <span class="hinweis">Nur im Prototyp, zum Ausprobieren.</span></p>
-      <h2>${ort.name}</h2>
-      <p>${ort.eltern.satz}</p><p class="hinweis">${ort.eltern.vorschlag}</p>
+      ${Object.keys(ORTE).map((id) => inhalt.ort[id]).map((ort) => `<h2>${ort.name}</h2>
+      <p>${ort.eltern.satz}</p><p class="hinweis">${ort.eltern.vorschlag}</p>`).join('')}
       <p><button id="fertig" class="haupt" ${daten.profile.length ? '' : 'disabled'}>Zum Spiel</button></p>`;
     for (const k of innen.querySelectorAll('[data-figur]')) k.onclick = () => { wahl = k.dataset.figur; male(); };
     for (const k of innen.querySelectorAll('[data-weg]')) {
@@ -203,5 +213,8 @@ function zeigeElternInhalt(innen) {
   };
   male();
 }
+
+// Auch ein Klick im Elternbereich schaltet Sprache und Ton frei.
+document.addEventListener('pointerdown', () => eule.wecke(), { once: true });
 
 zeigeStart();

@@ -10,11 +10,11 @@
 import { figur } from '../bilder.js';
 import { zahl, kekse, gross } from '../sprache.js';
 
-const BEREICH = { 3: [1, 3], 5: [2, 5], 10: [4, 10] };
-const zw = (z, a, b) => a + Math.floor(z() * (b - a + 1));
-const muenze = (z) => z() < 0.5;
+export const BEREICH = { 3: [1, 3], 5: [2, 5], 10: [4, 10] };
+export const zw = (z, a, b) => a + Math.floor(z() * (b - a + 1));
+export const muenze = (z) => z() < 0.5;
 
-function anzahl(z, raum, { min = 1, max = 10 } = {}) {
+export function anzahl(z, raum, { min = 1, max = 10 } = {}) {
   const [a, b] = BEREICH[raum];
   return zw(z, Math.max(a, min), Math.max(Math.max(a, min), Math.min(b, max)));
 }
@@ -32,7 +32,7 @@ export function optionen(richtig, typischeFehler = []) {
 
 // ---------- Rückmeldungen
 
-async function zeigeAnzahl(s, e, ok, platz, n) {
+export async function zeigeAnzahl(s, e, ok, platz, n) {
   s.decke(platz, false);
   if (ok) {
     await e.sag(`Ja, ${zahl(n)}.`);
@@ -42,19 +42,19 @@ async function zeigeAnzahl(s, e, ok, platz, n) {
   }
 }
 
-async function pruefeAnzahl(s, e, platz, n, stimmt, zaehlen = true) {
+export async function pruefeAnzahl(s, e, platz, n, stimmt, zaehlen = true) {
   s.decke(platz, false);
   if (zaehlen) await s.zaehle(platz);
   await e.sag(`${gross(zahl(n))}. ${stimmt ? 'Das stimmt.' : 'Das stimmt nicht.'}`);
 }
 
 // Bringt einen Platz auf n Kekse, mit dem Vorrat als Gegenstück.
-async function richte(s, platz, n, vorrat) {
+export async function richte(s, platz, n, vorrat) {
   while (s.auf(platz).length > n) await s.gib(platz, vorrat, 1);
   while (s.auf(platz).length < n && s.auf(vorrat).length) await s.gib(vorrat, platz, 1);
 }
 
-async function zeigeHandlung(s, e, ok, platz, n, vorrat) {
+export async function zeigeHandlung(s, e, ok, platz, n, vorrat) {
   if (ok) {
     await e.sag(`Ja, ${zahl(n)}.`);
     return;
@@ -64,7 +64,7 @@ async function zeigeHandlung(s, e, ok, platz, n, vorrat) {
   await e.sag(`So sind es ${zahl(n)}.`);
 }
 
-const fragen = {};
+export const fragen = {};
 
 // ---------- Z1 Mengen grob vergleichen
 
@@ -384,7 +384,7 @@ fragen['Z6·Vo'] = ({ zufall: z, raum }) => {
 
 // ---------- Z8 Mengen genau vergleichen
 
-function knapp(z, raum, nurEins = false) {
+export function knapp(z, raum, nurEins = false) {
   const a = anzahl(z, raum);
   const [min, max] = BEREICH[raum];
   const moeglich = (nurEins ? [0, 0, 1, -1] : [0, 1, -1, 2, -2]).map((d) => a + d).filter((b) => b >= Math.max(1, min - 1) && b <= max);
@@ -626,7 +626,7 @@ fragen['Z8·Ma'] = ({ zufall: z, raum }) => {
 
 // ---------- Z12 Gerecht verteilen
 
-async function teileAus(s, n) {
+export async function teileAus(s, n) {
   for (const p of ['eule', 'kind']) while (s.auf(p).length) await s.gib(p, 'korb', 1);
   for (let i = 0; i < n; i += 1) await s.gib('korb', i % 2 ? 'kind' : 'eule', 1);
 }
