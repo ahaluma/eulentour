@@ -76,6 +76,8 @@ export function proben(inhalt, stand, ort) {
       // bei ihnen ist Machen oder Erkennen die Probe.
       const schwer = f.art === 'konzept' ? ['Vo', 'An'] : ['Ma', 'Er'];
       if (!schwer.includes(perspektive)) continue;
+      // Manche Fragen sind als erste Begegnung zu schwer ("probe": false): Sie kommen erst im normalen Ablauf.
+      if (inhalt.frage[fk]?.probe === false) continue;
       for (const raum of f.zahlenraeume.length ? f.zahlenraeume : [null]) {
         const key = schluessel(id, raum);
         if (!istOffen(inhalt, stand, key) || hatFehler(stand, key)) continue;

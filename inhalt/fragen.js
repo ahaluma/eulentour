@@ -308,7 +308,8 @@ export default [
     "perspektive": "An",
     "antwort": "A3",
     "satz": "„Zwei Kuscheltiere wollen gleich viele {D}. Welchen Korb können sie gerecht teilen?“",
-    "szene": "Drei Körbe mit 3, 4 und 5 Dingen. Nur einer geht auf."
+    "szene": "Drei Körbe mit 3, 4 und 5 Dingen. Nur einer geht auf.",
+    "probe": false
   },
   {
     "faehigkeit": "Z13",
