@@ -51,7 +51,7 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 
 *Die Eule sagt: „Drei Kekse auf den orangen Teller!“ (Entwurf; wie die Eule spricht, regelt [fragen.md](fragen.md), Satzbau.)*
 
-- **Feste Plätze** (UX 9): die Eule unten links, die Figur des Kindes unten rechts, die Karte oben links, das Fertig-Zeichen unten in der Mitte.
+- **Feste Plätze** (UX 9): die Eule unten links, die Figur des Kindes unten rechts, die Karte oben links, das Fertig-Zeichen oben rechts.
 - **Die Bühne liegt in der Mitte:** die Decke mit Korb und Tellern. Dort passiert alles.
 - **Der Himmel bleibt frei.** Dort erscheinen die Antworten, wenn es welche gibt.
 - **Nur was gemeint ist, leuchtet** (12): hier die Kekse im Korb.
