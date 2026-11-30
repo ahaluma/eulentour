@@ -68,12 +68,12 @@ fragen['R4·Er'] = ({ zufall: z }) => {
   const farben = formen.map(() => eins(z, BUNT));
   const gesucht = formen.flatMap((f, i) => (f.typ === ziel ? [i] : []));
   const szene = () => formen.map((f, i) => bild(voll(f, farben[i]), 440 + (i % 4) * 240, i < 4 ? 380 : 610, 200, true));
-  const auftrag = `Tipp alle ${SORTE[ziel].viele} an. Dann tipp auf den Daumen.`;
+  const auftrag = `Tipp alle ${SORTE[ziel].viele} an.`;
   return {
     form: 'H', kurz: auftrag,
     async vor(s, e) {
       s.stelle(szene());
-      await e.sag(`Die Klötze sind aus der Kiste gefallen. ${auftrag}`);
+      await e.sag(auftrag);
     },
     async tu(s) {
       s.tipp = gesucht;
@@ -147,7 +147,7 @@ function bauen(mitUmriss) {
       form: 'H', kurz: auftrag,
       async vor(s, e) {
         s.stelle([...szene(teile.map(() => null)), ...vorrat()]);
-        await e.sag(`Die Eule zeigt eine Bildkarte. ${auftrag}`);
+        await e.sag(auftrag);
       },
       async tu(s) {
         const belegt = teile.map(() => null);
@@ -264,9 +264,9 @@ fragen['R6·Ma'] = ({ zufall: z }) => {
   const ziel = TEIL[id];
   const anfang = eins(z, [1, 2, 3].filter((k) => !gleicheZellen(drehe(ziel, k), ziel)));
   const szene = (k, tippbar = true) => [bild(luecke(ziel), 540, 500, 420), bild(stein(id, drehe(ziel, k)), 1040, 500, 340, tippbar)];
-  const auftrag = 'Tipp das Teil an. Dann dreht es sich. Dreh es, bis es in die Lücke passt. Dann tipp auf den Daumen.';
+  const auftrag = 'Tipp das Teil an, dann dreht es sich. Dreh es, bis es passt.';
   return {
-    form: 'H', kurz: 'Dreh das Teil, bis es passt. Dann tipp auf den Daumen.',
+    form: 'H', kurz: 'Dreh das Teil, bis es passt.',
     async vor(s, e) {
       s.stelle(szene(anfang));
       await e.sag(auftrag);
@@ -306,7 +306,7 @@ fragen['R6·Er'] = ({ zufall: z }) => {
     karten: ids.map((id, i) => ({ bild: `<g transform="translate(100 120)">${stein(id, gedreht[i], 46)}</g>`, gross: true })),
     async vor(s, e) {
       s.stelle([bild(luecke(TEIL[passend]), 800, 540, 420)]);
-      await e.sag('Welches Teil passt in die Lücke? Du darfst es im Kopf drehen.');
+      await e.sag('Welches Teil passt in die Lücke?');
     },
     async nach(s, e, ok) {
       s.stelle([bild(luecke(TEIL[passend]), 800, 540, 420), bild(stein(passend, TEIL[passend]), 800, 540, 340)]);
@@ -326,7 +326,7 @@ fragen['R6·Vo'] = ({ zufall: z }) => {
     karten: karten.map((zellen) => ({ bild: `<g transform="translate(100 120)">${stein(id, zellen, 46)}</g>`, gross: true })),
     async vor(s, e) {
       s.stelle([bild(stein(id, jetzt), 800, 620, 340), bild(PFEIL, 800, 420, 200)]);
-      await e.sag('Die Eule dreht das Teil einmal, so wie der Pfeil zeigt. Wie sieht es dann aus?');
+      await e.sag('Die Eule dreht das Teil einmal. Wie sieht es dann aus?');
     },
     async nach(s, e, ok) {
       s.stelle([bild(stein(id, danach), 800, 620, 340), bild(PFEIL, 800, 420, 200)]);
@@ -391,7 +391,7 @@ export function ordne({ zeichne, groessen, hoechstens, abstand, auftrag, einstie
       form: 'H', kurz: auftrag,
       async vor(s, e) {
         s.stelle(szene([]));
-        await e.sag(`${einstieg} ${auftrag}`);
+        await e.sag(auftrag);
       },
       async tu(s) {
         const gestellt = [];
@@ -422,7 +422,7 @@ export function ordne({ zeichne, groessen, hoechstens, abstand, auftrag, einstie
 fragen['G2·Ma'] = ordne({
   zeichne: () => turm, groessen: [1, 2, 3, 4, 5], hoechstens: 4, abstand: 260,
   einstieg: 'Die Eule hat Türme gebaut.',
-  auftrag: 'Stell die Türme der Größe nach auf. Tipp immer den kleinsten an, der noch oben steht.',
+  auftrag: 'Tipp immer den kleinsten Turm an.',
   lob: 'Vom kleinsten Turm zum größten.', wort: ['der kleinste', 'der größte'],
 });
 
@@ -430,7 +430,7 @@ const KUSCHELTIER = (figurId) => tier(figurId === 'baer' ? 'hase' : 'baer');
 fragen['G2·An'] = ordne({
   zeichne: KUSCHELTIER, groessen: [1, 2, 3, 4, 5], hoechstens: 3, abstand: 330,
   einstieg: 'Die Kuscheltiere wollen der Größe nach sitzen.',
-  auftrag: 'Stell die Kuscheltiere der Größe nach auf. Tipp immer das kleinste an, das noch oben sitzt.',
+  auftrag: 'Tipp immer das kleinste Kuscheltier an.',
   lob: 'Vom kleinsten Kuscheltier zum größten.', wort: ['das kleinste', 'das größte'],
 });
 
@@ -440,11 +440,11 @@ fragen['G2·Er'] = ({ zufall: z }) => {
   const richtig = hoehen.indexOf((hoch ? Math.max : Math.min)(...hoehen));
   const frage = hoch ? 'Welcher Turm ist der höchste?' : 'Welcher Turm ist der niedrigste?';
   return {
-    form: 'A3', richtig, kurz: `${frage} Tipp ihn an.`,
+    form: 'A3', richtig, kurz: frage,
     waehle: (s) => s.waehleDing(),
     async vor(s, e) {
       s.stelle(hoehen.map((n, i) => turm(n, xIn(3, i, 330), 720, true)));
-      await e.sag(`Die Eule hat drei Türme gebaut. ${frage} Tipp ihn an.`);
+      await e.sag(frage);
     },
     async nach(s, e, ok) {
       s.leuchteDing(richtig, true);
@@ -459,10 +459,10 @@ fragen['G2·Pr'] = ({ zufall: z }) => {
   const stelle = zw(z, 0, 2);
   const reihe = sortiert.map((n, i) => (stimmt ? n : i === stelle ? sortiert[i + 1] : i === stelle + 1 ? sortiert[i - 1] : n));
   return {
-    form: 'JN', richtig: stimmt, kurz: 'Die Eule hat die Türme der Größe nach aufgestellt. Ist es richtig?',
+    form: 'JN', richtig: stimmt, kurz: 'Stehen die Türme der Größe nach?',
     async vor(s, e) {
       s.stelle(reihe.map((n, i) => turm(n, xIn(4, i, 240), 760)));
-      await e.sag('Die Eule hat die Türme der Größe nach aufgestellt. Ist es richtig?');
+      await e.sag('Stehen die Türme der Größe nach?');
     },
     async nach(s, e) {
       if (!stimmt) {
@@ -503,10 +503,10 @@ fragen['G5·Ma'] = ({ zufall: z }) => {
   const n = zw(z, 3, 7);
   const szene = (k) => [moebel(n, MESS), ...kloetze(k, n, MESS), KISTE];
   return {
-    form: 'H', kurz: 'Leg Klötze an die Bank, von einem Ende bis zum anderen. Dann tipp auf den Daumen.',
+    form: 'H', kurz: 'Leg Klötze an die Bank, von einem Ende bis zum anderen.',
     async vor(s, e) {
       s.stelle(szene(0));
-      await e.sag('Wie lang ist die Bank? Tipp auf die Kiste. Leg Klötze an die Bank, von einem Ende bis zum anderen. Dann tipp auf den Daumen.');
+      await e.sag('Wie lang ist die Bank? Tipp auf die Kiste und leg Klötze an.');
     },
     async tu(s) {
       let k = 0;
@@ -536,7 +536,7 @@ fragen['G5·Er'] = ({ zufall: z }) => {
     form: 'A3', ...optionen(n, [n - 1, n + 1]), kurz: 'Wie viele Klötze lang ist die Bank?',
     async vor(s, e) {
       s.stelle([moebel(n, 560), ...kloetze(n, n, 560)]);
-      await e.sag('Die Klötze liegen an der Bank. Wie viele Klötze lang ist die Bank?');
+      await e.sag('Wie viele Klötze lang ist die Bank?');
     },
     async nach(s, e, ok) {
       if (!ok) await zaehleKloetze(s, e, n, 560);
@@ -550,10 +550,10 @@ fragen['G5·Pr'] = ({ zufall: z }) => {
   const stimmt = muenze(z);
   const k = stimmt ? n : n >= 6 ? n - 2 : n - 1; // mit Lücken gelegt, also zu wenige
   return {
-    form: 'JN', richtig: stimmt, kurz: `Die Eule hat gemessen: ${zahl(k)} Klötze. Stimmt das?`,
+    form: 'JN', richtig: stimmt, kurz: `Die Eule sagt: ${zahl(k)} Klötze lang. Stimmt das?`,
     async vor(s, e) {
       s.stelle([moebel(n, 560), ...(stimmt ? kloetze(n, n, 560) : mitLuecken(k, n, 560))]);
-      await e.sag(`Die Eule hat die Bank gemessen: ${zahl(k)} Klötze. Stimmt das?`);
+      await e.sag(`Die Eule sagt: ${zahl(k)} Klötze lang. Stimmt das?`);
     },
     async nach(s, e) {
       if (!stimmt) {
@@ -578,8 +578,8 @@ fragen['G5·Vo'] = ({ zufall: z }) => {
   const m = grosseKloetze ? n / 2 : n + zw(z, 1, 2); // so viele Klötze braucht es wirklich
   const karten = [Math.max(1, n - 2), n, n + 2].map((k) => ({ bild: mengenkarte(n, k), gross: true }));
   const frage = grosseKloetze
-    ? `Die Bank ist ${lang(n)}. Jetzt nimmt die Eule größere Klötze. Braucht sie davon weniger, gleich viele oder mehr?`
-    : `Die Bank ist ${lang(n)}. Der Tisch ist länger. Braucht er weniger Klötze, gleich viele oder mehr?`;
+    ? `Jetzt nimmt die Eule größere Klötze. Braucht sie weniger, gleich viele oder mehr?`
+    : `Der Tisch ist länger als die Bank. Braucht er weniger Klötze, gleich viele oder mehr?`;
   const oben = [moebel(n, 490), ...kloetze(n, n, 490)];
   const unten = (k) => (grosseKloetze ? [moebel(n, 740), ...kloetze(k, n, 740, 2 * U)] : [moebel(m, 740, true), ...kloetze(k, m, 740)]);
   return {

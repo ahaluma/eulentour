@@ -63,7 +63,7 @@ function werIst(plaetze, geraet, einstieg, stellen) {
       karten: karten.map((i) => ({ bild: figur(r.tiere[i]) })),
       async vor(s, e) {
         r.zeige(s);
-        await e.sag(`${einstieg} ${frage}`);
+        await e.sag(`${einstieg} ${frage}`.trim());
       },
       async nach(s, e, ok) {
         r.leuchte(s, stelleNr);
@@ -74,8 +74,8 @@ function werIst(plaetze, geraet, einstieg, stellen) {
   };
 }
 
-fragen['Z11·Er'] = werIst(AN_RUTSCHE, RUTSCHE, 'Die Tiere stehen an der Rutsche an.', [0, 1, 2, 3]);
-fragen['Z11·An'] = werIst(AN_SCHAUKEL, SCHAUKEL, 'Die Tiere warten an der Schaukel.', [0, 3, 3]);
+fragen['Z11·Er'] = werIst(AN_RUTSCHE, RUTSCHE, '', [0, 1, 2, 3]);
+fragen['Z11·An'] = werIst(AN_SCHAUKEL, SCHAUKEL, '', [0, 3, 3]);
 
 fragen['Z11·Pr'] = ({ zufall: z, figurId }) => {
   const r = reihe(z, figurId, AN_RUTSCHE, RUTSCHE);
@@ -88,7 +88,7 @@ fragen['Z11·Pr'] = ({ zufall: z, figurId }) => {
     async vor(s, e) {
       r.zeige(s);
       r.leuchte(s, ist);
-      await e.sag(`Die Tiere stehen an der Rutsche an. Die Eule sagt: ${satz(sagt)} Stimmt das?`);
+      await e.sag(`Die Eule sagt: ${satz(sagt)} Stimmt das?`);
     },
     async nach(s, e) {
       await e.sag(`${satz(ist)} ${sagt === ist ? 'Das stimmt.' : 'Das stimmt nicht.'}`);
@@ -106,7 +106,7 @@ fragen['Z11·Ma'] = ({ zufall: z, figurId }) => {
     async vor(s, e) {
       s.stelle([RUTSCHE, ...AN_RUTSCHE.map((x) => stelle(x)), { bild: figur(id), x: 700 - 100 * TIER_G, y: 250, g: TIER_G, tippbar: false }]);
       s.leuchteDing(5, true);
-      await e.sag(`Vorn ist die Leiter. ${auftrag}`);
+      await e.sag(auftrag);
     },
     async tu(s) {
       const wahl = (await s.waehleDing({ leuchten: false })) - 1;
@@ -179,7 +179,7 @@ fragen['Z10·Ma'] = ({ zufall: z }) => {
     async vor(s, e) {
       s.zeigeBahn({ kind: n });
       s.zeigeKarten([{ punkte: m }]);
-      await e.sag(`Du stehst auf der ${gross(zahl(n))}. Du hast ${zahl(m)} gewürfelt. Geh ${m === 1 ? 'ein Feld' : `${zahl(m)} Felder`} weiter.`);
+      await e.sag(`Du hast ${zahl(m)} gewürfelt. Geh ${m === 1 ? 'ein Feld' : `${zahl(m)} Felder`} weiter.`);
     },
     async tu(s) {
       return (await s.geheAufBahn('kind')) === n + m;
@@ -215,7 +215,7 @@ fragen['Z10·Er'] = ({ zufall: z }) => {
     waehle: (s) => s.waehleStein(),
     async vor(s, e) {
       s.zeigeBahn(wo);
-      await e.sag('Wir hüpfen zur Fahne. Wer ist weiter vorn, du oder die Eule?');
+      await e.sag('Wer ist weiter vorn, du oder die Eule?');
     },
     async nach(s, e, ok) {
       s.leuchteStein(vorn, true);
@@ -232,7 +232,7 @@ fragen['Z10·An'] = ({ zufall: z }) => {
     waehle: (s) => s.waehleStein(),
     async vor(s, e) {
       s.zeigeBahn(wo);
-      await e.sag('Bei der Fahne ist das Ziel. Wer muss noch weiter hüpfen bis zur Fahne, du oder die Eule?');
+      await e.sag('Wer muss noch weiter hüpfen bis zur Fahne?');
     },
     async nach(s, e, ok) {
       s.leuchteStein(hinten, true);
@@ -296,7 +296,7 @@ fragen['Z20·An'] = ({ zufall: z }) => {
     karten: zahlen.map((k) => ({ bild: ziffer(k) })),
     async vor(s, e) {
       s.zeigeBahn({});
-      await e.sag(`Die Eule ruft: Spring auf die ${gross(zahl(n))}! Welches Feld ist die ${gross(zahl(n))}?`);
+      await e.sag(`Welches Feld ist die ${gross(zahl(n))}?`);
     },
     async nach(s, e, ok) {
       s.leuchteFeld(n, true);
@@ -359,7 +359,7 @@ fragen['G3·Vo'] = ({ zufall: z, figurId }) => {
     form: 'A2', dinge: true, richtig: p.seite, kurz: 'Welche Seite geht runter?',
     async vor(s, e) {
       s.stelle([...p.tiere(null, true), wippe(0)]);
-      await e.sag(`Gleich setzen sich ${p.name[0]} und ${p.name[1]} auf die Wippe. Welche Seite geht runter?`);
+      await e.sag(`${gross(p.name[0])} und ${p.name[1]} wippen gleich. Welche Seite geht runter?`);
     },
     async nach(s, e, ok) {
       s.stelle([...p.tiere(p.neigung, false), wippe(p.neigung)]);
@@ -397,7 +397,7 @@ fragen['G1·An'] = ({ zufall: z, figurId }) => {
     form: 'A2', dinge: true, richtig, kurz: `Wer ist größer, ${wer(tiere[0])} oder ${wer(tiere[1])}?`,
     async vor(s, e) {
       s.stelle(tiere.map((id, i) => ({ bild: figur(id), x: [620, 980][i] - 100 * g(i), y: BODEN - 240 * g(i), g: g(i) })));
-      await e.sag(`Die Tiere stellen sich nebeneinander. Wer ist größer, ${wer(tiere[0])} oder ${wer(tiere[1])}?`);
+      await e.sag(`Wer ist größer, ${wer(tiere[0])} oder ${wer(tiere[1])}?`);
     },
     async nach(s, e, ok) {
       s.leuchteDing(richtig, true);
@@ -412,10 +412,10 @@ fragen['G4·An'] = ({ zufall: z }) => {
   const richtig = zw(z, 0, 1);
   const g = (i) => (i === richtig ? 1.2 : 0.7);
   return {
-    form: 'A2', dinge: true, richtig, kurz: 'Mit welchem Eimer füllen wir den Sandkasten schneller?',
+    form: 'A2', dinge: true, richtig, kurz: 'Mit welchem Eimer ist der Sandkasten schneller voll?',
     async vor(s, e) {
       s.stelle([0, 1].map((i) => ({ bild: EIMER, x: [600, 1000][i] - 100 * g(i), y: BODEN - 20 - 240 * g(i), g: g(i) })));
-      await e.sag('Der Sandkasten soll voll werden. Mit welchem Eimer füllen wir ihn schneller?');
+      await e.sag('Mit welchem Eimer ist der Sandkasten schneller voll?');
     },
     async nach(s, e, ok) {
       s.leuchteDing(richtig, true);
@@ -467,7 +467,7 @@ for (const id of ['R1', 'R2']) {
       form: 'H', kurz: `Such die Maus. Sie ist ${L[ziel].wo}.`,
       async vor(s, e) {
         s.stelle([bild(id, null), ...namen.map((n) => zone(L[n].ort))]);
-        await e.sag(`Die Maus hat sich versteckt. Such die Maus. Sie ist ${L[ziel].wo}.`);
+        await e.sag(`Such die Maus. Sie ist ${L[ziel].wo}.`);
       },
       async tu(s) {
         const wahl = namen[(await s.waehleDing({ leuchten: false })) - 1];

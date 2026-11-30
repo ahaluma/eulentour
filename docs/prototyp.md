@@ -40,12 +40,23 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 | Sitzung von zehn Minuten, danach schlafende Eule | gebaut |
 | Sprache | Sprachausgabe des Geräts |
 
+### Was der erste Test mit einem Kind geändert hat
+
+| Beobachtung | Änderung |
+|---|---|
+| Zwei gleiche weiße Teller sind schwer auseinanderzuhalten. | Jeder Teller hat seine Farbe: Orange für die Eule, Blau für das Kind, Lila für den Gast. |
+| Die Anweisungen sind verständlich, aber zu lang. | Einleitende Sätze sind gestrichen. Die Eule sagt nur noch den Auftrag. Im Mittel hat ein Einstieg jetzt etwa 10 statt 14 Wörter, das Vorzählen eingerechnet. |
+| „Daumen hoch“ hieß sowohl „ja“ als auch „fertig“. | Die Daumen bleiben für Ja und Nein. Für „fertig“ gibt es eine Klingel. |
+| Nach dem Handeln kommt das Kind nicht von selbst auf den Fertig-Knopf. | Die Klingel meldet sich von selbst, die Eule erinnert die ersten drei Male, und nach 14 Sekunden klingelt die Eule für das Kind. |
+
+Zur Klingel: Studien mit Vorschulkindern zeigen, dass abstrakte Zeichen wie Häkchen, Kreuz oder Pfeil oft nicht verstanden werden. Besser sind Dinge, die Kinder kennen, dazu Bewegung und ein kurzer gesprochener Hinweis, wenn das Kind nicht weiterkommt.
+
 ### Hilfe bei Stille
 
 | Zeit ohne Tippen | Was passiert |
 |---|---|
-| 6 Sekunden | Die Eule wiederholt die Frage in Kurzform. |
-| 14 Sekunden | Die Eule hilft, einmal je Frage. |
+| 6 Sekunden | Die Eule wiederholt die Frage in Kurzform. Hat das Kind schon gehandelt, sagt sie stattdessen „Fertig? Dann klingel.“ |
+| 14 Sekunden | Die Eule hilft, einmal je Frage. Hat das Kind schon gehandelt, klingelt die Eule für das Kind; die Antwort zählt dann normal. |
 | 34 Sekunden | Die Eule fragt: „Möchtest du eine Pause? Dann gehen wir jetzt zur Karte.“ |
 | 42 Sekunden | Das Spiel geht zur Karte zurück. Der Stand bleibt erhalten. Tippt das Kind vorher, geht es normal weiter. |
 
@@ -203,7 +214,7 @@ Alle 40 Fragen aus den dreizehn Handlungen sind gebaut. Es gibt drei Sorten Perl
 Eine Kette baut das Kind, indem es unten auf eine Sorte tippt: Die Perle springt auf den nächsten leeren Platz. Beim Übertragen (M6) gilt jede Kette als richtig, die gleich gebaut ist, egal welches Blatt für welche Perle steht.
 | M4 Anwenden | Die Eule klatscht und stampft, das Kind hört den Fehler | Zu jedem Laut gibt es ein Bild (Hand oder Fuß), das Kind tippt das falsche an | Ohne aufgenommenen Ton spricht die Stimme des Geräts „klatsch“ und „stampf“. Die Bilder halten das Muster fest. |
 | M6, M7 (Auswahl) | drei Antwortkarten | drei Ketten untereinander zum Antippen | Eine Kette mit sechs Perlen ist auf einer Karte zu klein. |
-| M7 Machen | „Zeig mir das Stück, das immer wieder kommt.“ | Perlen antippen, dann der Daumen. Richtig ist jedes zusammenhängende Stück in der Länge des Kerns. | Der Kern kann an jeder Stelle der Kette beginnen. |
+| M7 Machen | „Zeig mir das Stück, das immer wieder kommt.“ | Perlen antippen, dann die Klingel. Richtig ist jedes zusammenhängende Stück in der Länge des Kerns. | Der Kern kann an jeder Stelle der Kette beginnen. |
 | Perlen | zwei Schalen, zwei Schnüre | Zum Zählen liegen die Perlen auf zwei Matten mit zehn Plätzen | dieselbe Ordnung wie auf den Tellern (zwei Reihen mit je fünf) |
 | Z19 Vorhersagen | Die Ketten kommen in Dosen | Tücher mit Punktbild | Ziffern kommen erst mit Z20 (E6). |
 
@@ -221,7 +232,7 @@ Alle 18 Fragen aus den sechs Handlungen sind gebaut. Alles liegt auf einem Teppi
 
 Das Kuscheltier ist ein Bär. Spielt das Kind selbst den Bären, ist es ein Hase.
 | R5 Machen, Anwenden | Steine ziehen, sie rasten ein | Ein Tipp auf einen Stein legt ihn auf den leuchtenden Platz. Ohne Umriss (Anwenden) sucht der Stein sich einen freien Platz seiner Form. | Ziehen ist für kleine Finger auf dem Handy schwer; alles im Spiel geht mit Tippen. Ein falscher Stein bleibt sichtbar liegen. |
-| R6 Machen | Puzzleteil dreht sich durch Antippen | ebenso, fertig mit dem Daumen | Das Kind entscheidet selbst, wann das Teil passt. |
+| R6 Machen | Puzzleteil dreht sich durch Antippen | ebenso, fertig mit der Klingel | Das Kind entscheidet selbst, wann das Teil passt. |
 | G2 Machen | „Leg die Stöcke vom kürzesten zum längsten.“ | Türme; das Kind tippt immer den kleinsten an, er springt auf den nächsten Platz | passt zur Handlung „Die Eule baut Türme“ |
 | G5 Vorhersagen | Antwort „mehr, weniger oder gleich viele“ | Drei Karten: oben grau so viele Klötze wie an der Bank, darunter blau weniger, gleich viele oder mehr | ohne Lesen und ohne Ziffern |
 | G5 Prüfen | Klötze mit Lücke oder Überlappung | nur mit Lücken | Überlappende Klötze sind in der flachen Ansicht schwer zu erkennen. |
@@ -242,7 +253,7 @@ Alle 14 Fragen aus den acht Handlungen sind gebaut.
 | R3 Links und rechts | Anwenden | Der Weg teilt sich, Blick in Laufrichtung |
 
 Die zwei Buchten sind dieselben Zehnerfelder wie die Teller beim Picknick.
-| G1 Machen | Stöcke so legen, dass man sieht, welcher länger ist | Ein Tipp lässt einen Stock ein Stück rutschen; fertig mit dem Daumen. Richtig ist, wenn beide an derselben Stelle anfangen. | Ziehen ist auf dem Handy schwer. So entscheidet das Kind selbst, wann man es sieht. |
+| G1 Machen | Stöcke so legen, dass man sieht, welcher länger ist | Ein Tipp lässt einen Stock ein Stück rutschen; fertig mit der Klingel. Richtig ist, wenn beide an derselben Stelle anfangen. | Ziehen ist auf dem Handy schwer. So entscheidet das Kind selbst, wann man es sieht. |
 | Z11 Erkennen (Teich) | „Wer ist der Erste in der Reihe?“ | „Welches Küken ist das erste hinter der Mama?“ mit drei Küken in verschiedenen Farben als Karten | Die Antwort braucht drei unterscheidbare Bilder. |
 | Z17 Anwenden (Teich) | Vögel auf dem Zaun | dieselbe Frage wie am Spielplatz, der Zaun steht am Teich | Erkennen nutzt hier schon die Enten; Anwenden braucht eine andere Lage. |
 | Z14 Anwenden | „Zeig noch eine andere Art.“ | Das Kind verteilt zweimal. Richtig ist, wenn beide Male alle Enten verteilt sind, jede Bucht mindestens eine hat und die zweite Art anders ist. | So zählt jede neue Zerlegung. |

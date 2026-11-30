@@ -41,7 +41,7 @@ const PERLEN = ['perleBlau', 'perleOrange', 'perleWeiss'];
 const FARBE = { perleBlau: 'blau', perleOrange: 'orange', perleWeiss: 'weiß', blattGruen: 'grün', blattRot: 'rot', hand: 'klatsch', fuss: 'stampf' };
 
 fragen['M1·Ma'] = (ctx) => {
-  const q = raeumeAuf('perlen', 'Räum die Perlen auf.')(ctx);
+  const q = raeumeAuf('perlen', '')(ctx);
   return { ...q, vor: (s, e) => { s.zeigeMoebel(MATTEN); return q.vor(s, e); } };
 };
 
@@ -57,7 +57,7 @@ fragen['M1·Er'] = ({ zufall: z }) => {
     form: 'A3', richtig, kurz: 'Welche Perle gehört nicht dazu?',
     karten: [0, 1, 2].map((i) => ({ bild: dingBild(i === richtig ? eine : viele) })),
     async vor(s, e) {
-      await e.sag('Schau dir die drei Perlen an. Welche gehört nicht dazu?');
+      await e.sag('Welche Perle gehört nicht dazu?');
     },
     async nach(s, e) {
       await e.sag(`Diese Perle ist ${FARBE[eine]}. Die anderen sind ${FARBE[viele]}.`);
@@ -72,11 +72,11 @@ fragen['Z1·Vo'] = ({ zufall: z }) => {
   const richtig = zw(z, 0, 1); // Seite des prallen Säckchens
   const platz = ['eule', 'kind'];
   return {
-    form: 'A2', dinge: true, richtig, kurz: 'Wo werden mehr Perlen sein?',
+    form: 'A2', dinge: true, richtig, kurz: 'Wo sind dann mehr Perlen?',
     async vor(s, e) {
       s.zeigeMoebel(['platte', 'teller']);
       s.zeigeDinge([0, 1].map((i) => saeckchen(i === richtig)));
-      await e.sag('Die Eule schüttet gleich beide Säckchen aus. Wo werden mehr Perlen sein?');
+      await e.sag('Die Eule schüttet beide aus. Wo sind dann mehr Perlen?');
     },
     async nach(s, e, ok) {
       s.lege(platz[richtig], viel);
@@ -139,7 +139,7 @@ fragen['M2·Ma'] = ({ zufall: z }) => {
     form: 'H', kurz: 'Mach deine Kette genauso wie die Eule.',
     async vor(s, e) {
       s.stelle([...szene([]), ...vorrat(sorten)]);
-      await e.sag('Oben ist die Kette der Eule. Mach deine Kette genauso wie die Eule.');
+      await e.sag('Mach deine Kette genauso wie die Eule.');
     },
     async tu(s) {
       return gleich(await fuelle(s, szene, 4, sorten, vorbild), vorbild);
@@ -164,10 +164,10 @@ fragen['M2·Pr'] = ({ zufall: z }) => {
   const stelle = zw(z, 0, 3);
   const nachbau = vorbild.map((a, i) => (!stimmt && i === stelle ? sorten.find((x) => x !== a) : a));
   return {
-    form: 'JN', richtig: stimmt, kurz: 'Die Eule hat die Kette nachgemacht. Ist sie genauso?',
+    form: 'JN', richtig: stimmt, kurz: 'Ist die untere Kette genauso wie die obere?',
     async vor(s, e) {
       s.stelle([...kette(vorbild, OBEN), ...kette(nachbau, UNTEN)]);
-      await e.sag('Die Eule hat die obere Kette nachgemacht. Ist die untere genauso?');
+      await e.sag('Ist die untere Kette genauso wie die obere?');
     },
     async nach(s, e) {
       if (!stimmt) {
@@ -189,7 +189,7 @@ function kern(z, id) {
 }
 
 for (const id of ['M3', 'M5']) {
-  const einstieg = 'Die Eule fädelt ein Muster.';
+  const einstieg = '';
 
   fragen[`${id}·Ma`] = ({ zufall: z }) => {
     const m = kern(z, id);
@@ -201,7 +201,7 @@ for (const id of ['M3', 'M5']) {
       form: 'H', kurz: 'Mach die Kette weiter.',
       async vor(s, e) {
         s.stelle([...szene([]), ...vorrat(m.sorten)]);
-        await e.sag(`${einstieg} Mach die Kette weiter.`);
+        await e.sag('Mach die Kette weiter.');
       },
       async tu(s) {
         return gleich(await fuelle(s, szene, p, m.sorten, ziel), ziel);
@@ -228,14 +228,14 @@ for (const id of ['M3', 'M5']) {
     const stelle = 2 * p + (weit ? 2 : 0);
     const loesung = m.kern[stelle % p];
     const karten = mische(z, PERLEN);
-    const frage = weit ? 'Die Eule macht die Kette ganz lang. Was kommt an die leuchtende Stelle?' : 'Was kommt als Nächstes?';
+    const frage = weit ? 'Die Kette wird ganz lang. Was kommt an die leuchtende Stelle?' : 'Was kommt als Nächstes?';
     return {
       form: 'A3', richtig: karten.indexOf(loesung), kurz: frage,
       karten: karten.map((a) => ({ bild: dingBild(a) })),
       async vor(s, e) {
         s.stelle(kette([...da, ...Array(weit ? 3 : 1).fill(null)], UNTEN));
         s.leuchteDing(stelle + 1, true);
-        await e.sag(`${einstieg} ${frage}`);
+        await e.sag(frage);
       },
       async nach(s, e, ok) {
         s.stelle(kette(folge(m.kern, stelle + 1), UNTEN));
@@ -258,7 +258,7 @@ for (const id of ['M3', 'M5']) {
       async vor(s, e) {
         s.stelle(kette([...da, sagt], UNTEN));
         s.leuchteDing(2 * p + 1, true);
-        await e.sag(`${einstieg} Die Eule sagt: Jetzt kommt diese Perle. Stimmt das?`);
+        await e.sag('Die Eule sagt: Jetzt kommt diese Perle. Stimmt das?');
       },
       async nach(s, e) {
         s.stelle(kette([...da, loesung], UNTEN));
@@ -287,7 +287,7 @@ fragen['M4·Ma'] = ({ zufall: z }) => {
     form: 'H', kurz: 'Hier fehlt eine Perle. Leg sie hinein.',
     async vor(s, e) {
       s.stelle([...kette(mitLuecke, OBEN), ...vorrat(sorten)]);
-      await e.sag('Die Eule hat eine Perle vergessen. Hier fehlt eine Perle. Leg sie hinein.');
+      await e.sag('Hier fehlt eine Perle. Leg sie hinein.');
     },
     async tu(s) {
       const [wahl] = await fuelle(s, (gelegt) => kette(m.richtig.map((a, i) => (i === m.stelle ? gelegt[0] ?? null : a)), OBEN), 1, sorten);
@@ -322,7 +322,7 @@ function findeFehler(sortenVon, auftrag, klang) {
       async vor(s, e) {
         s.stelle(kette(m.falsch, UNTEN, true));
         if (klang) {
-          await e.sag('Die Eule klatscht und stampft ein Muster. Hör gut zu.');
+          await e.sag('Hör gut zu.');
           await spiele(s, e, m.falsch);
         }
         await e.sag(auftrag);
@@ -390,7 +390,7 @@ fragen['M6·Ma'] = ({ zufall: z }) => {
     form: 'H', kurz: 'Mach das gleiche Muster mit den Blättern.',
     async vor(s, e) {
       s.stelle([...szene([]), ...vorrat(BLAETTER)]);
-      await e.sag('Die Eule hat ein Muster aus Perlen. Mach das gleiche Muster mit den Blättern.');
+      await e.sag('Mach das gleiche Muster mit den Blättern.');
     },
     async tu(s) {
       return gleichGebaut(await fuelle(s, szene, n, BLAETTER, passend), vorbild);
@@ -418,7 +418,7 @@ fragen['M6·Pr'] = ({ zufall: z }) => {
     form: 'JN', richtig: stimmt, kurz: 'Die Eule sagt: Das ist das gleiche Muster. Stimmt das?',
     async vor(s, e) {
       s.stelle([...kette(oben, OBEN), ...kette(unten, UNTEN)]);
-      await e.sag('Oben sind Perlen, unten Blätter. Die Eule sagt: Das ist das gleiche Muster. Stimmt das?');
+      await e.sag('Die Eule sagt: Das ist das gleiche Muster. Stimmt das?');
     },
     async nach(s, e) {
       await e.sag(`Oben: immer ${sage(mit(k, perlen))}. Unten: immer ${sage(mit(stimmt ? k : anders, BLAETTER))}. ${stimmt ? 'Das ist das gleiche Muster. Das stimmt.' : 'Das ist ein anderes Muster. Das stimmt nicht.'}`);
@@ -445,7 +445,7 @@ fragen['M6·An'] = ({ zufall: z }) => {
     async vor(s, e) {
       s.zeigeMoebel([]);
       s.stelle(bilder);
-      await e.sag('Oben ist die Kette der Eule. Welche Kette aus Blättern hat das gleiche Muster?');
+      await e.sag('Welche Kette aus Blättern hat das gleiche Muster?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel([]);
@@ -467,10 +467,10 @@ fragen['M7·Ma'] = ({ zufall: z }) => {
   const m = langeKette(z);
   const anfang = Array.from({ length: m.p }, (_, i) => i + 1); // die ersten Perlen der Kette
   return {
-    form: 'H', kurz: 'Tipp das Stück an, das immer wieder kommt. Dann tipp auf den Daumen.',
+    form: 'H', kurz: 'Tipp das Stück an, das immer wieder kommt.',
     async vor(s, e) {
       s.stelle(kette(m.lang, UNTEN, true));
-      await e.sag('Die Eule hat eine lange Kette. Tipp das Stück an, das immer wieder kommt. Dann tipp auf den Daumen.');
+      await e.sag('Tipp das Stück an, das immer wieder kommt.');
     },
     async tu(s) {
       s.tipp = anfang;
@@ -499,7 +499,7 @@ fragen['M7·Er'] = ({ zufall: z }) => {
     async vor(s, e) {
       s.zeigeMoebel([]);
       s.stelle(dreiZeilen(m.lang, stuecke));
-      await e.sag('Oben ist die lange Kette der Eule. Welches Stück kommt immer wieder?');
+      await e.sag('Welches Stück kommt immer wieder?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel([]);
@@ -535,12 +535,12 @@ fragen['M7·An'] = ({ zufall: z }) => {
   const reihenfolge = [0, 1, 2].map((i) => kerne[(i - richtig + 3) % 3]);
   const k = mit(kerne[0], perlen);
   return {
-    form: 'A3', richtig, kurz: 'Die Eule baut ein Muster aus dem Stück oben. Welche Kette ist es?',
+    form: 'A3', richtig, kurz: 'Welche Kette ist aus dem Stück oben gebaut?',
     waehle: (s) => s.waehleDing(),
     async vor(s, e) {
       s.zeigeMoebel([]);
       s.stelle(dreiZeilen(k, reihenfolge.map((x) => folge(mit(x, perlen), 6))));
-      await e.sag('Die Eule baut ein Muster aus dem Stück oben. Welche Kette ist es?');
+      await e.sag('Welche Kette ist aus dem Stück oben gebaut?');
     },
     async nach(s, e, ok) {
       s.zeigeMoebel([]);
@@ -566,7 +566,7 @@ fragen['Z8·Vo'] = ({ zufall: z, raum, kind }) => {
         s.lege(p, m[p]);
         s.decke(p);
       }
-      await e.sag('Unter jedem Tuch sind Perlen. Die Eule zählt sie dir vor.');
+      await e.sag('Die Eule zählt.');
       for (const p of ['eule', 'kind']) {
         await e.sag(p === 'eule' ? 'Die Perlen der Eule:' : 'Deine Perlen:');
         for (let i = 1; i <= m[p]; i += 1) await e.sag(zahl(i));
@@ -609,7 +609,7 @@ fragen['Z19·Er'] = ({ zufall: z, raum }) => {
       s.zeigeMoebel(['platte', 'teller']);
       s.lege('eule', u.eule);
       s.lege('kind', u.kind);
-      await e.sag('Links sind die Perlen der Eule, rechts deine. Wie viele Perlen hast du mehr als die Eule?');
+      await e.sag('Wie viele Perlen hast du mehr als die Eule?');
     },
     nach: (s, e, ok) => zeigeUnterschied(s, e, u, !ok),
   };
@@ -624,7 +624,7 @@ fragen['Z19·Pr'] = ({ zufall: z, raum }) => {
       s.zeigeMoebel(['platte', 'teller']);
       s.lege('eule', u.eule);
       s.lege('kind', u.kind);
-      await e.sag(`Links sind die Perlen der Eule, rechts deine. Die Eule sagt: Du hast ${mehr(sagt)}. Stimmt das?`);
+      await e.sag(`Die Eule sagt: Du hast ${mehr(sagt)}. Stimmt das?`);
     },
     async nach(s, e) {
       await zeigeUnterschied(s, e, u, true);
@@ -643,7 +643,7 @@ fragen['Z19·Vo'] = ({ zufall: z, raum }) => {
       s.lege('kind', u.kind);
       s.decke('eule', true, { schild: u.eule });
       s.decke('kind', true, { schild: u.kind });
-      await e.sag(`Die Perlen sind zugedeckt. Du hast ${eine(u.kind)}, die Eule ${eine(u.eule)}. Wie viele hast du mehr?`);
+      await e.sag(`Du hast ${eine(u.kind)}, die Eule ${eine(u.eule)}. Wie viele hast du mehr?`);
     },
     async nach(s, e, ok) {
       s.decke('eule', false);
@@ -664,7 +664,7 @@ fragen['Z19·Ma'] = ({ zufall: z, raum }) => {
       s.lege('kind', u.kind);
       s.lege('korb', u.d + 2);
       s.leuchtePlatz('eule', true);
-      await e.sag(`Du hast ${eine(u.kind)}, die Eule ${eine(u.eule)}. Gib der Eule so viele Perlen, dass wir gleich viele haben.`);
+      await e.sag('Gib der Eule so viele Perlen, dass wir gleich viele haben.');
     },
     async tu(s) {
       await s.schiebe('korb', 'eule');
