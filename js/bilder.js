@@ -189,11 +189,13 @@ const DING = {
   blattRot: (r) => `<path d="M0 ${-0.6 * r} C${0.5 * r} ${-1.2 * r} ${1.3 * r} ${-0.3 * r} 0 ${0.95 * r} C${-1.3 * r} ${-0.3 * r} ${-0.5 * r} ${-1.2 * r} 0 ${-0.6 * r} Z" fill="#E0485B"/><path d="M0 ${-0.45 * r} V${0.95 * r}" stroke="#B5303F" stroke-width="${r * 0.1}" stroke-linecap="round"/>`,
   hand: (r) => `<circle r="${r * 0.95}" fill="#FFF3C4"/><rect x="${-0.5 * r}" y="${-0.15 * r}" width="${r}" height="${0.8 * r}" rx="${0.3 * r}" fill="#F2A33A"/>${[-0.38, -0.13, 0.12, 0.37].map((x) => `<rect x="${x * r}" y="${-0.72 * r}" width="${0.2 * r}" height="${0.7 * r}" rx="${0.1 * r}" fill="#F2A33A"/>`).join('')}`,
   fuss: (r) => `<circle r="${r * 0.95}" fill="#DCEEF5"/><ellipse cy="${0.15 * r}" rx="${0.4 * r}" ry="${0.6 * r}" fill="#4AA3C7"/>${[-0.36, -0.12, 0.12, 0.36].map((x, i) => `<circle cx="${x * r}" cy="${(-0.62 + Math.abs(i - 1.5) * 0.08) * r}" r="${0.13 * r}" fill="#4AA3C7"/>`).join('')}`,
+  // Eine Ente von der Seite, sie schwimmt nach rechts.
+  ente: (r, farbe = '#fff', rand = '#AEBBC7') => `<ellipse cx="${-0.1 * r}" cy="${0.3 * r}" rx="${0.85 * r}" ry="${0.52 * r}" fill="${farbe}" stroke="${rand}" stroke-width="${r * 0.08}"/><path d="M${-0.95 * r} ${0.2 * r} L${-0.6 * r} ${-0.2 * r} L${-0.5 * r} ${0.3 * r} Z" fill="${farbe}" stroke="${rand}" stroke-width="${r * 0.08}" stroke-linejoin="round"/><circle cx="${0.45 * r}" cy="${-0.4 * r}" r="${0.42 * r}" fill="${farbe}" stroke="${rand}" stroke-width="${r * 0.08}"/><path d="M${0.8 * r} ${-0.48 * r} L${1.2 * r} ${-0.32 * r} L${0.8 * r} ${-0.2 * r} Z" fill="#F2A33A"/><circle cx="${0.55 * r}" cy="${-0.48 * r}" r="${0.09 * r}" fill="#2F3440"/><path d="M${-0.45 * r} ${0.3 * r} q${0.3 * r} ${0.22 * r} ${0.6 * r} 0" fill="none" stroke="${rand}" stroke-width="${r * 0.08}" stroke-linecap="round"/>`,
   gast: (r) => `<circle cy="${r * 0.08}" r="${r * 0.92}" fill="#000" opacity=".12"/><circle r="${r * 0.92}" fill="#F6C445"/><circle cx="${-0.32 * r}" cy="${-0.15 * r}" r="${r * 0.11}" fill="${T}"/><circle cx="${0.32 * r}" cy="${-0.15 * r}" r="${r * 0.11}" fill="${T}"/><path d="M${-0.36 * r} ${0.25 * r} Q0 ${0.62 * r} ${0.36 * r} ${0.25 * r}" fill="none" stroke="${T}" stroke-width="${r * 0.1}" stroke-linecap="round"/>`,
 };
 
-export function ding(art, r = 42) {
-  return DING[art](r);
+export function ding(art, r = 42, ...farben) {
+  return DING[art](r, ...farben);
 }
 
 // Ein Ding groß im Raster 200 × 240, für Antwortkarten und große Bilder.
