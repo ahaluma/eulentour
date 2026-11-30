@@ -11,6 +11,7 @@ export class Eule {
     this.ohneSprache = typeof speechSynthesis === 'undefined'; // dann zeigt das Spiel die Sätze als Text
     this.audio = null;
     this.bereit = false;
+    this.laut = 1; // Lautstärke von 0 bis 1 (Elternbereich)
     if (!this.stumm) {
       // Viele Handys laden die Stimmen erst nach und nach.
       speechSynthesis.getVoices();
@@ -68,6 +69,7 @@ export class Eule {
       if (stimme) a.voice = stimme;
       a.lang = 'de-DE';
       a.rate = 0.85;
+      a.volume = this.laut;
       // Kommt keine Stimme in Gang, zeigt das Spiel den Satz als Text.
       let laeuft = false;
       a.onstart = () => {
@@ -115,7 +117,7 @@ export class Eule {
         o.type = 'sine';
         o.frequency.value = hz;
         g.gain.setValueAtTime(0.0001, t0 + start);
-        g.gain.exponentialRampToValueAtTime(art === 'tipp' ? 0.08 : 0.2, t0 + start + 0.02);
+        g.gain.exponentialRampToValueAtTime((art === 'tipp' ? 0.08 : 0.2) * Math.max(this.laut, 0.05), t0 + start + 0.02);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + start + dauer);
         o.connect(g).connect(this.audio.destination);
         o.start(t0 + start);

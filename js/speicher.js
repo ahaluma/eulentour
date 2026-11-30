@@ -2,7 +2,7 @@
 const NAME = 'eulentour';
 
 export function leer() {
-  return { version: 1, profile: [], einstellungen: { minuten: 10, untertitel: false } };
+  return { version: 1, profile: [], einstellungen: { minuten: 10, untertitel: false, zeitlimit: true, lautstaerke: 1 } };
 }
 
 export function lade(lager = globalThis.localStorage) {

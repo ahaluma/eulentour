@@ -14,6 +14,9 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 
 - Beim ersten Öffnen legt ein Elternteil ein Kind an: Figur und Alter.
 - **Pause überspringen:** Nach einer Sitzung schläft die Eule eine Stunde. Im Elternbereich gibt es dafür im Prototyp einen Knopf.
+- **Zeitlimit ausschalten:** Im Elternbereich gibt es unter „Einstellungen“ den Schalter „Zeitlimit“. Ist er aus, endet das Spiel nicht von selbst und es gibt keine Pause. Nach jeder Sitzungslänge zählt im Hintergrund eine neue Sitzung, damit das Meistern (zwei Sitzungen) weiter möglich ist. Der Schalter ist zum Ausprobieren gedacht; für Kinder bleibt er an.
+- **Figur und Alter ändern:** im Elternbereich neben jedem Kind. Der Lernstand bleibt dabei erhalten.
+- **Lautstärke:** laut, mittel oder leise. Sie gilt für die Stimme der Eule und die Töne.
 - **Sätze als Text:** im Elternbereich einschaltbar. Hat das Gerät gar keine Sprachausgabe, erscheint der Text von selbst.
 - **Keine Stimme zu hören?** Lautstärke für Medien prüfen und den Stumm-Schalter. Auf Android muss unter Einstellungen, Bedienungshilfen, Sprachausgabe eine deutsche Stimme installiert sein.
 - Mit `?alle` an der Adresse zeigt ein Ort alle Fragen der Reihe nach, ohne Wertung. Mit `?alle=Z14` nur die Fragen einer Fähigkeit.
@@ -285,7 +288,7 @@ Die Angaben stehen in `eulentour.webmanifest`, das Symbol in `symbol/`. `werkzeu
 
 ## Was noch fehlt
 
-Im Elternbereich fehlen noch: Figur und Alter eines Kindes ändern und die Lautstärke (UX 11). Sonst ist aus der Liste des Prototyps nichts mehr offen. Als Nächstes stehen an: der Test mit Kindern auf echten Geräten und die späteren Meilensteine aus dem Bauplan.
+Aus der Liste des Prototyps ist nichts mehr offen. Als Nächstes stehen an: der Test mit Kindern auf echten Geräten und die späteren Meilensteine aus dem Bauplan.
 
 ## Was der Prototyp schon gezeigt hat
 

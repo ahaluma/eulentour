@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inhalt } from '../inhalt/index.js';
 import { neuerStand, beendeSitzung, STUNDE } from '../js/lernstand.js';
-import { sitzungsLage, gebauterOrt, antwortArt, SO_ANTWORTEST_DU } from '../js/spiel.js';
+import { sitzungsLage, naechsteSitzung, gebauterOrt, antwortArt, SO_ANTWORTEST_DU } from '../js/spiel.js';
 import { KANN } from '../js/orte/picknick.js';
 import { lade, speichere, leer } from '../js/speicher.js';
 
@@ -12,7 +12,7 @@ const MIN = 60000;
 test('Sitzung: eine offene läuft weiter, nach ihrem Ende gilt die Pause von einer Stunde', () => {
   const s = neuerStand({ figur: 'dino', alter: 4 });
   const erste = sitzungsLage(s, 0, 10 * MIN);
-  assert.deepEqual(erste, { id: 's1', endeUm: 10 * MIN });
+  assert.deepEqual(erste, { id: 's1', endeUm: 10 * MIN, dauer: 10 * MIN, zeitlimit: true });
   assert.deepEqual(sitzungsLage(s, 4 * MIN, 10 * MIN), erste, 'zur Karte und zurück: dieselbe Sitzung');
   assert.equal(sitzungsLage(s, 30 * MIN, 10 * MIN), null, 'Zeit um, Pause läuft');
   assert.equal(s.sitzungen[0].ende, 10 * MIN, 'die liegen gelassene Sitzung wird geschlossen');
@@ -56,4 +56,21 @@ test('Antwortform: Karten, Bilder, Seiten und Daumen werden je einmal eingeführ
   assert.equal(antwortArt({ form: 'JN' }), 'daumen');
   assert.equal(antwortArt({ form: 'H' }), null);
   for (const art of ['karten', 'bilder', 'seiten', 'daumen']) assert.ok(SO_ANTWORTEST_DU[art]);
+});
+
+test('Ohne Zeitlimit gibt es keine Pause, und nach jeder Sitzungslänge zählt eine neue Sitzung', () => {
+  const MIN = 60000;
+  const s = neuerStand({ alter: 4 });
+  const mit = sitzungsLage(s, 0, 10 * MIN);
+  assert.equal(mit.zeitlimit, true);
+  assert.equal(sitzungsLage(s, 30 * MIN, 10 * MIN), null, 'mit Limit: Pause');
+  const ohne = sitzungsLage(s, 30 * MIN, 10 * MIN, { zeitlimit: false });
+  assert.ok(ohne, 'ohne Limit: sofort weiter');
+  assert.notEqual(ohne.id, mit.id);
+  assert.equal(ohne.zeitlimit, false);
+  naechsteSitzung(s, ohne, 41 * MIN);
+  assert.equal(s.sitzungen.length, 3);
+  assert.equal(ohne.id, s.sitzungen.at(-1).id);
+  assert.equal(ohne.endeUm, 51 * MIN);
+  assert.equal(s.sitzungen[1].ende, 41 * MIN);
 });

@@ -29,6 +29,7 @@ const sichere = () => speichere(daten);
 const $ = (id) => document.getElementById(id);
 const eule = new Eule({ untertitel: $('untertitel'), tempo: schnell ? 0.02 : 1, stumm: schnell });
 eule.zeigeText = daten.einstellungen.untertitel || parameter.has('text');
+eule.laut = daten.einstellungen.lautstaerke;
 let kind = null; // das gewählte Profil
 
 function zeige(id) {
@@ -73,7 +74,7 @@ function zeigeStart() {
 
 function waehleKind(p) {
   kind = p;
-  const lage = sitzungsLage(p.stand, Date.now(), daten.einstellungen.minuten * 60000);
+  const lage = sitzungsLage(p.stand, Date.now(), daten.einstellungen.minuten * 60000, { zeitlimit: daten.einstellungen.zeitlimit });
   sichere();
   if (!lage) return zeigeSchlaf();
   return zeigeKarte(lage);
@@ -210,7 +211,9 @@ function zeigeElternInhalt(innen) {
     innen.innerHTML = `<h1>Für Eltern</h1>
       <h2>Kinder auf diesem Gerät</h2>
       ${daten.profile.map((p, i) => `<div class="profil">${figurSvg(p.figur, { zweite: p.zweite, tuch: p.zweite ? TUCH : null })}
-        <span>${FIGUREN[p.figur].name}, ${p.stand.profil.alter} Jahre</span> <button data-weg="${i}">Löschen</button></div>`).join('') || '<p class="hinweis">Noch kein Kind angelegt.</p>'}
+        <label>Figur: <select data-neue-figur="${i}">${SPIELFIGUREN.filter((id) => id === p.figur || frei(id)).map((id) => `<option value="${id}" ${id === p.figur ? 'selected' : ''}>${FIGUREN[id].name}</option>`).join('')}</select></label>
+        <label>Alter: <select data-neues-alter="${i}">${[3, 4, 5, 6].map((a) => `<option value="${a}" ${a === p.stand.profil.alter ? 'selected' : ''}>${a} Jahre</option>`).join('')}</select></label>
+        <button data-weg="${i}">Löschen</button></div>`).join('') || '<p class="hinweis">Noch kein Kind angelegt.</p>'}
       ${daten.profile.map((p) => lernstandFuerEltern(p)).join('')}
       <h2>Neues Kind</h2>
       <p>Wählen Sie zusammen mit Ihrem Kind eine Figur.</p>
@@ -220,6 +223,9 @@ function zeigeElternInhalt(innen) {
         <button id="anlegen" class="haupt" ${wahl ? '' : 'disabled'}>Kind anlegen</button></p>
       <h2>Einstellungen</h2>
       <p class="reihe"><label>Länge einer Sitzung: <select id="minuten">${[5, 10, 15].map((m) => `<option value="${m}" ${m === daten.einstellungen.minuten ? 'selected' : ''}>${m} Minuten</option>`).join('')}</select></label></p>
+      <p><label><input type="checkbox" id="zeitlimit" ${daten.einstellungen.zeitlimit ? 'checked' : ''}> Zeitlimit: Sitzung endet nach dieser Zeit, danach eine Stunde Pause</label></p>
+      ${daten.einstellungen.zeitlimit ? '' : '<p class="hinweis">Das Zeitlimit ist aus. Das Spiel endet nicht von selbst und es gibt keine Pause. Das ist zum Ausprobieren gedacht.</p>'}
+      <p class="reihe"><label>Lautstärke: <select id="laut">${[[1, 'laut'], [0.6, 'mittel'], [0.3, 'leise']].map(([w, n]) => `<option value="${w}" ${w === daten.einstellungen.lautstaerke ? 'selected' : ''}>${n}</option>`).join('')}</select></label></p>
       <p><label><input type="checkbox" id="text" ${daten.einstellungen.untertitel ? 'checked' : ''}> Sätze der Eule auch als Text zeigen</label></p>
       <p><button id="pause-weg">Pause überspringen</button> <span class="hinweis">Nur im Prototyp, zum Ausprobieren.</span></p>
       ${Object.keys(ORTE).map((id) => inhalt.ort[id]).map((ort) => `<h2>${ort.name}</h2>
@@ -243,6 +249,22 @@ function zeigeElternInhalt(innen) {
       sichere();
       male();
     };
+    for (const s of innen.querySelectorAll('[data-neue-figur]')) {
+      s.onchange = () => {
+        const p = daten.profile[Number(s.dataset.neueFigur)];
+        p.figur = s.value;
+        p.stand.profil.figur = s.value;
+        // Die zweite Farbe bekommt, wer eine Figur wählt, die schon ein anderes Kind in der ersten Farbe hat.
+        p.zweite = daten.profile.some((o) => o !== p && o.figur === p.figur && !o.zweite);
+        sichere();
+        male();
+      };
+    }
+    for (const s of innen.querySelectorAll('[data-neues-alter]')) {
+      s.onchange = () => { daten.profile[Number(s.dataset.neuesAlter)].stand.profil.alter = Number(s.value); sichere(); male(); };
+    }
+    innen.querySelector('#zeitlimit').onchange = (ev) => { daten.einstellungen.zeitlimit = ev.target.checked; sichere(); male(); };
+    innen.querySelector('#laut').onchange = (ev) => { daten.einstellungen.lautstaerke = Number(ev.target.value); eule.laut = daten.einstellungen.lautstaerke; eule.wecke(); eule.ruf('So laut spricht die Eule.'); sichere(); };
     innen.querySelector('#minuten').onchange = (ev) => { daten.einstellungen.minuten = Number(ev.target.value); sichere(); };
     innen.querySelector('#text').onchange = (ev) => { daten.einstellungen.untertitel = ev.target.checked; eule.zeigeText = ev.target.checked; sichere(); };
     innen.querySelector('#pause-weg').onclick = () => {
