@@ -121,7 +121,7 @@ fragen['Z1·Ma'] = ({ zufall: z }) => {
       s.leuchtePlatz('kind', true);
       await e.sag('Nimm mehr Kekse als ich!');
     },
-    soll: () => eule + 1,
+    soll: () => eule + 1, loesung: null,
     async tu(s) {
       await s.schiebe('korb', 'kind');
       return s.auf('kind').length > eule;

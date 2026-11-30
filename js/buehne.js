@@ -1,6 +1,6 @@
 // Die Bühne eines Orts (Picknick oder Küchentisch): zeichnet Kulisse, Teller, Vorrat und Dinge und nimmt
 // das Tippen entgegen (docs/gestaltung.md, docs/ux-leitfaden.md 2 bis 4).
-import { FARBEN as F, figur, ding as dingBild, daumen, weiterknopf, kartenzeichen, punktkarte, bildkarte, paarkarte } from './bilder.js';
+import { FARBEN as F, figur, ding as dingBild, daumen, weiterknopf, kartenzeichen, punktkarte, zahlkarte, bildkarte, paarkarte } from './bilder.js';
 import { zahl } from './sprache.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -112,7 +112,7 @@ export class Buehne {
       // Im Park: eine Wiese, darauf der Teich. Die zwei Buchten sind die Teller.
       svg.append(gruppe(`
         <rect width="1600" height="900" fill="${F.himmel}"/>
-        <circle cx="1400" cy="110" r="64" fill="#FFF3C4"/>
+        <circle cx="1180" cy="110" r="64" fill="#FFF3C4"/>
         <path d="M0 330 Q400 230 800 310 T1600 280 V900 H0 Z" fill="${F.wieseDunkel}" opacity=".6"/>
         <path d="M0 370 Q500 310 900 360 T1600 340 V900 H0 Z" fill="${F.wiese}"/>`));
       const [x1, x2] = [PLATZ.reihe.slots[0][0] - 60, PLATZ.reihe.slots[9][0] + 60];
@@ -129,7 +129,7 @@ export class Buehne {
       const baum = (x, y, g) => `<g transform="translate(${x} ${y}) scale(${g})"><rect x="-10" y="0" width="20" height="70" fill="#B98F58"/><circle cy="-30" r="56" fill="${F.wieseDunkel}"/><circle cx="-34" cy="0" r="34" fill="${F.wieseDunkel}"/><circle cx="34" cy="0" r="34" fill="${F.wieseDunkel}"/></g>`;
       svg.append(gruppe(`
         <rect width="1600" height="900" fill="${F.himmel}"/>
-        <circle cx="1420" cy="110" r="64" fill="#FFF3C4"/>
+        <circle cx="1200" cy="110" r="64" fill="#FFF3C4"/>
         ${baum(180, 270, 1.3)}${baum(1250, 300, 1)}${baum(480, 310, 0.8)}
         <path d="M0 370 Q500 320 900 360 T1600 340 V900 H0 Z" fill="${F.wiese}"/>
         <path d="M0 800 Q800 770 1600 800 V900 H0 Z" fill="${F.decke}"/>`));
@@ -143,7 +143,7 @@ export class Buehne {
     } else {
       svg.append(gruppe(`
         <rect width="1600" height="900" fill="${F.himmel}"/>
-        <circle cx="1400" cy="110" r="64" fill="#FFF3C4"/>
+        <circle cx="1180" cy="110" r="64" fill="#FFF3C4"/>
         <path d="M0 330 Q400 230 800 310 T1600 280 V900 H0 Z" fill="${F.wieseDunkel}" opacity=".6"/>
         <path d="M0 370 Q500 310 900 360 T1600 340 V900 H0 Z" fill="${F.wiese}"/>
         <path d="M330 360 H1270 L1400 880 H200 Z" fill="${F.decke}"/>
@@ -167,12 +167,13 @@ export class Buehne {
     this.dingbilder = gruppe('', 'dingbilder');
     this.decken = gruppe('', 'decken');
     this.blasen = gruppe('', 'blasen');
+    this.loesung = gruppe('', 'loesung');
     this.antworten = gruppe('', 'antworten');
-    this.fertig = gruppe(`<circle class="ruf" cx="800" cy="836" r="84" fill="${F.leuchten}" opacity="0"/><g class="pfeil">${weiterknopf(800, 838, 50)}</g>`, 'fertig knopf');
+    this.fertig = gruppe(`<circle class="ruf" cx="1492" cy="102" r="80" fill="${F.leuchten}" opacity="0"/><g class="pfeil">${weiterknopf(1492, 102, 52)}</g>`, 'fertig knopf');
     this.beiFertigBereit = () => {};
     this.fertig.style.display = 'none';
     this.karte = gruppe(kartenzeichen(56, 50, 104), 'knopf');
-    svg.append(this.eulenbild, this.kindbild, this.dingbilder, this.bahn, this.dinge, this.decken, this.blasen, this.antworten, this.fertig, this.karte);
+    svg.append(this.loesung, this.eulenbild, this.kindbild, this.dingbilder, this.bahn, this.dinge, this.decken, this.blasen, this.antworten, this.fertig, this.karte);
     this.dran(false);
 
     svg.addEventListener('pointerdown', (ev) => {
@@ -324,8 +325,52 @@ export class Buehne {
   // Sprechblase mit einem Punktbild über der Eule oder dem Kind: zeigt eine Zahl, die jemand behauptet
   // oder gewürfelt hat. So muss die Eule sie nicht in einen langen Satz packen, und sie bleibt stehen.
   blase(n, wer = 'eule') {
+    if (wer === 'eule' && this.loesung.innerHTML) return; // dort steht schon die Lösung
     const x = wer === 'eule' ? 150 : 1445;
-    this.blasen.innerHTML = `<g class="blase">${punktkarte(x - 70, 356, n, 140)}<path d="M${x - 18} 494 L${x} 524 L${x + 18} 494 Z" fill="${F.papier}"/></g>`;
+    this.blasen.innerHTML = `<g class="blase" data-wer="${wer}">${punktkarte(x - 70, 356, n, 140)}<path d="M${x - 18} 494 L${x} 524 L${x + 18} 494 Z" fill="${F.papier}"/></g>`;
+  }
+
+  // Die Lösung auf einem Holzschild, das die Eule hochhält: die richtige Karte, der richtige
+  // Daumen oder die Anzahl. Es bleibt stehen, während die Eule die Lösung zeigt.
+  zeigeLoesung(q) {
+    const x = 150;
+    const y = 318; // obere Kante der Karte
+    const g = 150;
+    // Auf dem Schild: eins bis sechs als Würfel, die Null und alles darüber als Ziffer.
+    const zahl = (n) => (n >= 1 && n <= 6 ? punktkarte(x - g / 2, y, n, g) : zahlkarte(x - g / 2, y, n, g));
+    let bild = '';
+    if (q.form === 'A3' && q.karten && !q.waehle && q.karten[q.richtig].punkte != null) {
+      bild = zahl(q.karten[q.richtig].punkte);
+    } else if (q.form === 'A3' && q.karten && !q.waehle) {
+      bild = `<g transform="translate(0 ${y - 40})">${this.kartenbild({ ...q.karten[q.richtig], gross: false }, x - g / 2, g, q.karten.some((k) => k.punkte > 6))}</g>`;
+    } else if (q.form === 'JN') {
+      bild = `<rect x="${x - g / 2}" y="${y}" width="${g}" height="${g}" rx="${g * 0.2}" fill="${F.papier}"/>${daumen(x, y + g / 2, 54, q.richtig ? {} : { runter: true, farbe: '#5B6170' })}`;
+    } else if (q.form === 'H') {
+      const n = q.loesung !== undefined ? q.loesung : q.soll?.(this);
+      if (typeof n === 'number' && n >= 0 && n <= 20) bild = zahl(n);
+    }
+    if (!bild) return false;
+    if (this.blasen.querySelector('[data-wer="eule"]')) this.blasen.innerHTML = '';
+    const r = 22; // Breite des Holzrahmens
+    this.loesung.innerHTML = `<g class="schild"><g transform="rotate(-4 ${x} ${y + g})">
+      <rect x="${x - 11}" y="${y + g}" width="22" height="330" rx="9" fill="#A9794B" stroke="#8A6248" stroke-width="4"/>
+      <rect x="${x - g / 2 - r}" y="${y - r + 8}" width="${g + 2 * r}" height="${g + 2 * r}" rx="38" fill="#000" opacity=".12"/>
+      <rect x="${x - g / 2 - r}" y="${y - r}" width="${g + 2 * r}" height="${g + 2 * r}" rx="38" fill="#C9955C" stroke="#8A6248" stroke-width="5"/>
+      <path d="M${x - g / 2 - 4} ${y - 10} h60 M${x + 20} ${y + g + 11} h50" stroke="#B07F4A" stroke-width="5" stroke-linecap="round"/>
+      ${bild}
+      <rect x="${x - g / 2}" y="${y}" width="${g}" height="${g}" rx="${g * 0.2}" fill="none" stroke="${F.fertig}" stroke-width="7"/>
+    </g></g>`;
+    return true;
+  }
+
+  // Die Eule nickt (richtig) oder schaut nach links und rechts (noch nicht richtig).
+  eulenkopf(art) {
+    const el = this.eulenbild;
+    el.classList.remove('nickt', 'schaut');
+    el.getBoundingClientRect(); // damit dieselbe Bewegung zweimal hintereinander neu beginnt
+    el.classList.add(art);
+    clearTimeout(this.kopfUhr);
+    this.kopfUhr = setTimeout(() => el.classList.remove(art), 1400);
   }
 
   leere() {
@@ -333,6 +378,7 @@ export class Buehne {
     this.kekse = [];
     this.decken.innerHTML = '';
     this.blasen.innerHTML = '';
+    this.loesung.innerHTML = '';
     this.dingbilder.innerHTML = '';
     this.bahn.innerHTML = '';
     this.steine = {};
@@ -419,7 +465,8 @@ export class Buehne {
   }
 
   // Auswahl aus drei (oder zwei) Karten, immer oben in der Mitte (UX 3).
-  async waehleKarte(karten) {
+  // weg: eine Karte, die beim zweiten Versuch schon zurückgetreten ist.
+  async waehleKarte(karten, weg = null) {
     const g = karten.some((k) => k.gross) ? 270 : 190; // Bilder mit Einzelheiten brauchen Platz
     const abstand = 60;
     const breite = karten.length * g + (karten.length - 1) * abstand;
@@ -428,15 +475,19 @@ export class Buehne {
       const x = 800 - breite / 2 + i * (g + abstand);
       const el = gruppe(this.kartenbild(karte, x, g, karten.some((k) => k.punkte > 6)), 'karte knopf');
       this.antworten.append(el);
+      if (i === weg) {
+        el.setAttribute('opacity', '.2');
+        el.setAttribute('pointer-events', 'none');
+      }
       return el;
     });
     const i = await this.warteAuf((hoere, ende) => {
-      els.forEach((el, j) => hoere(el, () => ende(j)));
+      els.forEach((el, j) => j !== weg && hoere(el, () => ende(j)));
       // Hilfe: Eine falsche Karte tritt zurück, es bleiben zwei.
       this.hilfe = async (richtig) => {
-        const weg = els[richtig === 0 ? els.length - 1 : 0];
-        weg.setAttribute('opacity', '.2');
-        weg.setAttribute('pointer-events', 'none');
+        const fort = els.find((el, j) => j !== richtig && j !== weg);
+        fort?.setAttribute('opacity', '.2');
+        fort?.setAttribute('pointer-events', 'none');
       };
     });
     this.gewaehlt = els[i];
@@ -583,7 +634,7 @@ export class Buehne {
         if (oben) this.leuchte(oben, false);
         oben = null;
         const k = this.auf(von)[0];
-        if (k) await this.bewege(k, wohin ? wohin(k) : ziele[0]);
+        if (k) await this.bewege(k, typeof wohin === 'function' ? wohin(k) : ziele[0]);
       };
     });
     if (oben) this.leuchte(oben, false);

@@ -37,11 +37,11 @@ const ZEICHNUNG = {
     <ellipse cx="154" cy="160" rx="18" ry="44" fill="${f.dunkel}" transform="rotate(-8 154 160)"/>
     <ellipse cx="100" cy="170" rx="38" ry="46" fill="${f.hell}"/>
     <path d="M84 150 l8 8 l8 -8 M100 150 l8 8 l8 -8 M92 170 l8 8 l8 -8" fill="none" stroke="${f.koerper}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M46 52 L40 16 L78 40 Z M154 52 L160 16 L122 40 Z" fill="${f.dunkel}"/>
+    <g class="kopf"><path d="M46 52 L40 16 L78 40 Z M154 52 L160 16 L122 40 Z" fill="${f.dunkel}"/>
     <ellipse cx="100" cy="82" rx="62" ry="54" fill="${f.koerper}"/>
     <circle cx="74" cy="84" r="29" fill="${f.hell}"/><circle cx="126" cy="84" r="29" fill="${f.hell}"/>
     ${f.schlaeft ? `<path d="M62 86 q14 12 28 0 M110 86 q14 12 28 0" fill="none" stroke="${T}" stroke-width="5" stroke-linecap="round"/>` : auge(76, 84, 13) + auge(124, 84, 13)}
-    <path d="M90 98 L110 98 L100 116 Z" fill="${f.akzent}"/>
+    <path d="M90 98 L110 98 L100 116 Z" fill="${f.akzent}"/></g>
     <path d="M70 222 q8 -12 16 0 M114 222 q8 -12 16 0" fill="none" stroke="${f.akzent}" stroke-width="8" stroke-linecap="round"/>`,
 
   einhorn: (f) => `
@@ -275,6 +275,11 @@ const WUERFEL = { 0: [], 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0
 
 function kartenrahmen(x, y, g) {
   return `<rect x="${x + 4}" y="${y + 8}" width="${g}" height="${g}" rx="${g * 0.18}" fill="#000" opacity=".1"/><rect class="rahmen" x="${x}" y="${y}" width="${g}" height="${g}" rx="${g * 0.18}" fill="${FARBEN.papier}" stroke="${FARBEN.tinte}" stroke-opacity=".15" stroke-width="3"/>`;
+}
+
+// Eine Zahl als Ziffer auf einer Karte: für die Null und für alles über sechs auf dem Schild der Eule.
+export function zahlkarte(x, y, n, g = 190) {
+  return `${kartenrahmen(x, y, g)}<text x="${x + g / 2}" y="${y + g * 0.76}" font-size="${g * (n > 9 ? 0.62 : 0.78)}" font-weight="700" text-anchor="middle" fill="${FARBEN.tinte}" font-family="system-ui, sans-serif">${n}</text>`;
 }
 
 // Regel: Ein Würfel zeigt nie mehr als sechs. Bis sechs sieht die Karte aus wie ein Würfel,

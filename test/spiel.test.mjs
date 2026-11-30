@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inhalt } from '../inhalt/index.js';
 import { neuerStand, beendeSitzung, STUNDE } from '../js/lernstand.js';
-import { sitzungsLage, naechsteSitzung, gebauterOrt, antwortArt, SO_ANTWORTEST_DU } from '../js/spiel.js';
+import { Spiel, sitzungsLage, naechsteSitzung, gebauterOrt, antwortArt, SO_ANTWORTEST_DU, zweiterVersuch } from '../js/spiel.js';
 import { KANN } from '../js/orte/picknick.js';
 import { lade, speichere, leer } from '../js/speicher.js';
 
@@ -82,4 +82,47 @@ test('Jeder Ort hat einen Satz zum Vorstellen und einen zum Abschied (UX 10, 12)
     assert.equal(ORT_SATZ[id]?.length, 2, id);
     for (const satz of ORT_SATZ[id]) assert.ok(satz.split(/\s+/).length <= 5, satz);
   }
+});
+
+// Eine Frage mit einer Attrappe der Bühne durchspielen: antworten ist die Reihe der Antworten des Kindes.
+async function spieleFrage(q, antworten, opts) {
+  const log = [];
+  const s = {
+    leere() {}, dran() {}, warte: async () => {}, wartend: null, eulenkopf: (a) => log.push(a),
+    zeigeKarte: (i) => log.push(`karte ${i}`),
+    zeigeLoesung: () => log.push('schild'),
+    waehleKarte: async (karten, weg) => { log.push(`wahl weg=${weg}`); return antworten.shift(); },
+    jaNein: async () => antworten.shift(),
+  };
+  const eule = { sag: async (t) => log.push(t), ruf() {}, ton: (t) => log.push(`ton ${t}`) };
+  const spiel = Object.assign(Object.create(Spiel.prototype), {
+    s, eule, raus: null, nurZeigen: true, stand: { profil: {} },
+    fuehreEin() {}, achteAufStille: () => ({ aus() {} }),
+  });
+  const ok = await spiel.frage({ ...q, async vor() { log.push('vor'); }, async nach(_s, _e, r) { log.push(`nach ${r}`); }, async tu() { return antworten.shift(); } }, opts);
+  return { ok, log, spiel };
+}
+
+test('Zweiter Versuch: nach dem ersten Fehler tritt die falsche Karte zurück, die Lösung kommt erst nach dem zweiten', async () => {
+  const q = { form: 'A3', karten: [{ punkte: 1 }, { punkte: 2 }, { punkte: 3 }], richtig: 2 };
+  const zwei = await spieleFrage(q, [0, 1]);
+  assert.equal(zwei.ok, false, 'für den Lernstand zählt der erste Versuch');
+  assert.deepEqual(zwei.log, ['vor', 'wahl weg=null', 'schaut', 'Schau noch mal.', 'wahl weg=0', 'schaut', 'karte 2', 'schild', 'nach false']);
+  const dann = await spieleFrage(q, [0, 2]);
+  assert.equal(dann.ok, false, 'auch wenn der zweite Versuch stimmt');
+  assert.deepEqual(dann.log, ['vor', 'wahl weg=null', 'schaut', 'Schau noch mal.', 'wahl weg=0', 'ton richtig', 'nickt', 'nach true']);
+  const gleich = await spieleFrage(q, [2]);
+  assert.equal(gleich.ok, true);
+  assert.deepEqual(gleich.log, ['vor', 'wahl weg=null', 'ton richtig', 'nickt', 'nach true']);
+});
+
+test('Zweiter Versuch: eine Handlung beginnt noch einmal von vorn; Ja/Nein und die Einstufung haben nur einen Versuch', async () => {
+  const h = await spieleFrage({ form: 'H' }, [false, true]);
+  assert.deepEqual(h.log, ['vor', 'schaut', 'Noch mal!', 'vor', 'ton richtig', 'nickt', 'nach true']);
+  assert.equal(h.ok, false);
+  const jn = await spieleFrage({ form: 'JN', richtig: true }, [false]);
+  assert.deepEqual(jn.log, ['vor', 'schaut', 'schild', 'nach false']);
+  const stufe = await spieleFrage({ form: 'H' }, [false], { zweiter: false });
+  assert.deepEqual(stufe.log, ['vor', 'schaut', 'schild', 'nach false']);
+  assert.equal(zweiterVersuch({ form: 'A2' }), false);
 });
