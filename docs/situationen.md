@@ -14,6 +14,7 @@ Hier steht, **wo** jede Frage gestellt wird, **mit welcher Vorgeschichte** und *
 4. **Eine Handlung, mehrere Fragen.** Jede Handlung führt zu einer Lage, aus der mehrere Fähigkeiten und Perspektiven gefragt werden können. Das Spiel wählt darunter nach dem Stand des Kindes (24).
 5. **Kein Mischen.** Ein Ort holt keine Dinge aus einem anderen Ort.
 6. **Kernkonzepte in mindestens zwei Orten** (16, E20). Die Perspektive Anwenden kommt bevorzugt im zweiten Ort.
+7. **Das Kind ist mittendrin** (30). Seine gewählte Figur ist in jedem Ort sichtbar dabei. Wo eine Frage „du“ sagt, ist diese Figur gemeint: „Wer hat mehr, du oder die Eule?“ vergleicht die Teller der beiden Figuren.
 
 ## 2. Die sieben Orte
 
@@ -35,7 +36,7 @@ Bei der Kurzschreibweise steht zuerst die Fähigkeit, dann die Perspektive: **Z5
 
 ### Ort 1: Picknick
 
-**Aufbau:** Eine Decke auf der Wiese. Darauf zwei Teller, ein Korb mit Keksen, eine Serviette. Die Eule sitzt auf einer Seite, das Kind (als leerer Platz mit Teller) auf der anderen. Ab Zahlenraum 5 kommen ein oder zwei Kuscheltiere als Gäste dazu, jedes mit eigenem Teller.
+**Aufbau:** Eine Decke auf der Wiese. Darauf zwei Teller, ein Korb mit Keksen, eine Serviette. Die Eule sitzt auf einer Seite, die Figur des Kindes mit eigenem Teller auf der anderen. Ab Zahlenraum 5 kommen ein oder zwei Kuscheltiere als Gäste dazu, jedes mit eigenem Teller.
 
 **Vorgeschichte:** Wir picknicken. Im Korb sind Kekse, und alle wollen etwas essen.
 
@@ -87,7 +88,7 @@ Bei der Kurzschreibweise steht zuerst die Fähigkeit, dann die Perspektive: **Z5
 | Tiere stellen sich an der Rutsche an. | Eine Reihe mit Anfang an der Leiter. | Z11·Ma, Z11·Er, Z11·Pr, Z11·An |
 | Tiere setzen sich auf die Bank, andere kommen dazu. | Bank füllt sich. | Z16·An |
 | Vögel sitzen auf dem Zaun, einige fliegen weg. | Weniger Vögel. | Z17·An |
-| Die Eule hüpft im Hüpfkästchen. | Figur auf einem Feld. | Z10·Ma, Z10·Er, Z10·Vo, Z10·Pr |
+| Die Figur des Kindes oder die Eule hüpft im Hüpfkästchen. | Figur auf einem Feld. | Z10·Ma, Z10·Er, Z10·Vo, Z10·Pr |
 | Die Eule ruft eine Ziffer, das Kind springt. | Felder mit Ziffern. | Z20·An |
 | Zwei Tiere setzen sich auf die Wippe. | Wippe waagerecht oder geneigt. | G3·Er, G3·Vo, G3·Pr |
 | Tiere stellen sich nebeneinander. | Zwei verschieden große Tiere. | G1·An |
@@ -98,7 +99,7 @@ Bei der Kurzschreibweise steht zuerst die Fähigkeit, dann die Perspektive: **Z5
 
 ### Ort 4: Würfelspiel
 
-**Aufbau:** Ein Spielbrett mit einer geraden Bahn von 1 bis 10 (Erweiterung bis 20), ein Würfel, zwei Figuren für Eule und Kind. Die Felder zeigen Punkte, ab Z20 Ziffern.
+**Aufbau:** Ein Spielbrett mit einer geraden Bahn von 1 bis 10 (Erweiterung bis 20), ein Würfel, zwei Spielfiguren: die Eule und die Figur des Kindes. Die Felder zeigen Punkte, ab Z20 Ziffern.
 
 **Vorgeschichte:** Die Eule und das Kind spielen ein Würfelspiel. Wer zuerst am Ende ist, darf das nächste Spiel aussuchen. Wer gewinnt, ist offen.
 
