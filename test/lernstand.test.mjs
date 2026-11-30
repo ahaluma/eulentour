@@ -76,7 +76,7 @@ test('Offen erst, wenn die Vorstufen gemeistert sind (Konzept 22)', () => {
   assert.equal(L.istOffen(inhalt, s, 'B'), true);
 });
 
-test('Wiederholung: richtig verlängert den Abstand, falsch macht wieder offen (E15)', () => {
+test('Wiederholung: richtig verlängert den Abstand, erst der zweite Fehler macht wieder offen (E15, E30)', () => {
   const s = neu();
   for (const p of ['Ma', 'Er', 'Vo']) antworte(L, inhalt, s, 'A', p, ['s1', 's1', 's2']);
   assert.equal(L.istGemeistert(s, 'A'), true);
@@ -84,6 +84,10 @@ test('Wiederholung: richtig verlängert den Abstand, falsch macht wieder offen (
   assert.equal(w.ereignis, 'bestaetigt');
   assert.equal(s.stand.A.wiederholung.faellig, 5000 + 7 * L.TAG);
   w = L.werte(inhalt, s, { key: 'A', perspektive: 'Vo', richtig: false, sitzung: 's4', jetzt: 9000 });
+  assert.equal(w.ereignis, 'wackelt');
+  assert.equal(L.istGemeistert(s, 'A'), true, 'ein Fehler kann ein Vertipper sein');
+  assert.equal(s.stand.A.wiederholung.faellig, 9000, 'kommt gleich noch einmal');
+  w = L.werte(inhalt, s, { key: 'A', perspektive: 'Vo', richtig: false, sitzung: 's4', jetzt: 9500 });
   assert.equal(w.ereignis, 'zurueck');
   assert.equal(L.istGemeistert(s, 'A'), false);
   assert.equal(L.istSicher(inhalt, s, 'A', 'Vo'), false);
@@ -128,4 +132,31 @@ test('Der Stand lässt sich als JSON speichern und wieder laden', () => {
   const kopie = JSON.parse(JSON.stringify(s));
   assert.deepEqual(kopie, s);
   assert.equal(L.istSicher(inhalt, kopie, 'A', 'Ma'), true);
+});
+
+test('Zweite Chance: Nach einem Wackler bleibt der Abstand gleich', () => {
+  const s = neu();
+  for (const p of ['Ma', 'Er', 'Vo']) antworte(L, inhalt, s, 'A', p, ['s1', 's1', 's2']);
+  L.werte(inhalt, s, { key: 'A', perspektive: 'Vo', richtig: true, sitzung: 's3', jetzt: 0 }); // Stufe 1
+  L.werte(inhalt, s, { key: 'A', perspektive: 'Vo', richtig: false, sitzung: 's4', jetzt: 100 });
+  const w = L.werte(inhalt, s, { key: 'A', perspektive: 'Er', richtig: true, sitzung: 's4', jetzt: 200 });
+  assert.equal(w.ereignis, 'bestaetigt');
+  assert.deepEqual(s.stand.A.wiederholung, { stufe: 1, faellig: 200 + 7 * L.TAG });
+});
+
+test('Schnellprobe: richtig heißt angenommen und Nachprüfung frühestens in einer Stunde (E28)', () => {
+  const s = neu();
+  const w = L.werte(inhalt, s, { key: 'A', perspektive: 'Vo', richtig: true, sitzung: 's1', jetzt: 1000, probe: true });
+  assert.equal(w.ereignis, 'angenommen');
+  assert.equal(s.stand.A.angenommen, true);
+  assert.equal(s.stand.A.wiederholung.faellig, 1000 + L.STUNDE);
+  assert.equal(L.istOffen(inhalt, s, 'B'), true, 'die nächste Fähigkeit öffnet sich');
+});
+
+test('Schnellprobe: falsch zählt als gewöhnliche falsche Antwort', () => {
+  const s = neu();
+  const w = L.werte(inhalt, s, { key: 'A', perspektive: 'Vo', richtig: false, sitzung: 's1', jetzt: 0, probe: true });
+  assert.equal(w.ereignis, null);
+  assert.equal(L.istGemeistert(s, 'A'), false);
+  assert.deepEqual(s.stand.A.perspektiven.Vo, [{ r: 0, s: 's1' }]);
 });

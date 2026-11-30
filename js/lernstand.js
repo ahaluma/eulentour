@@ -155,21 +155,35 @@ export function erfuelltMeisterung(inhalt, stand, key) {
 }
 
 // Eine Antwort werten. Gibt zurück, was sich dadurch geändert hat.
-export function werte(inhalt, stand, { key, perspektive, richtig, sitzung, jetzt, mitHilfe = false }) {
+export function werte(inhalt, stand, { key, perspektive, richtig, sitzung, jetzt, mitHilfe = false, probe = false }) {
   // Hat die Eule den ersten Schritt vorgemacht, zählt die Antwort nicht (Konzept 12).
   if (mitHilfe) return { gewertet: false, ereignis: null };
   const e = eintrag(stand, key);
   const antwort = { r: richtig ? 1 : 0, s: sitzung };
 
+  // Schnellprobe (E28): Die schwerste Form gleich beim ersten Mal richtig.
+  // Die Fähigkeit gilt als angenommen und wird in der nächsten Sitzung nachgeprüft.
+  if (probe && richtig && !e.gemeistert) {
+    nimmAn(stand, key, jetzt + STUNDE);
+    return { gewertet: true, ereignis: 'angenommen' };
+  }
+
   if (e.gemeistert) {
     // Wiederholung einer gemeisterten oder angenommenen Fähigkeit (E15).
     if (richtig) {
-      const stufe = (e.wiederholung?.stufe ?? -1) + 1;
+      // Nach einem Wackler bleibt der Abstand gleich, sonst wächst er.
+      const stufe = e.wiederholung?.wackelt ? e.wiederholung.stufe : (e.wiederholung?.stufe ?? -1) + 1;
       const tage = WIEDERHOLUNG_TAGE[stufe];
       e.angenommen = false;
       e.wiederholung = { stufe, faellig: tage ? jetzt + tage * TAG : null };
       merke(e, perspektive, antwort);
       return { gewertet: true, ereignis: 'bestaetigt' };
+    }
+    // Zweite Chance (E30): Der erste Fehler bei etwas wirklich Gemeistertem
+    // kann ein Vertipper sein. Die Fähigkeit kommt bald noch einmal.
+    if (!e.angenommen && !e.wiederholung?.wackelt) {
+      e.wiederholung = { stufe: e.wiederholung?.stufe ?? 0, faellig: jetzt, wackelt: true };
+      return { gewertet: true, ereignis: 'wackelt' };
     }
     e.gemeistert = false;
     e.angenommen = false;
@@ -197,12 +211,12 @@ function merke(e, perspektive, antwort) {
 
 // Als sicher annehmen, ohne dass das Kind es gezeigt hat. Die Fähigkeit kommt
 // sofort einmal als Wiederholung; misslingt sie, wird sie offen.
-export function nimmAn(stand, key) {
+export function nimmAn(stand, key, faellig = 0) {
   const e = eintrag(stand, key);
   if (e.gemeistert) return;
   e.gemeistert = true;
   e.angenommen = true;
-  e.wiederholung = { stufe: -1, faellig: 0 };
+  e.wiederholung = { stufe: -1, faellig };
 }
 
 export function nimmZurueck(stand, key) {

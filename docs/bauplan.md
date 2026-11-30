@@ -138,7 +138,8 @@ Gespeichert werden nur die letzten acht Antworten pro Perspektive. Das hält den
 | **Perspektive sicher** | Drei der letzten vier Antworten richtig, und mindestens eine richtige Antwort lag in einer anderen Sitzung als die erste. Bei Ja/Nein und Auswahl aus zwei: vier der letzten fünf. | E14, E24 |
 | **Gemeistert** | Mindestens drei Perspektiven sicher, darunter Vorhersagen oder Anwenden. Bei den vier Abläufen und den zwei Blick-Fähigkeiten alle Perspektiven sicher. | E10, E25 |
 | **Ja/Nein** | Prüfen zählt nur mit, wenn schon zwei andere Perspektiven sicher sind. Hat die Fähigkeit nur zwei Perspektiven, genügt die andere. | E11 |
-| **Wiederholung** | Nach dem Meistern kommt die Fähigkeit nach 2, 7, 21 und 60 Tagen einmal kurz wieder. Gelingt sie, steigt die Stufe. Misslingt sie, wird sie wieder offen, die Perspektive verliert „sicher“, und die Eule macht sie nicht mehr selbst. | E15, E16, 25 |
+| **Wiederholung** | Nach dem Meistern kommt die Fähigkeit nach 2, 7, 21 und 60 Tagen einmal kurz wieder. Gelingt sie, steigt die Stufe. Misslingt sie, kommt sie gleich noch einmal in einer anderen Lage, und der Abstand wächst diesmal nicht. Erst nach dem zweiten Fehler wird sie wieder offen, die Perspektive verliert „sicher“, und die Eule macht sie nicht mehr selbst. | E15, E16, E30, 25 |
+| **Angenommen** | Aus dem Alter, der Einstufung oder einer Schnellprobe. Zählt wie gemeistert, wird aber einmal nachgeprüft. Misslingt die Nachprüfung, ist die Fähigkeit sofort wieder offen. | E13, E28 |
 | **Nicht geantwortet** | Zählt nicht. Weder richtig noch falsch. | 12 |
 | **Mit Hilfe geantwortet** | Hat die Eule den ersten Schritt vorgemacht, zählt eine richtige Antwort nicht als richtig, eine falsche nicht als falsch. | 12 |
 
@@ -148,12 +149,13 @@ Gespeichert werden nur die letzten acht Antworten pro Perspektive. Das hält den
 
 Ziel ist, schnell und ohne Testgefühl den Startpunkt zu finden (21, E13).
 
-1. **Alter als Startwert.** Alle Kernfähigkeiten, deren Alterswert mindestens ein Jahr unter dem Alter des Kindes liegt, gelten als **angenommen sicher**. Für ein Kind von 5 Jahren sind das etwa Z1 bis Z4 bis 5.
+1. **Alter als Startwert.** Alle Kernfähigkeiten, deren Alterswert mindestens zwei Jahre unter dem Alter des Kindes liegt, gelten als **angenommen sicher** (E29). Für ein Kind von 5 Jahren ist das alles, was Kinder mit 3 Jahren können.
 2. **Zwei Einstufungshandlungen** beim ersten Besuch im Picknick:
    - **„Gib der Eule {n} Kekse“** (Z5·Ma), erst mit n = 3. Richtig, dann n = 5, dann n = 8. Falsch, dann eine Stufe kleiner. So steht nach zwei bis vier Fragen fest, in welchem Zahlenraum das Kind Anzahlen sicher gibt.
    - **„Wer hat mehr?“** (Z8·Er), mit knappen Mengen im gefundenen Zahlenraum.
 3. **Ergebnis:** Was die Einstufung zeigt, gilt als angenommen sicher, mit allen Vorstufen.
-4. **Angenommen heißt nicht gemeistert.** Angenommene Fähigkeiten kommen in den ersten Sitzungen je einmal als kurze Wiederholung. Misslingt sie, wird die Fähigkeit offen.
+4. **Angenommen heißt nicht gemeistert.** Angenommene Fähigkeiten werden zügig je einmal nachgeprüft, in der schwersten Form und im Wechsel mit neuen Fragen. Misslingt die Nachprüfung, wird die Fähigkeit offen.
+5. **Die Einstufung läuft im Spiel weiter.** Wer fast alles richtig hat, bekommt Schnellproben (Abschnitt 6, Schritt 3). So findet auch ein Kind, das weit voraus ist, schnell seine Grenze.
 
 ---
 
@@ -165,7 +167,7 @@ Die Auswahl läuft jedes Mal, wenn in einem Ort eine Handlung zu Ende ist.
 
 Alle Fragen, die **im aktuellen Ort** möglich sind und zu einer der folgenden Gruppen gehören:
 
-- **Fällige Wiederholungen** gemeisterter Fähigkeiten.
+- **Fällige Wiederholungen** gemeisterter Fähigkeiten und **fällige Nachprüfungen** angenommener Fähigkeiten.
 - **Offene Fähigkeiten**, bei denen die Perspektive noch nicht sicher ist. Die Reihenfolge der Perspektiven gilt: erst Machen und Erkennen, dann Vorhersagen und Prüfen, zuletzt Anwenden (E9). Anwenden kommt erst, wenn eine andere Perspektive der Fähigkeit sicher ist (E26).
 - **Nicht in dieser Sitzung:** Eine Perspektive, die nur noch die richtige Antwort in einer späteren Sitzung braucht, ruht bis zur nächsten Sitzung.
 
@@ -174,6 +176,7 @@ Alle Fragen, die **im aktuellen Ort** möglich sind und zu einer der folgenden G
 | Regel | Wirkung |
 |---|---|
 | Fällige Wiederholung | höchste Priorität, aber höchstens eine pro fünf Fragen |
+| Fällige Nachprüfung | im Wechsel mit neuen Fragen, die schwerste Perspektive zuerst |
 | Niedrigere Stufe im Gerüst | vor höherer Stufe |
 | Kleinerer Zahlenraum | vor größerem bei derselben Fähigkeit |
 | Gleiche Fähigkeit dreimal hintereinander | gesperrt, damit es abwechslungsreich bleibt |
@@ -183,7 +186,7 @@ Alle Fragen, die **im aktuellen Ort** möglich sind und zu einer der folgenden G
 
 Das Spiel führt eine laufende Erfolgsquote über die letzten zehn gewerteten Antworten (21, E12):
 
-- **Über 90 %:** Die nächste Frage kommt aus der schwersten offenen Stufe oder dem größeren Zahlenraum.
+- **Über 90 %:** Die nächste Frage ist eine **Schnellprobe** (E28): eine offene Fähigkeit ohne bisherigen Fehler, aus der höchsten offenen Stufe, gleich in der schwersten Form. Richtig heißt angenommen, mit Nachprüfung in einer späteren Sitzung. Gibt es keine Schnellprobe, kommt die schwerste offene Stufe oder der größere Zahlenraum.
 - **80 bis 90 %:** wie gewichtet.
 - **Unter 70 %:** Die nächste Frage kommt aus einer leichteren Perspektive oder dem kleineren Zahlenraum, oder die Eule macht die nächste Handlung vor.
 

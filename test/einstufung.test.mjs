@@ -6,11 +6,11 @@ import { inhalt } from '../inhalt/index.js';
 
 const neu = (alter) => L.neuerStand({ figur: 'dino', alter });
 
-test('Alter: angenommen wird nur, was ein Jahr darunter liegt, mit allen Vorstufen', () => {
-  const s = neu(5);
-  const angenommen = nachAlter(inhalt, s, 5);
+test('Alter: angenommen wird nur, was zwei Jahre darunter liegt, mit allen Vorstufen (E29)', () => {
+  const s = neu(6);
+  const angenommen = nachAlter(inhalt, s, 6);
   assert.ok(angenommen.has('Z5@5'));
-  assert.ok(!angenommen.has('Z14@5'), 'Zerlegen liegt bei fünf Jahren, nicht darunter');
+  assert.ok(!angenommen.has('Z5@10'), 'Anzahl geben bis 10 liegt bei viereinhalb Jahren');
   for (const key of angenommen) {
     for (const v of L.vorstufen(inhalt, key)) assert.ok(angenommen.has(v), `${key} ohne Vorstufe ${v}`);
   }
@@ -40,9 +40,10 @@ test('Einstufung springt 3, 5, 8 und fragt dann „Wer hat mehr?“', () => {
 });
 
 test('Einstufung nimmt Annahmen aus dem Alter zurück, wenn das Kind es nicht zeigt', () => {
-  const s = neu(6);
-  nachAlter(inhalt, s, 6);
+  const s = neu(7);
+  nachAlter(inhalt, s, 7);
   assert.ok(s.stand['Z5@10']?.angenommen);
+  assert.ok(s.stand['Z14@5']?.angenommen);
   const e = neueEinstufung(inhalt, s);
   e.antwort(true); // drei
   e.antwort(false); // fünf nicht

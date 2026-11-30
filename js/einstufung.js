@@ -6,7 +6,8 @@ import {
 } from './lernstand.js';
 
 // Schritt 1: Das Alter setzt den Startwert. Angenommen wird nur, was mindestens
-// ein Jahr unter dem Alter liegt und dessen Vorstufen ebenfalls angenommen sind.
+// zwei Jahre unter dem Alter liegt (E29) und dessen Vorstufen ebenfalls angenommen sind.
+export const ALTER_ABSTAND = 2;
 export function nachAlter(inhalt, stand, alter) {
   const angenommen = new Set();
   let gewachsen = true;
@@ -15,7 +16,7 @@ export function nachAlter(inhalt, stand, alter) {
     for (const key of alleSchluessel(inhalt)) {
       if (angenommen.has(key)) continue;
       const f = inhalt.faehigkeit[teile(key).id];
-      if (!f.kern || alterVon(inhalt, key) > alter - 1) continue;
+      if (!f.kern || alterVon(inhalt, key) > alter - ALTER_ABSTAND) continue;
       if (!vorstufen(inhalt, key).every((v) => angenommen.has(v))) continue;
       angenommen.add(key);
       gewachsen = true;

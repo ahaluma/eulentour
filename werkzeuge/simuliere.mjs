@@ -61,6 +61,8 @@ export function simuliere(kind, startwert = 1, annahmen = ANNAHMEN) {
   const kern = schluessel.filter((k) => inhalt.faehigkeit[teile(k).id].kern);
   const koennen = Object.fromEntries(schluessel.map((k) => [k, anfangsKoennen(kind.niveau, alterVon(inhalt, k))]));
   const lernrate = annahmen.lernrate[kind.tempo];
+  // Was das Kind von Anfang an sicher kann. Fragen dazu bringen ihm nichts Neues.
+  const laengstBekannt = new Set(schluessel.filter((k) => koennen[k] >= 0.95));
 
   const antworte = (key, perspektive) => {
     const form = inhalt.frage[`${teile(key).id}·${perspektive}`].antwort;
@@ -78,12 +80,13 @@ export function simuliere(kind, startwert = 1, annahmen = ANNAHMEN) {
   const einstufung = neueEinstufung(inhalt, stand);
 
   const ergebnis = {
-    fertig: false, sitzungen: 0, fragen: 0, richtig: 0, leereSitzungen: 0, zurueck: 0,
+    fertig: false, fragenBekannt: 0, proben: 0, sitzungen: 0, fragen: 0, richtig: 0, leereSitzungen: 0, zurueck: 0,
     sitzungenImZiel: 0, quoten: [], einstufungsFragen: 0, anfangsAngenommen, annahmeFalsch: 0,
     ersteZehn: { fragen: 0, richtig: 0 },
   };
   let jetzt = Date.UTC(2027, 0, 1, 16);
   let leerInFolge = 0;
+  let letzterVerlauf = [];
 
   const kernFertig = () => kern.every((k) => istGemeistert(stand, k) && !stand.stand[k].angenommen);
 
@@ -91,7 +94,8 @@ export function simuliere(kind, startwert = 1, annahmen = ANNAHMEN) {
     const sitzung = beginneSitzung(stand, jetzt);
     ergebnis.sitzungen += 1;
     let zeit = 0;
-    const verlauf = [];
+    // Die Erfolgsquote läuft über Sitzungen hinweg weiter.
+    const verlauf = letzterVerlauf.slice(-10);
     let fragenHier = 0;
     let richtigHier = 0;
 
@@ -129,17 +133,20 @@ export function simuliere(kind, startwert = 1, annahmen = ANNAHMEN) {
       const warAngenommen = Boolean(stand.stand[wahl.key]?.angenommen);
       const a = antworte(wahl.key, wahl.perspektive);
       zeit += a.sekunden;
-      const w = werte(inhalt, stand, { key: wahl.key, perspektive: wahl.perspektive, richtig: a.richtig, sitzung, jetzt: jetzt + zeit * 1000 });
+      const w = werte(inhalt, stand, { key: wahl.key, perspektive: wahl.perspektive, richtig: a.richtig, sitzung, jetzt: jetzt + zeit * 1000, probe: wahl.art === 'probe' });
+      if (w.ereignis === 'angenommen') ergebnis.proben += 1;
       if (w.ereignis === 'zurueck') {
         ergebnis.zurueck += 1;
         if (warAngenommen) ergebnis.annahmeFalsch += 1;
       }
       verlauf.push({ key: wahl.key, faehigkeit: wahl.faehigkeit, richtig: a.richtig, art: wahl.art });
       fragenHier += 1;
+      if (laengstBekannt.has(wahl.key)) ergebnis.fragenBekannt += 1;
       if (a.richtig) richtigHier += 1;
     }
 
     beendeSitzung(stand, jetzt + zeit * 1000);
+    letzterVerlauf = verlauf;
     ergebnis.fragen += fragenHier;
     ergebnis.richtig += richtigHier;
     if (ergebnis.sitzungen <= 10) {
@@ -190,6 +197,9 @@ export function auswertung(laeufe = 30) {
       imZiel: m((x) => (x.quoten.length ? x.sitzungenImZiel / x.quoten.length : 0)),
       leer: m((x) => x.leereSitzungen),
       zurueck: m((x) => x.zurueck),
+      proben: m((x) => x.proben),
+      bekannt: m((x) => (x.fragen ? x.fragenBekannt / x.fragen : 0)),
+      fragenBekannt: m((x) => x.fragenBekannt),
       angenommen: m((x) => x.anfangsAngenommen),
       annahmeFalsch: m((x) => x.annahmeFalsch),
       fragenProSitzung: m((x) => x.fragen / Math.max(1, x.sitzungen - x.leereSitzungen)),
@@ -201,10 +211,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const zeilen = auswertung();
   const pz = (x) => `${Math.round(x * 100)} %`;
   if (process.argv.includes('--md')) {
-    console.log('| Kind | Sitzungen bis alles gemeistert | Fragen | Fragen pro Sitzung | Richtig insgesamt | Richtig in den ersten zehn Sitzungen | Sitzungen mit 70 bis 90 % richtig | Rückfälle | Hängt fest |');
-    console.log('|---|---|---|---|---|---|---|---|---|');
+    console.log('| Kind | Sitzungen bis alles gemeistert | Fragen | Richtig insgesamt | Richtig in den ersten zehn Sitzungen | Fragen zu längst Bekanntem | Rückfälle | Hängt fest |');
+    console.log('|---|---|---|---|---|---|---|---|');
     for (const z of zeilen) {
-      console.log(`| ${z.kind} | ${z.fertig < 1 ? `nicht immer (${pz(z.fertig)} der Läufe)` : z.sitzungen} | ${z.fragen} | ${Math.round(z.fragenProSitzung)} | ${pz(z.quote)} | ${pz(z.quoteErsteZehn)} | ${pz(z.imZiel)} | ${z.zurueck} | ${z.haengtFest ? `${z.haengtFest} Läufe` : 'nie'} |`);
+      console.log(`| ${z.kind} | ${z.fertig < 1 ? `nicht immer (${pz(z.fertig)} der Läufe)` : z.sitzungen} | ${z.fragen} | ${pz(z.quote)} | ${pz(z.quoteErsteZehn)} | ${z.fragenBekannt} | ${z.zurueck} | ${z.haengtFest ? `${z.haengtFest} Läufe` : 'nie'} |`);
     }
   } else {
     console.table(zeilen.map((z) => ({ ...z, quote: pz(z.quote), quoteErsteZehn: pz(z.quoteErsteZehn), imZiel: pz(z.imZiel), fertig: pz(z.fertig) })));

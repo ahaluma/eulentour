@@ -50,7 +50,8 @@ function artDerFrage(inhalt, stand, f, key, perspektive, { sitzung, jetzt }) {
   const e = stand.stand[key];
   if (e?.gemeistert) {
     const faellig = e.wiederholung?.faellig;
-    return faellig != null && faellig <= jetzt ? 'wiederholung' : null;
+    if (faellig == null || faellig > jetzt) return null;
+    return e.angenommen ? 'nachpruefung' : 'wiederholung';
   }
   if (!istOffen(inhalt, stand, key)) return null;
   if (istSicher(inhalt, stand, key, perspektive)) return null;
@@ -63,11 +64,52 @@ function artDerFrage(inhalt, stand, f, key, perspektive, { sitzung, jetzt }) {
   return 'neu';
 }
 
+// Schnellprobe (E28): offene Fähigkeiten, bei denen das Kind noch keinen Fehler
+// gemacht hat, in ihrer schwersten Form, die dieser Ort bietet.
+export function proben(inhalt, stand, ort) {
+  const gefunden = new Map();
+  for (const h of ort.handlungen) {
+    for (const fk of h.fragen) {
+      const [id, perspektive] = fk.split('·');
+      const f = inhalt.faehigkeit[id];
+      // Abläufe und Blick-Fähigkeiten haben kein Vorhersagen oder Anwenden;
+      // bei ihnen ist Machen oder Erkennen die Probe.
+      const schwer = f.art === 'konzept' ? ['Vo', 'An'] : ['Ma', 'Er'];
+      if (!schwer.includes(perspektive)) continue;
+      for (const raum of f.zahlenraeume.length ? f.zahlenraeume : [null]) {
+        const key = schluessel(id, raum);
+        if (!istOffen(inhalt, stand, key) || hatFehler(stand, key)) continue;
+        const alt = gefunden.get(key);
+        if (alt && RANG[alt.perspektive] >= RANG[perspektive]) {
+          if (alt.perspektive === perspektive) alt.handlungen.push(h.id);
+          continue;
+        }
+        gefunden.set(key, { key, faehigkeit: id, raum, perspektive, art: 'probe', stufe: f.stufe, handlungen: [h.id] });
+      }
+    }
+  }
+  return [...gefunden.values()];
+}
+
+function hatFehler(stand, key) {
+  return Object.values(stand.stand[key]?.perspektiven ?? {}).some((liste) => liste.some((a) => !a.r));
+}
+
 // Schritte 2 bis 4: gewichten, nachregeln, Handlung wählen.
 // ctx: { sitzung, jetzt, verlauf, handlung, zufall }
 export function waehle(inhalt, stand, ort, ctx) {
   const { verlauf = [], handlung = null, zufall = Math.random } = ctx;
   let alle = kandidaten(inhalt, stand, ort, ctx);
+  const quote = erfolgsquote(verlauf);
+
+  // Läuft es sehr gut, darf das Kind zeigen, was es schon kann.
+  if (quote !== null && quote > QUOTE_HOCH) {
+    const p = proben(inhalt, stand, ort);
+    if (p.length) {
+      const probe = bester(p, (k) => [-k.stufe, zufall()]);
+      return { ...probe, handlung: handlung && probe.handlungen.includes(handlung) ? handlung : probe.handlungen[0] };
+    }
+  }
   if (!alle.length) return null;
 
   // Nicht dreimal hintereinander dieselbe Fähigkeit.
@@ -78,14 +120,19 @@ export function waehle(inhalt, stand, ort, ctx) {
   }
 
   const wiederholungen = alle.filter((k) => k.art === 'wiederholung');
+  const nachpruefungen = alle.filter((k) => k.art === 'nachpruefung');
   const neue = alle.filter((k) => k.art === 'neu');
   const kuerzlichWiederholt = verlauf.slice(-(WIEDERHOLUNG_ABSTAND - 1)).some((v) => v.art === 'wiederholung');
+  const kuerzlichGeprueft = verlauf.at(-1)?.art === 'nachpruefung';
 
   let auswahl;
-  if (wiederholungen.length && (!kuerzlichWiederholt || !neue.length)) {
+  if (wiederholungen.length && (!kuerzlichWiederholt || (!neue.length && !nachpruefungen.length))) {
     auswahl = bester(wiederholungen, (k) => [k.stufe, zufall()]);
+  } else if (nachpruefungen.length && (!kuerzlichGeprueft || !neue.length)) {
+    // Angenommenes wird zügig nachgeprüft, im Wechsel mit Neuem. Die schwerste
+    // Form zuerst: Sie sagt am meisten.
+    auswahl = bester(nachpruefungen, (k) => [k.stufe, -RANG[k.perspektive], zufall()]);
   } else if (neue.length) {
-    const quote = erfolgsquote(verlauf);
     const gleicheHandlung = (k) => (handlung && k.handlungen.includes(handlung) ? 0 : 1);
     if (quote !== null && quote > QUOTE_HOCH) {
       auswahl = bester(neue, (k) => [-k.stufe, gleicheHandlung(k), zufall()]);
@@ -128,7 +175,7 @@ export function vorschlag(inhalt, stand, ctx) {
   let bestWert = 0;
   for (const ort of inhalt.orte) {
     const k = kandidaten(inhalt, stand, ort, ctx);
-    const wert = k.filter((x) => x.art === 'neu').length * 10 + k.length;
+    const wert = (k.filter((x) => x.art === 'neu').length + proben(inhalt, stand, ort).length) * 10 + k.length;
     if (wert > bestWert) {
       best = ort.id;
       bestWert = wert;
