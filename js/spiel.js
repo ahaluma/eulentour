@@ -5,7 +5,8 @@ import { neueEinstufung } from './einstufung.js';
 import { waehle } from './auswahl.js';
 import { Abbruch } from './buehne.js';
 
-export const STILLE = { wiederholen: 6000, nochmal: 14000, pause: 34000 };
+// Zeiten ohne Tippen (UX 5): wiederholen, helfen, Pause anbieten.
+export const STILLE = { wiederholen: 6000, hilfe: 14000, pause: 34000 };
 
 // Welche Sitzung gilt jetzt? Eine offene läuft weiter, bis ihre Zeit um ist.
 // Meldet null, solange die Pause nach der letzten Sitzung noch läuft.
@@ -75,6 +76,7 @@ export class Spiel {
       }
       const ok = await this.frage(baue());
       if (ok === null) continue; // nicht geantwortet zählt nicht (Konzept 12)
+      if (this.geholfen) continue; // mit Hilfe geantwortet zählt weder richtig noch falsch (Bauplan 6)
       werte(inhalt, stand, { key: wahl.key, perspektive: wahl.perspektive, richtig: ok, sitzung: this.lage.id, jetzt: this.jetzt(), probe: wahl.art === 'probe' });
       this.verlauf.push({ key: wahl.key, faehigkeit: wahl.faehigkeit, richtig: ok, art: wahl.art });
       this.sichere();
@@ -116,7 +118,7 @@ export class Spiel {
       const n = einstufung.naechste();
       const ok = await this.frage(this.erzeuge(n.frage, { raum: n.raum, n: n.n, kind: this.kindBild, zufall: this.zufall }));
       if (ok === null) return;
-      einstufung.antwort(ok);
+      einstufung.antwort(ok && !this.geholfen); // mit Hilfe gilt hier als noch nicht gekonnt
     }
     if (this.raus) return;
     this.stand.profil.eingestuft = true;
@@ -152,6 +154,7 @@ export class Spiel {
     await q.vor(s, e);
     if (this.raus) return null;
     s.dran(true);
+    this.geholfen = false;
     const stille = this.achteAufStille(q);
     s.beiEule = () => e.ruf(q.kurz);
     let ok;
@@ -175,14 +178,40 @@ export class Spiel {
     return this.raus ? null : ok;
   }
 
-  // Wenn nichts passiert (UX 5): wiederholen, noch einmal wiederholen, dann Pause.
+  // Hilfe nach längerer Stille, einmal je Frage: Die Eule macht den ersten Schritt vor
+  // (Handlung) oder nimmt eine falsche Karte weg (leichter fragen). Bei Ja/Nein und bei
+  // zwei Seiten zeigt sie nur noch einmal, wo man tippt; das zählt nicht als Hilfe.
+  async hilf(q) {
+    const { s, eule: e } = this;
+    if (!s.wartend || this.hilfeGegeben === q) {
+      e.ruf(q.kurz);
+      return;
+    }
+    this.hilfeGegeben = q;
+    if (q.form === 'A3') {
+      this.geholfen = true;
+      await s.hilfe?.(q.richtig);
+      e.ruf(`Eine Karte lege ich weg. ${q.kurz}`);
+    } else if (q.form === 'H' && s.hilfe) {
+      this.geholfen = true;
+      e.ruf('Schau, ich fange an. Mach du weiter.');
+      await s.hilfe(q.soll?.(s));
+    } else if (q.form === 'JN') {
+      await s.hilfe?.();
+      e.ruf(`${q.kurz} Daumen hoch heißt ja. Daumen runter heißt nein.`);
+    } else {
+      e.ruf(q.kurz);
+    }
+  }
+
+  // Wenn nichts passiert (UX 5): wiederholen, dann helfen, dann Pause.
   achteAufStille(q) {
     let uhren = [];
     const stelle = () => {
       uhren.forEach(clearTimeout);
       uhren = [
         setTimeout(() => this.eule.ruf(q.kurz), STILLE.wiederholen),
-        setTimeout(() => this.eule.ruf(q.kurz), STILLE.nochmal),
+        setTimeout(() => this.hilf(q), STILLE.hilfe),
         setTimeout(() => this.verlasse('pause'), STILLE.pause),
       ];
     };
