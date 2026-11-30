@@ -442,7 +442,7 @@ fragen['M6·An'] = ({ zufall: z }) => {
   const bilder = dreiZeilen(folge(mit(kerne[0], perlen), 6), reihenfolge.map((k) => folge(mit(k, mische(z, BLAETTER)), 6)));
   return {
     form: 'A3', richtig, kurz: 'Welche Blätter haben das gleiche Muster?',
-    waehle: (s) => s.waehleDing(),
+    waehle: (s, weg) => s.waehleDing({ weg }),
     async vor(s, e) {
       s.zeigeMoebel([]);
       s.stelle(bilder);
@@ -496,7 +496,7 @@ fragen['M7·Er'] = ({ zufall: z }) => {
   const richtig = stuecke.indexOf(m.k);
   return {
     form: 'A3', richtig, kurz: 'Welches Stück kommt immer wieder?',
-    waehle: (s) => s.waehleDing(),
+    waehle: (s, weg) => s.waehleDing({ weg }),
     async vor(s, e) {
       s.zeigeMoebel([]);
       s.stelle(dreiZeilen(m.lang, stuecke));
@@ -537,7 +537,7 @@ fragen['M7·An'] = ({ zufall: z }) => {
   const k = mit(kerne[0], perlen);
   return {
     form: 'A3', richtig, kurz: 'Welche Kette ist aus diesem Stück?',
-    waehle: (s) => s.waehleDing(),
+    waehle: (s, weg) => s.waehleDing({ weg }),
     async vor(s, e) {
       s.zeigeMoebel([]);
       s.stelle(dreiZeilen(k, reihenfolge.map((x) => folge(mit(x, perlen), 6))));

@@ -800,9 +800,14 @@ export class Buehne {
 
   // Wartet auf einen Tipp auf eines der tippbaren Bilder und meldet seine Nummer.
   // fertig: Der Daumen ist auch zu sehen; ein Tipp darauf meldet null.
-  async waehleDing({ leuchten = true, fertig = false } = {}) {
+  // weg: das Bild, das beim ersten Versuch falsch gewählt war; es tritt zurück.
+  async waehleDing({ leuchten = true, fertig = false, weg = null } = {}) {
     const els = [...this.dingbilder.children];
-    const tippbar = (el) => el.dataset.tippbar === '1';
+    if (weg != null && els[weg]) {
+      els[weg].setAttribute('opacity', '.25');
+      els[weg].setAttribute('pointer-events', 'none');
+    }
+    const tippbar = (el) => el.dataset.tippbar === '1' && el !== els[weg];
     if (leuchten) els.forEach((el, i) => tippbar(el) && this.leuchteDing(i, true));
     if (fertig) this.fertig.style.display = '';
     const wahl = await this.warteAuf((hoere, ende) => {
