@@ -180,7 +180,7 @@ export class Buehne {
       if (!ev.isPrimary) return; // nur der erste Finger zählt (UX 2)
       this.beiTipp();
     });
-    this.eulenbild.addEventListener('pointerdown', (ev) => ev.isPrimary && this.beiEule());
+    this.eulenbild.addEventListener('pointerdown', (ev) => ev.isPrimary && !this.eule.spricht && this.beiEule());
     this.karte.addEventListener('pointerdown', (ev) => ev.isPrimary && this.beiKarte());
   }
 
@@ -409,6 +409,8 @@ export class Buehne {
       const hoere = (el, fn) => {
         const h = (ev) => {
           if (!ev.isPrimary) return;
+          // Solange die Eule eine Ansage spricht, zählt kein Tippen. Nur die Eule selbst darf dann tippen.
+          if (this.eule.spricht && !this.eulenTipp) return;
           this.eule.ton('tipp');
           fn(ev);
           this.merkeTat(el);
@@ -455,7 +457,9 @@ export class Buehne {
 
   // Die Eule tippt für das Kind auf Weiter.
   tippeWeiter() {
+    this.eulenTipp = true;
     this.fertig.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true, bubbles: true }));
+    this.eulenTipp = false;
   }
 
   weiterRuft(an) {

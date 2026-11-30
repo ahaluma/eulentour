@@ -53,6 +53,8 @@ Der Ablauf ist immer gleich (20):
 | **3. Das Kind ist dran** | Das Kind antwortet oder handelt. Jeder Tipp auf ein mögliches Ziel zeigt sofort eine sichtbare Reaktion. | Aktiv |
 | **4. Rückmeldung** | Kurze Rückmeldung (siehe 6), dann geht die Handlung weiter. | Wird ignoriert. |
 
+**Solange die Eule eine Ansage spricht, zählt kein Tippen**, auch wenn das Kind schon dran ist: bei der Wiederholung der Frage, bei der Hilfe und beim Erklären einer Antwortform. Erst wenn sie fertig gesprochen hat, gelten Tipps wieder. Zwei Ausnahmen: Ein einzelnes Zählwort beim Mitzählen („eins“, „zwei“) sperrt nicht, sonst ginge beim Antippen jeder zweite Keks verloren. Und die Karte oben links geht immer, damit man das Spiel jederzeit verlassen kann.
+
 **Bei Machen (H)** endet Schritt 3 erst, wenn das Kind fertig ist. Woher das Spiel das weiß:
 - Wenn der fertige Zustand eindeutig ist (alle Becher einmal angetippt), erkennt das Spiel ihn selbst.
 - Wenn das Kind auch zu viel tun könnte (Kekse geben), tippt es auf ein festes **Fertig-Zeichen**: einen runden Weiter-Knopf mit Pfeil. Er ist überall derselbe und sieht anders aus als die Daumen für Ja und Nein. Hat das Kind gehandelt und hält etwa zweieinhalb Sekunden inne, meldet sich die Klingel von selbst: Sie wackelt und leuchtet. Die ersten drei Male sagt die Eule dazu „Fertig? Dann klingel.“ Wartet das Kind danach weiter, klingelt die Eule nach 14 Sekunden für das Kind.
