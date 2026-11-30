@@ -1,6 +1,6 @@
 # Prototyp: Stand
 
-Der Prototyp ist Meilenstein 3 aus dem [Bauplan](bauplan.md): das Picknick, spielbar im Browser und auf dem Handy. Dazu kommen der Küchentisch („Tisch decken“), der Spielplatz, das Würfelspiel, der Perlentisch („Perlen fädeln“) und die Bauecke.
+Der Prototyp ist Meilenstein 3 aus dem [Bauplan](bauplan.md): das Picknick, spielbar im Browser und auf dem Handy. Dazu kommen der Küchentisch („Tisch decken“), der Spielplatz, das Würfelspiel, der Perlentisch („Perlen fädeln“), die Bauecke und der Teich im Park. Damit sind alle sieben Orte gebaut.
 
 ## Ausprobieren
 
@@ -24,7 +24,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 | Teil | Stand |
 |---|---|
 | Start mit den Figuren der Kinder, Elternsperre, Elternbereich | gebaut |
-| Karte | gebaut, mit sechs Orten. Tisch, Spielplatz, Würfelspiel, Perlentisch und Bauecke erscheinen, sobald die Einstufung im Picknick vorbei ist. |
+| Karte | gebaut, mit sieben Orten. Alle Orte außer dem Picknick erscheinen, sobald die Einstufung im Picknick vorbei ist. |
 | Einstufung im Picknick | gebaut: „Gib der Eule n Kekse“ und „Wer hat mehr?“ |
 | Auswahl der nächsten Frage, Lernstand, Wiederholungen | gebaut, das ist der Rechenkern aus Meilenstein 1 |
 | Vormachen bei neuen Fähigkeiten (E31) | gebaut |
@@ -202,17 +202,37 @@ Das Kuscheltier ist ein Bär. Spielt das Kind selbst den Bären, ist es ein Hase
 | G5 Vorhersagen | Antwort „mehr, weniger oder gleich viele“ | Drei Karten: oben grau so viele Klötze wie an der Bank, darunter blau weniger, gleich viele oder mehr | ohne Lesen und ohne Ziffern |
 | G5 Prüfen | Klötze mit Lücke oder Überlappung | nur mit Lücken | Überlappende Klötze sind in der flachen Ansicht schwer zu erkennen. |
 
+### Fragen am Teich im Park
+
+Alle 14 Fragen aus den acht Handlungen sind gebaut.
+
+| Fähigkeit | Perspektiven | Lage |
+|---|---|---|
+| Z6 Anzahl bestimmen | Erkennen, Anwenden | Enten ungeordnet auf dem Teich; Enten in einer Reihe und Punktbilder im Haufen |
+| Z14 Zerlegen | Anwenden | Enten auf zwei Buchten verteilen, dann noch auf eine andere Art |
+| Z16 Dazutun, Z17 Wegnehmen | Erkennen, Anwenden | Enten landen und fliegen weg; Vögel fliegen vom Zaun |
+| Z11 Ordnungszahlen | Erkennen | vier Küken hinter der Mama |
+| G1 Länge direkt vergleichen | Machen, Erkennen, Vorhersagen, Prüfen | ein roter und ein blauer Stock, ein Bach |
+| G2 Der Länge nach ordnen | Machen | drei bis fünf Stöcke |
+| G5 Mit Einheiten messen | Anwenden | Fußspuren auf einem Sandweg |
+| R3 Links und rechts | Anwenden | Der Weg teilt sich, Blick in Laufrichtung |
+
+Die zwei Buchten sind dieselben Zehnerfelder wie die Teller beim Picknick.
+| G1 Machen | Stöcke so legen, dass man sieht, welcher länger ist | Ein Tipp lässt einen Stock ein Stück rutschen; fertig mit dem Daumen. Richtig ist, wenn beide an derselben Stelle anfangen. | Ziehen ist auf dem Handy schwer. So entscheidet das Kind selbst, wann man es sieht. |
+| Z11 Erkennen (Teich) | „Wer ist der Erste in der Reihe?“ | „Welches Küken ist das erste hinter der Mama?“ mit drei Küken in verschiedenen Farben als Karten | Die Antwort braucht drei unterscheidbare Bilder. |
+| Z17 Anwenden (Teich) | Vögel auf dem Zaun | dieselbe Frage wie am Spielplatz, der Zaun steht am Teich | Erkennen nutzt hier schon die Enten; Anwenden braucht eine andere Lage. |
+| Z14 Anwenden | „Zeig noch eine andere Art.“ | Das Kind verteilt zweimal. Richtig ist, wenn beide Male alle Enten verteilt sind, jede Bucht mindestens eine hat und die zweite Art anders ist. | So zählt jede neue Zerlegung. |
+
 ## Was noch fehlt
 
 1. **Pause anbieten:** Nach langer Stille geht das Spiel ohne Frage zur Karte zurück. Laut UX 5 fragt die Eule vorher, ob das Kind eine Pause möchte.
 2. **Einführung jeder Antwortform** beim ersten Mal (UX 12). Bisher macht die Eule nur neue Fähigkeiten vor.
 3. **Offline** ohne Netz (Service Worker).
 4. **Gäste** ab Zahlenraum 5.
-5. **Der letzte Ort:** Teich im Park.
-6. **Hinweis auf der Karte**, an welchem Ort es Neues gibt.
-7. **Hilfe bei Stille an den Ketten und in der Bauecke:** Dort wiederholt die Eule bisher nur die Frage. Den ersten Schritt macht sie noch nicht vor.
+5. **Hinweis auf der Karte**, an welchem Ort es Neues gibt.
+6. **Hilfe bei Stille an den Ketten, in der Bauecke und bei den Stöcken am Teich:** Dort wiederholt die Eule bisher nur die Frage. Den ersten Schritt macht sie noch nicht vor.
 
 ## Was der Prototyp schon gezeigt hat
 
 - **Tippflächen:** Der UX-Leitfaden verlangt 15 mm. Zehn Kekse nebeneinander passen damit auf kein Handy. Im Prototyp sind die Kekse etwa 8 mm groß mit 9 mm Abstand. Ob das für Dreijährige reicht, muss der Test zeigen.
-- **Ein Ort allein reicht nicht zum Meistern.** Viele Fähigkeiten brauchen Vorhersagen oder Anwenden, und das liegt oft in einem anderen Ort (E20). Mit nur dem Picknick blieben etwa Z5 und Z8 offen. Der Tisch liefert das Anwenden für Z5, Z9, Z15 und Z16; diese Fähigkeiten sind damit in allen Perspektiven gebaut, ebenso M1. Das Vorhersagen für Z1 und Z8 liefert der Perlentisch, dazu alle Muster von M2 bis M7 und den Unterschied (Z19). Die Bauecke bringt Formen (R4 bis R6), das Ordnen nach Größe (G2) und das Messen (G5). Der Spielplatz macht Z10, Z11 und G3 erreichbar und liefert das Anwenden für Z17, R1 und R2. Ist an einem Ort nichts Neues mehr möglich, spielt das Kind dort frei weiter, ohne Wertung.
+- **Ein Ort allein reicht nicht zum Meistern.** Viele Fähigkeiten brauchen Vorhersagen oder Anwenden, und das liegt oft in einem anderen Ort (E20). Mit nur dem Picknick blieben etwa Z5 und Z8 offen. Der Tisch liefert das Anwenden für Z5, Z9, Z15 und Z16; diese Fähigkeiten sind damit in allen Perspektiven gebaut, ebenso M1. Das Vorhersagen für Z1 und Z8 liefert der Perlentisch, dazu alle Muster von M2 bis M7 und den Unterschied (Z19). Die Bauecke bringt Formen (R4 bis R6), das Ordnen nach Größe (G2) und das Messen (G5). Der Teich bringt den Längenvergleich (G1) und das Anwenden für Z6, Z14, G5 und R3. Mit allen sieben Orten ist jede Frage aus dem Inhalt gebaut. Der Spielplatz macht Z10, Z11 und G3 erreichbar und liefert das Anwenden für Z17, R1 und R2. Ist an einem Ort nichts Neues mehr möglich, spielt das Kind dort frei weiter, ohne Wertung.

@@ -370,7 +370,7 @@ const tier = (id) => (n, x, y, tippbar = false) => {
 const xIn = (n, i, abstand) => 800 + (i - (n - 1) / 2) * abstand;
 const marke = (x) => ({ bild: '<rect x="6" y="4" width="108" height="12" rx="6" fill="#fff" opacity=".85"/>', x: x - 60, y: UNTEN, g: 1, b: 120, h: 20, tippbar: false });
 
-function ordne({ zeichne, groessen, hoechstens, abstand, auftrag, einstieg, lob, wort }) {
+export function ordne({ zeichne, groessen, hoechstens, abstand, auftrag, einstieg, lob, wort }) {
   return ({ zufall: z, figurId }) => {
     const mal = zeichne(figurId);
     const sorten = mische(z, groessen).slice(0, zw(z, 3, hoechstens));

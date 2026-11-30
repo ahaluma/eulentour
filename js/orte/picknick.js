@@ -38,7 +38,7 @@ export async function zeigeAnzahl(s, e, ok, platz, n) {
     await e.sag(`Ja, ${zahl(n)}.`);
   } else {
     await s.zaehle(platz);
-    await e.sag(`Es sind ${zahl(n)}.`);
+    await e.sag(`Es ${n === 1 ? 'ist' : 'sind'} ${zahl(n)}.`);
   }
 }
 

@@ -40,7 +40,7 @@ export class Buehne {
     this.svg = svg;
     this.eule = eule;
     this.kekse = [];
-    this.grundArt = { tisch: 'teller', spielplatz: 'gast', wuerfelspiel: 'stein', perlen: 'perleBlau' }[kulisse] ?? 'keks';
+    this.grundArt = { tisch: 'teller', spielplatz: 'gast', wuerfelspiel: 'stein', perlen: 'perleBlau', teich: 'ente' }[kulisse] ?? 'keks';
     this.artTausch = {}; // geliehene Fragen: andere Dinge an diesem Ort
     this.art = this.grundArt;
     this.wartend = null; // { abbrechen } solange das Kind dran ist
@@ -53,12 +53,14 @@ export class Buehne {
     // Viereckige Teller mit zehn festen Plätzen, zwei Reihen zu je fünf (Zehnerfeld).
     // Am Küchentisch sind es Tischsets in Blau, damit weiße Teller darauf auffallen.
     const amTisch = ['tisch', 'wuerfelspiel', 'perlen'].includes(kulisse);
+    // Füllung, Rand und Felder der Teller; am Teich sind es zwei Buchten.
+    const tellerFarbe = kulisse === 'teich' ? ['#BFE3F3', '#fff', '#A6D5EC'] : amTisch ? [F.set, '#9DBFDD', F.setFeld] : [F.teller, F.tellerRand, F.tellerFeld];
     const teller = (p) => {
       const [x, y] = PLATZ[p].mitte;
-      const felder = PLATZ[p].slots.map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="${R - 2}" fill="${amTisch ? F.setFeld : F.tellerFeld}" pointer-events="none"/>`).join('');
+      const felder = PLATZ[p].slots.map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="${R - 2}" fill="${tellerFarbe[2]}" pointer-events="none"/>`).join('');
       return `<rect class="schein" data-platz="${p}" x="${x - 262}" y="${y - 118}" width="524" height="236" rx="50" fill="${F.leuchten}" opacity="0"/>
         <rect x="${x - 240}" y="${y - 88}" width="480" height="192" rx="34" fill="#000" opacity=".08"/>
-        <rect class="teller" data-platz="${p}" x="${x - 240}" y="${y - 96}" width="480" height="192" rx="34" fill="${amTisch ? F.set : F.teller}" stroke="${amTisch ? '#9DBFDD' : F.tellerRand}" stroke-width="4"/>${felder}`;
+        <rect class="teller" data-platz="${p}" x="${x - 240}" y="${y - 96}" width="480" height="192" rx="34" fill="${tellerFarbe[0]}" stroke="${tellerFarbe[1]}" stroke-width="4"/>${felder}`;
     };
     if (amTisch) {
       svg.append(gruppe(`
@@ -80,6 +82,23 @@ export class Buehne {
         <rect y="200" width="1600" height="700" fill="${F.boden}"/><rect y="200" width="1600" height="14" fill="#000" opacity=".05"/>`));
       this.moebel = {
         teppich: gruppe(`<path d="M360 232 H1240 Q1270 232 1278 260 L1420 850 Q1428 884 1392 884 H208 Q172 884 180 850 L322 260 Q330 232 360 232 Z" fill="#DCEBD3"/><path d="M372 262 H1228 L1372 852 H228 Z" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="4 26" stroke-linecap="round" opacity=".8"/>`),
+      };
+    } else if (kulisse === 'teich') {
+      // Im Park: eine Wiese, darauf der Teich. Die zwei Buchten sind die Teller.
+      svg.append(gruppe(`
+        <rect width="1600" height="900" fill="${F.himmel}"/>
+        <circle cx="1400" cy="110" r="64" fill="#FFF3C4"/>
+        <path d="M0 330 Q400 230 800 310 T1600 280 V900 H0 Z" fill="${F.wieseDunkel}" opacity=".6"/>
+        <path d="M0 370 Q500 310 900 360 T1600 340 V900 H0 Z" fill="${F.wiese}"/>`));
+      const [x1, x2] = [PLATZ.reihe.slots[0][0] - 60, PLATZ.reihe.slots[9][0] + 60];
+      const schilf = (x, y) => `<g transform="translate(${x} ${y})" stroke="#5DB075" stroke-width="8" stroke-linecap="round"><path d="M0 0 V-70 M16 0 V-96 M32 0 V-56"/><ellipse cx="16" cy="-104" rx="7" ry="20" fill="#8A6248" stroke="none"/></g>`;
+      this.moebel = {
+        teich: gruppe(`<rect x="246" y="384" width="1108" height="456" rx="150" fill="#E8D5B5"/><rect x="262" y="398" width="1076" height="428" rx="138" fill="#9FD3EA"/>
+          <path d="M420 440 q30 -14 60 0 M1080 452 q30 -14 60 0 M760 560 q30 -14 60 0 M1180 790 q30 -14 60 0 M380 800 q30 -14 60 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+          ${schilf(280, 440)}${schilf(1290, 470)}`),
+        teller: gruppe(teller('eule') + teller('kind')),
+        zaun: gruppe(`${Array.from({ length: 12 }, (_, i) => `<rect x="${x1 + 10 + i * ((x2 - x1 - 40) / 11)}" y="716" width="20" height="110" rx="8" fill="#F1E2C6" stroke="#D9BE94" stroke-width="3"/>`).join('')}
+          <rect x="${x1}" y="730" width="${x2 - x1}" height="18" rx="8" fill="#F8EEDC" stroke="#D9BE94" stroke-width="3"/><rect x="${x1}" y="784" width="${x2 - x1}" height="16" rx="8" fill="#F8EEDC" stroke="#D9BE94" stroke-width="3"/>`),
       };
     } else if (kulisse === 'spielplatz') {
       const baum = (x, y, g) => `<g transform="translate(${x} ${y}) scale(${g})"><rect x="-10" y="0" width="20" height="70" fill="#B98F58"/><circle cy="-30" r="56" fill="${F.wieseDunkel}"/><circle cx="-34" cy="0" r="34" fill="${F.wieseDunkel}"/><circle cx="34" cy="0" r="34" fill="${F.wieseDunkel}"/></g>`;
@@ -110,7 +129,7 @@ export class Buehne {
         teller: gruppe(teller('eule') + teller('kind')),
       };
     }
-    this.grundMoebel = { tisch: ['platte', 'schrank', 'teller'], spielplatz: [], wuerfelspiel: ['platte'], perlen: ['platte'], bauecke: ['teppich'] }[kulisse] ?? ['schrank', 'teller'];
+    this.grundMoebel = { tisch: ['platte', 'schrank', 'teller'], spielplatz: [], wuerfelspiel: ['platte'], perlen: ['platte'], bauecke: ['teppich'], teich: [] }[kulisse] ?? ['schrank', 'teller'];
     svg.append(...Object.values(this.moebel));
     this.zeigeMoebel();
     this.eulenbild = gruppe(`<g transform="translate(10 520) scale(1.45)">${figur('eule')}</g>`, 'eulenbild');
