@@ -28,6 +28,10 @@ Hier steht, **wo** jede Frage gestellt wird, **mit welcher Vorgeschichte** und *
 | 6 | **Bauecke** | Kita | Formen, Zusammensetzen, Drehen, Messen |
 | 7 | **Teich im Park** | Spaziergang, Enten füttern | Anwenden für Zählen und Rechnen, Länge |
 
+**Vorgeschichte und Geschichte von heute.** Die Vorgeschichte unten sagt, was man an dem Ort tut. Dazu erzählt die Eule bei jedem Besuch eine kurze Geschichte aus Bausteinen: wer heute dazukommt und was er mitbringt oder vorhat. Die Bausteine jedes Orts stehen im [UX-Leitfaden](ux-leitfaden.md), Abschnitt 10, und in `js/geschichte.js`.
+
+**Ein achter Ort steht nicht auf der Karte:** das geheime Baumhaus der Eule. Dort gibt es keine Fragen aus diesem Katalog, sondern kurze Spiele gegen die Eule, nur auf Einladung (UX-Leitfaden 10).
+
 Bei der Kurzschreibweise steht zuerst die Fähigkeit, dann die Perspektive: **Z5·Ma** heißt „Anzahl geben, Machen“.
 
 ---
@@ -104,7 +108,7 @@ Bei der Kurzschreibweise steht zuerst die Fähigkeit, dann die Perspektive: **Z5
 
 **Aufbau:** Ein Spielbrett mit einer geraden Bahn von 1 bis 10 (Erweiterung bis 20), ein Würfel, zwei Spielfiguren: die Eule und die Figur des Kindes. Die Felder zeigen Punkte, ab Z20 Ziffern.
 
-**Vorgeschichte:** Die Eule und das Kind spielen ein Würfelspiel. Wer zuerst am Ende ist, darf das nächste Spiel aussuchen. Wer gewinnt, ist offen.
+**Vorgeschichte:** Die Eule und das Kind spielen ein Würfelspiel. Wer gewinnt, ist offen. (Gebaut ist kein Preis für den Gewinner; ein Gast schaut zu.)
 
 | Handlung | Neue Lage | Fragen |
 |---|---|---|
@@ -228,6 +232,6 @@ Einige Beispiele aus den Fragen passen zu keinem Ort und werden hier durch gleic
 
 ## 5. Was der nächste Schritt klären muss
 
-- **Wie ein Ort startet und endet** in einer Sitzung von etwa zehn Minuten (7).
+- **Wie ein Ort startet und endet** in einer Sitzung von etwa zehn Minuten (7). Beantwortet: mit der Geschichte von heute und ihrem Abschluss (UX-Leitfaden 10).
 - **Wie das Spiel zwischen den Handlungen eines Ortes wählt,** damit die Fragen zum Stand passen und der Ablauf trotzdem natürlich bleibt.
 - **Wie Bild, Ton und Eule aussehen,** also die Gestaltung jedes Ortes.

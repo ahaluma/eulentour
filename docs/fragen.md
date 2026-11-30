@@ -4,6 +4,8 @@ Schritt 4 der Herleitung aus dem [Konzept](../KONZEPT.md): Altersgruppe, Lernthe
 
 Hier steht für jede Fähigkeit und jede sinnvolle Perspektive, **was die Eule sagt** und **wie das Kind antwortet**. Wo und mit welcher Vorgeschichte die Frage kommt, ist der nächste Schritt (Situationen). Deshalb stehen hier Platzhalter statt fester Dinge.
 
+**Stand der Sätze.** Dieser Katalog ist der Entwurf der Fragen. Die Sätze, die die Eule im Spiel wirklich sagt, stehen im Code (`js/orte/`) und sind nach den Tests mit Kindern kürzer: Die Eule sagt nur, was das Bild nicht zeigt, jede Frage ist ein ganzer Fragesatz mit Verb, und „Wie viele“ nennt immer das Ding und den Ort (UX-Leitfaden 7). Wo eine gebaute Frage in der Sache abweicht, steht es in [prototyp.md](prototyp.md).
+
 ---
 
 ## 1. Regeln für alle Fragen
@@ -36,7 +38,7 @@ Hier steht für jede Fähigkeit und jede sinnvolle Perspektive, **was die Eule s
 | **A2** | **Auswahl aus zwei Seiten:** „du oder die Eule“, „dieser oder jener“. Nur wo es von der Sache her zwei Seiten gibt. | Vergleiche |
 | **JN** | **Ja oder Nein:** ein Daumen hoch und ein Daumen runter, immer an derselben Stelle. | Nur Prüfen (E11) |
 
-**Zahlen als Antwort** sind Punktbilder oder Fingerbilder, ab Z20 auch Ziffern (E6). Die Eule sagt jede Möglichkeit, wenn das Kind darauf tippt und den Finger liegen lässt, sonst wählt ein Tipp sofort.
+**Zahlen als Antwort** sind Punktbilder bis sechs. Die Null und alles über sechs steht als Ziffer da, und dann zeigen alle Karten dieses Satzes Ziffern (Gestaltung 3). Ein Tipp wählt sofort. Dass die Eule eine Möglichkeit vorliest, wenn das Kind den Finger liegen lässt, ist noch nicht gebaut.
 
 ### Falsche Auswahlmöglichkeiten
 

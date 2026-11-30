@@ -1,6 +1,6 @@
 # Entscheidungen aus der Recherche
 
-Dieses Dokument hält fest, welche Empfehlungen aus der [Recherche](research.md) für Eulentour gelten und wie die dort offenen Fragen entschieden sind. Es ergänzt das [Konzept](../KONZEPT.md) und ändert keinen seiner 28 Punkte. Wo beide sich berühren, steht die Nummer des Konzeptpunkts in Klammern.
+Dieses Dokument hält fest, welche Empfehlungen aus der [Recherche](research.md) für Eulentour gelten und wie die dort offenen Fragen entschieden sind. Es ergänzt das [Konzept](../KONZEPT.md) und ändert keinen seiner Punkte. Wo beide sich berühren, steht die Nummer des Konzeptpunkts in Klammern.
 
 Konkrete Zahlen wie Schwellen und Abstände legen wir erst beim Bau fest und prüfen sie mit simulierten Kindern. Hier steht, *was* gilt.
 
@@ -127,3 +127,7 @@ Die drei Regeln beheben die Schwächen aus [simulation.md](simulation.md).
 **E30. Zweite Chance bei Wiederholungen.** Misslingt die Wiederholung einer gemeisterten Fähigkeit, kommt sie gleich noch einmal in einer anderen Lage. Gelingt sie dann, bleibt sie gemeistert, und der Abstand zur nächsten Wiederholung wächst diesmal nicht. Erst der zweite Fehler macht sie wieder offen. Für nur angenommene Fähigkeiten gilt das nicht: Dort genügt ein Fehler. Das schärft E15.
 
 **E31. Die Eule macht jede neue Fähigkeit einmal vor, bevor sie zum ersten Mal fragt.** Beispiel: Sie zählt drei Kekse laut ab und sagt „drei“, dann ist das Kind dran. So ist schon die erste Antwort kein Raten. Vorgemacht wird nur Neues, also nicht bei Schnellproben (E28), Nachprüfungen und Wiederholungen: Dort soll das Kind zeigen, was es kann. Fällt eine Fähigkeit zurück (E30), macht die Eule sie noch einmal vor. Das ergänzt Konzept 12 und E16.
+
+**E32. Jede Runde hat einen Anlass, und die Geschichten entstehen aus Bausteinen.** Ein Grund und ein Abschluss machen aus einer Folge von Fragen ein gemeinsames Vorhaben; das stützt die Lust (5) und die vertraute Vorgeschichte (13). Aus fünf Gästen, sechs Bausteinen und zwei Schlüssen je Ort werden 60 Geschichten. Die beiden Reihen wiederholen sich nach 5 und nach 6 Besuchen, dasselbe Paar kommt erst nach 30 wieder. Das Muster soll das Kind mit der Zeit entdecken, aber nicht sofort; Muster erkennen ist selbst Mathematik (M3 bis M7). Ab dem sechsten Besuch darf es manchmal raten, wer kommt, ohne Wertung. Die Geschichte kommt einmal je Runde, nie vor jeder Frage, damit das Tempo bleibt. Umsetzung: [UX-Leitfaden](ux-leitfaden.md) 10.
+
+**E33. Ein geheimes Baumhaus mit Spielen gegen die Eule.** Eine unvorhersehbare Überraschung hält die Neugier wach. Damit daraus kein Trick wird, der das Kind am Bildschirm hält (6), gelten feste Grenzen: Die Einladung kommt nur am Ende einer Sitzung, im Mittel etwa jede dritte, nie zweimal hintereinander, und es bleibt bei einem kurzen Spiel. Sie hängt nicht von richtigen Antworten ab, damit auch schwächere Kinder hinkommen. Nichts dort zählt für den Lernstand, es gibt keine Punkte und keine Sticker. Die Eule spielt nicht perfekt. Schnelligkeitsspiele gibt es nicht, weil Zeitdruck nicht zur Altersgruppe passt. Umsetzung: [UX-Leitfaden](ux-leitfaden.md) 10.

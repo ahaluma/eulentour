@@ -1,5 +1,7 @@
 # Review vom 30.11.2026: Passen Konzept und Leitfäden zum Spiel?
 
+> **Momentaufnahme.** Dieses Review beschreibt den Stand zum Zeitpunkt der Prüfung. Danach geändert: Das Fertig-Zeichen ist ein Weiter-Knopf mit Pfeil statt einer Klingel, der Teller der Eule ist rot statt orange, bei Ja/Nein gibt es kein Lösungsschild, und dazugekommen sind der zweite Versuch, Ziehen, die Geschichten an jedem Ort und das geheime Baumhaus. Der aktuelle Stand steht in [prototyp.md](prototyp.md) und im [UX-Leitfaden](ux-leitfaden.md).
+
 Geprüft wurden alle Regeln aus dem [Konzept](../KONZEPT.md), dem [UX-Leitfaden](ux-leitfaden.md), dem [Gestaltungsleitfaden](gestaltung.md) und den [Entscheidungen](entscheidungen.md) gegen den Code und das laufende Spiel. Das [erste Review](review-2026-11-30.md) war vor dem ersten Code und prüfte die Dokumente nur untereinander.
 
 ## Ergebnis in einem Satz
