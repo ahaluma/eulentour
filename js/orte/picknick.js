@@ -30,7 +30,7 @@ export function optionen(richtig, typischeFehler = []) {
   return { karten: werte.map((punkte) => ({ punkte })), richtig: werte.indexOf(richtig) };
 }
 
-// Die Teller heißen nach ihrer Farbe (Orange bei der Eule, Blau beim Kind, Lila beim Gast):
+// Die Teller heißen nach ihrer Farbe (Rot bei der Eule, Blau beim Kind, Lila beim Gast):
 // Meint die Eule einen Teller, sagt sie, welchen.
 
 // ---------- Rückmeldungen
@@ -143,13 +143,13 @@ fragen['Z1·Ma'] = ({ zufall: z }) => {
 fragen['Z2·Er'] = ({ zufall: z }) => {
   const n = zw(z, 1, 3);
   return {
-    form: 'A3', karten: [1, 2, 3].map((punkte) => ({ punkte })), richtig: n - 1, kurz: 'Wie viele Kekse waren auf dem orangen Teller?',
+    form: 'A3', karten: [1, 2, 3].map((punkte) => ({ punkte })), richtig: n - 1, kurz: 'Wie viele Kekse waren auf dem roten Teller?',
     async vor(s, e) {
       await e.sag('Schau!');
       s.lege('eule', n);
       await s.warte(1000);
       s.decke('eule');
-      await e.sag('Wie viele Kekse waren auf dem orangen Teller?');
+      await e.sag('Wie viele Kekse waren auf dem roten Teller?');
     },
     nach: (s, e, ok) => zeigeAnzahl(s, e, ok, 'eule', n),
   };
@@ -287,11 +287,11 @@ fragen['Z4·Pr'] = ({ zufall: z, raum }) => {
 fragen['Z5·Ma'] = ({ zufall: z, raum, n: fest }) => {
   const n = fest ?? anzahl(z, raum, { min: { 3: 2, 5: 4, 10: 6 }[raum], max: 9 });
   return {
-    form: 'H', kurz: `${gross(kekse(n, 'wer'))} auf den orangen Teller!`,
+    form: 'H', kurz: `${gross(kekse(n, 'wer'))} auf den roten Teller!`,
     async vor(s, e) {
       s.lege('korb', Math.min(12, n + 3));
       s.leuchtePlatz('eule', true);
-      await e.sag(`${gross(kekse(n, 'wer'))} auf den orangen Teller!`);
+      await e.sag(`${gross(kekse(n, 'wer'))} auf den roten Teller!`);
     },
     soll: () => n,
     async tu(s) {
@@ -332,11 +332,11 @@ fragen['Z5·Pr'] = ({ zufall: z, raum }) => {
 fragen['Z6·Er'] = ({ zufall: z, raum }) => {
   const n = anzahl(z, raum);
   return {
-    form: 'A3', ...optionen(n), kurz: 'Wie viele Kekse auf dem orangen Teller?',
+    form: 'A3', ...optionen(n), kurz: 'Wie viele Kekse auf dem roten Teller?',
     async vor(s, e) {
       s.lege('eule', n);
       s.leuchteAlle('eule', true);
-      await e.sag('Wie viele Kekse auf dem orangen Teller?');
+      await e.sag('Wie viele Kekse auf dem roten Teller?');
     },
     async nach(s, e, ok) {
       s.leuchteAlle('eule', false);
@@ -466,7 +466,7 @@ function rechne(id, perspektive) {
     const verdeckt = perspektive === 'Vo';
     const frage = verdeckt
       ? 'Wie viele Kekse jetzt unter der Serviette?'
-      : 'Wie viele Kekse jetzt auf dem orangen Teller?';
+      : 'Wie viele Kekse jetzt auf dem roten Teller?';
 
     async function lage(s, e) {
       s.lege('eule', r.start);
@@ -514,8 +514,8 @@ function rechne(id, perspektive) {
 
     // Machen: Das Kind legt dazu oder nimmt weg.
     const auftrag = id === 'Z9'
-      ? `Einer ${r.dazu ? 'mehr' : 'weniger'} auf dem orangen Teller!`
-      : `Auf dem orangen Teller ${r.ergebnis === 1 ? 'soll es eins' : `sollen es ${zahl(r.ergebnis)}`} sein.`;
+      ? `Einer ${r.dazu ? 'mehr' : 'weniger'} auf dem roten Teller!`
+      : `Auf dem roten Teller ${r.ergebnis === 1 ? 'soll es eins' : `sollen es ${zahl(r.ergebnis)}`} sein.`;
     return {
       form: 'H', kurz: auftrag,
       async vor(s, e) {
@@ -556,12 +556,12 @@ const wenige = (z, raum) => (raum === 3 ? zw(z, 2, 3) : zw(z, 4, 5));
 fragen['Z7·Er'] = ({ zufall: z, raum }) => {
   const n = wenige(z, raum);
   return {
-    form: 'A3', ...optionen(n, [n + 1, n + 2]), kurz: 'Wie viele Kekse jetzt auf dem orangen Teller?',
+    form: 'A3', ...optionen(n, [n + 1, n + 2]), kurz: 'Wie viele Kekse jetzt auf dem roten Teller?',
     async vor(s, e) {
       s.lege('eule', n);
       await e.sag('Schau!');
       await s.ordne('eule', WEIT[n]);
-      await e.sag('Wie viele Kekse jetzt auf dem orangen Teller?');
+      await e.sag('Wie viele Kekse jetzt auf dem roten Teller?');
     },
     nach: (s, e, ok) => zeigeAnzahl(s, e, ok, 'eule', n),
   };
@@ -907,10 +907,10 @@ function teil(z, raum) {
 fragen['Z15·Er'] = ({ zufall: z, raum }) => {
   const t = teil(z, raum);
   return {
-    form: 'A3', ...optionen(t.fehlt, [t.n, t.sichtbar]), kurz: `${gross(kekse(t.n, 'wer'))} auf den orangen Teller! Wie viele Kekse fehlen?`,
+    form: 'A3', ...optionen(t.fehlt, [t.n, t.sichtbar]), kurz: `${gross(kekse(t.n, 'wer'))} auf den roten Teller! Wie viele Kekse fehlen?`,
     async vor(s, e) {
       s.lege('eule', t.sichtbar);
-      await e.sag(`${gross(kekse(t.n, 'wer'))} auf den orangen Teller! Wie viele Kekse fehlen?`);
+      await e.sag(`${gross(kekse(t.n, 'wer'))} auf den roten Teller! Wie viele Kekse fehlen?`);
     },
     async nach(s, e, ok) {
       const neu = s.lege('eule', t.fehlt);
@@ -969,10 +969,10 @@ async function blitz(s, e, n) {
 fragen['Z13·Er'] = ({ zufall: z }) => {
   const n = zw(z, 4, 7);
   return {
-    form: 'A3', ...optionen(n), kurz: 'Wie viele Kekse waren auf dem orangen Teller?',
+    form: 'A3', ...optionen(n), kurz: 'Wie viele Kekse waren auf dem roten Teller?',
     async vor(s, e) {
       await blitz(s, e, n);
-      await e.sag('Wie viele Kekse waren auf dem orangen Teller?');
+      await e.sag('Wie viele Kekse waren auf dem roten Teller?');
     },
     nach: (s, e, ok) => zeigeAnzahl(s, e, ok, 'eule', n),
   };

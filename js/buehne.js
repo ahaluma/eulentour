@@ -74,10 +74,10 @@ export class Buehne {
     // Am Küchentisch sind es Tischsets in Blau, damit weiße Teller darauf auffallen.
     const amTisch = ['tisch', 'wuerfelspiel', 'perlen'].includes(kulisse);
     // Füllung, Rand und Felder der Teller; am Teich sind es zwei Buchten.
-    // Jeder Teller hat seine Farbe: Orange für die Eule, Blau für das Kind, Lila für den Gast.
+    // Jeder Teller hat seine Farbe: Rot für die Eule, Blau für das Kind, Lila für den Gast.
     // So sieht das Kind sofort, welcher Teller wem gehört. Am Teich sind es zwei gleiche Buchten.
     const FARBE_VON = {
-      eule: ['#FFF3DC', '#F2A33A', '#FBE3B8'], kind: ['#E6F1FC', '#3D8BD3', '#CCE2F7'], gast: ['#F1EAFB', '#8E6BC9', '#E0D3F4'],
+      eule: ['#FDECEA', '#E0524A', '#F8D2CE'], kind: ['#E6F1FC', '#3D8BD3', '#CCE2F7'], gast: ['#F1EAFB', '#8E6BC9', '#E0D3F4'],
     };
     FARBE_VON.eule3 = FARBE_VON.eule;
     FARBE_VON.kind3 = FARBE_VON.kind;

@@ -25,6 +25,6 @@ Geprüft wurden alle 189 Einstiegssätze der Eule (im Mittel 7 Wörter) und der 
 ## Offen
 
 1. **Ja-Neigung bei „Stimmt das?“**: Dreijährige sagen oft einfach Ja. Prüf-Fragen sagen bei ihnen wenig. Vorschlag: Für Dreijährige Prüf-Fragen erst, wenn Erkennen sicher ist, und dann mit einem gut sichtbaren Fehler.
-2. **Farbe Orange**: Viele Dreijährige verwechseln Orange mit Rot oder Gelb. Vorschlag: „Auf meinem Teller“ und „auf deinem Teller“, solange Eule und Figur direkt am Teller sitzen; Farben ab vier Jahren.
+2. **Farbe Orange**: Viele Dreijährige verwechseln Orange mit Rot oder Gelb. Vorschlag: „Auf meinem Teller“ und „auf deinem Teller“, solange Eule und Figur direkt am Teller sitzen; Farben ab vier Jahren. Seit 30.11.2026 ist der Teller der Eule rot statt orange; damit entfällt die Verwechslung mit Gelb.
 3. **Klingel als „fertig“**: Kleine Kinder vergessen sie. Die Eule klingelt nach einer Pause selbst. Beim Test mit Kindern beobachten.
 4. **„Wer hat mehr? Oder gleich viele?“**: Zwei Fragen in einer. Für Dreijährige reicht „Wer hat mehr?“, wenn es nie gleich viele sind.

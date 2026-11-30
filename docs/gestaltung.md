@@ -49,13 +49,13 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 
 ![Picknick, das Kind handelt](gestaltung/szene1.png)
 
-*Die Eule sagt: „Drei Kekse auf den orangen Teller!“ (Entwurf; wie die Eule spricht, regelt [fragen.md](fragen.md), Satzbau.)*
+*Die Eule sagt: „Drei Kekse auf den roten Teller!“ (Entwurf; wie die Eule spricht, regelt [fragen.md](fragen.md), Satzbau.)*
 
 - **Feste Plätze** (UX 9): die Eule unten links, die Figur des Kindes unten rechts, die Karte oben links, das Fertig-Zeichen oben rechts.
 - **Die Bühne liegt in der Mitte:** die Decke mit Korb und Tellern. Dort passiert alles.
 - **Der Himmel bleibt frei.** Dort erscheinen die Antworten, wenn es welche gibt.
 - **Nur was gemeint ist, leuchtet** (12): hier die Kekse im Korb.
-- **Jeder Teller hat seine Farbe:** Orange bei der Eule, Blau beim Kind, Lila beim Gast. Die Eule nennt einen Teller mit seiner Farbe („auf dem orangen Teller“). Die Teller unterscheiden sich auch durch ihren Platz und die Figur daneben, sodass die Farbe nicht das einzige Merkmal ist (UX 8). Orange und Blau sind auch bei Rot-Grün-Schwäche gut zu unterscheiden; Lila und Blau nicht immer, deshalb nennt die Eule den lila Teller nie allein über die Farbe.
+- **Jeder Teller hat seine Farbe:** Rot bei der Eule, Blau beim Kind, Lila beim Gast. Die Eule nennt einen Teller mit seiner Farbe („auf dem roten Teller“). Die Teller unterscheiden sich auch durch ihren Platz und die Figur daneben, sodass die Farbe nicht das einzige Merkmal ist (UX 8). Orange und Blau sind auch bei Rot-Grün-Schwäche gut zu unterscheiden; Lila und Blau nicht immer, deshalb nennt die Eule den lila Teller nie allein über die Farbe.
 - **Die Teller sind viereckig und haben zehn feste Plätze,** zwei Reihen zu je fünf. So sieht ein Kind auf einen Blick, dass eine Reihe fünf ist und beide zusammen zehn, und es sieht, wie viele Plätze noch frei sind. Das ist das Zehnerfeld aus der Grundschule. Es gilt in allen Orten, wo Dinge auf einem Platz gesammelt werden.
 
 ![Picknick, Vorhersagen](gestaltung/szene2.png)
