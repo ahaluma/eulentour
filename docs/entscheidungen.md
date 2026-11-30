@@ -1,0 +1,103 @@
+# Entscheidungen aus der Recherche
+
+Dieses Dokument hält fest, welche Empfehlungen aus der [Recherche](research.md) für Eulentour gelten und wie die dort offenen Fragen entschieden sind. Es ergänzt das [Konzept](../KONZEPT.md) und ändert keinen seiner 28 Punkte. Wo beide sich berühren, steht die Nummer des Konzeptpunkts in Klammern.
+
+Konkrete Zahlen wie Schwellen und Abstände legen wir erst beim Bau fest und prüfen sie mit simulierten Kindern. Hier steht, *was* gilt.
+
+---
+
+## 1. Was gelernt wird
+
+**E1. Zahl und Menge ist der Kern.** Zählen, Anzahl, Vergleichen, Zerlegen und erste Rechenideen bekommen den größten Teil der Fragen und Orte. Begründung: stärkster Vorhersagewert für spätere Mathematik (Recherche, Abschnitt 4).
+
+**E2. Drei Ergänzungsbereiche kommen dazu, mit weniger Raum:** Muster, Raum und Form, Größen und Messen. Sie sind belegt und trainierbar, aber schwächer als der Zahlbegriff.
+
+**E3. Vorerst nicht dabei:** Daten und Zufall, Uhr und Kalender, geschriebene Rechenzeichen (+, −, =). Für 3- bis 6-Jährige gibt es dafür zu wenig Belege, oder es gehört in die Schule. Wir prüfen das wieder, wenn der Kern steht.
+
+**E4. Zahlenraum.** Der Kern reicht bis 10. Zählen bis 20 kommt als Erweiterung, wenn der Zahlenraum bis 10 sicher ist. Innerhalb des Kerns wird in Stufen erweitert: bis 3, bis 5, bis 10. Ein Kind kann in kleinen Zahlenräumen schon weiter sein als in großen, und das Spiel führt den Stand je Zahlenraum.
+
+**E5. Mathe-Sprache steckt in allem.** Es gibt eine feste Wortliste (etwa mehr, weniger, gleich viele, zusammen, übrig, vor, hinter, zwischen, länger, kürzer, schwerer), und die Eule benutzt immer dieselben Wörter für dasselbe. Die Liste entsteht mit den Fähigkeiten.
+
+**E6. Ziffern.** Zahlen erscheinen zuerst als Dinge, dann als Punktbilder (Würfel, Finger), zuletzt als Ziffern. Ziffern kommen erst, wenn die Anzahl im jeweiligen Zahlenraum sicher ist (Recherche 5.7).
+
+---
+
+## 2. In welcher Reihenfolge
+
+**E7. Das Gerüst ist die gemeinsame Folge der drei Modelle** (Recherche 3.4):
+
+1. Mengen vergleichen ohne Zahl, kleine Mengen auf einen Blick erkennen, Zahlwortreihe aufsagen.
+2. Eins-zu-eins zählen, Zahlwort-Kenner-Stufen bis zum Kardinalprinzip.
+3. Reihenfolge und Größe von Zahlen, Mengen nach Anzahl vergleichen, „eins mehr“.
+4. Zerlegen und Zusammensetzen (Teil-Ganzes), strukturierte Erfassung.
+5. Dazutun und Wegnehmen, zuerst sichtbar, dann verdeckt.
+
+Die Fähigkeitenliste ordnet jede Fähigkeit einer dieser Stufen zu und nennt ihre Vorstufe (22).
+
+**E8. Die Ergänzungsbereiche haben eigene, kurze Lernpfade** nach Clements & Sarama und laufen parallel zum Kern. Sie warten nicht darauf, dass der Kern fertig ist.
+
+---
+
+## 3. Die fünf Perspektiven
+
+Das Konzept sagt: Die Perspektiven sind verschiedene Denkschritte zum selben Konzept, Machen ist eine Handlung, die anderen sind Frageformen, die teils eine andere Szene brauchen (18). Sie sind so festgelegt:
+
+| Perspektive | Denkschritt | Beispiel Addition | Was die Szene braucht |
+|---|---|---|---|
+| **Machen** | Einen Zustand selbst herstellen. | „Leg Kekse dazu, damit es fünf sind.“ | Das Spiel erkennt den fertigen Zustand. |
+| **Erkennen** | Etwas Sichtbares bestimmen oder vergleichen. | „Zwei liegen da, die Eule legt drei dazu. Wie viele sind es jetzt?“ | Alles ist sichtbar. |
+| **Vorhersagen** | Ein Ergebnis denken, bevor man es sieht. | „Unter der Serviette sind zwei. Die Eule schiebt drei darunter. Wie viele sind es jetzt?“ | Das Ergebnis ist verdeckt und wird danach gezeigt. |
+| **Prüfen** | Eine Behauptung beurteilen. | „Die Eule sagt, es sind sechs. Stimmt das?“ | Die Eule liegt wirklich manchmal falsch. |
+| **Anwenden** | Das Konzept in einer neuen Lage nutzen. | „Drei Kinder kommen zum Picknick, zwei sind schon da. Wie viele Becher brauchen wir?“ | Eine andere Situation als beim Üben, wenn möglich an einem anderen Ort. |
+
+Begründung: Die Folge vom Handeln über das Sehen zum Denken ohne Sehen entspricht den Lernpfaden (Wahrnehmung, dann Vorstellung) und Bruners Stufen. Prüfen schult das Nachkontrollieren, Anwenden die Übertragung. Die Namen Machen, Prüfen und Anwenden stammen aus den bisherigen Lernmethoden; „Sehen“ heißt jetzt Erkennen, „Forschen“ heißt jetzt Vorhersagen, weil beides genauer sagt, was das Kind denkt.
+
+**E9. Reihenfolge der Perspektiven.** Machen und Erkennen kommen zuerst, Vorhersagen und Prüfen danach, Anwenden zuletzt.
+
+**E10. Wann eine Fähigkeit gemeistert ist.** Mindestens drei Perspektiven sind sicher, und eine davon ist Vorhersagen oder Anwenden. Diese beiden zeigen, dass das Kind das Konzept im Kopf hat und nicht nur abliest. So bleibt es schnell (4), ohne dass jede Fähigkeit alle fünf Perspektiven braucht.
+
+**E11. Ja/Nein zählt nie allein.** Prüfen ist die einzige Perspektive mit Ja/Nein. Sie zählt nur zusammen mit anderen sicheren Perspektiven, weil Raten hier zur Hälfte gelingt (19).
+
+---
+
+## 4. Passend für jedes Kind
+
+**E12. Erfolgsquote.** Ziel sind etwa vier von fünf Fragen richtig (21). Das Spiel regelt nach, wenn ein Kind über einige Fragen hinweg deutlich darüber oder darunter liegt. Der Wert liegt im Bereich, den die Forschung für gutes Lernen nennt, und lässt der Lust etwas Vorrang (5).
+
+**E13. Einstufung ohne Testgefühl.** Das Alter setzt nur den Startpunkt (24). Danach stufen zwei kurze, natürliche Handlungen ein:
+- „Gib der Eule drei Kekse“ zeigt die Zahlwort-Kenner-Stufe.
+- „Wer hat mehr?“ zeigt den Mengenvergleich.
+
+Die ersten Aufgaben eines Kindes springen in großen Schritten, bis der Stand gefunden ist.
+
+**E14. Sicher heißt: auch später noch.** Eine Perspektive ist erst sicher, wenn das Kind sie mehrfach richtig gemacht hat, davon mindestens einmal in einer späteren Sitzung. Einmal richtig an einem Tag reicht nicht (Recherche 5.10).
+
+**E15. Wiederholen mit wachsendem Abstand.** Gemeistertes kommt nach immer längeren Pausen kurz wieder, meist als einzelne Frage in einem anderen Ort (25). Gelingt sie nicht, gilt die Fähigkeit wieder als „in Übung“, und die Eule macht sie nicht mehr selbst.
+
+**E16. Die Eule macht Gemeistertes selbst** (23), aber nicht immer: Sie lässt Platz für die Wiederholungen aus E15. So bleiben Aufgaben kurz, und Gelerntes geht trotzdem nicht verloren.
+
+---
+
+## 5. Wie die Szenen und Rückmeldungen aussehen
+
+**E17. Nichts lenkt ab.** Keine Punkte, Sterne, Münzen oder Animationen, die nichts mit der Aufgabe zu tun haben (6, 14). Freude kommt aus der Szene selbst: Die Eule isst die Kekse, die Brücke trägt, die Kette ist fertig.
+
+**E18. Rückmeldung zeigt, warum.** Nach einer richtigen Antwort bestätigt die Eule kurz. Nach einer falschen zeigt sie die Lösung, etwa indem sie gemeinsam mit dem Kind nachzählt (20). Kein Tadel, kein langes Erklären.
+
+**E19. Eine gerade Zahlenreihe kommt ins Spiel.** Mindestens ein Ort hat eine gerade Bahn von 1 bis 10, auf der man mit Würfel oder Schritten vorankommt und beim Ziehen laut weiterzählt („fünf, sechs“), nicht vom Start an. Keine Kreisbahn. Begründung: Siegler & Ramani (Recherche 5.8).
+
+**E20. Kernkonzepte in mindestens zwei Orten** (16). Das gilt für alle Fähigkeiten aus Zahl und Menge. Die Perspektive Anwenden nutzt bevorzugt den zweiten Ort.
+
+---
+
+## 6. Eltern
+
+**E21. Pro Ort ein Satz und ein Vorschlag.** Jeder Ort bekommt für Eltern einen Satz, warum das Mathematik ist, und einen Vorschlag für den Alltag, der keine Extrazeit kostet und nichts kaputt machen kann (9).
+
+**E22. Vorschläge sind direkte Zahlenarbeit.** Zählen, vergleichen, „Wie viele fehlen?“, statt allgemein „spielt Brettspiele“. Die Forschung zeigt bei direkter Zahlenarbeit mehr Wirkung.
+
+---
+
+## 7. Sitzung
+
+**E23. Zehn Minuten bleiben das Maß** (7). Das liegt deutlich unter der WHO-Empfehlung von höchstens einer Stunde Bildschirmzeit am Tag für 3- bis 4-Jährige und reicht für ein bis zwei Orte.
