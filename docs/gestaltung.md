@@ -63,7 +63,7 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 *Die Eule sagt: „Vier Kekse versteckt.“ – „Einer raus.“ – „Wie viele Kekse jetzt unter der Serviette?“ (Entwurf)*
 
 - **Auswahl aus drei** liegt immer an derselben Stelle, oben in der Mitte, drei gleich große Karten (UX 3).
-- **Zahlen sind Punktbilder,** später Ziffern (E6). **Regel: Mehr als sechs steht nie als Punkte da, auf keiner Karte.** Eins bis sechs sieht aus wie ein Würfel. Die Null und alles über sechs ist eine Ziffer. Das gilt für Antwortkarten, Sprechblasen, das Schild der Eule und die Karten mit zwei Mengen. Bilder von Dingen, etwa Kekse auf einer Karte, sind keine Punkte und bleiben.
+- **Zahlen sind Punktbilder,** später Ziffern (E6). **Regel: Mehr als sechs steht nie als Punkte da, auf keiner Karte.** **Kein Satz Antwortkarten mischt Punkte und Ziffern: Kommt eine Null oder eine Zahl über sechs vor, zeigen alle Karten dieses Satzes Ziffern,** auch die kleinen; das Schild der Eule richtet sich danach. Dasselbe gilt für die zwei Hälften einer Paarkarte. Eins bis sechs sieht aus wie ein Würfel. Die Null und alles über sechs ist eine Ziffer. Das gilt für Antwortkarten, Sprechblasen, das Schild der Eule und die Karten mit zwei Mengen. Bilder von Dingen, etwa Kekse auf einer Karte, sind keine Punkte und bleiben.
 - **Das Versteck leuchtet,** nicht die Antwortkarten.
 - Was nicht zur Frage gehört, ist leer oder fehlt: Der Teller des Kindes ist leer, der Korb auch.
 

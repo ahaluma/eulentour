@@ -20,10 +20,25 @@ test('Auf Wunsch stehen eins bis sechs als Punkte in einer Reihe; über sechs bl
   assert.equal(punkte(punktkarte(0, 0, 8, 190, true)), 0);
 });
 
-test('Paarkarte: eine Hälfte über sechs ist eine Ziffer', async () => {
+test('Sobald in einem Kartensatz eine Zahl über sechs ist, zeigen alle Karten Ziffern', async () => {
+  const { nurZiffern } = await import('../js/buehne.js');
+  assert.equal(nurZiffern([{ punkte: 5 }, { punkte: 6 }, { punkte: 7 }]), true);
+  assert.equal(nurZiffern([{ punkte: 0 }, { punkte: 3 }, { punkte: 6 }]), true, 'auch die Null mischt nicht');
+  assert.equal(nurZiffern([{ punkte: 1 }, { punkte: 3 }, { punkte: 6 }]), false);
+  assert.equal(nurZiffern([{ paar: [0, 3] }, { paar: [1, 2] }]), true);
+  assert.equal(nurZiffern([{ paar: [2, 3] }, { paar: [1, 8] }]), true);
+  assert.equal(nurZiffern([{ bild: '' }, { bild: '' }]), false);
+  const svg = punktkarte(0, 0, 5, 190, false, true);
+  assert.equal(punkte(svg), 0);
+  assert.match(svg, />5<\/text>/);
+});
+
+test('Paarkarte: ist eine Hälfte über sechs, sind beide Hälften Ziffern', async () => {
   const { paarkarte } = await import('../js/bilder.js');
-  assert.equal(punkte(paarkarte(0, 0, [3, 7])), 3);
+  assert.equal(punkte(paarkarte(0, 0, [3, 7])), 0);
+  assert.match(paarkarte(0, 0, [3, 7]), />3<\/text>/);
   assert.match(paarkarte(0, 0, [3, 7]), />7<\/text>/);
+  assert.equal(punkte(paarkarte(0, 0, [2, 3], 190, true)), 0);
   assert.equal(punkte(paarkarte(0, 0, [6, 4])), 10);
 });
 

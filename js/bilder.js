@@ -285,8 +285,9 @@ export function zahlkarte(x, y, n, g = 190) {
 // Regel: Mehr als sechs steht nie als Punkte da, auf keiner Karte. Eins bis sechs sieht aus wie ein
 // Würfel, die Null und alles über sechs ist eine Ziffer.
 // feld: eins bis sechs als Punkte in einer Reihe statt als Würfelbild (wenn das Würfelbild die Antwort verriete).
-export function punktkarte(x, y, n, g = 190, feld = false) {
-  if (n < 1 || n > 6) return zahlkarte(x, y, n, g);
+// ziffer: Die Karte liegt neben einer Karte über sechs; dann zeigen alle Karten Ziffern.
+export function punktkarte(x, y, n, g = 190, feld = false, ziffer = false) {
+  if (ziffer || n < 1 || n > 6) return zahlkarte(x, y, n, g);
   if (!feld) {
     const punkte = WUERFEL[n].map(([dx, dy]) => `<circle cx="${x + g / 2 + dx * g * 0.24}" cy="${y + g / 2 + dy * g * 0.24}" r="${g * 0.085}" fill="${FARBEN.tinte}"/>`).join('');
     return kartenrahmen(x, y, g) + punkte;
@@ -308,9 +309,10 @@ export function punktkarte(x, y, n, g = 190, feld = false) {
 }
 
 // Antwortkarte mit zwei Mengen nebeneinander, etwa zwei Teller (Zerlegen).
-export function paarkarte(x, y, [a, b], g = 190) {
-  // Auch hier: mehr als sechs (und die Null) als Ziffer, nie als Punkte.
-  const haelfte = (n, mx) => (n < 1 || n > 6
+export function paarkarte(x, y, [a, b], g = 190, ziffer = false) {
+  // Auch hier: mehr als sechs (und die Null) als Ziffer, nie als Punkte. Braucht eine Hälfte eine Ziffer, zeigen beide Ziffern.
+  const alle = ziffer || [a, b].some((n) => n < 1 || n > 6);
+  const haelfte = (n, mx) => (alle || n < 1 || n > 6
     ? `<text x="${mx}" y="${y + g * 0.62}" font-size="${g * (n > 9 ? 0.3 : 0.4)}" font-weight="700" text-anchor="middle" fill="${FARBEN.tinte}" font-family="system-ui, sans-serif">${n}</text>`
     : Array.from({ length: n }, (_, i) => `<circle cx="${mx + g * (i % 2 === 0 ? -0.09 : 0.09)}" cy="${y + g * (0.2 + 0.15 * Math.floor(i / 2))}" r="${g * 0.055}" fill="${FARBEN.tinte}"/>`).join(''));
   return `${kartenrahmen(x, y, g)}<path d="M${x + g / 2} ${y + g * 0.1} V${y + g * 0.9}" stroke="${FARBEN.tinte}" stroke-opacity=".25" stroke-width="3"/>${haelfte(a, x + g * 0.27)}${haelfte(b, x + g * 0.73)}`;

@@ -54,6 +54,10 @@ function gruppe(html, klasse) {
 
 export class Abbruch extends Error {}
 
+// Kein Satz mischt Punkte und Ziffern: Braucht eine Karte eine Ziffer (null oder über sechs), zeigen alle Karten Ziffern.
+const brauchtZiffer = (n) => n < 1 || n > 6;
+export const nurZiffern = (karten) => karten.some((k) => (k.punkte != null && brauchtZiffer(k.punkte)) || k.paar?.some(brauchtZiffer));
+
 export class Buehne {
   constructor(svg, { figurId, zweite = false, tuch = null, eule, kulisse = 'picknick' }) {
     this.svg = svg;
@@ -421,7 +425,7 @@ export class Buehne {
     if (q.form === 'A3' && q.karten && !q.waehle && q.karten[q.richtig].punkte != null) {
       bild = zahl(q.karten[q.richtig].punkte);
     } else if (q.form === 'A3' && q.karten && !q.waehle) {
-      bild = `<g transform="translate(0 ${y - 40})">${this.kartenbild({ ...q.karten[q.richtig], gross: false }, x - g / 2, g)}</g>`;
+      bild = `<g transform="translate(0 ${y - 40})">${this.kartenbild({ ...q.karten[q.richtig], gross: false }, x - g / 2, g, nurZiffern(q.karten))}</g>`;
     } else if (q.form === 'JN') {
       bild = `<rect x="${x - g / 2}" y="${y}" width="${g}" height="${g}" rx="${g * 0.2}" fill="${F.papier}"/>${daumen(x, y + g / 2, 54, q.richtig ? {} : { runter: true, farbe: '#5B6170' })}`;
     } else if (q.form === 'H') {
@@ -556,7 +560,7 @@ export class Buehne {
     this.antworten.innerHTML = '';
     const els = karten.map((karte, i) => {
       const x = 800 - breite / 2 + i * (g + abstand);
-      const el = gruppe(this.kartenbild(karte, x, g), 'karte knopf');
+      const el = gruppe(this.kartenbild(karte, x, g, nurZiffern(karten)), 'karte knopf');
       this.antworten.append(el);
       if (i === weg) {
         el.setAttribute('opacity', '.2');
@@ -579,9 +583,10 @@ export class Buehne {
   }
 
   // Mehr als sechs zeigt punktkarte als Ziffer; reihe: Punkte in einer Reihe statt als Würfelbild.
-  kartenbild(karte, x, g) {
-    if (karte.punkte != null) return punktkarte(x, 40, karte.punkte, g, karte.reihe);
-    if (karte.paar) return paarkarte(x, 40, karte.paar, g);
+  // ziffer: In diesem Kartensatz ist eine Zahl über sechs, dann zeigen alle Karten Ziffern.
+  kartenbild(karte, x, g, ziffer = false) {
+    if (karte.punkte != null) return punktkarte(x, 40, karte.punkte, g, karte.reihe, ziffer);
+    if (karte.paar) return paarkarte(x, 40, karte.paar, g, ziffer);
     return bildkarte(x, 40, karte.bild, g);
   }
 
