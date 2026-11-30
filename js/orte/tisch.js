@@ -366,14 +366,14 @@ fragen['M1·Pr'] = ({ zufall: z }) => {
   const [links, rechts] = mische(z, SORTEN.farbe.arten);
   const falsch = muenze(z) ? null : muenze(z) ? 'eule' : 'kind';
   return {
-    form: 'JN', richtig: falsch === null, kurz: 'Ich habe sortiert. Alles richtig?',
+    form: 'JN', richtig: falsch === null, kurz: 'Ich habe aufgeräumt. Alles richtig?',
     async vor(s, e) {
       for (const [platz, art, fremd] of [['eule', links, rechts], ['kind', rechts, links]]) {
         const reihe = Array(3).fill(art);
         if (falsch === platz) reihe.splice(zw(z, 0, 3), 0, fremd);
         for (const a of reihe) s.lege(platz, 1, { art: a });
       }
-      await e.sag('Ich habe sortiert. Alles richtig?');
+      await e.sag('Ich habe aufgeräumt. Alles richtig?');
     },
     async nach(s, e) {
       if (falsch === null) {
@@ -484,7 +484,7 @@ function lageFragen(id) {
   fragen[`${id}·Er`] = ({ zufall: z }) => {
     const drei = mische(z, namen).slice(0, 3);
     const richtig = zw(z, 0, 2);
-    const frage = `Wo ist die Maus ${L[drei[richtig]].wo}?`;
+    const frage = `Such die Maus ${L[drei[richtig]].wo}!`;
     return {
       form: 'A3', richtig, kurz: frage, karten: drei.map((n) => karte(id, n)),
       async vor(s, e) {

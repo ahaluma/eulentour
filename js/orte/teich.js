@@ -251,10 +251,10 @@ fragen['G1·Ma'] = ({ zufall: z }) => {
   const start = mische(z, [[0, 1], [1, 0], [0, 2], [2, 0], [1, 2], [2, 1]])[0];
   const szene = (lage, tippbar = true) => [...p.szene(lage.map((k) => k * SCHRITT), tippbar), LINIE];
   return {
-    form: 'H', kurz: 'Tipp einen Stock an. Leg beide an die Linie.',
+    form: 'H', kurz: 'Beide Stöcke an die Linie! Tipp sie an.',
     async vor(s, e) {
       s.stelle(szene(start));
-      await e.sag('Welcher ist länger? Tipp einen Stock an. Leg beide an die Linie.');
+      await e.sag('Beide Stöcke an die Linie! Tipp sie an.');
     },
     async tu(s) {
       const lage = [...start];
