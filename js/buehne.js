@@ -40,7 +40,8 @@ export class Buehne {
     this.svg = svg;
     this.eule = eule;
     this.kekse = [];
-    this.grundArt = { tisch: 'teller', spielplatz: 'gast', wuerfelspiel: 'stein' }[kulisse] ?? 'keks';
+    this.grundArt = { tisch: 'teller', spielplatz: 'gast', wuerfelspiel: 'stein', perlen: 'perleBlau' }[kulisse] ?? 'keks';
+    this.artTausch = {}; // geliehene Fragen: andere Dinge an diesem Ort
     this.art = this.grundArt;
     this.wartend = null; // { abbrechen } solange das Kind dran ist
     this.hilfe = null; // der erste Schritt, den die Eule bei Stille vormachen kann (UX 5)
@@ -51,7 +52,7 @@ export class Buehne {
     svg.innerHTML = '';
     // Viereckige Teller mit zehn festen Plätzen, zwei Reihen zu je fünf (Zehnerfeld).
     // Am Küchentisch sind es Tischsets in Blau, damit weiße Teller darauf auffallen.
-    const amTisch = kulisse === 'tisch' || kulisse === 'wuerfelspiel';
+    const amTisch = ['tisch', 'wuerfelspiel', 'perlen'].includes(kulisse);
     const teller = (p) => {
       const [x, y] = PLATZ[p].mitte;
       const felder = PLATZ[p].slots.map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="${R - 2}" fill="${amTisch ? F.setFeld : F.tellerFeld}" pointer-events="none"/>`).join('');
@@ -100,7 +101,7 @@ export class Buehne {
         teller: gruppe(teller('eule') + teller('kind')),
       };
     }
-    this.grundMoebel = { tisch: ['platte', 'schrank', 'teller'], spielplatz: [], wuerfelspiel: ['platte'] }[kulisse] ?? ['schrank', 'teller'];
+    this.grundMoebel = { tisch: ['platte', 'schrank', 'teller'], spielplatz: [], wuerfelspiel: ['platte'], perlen: ['platte'] }[kulisse] ?? ['schrank', 'teller'];
     svg.append(...Object.values(this.moebel));
     this.zeigeMoebel();
     this.eulenbild = gruppe(`<g transform="translate(10 520) scale(1.45)">${figur('eule')}</g>`, 'eulenbild');
@@ -153,6 +154,7 @@ export class Buehne {
 
   // slots: bestimmte Plätze statt der Reihe nach (etwa auseinandergeschoben).
   lege(platz, n = 1, { wackel = 0, zufall = Math.random, slots = null, art = this.art } = {}) {
+    art = this.artTausch[art] ?? art;
     const neu = [];
     for (let i = 0; i < n; i += 1) {
       const slot = slots ? slots[i] : this.freierSlot(platz);
@@ -272,6 +274,7 @@ export class Buehne {
     this.gewaehlt = null;
     this.fertig.style.display = 'none';
     this.art = this.grundArt;
+    this.artTausch = {};
     this.zeigeMoebel();
     for (const p of ['eule', 'kind']) this.leuchtePlatz(p, false);
   }
@@ -499,7 +502,9 @@ export class Buehne {
       const mx = x + (b * g) / 2;
       const my = y + (h * g) / 2;
       const r = Math.max(b, h) * g * 0.55;
-      const el = gruppe(`<ellipse class="schein" cx="${mx}" cy="${my}" rx="${r}" ry="${r}" fill="${F.leuchten}" opacity="0"/><g transform="translate(${x} ${y}) scale(${g})">${bild}</g>${tippbar ? `<rect x="${mx - r}" y="${my - r}" width="${2 * r}" height="${2 * r}" fill="transparent"/>` : ''}`, tippbar ? 'ding knopf' : 'ding');
+      // Breite Bilder (eine ganze Kette) bekommen einen flachen Schein, damit Reihen sich nicht überdecken.
+      const [rx, ry] = b > 1.5 * h ? [(b * g) / 2 + 14, (h * g) / 2 + 10] : [r, r];
+      const el = gruppe(`<rect class="schein" x="${mx - rx}" y="${my - ry}" width="${2 * rx}" height="${2 * ry}" rx="${ry}" fill="${F.leuchten}" opacity="0"/><g transform="translate(${x} ${y}) scale(${g})">${bild}</g>${tippbar ? `<rect x="${mx - rx}" y="${my - ry}" width="${2 * rx}" height="${2 * ry}" fill="transparent"/>` : ''}`, tippbar ? 'ding knopf' : 'ding');
       if (!tippbar) el.setAttribute('pointer-events', 'none');
       el.dataset.tippbar = tippbar ? '1' : '';
       this.dingbilder.append(el);
@@ -511,6 +516,23 @@ export class Buehne {
     if (!s) return;
     s.setAttribute('opacity', an ? '.75' : '0');
     s.classList.toggle('pulsiert', an);
+  }
+
+  // Mehrere Bilder an- und abwählen, fertig mit dem Daumen. Meldet die Nummern der gewählten.
+  async waehleMehrere() {
+    const els = [...this.dingbilder.children];
+    const an = new Set();
+    this.fertig.style.display = '';
+    await this.warteAuf((hoere, ende) => {
+      els.forEach((el, i) => el.dataset.tippbar === '1' && hoere(el, () => {
+        if (an.has(i)) an.delete(i);
+        else an.add(i);
+        this.leuchteDing(i, an.has(i));
+      }));
+      hoere(this.fertig, () => ende());
+    });
+    this.fertig.style.display = 'none';
+    return [...an].sort((a, b) => a - b);
   }
 
   // Wartet auf einen Tipp auf eines der tippbaren Bilder und meldet seine Nummer.

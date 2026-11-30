@@ -182,6 +182,13 @@ const DING = {
   kuchen: (r) => `<path d="M${-0.85 * r} ${0.55 * r} Q0 ${0.95 * r} ${0.85 * r} ${0.55 * r} L0 ${-0.9 * r} Z" fill="#F3C969" stroke="#D9A441" stroke-width="${r * 0.07}" stroke-linejoin="round"/><path d="M${-0.62 * r} ${0.42 * r} Q0 ${0.72 * r} ${0.62 * r} ${0.42 * r}" fill="none" stroke="#F27FA8" stroke-width="${r * 0.16}" stroke-linecap="round"/><circle cy="${-0.12 * r}" r="${r * 0.15}" fill="#E0465A"/>`,
   vogel: (r) => `<ellipse cy="${0.15 * r}" rx="${0.78 * r}" ry="${0.62 * r}" fill="#4AA3C7"/><circle cx="${-0.38 * r}" cy="${-0.45 * r}" r="${0.42 * r}" fill="#4AA3C7"/><path d="M${0.2 * r} ${0.1 * r} Q${0.95 * r} ${-0.5 * r} ${1.02 * r} ${0.3 * r} Q${0.6 * r} ${0.55 * r} ${0.2 * r} ${0.1 * r} Z" fill="#2F82A6"/><path d="M${-0.78 * r} ${-0.5 * r} L${-1.08 * r} ${-0.38 * r} L${-0.76 * r} ${-0.3 * r} Z" fill="#F2A33A"/><circle cx="${-0.46 * r}" cy="${-0.52 * r}" r="${0.09 * r}" fill="${T}"/><path d="M${-0.2 * r} ${0.75 * r} v${0.2 * r} M${0.2 * r} ${0.75 * r} v${0.2 * r}" stroke="#F2A33A" stroke-width="${0.09 * r}" stroke-linecap="round"/>`,
   stein: (r) => `<circle cy="${r * 0.1}" r="${r * 0.9}" fill="#000" opacity=".14"/><circle r="${r * 0.9}" fill="#F25F5C"/><circle r="${r * 0.62}" fill="none" stroke="#fff" stroke-width="${r * 0.1}" opacity=".55"/>`,
+  perleBlau: (r) => `<circle cy="${r * 0.08}" r="${r * 0.9}" fill="#000" opacity=".12"/><circle r="${r * 0.9}" fill="${FARBEN.musterBlau}"/><circle r="${r * 0.2}" fill="#fff" opacity=".8"/>`,
+  perleOrange: (r) => `<rect x="${-0.82 * r}" y="${-0.74 * r}" width="${1.64 * r}" height="${1.64 * r}" rx="${0.3 * r}" fill="#000" opacity=".12"/><rect x="${-0.82 * r}" y="${-0.82 * r}" width="${1.64 * r}" height="${1.64 * r}" rx="${0.3 * r}" fill="${FARBEN.musterOrange}"/><circle r="${r * 0.2}" fill="#fff" opacity=".8"/>`,
+  perleWeiss: (r) => `<path d="M0 ${-0.98 * r} L${0.95 * r} ${0.72 * r} H${-0.95 * r} Z" fill="#fff" stroke="#8E9BA8" stroke-width="${r * 0.12}" stroke-linejoin="round"/><circle cy="${0.2 * r}" r="${r * 0.18}" fill="#8E9BA8"/>`,
+  blattGruen: (r) => `<path d="M0 ${-0.95 * r} Q${0.95 * r} ${-0.2 * r} 0 ${0.95 * r} Q${-0.95 * r} ${-0.2 * r} 0 ${-0.95 * r} Z" fill="#5DB075"/><path d="M0 ${-0.7 * r} V${0.95 * r}" stroke="#3F8F5B" stroke-width="${r * 0.1}" stroke-linecap="round"/>`,
+  blattRot: (r) => `<path d="M0 ${-0.6 * r} C${0.5 * r} ${-1.2 * r} ${1.3 * r} ${-0.3 * r} 0 ${0.95 * r} C${-1.3 * r} ${-0.3 * r} ${-0.5 * r} ${-1.2 * r} 0 ${-0.6 * r} Z" fill="#E0485B"/><path d="M0 ${-0.45 * r} V${0.95 * r}" stroke="#B5303F" stroke-width="${r * 0.1}" stroke-linecap="round"/>`,
+  hand: (r) => `<circle r="${r * 0.95}" fill="#FFF3C4"/><rect x="${-0.5 * r}" y="${-0.15 * r}" width="${r}" height="${0.8 * r}" rx="${0.3 * r}" fill="#F2A33A"/>${[-0.38, -0.13, 0.12, 0.37].map((x) => `<rect x="${x * r}" y="${-0.72 * r}" width="${0.2 * r}" height="${0.7 * r}" rx="${0.1 * r}" fill="#F2A33A"/>`).join('')}`,
+  fuss: (r) => `<circle r="${r * 0.95}" fill="#DCEEF5"/><ellipse cy="${0.15 * r}" rx="${0.4 * r}" ry="${0.6 * r}" fill="#4AA3C7"/>${[-0.36, -0.12, 0.12, 0.36].map((x, i) => `<circle cx="${x * r}" cy="${(-0.62 + Math.abs(i - 1.5) * 0.08) * r}" r="${0.13 * r}" fill="#4AA3C7"/>`).join('')}`,
   gast: (r) => `<circle cy="${r * 0.08}" r="${r * 0.92}" fill="#000" opacity=".12"/><circle r="${r * 0.92}" fill="#F6C445"/><circle cx="${-0.32 * r}" cy="${-0.15 * r}" r="${r * 0.11}" fill="${T}"/><circle cx="${0.32 * r}" cy="${-0.15 * r}" r="${r * 0.11}" fill="${T}"/><path d="M${-0.36 * r} ${0.25 * r} Q0 ${0.62 * r} ${0.36 * r} ${0.25 * r}" fill="none" stroke="${T}" stroke-width="${r * 0.1}" stroke-linecap="round"/>`,
 };
 
@@ -206,6 +213,13 @@ export function wuerfel(n) {
   return `<rect x="14" y="38" width="180" height="180" rx="34" fill="#000" opacity=".1"/><rect x="10" y="30" width="180" height="180" rx="34" fill="#fff" stroke="${FARBEN.tellerRand}" stroke-width="5"/>${WUERFEL[n].map(([dx, dy]) => `<circle cx="${100 + dx * 48}" cy="${120 + dy * 48}" r="19" fill="${T}"/>`).join('')}`;
 }
 export const WUERFELBECHER = `<path d="M30 30 H170 L190 214 Q100 236 10 214 Z" fill="#8A6248"/><path d="M30 30 H170 L173 58 Q100 72 27 58 Z" fill="#6E4C37"/><path d="M52 90 L44 190" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".25"/>`;
+
+// Ein Säckchen, prall oder fast leer, im Raster 200 × 240.
+export function saeckchen(voll) {
+  const b = voll ? 86 : 50;
+  const h = voll ? 150 : 84;
+  return `<path d="M${100 - b} 226 Q${100 - b - 14} ${226 - h} ${100 - 22} ${226 - h - 14} H${100 + 22} Q${100 + b + 14} ${226 - h} ${100 + b} 226 Q100 240 ${100 - b} 226 Z" fill="#C9B8E8"/><path d="M${100 - 26} ${226 - h - 14} L${100 - 34} ${226 - h - 44} H${100 + 34} L${100 + 26} ${226 - h - 14} Z" fill="#B58AE0"/><rect x="${100 - 30}" y="${226 - h - 20}" width="60" height="12" rx="6" fill="#6E4C37"/>`;
+}
 
 // Die Maus, die sich in der Küche versteckt (R1 bis R3). Um den Nullpunkt, etwa 90 breit.
 export function maus() {

@@ -5,7 +5,7 @@ import { figur, dingBild, maus, FORMDING, FARBEN as F } from '../bilder.js';
 import { zahl, gross, menge, jedes } from '../sprache.js';
 import { BEREICH, zw, muenze, anzahl, optionen, knapp, richte, zeigeAnzahl, zeigeHandlung, teileAus, fragen as picknick } from './picknick.js';
 
-const fragen = {};
+export const fragen = {};
 
 function mische(z, liste) {
   const a = [...liste];
@@ -320,6 +320,7 @@ fragen['Z12·Vo'] = ({ zufall: z }) => {
 const SORTEN = {
   farbe: { arten: ['becher', 'becherOrange'], auftrag: 'Die blauen Becher zu den blauen, die orangen zu den orangen.' },
   art: { arten: ['teller', 'loeffel'], auftrag: 'Teller zu Tellern, Löffel zu Löffeln.' },
+  perlen: { arten: ['perleBlau', 'perleOrange'], auftrag: 'Die blauen Perlen zu den blauen, die orangen zu den orangen.' },
 };
 
 async function sortiere(s, links, rechts) {
@@ -328,7 +329,7 @@ async function sortiere(s, links, rechts) {
   for (const k of s.auf('korb')) await s.bewege(k, ziel(k));
 }
 
-function raeumeAuf(sorte, einstieg) {
+export function raeumeAuf(sorte, einstieg) {
   return ({ zufall: z }) => {
     const [links, rechts] = mische(z, SORTEN[sorte].arten);
     const mischung = mische(z, [...Array(zw(z, 2, 3)).fill(links), ...Array(zw(z, 2, 3)).fill(rechts)]);

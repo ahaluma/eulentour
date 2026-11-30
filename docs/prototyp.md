@@ -1,6 +1,6 @@
 # Prototyp: Stand
 
-Der Prototyp ist Meilenstein 3 aus dem [Bauplan](bauplan.md): das Picknick, spielbar im Browser und auf dem Handy. Dazu kommen der Küchentisch („Tisch decken“), der Spielplatz und das Würfelspiel.
+Der Prototyp ist Meilenstein 3 aus dem [Bauplan](bauplan.md): das Picknick, spielbar im Browser und auf dem Handy. Dazu kommen der Küchentisch („Tisch decken“), der Spielplatz, das Würfelspiel und der Perlentisch („Perlen fädeln“).
 
 ## Ausprobieren
 
@@ -24,7 +24,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 | Teil | Stand |
 |---|---|
 | Start mit den Figuren der Kinder, Elternsperre, Elternbereich | gebaut |
-| Karte | gebaut, mit vier Orten. Tisch, Spielplatz und Würfelspiel erscheinen, sobald die Einstufung im Picknick vorbei ist. |
+| Karte | gebaut, mit fünf Orten. Tisch, Spielplatz, Würfelspiel und Perlentisch erscheinen, sobald die Einstufung im Picknick vorbei ist. |
 | Einstufung im Picknick | gebaut: „Gib der Eule n Kekse“ und „Wer hat mehr?“ |
 | Auswahl der nächsten Frage, Lernstand, Wiederholungen | gebaut, das ist der Rechenkern aus Meilenstein 1 |
 | Vormachen bei neuen Fähigkeiten (E31) | gebaut |
@@ -159,16 +159,41 @@ Fragen, die es an einem anderen Ort schon gibt (Z3, Z4, Z9 vom Picknick, Z10 vom
 | R1, R2 Anwenden | „Such {F}“ | „Such die Maus. Sie ist unter der Bank.“ Das Kind tippt auf die Stelle. | dieselbe Maus wie am Tisch |
 | M1 Machen | rote und blaue Dinge | blaue und orange Becher | Blau und Orange sind auch bei Rot-Grün-Schwäche unterscheidbar (Gestaltung). |
 
+### Fragen beim Perlenfädeln
+
+Alle 40 Fragen aus den dreizehn Handlungen sind gebaut. Es gibt drei Sorten Perlen: blaue Kugeln, orange Würfel und weiße Dreiecke. Farbe und Form gehören immer zusammen, damit die Sorten auch bei einer Farbschwäche zu unterscheiden sind.
+
+| Fähigkeit | Perspektiven | Lage |
+|---|---|---|
+| M1 Sortieren | Machen, Erkennen, Prüfen | gemischte Perlen auf zwei Matten |
+| M2 Muster nachlegen | Machen, Prüfen | Oben die Kette der Eule, darunter die eigene mit leeren Plätzen |
+| M3 Muster aus zwei Teilen | Machen, Erkennen, Vorhersagen, Prüfen | Kette blau, orange, blau, orange |
+| M5 Längere Muster | Machen, Erkennen, Vorhersagen, Prüfen | Kerne wie blau, blau, orange oder blau, orange, weiß |
+| M4 Lücke und Fehler | Machen, Erkennen, Prüfen, Anwenden | Kette mit Lücke oder falscher Perle; beim Anwenden klatscht und stampft die Eule |
+| M6 Muster übertragen | Machen, Prüfen, Anwenden | dasselbe Muster mit grünen und roten Blättern |
+| M7 Musterkern | Machen, Erkennen, Prüfen, Anwenden | lange Kette, das Stück, das immer wieder kommt |
+| Z19 Unterschied | Machen, Erkennen, Prüfen, Vorhersagen | „Wie viele Perlen hast du mehr als die Eule?“ |
+| Z1, Z8 Vergleichen | Erkennen, Vorhersagen | zwei Säckchen, zwei Matten, Mengen unter Tüchern |
+| Z4, Z5, Z7, Z12, Z14, Z21 | wie beim Picknick und beim Würfelspiel | dieselben Aufgaben mit Perlen |
+
+Eine Kette baut das Kind, indem es unten auf eine Sorte tippt: Die Perle springt auf den nächsten leeren Platz. Beim Übertragen (M6) gilt jede Kette als richtig, die gleich gebaut ist, egal welches Blatt für welche Perle steht.
+| M4 Anwenden | Die Eule klatscht und stampft, das Kind hört den Fehler | Zu jedem Laut gibt es ein Bild (Hand oder Fuß), das Kind tippt das falsche an | Ohne aufgenommenen Ton spricht die Stimme des Geräts „klatsch“ und „stampf“. Die Bilder halten das Muster fest. |
+| M6, M7 (Auswahl) | drei Antwortkarten | drei Ketten untereinander zum Antippen | Eine Kette mit sechs Perlen ist auf einer Karte zu klein. |
+| M7 Machen | „Zeig mir das Stück, das immer wieder kommt.“ | Perlen antippen, dann der Daumen. Richtig ist jedes zusammenhängende Stück in der Länge des Kerns. | Der Kern kann an jeder Stelle der Kette beginnen. |
+| Perlen | zwei Schalen, zwei Schnüre | Zum Zählen liegen die Perlen auf zwei Matten mit zehn Plätzen | dieselbe Ordnung wie auf den Tellern (zwei Reihen mit je fünf) |
+| Z19 Vorhersagen | Die Ketten kommen in Dosen | Tücher mit Punktbild | Ziffern kommen erst mit Z20 (E6). |
+
 ## Was noch fehlt
 
 1. **Pause anbieten:** Nach langer Stille geht das Spiel ohne Frage zur Karte zurück. Laut UX 5 fragt die Eule vorher, ob das Kind eine Pause möchte.
 2. **Einführung jeder Antwortform** beim ersten Mal (UX 12). Bisher macht die Eule nur neue Fähigkeiten vor.
 3. **Offline** ohne Netz (Service Worker).
 4. **Gäste** ab Zahlenraum 5.
-5. **Die anderen drei Orte:** Perlen fädeln, Bauecke, Teich im Park.
+5. **Die anderen zwei Orte:** Bauecke, Teich im Park.
 6. **Hinweis auf der Karte**, an welchem Ort es Neues gibt.
+7. **Hilfe bei Stille an den Ketten:** Beim Fädeln wiederholt die Eule bisher nur die Frage. Den ersten Schritt macht sie dort noch nicht vor.
 
 ## Was der Prototyp schon gezeigt hat
 
 - **Tippflächen:** Der UX-Leitfaden verlangt 15 mm. Zehn Kekse nebeneinander passen damit auf kein Handy. Im Prototyp sind die Kekse etwa 8 mm groß mit 9 mm Abstand. Ob das für Dreijährige reicht, muss der Test zeigen.
-- **Ein Ort allein reicht nicht zum Meistern.** Viele Fähigkeiten brauchen Vorhersagen oder Anwenden, und das liegt oft in einem anderen Ort (E20). Mit nur dem Picknick blieben etwa Z5 und Z8 offen. Der Tisch liefert das Anwenden für Z5, Z9, Z15 und Z16; diese Fähigkeiten sind damit in allen Perspektiven gebaut, ebenso M1. Z1 und Z8 brauchen noch das Vorhersagen aus einem weiteren Ort. Der Spielplatz macht Z10, Z11 und G3 erreichbar und liefert das Anwenden für Z17, R1 und R2. Ist an einem Ort nichts Neues mehr möglich, spielt das Kind dort frei weiter, ohne Wertung.
+- **Ein Ort allein reicht nicht zum Meistern.** Viele Fähigkeiten brauchen Vorhersagen oder Anwenden, und das liegt oft in einem anderen Ort (E20). Mit nur dem Picknick blieben etwa Z5 und Z8 offen. Der Tisch liefert das Anwenden für Z5, Z9, Z15 und Z16; diese Fähigkeiten sind damit in allen Perspektiven gebaut, ebenso M1. Das Vorhersagen für Z1 und Z8 liefert der Perlentisch, dazu alle Muster von M2 bis M7 und den Unterschied (Z19). Der Spielplatz macht Z10, Z11 und G3 erreichbar und liefert das Anwenden für Z17, R1 und R2. Ist an einem Ort nichts Neues mehr möglich, spielt das Kind dort frei weiter, ohne Wertung.
