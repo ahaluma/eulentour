@@ -59,6 +59,7 @@ function decke(auftrag, einstieg) {
         s.leuchtePlatz('eule', true);
         await e.sag(`${einstieg(n)} ${auftrag(n)}`);
       },
+      soll: () => n,
       async tu(s) {
         await s.schiebe('korb', 'eule');
         return s.auf('eule').length === n;
@@ -115,6 +116,7 @@ fragen['Z8·Ma'] = ({ zufall: z, raum }) => {
       s.leuchtePlatz('kind', true);
       await e.sag('Zu jedem Teller gehört ein Becher. Mach, dass es gleich viele Becher wie Teller sind.');
     },
+    soll: () => teller,
     async tu(s) {
       await s.schiebe('korb', 'kind');
       return s.auf('kind').length === teller;
@@ -339,6 +341,7 @@ function raeumeAuf(sorte, einstieg) {
         s.lege('kind', 1, { art: rechts });
         await e.sag(`${einstieg} ${SORTEN[sorte].auftrag}`);
       },
+      soll: () => (k) => (k.art === links ? 'eule' : 'kind'),
       async tu(s) {
         await s.verteile('korb', ['eule', 'kind']);
         return stimmt(s);

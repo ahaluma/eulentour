@@ -29,8 +29,28 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 | Auswahl der nächsten Frage, Lernstand, Wiederholungen | gebaut, das ist der Rechenkern aus Meilenstein 1 |
 | Vormachen bei neuen Fähigkeiten (E31) | gebaut |
 | Ablauf einer Frage mit „du bist dran“, Rückmeldung, Zeiten bei Stille | gebaut |
+| Hilfe bei Stille (UX 5) | gebaut, siehe unten |
 | Sitzung von zehn Minuten, danach schlafende Eule | gebaut |
 | Sprache | Sprachausgabe des Geräts |
+
+### Hilfe bei Stille
+
+| Zeit ohne Tippen | Was passiert |
+|---|---|
+| 6 Sekunden | Die Eule wiederholt die Frage in Kurzform. |
+| 14 Sekunden | Die Eule hilft, einmal je Frage. |
+| 34 Sekunden | Das Spiel geht zur Karte zurück. |
+
+Wie die Eule hilft, hängt von der Antwortform ab:
+
+| Antwortform | Hilfe | Zählt die Antwort danach? |
+|---|---|---|
+| Handlung mit Dingen | Die Eule macht den ersten Schritt: Sie legt eins dazu, nimmt eins weg, tippt das erste an oder legt das erste Ding an seinen Platz. „Schau, ich fange an. Mach du weiter.“ | nein |
+| drei Karten | Eine falsche Karte tritt zurück, es bleiben zwei. | nein |
+| Ja oder Nein | Beide Daumen pulsieren, die Eule sagt, was sie bedeuten. | ja |
+| zwei Seiten, Tipp auf eine Stelle | Die Eule wiederholt die Frage. | ja |
+
+Eine Antwort nach echter Hilfe zählt weder als richtig noch als falsch (Bauplan 6). In der Einstufung gilt sie als „noch nicht gekonnt“.
 
 ### Fragen im Picknick
 
@@ -97,7 +117,7 @@ Alle 28 Fragen aus den elf Handlungen des Orts „Tisch decken“ sind gebaut. G
 
 ## Was noch fehlt
 
-1. **Hilfe bei Stille:** Nach sechs und nach vierzehn Sekunden wiederholt die Eule die Frage. Dass sie den ersten Schritt vormacht oder leichter fragt (UX 5), fehlt noch.
+1. **Pause anbieten:** Nach langer Stille geht das Spiel ohne Frage zur Karte zurück. Laut UX 5 fragt die Eule vorher, ob das Kind eine Pause möchte.
 2. **Einführung jeder Antwortform** beim ersten Mal (UX 12). Bisher macht die Eule nur neue Fähigkeiten vor.
 3. **Offline** ohne Netz (Service Worker).
 4. **Gäste** ab Zahlenraum 5.

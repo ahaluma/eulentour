@@ -37,6 +37,7 @@ export class Buehne {
     this.grundArt = kulisse === 'tisch' ? 'teller' : 'keks';
     this.art = this.grundArt;
     this.wartend = null; // { abbrechen } solange das Kind dran ist
+    this.hilfe = null; // der erste Schritt, den die Eule bei Stille vormachen kann (UX 5)
     this.beiTipp = () => {};
     this.beiEule = () => {};
     this.beiKarte = () => {};
@@ -275,12 +276,14 @@ export class Buehne {
       const ende = (wert) => {
         aufraeumen.forEach((f) => f());
         this.wartend = null;
+        this.hilfe = null;
         fertig(wert);
       };
       this.wartend = {
         abbrechen: () => {
           aufraeumen.forEach((f) => f());
           this.wartend = null;
+          this.hilfe = null;
           abbruch(new Abbruch());
         },
       };
@@ -304,7 +307,15 @@ export class Buehne {
       this.antworten.append(el);
       return el;
     });
-    const i = await this.warteAuf((hoere, ende) => els.forEach((el, j) => hoere(el, () => ende(j))));
+    const i = await this.warteAuf((hoere, ende) => {
+      els.forEach((el, j) => hoere(el, () => ende(j)));
+      // Hilfe: Eine falsche Karte tritt zurück, es bleiben zwei.
+      this.hilfe = async (richtig) => {
+        const weg = els[richtig === 0 ? els.length - 1 : 0];
+        weg.setAttribute('opacity', '.2');
+        weg.setAttribute('pointer-events', 'none');
+      };
+    });
     this.gewaehlt = els[i];
     this.zeigeWahl(els[i]);
     return i;
@@ -361,7 +372,9 @@ export class Buehne {
     const antwort = await this.warteAuf((hoere, ende) => {
       hoere(ja, () => ende(true));
       hoere(nein, () => ende(false));
+      this.hilfe = async () => [ja, nein].forEach((el) => el.classList.add('pulsiert'));
     });
+    [ja, nein].forEach((el) => el.classList.remove('pulsiert'));
     (antwort ? nein : ja).setAttribute('opacity', '.25');
     return antwort;
   }
@@ -394,6 +407,14 @@ export class Buehne {
         });
       }
       hoere(this.fertig, () => ende());
+      // Hilfe: Die Eule legt einen dazu oder nimmt einen weg, je nachdem, wie viele es werden sollen.
+      this.hilfe = async (soll) => {
+        const [von, nach] = soll != null && this.auf(b).length > soll ? [b, a] : [a, b];
+        const k = this.auf(von).at(-1);
+        if (!k) return;
+        bewegt = true;
+        await this.bewege(k, nach);
+      };
     });
     this.fertig.style.display = 'none';
     await this.warte(300);
@@ -426,6 +447,13 @@ export class Buehne {
       }
       for (const p of ziele) hoere(this.svg.querySelector(`.teller[data-platz="${p}"]`), () => oben && lege(p));
       hoere(this.fertig, () => ende());
+      // Hilfe: Die Eule legt das erste Ding ab. wohin(k) nennt den Platz, sonst der erste.
+      this.hilfe = async (wohin) => {
+        if (oben) this.leuchte(oben, false);
+        oben = null;
+        const k = this.auf(von)[0];
+        if (k) await this.bewege(k, wohin ? wohin(k) : ziele[0]);
+      };
     });
     if (oben) this.leuchte(oben, false);
     this.fertig.style.display = 'none';
@@ -475,17 +503,21 @@ export class Buehne {
     const liste = this.auf(platz);
     let doppelt = 0;
     await this.warteAuf((hoere, ende) => {
-      for (const k of liste) {
-        hoere(k.el, () => {
-          if (k.markiert) {
-            doppelt += 1;
-          } else {
-            this.markiere(k, true);
-          }
-          beiTipp?.(k, liste.filter((x) => x.markiert).length);
-          if (liste.every((x) => x.markiert)) ende();
-        });
-      }
+      const tippe = (k) => {
+        if (k.markiert) {
+          doppelt += 1;
+        } else {
+          this.markiere(k, true);
+        }
+        beiTipp?.(k, liste.filter((x) => x.markiert).length);
+        if (liste.every((x) => x.markiert)) ende();
+      };
+      for (const k of liste) hoere(k.el, () => tippe(k));
+      // Hilfe: Die Eule tippt das nächste Ding an.
+      this.hilfe = async () => {
+        const k = liste.find((x) => !x.markiert);
+        if (k) tippe(k);
+      };
     });
     return { doppelt };
   }

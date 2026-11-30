@@ -118,6 +118,7 @@ fragen['Z1·Ma'] = ({ zufall: z }) => {
       s.leuchtePlatz('kind', true);
       await e.sag('Mach, dass du mehr Kekse hast als die Eule.');
     },
+    soll: () => eule + 1,
     async tu(s) {
       await s.schiebe('korb', 'kind');
       return s.auf('kind').length > eule;
@@ -288,6 +289,7 @@ fragen['Z5·Ma'] = ({ zufall: z, raum, n: fest }) => {
       s.leuchtePlatz('eule', true);
       await e.sag(`Die Eule hat Hunger. Gib ihr ${kekse(n)}.`);
     },
+    soll: () => n,
     async tu(s) {
       await s.schiebe('korb', 'eule');
       return s.auf('eule').length === n;
@@ -517,6 +519,7 @@ function rechne(id, perspektive) {
         s.leuchtePlatz('eule', true);
         await e.sag(`Hier sind ${kekse(r.start, 'wer')}. ${auftrag}`);
       },
+      soll: () => r.ergebnis,
       async tu(s) {
         await s.schiebe('korb', 'eule');
         return s.auf('eule').length === r.ergebnis;
@@ -608,6 +611,7 @@ fragen['Z8·Ma'] = ({ zufall: z, raum }) => {
       s.leuchtePlatz('kind', true);
       await e.sag('Mach, dass wir gleich viele Kekse haben.');
     },
+    soll: () => eule,
     async tu(s) {
       await s.schiebe('korb', 'kind');
       return s.auf('kind').length === eule;
