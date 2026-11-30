@@ -277,6 +277,11 @@ function kartenrahmen(x, y, g) {
   return `<rect x="${x + 4}" y="${y + 8}" width="${g}" height="${g}" rx="${g * 0.18}" fill="#000" opacity=".1"/><rect class="rahmen" x="${x}" y="${y}" width="${g}" height="${g}" rx="${g * 0.18}" fill="${FARBEN.papier}" stroke="${FARBEN.tinte}" stroke-opacity=".15" stroke-width="3"/>`;
 }
 
+// Eine Zahl als Ziffer auf einer Karte: für die Null und für alles über sechs auf dem Schild der Eule.
+export function zahlkarte(x, y, n, g = 190) {
+  return `${kartenrahmen(x, y, g)}<text x="${x + g / 2}" y="${y + g * 0.76}" font-size="${g * (n > 9 ? 0.62 : 0.78)}" font-weight="700" text-anchor="middle" fill="${FARBEN.tinte}" font-family="system-ui, sans-serif">${n}</text>`;
+}
+
 // Regel: Ein Würfel zeigt nie mehr als sechs. Bis sechs sieht die Karte aus wie ein Würfel,
 // darüber ist sie ein Zehnerfeld wie die Teller: ein Gitter mit zwei Reihen zu je fünf, ab elf zwei Felder.
 // feld: auch kleine Zahlen als Zehnerfeld zeigen, damit alle Karten einer Frage gleich aussehen.

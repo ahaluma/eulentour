@@ -96,7 +96,7 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 | **Karte** | Gefaltete Karte mit rotem Punkt. | oben links |
 | **Zahl als Antwort** | Helle Karte mit Punktbild, über sechs als Zehnerfeld. Wo nach Keksen gefragt wird, zeigt die Karte Kekse. | oben in der Mitte |
 | **Zahl, die jemand sagt** | Sprechblase mit Punktbild über der Eule oder der Figur. Sie bleibt stehen, solange die Frage gilt. | über der Figur |
-| **Lösung** | Ein Holzschild am Stiel, das die Eule hochhält, mit grünem Rand um das Bild: die richtige Karte, der richtige Daumen oder die Anzahl als Punktbild. Es kommt erst, wenn die Eule die Lösung zeigt. | über der Eule |
+| **Lösung** | Ein Holzschild am Stiel, das die Eule hochhält, mit grünem Rand um das Bild: die richtige Karte, der richtige Daumen oder die Anzahl. Eins bis sechs stehen als Würfelpunkte darauf, die Null und alles über sechs als Ziffer. Es kommt erst, wenn die Eule die Lösung zeigt. | über der Eule |
 | **Richtig oder noch nicht** | Die Eule nickt zweimal, oder sie schaut einmal nach links und rechts. Nur der Kopf bewegt sich, etwa eine Sekunde lang. | an der Eule |
 
 **Gelb heißt immer „hier geht es weiter“.** Gelb kommt deshalb in keinem Hintergrund und bei keinem Zählding als Hauptfarbe vor.

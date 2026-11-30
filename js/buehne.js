@@ -1,6 +1,6 @@
 // Die Bühne eines Orts (Picknick oder Küchentisch): zeichnet Kulisse, Teller, Vorrat und Dinge und nimmt
 // das Tippen entgegen (docs/gestaltung.md, docs/ux-leitfaden.md 2 bis 4).
-import { FARBEN as F, figur, ding as dingBild, daumen, weiterknopf, kartenzeichen, punktkarte, bildkarte, paarkarte } from './bilder.js';
+import { FARBEN as F, figur, ding as dingBild, daumen, weiterknopf, kartenzeichen, punktkarte, zahlkarte, bildkarte, paarkarte } from './bilder.js';
 import { zahl } from './sprache.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -336,14 +336,18 @@ export class Buehne {
     const x = 150;
     const y = 318; // obere Kante der Karte
     const g = 150;
+    // Auf dem Schild: eins bis sechs als Würfel, die Null und alles darüber als Ziffer.
+    const zahl = (n) => (n >= 1 && n <= 6 ? punktkarte(x - g / 2, y, n, g) : zahlkarte(x - g / 2, y, n, g));
     let bild = '';
-    if (q.form === 'A3' && q.karten && !q.waehle) {
+    if (q.form === 'A3' && q.karten && !q.waehle && q.karten[q.richtig].punkte != null) {
+      bild = zahl(q.karten[q.richtig].punkte);
+    } else if (q.form === 'A3' && q.karten && !q.waehle) {
       bild = `<g transform="translate(0 ${y - 40})">${this.kartenbild({ ...q.karten[q.richtig], gross: false }, x - g / 2, g, q.karten.some((k) => k.punkte > 6))}</g>`;
     } else if (q.form === 'JN') {
       bild = `<rect x="${x - g / 2}" y="${y}" width="${g}" height="${g}" rx="${g * 0.2}" fill="${F.papier}"/>${daumen(x, y + g / 2, 54, q.richtig ? {} : { runter: true, farbe: '#5B6170' })}`;
     } else if (q.form === 'H') {
       const n = q.loesung !== undefined ? q.loesung : q.soll?.(this);
-      if (typeof n === 'number' && n >= 1 && n <= 20) bild = punktkarte(x - g / 2, y, n, g, n > 6);
+      if (typeof n === 'number' && n >= 0 && n <= 20) bild = zahl(n);
     }
     if (!bild) return false;
     if (this.blasen.querySelector('[data-wer="eule"]')) this.blasen.innerHTML = '';
