@@ -310,8 +310,8 @@ export function punktkarte(x, y, n, g = 190, feld = false, ziffer = false) {
 
 // Antwortkarte mit zwei Mengen nebeneinander, etwa zwei Teller (Zerlegen).
 export function paarkarte(x, y, [a, b], g = 190, ziffer = false) {
-  // Auch hier: mehr als sechs (und die Null) als Ziffer, nie als Punkte. Ist eine Hälfte über sechs, zeigen beide Ziffern.
-  const alle = ziffer || a > 6 || b > 6;
+  // Auch hier: mehr als sechs (und die Null) als Ziffer, nie als Punkte. Braucht eine Hälfte eine Ziffer, zeigen beide Ziffern.
+  const alle = ziffer || [a, b].some((n) => n < 1 || n > 6);
   const haelfte = (n, mx) => (alle || n < 1 || n > 6
     ? `<text x="${mx}" y="${y + g * 0.62}" font-size="${g * (n > 9 ? 0.3 : 0.4)}" font-weight="700" text-anchor="middle" fill="${FARBEN.tinte}" font-family="system-ui, sans-serif">${n}</text>`
     : Array.from({ length: n }, (_, i) => `<circle cx="${mx + g * (i % 2 === 0 ? -0.09 : 0.09)}" cy="${y + g * (0.2 + 0.15 * Math.floor(i / 2))}" r="${g * 0.055}" fill="${FARBEN.tinte}"/>`).join(''));

@@ -54,8 +54,9 @@ function gruppe(html, klasse) {
 
 export class Abbruch extends Error {}
 
-// Sobald eine Karte eines Satzes eine Zahl über sechs zeigt, zeigen alle Karten Ziffern.
-export const nurZiffern = (karten) => karten.some((k) => k.punkte > 6 || k.paar?.some((n) => n > 6));
+// Kein Satz mischt Punkte und Ziffern: Braucht eine Karte eine Ziffer (null oder über sechs), zeigen alle Karten Ziffern.
+const brauchtZiffer = (n) => n < 1 || n > 6;
+export const nurZiffern = (karten) => karten.some((k) => (k.punkte != null && brauchtZiffer(k.punkte)) || k.paar?.some(brauchtZiffer));
 
 export class Buehne {
   constructor(svg, { figurId, zweite = false, tuch = null, eule, kulisse = 'picknick' }) {

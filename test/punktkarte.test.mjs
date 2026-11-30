@@ -23,7 +23,9 @@ test('Auf Wunsch stehen eins bis sechs als Punkte in einer Reihe; über sechs bl
 test('Sobald in einem Kartensatz eine Zahl über sechs ist, zeigen alle Karten Ziffern', async () => {
   const { nurZiffern } = await import('../js/buehne.js');
   assert.equal(nurZiffern([{ punkte: 5 }, { punkte: 6 }, { punkte: 7 }]), true);
-  assert.equal(nurZiffern([{ punkte: 0 }, { punkte: 3 }, { punkte: 6 }]), false);
+  assert.equal(nurZiffern([{ punkte: 0 }, { punkte: 3 }, { punkte: 6 }]), true, 'auch die Null mischt nicht');
+  assert.equal(nurZiffern([{ punkte: 1 }, { punkte: 3 }, { punkte: 6 }]), false);
+  assert.equal(nurZiffern([{ paar: [0, 3] }, { paar: [1, 2] }]), true);
   assert.equal(nurZiffern([{ paar: [2, 3] }, { paar: [1, 8] }]), true);
   assert.equal(nurZiffern([{ bild: '' }, { bild: '' }]), false);
   const svg = punktkarte(0, 0, 5, 190, false, true);
