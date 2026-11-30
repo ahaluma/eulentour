@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { platzBei } from '../js/buehne.js';
 
 test('Loslassen auf einem Teller trifft ihn, auch ungenau am Rand', () => {
-  assert.equal(platzBei(540, 690, ['korb', 'eule', 'kind']), 'eule', 'mitten auf dem orangen Teller');
+  assert.equal(platzBei(540, 690, ['korb', 'eule', 'kind']), 'eule', 'mitten auf dem roten Teller');
   assert.equal(platzBei(1060, 690, ['korb', 'eule', 'kind']), 'kind');
   assert.equal(platzBei(300, 800, ['eule', 'kind']), 'eule', 'knapp neben dem Teller zählt noch');
 });

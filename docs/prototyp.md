@@ -44,7 +44,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 
 | Beobachtung | Änderung |
 |---|---|
-| Zwei gleiche weiße Teller sind schwer auseinanderzuhalten. | Jeder Teller hat seine Farbe: Orange für die Eule, Blau für das Kind, Lila für den Gast. |
+| Zwei gleiche weiße Teller sind schwer auseinanderzuhalten. | Jeder Teller hat seine Farbe: Rot für die Eule, Blau für das Kind, Lila für den Gast. |
 | Die Anweisungen sind verständlich, aber zu lang. | Einleitende Sätze sind gestrichen. Die Eule sagt nur noch den Auftrag. Im Mittel hat ein Einstieg jetzt etwa 10 statt 14 Wörter, das Vorzählen eingerechnet. |
 | „Daumen hoch“ hieß sowohl „ja“ als auch „fertig“. | Die Daumen bleiben für Ja und Nein. Für „fertig“ gibt es eine Klingel. |
 | Nach dem Handeln kommt das Kind nicht von selbst auf den Fertig-Knopf. | Die Klingel meldet sich von selbst, die Eule erinnert die ersten drei Male, und nach 14 Sekunden klingelt die Eule für das Kind. |
@@ -61,7 +61,7 @@ Nach dem zweiten Test waren die Sätze immer noch zu lang und passten nicht imme
 | **Was das Kind sieht, sagt die Eule nicht.** Passiert etwas offen im Bild, sagt sie nur „Schau!“ und stellt dann die Frage. Zahlen nennt sie nur, wenn etwas verdeckt ist. | „Vier Kekse. Die Eule isst drei Kekse. Wie viele sind übrig?“ | „Schau!“, dann „Wie viele jetzt?“ |
 | **Die Eule spricht von sich als „ich“.** Kein „Die Eule sagt:“ mehr. Eine Behauptung ist einfach ein Satz der Eule mit „Stimmt das?“. | „Die Eule sagt: Jetzt sind es elf. Stimmt das?“ | „Elf! Stimmt das?“ |
 | **Die Wörter passen zu den Karten.** Wonach gefragt wird, ist auf den Karten zu sehen. | „Welche Kekse können wir drei gerecht teilen?“ mit Würfelpunkten | „Jeder gleich viele. Keiner bleibt übrig. Welche Kekse passen?“ mit Karten voller Kekse |
-| **„Wie viele?“ ist immer genau:** was gezählt wird und wo. Teller heißen nach ihrer Farbe. | „Wie viele Kekse sind auf dem Teller?“ | „Wie viele Kekse auf dem orangen Teller?“ |
+| **„Wie viele?“ ist immer genau:** was gezählt wird und wo. Teller heißen nach ihrer Farbe. | „Wie viele Kekse sind auf dem Teller?“ | „Wie viele Kekse auf dem roten Teller?“ |
 | **Die Kurzform hat höchstens zehn Wörter.** Ein Test prüft das für jede Frage. | | |
 
 Dazu kommen zwei Hilfen im Bild, die Sätze ersetzen:
