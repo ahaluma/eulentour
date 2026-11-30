@@ -10,9 +10,10 @@ import { Buehne } from './buehne.js';
 import { Spiel, sitzungsLage, gebauterOrt } from './spiel.js';
 import * as picknick from './orte/picknick.js';
 import * as tisch from './orte/tisch.js';
+import * as spielplatz from './orte/spielplatz.js';
 
 // Die gebauten Orte, in der Reihenfolge auf der Karte.
-const ORTE = { picknick, tisch };
+const ORTE = { picknick, tisch, spielplatz };
 
 const TUCH = '#F25F5C';
 const parameter = new URLSearchParams(location.search);
@@ -72,7 +73,7 @@ function waehleKind(p) {
   return zeigeKarte(lage);
 }
 
-// ---------- Karte: zwei Orte. Der Tisch kommt dazu, sobald das Kind eingestuft ist
+// ---------- Karte: drei Orte. Tisch und Spielplatz kommen dazu, sobald das Kind eingestuft ist
 // (die ersten Fragen stellt die Eule immer beim Picknick).
 
 const ORTSBILD = {
@@ -80,21 +81,28 @@ const ORTSBILD = {
   tisch: `<path d="M-150 -30 H150 Q164 -30 168 -14 L190 130 H-190 L-168 -14 Q-164 -30 -150 -30 Z" fill="${F.holz}"/>
     <rect x="-130" y="-6" width="260" height="112" rx="20" fill="${F.set}"/>
     <g transform="translate(-62 50)">${ding('teller', 46)}</g><g transform="translate(58 50)">${ding('becher', 40)}</g>`,
+  spielplatz: `<path d="M-200 120 Q0 90 200 120 L170 160 H-170 Z" fill="${F.wiese}"/>
+    <path d="M-150 120 V-90 M-104 120 V-90 M-150 -40 H-104 M-150 10 H-104 M-150 60 H-104" stroke="#8E9BA8" stroke-width="10" stroke-linecap="round"/>
+    <path d="M-104 -84 Q-30 -70 0 40 Q16 100 60 116" fill="none" stroke="#F25F5C" stroke-width="26" stroke-linecap="round"/>
+    ${[0, 1, 2].map((i) => `<rect x="${52 + i * 44}" y="20" width="40" height="44" rx="8" fill="${F.papier}" stroke="${F.tinte}" stroke-opacity=".3" stroke-width="4"/><text x="${72 + i * 44}" y="54" font-size="28" font-weight="700" text-anchor="middle" fill="${F.tinte}" opacity=".6" font-family="system-ui, sans-serif">${i + 1}</text>`).join('')}`,
 };
 
 function zeigeKarte(lage) {
   const svg = $('karte').querySelector('svg');
   const offen = Object.keys(ORTE).filter((id) => id === 'picknick' || kind.stand.profil.eingestuft);
-  const mitten = offen.length === 1 ? [[800, 470]] : [[610, 500], [1190, 500]];
+  const n = offen.length;
+  const mitten = n === 1 ? [[800, 470]] : n === 2 ? [[610, 500], [1190, 500]] : [[470, 560], [860, 420], [1250, 560]];
+  const g = [1, 0.86, 0.66][n - 1];
+  const weg = mitten.map(([x, y]) => `${x} ${y}`).join(' L');
   svg.innerHTML = `
     <rect width="1600" height="900" fill="${F.wiese}"/>
     <path d="M0 0 H1600 V120 Q1200 190 800 130 T0 150 Z" fill="${F.himmel}"/>
-    <g fill="${F.wieseDunkel}" opacity=".7"><circle cx="150" cy="330" r="60"/><circle cx="1480" cy="760" r="70"/><circle cx="900" cy="830" r="50"/></g>
-    ${offen.length > 1 ? `<path d="M610 500 Q900 420 1190 500" fill="none" stroke="${F.decke}" stroke-width="44" stroke-linecap="round"/>` : ''}
-    ${offen.map((id, i) => `<g id="zu-${id}" class="knopf" transform="translate(${mitten[i][0]} ${mitten[i][1]}) scale(${offen.length === 1 ? 1 : 0.86})">
+    <g fill="${F.wieseDunkel}" opacity=".7"><circle cx="150" cy="330" r="60"/><circle cx="1480" cy="300" r="70"/><circle cx="900" cy="830" r="50"/></g>
+    ${n > 1 ? `<path d="M${weg}" fill="none" stroke="${F.decke}" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+    ${offen.map((id, i) => `<g id="zu-${id}" class="knopf" transform="translate(${mitten[i][0]} ${mitten[i][1]}) scale(${g})">
       <ellipse cy="246" rx="230" ry="26" fill="#000" opacity=".08"/><circle r="250" fill="${F.papier}" stroke="#fff" stroke-width="14"/>${ORTSBILD[id]}</g>`).join('')}
-    ${an(offen.length === 1 ? 870 : 810, offen.length === 1 ? 110 : 60, 0.9, figur('eule'))}
-    ${an(offen.length === 1 ? 380 : 30, 560, 1.2, bildVon(kind))}`;
+    ${an(n === 1 ? 870 : n === 2 ? 810 : 1180, n === 1 ? 110 : 60, 0.9, figur('eule'))}
+    ${an(n === 1 ? 380 : 30, n === 3 ? 600 : 560, n === 3 ? 1.1 : 1.2, bildVon(kind))}`;
   for (const id of offen) tippe(svg.querySelector(`#zu-${id}`), () => spieleOrt(lage, id));
   zeige('karte');
 }
@@ -106,7 +114,7 @@ async function spieleOrt(lage, id) {
   const { KANN, erzeuge } = ORTE[id];
   const buehne = new Buehne($('buehne'), { figurId: kind.figur, zweite: kind.zweite, tuch: kind.zweite ? TUCH : null, eule, kulisse: id });
   const spiel = new Spiel({
-    inhalt, ort: gebauterOrt(inhalt.ort[id], KANN), erzeuge, stand: kind.stand, lage, buehne, eule, kindBild: bildVon(kind), sichere,
+    inhalt, ort: gebauterOrt(inhalt.ort[id], KANN), erzeuge: (name, ctx) => erzeuge(name, { ...ctx, figurId: kind.figur }), stand: kind.stand, lage, buehne, eule, kindBild: bildVon(kind), sichere,
   });
   window.eulentour = { spiel, buehne }; // zum Ausprobieren und für Tests
   const ausgang = parameter.has('alle') ? await spiel.zeigeAlle(parameter.get('alle')) : await spiel.spiele();

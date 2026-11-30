@@ -17,8 +17,12 @@ const PLATZ = {
   korb: { mitte: [800, 478], slots: raster(550, 436, 6, 2, 100, 88) },
   eule: { mitte: [540, 690], slots: raster(356, 646, 5, 2, 92, 88) },
   kind: { mitte: [1060, 690], slots: raster(876, 646, 5, 2, 92, 88) },
+  // Eine Reihe mit zehn Plätzen und einer Lücke nach dem fünften (Bank, Zaun).
+  reihe: { mitte: [800, 690], slots: Array.from({ length: 10 }, (_, i) => [380 + i * 88 + (i >= 5 ? 48 : 0), 690]) },
 };
 const SCHNABEL = [200, 640];
+const FELD = { x0: 360, b: 88, y: 650, h: 96 }; // Hüpfkästchen: zehn Felder in einer geraden Reihe (E19)
+const feldMitte = (i) => FELD.x0 + (i - 0.5) * FELD.b;
 
 function gruppe(html, klasse) {
   const g = document.createElementNS(NS, 'g');
@@ -34,7 +38,7 @@ export class Buehne {
     this.svg = svg;
     this.eule = eule;
     this.kekse = [];
-    this.grundArt = kulisse === 'tisch' ? 'teller' : 'keks';
+    this.grundArt = { tisch: 'teller', spielplatz: 'gast' }[kulisse] ?? 'keks';
     this.art = this.grundArt;
     this.wartend = null; // { abbrechen } solange das Kind dran ist
     this.hilfe = null; // der erste Schritt, den die Eule bei Stille vormachen kann (UX 5)
@@ -64,6 +68,21 @@ export class Buehne {
         platter: gruppe(`<ellipse cx="800" cy="492" rx="330" ry="118" fill="#000" opacity=".08"/><ellipse cx="800" cy="480" rx="330" ry="118" fill="#C9D3DC"/><ellipse cx="800" cy="476" rx="310" ry="104" fill="#fff"/>`),
         teller: gruppe(teller('eule') + teller('kind')),
       };
+    } else if (kulisse === 'spielplatz') {
+      const baum = (x, y, g) => `<g transform="translate(${x} ${y}) scale(${g})"><rect x="-10" y="0" width="20" height="70" fill="#B98F58"/><circle cy="-30" r="56" fill="${F.wieseDunkel}"/><circle cx="-34" cy="0" r="34" fill="${F.wieseDunkel}"/><circle cx="34" cy="0" r="34" fill="${F.wieseDunkel}"/></g>`;
+      svg.append(gruppe(`
+        <rect width="1600" height="900" fill="${F.himmel}"/>
+        <circle cx="1420" cy="110" r="64" fill="#FFF3C4"/>
+        ${baum(180, 270, 1.3)}${baum(1250, 300, 1)}${baum(480, 310, 0.8)}
+        <path d="M0 370 Q500 320 900 360 T1600 340 V900 H0 Z" fill="${F.wiese}"/>
+        <path d="M0 800 Q800 770 1600 800 V900 H0 Z" fill="${F.decke}"/>`));
+      const [x1, x2] = [PLATZ.reihe.slots[0][0] - 60, PLATZ.reihe.slots[9][0] + 60];
+      this.moebel = {
+        bank: gruppe(`<rect x="${x1 + 30}" y="742" width="22" height="70" fill="#A87C48"/><rect x="${x2 - 52}" y="742" width="22" height="70" fill="#A87C48"/><rect x="792" y="742" width="22" height="70" fill="#A87C48"/>
+          <rect x="${x1}" y="726" width="${x2 - x1}" height="26" rx="10" fill="#C99A5B"/><rect x="${x1}" y="600" width="${x2 - x1}" height="22" rx="10" fill="#C99A5B" opacity=".55"/>`),
+        zaun: gruppe(`${Array.from({ length: 12 }, (_, i) => `<rect x="${x1 + 10 + i * ((x2 - x1 - 40) / 11)}" y="716" width="20" height="110" rx="8" fill="#F1E2C6" stroke="#D9BE94" stroke-width="3"/>`).join('')}
+          <rect x="${x1}" y="730" width="${x2 - x1}" height="18" rx="8" fill="#F8EEDC" stroke="#D9BE94" stroke-width="3"/><rect x="${x1}" y="784" width="${x2 - x1}" height="16" rx="8" fill="#F8EEDC" stroke="#D9BE94" stroke-width="3"/>`),
+      };
     } else {
       svg.append(gruppe(`
         <rect width="1600" height="900" fill="${F.himmel}"/>
@@ -78,12 +97,13 @@ export class Buehne {
         teller: gruppe(teller('eule') + teller('kind')),
       };
     }
-    this.grundMoebel = amTisch ? ['platte', 'schrank', 'teller'] : ['schrank', 'teller'];
+    this.grundMoebel = { tisch: ['platte', 'schrank', 'teller'], spielplatz: [] }[kulisse] ?? ['schrank', 'teller'];
     svg.append(...Object.values(this.moebel));
     this.zeigeMoebel();
     this.eulenbild = gruppe(`<g transform="translate(10 520) scale(1.45)">${figur('eule')}</g>`, 'eulenbild');
     this.kindbild = gruppe('', 'kindbild');
     this.figurWahl = { figurId, zweite, tuch };
+    this.bahn = gruppe('', 'bahn');
     this.dinge = gruppe('', 'dinge');
     this.dingbilder = gruppe('', 'dingbilder');
     this.decken = gruppe('', 'decken');
@@ -91,7 +111,7 @@ export class Buehne {
     this.fertig = gruppe(daumen(800, 842, 54), 'fertig knopf');
     this.fertig.style.display = 'none';
     this.karte = gruppe(kartenzeichen(36, 36, 104), 'knopf');
-    svg.append(this.eulenbild, this.kindbild, this.dingbilder, this.dinge, this.decken, this.antworten, this.fertig, this.karte);
+    svg.append(this.eulenbild, this.kindbild, this.dingbilder, this.bahn, this.dinge, this.decken, this.antworten, this.fertig, this.karte);
     this.dran(false);
 
     svg.addEventListener('pointerdown', (ev) => {
@@ -177,15 +197,15 @@ export class Buehne {
     }
   }
 
-  // Die Eule isst n Kekse von einem Platz.
-  async iss(platz, n) {
+  // Die Eule isst n Kekse von einem Platz. Mit ziel verschwinden die Dinge woandershin (Vögel fliegen weg).
+  async iss(platz, n, ziel = SCHNABEL) {
     for (let i = 0; i < n; i += 1) {
       const k = this.auf(platz).at(-1);
       if (!k) return;
       k.platz = null;
       this.dinge.append(k.el);
       k.el.style.transition = `transform ${500 * this.eule.tempo}ms ease-in, opacity ${500 * this.eule.tempo}ms`;
-      this.setze(k, SCHNABEL[0], SCHNABEL[1], 'scale(0.2)');
+      this.setze(k, ziel[0], ziel[1], 'scale(0.2)');
       k.el.style.opacity = '0';
       await this.warte(520);
       k.el.remove();
@@ -204,6 +224,7 @@ export class Buehne {
 
   leuchtePlatz(platz, an = true) {
     const s = this.svg.querySelector(`.schein[data-platz="${platz}"]`);
+    if (!s) return;
     s.setAttribute('opacity', an ? '.75' : '0');
     s.classList.toggle('pulsiert', an);
   }
@@ -242,6 +263,8 @@ export class Buehne {
     this.kekse = [];
     this.decken.innerHTML = '';
     this.dingbilder.innerHTML = '';
+    this.bahn.innerHTML = '';
+    this.steine = {};
     this.antworten.innerHTML = '';
     this.gewaehlt = null;
     this.fertig.style.display = 'none';
@@ -495,6 +518,90 @@ export class Buehne {
     const wahl = await this.warteAuf((hoere, ende) => els.forEach((el, i) => tippbar(el) && hoere(el, () => ende(i))));
     els.forEach((_, i) => this.leuchteDing(i, false));
     return wahl;
+  }
+
+  // ---------- Hüpfkästchen: eine gerade Bahn von 1 bis 10 mit zwei Spielfiguren (E19)
+
+  // wer: { eule: Feld, kind: Feld }; nur die genannten Figuren stehen auf der Bahn.
+  zeigeBahn(wer = {}) {
+    const felder = Array.from({ length: 10 }, (_, i) => `<g class="feld" data-feld="${i + 1}"><rect class="schein" x="${FELD.x0 + i * FELD.b - 6}" y="${FELD.y - 6}" width="${FELD.b + 12}" height="${FELD.h + 12}" rx="16" fill="${F.leuchten}" opacity="0"/>
+      <rect x="${FELD.x0 + i * FELD.b + 3}" y="${FELD.y + 3}" width="${FELD.b - 6}" height="${FELD.h - 6}" rx="12" fill="${F.papier}" stroke="${F.tinte}" stroke-opacity=".25" stroke-width="4"/>
+      <text x="${feldMitte(i + 1)}" y="${FELD.y + FELD.h - 16}" font-size="40" font-weight="700" text-anchor="middle" fill="${F.tinte}" opacity=".45" font-family="system-ui, sans-serif">${i + 1}</text></g>`).join('');
+    const { figurId, zweite, tuch } = this.figurWahl;
+    this.bahn.innerHTML = `${felder}<path d="M${FELD.x0 + 10 * FELD.b + 26} ${FELD.y + FELD.h} V${FELD.y - 70}" stroke="${F.tinte}" stroke-width="6" stroke-linecap="round"/><path d="M${FELD.x0 + 10 * FELD.b + 29} ${FELD.y - 70} l56 22 l-56 22 Z" fill="#F25F5C"/>`;
+    this.steine = {};
+    for (const [name, bild, dy] of [['eule', figur('eule'), -34], ['kind', figur(figurId, { zweite, tuch }), 0]]) {
+      if (wer[name] == null) continue;
+      const el = gruppe(`<ellipse class="schein" cx="0" cy="-70" rx="78" ry="92" fill="${F.leuchten}" opacity="0"/><g transform="translate(-58 -146) scale(.58)">${bild}</g><rect x="-66" y="-150" width="132" height="160" fill="transparent"/>`, 'stein knopf');
+      this.bahn.append(el);
+      this.steine[name] = { el, feld: wer[name], dy };
+      this.stelleStein(name, wer[name], 0);
+    }
+  }
+
+  stelleStein(name, feld, dauer = 300) {
+    const st = this.steine[name];
+    st.feld = feld;
+    st.el.style.transition = `transform ${dauer * this.eule.tempo}ms ease-in-out`;
+    st.el.style.transform = `translate(${feldMitte(feld) + (name === 'eule' ? -12 : 12)}px, ${FELD.y + 34 + st.dy}px)`;
+  }
+
+  // Die Figur hüpft Feld für Feld; die Eule zählt ab der aktuellen Zahl mit (E27), wenn sagen wahr ist.
+  async huepfe(name, schritte, sagen = true) {
+    for (let i = 0; i < schritte; i += 1) {
+      const feld = Math.min(10, this.steine[name].feld + 1);
+      this.stelleStein(name, feld);
+      if (sagen) await this.eule.sag(zahl(feld));
+      else await this.warte(450);
+    }
+  }
+
+  leuchteFeld(feld, an = true) {
+    const s = this.bahn.querySelector(`[data-feld="${feld}"] .schein`);
+    s.setAttribute('opacity', an ? '.8' : '0');
+    s.classList.toggle('pulsiert', an);
+  }
+
+  leuchteStein(name, an = true) {
+    const s = this.steine[name]?.el.querySelector('.schein');
+    if (!s) return;
+    s.setAttribute('opacity', an ? '.75' : '0');
+    s.classList.toggle('pulsiert', an);
+  }
+
+  // Auswahl aus zwei Figuren auf der Bahn.
+  async waehleStein() {
+    const namen = Object.keys(this.steine);
+    namen.forEach((n) => this.leuchteStein(n, true));
+    const wahl = await this.warteAuf((hoere, ende) => namen.forEach((n) => hoere(this.steine[n].el, () => ende(n))));
+    namen.forEach((n) => this.leuchteStein(n, false));
+    return wahl;
+  }
+
+  // Handlung: Ein Tipp auf ein Feld weiter vorn lässt die Figur ein Feld hüpfen, ein Tipp
+  // auf ein Feld dahinter eines zurück. Die Eule nennt das Feld. Fertig mit dem Daumen.
+  async geheAufBahn(name) {
+    this.fertig.style.display = '';
+    const st = this.steine[name];
+    const schritt = (d) => {
+      const feld = st.feld + d;
+      if (feld < 1 || feld > 10) return;
+      this.stelleStein(name, feld, 220);
+      this.eule.ruf(zahl(feld));
+    };
+    await this.warteAuf((hoere, ende) => {
+      for (const el of this.bahn.querySelectorAll('.feld')) {
+        hoere(el, () => {
+          const d = Number(el.dataset.feld) - st.feld;
+          if (d !== 0) schritt(Math.sign(d));
+        });
+      }
+      hoere(this.fertig, () => ende());
+      this.hilfe = async (soll) => schritt(soll != null && st.feld > soll ? -1 : 1);
+    });
+    this.fertig.style.display = 'none';
+    await this.warte(300);
+    return st.feld;
   }
 
   // Handlung: jedes Ding einmal antippen. beiTipp(k, schonMarkiert) meldet jeden Tipp.

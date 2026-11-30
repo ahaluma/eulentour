@@ -437,7 +437,7 @@ fragen['Z8·Pr'] = ({ zufall: z, raum }) => {
 // ---------- Z9 Eins mehr, eins weniger; Z16 Dazutun; Z17 Wegnehmen
 
 // Wählt Anfang, Veränderung und Ergebnis im Zahlenraum. Das Ergebnis ist mindestens eins.
-function rechnung(z, id, raum) {
+export function rechnung(z, id, raum) {
   const max = BEREICH[raum][1];
   if (id === 'Z9') {
     const dazu = muenze(z);

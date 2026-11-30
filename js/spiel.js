@@ -161,7 +161,7 @@ export class Spiel {
     try {
       if (q.form === 'A3') ok = (await s.waehleKarte(q.karten)) === q.richtig;
       else if (q.form === 'JN') ok = (await s.jaNein()) === q.richtig;
-      else if (q.form === 'A2') ok = (await (q.dinge ? s.waehleDing() : s.waehlePlatz())) === q.richtig;
+      else if (q.form === 'A2') ok = (await (q.waehle ? q.waehle(s) : q.dinge ? s.waehleDing() : s.waehlePlatz())) === q.richtig;
       else ok = await q.tu(s, e);
     } catch (fehler) {
       if (!(fehler instanceof Abbruch)) throw fehler;
