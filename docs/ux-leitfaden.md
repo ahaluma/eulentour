@@ -27,6 +27,8 @@ Die Zahlen hier sind Startwerte. Wir prüfen sie am ersten Prototyp mit echten K
 
 **Dinge bewegen geht immer auch ohne Ziehen.** Ein Tipp auf ein Ding bringt es an den naheliegenden Platz: der Keks auf den Teller der Eule, die Perle auf die Schnur. Gibt es mehrere mögliche Plätze, hebt der erste Tipp das Ding an (es leuchtet und wackelt), der zweite Tipp auf den Platz legt es ab. Ein Tipp daneben legt es zurück.
 
+**Regel: Was schon auf der Bühne steht, ist die Antwort.** Stehen die möglichen Antworten schon im Bild (die Felder der Zahlenbahn, Türme, Ketten), tippt das Kind dort und bekommt keine Karten darüber. Karten gibt es nur, wenn die Antwort nicht im Bild steht. Ausnahme: Ist die Bahn zugedeckt (Zahlenbahn im Kopf), bleiben es Karten.
+
 **Regel: Ziehen geht überall, wo ein Ding an einen Ort soll.** Zwei Ausnahmen: Die Spielfigur hüpft Feld für Feld, weil das Kind dabei mitzählt, und das Puzzleteil dreht sich durch Antippen. Bei Bildern, die sich ziehen lassen (Stöcke, Perlen im Vorrat), zählt ein Tipp erst beim Loslassen.
 
 **Ziehen ist großzügig.** Ein Ding, das ungefähr in der Nähe des Ziels losgelassen wird, springt an seinen Platz. Ein Ding, das irgendwo losgelassen wird, gleitet zurück.

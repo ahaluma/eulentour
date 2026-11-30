@@ -334,7 +334,7 @@ export class Spiel {
       // drei Bilder auf der Bühne statt drei Karten
       this.geholfen = true;
       await s.hilfe.nimmWeg(q.richtig);
-      e.ruf(`Eins davon ist es nicht. ${q.kurz}`);
+      e.ruf(`${s.hilfe?.satz ?? 'Eins davon ist es nicht.'} ${q.kurz}`);
     } else if (q.form === 'A3' && s.hilfe) {
       this.geholfen = true;
       await s.hilfe?.(q.richtig);

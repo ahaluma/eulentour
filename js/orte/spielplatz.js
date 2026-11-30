@@ -245,7 +245,9 @@ fragen['Z10·Vo'] = ({ zufall: z }) => {
   const m = zw(z, 1, 4);
   const n = zw(z, 1, 10 - m);
   return {
-    form: 'A3', ...optionen(n + m, [n + m + 1, n + m - 1]), kurz: `Ich würfle ${zahl(m)}. Wo lande ich?`,
+    // Auch hier tippt das Kind das Feld an, auf dem die Eule landet.
+    form: 'A3', richtig: n + m, kurz: `Ich würfle ${zahl(m)}. Wo lande ich?`,
+    waehle: (s, weg) => s.waehleFeld({ weg, bleiben: [n + m - 1, n + m + 1] }),
     async vor(s, e) {
       s.zeigeBahn({ eule: n });
       s.blase(m);
@@ -293,8 +295,9 @@ fragen['Z20·An'] = ({ zufall: z }) => {
   const n = zw(z, 1, 10);
   const zahlen = mische(z, [n, ...AEHNLICH[n]]);
   return {
-    form: 'A3', richtig: zahlen.indexOf(n), kurz: `Wo ist die ${gross(zahl(n))}?`,
-    karten: zahlen.map((k) => ({ bild: ziffer(k) })),
+    // Das Kind tippt das Feld auf der Bahn an. Karten darüber gäbe es doppelt: Die Zahlen stehen schon da.
+    form: 'A3', richtig: n, kurz: `Wo ist die ${gross(zahl(n))}?`,
+    waehle: (s, weg) => s.waehleFeld({ weg, bleiben: zahlen }),
     async vor(s, e) {
       s.zeigeBahn({});
       await e.sag(`Wo ist die ${gross(zahl(n))}?`);
