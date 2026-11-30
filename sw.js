@@ -1,0 +1,76 @@
+// Eulentour ohne Netz: Der Service Worker legt beim ersten Besuch alle Dateien
+// des Spiels ab. Mit Netz kommt jede Datei frisch vom Server und der Vorrat wird
+// dabei erneuert. Ohne Netz, oder wenn das Netz zu lange braucht, kommt sie aus
+// dem Vorrat. Ein Test prüft, dass die Liste vollständig ist.
+const VORRAT = 'eulentour-1';
+const GEDULD = 3000; // so lange wartet das Spiel auf das Netz
+const DATEIEN = [
+  './',
+  'index.html',
+  'css/spiel.css',
+  'inhalt/faehigkeiten.js',
+  'inhalt/fragen.js',
+  'inhalt/index.js',
+  'inhalt/orte/bauecke.js',
+  'inhalt/orte/perlen.js',
+  'inhalt/orte/picknick.js',
+  'inhalt/orte/spielplatz.js',
+  'inhalt/orte/teich.js',
+  'inhalt/orte/tisch.js',
+  'inhalt/orte/wuerfelspiel.js',
+  'inhalt/woerter.js',
+  'js/auswahl.js',
+  'js/bilder.js',
+  'js/buehne.js',
+  'js/einstufung.js',
+  'js/eule.js',
+  'js/lernstand.js',
+  'js/orte/bauecke.js',
+  'js/orte/perlen.js',
+  'js/orte/picknick.js',
+  'js/orte/spielplatz.js',
+  'js/orte/teich.js',
+  'js/orte/tisch.js',
+  'js/orte/wuerfelspiel.js',
+  'js/speicher.js',
+  'js/spiel.js',
+  'js/sprache.js',
+  'js/start.js',
+];
+
+self.addEventListener('install', (ev) => {
+  ev.waitUntil(
+    caches.open(VORRAT)
+      .then((c) => c.addAll(DATEIEN.map((d) => new Request(d, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener('activate', (ev) => {
+  ev.waitUntil(
+    caches.keys()
+      .then((namen) => Promise.all(namen.filter((n) => n !== VORRAT).map((n) => caches.delete(n))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+async function hole(anfrage) {
+  const vorrat = await caches.open(VORRAT);
+  // Die Seite selbst liegt nur einmal im Vorrat, egal mit welchen Parametern.
+  const schluessel = anfrage.mode === 'navigate' ? './' : anfrage;
+  const netz = fetch(anfrage).then((antwort) => {
+    if (antwort.ok) vorrat.put(schluessel, antwort.clone());
+    return antwort;
+  });
+  const gespart = await vorrat.match(schluessel);
+  if (!gespart) return netz;
+  netz.catch(() => {}); // läuft weiter und erneuert den Vorrat, wenn es noch klappt
+  const zuSpaet = new Promise((_, nein) => setTimeout(nein, GEDULD));
+  return Promise.race([netz, zuSpaet]).then((a) => (a.ok ? a : gespart), () => gespart);
+}
+
+self.addEventListener('fetch', (ev) => {
+  const { request } = ev;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  ev.respondWith(hole(request));
+});
