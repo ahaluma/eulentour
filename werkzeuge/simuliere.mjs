@@ -8,7 +8,7 @@
 import { inhalt } from '../inhalt/index.js';
 import {
   TAG, RANG, alleSchluessel, alterVon, vorstufen, teile, neuerStand, werte,
-  istGemeistert, beginneSitzung, beendeSitzung,
+  istGemeistert, beginneSitzung, beendeSitzung, merkeVorgemacht,
 } from '../js/lernstand.js';
 import { nachAlter, neueEinstufung } from '../js/einstufung.js';
 import { waehle, vorschlag } from '../js/auswahl.js';
@@ -18,6 +18,9 @@ export const ANNAHMEN = {
   sekunden: { H: 25, A3: 15, A2: 15, JN: 12 },
   sekundenNeueHandlung: 8,
   sekundenOrtswechsel: 10,
+  sekundenVormachen: 15,
+  vormachenWert: 2, // einmal Vormachen lehrt so viel wie so viele Fragen mit Rückmeldung
+  vormachen: true,
   raten: { H: 0.05, A3: 1 / 3, A2: 0.5, JN: 0.5 },
   flüchtigkeit: 0.03, // auch wer es kann, tippt manchmal daneben
   vergessenProTag: 0.003,
@@ -69,10 +72,13 @@ export function simuliere(kind, startwert = 1, annahmen = ANNAHMEN) {
     const sicher = Math.min(koennen[key] ** (1 + 0.25 * RANG[perspektive]), 1 - annahmen.flüchtigkeit);
     const richtig = zufall() < sicher + (1 - sicher) * annahmen.raten[form];
     // Lernen: Jede Frage mit Rückmeldung bringt etwas, mehr, wenn die Vorstufen sitzen.
-    const vor = vorstufen(inhalt, key);
-    const bereit = vor.every((v) => koennen[v] > 0.7);
-    koennen[key] += lernrate * (bereit ? 1 : 0.3) * (1 - koennen[key]);
+    lerne(key);
     return { richtig, sekunden: annahmen.sekunden[form] };
+  };
+
+  const lerne = (key, mal = 1) => {
+    const bereit = vorstufen(inhalt, key).every((v) => koennen[v] > 0.7);
+    for (let i = 0; i < mal; i += 1) koennen[key] += lernrate * (bereit ? 1 : 0.3) * (1 - koennen[key]);
   };
 
   const stand = neuerStand({ figur: 'test', alter: kind.alter });
@@ -80,7 +86,7 @@ export function simuliere(kind, startwert = 1, annahmen = ANNAHMEN) {
   const einstufung = neueEinstufung(inhalt, stand);
 
   const ergebnis = {
-    fertig: false, fragenBekannt: 0, proben: 0, sitzungen: 0, fragen: 0, richtig: 0, leereSitzungen: 0, zurueck: 0,
+    fertig: false, fragenBekannt: 0, vorgemacht: 0, proben: 0, sitzungen: 0, fragen: 0, richtig: 0, leereSitzungen: 0, zurueck: 0,
     sitzungenImZiel: 0, quoten: [], einstufungsFragen: 0, anfangsAngenommen, annahmeFalsch: 0,
     ersteZehn: { fragen: 0, richtig: 0 },
   };
@@ -130,6 +136,12 @@ export function simuliere(kind, startwert = 1, annahmen = ANNAHMEN) {
       }
       if (wahl.handlung !== handlung) zeit += annahmen.sekundenNeueHandlung;
       handlung = wahl.handlung;
+      if (wahl.vormachen && annahmen.vormachen) {
+        merkeVorgemacht(stand, wahl.key);
+        lerne(wahl.key, annahmen.vormachenWert);
+        zeit += annahmen.sekundenVormachen;
+        ergebnis.vorgemacht += 1;
+      }
       const warAngenommen = Boolean(stand.stand[wahl.key]?.angenommen);
       const a = antworte(wahl.key, wahl.perspektive);
       zeit += a.sekunden;
@@ -182,9 +194,9 @@ function median(werte) {
   return s.length ? s[Math.floor(s.length / 2)] : 0;
 }
 
-export function auswertung(laeufe = 30) {
+export function auswertung(laeufe = 30, annahmen = ANNAHMEN) {
   return KINDER.map((kind) => {
-    const e = Array.from({ length: laeufe }, (_, i) => simuliere(kind, i + 1));
+    const e = Array.from({ length: laeufe }, (_, i) => simuliere(kind, i + 1, annahmen));
     const m = (f) => median(e.map(f));
     return {
       kind: kind.name,
@@ -198,6 +210,7 @@ export function auswertung(laeufe = 30) {
       leer: m((x) => x.leereSitzungen),
       zurueck: m((x) => x.zurueck),
       proben: m((x) => x.proben),
+      vorgemacht: m((x) => x.vorgemacht),
       bekannt: m((x) => (x.fragen ? x.fragenBekannt / x.fragen : 0)),
       fragenBekannt: m((x) => x.fragenBekannt),
       angenommen: m((x) => x.anfangsAngenommen),

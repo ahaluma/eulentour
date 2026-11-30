@@ -122,6 +122,7 @@ Pro Kind (31):
       },
       gemeistert: false,                          // gesperrt und offen werden berechnet
       angenommen: false,                          // aus Einstufung, noch nicht gezeigt
+      vorgemacht: true,                           // die Eule hat es einmal gezeigt (E31)
       wiederholung: { stufe: 0, faellig: null }
     }
   }
@@ -140,6 +141,7 @@ Gespeichert werden nur die letzten acht Antworten pro Perspektive. Das hält den
 | **Ja/Nein** | Prüfen zählt nur mit, wenn schon zwei andere Perspektiven sicher sind. Hat die Fähigkeit nur zwei Perspektiven, genügt die andere. | E11 |
 | **Wiederholung** | Nach dem Meistern kommt die Fähigkeit nach 2, 7, 21 und 60 Tagen einmal kurz wieder. Gelingt sie, steigt die Stufe. Misslingt sie, kommt sie gleich noch einmal in einer anderen Lage, und der Abstand wächst diesmal nicht. Erst nach dem zweiten Fehler wird sie wieder offen, die Perspektive verliert „sicher“, und die Eule macht sie nicht mehr selbst. | E15, E16, E30, 25 |
 | **Angenommen** | Aus dem Alter, der Einstufung oder einer Schnellprobe. Zählt wie gemeistert, wird aber einmal nachgeprüft. Misslingt die Nachprüfung, ist die Fähigkeit sofort wieder offen. | E13, E28 |
+| **Vormachen** | Die Eule macht jede neue Fähigkeit einmal vor, bevor sie zum ersten Mal fragt. Nicht bei Schnellproben, Nachprüfungen und Wiederholungen. Nach einem Rückfall noch einmal. | E31 |
 | **Nicht geantwortet** | Zählt nicht. Weder richtig noch falsch. | 12 |
 | **Mit Hilfe geantwortet** | Hat die Eule den ersten Schritt vorgemacht, zählt eine richtige Antwort nicht als richtig, eine falsche nicht als falsch. | 12 |
 
@@ -192,7 +194,7 @@ Das Spiel führt eine laufende Erfolgsquote über die letzten zehn gewerteten An
 
 ### Schritt 4: Handlung wählen
 
-Die Ortsmaschine sucht die Handlung, die zur gewählten Frage führt, und bestimmt Zahlen und Dinge passend zum Zahlenraum. **Gemeisterte Teile macht die Eule selbst** (23, E16): Hat das Kind Z4 gemeistert, zählt die Eule die Kekse selbst ab, bevor sie fragt, wie viele übrig sind.
+Die Ortsmaschine sucht die Handlung, die zur gewählten Frage führt, und bestimmt Zahlen und Dinge passend zum Zahlenraum. **Ist die Fähigkeit neu, macht die Eule sie zuerst einmal vor** (E31): Die Auswahl meldet das mit, und die Ortsmaschine spielt dieselbe Handlung erst mit der Eule und dann mit dem Kind, mit anderen Zahlen. **Gemeisterte Teile macht die Eule selbst** (23, E16): Hat das Kind Z4 gemeistert, zählt die Eule die Kekse selbst ab, bevor sie fragt, wie viele übrig sind.
 
 ### Wenn ein Ort nichts mehr bietet
 

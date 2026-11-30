@@ -107,3 +107,20 @@ test('Schnellprobe nur bei sehr hoher Erfolgsquote und ohne bisherigen Fehler (E
   L.werte(inhalt, s, { key: 'A', perspektive: 'Ma', richtig: false, sitzung: 's1', jetzt: 0 });
   assert.deepEqual(proben(inhalt, s, inhalt.ort.eins).map((p) => p.key), ['C@3'], 'nach einem Fehler keine Probe mehr');
 });
+
+test('Die Eule macht Neues einmal vor, Proben und Nachprüfungen nicht (E31)', () => {
+  const s = neu();
+  const erste = waehle(inhalt, s, inhalt.ort.eins, ctx());
+  assert.equal(erste.art, 'neu');
+  assert.equal(erste.vormachen, true);
+  L.merkeVorgemacht(s, erste.key);
+  const zweite = waehle(inhalt, s, inhalt.ort.eins, ctx());
+  if (zweite.key === erste.key) assert.equal(zweite.vormachen, false);
+  const hoch = Array.from({ length: 10 }, (_, i) => ({ faehigkeit: `X${i}`, richtig: true, art: 'neu' }));
+  const probe = waehle(inhalt, neu(), inhalt.ort.eins, ctx({ verlauf: hoch }));
+  assert.equal(probe.art, 'probe');
+  assert.ok(!probe.vormachen);
+  const t = neu();
+  L.nimmAn(t, 'A');
+  assert.equal(waehle(inhalt, t, inhalt.ort.eins, ctx()).vormachen, false);
+});

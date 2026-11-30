@@ -188,6 +188,7 @@ export function werte(inhalt, stand, { key, perspektive, richtig, sitzung, jetzt
     e.gemeistert = false;
     e.angenommen = false;
     e.wiederholung = null;
+    e.vorgemacht = false; // die Eule zeigt es noch einmal (E31)
     e.perspektiven[perspektive] = [antwort];
     return { gewertet: true, ereignis: 'zurueck' };
   }
@@ -199,6 +200,18 @@ export function werte(inhalt, stand, { key, perspektive, richtig, sitzung, jetzt
     return { gewertet: true, ereignis: 'gemeistert' };
   }
   return { gewertet: true, ereignis: null };
+}
+
+// ---------- Vormachen (E31)
+
+// Die Eule macht jede neue Fähigkeit einmal vor, bevor sie zum ersten Mal fragt.
+export function brauchtVormachen(stand, key) {
+  const e = stand.stand[key];
+  return !e?.gemeistert && !e?.vorgemacht;
+}
+
+export function merkeVorgemacht(stand, key) {
+  eintrag(stand, key).vorgemacht = true;
 }
 
 function merke(e, perspektive, antwort) {

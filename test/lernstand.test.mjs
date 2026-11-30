@@ -160,3 +160,15 @@ test('Schnellprobe: falsch zählt als gewöhnliche falsche Antwort', () => {
   assert.equal(L.istGemeistert(s, 'A'), false);
   assert.deepEqual(s.stand.A.perspektiven.Vo, [{ r: 0, s: 's1' }]);
 });
+
+test('Vormachen: einmal pro neuer Fähigkeit, nach einem Rückfall noch einmal (E31)', () => {
+  const s = neu();
+  assert.equal(L.brauchtVormachen(s, 'A'), true);
+  L.merkeVorgemacht(s, 'A');
+  assert.equal(L.brauchtVormachen(s, 'A'), false);
+  for (const p of ['Ma', 'Er', 'Vo']) antworte(L, inhalt, s, 'A', p, ['s1', 's1', 's2']);
+  assert.equal(L.brauchtVormachen(s, 'A'), false, 'Gemeistertes wird nicht vorgemacht');
+  L.werte(inhalt, s, { key: 'A', perspektive: 'Vo', richtig: false, sitzung: 's3', jetzt: 3 * L.TAG });
+  L.werte(inhalt, s, { key: 'A', perspektive: 'Vo', richtig: false, sitzung: 's3', jetzt: 3 * L.TAG + 1 });
+  assert.equal(L.brauchtVormachen(s, 'A'), true);
+});

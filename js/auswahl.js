@@ -1,6 +1,6 @@
 // Auswahl: Welche Frage kommt als Nächstes? Liest Inhalt und Lernstand und
 // schreibt nichts (docs/bauplan.md, Abschnitt 6).
-import { RANG, schluessel, istOffen, istSicher, ruht } from './lernstand.js';
+import { RANG, schluessel, istOffen, istSicher, ruht, brauchtVormachen } from './lernstand.js';
 
 export const QUOTE_FENSTER = 10;
 export const QUOTE_HOCH = 0.9;
@@ -146,7 +146,10 @@ export function waehle(inhalt, stand, ort, ctx) {
   }
 
   const naechsteHandlung = handlung && auswahl.handlungen.includes(handlung) ? handlung : auswahl.handlungen[0];
-  return { ...auswahl, handlung: naechsteHandlung };
+  // Neues macht die Eule einmal vor, bevor sie fragt (E31). Proben, Nachprüfungen
+  // und Wiederholungen nicht: Dort soll das Kind zeigen, was es kann.
+  const vormachen = auswahl.art === 'neu' && brauchtVormachen(stand, auswahl.key);
+  return { ...auswahl, handlung: naechsteHandlung, vormachen };
 }
 
 function bester(liste, schluesselVon) {
