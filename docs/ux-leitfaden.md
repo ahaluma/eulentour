@@ -150,7 +150,17 @@ Start ──► Profil wählen ──► Karte ──► Ort ──► Karte ─
 
 ### Anlass einer Runde (Probe am Picknick)
 
-Eine Runde hat einen Grund und einen Abschluss, damit das Kind nicht nur Fragen beantwortet. Am Picknick sagt die Eule beim ersten Besuch „Wir machen ein Picknick! Gleich kommt der Bär. Hilfst du mir?“, und der Bär winkt dabei vom Hügel. Bei jedem weiteren Besuch sagt sie einmal je Sitzung nur „Gleich kommt der Bär!“. Endet die Sitzung am Picknick, sitzt der Bär mit auf der Decke, alle haben Kekse, und die Eule sagt „Der Bär ist da! Jetzt essen wir Kekse.“ Regeln: Der Anlass kommt einmal je Runde, nie vor jeder Frage. Während die Eule davon spricht, gibt es etwas zu sehen. Zwischen den Fragen bleibt es so knapp wie sonst. Grundlage: Lerninhalt in einer kleinen Geschichte hält Kinder bei der Sache (Hirsh-Pasek u. a. 2015). Die anderen sechs Orte haben noch keinen Anlass.
+Eine Runde hat einen Grund und einen Abschluss, damit das Kind nicht nur Fragen beantwortet. Die Geschichte dazu entsteht aus Bausteinen (`js/geschichte.js`), damit sie bei jedem Besuch neu klingt:
+
+| Baustein | Am Picknick | Anzahl |
+|---|---|---|
+| **Gast** | Bär, Hase, Einhorn, Dino, Katze, Roboter; nie die Figur des Kindes | 5 |
+| **Grund** | hat großen Hunger, hat heute Geburtstag, war lange wandern, bringt einen Ball mit, bringt Blumen mit | 5 |
+| **Schluss** | zwei je Grund, etwa „Alles Gute zum Geburtstag!“ oder „Wir feiern mit Keksen.“ | 2 |
+
+Das ergibt 50 Geschichten. Beim ersten Besuch sagt die Eule „Wir machen ein Picknick! Gleich kommt der Dino. Er war lange wandern. Hilfst du mir?“, und der Dino winkt mit seinem Rucksack vom Hügel. Bei jedem weiteren Besuch sagt sie einmal je Sitzung nur „Gleich kommt die Katze. Sie bringt Blumen mit.“ Endet die Sitzung am Picknick, sitzt der Gast mit seinem Mitbringsel auf der Decke, alle haben Kekse, und die Eule sagt den Schluss: „Die Katze ist da! Danke für die Blumen!“
+
+Regeln: Die Geschichte bleibt in einer Sitzung dieselbe. Gast und Grund sind andere als in der Sitzung davor. Der Anlass kommt einmal je Runde, nie vor jeder Frage. Während die Eule davon spricht, gibt es etwas zu sehen. Zwischen den Fragen bleibt es so knapp wie sonst. Ein neuer Baustein ist eine Zeile in `js/geschichte.js`, bei einem Mitbringsel dazu ein Bild in `js/bilder.js`. Grundlage: Lerninhalt in einer kleinen Geschichte hält Kinder bei der Sache (Hirsh-Pasek u. a. 2015). Die anderen sechs Orte haben noch keinen Anlass.
 
 ### Ende der Sitzung
 
