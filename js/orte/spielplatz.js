@@ -175,7 +175,7 @@ fragen['Z10·Ma'] = ({ zufall: z }) => {
   const n = zw(z, 1, 10 - m - 1);
   return {
     form: 'H', kurz: `Hüpf ${m === 1 ? 'ein Feld' : `${zahl(m)} Felder`} weiter.`,
-    soll: () => n + m,
+    soll: () => n + m, loesung: null,
     async vor(s, e) {
       s.zeigeBahn({ kind: n });
       s.zeigeKarten([{ punkte: m }]);

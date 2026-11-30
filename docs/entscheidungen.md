@@ -82,7 +82,7 @@ Die ersten Aufgaben eines Kindes springen in großen Schritten, bis der Stand ge
 
 **E17. Nichts lenkt ab.** Keine Punkte, Sterne, Münzen oder Animationen, die nichts mit der Aufgabe zu tun haben (6, 14). Freude kommt aus der Szene selbst: Die Eule isst die Kekse, die Brücke trägt, die Kette ist fertig.
 
-**E18. Rückmeldung zeigt, warum.** Nach einer richtigen Antwort bestätigt die Eule kurz. Nach einer falschen zeigt sie die Lösung, etwa indem sie gemeinsam mit dem Kind nachzählt (20). Kein Tadel, kein langes Erklären.
+**E18. Rückmeldung zeigt, warum.** Nach einer richtigen Antwort bestätigt die Eule kurz. Nach einer falschen zeigt sie die Lösung, etwa indem sie gemeinsam mit dem Kind nachzählt (20). Kein Tadel, kein langes Erklären. Seit 30.11.2026: Vor der Lösung gibt es bei drei Karten und bei Handlungen einen zweiten Versuch mit Hilfe; gewertet wird der erste. Die Lösung steht zusätzlich auf einem Schild, das die Eule hochhält.
 
 **E19. Eine gerade Zahlenreihe kommt ins Spiel.** Mindestens ein Ort hat eine gerade Bahn von 1 bis 10, auf der man mit Würfel oder Schritten vorankommt und beim Ziehen laut weiterzählt („fünf, sechs“), nicht vom Start an. Keine Kreisbahn. Begründung: Siegler & Ramani (Recherche 5.8).
 

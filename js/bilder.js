@@ -37,11 +37,11 @@ const ZEICHNUNG = {
     <ellipse cx="154" cy="160" rx="18" ry="44" fill="${f.dunkel}" transform="rotate(-8 154 160)"/>
     <ellipse cx="100" cy="170" rx="38" ry="46" fill="${f.hell}"/>
     <path d="M84 150 l8 8 l8 -8 M100 150 l8 8 l8 -8 M92 170 l8 8 l8 -8" fill="none" stroke="${f.koerper}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M46 52 L40 16 L78 40 Z M154 52 L160 16 L122 40 Z" fill="${f.dunkel}"/>
+    <g class="kopf"><path d="M46 52 L40 16 L78 40 Z M154 52 L160 16 L122 40 Z" fill="${f.dunkel}"/>
     <ellipse cx="100" cy="82" rx="62" ry="54" fill="${f.koerper}"/>
     <circle cx="74" cy="84" r="29" fill="${f.hell}"/><circle cx="126" cy="84" r="29" fill="${f.hell}"/>
     ${f.schlaeft ? `<path d="M62 86 q14 12 28 0 M110 86 q14 12 28 0" fill="none" stroke="${T}" stroke-width="5" stroke-linecap="round"/>` : auge(76, 84, 13) + auge(124, 84, 13)}
-    <path d="M90 98 L110 98 L100 116 Z" fill="${f.akzent}"/>
+    <path d="M90 98 L110 98 L100 116 Z" fill="${f.akzent}"/></g>
     <path d="M70 222 q8 -12 16 0 M114 222 q8 -12 16 0" fill="none" stroke="${f.akzent}" stroke-width="8" stroke-linecap="round"/>`,
 
   einhorn: (f) => `

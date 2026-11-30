@@ -51,6 +51,9 @@ export const SO_ANTWORTEST_DU = {
 };
 
 // Hat das Kind gehandelt und hält inne, erinnert die Eule an den Weiter-Knopf. Nur die ersten Male spricht sie dazu.
+// Einen zweiten Versuch gibt es bei drei Karten und bei Handlungen.
+export const zweiterVersuch = (q) => (q.form === 'A3' && !!q.karten && !q.waehle) || q.form === 'H';
+
 export const FERTIG_SATZ = 'Fertig? Dann tipp auf den Pfeil.';
 const FERTIG_SAGEN = 3;
 
@@ -164,7 +167,7 @@ export class Spiel {
     await this.macheVor(this.erzeuge('Z5·Ma', { raum: 3, n: 2, kind: this.kindBild, zufall: this.zufall }));
     while (!einstufung.fertig && !this.raus) {
       const n = einstufung.naechste();
-      const ok = await this.frage(this.erzeuge(n.frage, { raum: n.raum, n: n.n, kind: this.kindBild, zufall: this.zufall }));
+      const ok = await this.frage(this.erzeuge(n.frage, { raum: n.raum, n: n.n, kind: this.kindBild, zufall: this.zufall }), { zweiter: false });
       if (ok === null) return;
       einstufung.antwort(ok && !this.geholfen); // mit Hilfe gilt hier als noch nicht gekonnt
     }
@@ -207,14 +210,54 @@ export class Spiel {
   }
 
   // Ablauf einer Frage (UX 4). Meldet wahr, falsch oder null (nicht geantwortet).
-  async frage(q) {
+  // Nach dem ersten Fehler gibt es einen zweiten Versuch mit Hilfe, wo das etwas bringt:
+  // bei drei Karten (die falsche tritt zurück) und bei Handlungen (noch einmal von vorn).
+  // Bei zwei Möglichkeiten wäre der zweite Versuch nur das Gegenteil. Erst nach dem zweiten
+  // Fehler zeigt die Eule die Lösung. Für den Lernstand zählt nur der erste Versuch.
+  async frage(q, { zweiter = true } = {}) {
     const { s, eule: e } = this;
     s.leere();
     await q.vor(s, e);
     if (this.raus) return null;
-    s.dran(true);
     this.geholfen = false;
     this.fuehreEin(q);
+    const erster = await this.hoereAntwort(q);
+    if (erster === null || this.raus) return null;
+    const geholfen = this.geholfen;
+    let ok = erster;
+    if (!ok && zweiter && zweiterVersuch(q)) {
+      s.eulenkopf('schaut');
+      if (q.form === 'A3') {
+        await e.sag('Schau noch mal.');
+      } else {
+        await e.sag('Noch mal!');
+        if (this.raus) return null;
+        s.leere();
+        await q.vor(s, e);
+      }
+      if (this.raus) return null;
+      ok = await this.hoereAntwort(q, { weg: this.wahl, hilfe: true });
+      this.geholfen = geholfen;
+      if (ok === null || this.raus) return null;
+    }
+    if (ok) {
+      e.ton('richtig');
+      s.eulenkopf('nickt');
+    } else {
+      s.eulenkopf('schaut');
+      if (q.form === 'A3' && q.karten) s.zeigeKarte(q.richtig);
+      s.zeigeLoesung(q);
+    }
+    await q.nach(s, e, ok);
+    await s.warte(700);
+    return this.raus ? null : erster;
+  }
+
+  // Wartet auf eine Antwort. weg: die Karte, die schon falsch gewählt war; hilfe: Bei einer
+  // Handlung macht die Eule gleich den ersten Schritt vor.
+  async hoereAntwort(q, { weg = null, hilfe = false } = {}) {
+    const { s, eule: e } = this;
+    s.dran(true);
     const stille = this.achteAufStille(q);
     s.beiEule = () => e.ruf(q.kurz);
     s.beiFertigBereit = () => {
@@ -222,10 +265,21 @@ export class Spiel {
       gezeigt.klingel = (gezeigt.klingel ?? 0) + 1;
       if (gezeigt.klingel <= FERTIG_SAGEN && !this.nurZeigen) e.ruf(FERTIG_SATZ);
     };
+    if (hilfe && q.form === 'H') {
+      setTimeout(() => {
+        const kann = s.hilfe && (!s.hilfe.zeigt || [s.tipp].flat().some((i) => i != null));
+        if (!s.wartend || s.reif || !kann) return;
+        this.hilfeGegeben = null;
+        this.hilf(q);
+      }, 600);
+    }
     let ok;
+    this.wahl = null;
     try {
-      if (q.form === 'A3') ok = (await (q.waehle ? q.waehle(s) : s.waehleKarte(q.karten))) === q.richtig;
-      else if (q.form === 'JN') ok = (await s.jaNein()) === q.richtig;
+      if (q.form === 'A3') {
+        this.wahl = await (q.waehle ? q.waehle(s) : s.waehleKarte(q.karten, weg));
+        ok = this.wahl === q.richtig;
+      } else if (q.form === 'JN') ok = (await s.jaNein()) === q.richtig;
       else if (q.form === 'A2') ok = (await (q.waehle ? q.waehle(s) : q.dinge ? s.waehleDing() : s.waehlePlatz())) === q.richtig;
       else ok = await q.tu(s, e);
     } catch (fehler) {
@@ -236,15 +290,9 @@ export class Spiel {
     s.beiEule = () => {};
     s.beiFertigBereit = () => {};
     s.dran(false);
-    if (ok === null || this.raus) return null;
-    if (ok) e.ton('richtig');
-    else if (q.form === 'A3' && q.karten) s.zeigeKarte(q.richtig);
-    await q.nach(s, e, ok);
-    await s.warte(700);
-    return this.raus ? null : ok;
+    return ok;
   }
 
-  // Bei der ersten Frage jeder Antwortform zeigt die Eule, wie man antwortet. Danach nie wieder (UX 12).
   fuehreEin(q) {
     const art = antwortArt(q);
     const gezeigt = (this.stand.profil.gezeigt ??= {});
