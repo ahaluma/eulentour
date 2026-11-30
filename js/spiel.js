@@ -10,14 +10,24 @@ export const STILLE = { wiederholen: 6000, hilfe: 14000, frage: 34000, pause: 42
 
 // Welche Sitzung gilt jetzt? Eine offene läuft weiter, bis ihre Zeit um ist.
 // Meldet null, solange die Pause nach der letzten Sitzung noch läuft.
-export function sitzungsLage(stand, jetzt, dauer) {
+// Ohne Zeitlimit (Schalter im Elternbereich) gibt es keine Pause, und das Spiel
+// endet nicht von selbst. Nach jeder Sitzungslänge zählt eine neue Sitzung,
+// damit Meistern (zwei Sitzungen) und Wiederholungen weiter greifen.
+export function sitzungsLage(stand, jetzt, dauer, { zeitlimit = true } = {}) {
   const letzte = stand.sitzungen.at(-1);
   if (letzte && letzte.ende == null) {
-    if (jetzt - letzte.start < dauer) return { id: letzte.id, endeUm: letzte.start + dauer };
+    if (jetzt - letzte.start < dauer) return { id: letzte.id, endeUm: letzte.start + dauer, dauer, zeitlimit };
     letzte.ende = letzte.start + dauer;
   }
-  if (!sitzungErlaubt(stand, jetzt)) return null;
-  return { id: beginneSitzung(stand, jetzt), endeUm: jetzt + dauer };
+  if (zeitlimit && !sitzungErlaubt(stand, jetzt)) return null;
+  return { id: beginneSitzung(stand, jetzt), endeUm: jetzt + dauer, dauer, zeitlimit };
+}
+
+// Ohne Zeitlimit: Die Sitzung ist um, die nächste beginnt sofort.
+export function naechsteSitzung(stand, lage, jetzt) {
+  beendeSitzung(stand, jetzt);
+  lage.id = beginneSitzung(stand, jetzt);
+  lage.endeUm = jetzt + lage.dauer;
 }
 
 // Wie man antwortet: Das sagt die Eule bei der ersten Frage jeder Antwortform (UX 12).
@@ -68,6 +78,10 @@ export class Spiel {
       if (this.raus) return this.raus;
     }
     while (!this.raus) {
+      if (this.jetzt() >= this.lage.endeUm && this.lage.zeitlimit === false) {
+        naechsteSitzung(stand, this.lage, this.jetzt());
+        this.sichere();
+      }
       if (this.jetzt() >= this.lage.endeUm) {
         beendeSitzung(stand, this.jetzt());
         this.sichere();
