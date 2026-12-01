@@ -1,18 +1,40 @@
 // Speichert alles nur auf dem Gerät (Konzept 31).
+import { zieheUm } from './lernstand.js';
+
 const NAME = 'eulentour';
+// Unter diesem Namen bleibt eine Kopie, wenn das Laden etwas nicht versteht (docs/umsetzung.md, Abschnitt 8).
+export const ALT = 'eulentour-alt';
 
 export function leer() {
   return { version: 1, profile: [], einstellungen: { minuten: 10, untertitel: false, zeitlimit: true, lautstaerke: 1 } };
 }
 
+// Lädt die Daten und bringt jeden Lernstand auf die aktuelle Version (zieheUm). Was es nicht versteht,
+// wirft es nicht weg: Es legt den Text unverändert unter ALT ab, bevor es neu beginnt.
 export function lade(lager = globalThis.localStorage) {
+  let text = null;
   try {
-    const daten = JSON.parse(lager.getItem(NAME));
-    if (daten?.version === 1) return { ...leer(), ...daten, einstellungen: { ...leer().einstellungen, ...daten.einstellungen } };
+    text = lager.getItem(NAME);
+    if (text == null) return leer();
+    const daten = JSON.parse(text);
+    if (daten?.version === 1 && Array.isArray(daten.profile)) {
+      if (daten.profile.some((p) => p?.stand?.version !== 2)) bewahre(lager, text);
+      for (const p of daten.profile) zieheUm(p.stand);
+      return { ...leer(), ...daten, einstellungen: { ...leer().einstellungen, ...daten.einstellungen } };
+    }
   } catch {
-    // Unlesbarer Stand: neu beginnen.
+    // Unlesbarer Stand: unten bewahren und neu beginnen.
   }
+  if (text != null) bewahre(lager, text);
   return leer();
+}
+
+function bewahre(lager, text) {
+  try {
+    lager.setItem(ALT, text);
+  } catch {
+    // Kein Platz: Das Spiel läuft trotzdem weiter.
+  }
 }
 
 export function speichere(daten, lager = globalThis.localStorage) {

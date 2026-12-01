@@ -113,7 +113,7 @@ Pro Kind (31):
 
 ```js
 {
-  version: 1,
+  version: 2,                                     // Version 1 zieht beim Laden um (zieheUm)
   profil: {
     figur: "dino", alter: 4, angelegt: "2026-12-01",
     gezeigt: {                                    // was das Kind schon einmal gesehen oder gehört hat
@@ -127,16 +127,22 @@ Pro Kind (31):
     "Z14@5": {                                    // Fähigkeit@Zahlenraum
       perspektiven: {
         "Ma": [{ r: 1, s: "s3" }, { r: 1, s: "s3" }, { r: 0, s: "s5" }, { r: 1, s: "s5" }],
-        "Vo": [{ r: 1, s: "s5" }, { r: 0, s: "s5" }]   // r: richtig, s: Sitzung
-      },
+        "Vo": [{ r: 1, s: "s5" }, { r: 0, s: "2026-12-01", g: "T1", a: "k" }]
+      },                                          // r: richtig, s: Sitzung, g: Gewand (fehlt = "alt"),
+                                                  // a: "k" selbst korrigiert, "h" danach mit Hilfe
+      gelungen: ["alt", "T1"],                    // Gewänder mit mindestens einer richtigen Antwort
       gemeistert: false,                          // gesperrt und offen werden berechnet
       angenommen: false,                          // aus Einstufung, noch nicht gezeigt
       vorgemacht: true,                           // die Eule hat es einmal gezeigt (E31)
       wiederholung: { stufe: 0, faellig: null }
     }
-  }
+  },
+  tag: null,                                      // Tageszustand der neuen Welt (umsetzung.md 5.4)
+  welt: { bruecke: null, besuche: {}, kindWahlen: [], zuletzt: {}, laeufe: {} }   // bleibt über Tage
 }
 ```
+
+In der neuen Welt ist die Sitzung der Kalendertag (`tagVon`, D4); der alte Prototyp zählt bis zum Umschalten weiter `s1`, `s2` …. Versteht `lade` einen gespeicherten Stand nicht oder zieht es ihn um, legt es den Text vorher unverändert unter `eulentour-alt` ab.
 
 Gespeichert werden nur die letzten acht Antworten pro Perspektive. Das hält den Stand klein (unter 50 KB pro Kind).
 
@@ -146,7 +152,8 @@ Gespeichert werden nur die letzten acht Antworten pro Perspektive. Das hält den
 |---|---|---|
 | **Offen** | Alle Vorstufen sind gemeistert. Vorher ist die Fähigkeit gesperrt. | 22 |
 | **Perspektive sicher** | Drei der letzten vier Antworten richtig, und mindestens eine richtige Antwort lag in einer anderen Sitzung als die erste. Bei Ja/Nein und Auswahl aus zwei: vier der letzten fünf. | E14, E24 |
-| **Gemeistert** | Mindestens drei Perspektiven sicher, darunter Vorhersagen oder Anwenden. Bei den vier Abläufen und den zwei Blick-Fähigkeiten alle Perspektiven sicher. | E10, E25 |
+| **Gemeistert** | Mindestens drei Perspektiven sicher, darunter Vorhersagen oder Anwenden. Bei den vier Abläufen und den zwei Blick-Fähigkeiten alle Perspektiven sicher. In der neuen Welt zusätzlich: Die richtigen Antworten stammen aus zwei Gewändern, solange zwei gebaut sind, sonst aus einem (`gewaenderNoetig`). | E10, E25, welt.md, D3 |
+| **Selbst korrigiert** | Erst falsch, nach der Folge allein richtig. Zählt als falsch. Ist die Fähigkeit schon gemeistert, wackelt sie nicht und fällt nicht zurück; sie kommt am nächsten Tag wieder. | welt.md, D5, D6 |
 | **Ja/Nein** | Prüfen zählt nur mit, wenn schon zwei andere Perspektiven sicher sind. Hat die Fähigkeit nur zwei Perspektiven, genügt die andere. | E11 |
 | **Wiederholung** | Nach dem Meistern kommt die Fähigkeit nach 2, 7, 21 und 60 Tagen einmal kurz wieder. Gelingt sie, steigt die Stufe. Misslingt sie, kommt sie gleich noch einmal in einer anderen Lage, und der Abstand wächst diesmal nicht. Erst nach dem zweiten Fehler wird sie wieder offen, die Perspektive verliert „sicher“, und die Eule macht sie nicht mehr selbst. | E15, E16, E30, 25 |
 | **Angenommen** | Aus dem Alter, der Einstufung oder einer Schnellprobe. Zählt wie gemeistert, wird aber einmal nachgeprüft. Misslingt die Nachprüfung, ist die Fähigkeit sofort wieder offen. | E13, E28 |

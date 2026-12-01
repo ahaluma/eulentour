@@ -1,7 +1,7 @@
 // Lernstand: Was ein Kind sicher kann, was in Übung ist und was gemeistert ist.
 // Reine Rechenregeln ohne Bildschirm und ohne Speicher (docs/bauplan.md, Abschnitt 4).
 
-export const VERSION = 1;
+export const VERSION = 2;
 export const TAG = 24 * 60 * 60 * 1000;
 export const STUNDE = 60 * 60 * 1000;
 export const WIEDERHOLUNG_TAGE = [2, 7, 21, 60];
@@ -88,8 +88,37 @@ export function alleAbhaengigen(inhalt, key) {
 // ---------- Stand eines Kindes
 
 export function neuerStand(profil) {
-  return { version: VERSION, profil, sitzungen: [], stand: {} };
+  return { version: VERSION, profil, sitzungen: [], stand: {}, tag: null, welt: neueWelt() };
 }
+
+// Der Weltzustand, der über Tage bleibt (docs/umsetzung.md 5.4). Gefüllt wird er von js/tageszustand.js.
+export function neueWelt() {
+  return { bruecke: null, besuche: {}, kindWahlen: [], zuletzt: {}, laeufe: {} };
+}
+
+// Version 1 wird Version 2 (docs/umsetzung.md 5.3): Jede Antwort bekommt das Gewand 'alt', die
+// Sitzungs-IDs bleiben, Tageszustand und Weltzustand werden angelegt. Ein Stand der Version 2 bleibt,
+// wie er ist. Gibt den Stand zurück; er wird an Ort und Stelle geändert.
+export function zieheUm(stand) {
+  if (!stand || typeof stand !== 'object') return stand;
+  if (stand.version === 1 || stand.version == null) {
+    for (const e of Object.values(stand.stand ?? {})) {
+      for (const antworten of Object.values(e.perspektiven ?? {})) {
+        for (const a of antworten) a.g ??= ALT;
+      }
+      e.gelungen = [...gelungenIn({ stand: { x: e } }, 'x')];
+    }
+    stand.version = 2;
+  }
+  stand.sitzungen ??= [];
+  stand.stand ??= {};
+  if (stand.tag === undefined) stand.tag = null;
+  stand.welt ??= neueWelt();
+  return stand;
+}
+
+// Das Gewand von Antworten, die ohne Gewand gegeben wurden (alter Prototyp, D3).
+export const ALT = 'alt';
 
 export function eintrag(stand, key) {
   if (!stand.stand[key]) {
@@ -141,9 +170,37 @@ export function ruht(inhalt, stand, key, perspektive, sitzung) {
   return sitzungen.size === 1 && sitzungen.has(sitzung);
 }
 
-// Gemeistert (E10, E11, E25).
-export function erfuelltMeisterung(inhalt, stand, key) {
+// ---------- Gewänder (welt.md: „Sicher heißt: in zwei Gewändern“, D3)
+
+// Die Gewänder, in denen dieser Lernschritt mindestens einmal richtig beantwortet wurde.
+export function gelungenIn(stand, key) {
+  const e = stand.stand[key];
+  const menge = new Set(e?.gelungen ?? []);
+  for (const antworten of Object.values(e?.perspektiven ?? {})) {
+    for (const a of antworten) if (a.r) menge.add(a.g ?? ALT);
+  }
+  return menge;
+}
+
+// Aus wie vielen Gewändern die richtigen Antworten kommen müssen: zwei, aber nie mehr, als gebaut sind.
+// gebaut ist die Menge der gebauten Gewänder (etwa new Set(['P1', 'kekse'])). Ohne Angabe gilt eins,
+// damit der alte Prototyp und alte Aufrufe unverändert bleiben.
+export function gewaenderNoetig(inhalt, id, gebaut) {
+  if (!gebaut) return 1;
+  const vorhanden = [...(inhalt.gewaender?.[id] ?? [])].filter((g) => gebaut.has(g)).length;
+  return Math.max(1, Math.min(2, vorhanden));
+}
+
+// Wie oft das Kind einen Fehler nach der Folge selbst bemerkt hat (für den Elternbereich).
+export function merktSelbst(stand, key) {
+  const e = stand.stand[key];
+  return Object.values(e?.perspektiven ?? {}).flat().filter((a) => a.a === 'k').length;
+}
+
+// Gemeistert (E10, E11, E25), dazu in genug Gewändern (D3).
+export function erfuelltMeisterung(inhalt, stand, key, gebaut) {
   const { id } = teile(key);
+  if (gelungenIn(stand, key).size < gewaenderNoetig(inhalt, id, gebaut)) return false;
   const f = inhalt.faehigkeit[id];
   const sicher = (p) => f.perspektiven.includes(p) && istSicher(inhalt, stand, key, p);
   const ohnePruefen = f.perspektiven.filter((p) => p !== 'Pr' && sicher(p)).length;
@@ -155,11 +212,22 @@ export function erfuelltMeisterung(inhalt, stand, key) {
 }
 
 // Eine Antwort werten. Gibt zurück, was sich dadurch geändert hat.
-export function werte(inhalt, stand, { key, perspektive, richtig, sitzung, jetzt, mitHilfe = false, probe = false }) {
+//   gewand  das Gewand des Vorhabens (D2); ohne Angabe 'alt'
+//   art     'k' selbst korrigiert, 'h' falsch und danach mit Hilfe, sonst nichts (D5).
+//           Der erste Versuch zählt immer; art beschreibt nur, wie es danach weiterging.
+//   gebaut  Menge der gebauten Gewänder für die Regel „zwei Gewänder“ (D3)
+// Ohne gewand (alter Prototyp) bleibt das Feld weg; eine Antwort ohne g zählt überall als Gewand 'alt'.
+// So bleiben die gespeicherten Antworten des alten Prototyps genau wie bisher.
+export function werte(inhalt, stand, { key, perspektive, richtig, sitzung, jetzt, mitHilfe = false, probe = false, gewand, art, gebaut }) {
   // Hat die Eule den ersten Schritt vorgemacht, zählt die Antwort nicht (Konzept 12).
   if (mitHilfe) return { gewertet: false, ereignis: null };
   const e = eintrag(stand, key);
   const antwort = { r: richtig ? 1 : 0, s: sitzung };
+  if (gewand) antwort.g = gewand;
+  if (art && !richtig) antwort.a = art;
+  // Die Gewänder mit Gelingen merkt sich der Eintrag eigens, weil von jeder Perspektive nur die
+  // letzten Antworten bleiben.
+  if (richtig && !(e.gelungen ??= []).includes(gewand ?? ALT)) e.gelungen.push(gewand ?? ALT);
 
   // Schnellprobe (E28): Die schwerste Form gleich beim ersten Mal richtig.
   // Die Fähigkeit gilt als angenommen und wird in der nächsten Sitzung nachgeprüft.
@@ -179,6 +247,13 @@ export function werte(inhalt, stand, { key, perspektive, richtig, sitzung, jetzt
       merke(e, perspektive, antwort);
       return { gewertet: true, ereignis: 'bestaetigt' };
     }
+    // Selbst korrigiert (D6): Wer den Fehler an der Folge selbst bemerkt, kann es. Die Fähigkeit
+    // bleibt gemeistert und wackelt nicht; sie kommt am nächsten Tag in einem anderen Gewand wieder.
+    if (art === 'k' && !e.angenommen) {
+      e.wiederholung = { ...(e.wiederholung ?? { stufe: 0 }), faellig: jetzt + TAG };
+      merke(e, perspektive, antwort);
+      return { gewertet: true, ereignis: 'selbst' };
+    }
     // Zweite Chance (E30): Der erste Fehler bei etwas wirklich Gemeistertem
     // kann ein Vertipper sein. Die Fähigkeit kommt bald noch einmal.
     if (!e.angenommen && !e.wiederholung?.wackelt) {
@@ -194,7 +269,7 @@ export function werte(inhalt, stand, { key, perspektive, richtig, sitzung, jetzt
   }
 
   merke(e, perspektive, antwort);
-  if (erfuelltMeisterung(inhalt, stand, key)) {
+  if (erfuelltMeisterung(inhalt, stand, key, gebaut)) {
     e.gemeistert = true;
     e.wiederholung = { stufe: 0, faellig: jetzt + WIEDERHOLUNG_TAGE[0] * TAG };
     return { gewertet: true, ereignis: 'gemeistert' };
@@ -237,6 +312,12 @@ export function nimmZurueck(stand, key) {
 }
 
 // ---------- Sitzungen
+
+// Das Datum am Ort des Geräts, etwa "2026-11-30". In der neuen Welt ist es die Sitzung (D4).
+export function tagVon(ms) {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 // Eine neue Sitzung beginnt, wenn seit dem Ende der letzten eine Stunde vergangen ist.
 export function sitzungErlaubt(stand, jetzt) {

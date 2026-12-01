@@ -243,6 +243,7 @@ Jedes Vorhaben hat zusätzlich einen Eintrag `vorhaben['P1'] = { async aufbau(s,
 - `zieheUm(stand)`: Version 1 wird Version 2. Antworten bekommen `g: 'alt'`, Sitzungs-IDs bleiben, `tag` und `welt` werden angelegt. `js/speicher.js` ruft das beim Laden auf.
 - `gelungenIn(stand, key)`: Menge der Gewänder mit mindestens einer richtigen Antwort. Die Auswahl braucht sie.
 - Für den Elternbereich: `merktSelbst(stand, key)` zählt Antworten mit `a: 'k'` (Anzeige „merkt es selbst“ kommt in Paket 4f).
+- Umgesetzt in Paket 0b, mit zwei Abweichungen: Ohne `gewand` speichert `werte` kein Feld `g`, eine Antwort ohne `g` zählt überall als `'alt'` (so bleiben die Erwartungen der alten Tests unverändert, wie Paket 0b verlangt). Weil von jeder Perspektive nur acht Antworten bleiben, merkt sich der Eintrag die Gewänder mit Gelingen zusätzlich in `gelungen`. `werte` liefert bei selbst korrigiert und gemeistert das Ereignis `'selbst'`.
 
 ### 5.4 Tageszustand und Weltzustand: `js/tageszustand.js`
 
