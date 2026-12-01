@@ -4,6 +4,7 @@
 import { Abbruch } from './buehne.js';
 import { wuerfel } from './bilder.js';
 import { zahl, gross } from './sprache.js';
+import { tagVon } from './lernstand.js';
 
 const mische = (liste, zufall) => {
   const a = [...liste];
@@ -26,11 +27,8 @@ export function ladeEin(b, zufall = Math.random, tag = tagVon(Date.now())) {
   return erste || zufall() < 1 / 3;
 }
 
-// Das Datum am Ort des Geräts, etwa "2026-11-30".
-export function tagVon(ms) {
-  const d = new Date(ms);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+// Das Datum am Ort des Geräts: steht jetzt in js/lernstand.js (D4) und wird hier weitergereicht.
+export { tagVon };
 
 // Welches Spiel heute dran ist: jedes Mal ein anderes, in einer festen Reihenfolge je Kind.
 export function naechstesSpiel(b, zufall = Math.random) {
