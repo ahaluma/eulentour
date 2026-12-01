@@ -18,6 +18,7 @@ const DATEIEN = [
   'inhalt/orte/teich.js',
   'inhalt/orte/tisch.js',
   'inhalt/orte/wuerfelspiel.js',
+  'inhalt/welt.js',
   'inhalt/woerter.js',
   'js/auswahl.js',
   'js/baumhaus.js',

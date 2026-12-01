@@ -270,12 +270,13 @@ eulentour/
 │   ├── faehigkeiten.js
 │   ├── fragen.js
 │   ├── woerter.js            Mathe-Wortliste (E5)
+│   ├── welt.js               die neue Spielwelt: Plätze, Wege, 23 Vorhaben mit Schritten (welt.md)
 │   └── orte/
 │       ├── picknick.js
 │       └── …
 ├── entwurf/                  Entwürfe der Gestaltung zum Ansehen (docs/gestaltung.md)
 ├── werkzeuge/
-│   ├── pruefe-inhalt.mjs     jede Frage hat einen Ort, Vorstufen ohne Kreis
+│   ├── pruefe-inhalt.mjs     jede Frage hat einen Ort, Vorstufen ohne Kreis; prüft auch die Welt
 │   ├── simuliere.mjs         simulierte Kinder
 │   └── male-symbol.mjs       zeichnet das Symbol aus der Eule des Spiels
 ├── test/
@@ -283,6 +284,8 @@ eulentour/
 ```
 
 Der Service Worker (`sw.js`) ist gebaut. Der Ordner `ton/` mit echten Aufnahmen kommt mit Meilenstein 6.
+
+Die neue Spielwelt ([welt.md](welt.md)) bringt weitere Dateien. Welche das sind und in welcher Reihenfolge sie entstehen, steht im [Umsetzungsplan](umsetzung.md), Abschnitte 4 und 6. Bis Paket 4f bleiben die Dateien oben unverändert.
 
 ---
 

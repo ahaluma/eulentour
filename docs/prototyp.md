@@ -343,6 +343,12 @@ Das Spiel lässt sich wie eine App auf den Startbildschirm legen. Es startet dan
 
 Die Angaben stehen in `eulentour.webmanifest`, das Symbol in `symbol/`. `werkzeuge/male-symbol.mjs` zeichnet `symbol/eule.svg` aus der Eule des Spiels; die PNG-Dateien sind Abbilder davon in 180, 192 und 512 Pixeln. Auf dem iPhone legt jede so abgelegte App einen eigenen Speicher an: Ein Lernstand aus Safari wandert nicht mit.
 
+## Die neue Spielwelt im Bau
+
+Die neue Welt aus [welt.md](welt.md) wird nach dem [Umsetzungsplan](umsetzung.md) in Paketen gebaut. Bis Schritt 4 fertig ist, bleibt der Prototyp oben das Spiel, das Kinder sehen.
+
+- **Paket 0a (Welt als Daten):** Alle sieben Plätze und 23 Vorhaben mit ihren 133 Schritten stehen in `inhalt/welt.js`. `npm run pruefe` prüft sie mit: jede der 149 Fragen in einem Schritt, jede Fähigkeit in zwei Gewändern (die mit Zahlenräumen in jedem Raum), Zahl-Fähigkeiten an zwei Plätzen, Folgen, Zwillinge, Anlässe und Reihenfolgen. Spielbar ist davon noch nichts; für Kinder ändert sich nichts.
+
 ## Was noch fehlt
 
 Aus der Liste des Prototyps ist nichts mehr offen. Als Nächstes stehen an: der Test mit Kindern auf echten Geräten und die späteren Meilensteine aus dem Bauplan.
