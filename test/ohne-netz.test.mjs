@@ -13,7 +13,7 @@ function alle(ordner) {
 }
 
 test('Der Vorrat enthält jede Datei des Spiels', () => {
-  const noetig = ['index.html', 'eulentour.webmanifest', ...alle('css'), ...alle('inhalt'), ...alle('js'), ...alle('symbol')].sort();
+  const noetig = ['index.html', 'eulentour.webmanifest', ...alle('css'), ...alle('inhalt'), ...alle('js'), ...alle('symbol'), ...alle('schrift').filter((d) => d.endsWith('.woff2'))].sort();
   const fehlt = noetig.filter((d) => !liste.includes(d));
   assert.deepEqual(fehlt, [], 'Diese Dateien fehlen in DATEIEN in sw.js');
 });
@@ -26,6 +26,8 @@ test('Der Vorrat nennt nur Dateien, die es gibt', () => {
 
 test('Die Seite meldet den Service Worker an', () => {
   assert.match(readFileSync(new URL('js/start.js', wurzel), 'utf8'), /serviceWorker\.register\('sw\.js'\)/);
+  assert.match(readFileSync(new URL('js/quer/rahmen.js', wurzel), 'utf8'), /serviceWorker\.register\('sw\.js'\)/);
+  assert.match(readFileSync(new URL('index.html', wurzel), 'utf8'), /src="js\/weiche\.js"/);
 });
 
 test('Das Manifest nennt nur Symbole, die es gibt, und die Seite verweist darauf', () => {

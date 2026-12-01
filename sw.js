@@ -2,7 +2,7 @@
 // des Spiels ab. Mit Netz kommt jede Datei frisch vom Server und der Vorrat wird
 // dabei erneuert. Ohne Netz, oder wenn das Netz zu lange braucht, kommt sie aus
 // dem Vorrat. Ein Test prüft, dass die Liste vollständig ist.
-const VORRAT = 'eulentour-4';
+const VORRAT = 'eulentour-5';
 const GEDULD = 3000; // so lange wartet das Spiel auf das Netz
 const DATEIEN = [
   './',
@@ -58,6 +58,19 @@ const DATEIEN = [
   'symbol/eule-180.png',
   'symbol/eule-192.png',
   'symbol/eule-512.png',
+  'css/quer.css',
+  'js/weiche.js',
+  'schrift/fredoka.woff2',
+  'schrift/nunito.woff2',
+  'js/quer/buehne.js',
+  'js/quer/dinge.js',
+  'js/quer/eingabe.js',
+  'js/quer/figuren.js',
+  'js/quer/rahmen.js',
+  'js/quer/schaukasten.js',
+  'js/quer/sprechen.js',
+  'js/quer/werkzeug.js',
+  'js/quer/kulissen/wiese.js',
 ];
 
 self.addEventListener('install', (ev) => {

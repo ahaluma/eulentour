@@ -1,0 +1,151 @@
+/* Der Neubau im Querformat (docs/neubau.md, Abschnitt 3): ein Bilderbuch zum Mitspielen, warm und ruhig.
+   Die Szene füllt den ganzen Bildschirm, es gibt keinen Streifen. Maße und Farben aus der Eulenwiese quer. */
+@font-face{font-family:Fredoka;src:url(../schrift/fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Nunito;src:url(../schrift/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{color-scheme:light;--himmel:#9fd8ff;--tinte:#2b1a10;--gold:#f2b23a;--ring:#ffd23f;--karte:#fffaf0;--kartenrand:#e7d6b8;--papier:#FFFDF8;
+  --knopf:clamp(84px,22vh,124px);--rand-l:max(12px,env(safe-area-inset-left,0px));--rand-r:max(12px,env(safe-area-inset-right,0px));
+  --rand-o:max(10px,env(safe-area-inset-top,0px));--rand-u:max(12px,env(safe-area-inset-bottom,0px))}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounded,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#quer{position:fixed;inset:0;overflow:hidden;background:var(--himmel)}
+#buehne{position:absolute;inset:0}
+#szene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+
+/* Oben links spricht die Eule, oben rechts antwortet der Spieler. */
+#blase{position:absolute;top:var(--rand-o);left:max(16px,env(safe-area-inset-left,0px));width:min(600px,46%);background:#fff;border-radius:26px;padding:12px 20px 14px;
+  font:600 clamp(16px,2.3vw,24px)/1.3 Fredoka,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;box-shadow:0 4px 0 #0001;min-height:56px;display:flex;align-items:center;gap:12px;opacity:0;transition:opacity .25s;pointer-events:none}
+#blase.an{opacity:1}
+#blase .wer{flex:none;width:44px;height:44px}
+#blase .wer svg{width:100%;height:100%;display:block}
+#blase .txt{flex:1}
+#antwortfeld{position:absolute;top:var(--rand-o);right:0;width:50%;padding:0 var(--rand-r) 0 8px;display:flex;justify-content:center;pointer-events:none}
+#antworten{display:flex;justify-content:center;align-items:center;gap:clamp(8px,1.4vw,16px);pointer-events:auto}
+#antworten.zeigt{pointer-events:none}
+#antworten.zeigt>:not(.gewaehlt){opacity:.45}
+
+/* Karten: oben das Punktbild, darunter die Ziffer. */
+.karte{appearance:none;border:4px solid var(--kartenrand);background:var(--karte);border-radius:22px;width:clamp(86px,14vw,116px);height:clamp(108px,16vw,128px);display:grid;grid-template-rows:1fr auto;place-items:center;padding:8px 6px 6px;cursor:pointer;
+  font:700 32px/1 Fredoka,ui-rounded,system-ui,sans-serif;color:var(--tinte);box-shadow:0 5px 0 var(--kartenrand);transition:transform .12s,opacity .3s}
+.karte:active{transform:translateY(3px);box-shadow:0 2px 0 var(--kartenrand)}
+.karte svg{width:72px;height:60px}
+.karte.gewaehlt{border-color:var(--gold);background:#fff1c7;transform:translateY(-6px)}
+
+/* Passt, passt nicht und weiter: rund, gleich groß, wie im bisherigen Spiel. Der Abstand der Mittelpunkte
+   der Daumen ist das 2,6-Fache des Radius, also liegt zwischen den Kreisen das 0,3-Fache des Durchmessers. */
+.kreis{appearance:none;border:0;background:none;padding:0;width:var(--knopf);height:var(--knopf);cursor:pointer;border-radius:50%;transition:transform .15s,opacity .3s,box-shadow .3s;flex:none}
+.kreis svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 0 #0002)}
+.kreis:active{transform:scale(.94)}
+.kreis+.kreis{margin-left:calc(var(--knopf)*.3 - clamp(8px,1.4vw,16px))}
+.kreis.ruft{box-shadow:0 0 0 calc(var(--knopf)*.1) #FFD23F;animation:ruf 1.2s ease-in-out infinite}
+@keyframes ruf{50%{box-shadow:0 0 0 calc(var(--knopf)*.16) #FFD23F99}}
+
+/* Drei Papierknöpfe in den Ecken. */
+.papier{appearance:none;position:absolute;bottom:var(--rand-u);width:48px;height:48px;border-radius:13px;background:var(--papier);border:2px solid rgba(47,52,64,.15);box-shadow:0 2px 0 #0001;display:grid;place-items:center;cursor:pointer;padding:0;z-index:3}
+.papier svg{width:26px;height:26px}
+.papier[aria-pressed=false] .an,.papier[aria-pressed=true] .aus{display:none}
+#ton{left:var(--rand-l)}
+#elternKnopf{right:var(--rand-r);opacity:.75}
+#vollbild{right:calc(var(--rand-r) + 58px)}
+#hinweis{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);background:var(--tinte);color:#fff;font:600 16px Nunito,system-ui,sans-serif;padding:10px 16px;border-radius:14px;z-index:4;max-width:calc(100% - 32px);text-align:center}
+
+/* Start: Die Eltern tippen den Namen ein, wählen Alter und Spielzeit. */
+#start{position:absolute;inset:0;display:grid;place-items:center;background:#0006;z-index:5;padding:12px;overflow:auto}
+.tafel{background:#fff8e8;border-radius:28px;padding:20px 26px 22px;width:min(560px,100%);box-shadow:0 10px 0 #0002;user-select:text}
+.tafel h1{font:700 clamp(30px,6vh,48px)/1.05 Fredoka,ui-rounded,system-ui,sans-serif;margin:0 0 4px;color:#5a3a22;text-align:center}
+.tafel p{margin:0 0 10px;text-align:center}
+.tafel label,.tafel .frage{display:block;font-weight:800;color:#6b5a45;margin:10px 0 4px;font-size:15px}
+.tafel input{width:100%;font:600 22px/1.2 Fredoka,ui-rounded,system-ui,sans-serif;padding:10px 14px;border-radius:14px;border:3px solid var(--kartenrand);background:#fff;color:var(--tinte)}
+.tafel input:focus{outline:none;border-color:var(--gold)}
+.wahl{display:flex;gap:8px;flex-wrap:wrap}
+.wahl button{appearance:none;flex:1;min-width:56px;min-height:48px;border-radius:14px;border:3px solid var(--kartenrand);background:#fff;font:600 18px/1 Fredoka,ui-rounded,system-ui,sans-serif;color:var(--tinte);cursor:pointer}
+.wahl button[aria-pressed=true]{border-color:var(--gold);background:#fff1c7}
+.gross{appearance:none;display:block;margin:16px auto 0;border:4px solid #3a8f2f;background:#7dd36a;color:#173d12;border-radius:999px;padding:14px 30px;font:700 22px/1 Fredoka,ui-rounded,system-ui,sans-serif;cursor:pointer;box-shadow:0 5px 0 #3a8f2f;min-height:60px}
+.gross:active{transform:translateY(3px);box-shadow:0 2px 0 #3a8f2f}
+.gross:disabled{opacity:.45;cursor:default}
+.klein{appearance:none;border:0;background:none;color:#6b5a45;font:700 15px Nunito,system-ui,sans-serif;text-decoration:underline;cursor:pointer;display:block;margin:12px auto 0;min-height:44px}
+
+/* Eltern-Blick: eine Seitenleiste von rechts. */
+#eltern{position:absolute;top:0;right:0;bottom:0;width:min(460px,94vw);background:#fff;z-index:6;overflow:auto;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:-8px 0 0 #0001;font-size:15px;user-select:text}
+#eltern h2{font:700 24px/1.1 Fredoka,ui-rounded,system-ui,sans-serif;margin:0 0 4px}
+#eltern h3{font:700 17px/1.2 Fredoka,ui-rounded,system-ui,sans-serif;margin:18px 0 6px}
+#eltern .zu{position:static;float:right}
+#eltern table{width:100%;border-collapse:collapse;font-size:14px}
+#eltern td,#eltern th{text-align:left;padding:4px 6px;border-bottom:1px solid #eee;vertical-align:top}
+#eltern .leise{color:#6b5a45;font-size:13px}
+
+/* In der Szene */
+.tipp{cursor:pointer}
+.zieh{cursor:grab;touch-action:none}
+.fig{cursor:pointer}
+.ring{fill:none;stroke:var(--ring);stroke-width:6;opacity:.9;animation:puls 1.2s ease-in-out infinite;pointer-events:none}
+.ring.gewaehlt{stroke:#f08a24;stroke-width:10}
+@keyframes puls{50%{stroke-width:12;opacity:.5}}
+.leuchten{fill:var(--ring);opacity:.55;animation:leucht .9s ease-in-out;pointer-events:none}
+@keyframes leucht{0%,100%{opacity:0}40%{opacity:.6}}
+.lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blinz 5s infinite}
+.g2 .lid{animation-delay:1.7s}.g3 .lid{animation-delay:3.1s}.g4 .lid{animation-delay:.8s}.g5 .lid{animation-delay:2.4s}.g6 .lid{animation-delay:4.1s}
+@keyframes blinz{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.atmen{animation:atmen 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes atmen{50%{transform:scaleY(1.025)}}
+.kopf{transform-box:fill-box;transform-origin:50% 100%;transition:transform .3s}
+.denkt .kopf{transform:rotate(-9deg)!important}
+.stutzt>g{animation:stutz .3s ease-out}
+@keyframes stutz{40%{transform:translateY(-8px) scaleY(1.04)}}
+.mampf .kopf{animation:nick .35s ease-in-out 4 alternate}
+.nickt .kopf{animation:nick .25s ease-in-out 4 alternate}
+@keyframes nick{to{transform:translateY(5px) rotate(3deg)}}
+.mund{transform-box:fill-box;transform-origin:50% 0}
+.spricht .mund{animation:mund .22s ease-in-out infinite alternate}
+@keyframes mund{to{transform:scaleY(1.55) translateY(1px)}}
+.fl{transform-box:fill-box}
+.fl.l{transform-origin:100% 20%}.fl.r{transform-origin:0 20%}
+.flattert .fl.l{animation:flattern .18s ease-in-out infinite alternate}
+.flattert .fl.r{animation:flatternr .18s ease-in-out infinite alternate}
+@keyframes flattern{to{transform:rotate(-38deg)}}
+@keyframes flatternr{to{transform:rotate(38deg)}}
+.winkt>g{animation:winken .27s ease-in-out 4 alternate}
+@keyframes winken{to{transform:translateY(-14px)}}
+.falter{animation:flug 14s ease-in-out infinite}
+@keyframes flug{25%{transform:translate(120px,-60px)}50%{transform:translate(260px,10px)}75%{transform:translate(110px,50px)}}
+.punkt{animation:huepf 1s infinite;transform-box:fill-box}
+.punkt:nth-child(2){animation-delay:.15s}.punkt:nth-child(3){animation-delay:.3s}
+@keyframes huepf{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.falter,.atmen,.lid,.ring,.punkt,.kreis.ruft{animation:none}}
+
+/* Schaukasten (?quer=buehne) */
+#schauKnopf{left:calc(var(--rand-l) + 58px);width:auto;min-width:92px;padding:0 12px;font:600 15px/1 Fredoka,ui-rounded,system-ui,sans-serif;color:var(--tinte)}
+#schauListe{position:absolute;left:var(--rand-l);bottom:calc(var(--rand-u) + 56px);display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border-radius:16px;background:var(--papier);border:2px solid rgba(47,52,64,.15);box-shadow:0 4px 0 #0002;z-index:4}
+#schauListe button{appearance:none;min-height:44px;min-width:96px;padding:0 12px;border-radius:11px;background:#fff;border:2px solid var(--kartenrand);font:600 15px/1 Fredoka,ui-rounded,system-ui,sans-serif;color:var(--tinte);cursor:pointer}
+#schauListe button[aria-pressed=true]{border-color:var(--gold);background:#fff1c7}
+
+/* Flacher Bildschirm (Handy quer) */
+@media (max-height:520px){
+  .karte{height:84px;width:84px;font-size:24px;border-radius:18px;padding:4px 4px 5px}.karte svg{width:52px;height:40px}
+  #blase{font-size:17px;padding:8px 14px;min-height:0;border-radius:20px}#blase .wer{width:34px;height:34px}
+  .papier{width:42px;height:42px;border-radius:11px}#vollbild{right:calc(var(--rand-r) + 50px)}
+  #schauKnopf{left:calc(var(--rand-l) + 50px)}#schauListe{bottom:calc(var(--rand-u) + 48px)}#schauListe button{min-height:40px}
+  .tafel{padding:12px 20px 14px}.tafel h1{font-size:26px}.tafel p{display:none}.tafel label,.tafel .frage{margin-top:6px}.tafel input{font-size:19px;padding:7px 12px}.gross{margin-top:10px;min-height:50px;padding:10px 24px;font-size:19px}
+  .zweispaltig{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+}
+
+/* Hochkant gehalten: Die ganze Seite dreht sich um 90 Grad. Es gibt keine zweite Anordnung. In der gedrehten
+   Seite ist die Höhe des Bilds die Breite des Geräts, darum rechnen die Größen hier mit vw. */
+@media (orientation:portrait){
+  :root{--knopf:clamp(84px,22vw,124px)}
+  #quer{inset:auto;top:0;left:100vw;width:100vh;height:100vw;width:100dvh;transform-origin:0 0;transform:rotate(90deg)}
+  #blase{font-size:clamp(16px,2.3vh,24px)}
+  .karte{width:clamp(86px,14vh,116px);height:clamp(108px,16vh,128px)}
+  #antworten{gap:clamp(8px,1.4vh,16px)}
+  .kreis+.kreis{margin-left:calc(var(--knopf)*.3 - clamp(8px,1.4vh,16px))}
+  #eltern{width:min(460px,94vh)}
+}
+@media (orientation:portrait) and (max-width:520px){
+  .karte{height:84px;width:84px;font-size:24px;border-radius:18px;padding:4px 4px 5px}.karte svg{width:52px;height:40px}
+  #blase{font-size:17px;padding:8px 14px;min-height:0;border-radius:20px}#blase .wer{width:34px;height:34px}
+  .papier{width:42px;height:42px;border-radius:11px}#vollbild{right:calc(var(--rand-r) + 50px)}
+  #schauKnopf{left:calc(var(--rand-l) + 50px)}#schauListe{bottom:calc(var(--rand-u) + 48px)}#schauListe button{min-height:40px}
+  .tafel{padding:12px 20px 14px}.tafel h1{font-size:26px}.tafel p{display:none}.tafel label,.tafel .frage{margin-top:6px}.tafel input{font-size:19px;padding:7px 12px}.gross{margin-top:10px;min-height:50px;padding:10px 24px;font-size:19px}
+  .zweispaltig{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+}

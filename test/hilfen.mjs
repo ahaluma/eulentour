@@ -133,3 +133,131 @@ export function testSchritte(log) {
     };
   };
 }
+
+// ---------- Neubau: die Attrappe der Bühne im Querformat (docs/neubau.md, Abschnitt 4)
+
+// Hat genau die Methoden aus SCHNITTSTELLE in js/quer/buehne.js. Sie erledigt jede Bewegung sofort, schreibt
+// jeden Aufruf ins Protokoll und liefert Antworten aus einer Liste. Dazu führt sie ein kleines Modell der
+// Szene, damit Tests die Lage prüfen können:
+//   protokoll    [{ m: 'geheZu', a: ['hase', 'sitz:hase'] }, …]
+//   gesprochen   [{ figur, text, pitch, rate }]   welche Figur mit welchen Werten gesprochen hat
+//   wo           { hase: 'sitz:hase', eule: 'vorrat:teller' }   wo jede Figur steht
+//   dinge        [{ art, nr, ort, traeger }]      ort: wo es liegt; traeger: wer es gerade hält
+//   vorrat       { teller: 3 }
+// antworten: der Reihe nach für karten, daumen, weiter, tippe und ziehe. Ist die Liste leer, kommt null
+// (der Spieler tut nichts). Eine Funktion in der Liste bekommt (methode, argumente) und liefert die Antwort.
+import { SCHNITTSTELLE, GESTEN } from '../js/quer/buehne.js';
+import { stimmeVon } from '../js/stimmen.js';
+import { fuerOhr } from '../js/quer/sprechen.js';
+import { FIG } from '../js/quer/figuren.js';
+
+export function attrappeQuer(antworten = []) {
+  const offen = [...antworten];
+  const b = {
+    protokoll: [], gesprochen: [], wo: {}, sitz: {}, dinge: [], vorrat: {}, offen: {}, station: null, blase: null, antwortfeld: null,
+    rufe: (m) => b.protokoll.filter((p) => p.m === m).map((p) => p.a),
+    liegtAuf: (ort) => b.dinge.filter((d) => d.ort === ort && !d.traeger),
+    restAntworten: () => offen.length,
+  };
+  const figur = (wer) => {
+    if (!(wer in b.wo)) throw new Error(`Die Figur ist nicht auf der Bühne: ${wer}`);
+  };
+  const sprich = (wer, satz) => {
+    figur(wer);
+    b.gesprochen.push({ figur: wer, text: fuerOhr(satz), ...stimmeVon(wer) });
+  };
+  const frage = (m, a) => {
+    b.antwortfeld = m;
+    if (!offen.length) return null;
+    const w = offen.shift();
+    return typeof w === 'function' ? w(m, a) : w;
+  };
+  let nr = 0;
+  const neuesDing = (art, ort) => {
+    const d = { art, nr: (nr += 1), ort, traeger: null, heim: null };
+    b.dinge.push(d);
+    return d;
+  };
+  const tu = {
+    zeigeStation(kulisse) {
+      Object.assign(b, { wo: {}, sitz: {}, dinge: [], vorrat: {}, offen: {}, station: kulisse?.id ?? kulisse?.LAYOUT?.id ?? null, blase: null, antwortfeld: null });
+    },
+    setzeFigur(id, sitz, { draussen = false } = {}) {
+      if (!FIG[id]) throw new Error(`Unbekannte Figur: ${id}`);
+      b.sitz[id] = sitz;
+      b.wo[id] = draussen ? 'aus' : `sitz:${id}`;
+    },
+    stelleVorrat(art, n, ort = art === 'keks' ? 'dose' : 'vorrat') {
+      b.vorrat[art] = n;
+      if (ort === 'dose') b.offen.dose ??= false;
+    },
+    raeumeAntworten() { b.antwortfeld = null; },
+    geheZu(wer, ort) { figur(wer); b.wo[wer] = ort; },
+    fliegeZu(wer, ort) {
+      if (wer !== 'eule') throw new Error(`Nur die Eule fliegt, nicht: ${wer}`);
+      figur(wer);
+      b.wo[wer] = ort;
+    },
+    schaue(wer) { figur(wer); },
+    geste(wer, art) {
+      figur(wer);
+      if (!GESTEN.includes(art)) throw new Error(`Unbekannte Geste: ${art}`);
+    },
+    nimm(wer, ding) {
+      figur(wer);
+      let d = ding;
+      if (typeof ding === 'string') {
+        if (!(b.vorrat[ding] > 0)) throw new Error(`Kein Vorrat mehr: ${ding}`);
+        b.vorrat[ding] -= 1;
+        d = neuesDing(ding, null);
+      } else if (d.ort?.startsWith('vorrat:')) b.vorrat[d.art] -= 1;
+      d.heim = d.ort;
+      d.ort = null;
+      d.traeger = wer;
+      return d;
+    },
+    trage(wer, ding, ort) {
+      const d = typeof ding === 'string' || ding.traeger !== wer ? tu.nimm(wer, ding) : ding;
+      b.wo[wer] = ort;
+      return d;
+    },
+    lege(ding, ort) {
+      if (ding.ort?.startsWith('vorrat:') && !ding.traeger) b.vorrat[ding.art] -= 1;
+      ding.heim = ding.traeger ? ding.heim : ding.ort;
+      ding.traeger = null;
+      ding.ort = ort;
+      if (typeof ort === 'string' && ort.startsWith('vorrat:')) b.vorrat[ort.split(':')[1]] = (b.vorrat[ort.split(':')[1]] ?? 0) + 1;
+    },
+    rutscheZurueck(ding) {
+      ding.ort = ding.heim;
+      ding.traeger = null;
+    },
+    leuchte() {},
+    oeffne(behaelter, auf = true) {
+      if (!(behaelter in b.offen)) throw new Error(`Kein Behälter: ${behaelter}`);
+      b.offen[behaelter] = auf;
+    },
+    sag(satz) {
+      sprich('eule', satz);
+      b.blase = satz;
+    },
+    gastSagt(wer, satz) { sprich(wer, satz); },
+    denkt(wer) { figur(wer); },
+    stille() { b.blase = null; },
+    zeigeTipp() {},
+    zaehleLaut(orte) { return orte.length; },
+    karten: (zahlen, o) => frage('karten', [zahlen, o]),
+    daumen: (o) => frage('daumen', [o]),
+    weiter: (o) => frage('weiter', [o]),
+    tippe: (ziele, o) => frage('tippe', [ziele, o]),
+    ziehe: (dinge, ziele, o) => frage('ziehe', [dinge, ziele, o]),
+  };
+  for (const m of SCHNITTSTELLE) {
+    if (!tu[m]) throw new Error(`Der Attrappe fehlt die Methode ${m}`);
+    b[m] = async (...a) => {
+      b.protokoll.push({ m, a });
+      return tu[m](...a);
+    };
+  }
+  return b;
+}
