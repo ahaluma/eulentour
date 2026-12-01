@@ -115,10 +115,10 @@ test('P1: Die Sitze liegen auseinander, auch mit vier Gästen', () => {
 });
 
 test('P1: Die Eule sagt, wer keinen hat, und der Anlass passt zur Zahl der Gäste', () => {
-  assert.equal(keinerSatz(['hase'], 'Teller'), 'Oh, der Hase hat keinen Teller.');
-  assert.equal(keinerSatz(['kind'], 'Becher'), 'Oh, du hast keinen Becher.');
-  assert.equal(keinerSatz(['eule'], 'Becher'), 'Oh, ich habe keinen Becher.');
-  assert.equal(keinerSatz(['baer', 'hase'], 'Teller'), 'Oh, zwei haben keinen Teller.');
+  assert.equal(keinerSatz(['hase'], 'Teller'), 'Der Hase hat keinen Teller.');
+  assert.equal(keinerSatz(['kind'], 'Becher'), 'Du hast keinen Becher.');
+  assert.equal(keinerSatz(['eule'], 'Becher'), 'Ich habe keinen Becher.');
+  assert.equal(keinerSatz(['baer', 'hase'], 'Teller'), 'Zwei haben keinen Teller.');
   const einer = neueLage({ lauf: { gaeste: ['baer'] }, raum: 5 });
   const drei = neueLage({ lauf: { gaeste: ['baer', 'hase', 'katze'] }, raum: 5 });
   const spaeter = neueLage({ lauf: { gaeste: ['baer'] }, raum: 3, schritte: ['P1.klingel'] });

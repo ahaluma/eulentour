@@ -102,7 +102,7 @@ export async function heim(s, e) {
 // Nach dem Heimgehen lädt die Eule manchmal ins Baumhaus ein (E33). Das Kind darf ablehnen; ohne Antwort
 // geht es nicht hinein.
 export async function einladen(s, e) {
-  await e.sag('Psst! Spielst du mit mir im Baumhaus?');
+  await e.sag('Ich habe eine Idee. Spielst du mit mir im Baumhaus?');
   const genug = setTimeout(() => s.wartend?.abbrechen(), STILLE.frage);
   let ja = false;
   try {

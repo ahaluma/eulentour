@@ -1,5 +1,5 @@
 // Speichert alles nur auf dem Gerät (Konzept 31).
-import { zieheUm } from './lernstand.js';
+import { zieheUm, istNeubauStand, VERSION_NEUBAU } from './lernstand.js';
 
 const NAME = 'eulentour';
 // Unter diesem Namen bleibt eine Kopie, wenn das Laden etwas nicht versteht (docs/umsetzung.md, Abschnitt 8).
@@ -42,5 +42,36 @@ export function speichere(daten, lager = globalThis.localStorage) {
     lager.setItem(NAME, JSON.stringify(daten));
   } catch {
     // Kein Speicher (privater Modus): Das Spiel läuft weiter, merkt sich aber nichts.
+  }
+}
+
+// ---------- Neubau (docs/neubau.md, Abschnitt 7): eigener Schlüssel, der alte wird nie gelesen.
+
+export const NAME_NEUBAU = 'eulentour-v3';
+
+export function leerNeubau() {
+  return { version: VERSION_NEUBAU, profile: [], einstellungen: { ...leer().einstellungen } };
+}
+
+// Lädt nur Stände der Version 3. Alles andere zählt wie „kein Stand“: Der Neubau beginnt leer.
+export function ladeNeubau(lager = globalThis.localStorage) {
+  try {
+    const daten = JSON.parse(lager.getItem(NAME_NEUBAU) ?? 'null');
+    if (daten?.version !== VERSION_NEUBAU || !Array.isArray(daten.profile)) return leerNeubau();
+    return {
+      ...leerNeubau(),
+      profile: daten.profile.filter((p) => istNeubauStand(p?.stand)),
+      einstellungen: { ...leerNeubau().einstellungen, ...daten.einstellungen },
+    };
+  } catch {
+    return leerNeubau();
+  }
+}
+
+export function speichereNeubau(daten, lager = globalThis.localStorage) {
+  try {
+    lager.setItem(NAME_NEUBAU, JSON.stringify(daten));
+  } catch {
+    // Kein Speicher: Das Spiel läuft weiter, merkt sich aber nichts.
   }
 }

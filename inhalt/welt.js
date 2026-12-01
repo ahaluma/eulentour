@@ -116,7 +116,7 @@ export default {
     {
       id: 'P2b', name: 'Naschen und Nachschub', platz: 'picknick', gewand: 'kekse', zwilling: ['H1'],
       raeume: [3, 5, 10], gaeste: [0, 4],
-      anlass: ['Psst, ich nasche ein bisschen. Zum Glück gibt es Nachschub.', 'Die Keksdose hat einen Deckel. Da ist Nachschub drin.'],
+      anlass: ['Ich nasche ein bisschen. Zum Glück gibt es Nachschub.', 'Die Keksdose hat einen Deckel. Da ist Nachschub drin.'],
       reihenfolgen: [
         ['P2b.einer', 'P2b.nascht', 'P2b.dazu', 'P2b.dose'],
         ['P2b.dose', 'P2b.dazu', 'P2b.nascht', 'P2b.einer'],
@@ -412,7 +412,7 @@ export default {
     {
       id: 'W1', name: 'Brücke bauen', platz: 'bach', gewand: 'W1', zwilling: ['P5'],
       gaeste: [0, 4],
-      anlass: ['Oh, das Hochwasser hat Steine weggespült. Ich hole den Werkzeugkasten.', 'Die Brücke bekommt ein neues Stück. Hier ist der Bauplan.'],
+      anlass: ['Das Hochwasser hat Steine weggespült. Ich hole den Werkzeugkasten.', 'Die Brücke bekommt ein neues Stück. Hier ist der Bauplan.'],
       eltern: {
         satz: 'Nach Plan bauen übt Muster, Formen und Messen auf einmal.',
         vorschlag: 'Bauen Sie mit Klötzen nach einem gezeichneten Plan und fragen Sie: „Welcher Stein kommt jetzt?“',

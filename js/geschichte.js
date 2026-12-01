@@ -20,6 +20,16 @@ export const GAESTE = {
   roboter: ['der Roboter', 'den Roboter', 'er'],
 };
 
+// Die Gäste des Neubaus (docs/neubau.md, Abschnitt 7). Der Spieler ist dort immer der Dino. Das alte Spiel
+// behält bis Paket Q12 seine Liste oben.
+export const GAESTE_NEUBAU = {
+  hase: GAESTE.hase,
+  baer: GAESTE.baer,
+  igel: ['der Igel', 'den Igel', 'er'],
+  fuchs: ['der Fuchs', 'den Fuchs', 'er'],
+};
+const ALLE_GAESTE = { ...GAESTE, ...GAESTE_NEUBAU };
+
 // Die Bausteine jedes Orts. Die Engine darunter ist für alle Orte dieselbe; ein neuer Ort oder ein neuer
 // Baustein ist nur eine Zeile hier.
 //   gleich: der Abschluss kommt gleich am Anfang (Picknick: erst essen alle zusammen, dann geht der Gast)
@@ -128,7 +138,7 @@ const mische = (liste, zufall) => {
 
 // Setzt den Gast in einen Satz ein.
 function setze(satz, gast) {
-  const [wer, wen, er] = GAESTE[gast];
+  const [wer, wen, er] = ALLE_GAESTE[gast];
   const sein = er === 'sie' ? 'ihr' : 'sein';
   const teile = { wer, Wer: gross(wer), wen, er, Er: gross(er), sein, Sein: gross(sein) };
   return satz.replace(/\{(\w+)\}/g, (_, k) => teile[k]);
@@ -137,8 +147,9 @@ function setze(satz, gast) {
 // Wählt die Geschichte für den nächsten Besuch eines Orts. figurId: die Figur des Kindes; letzte: die
 // Geschichte vom letzten Besuch dieses Orts (oder nichts). Die beiden Reihenfolgen werden beim ersten Mal
 // gemischt und dann behalten, an jedem Ort eigene.
-export function waehleGeschichte({ ort = 'picknick', figurId, letzte = null, zufall = Math.random }) {
-  const gaeste = Object.keys(GAESTE).filter((g) => g !== figurId);
+// alle: die Liste, aus der die Gäste kommen (im Neubau Object.keys(GAESTE_NEUBAU)).
+export function waehleGeschichte({ ort = 'picknick', figurId, letzte = null, zufall = Math.random, alle = Object.keys(GAESTE) }) {
+  const gaeste = alle.filter((g) => g !== figurId);
   const gruende = Object.keys(ORTE[ort].was);
   const passt = (folge, alle) => Array.isArray(folge) && folge.length === alle.length && alle.every((x) => folge.includes(x));
   const weiter = letzte && passt(letzte.gastFolge, gaeste) && passt(letzte.grundFolge, gruende);

@@ -63,12 +63,12 @@ export function sitze(personen) {
 
 const name = (p) => (p === 'eule' ? 'ich' : p === 'kind' ? 'du' : GAESTE[p][0]);
 
-// „Oh, der Bär hat keinen Teller.“ Die Folge sagt nur, was man sieht.
+// „Der Bär hat keinen Teller.“ Die Folge sagt nur, was man sieht.
 export function keinerSatz(liste, art) {
-  if (liste.length !== 1) return `Oh, ${zahl(liste.length)} haben keinen ${art}.`;
+  if (liste.length !== 1) return `${gross(zahl(liste.length))} haben keinen ${art}.`;
   const p = liste[0];
   const verb = p === 'eule' ? 'habe' : p === 'kind' ? 'hast' : 'hat';
-  return `Oh, ${name(p)} ${verb} keinen ${art}.`;
+  return `${gross(name(p))} ${verb} keinen ${art}.`;
 }
 
 // Der Anlass mit den Namen der Gäste, die schon da sind. Ist es einer, heißt es „hat“ statt „haben“.
@@ -585,7 +585,7 @@ schritte['P1.loeffel'] = (ctx) => {
     const zeige = async (s, e, ok) => {
       if (gezeigt) return;
       gezeigt = true;
-      if (sagt !== ist && !ok) await e.sag(`Oh, ich habe mich vertan. Er liegt ${SEITE[ist]}.`);
+      if (sagt !== ist && !ok) await e.sag(`Ich habe mich vertan. Er liegt ${SEITE[ist]}.`);
       else await e.sag(`${ok ? 'Ja, er' : 'Schau, er'} liegt ${SEITE[ist]}.`);
     };
     return {
@@ -745,7 +745,7 @@ vorhaben.P1 = {
     for (const p of lage.da) s.lege(ESSEN(p), 1, { art: 'kuchen' });
     await e.sag('Guten Appetit!');
     await Promise.all(lage.da.map((p) => s.iss(ESSEN(p), 1, sitz[p].mund)));
-    await e.sag('Mmh, lecker!');
+    await e.sag('Das ist lecker!');
   },
 };
 
@@ -908,14 +908,14 @@ schritte['P2a.noch'] = (ctx) => {
 
 // P2b Naschen und Nachschub
 schritte['P2b.einer'] = ausFrage(() => 'Schau genau hin.');
-schritte['P2b.nascht'] = ausFrage(() => 'Psst, ich nasche ein bisschen.');
+schritte['P2b.nascht'] = ausFrage(() => 'Ich nasche ein bisschen.');
 schritte['P2b.dazu'] = ausFrage(() => 'Aus der Dose gibt es Nachschub.');
 schritte['P2b.dose'] = ausFrage(() => 'In der Dose sind schon welche.');
 
 // P2c Kekse vor Krümel verstecken
 schritte['P2c.drunter'] = ausFrage(() => 'Schnell, Krümel kommt!');
 schritte['P2c.schauen'] = ausFrage(() => 'Krümel schleicht herum.');
-schritte['P2c.verrutscht'] = ausFrage(() => 'Oh, die Kekse sind verrutscht.');
+schritte['P2c.verrutscht'] = ausFrage(() => 'Die Kekse sind verrutscht.');
 schritte['P2c.lueften'] = ausFrage(() => 'Ich lüfte die Serviette kurz.');
 
 // P2d Zwei Teller für später
@@ -968,12 +968,12 @@ function keksSzene(id, offen) {
       s.zeigeAbschluss();
       await e.sag('Jetzt essen wir.');
       await s.esseKekse();
-      await e.sag('Mmh, lecker!');
+      await e.sag('Das ist lecker!');
     },
   };
 }
 
-const anteil = (a, b) => (b > a ? 'Du hast ja auch mehr Hunger.' : a > b ? 'Oh, so viele für mich. Danke!' : 'Gleich viele für uns.');
+const anteil = (a, b) => (b > a ? 'Du hast ja auch mehr Hunger.' : a > b ? 'So viele für mich. Danke!' : 'Gleich viele für uns.');
 
 vorhaben.P2a = {
   ...keksSzene('P2a', {

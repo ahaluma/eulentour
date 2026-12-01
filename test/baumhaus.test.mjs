@@ -171,7 +171,7 @@ test('Perlen klauen: zwei Runden, jeder klaut zweimal, Sterne für richtiges Mer
       const ausgang = await spieleBaumhaus({ s, e, name: 'perlen', zufall, kette });
       ausgaenge[ausgang] += 1;
       assert.equal(log.filter((x) => x === 'Wie viele Perlen habe ich geklaut?').length, 2);
-      assert.equal(log.filter((x) => /^Hm\. Hast du (eine Perle|[^ ]+ Perlen) geklaut\?$/.test(x)).length, 2);
+      assert.equal(log.filter((x) => /^Hast du (eine Perle|[^ ]+ Perlen) geklaut\?$/.test(x)).length, 2);
       const sterneKind = log.filter((x) => x.endsWith('Ein Stern für dich!')).length;
       const sterneEule = log.filter((x) => x.endsWith('Ein Stern für mich.')).length;
       eulenTreffer += sterneEule;
@@ -233,7 +233,7 @@ test('Einladung am Ende der Sitzung: Die Eule fragt, und das Kind darf ablehnen'
     const spiel = Object.assign(Object.create(Spiel.prototype), { s, eule: { sag: async (t) => log.push(t) }, stand: { profil: { baumhaus: { tag } } }, sichere() {}, zufall: () => 0.99, jetzt: () => jetzt });
     return [await spiel.ladeInsBaumhaus(), log, spiel.stand.profil.baumhaus.tag];
   };
-  assert.deepEqual(await probiere('2026-11-29', true), [true, ['Psst! Spielst du mit mir im Baumhaus?'], '2026-11-30']);
-  assert.deepEqual(await probiere('2026-11-29', false), [false, ['Psst! Spielst du mit mir im Baumhaus?'], '2026-11-30']);
+  assert.deepEqual(await probiere('2026-11-29', true), [true, ['Ich habe eine Idee. Spielst du mit mir im Baumhaus?'], '2026-11-30']);
+  assert.deepEqual(await probiere('2026-11-29', false), [false, ['Ich habe eine Idee. Spielst du mit mir im Baumhaus?'], '2026-11-30']);
   assert.deepEqual(await probiere('2026-11-30', true), [false, [], '2026-11-30'], 'heute schon gespielt, und der Zufall sagt nein');
 });
