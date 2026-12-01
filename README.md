@@ -21,7 +21,7 @@ Die Herleitung, in dieser Reihenfolge:
 9. [Gestaltungsleitfaden](docs/gestaltung.md): wie es aussieht und klingt, mit Entwürfen in `entwurf/`
 10. [Simulation](docs/simulation.md): ob die Regeln tragen
 11. [Prototyp](docs/prototyp.md): was schon spielbar ist und wie man es ausprobiert
-12. [Entwurf der neuen Spielwelt](docs/welt.md): eine Kreuzung, vier Orte, 23 Vorhaben statt einzelner Fragen (noch nicht gebaut)
+12. [Entwurf der neuen Spielwelt](docs/welt.md): eine Kreuzung, vier Orte, 23 Vorhaben statt einzelner Fragen (im Bau: die Welt steht als Daten in `inhalt/welt.js`)
 13. [Umsetzungsplan](docs/umsetzung.md): wie die neue Spielwelt in Arbeitspaketen gebaut wird
 
 Dazu das [Review vom 30.11.2026](docs/review-2026-11-30.md) vor dem ersten Code und das [Review von Konzept und Leitfäden gegen das Spiel](docs/review-produkt.md).

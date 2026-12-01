@@ -189,7 +189,9 @@ Regeln für die Daten:
 - **`zwilling`** ist gegenseitig: Steht H1 bei P1, steht P1 bei H1. Feste Paare aus `welt.md`: Essen auf der Wiese (P1, P2a bis P2d) und H1; P4 und H2; W1 und P5; P6 und H3.
 - Die Tabellen in `welt.md` (Die 23 Vorhaben, Kekse teilen, Zuhause, Große Zahlen, Abdeckung) sind die Quelle. Wo die Abdeckungstabelle eine Perspektive nennt, die in der Vorhaben-Tabelle nicht ausdrücklich steht, legst du dafür einen Schritt an, der zum Anlass passt. Wo sie „alle“ sagt, bekommt jede Perspektive der Fähigkeit eine Variante.
 
-`inhalt/index.js` ergänzt: `inhalt.welt`, `inhalt.vorhaben[id]`, `inhalt.schritt[id]` (mit Rückverweis `vorhaben`), `inhalt.gewaender[faehigkeitId]` (Menge der Gewänder), `inhalt.platz[id]`.
+- **Weitere Felder** (in Paket 0a dazugekommen, alle beschrieben am Kopf von `inhalt/welt.js`): `was` am Schritt (was in der Welt passiert, für Menschen), `verdeckt` und `kommen` für die beiden Zustände, `teil` und `stufe` nur am Bach (D16). Raum 20 steht nur an Schritten mit Z21. Ein Vorhaben ohne Zahlen hat kein `raeume`. Platzhalter im Anlass sind `{Gast}` und `{Gaeste}` und nur erlaubt, wenn das Vorhaben mindestens einen Gast braucht.
+
+`inhalt/index.js` ergänzt: `inhalt.welt`, `inhalt.vorhaben[id]`, `inhalt.schritt[id]` (mit Rückverweis `vorhaben`, der ID des Vorhabens), `inhalt.gewaender[faehigkeitId]` (Menge der Gewänder), `inhalt.platz[id]`.
 
 ### 5.2 Ein Schritt im Code: `js/vorhaben/*.js`
 
@@ -393,7 +395,7 @@ Jedes Paket nennt, was gebaut wird, welche Dateien es berührt und woran man erk
   5. `zwilling` ist gegenseitig; Zwillinge liegen an verschiedenen Plätzen oder sind als Paar in `welt.md` genannt.
   6. Jedes Vorhaben hat Platz (oder `ueberall`), mindestens zwei Anlässe (D16), Elterntext, mindestens zwei Schritte ohne `nurFolge` und höchstens einen Platz. Schritt-IDs sind eindeutig und beginnen mit der Vorhaben-ID.
   7. Jeder Ort hat mindestens drei Vorhaben (U1 zählt an jedem Ort mit), damit die Abwechslung am Platz (D16) nie an der Auswahl scheitert. `reihenfolgen` enthalten nur Schritte des Vorhabens und jede Reihenfolge enthält alle Schritte mit `noetig`.
-  8. Für jede Fähigkeit und jeden Raum gibt es ein Vorhaben, in dem ein Kind-Schritt möglich ist, **ohne** dass derselbe Tag den Zwilling braucht (kein Lernziel hängt nur an einem Zwillingspaar, das sich gegenseitig sperrt).
+  8. Für jede Fähigkeit und jeden Raum gibt es ein Vorhaben, in dem ihr Schritt von selbst kommt, nicht nur als Folgefrage. (Geändert in Paket 0a: Die ursprüngliche Fassung verlangte, dass kein Lernziel nur an einem Zwillingspaar hängt. Das widerspricht `welt.md`, wo M2 bis M7 genau an W1 und P5 hängen. Unkritisch, weil sich Zwillinge nur am selben Tag sperren und Meistern ohnehin mehrere Tage braucht.)
   9. Die Ausgabe nennt je Fähigkeit die Gewänder, damit die Tabelle „Abdeckung“ in `welt.md` aus dem Skript nachgezogen werden kann.
 - `test/welt.test.mjs` ruft `pruefeWelt` auf der echten Welt und auf einer kleinen kaputten Welt auf (jede Regel hat einen Test, der sie auslöst). `test/hilfen.mjs` bekommt `kleineWelt()`.
 - Doku: `docs/welt.md` Abschnitt Abdeckung aus der Ausgabe des Skripts nachziehen, wo sie abweicht. `README.md` und `docs/bauplan.md` Abschnitt 9 verweisen auf `welt.md` und diesen Plan.

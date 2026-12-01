@@ -303,50 +303,51 @@ Wenn das Kind gerade Prüfen lernt, vertut sich die Eule in etwa der Hälfte der
 
 ## Abdeckung des Fragenkatalogs
 
-Alle 39 Fähigkeiten sind abgedeckt, jede Perspektive aus dem Fragenkatalog hat mindestens ein Vorhaben, und jede Fähigkeit hat mindestens zwei Gewänder. Geprüft habe ich das von Hand gegen `docs/fragen.md`; beim Bau sollte es wie heute ein Skript prüfen (`werkzeuge/pruefe-inhalt.mjs`).
+Alle 39 Fähigkeiten sind abgedeckt, jede Perspektive aus dem Fragenkatalog hat mindestens ein Vorhaben, und jede Fähigkeit hat mindestens zwei Gewänder, die mit Zahlenräumen in jedem Raum. Das prüft `npm run pruefe` aus `inhalt/welt.js`. Die Tabelle ist die Ausgabe von `node werkzeuge/pruefe-inhalt.mjs --abdeckung` (Stand Paket 0a); bei Abweichungen gelten die Daten. Die Keks-Vorhaben P2a bis P2d zählen zusammen als ein Gewand.
 
 | Fähigkeit | Perspektiven (Katalog) | Vorhaben | Gewänder |
 | --- | --- | --- | --- |
-| Z1 Mengen grob vergleichen | Ma Er Vo Pr | P2 alle; T1 Er (in welcher Bucht sind mehr Enten?) | 2 |
-| Z2 Kleine Mengen auf einen Blick | Er Pr | T1 Er; S3 Er, Pr | 2 |
-| Z3 Zahlwortreihe | Ma Pr | P2 Ma, Pr; K1 Pr | 2 |
-| Z4 Eins-zu-eins zählen | Ma Pr | P1 Ma; P2 Ma, Pr; T1 Ma; K1 Pr | 3 |
-| Z5 Anzahl geben | Ma Pr An | P2 Ma, Pr; P1, T1, S2 An; B2 Ma | 4 |
-| Z6 Anzahl bestimmen | Er Vo Pr An | K1 Er; P2 Vo, Pr; P1 Vo; T1 An | 4 |
-| Z7 Anzahl bleibt gleich | Er Vo Pr | P2 alle; S1 Er, Pr; T1 Er | 3 |
-| Z8 Mengen genau vergleichen | Ma Er Vo Pr An | P1 Ma, Pr, An; P2 Er, Vo; T1 An; B2 Er | 4 |
-| Z9 Eins mehr | Ma Er Vo Pr An | P2 Ma, Er, Vo, Pr; K1 Er; P1 An | 3 |
+| Z1 Mengen grob vergleichen | Ma Er Vo Pr | P2a alle; T1 Er | 2 |
+| Z2 Kleine Mengen auf einen Blick | Er Pr | P2c Er; S3 alle; T1 Er | 3 |
+| Z3 Zahlwortreihe | Ma Pr | K1 Pr; P2a alle; P6 Ma | 3 |
+| Z4 Eins-zu-eins zählen | Ma Pr | K1 Pr; P1 Ma; P2a alle; P6 Ma; T1 Ma | 5 |
+| Z5 Anzahl geben | Ma Pr An | P1 An; P2a Ma, Pr; S2 An; T1 An; H1 An; H3 An; B2 Ma | 7 |
+| Z6 Anzahl bestimmen | Er Vo Pr An | K1 Er; P1 Vo; P2c Vo, Pr; P6 Er; T1 Er, An; H1 Vo; H3 Er | 7 |
+| Z7 Anzahl bleibt gleich | Er Vo Pr | P2c alle; S1 Er, Pr; T1 Er | 3 |
+| Z8 Mengen genau vergleichen | Ma Er Vo Pr An | P1 Ma, Pr, An; P2a Er, Vo; P6 Er; T1 An; H1 An; H3 An; B2 Er | 7 |
+| Z9 Eins mehr, eins weniger | Ma Er Vo Pr An | K1 Er; P1 An; P2b Ma, Er, Vo, Pr; P6 Er; H1 An | 5 |
 | Z10 Zahlenbahn | Ma Er Vo Pr An | S3 alle; W1 Er, An | 2 |
 | Z11 Ordnungszahlen | Ma Er Pr An | S1 Ma, Er, Pr; S2 An; T1 Er; W1 Er | 4 |
-| Z12 Gerecht verteilen | Ma Er Vo Pr An | P2 alle; S2 Ma, Vo; T1 An; S4 Pr | 4 |
-| Z13 Strukturiert erfassen | Er Pr | S3; W1 Stufe 3; P2 Er | 3 |
-| Z14 Zerlegen | Ma Er Vo Pr An | P2 Ma, Er, Vo, Pr; T1 An | 2 |
-| Z15 Fehlender Teil | Er Vo Pr An | P2 Er, Vo, Pr; P1 An; T1 Vo, An; B1 Er; B2 An | 3 |
-| Z16 Dazutun | Ma Er Vo Pr An | P2 Ma, Er, Vo, Pr; K1, S1, T1 An | 4 |
-| Z17 Wegnehmen | Ma Er Vo Pr An | P2 Ma, Er, Vo, Pr; K1, S1, T1 An; B2 Vo | 4 |
-| Z18 Weiterzählen | Ma Vo An | P2 Ma, Vo; S3 An | 2 |
-| Z19 Unterschied | Ma Er Vo Pr An | P2 Ma, Er, Vo, Pr; P1, T1 An; B2 Er | 3 |
-| Z20 Ziffern (Erweiterung) | Ma Er Pr An | S2 Er, An; S3 Ma, An; W1 Stufe 3 Pr | 3 |
-| Z21 Zählen bis 20 (Erweiterung) | Ma Pr | T1 Ma (große Schar); W1 Pr (lange Brücke) | 2 |
-| M1 Sortieren | Ma Er Pr An | P4 alle; B1 Ma, Er, An; W1 Er | 3 |
-| M2 Muster nachlegen | Ma Pr | W1; P5 | 2 |
-| M3 AB fortsetzen | Ma Er Vo Pr | W1; P5; S2 Er, Vo | 3 |
-| M4 Lücke und Fehler | Ma Er Pr An | W1 Ma, Er, Pr; P5 alle (An = anderes Material) | 2 |
-| M5 Längere Muster | Ma Er Vo Pr | W1; P5 | 2 |
-| M6 Muster übertragen | Ma Pr An | W1; P5 | 2 |
-| M7 Musterkern | Ma Er Pr An | W1; P5 | 2 |
-| R1, R2 Lage | Ma Er Pr An | U1 alle; B1 Ma; P4 Ma | 3 |
-| R3 Links und rechts (Erweiterung) | Ma Er Pr An | P1 Ma, Er, Pr; K1 An | 2 |
-| R4 Formen erkennen | Er Pr An | W1 Er, Pr; P4 Er, An | 2 |
-| R5 Formen zusammensetzen | Ma Vo Pr An | W1 Ma, Vo, Pr, An (Lücke nur als Umriss); P4 Ma, Vo | 2 |
-| R6 Gleich, nur gedreht | Ma Er Vo Pr | W1 alle; P4 Ma, Er | 2 |
-| G1 Länge vergleichen | Ma Er Vo Pr An | T2 Ma, Er, Vo, Pr; W1 Vo; S4 An | 3 |
-| G2 Nach Länge ordnen | Ma Er Pr An | T2 Ma; W1 alle (Treppe) | 2 |
-| G3 Gewicht vergleichen | Er Vo Pr An | S4 Er, Vo, Pr; P4 An | 2 |
+| Z12 Gerecht verteilen | Ma Er Vo Pr An | P2a alle; P6 Ma; S2 Ma, Vo; S4 Pr; T1 An; H1 Ma, Vo | 6 |
+| Z13 Strukturiert erfassen | Er Pr | P2a alle; P6 Er; S3 alle; W1 Er; H3 Pr | 5 |
+| Z14 Zerlegen | Ma Er Vo Pr An | P2d Ma, Er, Vo, Pr; T1 An | 2 |
+| Z15 Fehlender Teil | Er Vo Pr An | P1 An; P2a An; P2c Er, Vo, Pr; P6 An; T1 Vo, An; H1 An; H3 An; B1 Er; B2 An | 8 |
+| Z16 Dazutun | Ma Er Vo Pr An | K1 An; P2b Ma, Er, Vo, Pr; P6 Er; S1 An; T1 An; H1 An; H3 An | 7 |
+| Z17 Wegnehmen | Ma Er Vo Pr An | K1 An; P2b Ma, Er, Vo, Pr; P6 An; S1 An; T1 An; H3 An; B2 Vo | 7 |
+| Z18 Weiterzählen | Ma Vo An | P2b Ma, Vo; P6 Ma; S3 An | 3 |
+| Z19 Unterschied | Ma Er Vo Pr An | P1 An; P2a Ma, Er, Vo, Pr; P6 Er; T1 An; H1 An; H3 An; B2 Er | 7 |
+| Z20 Ziffern | Ma Er Pr An | S2 Er, An; S3 Ma, An; W1 Pr; H3 An | 4 |
+| Z21 Zählen bis 20 | Ma Pr | P6 Ma; T1 Ma; W1 Pr; H3 Ma | 4 |
+| M1 Sortieren | Ma Er Pr An | P4 alle; W1 Er; H2 Ma, An; B1 Ma, Er, An | 4 |
+| M2 Muster nachlegen | Ma Pr | P5 alle; W1 alle | 2 |
+| M3 AB-Muster fortsetzen | Ma Er Vo Pr | P5 alle; S2 Er, Vo; W1 alle | 3 |
+| M4 Lücke und Fehler finden | Ma Er Pr An | P5 alle; W1 Ma, Er, Pr | 2 |
+| M5 Längere Muster | Ma Er Vo Pr | P5 alle; W1 alle | 2 |
+| M6 Muster übertragen | Ma Pr An | P5 alle; W1 alle | 2 |
+| M7 Musterkern erkennen | Ma Er Pr An | P5 alle; W1 alle | 2 |
+| R1 Lage I: auf, unter, in, neben | Ma Er Pr An | P4 Ma; H2 Ma; U1 alle; B1 Ma | 4 |
+| R2 Lage II: vor, hinter, zwischen | Ma Er Pr An | P4 Ma; H2 Ma; U1 alle; B1 Ma | 4 |
+| R3 Links und rechts | Ma Er Pr An | K1 An; P1 Ma, Er, Pr; H1 Ma, Er, Pr | 3 |
+| R4 Formen erkennen | Er Pr An | P4 Er, An; W1 Er, Pr; H1 An; H2 Er | 4 |
+| R5 Formen zusammensetzen | Ma Vo Pr An | P4 Ma, Vo; W1 alle | 2 |
+| R6 Gleich, nur gedreht | Ma Er Vo Pr | P4 Ma, Er; W1 alle; H2 Ma, Er | 3 |
+| G1 Länge direkt vergleichen | Ma Er Vo Pr An | S4 An; T2 Ma, Er, Vo, Pr; W1 Vo | 3 |
+| G2 Nach Länge ordnen | Ma Er Pr An | T2 Ma; W1 alle; H2 Ma, An | 3 |
+| G3 Gewicht vergleichen | Er Vo Pr An | P4 An; S4 Er, Vo, Pr | 2 |
 | G4 Inhalt vergleichen | Er Vo Pr An | P3 Er, Vo, Pr; S4 An | 2 |
-| G5 Mit Einheiten messen | Ma Er Vo Pr An | W1 Ma, Er, Vo, Pr; T2 An | 2 |
+| G5 Mit Einheiten messen | Ma Er Vo Pr An | T2 An; W1 Ma, Er, Vo, Pr | 2 |
 
-**Wo es dünn ist.** Zwanzig Fähigkeiten haben genau zwei Gewänder, die sieben aus Zahl und Menge darunter liegen aber jeweils an zwei verschiedenen Plätzen (E20). Das reicht für die Regel "sicher in zwei Gewändern", lässt aber wenig Abwechslung. Die meisten davon (Muster, Formen, Länge) hängen an der Brücke; der Zaun als zweiter Querweg im Ausbau gäbe ihnen ein drittes Gewand.
+**Wo es dünn ist.** Zwölf Fähigkeiten haben genau zwei Gewänder; die drei aus Zahl und Menge darunter (Z1, Z10, Z14) liegen aber jeweils an zwei verschiedenen Plätzen (E20). Das reicht für die Regel "sicher in zwei Gewändern", lässt aber wenig Abwechslung. Die meisten davon (Muster, Formen, Länge) hängen an der Brücke; der Zaun als zweiter Querweg im Ausbau gäbe ihnen ein drittes Gewand.
 
 **Wo es dicht ist.** Kekse teilen (P2) trägt fast den ganzen Kern von Zahl und Menge, wie heute das Picknick. Damit es nicht eintönig wird, wechseln Gäste und Anlass täglich, und die Eule schickt das Kind für Gelungenes bewusst in das zweite Gewand an Teich, Spielplatz oder zu Hause.
 
