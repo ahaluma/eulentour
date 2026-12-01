@@ -252,7 +252,7 @@ export class Spiel extends Zuhoeren {
     this.sichere();
     if (!heute) return false;
     this.s.leere();
-    await this.eule.sag('Psst! Spielst du mit mir im Baumhaus?');
+    await this.eule.sag('Ich habe eine Idee. Spielst du mit mir im Baumhaus?');
     if (this.raus) return false;
     const genug = setTimeout(() => this.s.wartend?.abbrechen(), STILLE.frage);
     let ja = false;

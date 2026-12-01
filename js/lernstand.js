@@ -91,6 +91,44 @@ export function neuerStand(profil) {
   return { version: VERSION, profil, sitzungen: [], stand: {}, tag: null, welt: neueWelt() };
 }
 
+// Der Neubau (docs/neubau.md, Abschnitt 7) beginnt immer mit einem leeren Stand der Version 3. Es gibt
+// keine Migration: Ein Stand mit anderer Version gilt für den Neubau als „kein Stand“ (istNeubauStand).
+// Das alte Spiel bleibt bis Paket Q12 bei VERSION 2 und zieheUm.
+export const VERSION_NEUBAU = 3;
+export const SPIELER = 'dino';
+export const BEWEGUNGEN = ['tippen', 'ziehen', 'karten', 'daumen', 'weiter'];
+
+export function leererStand(name, { alter = null, angelegt = null } = {}) {
+  const sauber = typeof name === 'string' ? name.trim() : '';
+  if (!sauber) throw new Error('Der Lernstand braucht den Namen des Spielers.');
+  return {
+    version: VERSION_NEUBAU,
+    profil: { name: sauber, figur: SPIELER, alter, angelegt, eingestuft: false, gezeigt: { schritte: {}, bewegungen: {} } },
+    saetze: {},
+    sitzungen: [], stand: {}, tag: null, welt: neueWelt(),
+  };
+}
+
+export function istNeubauStand(stand) {
+  return Boolean(stand && typeof stand === 'object' && stand.version === VERSION_NEUBAU && stand.profil?.name);
+}
+
+// Eine Bedienung wurde vorgemacht (tippen, ziehen, karten, daumen, weiter).
+export function merkeBewegung(stand, bewegung) {
+  if (!BEWEGUNGEN.includes(bewegung)) throw new Error(`Unbekannte Bewegung: ${bewegung}`);
+  ((stand.profil.gezeigt ??= {}).bewegungen ??= {})[bewegung] = true;
+}
+
+export const kenntBewegung = (stand, bewegung) => Boolean(stand.profil?.gezeigt?.bewegungen?.[bewegung]);
+
+// Ein Satz zu einem Schlüssel wurde gesagt: wie oft der Schlüssel kam und welcher Satz der Liste zuletzt.
+export function merkeSatz(stand, schluesselSatz, nummer) {
+  const e = ((stand.saetze ??= {})[schluesselSatz] ??= { n: 0, zuletzt: null });
+  e.n += 1;
+  e.zuletzt = nummer;
+  return e;
+}
+
 // Der Weltzustand, der über Tage bleibt (docs/umsetzung.md 5.4). Gefüllt wird er von js/tageszustand.js.
 export function neueWelt() {
   return { bruecke: null, besuche: {}, kindWahlen: [], zuletzt: {}, laeufe: {}, wartet: {} };

@@ -2,6 +2,8 @@
 
 Stand: 1.12.2026. Dieser Plan beschreibt, wie der Entwurf aus [welt.md](welt.md) gebaut wird. Er ist für die Umsetzung durch Claude Opus 5.5 geschrieben und so gehalten, dass jede Sitzung ohne Vorwissen einsteigen kann.
 
+> **Seit Paket Q0 gilt [neubau.md](neubau.md).** Von diesem Plan gelten nur noch die Abschnitte 5.4 (Tageszustand und Weltzustand), 5.5 (Auswahl und Rollen), 5.7 (Wegwahl) und 5.8 (Tag) weiter, dazu Anhang A als Fundstelle für die Mathematik jeder Frage. Alles andere, auch die Pakete in Abschnitt 6, ist durch den Bauplan für den Neubau ersetzt.
+
 ## 0. So arbeitest du mit diesem Plan
 
 **Lies zuerst, in dieser Reihenfolge:** [welt.md](welt.md) ganz (das ist die Vorgabe), dann diesen Plan, dann [bauplan.md](bauplan.md) Abschnitte 3 bis 6 (Inhalt, Lernstand, Auswahl), [ux-leitfaden.md](ux-leitfaden.md) und [gestaltung.md](gestaltung.md). Sieh dir danach `js/spiel.js` und `js/orte/picknick.js` an: Dort steht der Ablauf, den du ersetzt, und das Muster, nach dem Fragen heute gebaut sind.

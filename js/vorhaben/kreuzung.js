@@ -246,7 +246,7 @@ schritte['K1.verzaehlt'] = (ctx) => {
         await e.sag(`Ja, wir sind ${zahl(n)}.`);
         return;
       }
-      if (fehlerDerEule) await e.sag(ok ? 'Stimmt, ich habe mich verzählt.' : 'Oh! Ich habe mich verzählt.');
+      if (fehlerDerEule) await e.sag(ok ? 'Stimmt, ich habe mich verzählt.' : 'Ich habe mich verzählt.');
       else await e.sag('Ich zähle noch mal.');
       await richtigZaehlen(s, e);
     },

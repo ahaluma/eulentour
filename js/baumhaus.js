@@ -202,7 +202,7 @@ async function perlen({ s, e, zufall, kette = 5 }) {
     s.augenZu(false);
     await s.warte(500);
     const rat = euleRaet(m, kette - 1, zufall);
-    await e.sag(`Hm. Hast du ${perlenText(rat)} geklaut?`);
+    await e.sag(`Hast du ${perlenText(rat)} geklaut?`);
     const genug2 = setTimeout(() => s.wartend?.abbrechen(), 20000);
     try {
       await s.jaNein();
@@ -217,7 +217,7 @@ async function perlen({ s, e, zufall, kette = 5 }) {
       s.zeigeSterne(sterne);
       await e.sag('Ich habe es gemerkt! Ein Stern für mich.');
     } else {
-      await e.sag(`Huch! Es waren ${zahl(m)}. Falsch geraten.`);
+      await e.sag(`Es waren ${zahl(m)}. Falsch geraten.`);
     }
   }
   const ausgang = sterne.kind > sterne.eule ? 'kind' : sterne.kind < sterne.eule ? 'eule' : 'gleich';
@@ -281,7 +281,7 @@ async function memory({ s, e, zufall, paare = 3 }) {
       s.nimmMemory([a, b], wer);
       e.ton('richtig');
     } else {
-      if (wer === 'eule' && zufall() < 0.5) await e.sag('Huch!');
+      if (wer === 'eule' && zufall() < 0.5) await e.sag('Daneben!');
       s.dreheMemory(a, false);
       s.dreheMemory(b, false);
     }

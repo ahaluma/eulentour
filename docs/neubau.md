@@ -1,0 +1,675 @@
+# Bauplan: Neubau der Eulentour
+
+Dec 1, 2026 · Plan für den Bau durch Opus 5.5 im Repo ahaluma/eulentour
+
+## 1. Auftrag und Rahmen
+
+Das ganze Spiel wird neu gebaut. Vorlage für Bild, Bedienung und Erzählweise ist die freigegebene [Eulenwiese quer](https://claude.ai/artifact/F7EZBWFjZEYiYmknovRUbG). Gebaut wird im Repo `ahaluma/eulentour`, ein Paket nach dem anderen, jedes Paket als ein Pull Request.
+
+**Der Kern in fünf Sätzen:**
+
+1. Das Spiel läuft im Vollbild und im Querformat. Die Figuren sitzen oben in einer Reihe, Vorrat und Tabletts stehen unten, Antworten und Knöpfe schweben als Papierknöpfe über der Szene.
+2. Jedes Vorhaben ist ein Skript nach dem Leitfaden: Jede Zeile hat einen Auslöser und eine Reaktion, und der Grundverlauf läuft auch ohne den Spieler von der Ankunft bis zum Abschied durch.
+3. Der Spieler ist nur an Stellen dran, die aus einer Handlung entstehen. Die Eule nennt dabei immer seinen Namen.
+4. Der Rechenkern des Repos bleibt: 39 Fähigkeiten, 149 Fragen, 23 Vorhaben, Lernstand, Auswahl, Tag, Wegweiser und Baumhaus. Neu sind Bühne, Ablauf und alle Skripte.
+5. Es gibt genau einen Lernstand, den des Repos.
+
+### Was du nicht tust
+
+- Du änderst keine Regel der Auswahl, des Lernstands oder des Tages, außer wo Abschnitt 7 und 8 es ausdrücklich sagen.
+- Du erfindest keine Fähigkeit, keine Frage und kein Vorhaben dazu. Die Liste in `inhalt/welt.js` gilt.
+- Du baust nichts im Hochformat. Hochkant wird die Seite gedreht (Abschnitt 3).
+
+### Quellen und ihre Rangfolge
+
+Widerspricht sich etwas, gilt die höhere Zeile.
+
+| Rang | Quelle | Wofür |
+| --- | --- | --- |
+| 1 | Nachrichten der Person im Projekt | alles |
+| 2 | Dieser Bauplan | Aufbau, Pakete, Entscheidungen |
+| 3 | [Spielweltmodell](https://claude.ai/artifact/ETtstssC48BTJ77pQx5UWu) | Begriffe, globale Regeln G1 bis G14, Satzregeln |
+| 4 | [Leitfaden für Skripte](https://claude.ai/artifact/85yjVEBsArJRKBTfqFo4Gk) | Form jedes Skripts, Reaktionsregel, Prüfliste |
+| 5 | [Heuristik der Fragenauswahl](https://claude.ai/artifact/Ejbi98bSVQjLjzznzFZZi8) | wer gefragt wird, Formulierungen |
+| 6 | [Eulenwiese quer](https://claude.ai/artifact/F7EZBWFjZEYiYmknovRUbG), der Quelltext | Bild, Bewegung, Maße, Farben, Verlauf des Picknicks |
+| 7 | `docs/welt.md`, `docs/umsetzung.md` im Repo | Vorhaben, Schnittstellen des Rechenkerns |
+
+Findest du eine Lücke, die das Spielerlebnis ändert, entscheide nicht still. Bau die naheliegendste Lesart, markiere sie im Code mit `// OFFEN:` und schreib die Frage in den Pull Request.
+
+## 2. Bestand: was bleibt, was neu wird, was wegfällt
+
+Stand des Repos ist `main` nach Pull Request 64 (Pakete 0a bis 1d des alten Umsetzungsplans). Die Zeilenzahlen stammen von dort.
+
+### Bleibt unverändert
+
+| Datei | Was sie tut |
+| --- | --- |
+| `inhalt/faehigkeiten.js`, `inhalt/fragen.js`, `inhalt/woerter.js` | 39 Fähigkeiten, 149 Fragen, Wörter |
+| `inhalt/welt.js`, `inhalt/index.js` | 7 Plätze, 23 Vorhaben mit Schritten, Varianten, Folgen, Zwillingen |
+| `js/auswahl.js`, `js/weltwahl.js` | Kandidaten, `rollen`, `waehleVorhaben`, `waehleWeg` |
+| `js/tageszustand.js`, `js/einstufung.js`, `js/speicher.js` | Tag, Welt, Einstufung nach Alter, Speichern |
+| `js/geschichte.js` | Anlass des Tages, Muster der Gäste |
+| `werkzeuge/*`, `test/*` für diese Module | Inhaltsprüfung, Simulation, Tests |
+
+### Bleibt, wird erweitert
+
+| Datei | Änderung | Paket |
+| --- | --- | --- |
+| `js/lernstand.js` | Version 3: Name des Spielers, gesehene Sätze, gezeigte Bewegungen (Abschnitt 7) | Q0 |
+| `js/tag.js` | Die Regeln bleiben. Es bekommt die neue Bühne über die vorhandenen Eingänge `neueBuehne`, `ui` und `spiele` | Q5 |
+| `js/baumhaus.js` | `ladeEin` und die Spielregeln bleiben. Die drei Spiele werden auf der neuen Bühne neu gezeichnet | Q11 |
+| `js/sprache.js` | bleibt, dazu Namen der neuen Gäste im Wer-, Wen- und Wem-Fall | Q0 |
+| `sw.js`, `eulentour.webmanifest` | neue Dateien in die Liste, `orientation: landscape` | Q1 |
+
+### Wird neu geschrieben
+
+| Alt | Neu | Grund |
+| --- | --- | --- |
+| `js/buehne.js` (1422 Zeilen), `js/bilder.js`, `js/kulissen.js` | `js/quer/*` (Abschnitt 4) | andere Anordnung, andere Figuren, Ziehen und Tippen gleichwertig |
+| `js/ablauf.js`, `js/antwort.js` | `js/skript/*` | Skriptzeilen mit Reaktion statt Schritt-Objekten mit `vor`, `tu`, `folge` |
+| `js/vorhaben/*`, `js/bausteine/*` | `js/stationen/*` | jedes Vorhaben als Skript |
+| `js/wegweiser.js` | `js/quer/wegweiser.js` | neue Bühne |
+| `js/start.js`, `js/uebersicht.js`, `index.html`, `css/spiel.css` | neuer Start mit Namen, Eltern-Blick als Seitenleiste | Vollbild, Querformat |
+| `js/eule.js` | `js/quer/sprechen.js` | jede Figur mit eigener Stimme, Filter für Laute |
+
+### Fällt weg (erst in Paket Q12)
+
+`js/spiel.js`, `js/orte/`, `inhalt/orte/`, die Karte, der Schalter `?welt`, die sechs alten Spielfiguren, die Lust-Frage „Machst du mit?“, die alten Tests je Ort und `werkzeuge/simuliere.mjs`. Bis Q12 bleiben der alte Prototyp und `?welt` spielbar, und kein Paket davor löscht alten Code.
+
+### Was aus dem alten Code mitgenommen wird
+
+Die Mathematik jedes Schritts ist schon einmal gebaut: Zahlen wählen, Karten bilden, prüfen, ob eine Handlung passt. Sie steht in `js/vorhaben/picknick.js`, `js/vorhaben/kreuzung.js`, `js/bausteine/gemeinsam.js` und für die übrigen Vorhaben in `js/orte/*.js` (Anhang A in `docs/umsetzung.md` nennt für jede der 149 Fragen die Stelle). Du übernimmst diese reinen Funktionen nach `js/stationen/gemeinsam.js` und schreibst nur Bild, Verlauf und Sätze neu.
+
+## 3. UI-Design
+
+Das Bild ist ein Bilderbuch zum Mitspielen: warm, ruhig, eine einzige Szene, die den ganzen Bildschirm füllt. Alle Maße unten stammen aus dem Quelltext der Eulenwiese quer. Wo dort ein Wert steht, übernimmst du ihn und erfindest keinen neuen.
+
+### Bildschirm
+
+- **Vollbild, kein Streifen.** Die Szene ist ein SVG mit `viewBox="0 0 1600 900"` und `preserveAspectRatio="xMidYMax slice"`. Der sichtbare Ausschnitt einer Station steht in ihrer Anordnung (bei der Wiese `300 400 1400 590`).
+- **Nur Querformat.** Hält jemand das Gerät hochkant, dreht CSS die ganze Seite um 90 Grad (`@media (orientation: portrait)`, wie in der Eulenwiese quer). Es gibt keine zweite Anordnung.
+- **Geprüfte Größen:** 800 × 360, 1280 × 720, 1024 × 768 und 360 × 640 hochkant (gedreht). Sichere Ränder über `env(safe-area-inset-*)`.
+
+### Anordnung jeder Station
+
+Jede Station hat dieselben drei Bänder. Das ist die feste Regel für alle sieben Szenen.
+
+| Band | Was dort ist | Maß an der Wiese |
+| --- | --- | --- |
+| oben, Himmel | links die Sprechblase der Eule, rechts das Antwortfeld | Blase `min(600px, 46%)` breit, Antwortfeld höchstens 50 % |
+| Mitte, Reihe | Eule, Spieler und bis zu vier Gäste nebeneinander, vor jedem sein Platz für Dinge | Figuren bei y 722, x 500, 700, 900, 1100, 1300, 1500. Plätze bei y 772 |
+| unten, Vorrat | Tabletts, Dose, Korb, Kiste: alles, woraus etwas kommt und wohin etwas geht | Mitte x 1000, y 962, Tabletts 160, 120 und 100 breit, Lücke 12 |
+
+Die Eule sitzt immer ganz links, der Spieler immer neben ihr. Gäste füllen von links nach rechts auf. An Stationen ohne Tisch (Teich, Bach, Spielplatz) stehen die Figuren in derselben Reihe, und das, woran gearbeitet wird, liegt zwischen Reihe und Vorrat.
+
+### Ebenen der Szene
+
+In dieser Reihenfolge von hinten nach vorn, wie in der Eulenwiese quer: `welt`, `sitze`, `faecher`, `figuren`, `vorn`, `kisten`, `dinge`, `blasen`, `hinweise`, `ringe`.
+
+### Farben und Schrift
+
+| Zweck | Wert |
+| --- | --- |
+| Himmel | `#9fd8ff` nach `#e9f7ff` |
+| Wiese | `#78c460` nach `#58a646` |
+| Tinte (Text, Augen) | `#2b1a10` |
+| Akzent, gelber Ring | `#ffd23f`, Keksgold `#f2b23a` |
+| Karte | `#fffaf0`, Rand `#e7d6b8` |
+| Papierknopf | `#FFFDF8`, Rand `rgba(47,52,64,.15)` |
+
+Schrift ist Fredoka für alles Große und Nunito für den Eltern-Blick. Weil das Spiel ohne Netz laufen muss, liegen beide als lokale `woff2`-Dateien in `schrift/` (Lizenz SIL OFL, Lizenztext dazulegen) und stehen in `sw.js`. Kannst du die Dateien nicht laden, nimm `ui-rounded, "Arial Rounded MT Bold", system-ui` und schreib das in den Pull Request.
+
+### Figuren
+
+Sechs Figuren, gezeichnet wie in der Eulenwiese quer (`FIG`): Eule, Dino (der Spieler), Hase, Bär, Igel, Fuchs. Jede hat die Teile `atmen`, `kopf`, `lid` und bei der Eule `fl` für die Flügel, damit Blinzeln, Kopfneigen (denkt), Nicken (isst) und Flattern überall gleich funktionieren. Neue Nebenfiguren (Enten, Krümel, Eisverkäuferin) bekommen dieselben Teile. Jede Figur hat einen Stempel (ihr Gesicht im Kreis) und eine eigene Stimmlage (`STIMME`).
+
+### Sprechen
+
+- Die Eule spricht in der Blase oben links: Text und Sprachausgabe zugleich.
+- Gäste sprechen in einer Bildblase über ihrem Kopf: links ihr Stempel, rechts ein Bild (Zahl, Daumen, Keks), dazu die Sprachausgabe in ihrer Stimmlage. Denkt ein Gast nach, zeigt eine Denkblase drei hüpfende Punkte.
+
+### Knöpfe für richtig, falsch und weiter
+
+Diese drei kommen aus dem aktuellen Spiel im Repo (`js/bilder.js`: `daumen`, `weiterknopf`, und `js/buehne.js` Zeilen 264 und 876). Sie ersetzen den roten Daumen und den Textknopf „Fertig“ der Eulenwiese quer.
+
+| Knopf | Aussehen | Platz |
+| --- | --- | --- |
+| richtig (Daumen hoch) | Kreis `#3DAA6D`, weißer Innenring 5 breit mit 50 % Deckkraft, weißer Daumen | links |
+| falsch (Daumen runter) | derselbe Knopf um 180 Grad gedreht, Kreis `#5B6170` (grau, kein Rot, kein Kreuz) | rechts |
+| weiter | Kreis `#3D8BD3`, weißer Pfeil nach rechts, Strich 20 breit | genau in der Mitte zwischen beiden |
+
+- Alle drei sind gleich groß und rund. Durchmesser `clamp(84px, 22vh, 124px)`. Der Abstand der Mittelpunkte von Daumen hoch und Daumen runter ist das 2,6-Fache des Radius, wie im aktuellen Spiel (Mittelpunkte 680 und 920 bei Radius 92).
+- Daumen und Weiter sind nie zugleich zu sehen. Weiter steht am Platz der Daumen.
+- Die Gruppe steht mittig im Antwortfeld oben rechts.
+- Hält der Spieler nach einer Handlung inne, leuchtet hinter Weiter ein Kreis in `#FFD23F` auf (`weiterRuft` im aktuellen Spiel). Nur die ersten Male sagt die Eule dazu einen Satz.
+- Nach der Wahl bleibt der gewählte Knopf stehen, der andere wird blass (Deckkraft .45). Es gibt keinen Ton und keine Farbe für „falsch“.
+
+### Karten
+
+Zahlen wählt der Spieler mit Bildkarten im Antwortfeld: oben das Punktbild, darunter die Ziffer (`.karte` und `punkteBild` aus der Eulenwiese quer). Es sind immer drei Karten, bei zwei Möglichkeiten zwei.
+
+### Papierknöpfe in den Ecken
+
+Drei kleine Knöpfe, 48 Pixel, Ecken mit Radius 13: Ton unten links, Vollbild und Eltern-Blick unten rechts. Der Eltern-Blick ist eine Seitenleiste von rechts (`min(460px, 94vw)`).
+
+### Bedienung
+
+- **Ziehen und Tippen sind gleichwertig.** Alles, was von einem Ort zum anderen kommt, kann der Spieler hinziehen oder antippen. Loslassen auf einem Ziel zählt wie Antippen.
+- **Gelber Ring.** Was der Spieler anfassen kann, pulsiert mit einem gelben Ring. Kein Ring, keine Wirkung.
+- **Tippziele** sind mindestens 60 Pixel groß, auch wenn das Bild kleiner ist (`tippe` und `pxProEinheit`).
+- **Erst zeigen.** Bevor der Spieler eine Bewegung zum ersten Mal macht, macht sie eine Figur mit demselben gelben Ring vor (`zeigeTipp`). Der Lernstand merkt sich je Bewegung, ob sie gezeigt ist.
+- **Daneben ist kein Fehler.** Ein Ding, das neben dem Ziel losgelassen wird, rutscht zurück.
+- **Bewegung nach Wunsch.** Bei `prefers-reduced-motion` entfallen Atmen, Blinzeln, Falter und Puls.
+
+## 4. Architektur und Dateien
+
+Drei Schichten, streng getrennt. Die obere kennt die untere, nie umgekehrt.
+
+| Schicht | Ordner | Fasst das DOM an | Kennt den Lernstand |
+| --- | --- | --- | --- |
+| Regeln | `js/*.js`, `js/skript/besetzung.js`, `js/skript/saetze.js` | nein | ja |
+| Ablauf | `js/skript/ablauf.js`, `js/skript/stelle.js`, `js/tag.js` | nein, nur über die Bühne | ja |
+| Bühne | `js/quer/*` | ja | nein |
+
+Die Skripte in `js/stationen/*` liegen zwischen Ablauf und Bühne: Sie rufen die Bühne auf und kennen weder Lernstand noch Auswahl.
+
+```
+index.html               ein SVG für die Szene, Blase, Antwortfeld, drei Papierknöpfe, Start, Eltern-Blick
+css/quer.css             alles Aussehen außerhalb des SVG
+schrift/                 Fredoka und Nunito als woff2
+js/quer/
+  buehne.js              Klasse Buehne: Ebenen, setze, fliege, laufe, Anordnung einer Station, Blick und Geste
+  figuren.js             FIG, Stempel, Stimmlagen, Namen in allen Fällen
+  dinge.js               Bilder der Dinge, Tabletts, Dose, Behälter
+  eingabe.js             tippe, ziehe, karten, daumen, weiter, gelber Ring, Wartezeit
+  sprechen.js            sag (Eule), gastSagt, denkt, Sprachausgabe, Filter für Laute
+  rahmen.js              Start mit Namen, Papierknöpfe, Vollbild, Drehen, Eltern-Blick
+  wegweiser.js           Kreuzung, Wegwahl, Gang, müde Eule, Einladung
+  kulissen/              je Station eine Datei: Hintergrund und Anordnung (LAYOUT)
+js/skript/
+  ablauf.js              spieleVorhaben: Zeilen nacheinander, Reaktionspflicht, Abbruch
+  stelle.js              eine Stelle mit den Zweigen a bis e, Wertung
+  besetzung.js           rein: wer an einer Stelle dran ist
+  saetze.js              rein: welche Formulierung, Name einsetzen, Wortzählung
+js/stationen/
+  gemeinsam.js           reine Hilfen: Zahlen wählen, Karten bilden (aus dem Bestand)
+  picknick/              rahmen.js, P1.js, P2a.js … P6.js, saetze.js
+  kreuzung/  teich/  bach/  spielplatz/  zuhause/  ueberall/  baumhaus/
+  index.js               sammelt alle Skripte: GEBAUT, skript(vorhabenId)
+docs/
+  neubau.md              dieser Plan als Datei im Repo
+  skripte/               je Vorhaben das Skript als Tabelle nach dem Leitfaden (P1.md …)
+test/
+  quer-*.test.mjs, skript-*.test.mjs, stationen.test.mjs, saetze.test.mjs
+```
+
+### Feste Regeln für den Code
+
+1. Kein Framework, kein Build, ES-Module, SVG, `localStorage`, alles läuft ohne Netz. Jede neue Datei kommt in die Liste in `sw.js` (`test/ohne-netz.test.mjs` prüft das).
+2. Alles, was entscheidet, ist eine reine Funktion mit Test. Zufall kommt immer als Argument `zufall` herein, nie aus `Math.random` direkt.
+3. Die Bühne hat eine Attrappe für Tests (`test/hilfen.mjs`: `attrappeQuer(antworten)`). Sie erledigt jede Bewegung sofort, schreibt jeden Aufruf in ein Protokoll und liefert Antworten aus einer Liste.
+4. `?schnell` lässt alle Wartezeiten auf 3 % schrumpfen, `?seed=7` macht den Zufall fest, `?stumm` schaltet die Sprachausgabe aus. So läuft ein Bot im Browser durch.
+5. Keine Datei über 600 Zeilen. Ein Skript, das länger wird, teilt sich nach Lagen.
+6. Bezeichner, Kommentare, Tests und Doku auf Deutsch, wie im Bestand. IDs von Fähigkeiten, Vorhaben und Schritten ändern sich nie.
+
+### Die Schnittstelle der Bühne
+
+Skripte benutzen nur diese Methoden. Braucht ein Skript mehr, kommt die Methode in die Bühne und in die Attrappe, nicht ins Skript.
+
+| Gruppe | Methoden |
+| --- | --- |
+| Aufbau | `zeigeStation(kulisse)`, `setzeFigur(id, sitz)`, `stelleVorrat(art, n, ort)`, `raeumeAntworten()` |
+| Figuren | `geheZu(wer, ort)`, `fliegeZu(wer, ort)` (nur Eule), `schaue(wer, ziel)`, `geste(wer, art)` mit `nicken`, `huepfen`, `stutzen`, `winken`, `kauen`, `denken` |
+| Dinge | `nimm(wer, ding)`, `trage(wer, ding, ort)`, `lege(ding, ort)`, `rutscheZurueck(ding)`, `leuchte(ort)`, `oeffne(behaelter)` |
+| Sprechen | `sag(satz)`, `gastSagt(wer, satz, bild)`, `denkt(wer, ms)`, `stille()` |
+| Zeigen | `zeigeTipp(ort)`, `zaehleLaut(orte)` |
+| Eingabe | `karten(zahlen)`, `daumen()`, `weiter()`, `tippe(ziele)`, `ziehe(dinge, ziele)`; jede liefert die Wahl oder `null` nach der Wartezeit, und `{ daneben: true }` oder `{ figur: id }` für Zweig e |
+
+`geheZu` und `fliegeZu` enden erst, wenn die Figur angekommen ist. So hält sich jedes Skript von selbst an die Regel „erst hingehen, dann handeln“.
+
+## 5. Datenmodell
+
+Die Begriffe stehen im Spielweltmodell. Hier steht, wie sie im Code aussehen.
+
+| Begriff | Wo er steht | Form |
+| --- | --- | --- |
+| Station | `inhalt/welt.js` (`plaetze`), `js/quer/kulissen/<platz>.js` | Daten und Anordnung |
+| Vorhaben | `inhalt/welt.js` (`vorhaben`) | Daten, unverändert |
+| Schritt | `inhalt/welt.js` (`schritte`) | Daten: Varianten `Fähigkeit·Perspektive`, `folge`, `nurFolge` |
+| Rahmen | `js/stationen/<platz>/rahmen.js` | Skript: Ankunft, Kurzformen der Lagen, Abschied |
+| Lage | ein Abschnitt im Skript | Liste von Zeilen mit einer Kennung |
+| Zeile | Eintrag im Skript | Objekt, siehe unten |
+| Stelle | Zeile mit `stelle: '<Schritt-ID>'` | Objekt mit den Zweigen a bis e |
+| Umformulierung | `js/stationen/<platz>/saetze.js` | Liste von Sätzen je Schlüssel |
+
+### Rahmen und Vorhaben
+
+Ein Besuch an einer Station spielt genau ein Vorhaben, wie bisher. Neu ist der **Rahmen**: Er trägt den Besuch von der Ankunft bis zum Abschied und enthält jede Lage der Station in einer Kurzform, in der die Eule alles selbst tut. Das gewählte Vorhaben ersetzt eine oder zwei dieser Kurzformen durch seine ausführlichen Lagen.
+
+Beispiel Wiese. Der Rahmen hat fünf Teile: Ankunft, Tisch decken, Kekse, Aufräumen, Abschied.
+
+| Gewählt | Ausführlich | Kurz, die Eule macht es |
+| --- | --- | --- |
+| P1 Decken für alle | Tisch decken | Kekse, Aufräumen |
+| P2a bis P2d Kekse | Kekse | Tisch decken, Aufräumen |
+| P4 Aufräumen | Aufräumen | Tisch decken, Kekse |
+| P3, P5, P6 | ihre eigene Lage nach dem Essen | Tisch decken, Kekse, Aufräumen |
+
+Eine Kurzform dauert höchstens 20 Sekunden und hat keine Stelle. So sieht jeder Besuch wie ein ganzer Nachmittag aus, und der Grundverlauf läuft immer durch. Jede Station bekommt einen solchen Rahmen. Wo eine Station nur ein Thema hat (Bach), besteht der Rahmen aus Ankunft und Abschied.
+
+### Ein Skript
+
+```js
+// js/stationen/picknick/P1.js
+export default {
+  id: 'P1',
+  ersetzt: ['tisch'],            // welche Kurzformen des Rahmens dieses Vorhaben ersetzt
+  anfang(lage) {},                // prüft und ergänzt den Anfangszustand, ohne Bild
+  lagen: {
+    tisch: [ /* Zeilen */ ],
+  },
+  ende(lage) {},                  // prüft den Endzustand: wirft im Test, wenn etwas fehlt
+};
+```
+
+### Eine Zeile
+
+Genau die sechs Spalten des Leitfadens.
+
+```js
+{
+  nr: 7,
+  wer: 'eule',                              // genau eine Figur oder 'ereignis'
+  tu: async (b, lage) => {                  // Spalte Tut: was man sieht
+    await b.fliegeZu('eule', 'tablett:teller');
+    await b.nimm('eule', 'teller');
+    await b.trage('eule', 'teller', 'platz:igel');
+  },
+  sagt: 'P1.hier',                          // Schlüssel in saetze.js, oder null
+  reaktion: async (b, lage) => {            // Spalte Reaktion: nie leer
+    await b.schaue('igel', 'platz:igel');
+    await b.gastSagt('igel', 'allgemein.danke', 'hand');
+  },
+  danach: (lage) => { lage.teller.igel = 1; },   // Spalte Danach in der Szene
+}
+```
+
+Regeln, die `spieleVorhaben` erzwingt und die ein Test für jedes Skript prüft:
+
+1. `wer` nennt genau eine Figur. Zwei Figuren in `tu` sind ein Fehler.
+2. `reaktion` fehlt nie und ruft mindestens eine Methode der Bühne auf. Die kleinste Reaktion ist `schaue`.
+3. In `reaktion` kommt `sag` oder `gastSagt` nie vor `schaue`, `geste` oder einer Bewegung. Erst sehen, dann sagen.
+4. `sagt` ist ein Schlüssel, nie ein fertiger Satz. Fertige Sätze stehen nur in `saetze.js`.
+5. `danach` ändert nur die Lage, nie das Bild. Die Lage ist die einzige Wahrheit über die Szene, und `ende(lage)` prüft sie.
+6. Zeilen laufen streng nacheinander. Nichts geschieht gleichzeitig, außer Atmen und Blinzeln.
+
+### Eine Stelle
+
+Eine Stelle ist eine Zeile, an der statt der Eule der Spieler dran sein kann. Sie gehört zu genau einem Schritt aus `inhalt/welt.js`.
+
+```js
+{
+  nr: 6,
+  stelle: 'P1.klingel',
+  kannGast: true,                           // ein Gast kann die Antwort wissen
+  frage: (ctx, lage) => ({                  // rein: Zahlen, Karten, was richtig ist
+    antwortart: 'karten', karten: [4, 5, 6], richtig: 5,
+  }),
+  davor: async (b, lage) => {},             // die Eule geht dorthin, wo sie die Antwort braucht
+  bitte: 'P1.klingel',                      // Schlüssel der Umformulierungen, nach Perspektive
+  eule: async (b, lage, f) => {},           // Grundverlauf: die Eule tut es selbst und denkt laut
+  a: async (b, lage, f, wahl) => {},        // passend: die Eule tut genau das Gesagte, es geht auf
+  b: async (b, lage, f, wahl) => {},        // unpassend: die Eule tut genau das Gesagte, die Folge ist zu sehen
+  c: async (b, lage, f) => {},              // auch die Nachfrage unpassend: die Eule zählt laut und macht den Rest
+  d: async (b, lage, f) => {},              // nichts getan: „Ich zähle mal.“, sie macht es selbst
+  e: async (b, lage, f, was) => {},         // etwas anderes: Ding rutscht zurück, Figur schaut, Bitte in anderen Worten
+  danach: (lage, f, ergebnis) => {},
+}
+```
+
+- Nach jedem Zweig ist die Lage **stimmig**: Nach b oder c fehlt nichts mehr, weil die Eule es geholt hat.
+- Eine freie Handlung (Kekse frei verteilen, wählen, was man wegräumt) hat `frei: true` und nur die Zweige a, d und e. Sie wird nie gewertet.
+- Die fünf Antwortarten sind `karten`, `daumen`, `tippen`, `ziehen` und `ziehenBisWeiter` (der Spieler bewegt Dinge und tippt dann auf Weiter).
+
+### Sätze
+
+```js
+// js/stationen/picknick/saetze.js
+export default {
+  'P1.klingel.Er': ['Wie viele sind wir jetzt?', 'Und jetzt? Wie viele sind wir?'],
+  'P1.klingel.Vo': ['{Gast} kommt gleich. Wie viele sind wir dann?', 'Gleich kommt noch {gast}. Wie viele sind wir dann?'],
+  'P1.hier': ['Hier, {gast}.'],
+};
+```
+
+Der erste Satz jeder Liste ist der einfachste. Den Namen des Spielers setzt `saetze.js` selbst ein (Abschnitt 9). Platzhalter: `{gast}`, `{Gast}`, `{dem}` (Wem-Fall), `{D}` (Ding in der Mehrzahl), `{n}`, `{k}` (Anzahl Kekse als Wort).
+
+## 6. Spielablauf
+
+### Ein Besuch
+
+```js
+spieleVorhaben({ inhalt, stand, tag, vorhaben, rollen, lauf, buehne, skript, rahmen, sichere, jetzt, zufall })
+  → { ende: 'fertig' | 'pause' | 'weg', ergebnisse: [{ schritt, key, perspektive, r, art, folge }] }
+```
+
+Die Rückgabe hat dieselbe Form wie heute in `js/ablauf.js`, damit `js/tag.js` und `merkeVorhaben` unverändert bleiben.
+
+1. **Ankunft** aus dem Rahmen: Begrüßung mit Namen, Gäste kommen nacheinander herein oder sind schon da, der Anlass in ein bis zwei Sätzen aus `vorhaben.anlass`.
+2. **Lagen** in der Reihenfolge des Rahmens. Für jede Lage: die ausführliche Fassung des Vorhabens, sonst die Kurzform.
+3. **Zeile ohne Stelle:** `tu`, dann `sagt`, dann `reaktion`, dann `danach`.
+4. **Zeile mit Stelle:** Die Besetzung entscheidet, wer dran ist (unten). Danach läuft der passende Zweig.
+5. **Abschied** aus dem Rahmen: Wer kam, wird verabschiedet, oder die Gäste gehen mit zum nächsten Platz.
+6. Danach `merkeVorhaben`, `sichere`, zurück an `js/tag.js`.
+
+Es gibt keine Frage „Machst du mit?“ mehr. Wer nichts antippt, schaut zu, und der Besuch läuft trotzdem durch.
+
+### Wer an einer Stelle dran ist
+
+`rollen` aus `js/weltwahl.js` legt wie bisher fest, welche ein bis drei Schritte dem Spieler gehören (`wer: 'kind'`) und welche der Eule. Darauf setzt `besetzung(stelle, rolle, stand, lage, zufall)` auf und liefert einen von fünf Werten.
+
+| Wert | Wann | Was geschieht | Wertung |
+| --- | --- | --- | --- |
+| `eule` | `rollen` sagt Eule, und kein Gast wird gefragt | Zweig `eule`: Sie tut es und denkt laut | keine |
+| `gast` | `rollen` sagt Eule, die Stelle hat `kannGast`, ein Gast ist da, und der Zufall liegt unter 0,35 | Die Eule fragt einen Gast beim Namen. Er denkt 2 bis 3,4 Sekunden und antwortet in einem von drei Fällen unpassend. Dann läuft Zweig a oder b mit seiner Antwort | keine |
+| `vormachen` | `rollen` meldet `vormachen` für einen Schritt des Spielers | Die Eule macht denselben Schritt zuerst mit anderen Zahlen als ihre eigene Tat. Danach ist der Spieler dran | keine für das Vormachen |
+| `spieler` | `rollen` sagt Spieler | Zweige a bis e | ja |
+| `gastPrueft` | `rollen` sagt Spieler, die Variante hat die Perspektive Pr, die Stelle hat `kannGast`, und der Zufall liegt unter 0,5 | Ein Gast statt der Eule macht die Behauptung. Die Eule fragt: „\[Spielername\], stimmt das?“ | ja, als Pr |
+
+Drei feste Grenzen:
+
+1. **Nie zwei Stellen direkt hintereinander.** Zwischen zwei Stellen, an denen der Spieler oder ein Gast gefragt wird, liegt mindestens eine Zeile ohne Stelle. Ein Test prüft das an jedem Skript.
+2. **Höchstens eine Stelle je Lage** für den Spieler, außer die zweite ist die Nachfrage aus Zweig b.
+3. **Höchstens ein Gast wird je Lage gefragt**, und nie derselbe Gast zweimal in einem Besuch, solange ein anderer da ist.
+
+### Die fünf Zweige und ihre Wertung
+
+| Zweig | Was der Spieler tut | Was folgt | Wertung des Schritts |
+| --- | --- | --- | --- |
+| a | antwortet passend | Die Eule tut genau das Gesagte. Kein Lob, höchstens ein Dank | `r: 1` |
+| b | antwortet unpassend | Die Eule tut genau das Gesagte. Man sieht, was fehlt oder übrig ist. Der Betroffene oder die Eule sagt es. Dann genau eine Nachfrage | `r: 0` |
+| c | antwortet auch auf die Nachfrage unpassend | Die Eule zählt laut, zeigt auf jedes Ding und macht den Rest | Art `'h'` |
+| d | tut 12 bis 15 Sekunden nichts | „Ich zähle mal.“ Die Eule macht es selbst | keine |
+| e | tippt daneben, tippt eine Figur an, lässt ein Ding neben dem Ziel los | Das Ding rutscht zurück, die Figur schaut den Spieler an, die Eule wiederholt ihre Bitte einmal in anderen Worten. Die Stelle bleibt offen | keine |
+
+Die Nachfrage in Zweig b folgt der bestehenden Regel aus `docs/umsetzung.md` 5.7:
+
+- Hat der Schritt im Inhalt eine `folge`, und ist deren Fähigkeit für den Spieler erreichbar, ist die Nachfrage diese Folgefrage („Wie viele fehlen noch?“). Sie wird für ihre eigene Fähigkeit gewertet und trägt `folge: true`.
+- Sonst ist die Nachfrage dieselbe Stelle noch einmal, mit einer anderen Formulierung und mit der Folge vor Augen. Gelingt sie, wird die Art der ersten Antwort `'k'` (selbst korrigiert).
+
+Die erste Antwort zählt immer. Tippt der Spieler die Eule an, wiederholt sie die Bitte (Zweig e). Tippt er sie ein zweites Mal an, zählt sie laut vor, und der Schritt wird nicht gewertet.
+
+### Prüfen
+
+Bei einer Stelle mit der Perspektive Pr macht die Eule oder ein Gast etwas und fragt, ob es passt. Ob dabei ein Fehler steckt, legt `fehlerDerEule` aus `rollen` fest (Wahrscheinlichkeit ½). Sagt der Spieler Ja zu einem Fehler, zeigt die Szene die Folge, und die Eule korrigiert sich laut selbst. Sagt er Nein, obwohl alles stimmt, zählt die Eule laut nach und sagt, was sie sieht.
+
+### Zeiten
+
+| Was | Dauer |
+| --- | --- |
+| Wartezeit auf den Spieler, bis Zweig d greift | 15 Sekunden |
+| Ein Gast denkt nach | 2 bis 3,4 Sekunden |
+| Pause nach einem Satz der Eule | 0,4 Sekunden |
+| Laufen eines Gasts an seinen Platz | 1,5 Sekunden |
+| Kurzform einer Lage | höchstens 20 Sekunden |
+
+Antwortet der Spieler an drei Stellen hintereinander nicht, läuft der Besuch als Zuschauen zu Ende. Erst wenn er auch am Wegweiser 60 Sekunden nichts wählt, legt sich die Eule schlafen, und der Tag bleibt offen (`'pause'`).
+
+## 7. Fragenauswahl und der eine Lernstand
+
+### Die Entscheidung zu den zwei Lernständen
+
+Bisher gab es zwei: den der Eulenwiese (acht Fähigkeiten, Schlüssel `eulenwiese-v2`, nur im Entwurf) und den des Repos (39 Fähigkeiten in fünf Perspektiven, Version 2). **Es gilt nur noch der Lernstand des Repos.** Gründe:
+
+- Die acht Fähigkeiten der Eulenwiese sind eine Teilmenge der 39. Umgekehrt geht es nicht.
+- Der Lernstand des Repos trägt schon, was der Neubau braucht: Gewänder, Wiederholung nach 2, 7, 21 und 60 Tagen, „selbst korrigiert“, Zwillinge, Warten.
+- Seine Regeln sind getestet und mit simulierten Kindern geprüft.
+
+**Kein alter Stand wird importiert.** Das neue Spiel beginnt mit einem leeren Lernstand. Das gilt für den Stand aus der Eulenwiese und ebenso für Lernstände der Version 1 und 2 aus dem bisherigen Spiel. Der Neubau speichert unter einem eigenen Schlüssel (`eulentour-v3`) und liest den alten Schlüssel nie. Das bisherige Spiel behält seinen Schlüssel, solange es bis Q12 noch spielbar ist. In Q12 wird der alte Schlüssel beim ersten Start gelöscht.
+
+### Was aus der Heuristik der Eulenwiese bleibt
+
+| Regel der Eulenwiese | Im Neubau |
+| --- | --- |
+| Stufe 1: höchstens drei Lücken je Besuch | `rollen`: ein bis drei Schritte des Spielers je Vorhaben, nie zwei derselben Fähigkeit |
+| Stufe 2: je Lage höchstens eine Frage, gewichtetes Los | `rollen` wählt nach Rang (Wiederholung, Nachprüfung, Neues, Schnellprobe). Die Grenze „eine je Lage“ gilt weiter (Abschnitt 6) |
+| Bedarf aus den letzten vier Antworten | ersetzt durch `kandidaten` und `istSicher` aus `js/auswahl.js` und `js/lernstand.js` |
+| Zuschlag für lange nicht Gefragtes | ersetzt durch `WARTEN = 4` Spieltage in `js/weltwahl.js` |
+| Erfolgsquote zwischen 70 und 90 % | bleibt: `QUOTE_NIEDRIG` und `QUOTE_HOCH` in `js/auswahl.js` |
+| Stufe 3: wer gefragt wird (Eule, Gast, Gast und der Spieler prüft, der Spieler) | bleibt als `besetzung` (Abschnitt 6) |
+| Ein Gast irrt in einem von drei Fällen | bleibt |
+| Neues macht die Eule zuerst vor, höchstens einmal je Besuch | bleibt: `vormachen` aus `rollen`, begrenzt auf einmal je Vorhaben |
+| Formulierungen wechseln, die einfachste zuerst | bleibt als `waehleSatz` (Abschnitt 9) |
+| Höchstens sechs gewertete Stellen je Besuch | ersetzt: höchstens drei je Vorhaben, weil ein Tag mehrere Besuche hat |
+
+Die Heuristik-Seite beschreibt also weiter, wie die Eulenwiese rechnet. Für den Neubau gelten die rechte Spalte und `docs/umsetzung.md` 5.5.
+
+### Lernstand Version 3
+
+`js/lernstand.js` bekommt drei Felder. Für Version 3 gibt es keine Migration: `leererStand()` liefert Version 3, und ein gespeicherter Stand mit anderer Version wird vom Neubau wie „kein Stand“ behandelt. `zieheUm` bleibt bis Q12 nur für das alte Spiel stehen und wird dort mit ihm gelöscht. Alle bisherigen Tests bleiben bis dahin grün.
+
+```js
+{
+  version: 3,
+  profil: {
+    name: 'Mia',                   // neu: der Name des Spielers, Pflicht
+    figur: 'dino',                 // fest, die alte Wahl wird überschrieben
+    alter, eingestuft, gezeigt: {
+      schritte: { 'P1.holen': 2 },                 // wie bisher
+      bewegungen: { ziehen: true, karten: true }   // neu: welche Bedienung schon vorgemacht wurde
+    },
+  },
+  saetze: { 'P1.klingel.Er': { n: 3, zuletzt: 1 } },   // neu: wie oft ein Schlüssel kam, welcher Satz zuletzt
+  sitzungen, stand, tag, welt,                          // unverändert
+}
+```
+
+Bewegungen sind `tippen`, `ziehen`, `karten`, `daumen`, `weiter`.
+
+### Gäste und Figuren
+
+- Der Spieler ist der Dino. Es gibt keine Figurenwahl mehr.
+- Gäste sind Hase, Bär, Igel und Fuchs. `gaesteFuer(raum, figurId, zufall)` in `js/tageszustand.js` zieht aus dieser Liste. Die Regeln bleiben: ein Gast im Zahlenraum 3, bis zu drei im Zahlenraum 5, nie mehr als vier.
+- `js/geschichte.js` nennt heute die alten Figuren. Ersetze die Liste, das Muster der Gäste bleibt.
+
+### Eltern-Blick
+
+Die Seitenleiste zeigt aus dem einen Lernstand: je Fähigkeit den Stand (offen, sicher, gemeistert, wartet), die letzten Antworten, „merkt es selbst“ (`merktSelbst`), und für den laufenden Besuch, welche Schritte `rollen` dem Spieler gegeben hat und warum (`grund`). Dazu der Satz und der Vorschlag für Eltern aus `vorhaben.eltern`. Der Spieler sieht davon nichts.
+
+## 8. Der Tag: nächste Station, Baumhaus, Einladung
+
+Diese Regeln bleiben, wie sie sind. Sie stehen in `js/tag.js`, `js/weltwahl.js`, `js/tageszustand.js` und `js/baumhaus.js` und sind in `docs/umsetzung.md` 5.4, 5.5 und 5.8 beschrieben. Der Neubau gibt ihnen nur ein neues Bild.
+
+| Regel | Wo | Bleibt |
+| --- | --- | --- |
+| Ein Tag beginnt an der Kreuzung. K1 läuft, wenn es dort etwas zu lernen gibt | `spieleTag`, `beginneTag` | ja |
+| Spieler und Eule wählen den Weg abwechselnd, der Spieler zuerst | `tag.amZug`, `naechsterGang` | ja |
+| Die Eule wählt nach dem Lernstand und sagt „Nächstes Mal bist du dran.“ | `waehleWeg` | ja |
+| Bei jeder dritten eigenen Wahl bietet die Eule zwei Wege an | `tag.eulenwahlen % 3 === 2` | ja |
+| Nach jedem Vorhaben wechselt der Platz | `kindWege`, `waehleWeg` | ja |
+| Am selben Platz nie zweimal dasselbe Vorhaben hintereinander, und ein Vorhaben kommt anders wieder | `waehleVorhaben`, `welt.zuletzt`, `welt.laeufe` | ja |
+| Zwillinge nie am selben Tag | `ausgeschlossen` | ja |
+| Die Eule wird nach der eingestellten Zeit müde, frühestens nach dem zweiten Platz, nie mitten im Vorhaben | `istMuede` | ja |
+| Zuhause fragt die Eule: bleiben oder noch einmal raus | `spieleTag` | ja |
+| Einladung ins Baumhaus nur, wenn der Spieler heimgeht: am ersten Besuch des Tages immer, sonst in einem von drei Fällen | `ladeEin` | ja |
+| Die drei Spiele im Baumhaus wechseln und werten nie | `naechstesSpiel`, `SPIELE` | ja |
+
+### Was sich am Bild ändert
+
+- **Kreuzung:** dieselbe Anordnung wie überall. Die Figuren stehen in der Reihe, der Wegweiser steht rechts neben dem letzten Gast, seine vier Schilder sind groß genug zum Antippen (mindestens 60 Pixel) und tragen ein Bild des Ziels, kein Wort.
+- **Wegwahl des Spielers:** Die Eule sagt „\[Spielername\], wohin gehen wir?“. Die Schilder der möglichen Ziele haben den gelben Ring. Noch nicht gebaute Ziele sind grau und ohne Ring.
+- **Wegwahl der Eule:** Sie geht zum Wegweiser, schaut auf ein Schild, sagt ihren Wunsch und „Nächstes Mal bist du dran.“ Die Gäste schauen zum Schild.
+- **Gang:** Die Figuren laufen nacheinander nach rechts aus dem Bild, die Eule fliegt voraus. Die neue Station erscheint, und sie kommen von links herein. Führt der Weg über den Bach, ist das eine eigene Szene.
+- **Müde Eule:** halb geschlossene Lider, sie gähnt mit dem Flügel vor dem Schnabel. Der Satz aus `js/tag.js` bleibt, ohne Laute.
+- **Einladung ins Baumhaus:** Die Eule kommt nah an den Spieler heran und sagt leise: „\[Spielername\], ich habe ein Geheimnis. Spielst du mit mir im Baumhaus?“ Antwort mit den Daumen. Der bisherige Anfang „Psst!“ entfällt.
+
+### Reihenfolge beim Bau
+
+Solange nur die Wiese gebaut ist, führt jeder zweite Weg über die Kreuzung zurück zur Wiese, wie in Paket 1d des alten Plans. Mit dem Teich (Q6) entfällt das von selbst.
+
+## 9. Sprache und Stimmen
+
+### Regeln für jeden Satz
+
+1. **Name:** Die Eule spricht den Spieler mit seinem Namen an, wenn sie ihn etwas bittet oder fragt, und beim Begrüßen und Verabschieden. In den Sätzen steht dafür nichts: `saetze.js` setzt den Namen bei jeder Bitte an den Spieler vorn an („Mia, wie viele Teller brauchen wir?“). Bei der Nachfrage im selben Zweig entfällt er.
+2. **Länge:** höchstens zehn Wörter je Satz, der Name zählt nicht mit. Höchstens zwei Sätze am Stück.
+3. **Keine Laute und Ausrufe:** Mmh, Mhm, Hm, Hmm, Psst, Pst, Aha, Oh, Oha, Ah, Tja, Puh, Uff, Ui, Hui, Hoppla, Ups, Juhu, Hurra, Na, Ach, Och, Huch, Wow, Ähm. Die Sprachausgabe buchstabiert sie. Was die Figur fühlt, zeigt ihre Bewegung.
+4. **Kein Lob als Urteil:** nie „richtig“, „falsch“, „super“, „toll“, „prima“, „gut gemacht“, „leider“. Erlaubt ist Dank und was man sieht: „Jeder hat einen Teller.“
+5. **Keine verneinte Frage** und kein „oder?“ am Ende.
+6. **Zahlen** als Wort bis zwölf. Dinge heißen überall gleich (Teller, Becher, Löffel, Keks).
+7. **Gäste** sprechen selten, höchstens fünf Wörter, und nur über das, was sie betrifft: „Ich habe keinen Becher.“
+
+Regel 2 bis 5 prüft ein Test über alle `saetze.js` (Erweiterung von `test/sprache-kurz.test.mjs`). Die Liste aus Regel 3 steht als Konstante `VERBOTENE_LAUTE` in `js/sprache.js`.
+
+### Welcher Satz kommt
+
+`waehleSatz(schluessel, stand, zufall)`: Beim ersten Mal der erste Satz der Liste (der einfachste). Danach ein anderer als beim letzten Mal, zufällig aus den übrigen. Das Ergebnis wird in `stand.saetze` gemerkt.
+
+### Eine eigene Stimme je Figur (feste Vorgabe)
+
+Jede Figur hat eine eindeutig eigene Stimme. Sie entsteht nur aus **Tonhöhe** (`pitch`) und **Sprechtempo** (`rate`) der Sprachausgabe, damit es auch auf Geräten mit einer einzigen deutschen Stimme klappt. Alle Figuren benutzen dieselbe deutsche Stimme des Geräts (`lang: 'de-DE'`).
+
+| Figur | `pitch` | `rate` | Wirkung |
+| --- | --- | --- | --- |
+| Eule | 1,0 | 0,85 | ruhig und klar, die Stimme, die man am meisten hört |
+| Bär | 0,5 | 0,7 | sehr tief und langsam |
+| Fuchs | 0,75 | 1,05 | etwas tief und zügig |
+| Dino (Spieler, falls er etwas sagt) | 1,25 | 1,0 | etwas heller als die Eule |
+| Igel | 1,5 | 0,8 | hell und bedächtig |
+| Hase | 1,8 | 1,15 | sehr hoch und flink |
+
+Regeln dazu:
+
+- Die Werte stehen als eine Tabelle `STIMMEN` in `js/stimmen.js`, sonst nirgends. `sag(figur, text)` setzt bei jeder Äußerung `utterance.pitch` und `utterance.rate` aus dieser Tabelle. Ein Aufruf ohne Figur ist ein Fehler.
+- Ein Test prüft: Jede Figur aus der Figurenliste hat einen Eintrag, und je zwei Figuren liegen in der Tonhöhe mindestens 0,25 auseinander. Kommt später eine Figur dazu, muss sie diese Regel erfüllen.
+- Die Stimme wird einmal je Sitzung gewählt (erste lokale deutsche Stimme, sonst die erste deutsche) und für alle Figuren benutzt. Stimmen verschiedener Hersteller werden nicht gemischt.
+- Manche Geräte beachten die Tonhöhe nicht. Darum unterscheiden sich die Figuren auch im Tempo, und wer spricht, ist immer zu sehen: Der Schnabel oder das Maul bewegt sich, und die Figur hüpft beim ersten Wort leicht.
+- `?stumm` schaltet die Sprachausgabe ab. Dann erscheint der Satz als Sprechblase über der Figur. Für die Tests schreibt die Attrappe mit, welche Figur mit welchen Werten gesprochen hat.
+- Im Schaukasten (Paket Q1) gibt es je Figur einen Knopf, der einen Probesatz mit ihrer Stimme spricht, damit man die Stimmen nebeneinander anhören kann.
+
+## 10. Pakete
+
+Jedes Paket ist genau ein Pull Request. Die Reihenfolge ist fest. Ein Paket beginnt erst, wenn das vorige gemergt ist. Bis Q12 bleibt das bisherige Spiel unter der normalen Adresse spielbar, der Neubau läuft unter `?quer`.
+
+Für jedes Paket mit einem Vorhaben gilt dieselbe Reihenfolge der Arbeit:
+
+1. Das Skript als Tabelle in `docs/skripte/<ID>.md` schreiben, in der Form des Leitfadens: Kopf (Anlass, Anfangszustand, Endzustand), Zeilen mit den sechs Spalten, an jeder Stelle die Zweige a bis e.
+2. Die Prüfliste des Leitfadens (zwölf Punkte) an dieser Tabelle abhaken und das Ergebnis in die Beschreibung des PR schreiben.
+3. Erst dann `js/stationen/<platz>/<ID>.js` und `saetze.js` bauen, Zeile für Zeile nach der Tabelle.
+4. Tests ohne Bild mit der Attrappe, dann Bildschirmfotos mit Playwright.
+
+### Q0 Vorbereitung (keine sichtbare Änderung)
+
+- Diesen Plan als `docs/neubau.md` ablegen, dazu Spielweltmodell, Leitfaden und Heuristik als `docs/spielweltmodell.md`, `docs/leitfaden-skripte.md`, `docs/heuristik.md`. In `docs/umsetzung.md` oben vermerken, welche Abschnitte weiter gelten (5.4, 5.5, 5.7, 5.8) und dass sonst `docs/neubau.md` gilt.
+- Lernstand Version 3 unter eigenem Schlüssel, ohne Migration alter Stände (Abschnitt 7).
+- Figurenliste auf Dino, Hase, Bär, Igel, Fuchs umstellen (`js/tageszustand.js`, `js/geschichte.js`).
+- `js/sprache.js` mit `VERBOTENE_LAUTE`, `js/stimmen.js` mit `STIMMEN`, beide mit Tests. Die bestehenden Sätze des alten Spiels von verbotenen Lauten befreien.
+- **Fertig, wenn:** `npm run pruefe`, `npm test` und `npm run simuliere:welt` grün sind, der Neubau mit einem leeren Lernstand der Version 3 beginnt, auch wenn ein alter Stand gespeichert ist, und das alte Spiel unverändert läuft.
+
+### Q1 Bühne quer
+
+- `js/quer/*`: Bühne mit den Ebenen und Maßen aus Abschnitt 3, Figuren Eule, Dino, Hase, Bär, Igel, Fuchs, Kulisse der Wiese, Tabletts, Papierknöpfe, Vollbild, Drehen im Hochformat.
+- Knöpfe für passt, passt nicht und weiter in der Form des aktuellen Spiels (Abschnitt 3).
+- Alle Methoden der Bühnen-Schnittstelle aus Abschnitt 4, dazu die Attrappe für Tests.
+- Start: Eltern tippen den Namen des Spielers ein, wählen Alter und Spielzeit. Ohne Namen kein Start.
+- Sprachausgabe mit eigener Stimme je Figur (Abschnitt 9).
+- Schaukasten unter `?quer=buehne`: jede Figur, jede Geste, jedes Ding, jeder Knopf, je Figur ein Probesatz.
+- **Fertig, wenn:** der Schaukasten bei 800×360, 1280×720, 1024×768 und im gedrehten Hochformat 360×640 ohne Überlappung und ohne Rollen aussieht (Bildschirmfotos im PR) und jede Figur hörbar anders klingt.
+
+### Q2 Skript-Ablauf ohne Bild
+
+- `js/skript/*`: `spieleVorhaben` nach Abschnitt 6, `besetzung`, `waehleSatz`, Prüfer für Skripte (Regeln 1 bis 6 aus Abschnitt 5, nie zwei Stellen hintereinander).
+- Ein Probeskript mit drei Zeilen und einer Stelle nur für Tests.
+- **Fertig, wenn:** Tests für alle fünf Zweige, alle fünf Werte der Besetzung, die Wertung und die Rückgabeform grün sind und kein Test ein Bild braucht.
+
+### Q3 Wiese: Rahmen und P1
+
+- `js/stationen/picknick/rahmen.js` (Ankunft, Tisch decken, Kekse, Aufräumen, Abschied in Kurzform), `P1.js`, `saetze.js`.
+- Spielbar unter `?quer=P1`.
+- **Fertig, wenn:** ein Besuch ohne jede Berührung ganz durchläuft (Grundverlauf), jeder Schritt von P1 als Stelle für den Spieler spielbar ist, und nach jedem Zweig am Ende jeder einen Teller, einen Becher und einen Löffel hat.
+
+### Q4 Wiese: P2a bis P2d
+
+- Die vier Keks-Vorhaben. Die Einstufung beim ersten Besuch läuft als Vorspann in P2a, als Bitten der Eule, nicht als Test.
+- **Fertig, wenn:** jedes der vier unter `?quer=<ID>` durchläuft und die Kekse nach jedem Zweig aufgehen oder der Rest sichtbar benannt ist.
+
+### Q5 Wiese: P4, Kreuzung, K1, ganzer Tag
+
+- P4 Aufräumen. Kreuzung mit Wegweiser, K1, Wegwahl von Spieler und Eule, Gang, müde Eule, Heimweg (Abschnitt 8). `js/tag.js` treibt den Neubau unter `?quer`.
+- **Fertig, wenn:** ein ganzer Tag unter `?quer` vom Start bis „Bis morgen“ spielbar ist und nach dem Neuladen an der richtigen Stelle weitergeht.
+- **Halt:** Nach diesem Paket probiert die Person das Spiel mit einem Kind aus. Erst nach ihrer Rückmeldung geht es mit Q6 weiter.
+
+### Q6 bis Q11 Die übrigen Stationen
+
+| Paket | Station | Vorhaben | Neu an der Bühne |
+| --- | --- | --- | --- |
+| Q6 | Teich | T1, T2 | Kulisse Teich, Rahmen Teich |
+| Q7 | Bach | W1, dazu P5 auf der Wiese | Kulisse Bach, Szene „über den Bach“ |
+| Q8 | Spielplatz | S1, S2 | Kulisse Spielplatz, Rahmen Spielplatz |
+| Q9 | Spielplatz und Wiese | S3, S4, P3 | nichts Neues |
+| Q10 | Zuhause | H1, H2, H3, U1, dazu P6 | Kulisse Zuhause, Rahmen Zuhause |
+| Q11 | Baumhaus | B1, B2 und die drei Spiele Kugeln, Memory, Perlen | Kulisse Baumhaus, Einladung |
+
+Für jedes gilt: **Fertig, wenn** jedes Vorhaben unter `?quer=<ID>` ohne Berührung durchläuft, jeder Schritt aus `inhalt/welt.js` als Stelle vorkommt, die Skript-Tabellen im PR liegen und die Station im ganzen Tag erreichbar ist.
+
+### Q12 Umschalten und Aufräumen
+
+- Der Neubau wird die normale Adresse. Gelöscht werden `js/buehne.js`, `js/ablauf.js`, `js/vorhaben/*`, `js/bausteine/*`, `js/orte/*`, die Figurenwahl in `js/start.js` und alle Tests, die nur diesen Code prüfen. `sw.js` und die Dateiliste werden angepasst.
+- **Fertig, wenn:** kein Verweis auf gelöschte Dateien bleibt, das Spiel ohne Netz startet und alle Prüfungen grün sind.
+
+## 11. Arbeitsregeln und Prüfliste je PR
+
+### Arbeitsregeln
+
+1. Ein Paket, ein PR. Nichts aus einem späteren Paket vorziehen.
+2. Wo dieser Plan etwas nicht festlegt, gilt die Rangfolge aus Abschnitt 1. Bleibt es offen, wähle die einfachste Lösung und schreibe sie als neue Zeile in die Tabelle „Entscheidungen“ von `docs/neubau.md`. Frage die Person nur, wenn die Wahl ändert, was das Kind erlebt.
+3. Der Rechenkern (`js/lernstand.js`, `js/auswahl.js`, `js/weltwahl.js`, `js/tageszustand.js`) wird nur dort geändert, wo dieser Plan es sagt.
+4. Keine Datei über 600 Zeilen. Kein fertiger Satz außerhalb von `saetze.js`. Kein Wert für Stimme, Farbe oder Maß an zwei Stellen.
+5. Kein Test wird übersprungen, abgeschaltet oder gelöscht, um grün zu werden. Tests für gelöschten Code fallen erst in Q12 weg.
+6. Das alte Spiel bleibt bis Q12 spielbar.
+7. Neue Dateien kommen in die Dateiliste von `sw.js`.
+
+### Prüfliste für jeden PR
+
+- [ ] `npm run pruefe`, `npm test` und `npm run simuliere:welt` sind grün.
+- [ ] Jedes neue Skript besteht den Skript-Prüfer: eine Figur je Zeile, keine leere Reaktion, erst sehen und dann sagen, nie zwei Stellen hintereinander.
+- [ ] Jedes neue Vorhaben läuft ohne Berührung ganz durch, und `ende(lage)` ist zufrieden.
+- [ ] Jede Stelle wurde mit der Attrappe in den Zweigen a bis e gespielt, und die Lage ist danach stimmig.
+- [ ] Die zwölf Punkte des Leitfadens sind an der Skript-Tabelle abgehakt.
+- [ ] Kein Satz über zehn Wörter, kein verbotener Laut, kein Lob als Urteil.
+- [ ] Jede sprechende Figur hat ihre Stimme aus `STIMMEN`.
+- [ ] Bildschirmfotos bei 800×360, 1280×720, 1024×768 und 360×640 gedreht liegen im PR: nichts überlappt, nichts ist abgeschnitten, jedes Tippziel ist mindestens 60 Pixel groß.
+- [ ] Die Knöpfe passt, passt nicht und weiter sehen aus wie im aktuellen Spiel, und nie sind Daumen und Weiter zugleich zu sehen.
+- [ ] Nach dem Neuladen mitten im Besuch geht der Tag an der richtigen Station weiter.
+
+## 12. Entscheidungen und offene Punkte
+
+### Entscheidungen
+
+Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person ändern kann. Der Bau wartet nicht darauf.
+
+| Nr. | Entscheidung | Grund |
+| --- | --- | --- |
+| N1 | Der Rechenkern bleibt, neu sind Bühne, Ablauf und Skripte | Er ist getestet und mit simulierten Kindern geprüft |
+| N2 | Nur Querformat. Im Hochformat dreht sich das Bild um 90 Grad | Vorgabe: Eulenwiese quer |
+| N3 ★ | Der Spieler ist immer der Dino. Die Figurenwahl entfällt. Gäste sind Hase, Bär, Igel, Fuchs | So ist die freigegebene Eulenwiese gebaut |
+| N4 | Der Name des Spielers ist Pflicht und wird beim Start von den Eltern eingetippt | Die Eule spricht den Spieler mit Namen an |
+| N5 | Es gibt nur einen Lernstand: den des Repos, Version 3. Er beginnt leer. Weder der Stand der Eulenwiese noch ein alter Stand des bisherigen Spiels wird importiert | Abschnitt 7 |
+| N6 | Wer an einer Stelle dran ist, entscheidet `rollen` und darauf `besetzung` | Abschnitt 6 |
+| N7 | Ein bis drei gewertete Stellen je Vorhaben, höchstens eine je Lage, nie zwei hintereinander | Leitfaden und `rollen` |
+| N8 ★ | Die Knöpfe passt, passt nicht und weiter kommen aus dem Spiel im Repo: runde Knöpfe, grüner Daumen hoch, grauer Daumen runter, blauer Pfeil. Der rote Daumen und der Textknopf „Fertig“ der Eulenwiese entfallen | Lesart von „vom aktuellen Spiel übernehmen“ |
+| N9 | Es gibt keine Frage „Machst du mit?“. Wer nichts tut, schaut zu | Grundverlauf des Spielweltmodells |
+| N10 ★ | Jeder Besuch spielt den ganzen Rahmen der Station. Das gewählte Vorhaben ist ausführlich, alles andere macht die Eule kurz | So fühlt sich jeder Besuch wie in der Eulenwiese an |
+| N11 | Schriften liegen im Repo, nichts wird aus dem Netz geladen | Das Spiel läuft ohne Netz |
+| N12 | Jede Figur hat eine eigene Stimme aus Tonhöhe und Tempo, mit festen Werten | Vorgabe der Person, Abschnitt 9 |
+| N13 | Keine Laute und Ausrufe in gesprochenen Sätzen | Vorgabe der Person, Abschnitt 9 |
+| N14 | Bis Q12 stehen die Figuren des Neubaus neben den alten: `GAESTE_NEUBAU` in `js/geschichte.js`, `FIGUREN_NEUBAU` in `js/tageszustand.js`. `neuerTag` zieht die Gäste aus der neuen Liste, wenn der Stand Version 3 hat. Die alten Listen fallen in Q12 weg | Das alte Spiel muss bis Q12 unverändert laufen und kennt Igel und Fuchs nicht (Paket Q0) |
+| N15 | Der Neubau speichert mit `ladeNeubau` und `speichereNeubau` aus `js/speicher.js` unter `eulentour-v3`, in derselben Form wie bisher (Liste der Profile, Einstellungen). `leererStand(name)` verlangt den Namen | Abschnitt 7, einfachste Lösung (Paket Q0) |
+| N16 | Mit vier Gästen und sechs Gründen wiederholt sich das Paar aus Gast und Grund nach zwölf Besuchen statt nach dreißig | Folge von N3, das Muster der Gäste bleibt (Paket Q0) |
+| N17 | Die Sätze des alten Spiels mit „Oh“, „Mmh“, „Psst“, „Hm“ und „Huch“ sind umgeschrieben, sonst bleibt das alte Spiel gleich | Abschnitt 9, Regel 3 (Paket Q0) |
+
+### Offene Punkte
+
+1. **Test mit einem Kind nach Q5.** Davon hängt ab, ob Tempo, Wartezeit (15 Sekunden) und Länge der Kurzformen stimmen.
+2. **Stimmen auf dem echten Gerät.** Die Werte in Abschnitt 9 sind gesetzt, aber nicht auf dem Tablet der Familie gehört. Im Schaukasten von Q1 kann die Person sie anhören. Geändert wird dann nur die Tabelle `STIMMEN`.
+3. **Spricht der Dino?** Bisher sagt die Figur des Spielers nichts. Der Wert in der Stimmentabelle ist nur vorgesehen.
