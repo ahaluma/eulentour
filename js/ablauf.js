@@ -5,6 +5,7 @@
 import { Zuhoeren, STILLE, zweiterVersuch } from './antwort.js';
 import { Abbruch } from './buehne.js';
 import { werte, merkeVorgemacht, brauchtVormachen, istOffen, istGemeistert, schluessel } from './lernstand.js';
+import { neueEinstufung } from './einstufung.js';
 import { merkeVorhaben } from './tageszustand.js';
 
 export const LUST_SATZ = 'Machst du mit?';
@@ -47,6 +48,9 @@ export class Ablauf extends Zuhoeren {
       if (this.raus) return this.schluss();
       const zuschauen = (await this.fragLust()) === false;
       s.raeumeAntworten?.();
+      if (this.raus) return this.schluss();
+      // Am allerersten Tag (D11): Die Einstufung kommt als Bitten der Eule vor dem ersten Schritt.
+      if (!zuschauen && szene.einstufung && !this.stand.profil.eingestuft) await this.stufeEin();
       if (this.raus) return this.schluss();
       const offen = this.vorhaben.offen ?? [];
       for (const schritt of this.rollen.schritte) {
@@ -92,6 +96,39 @@ export class Ablauf extends Zuhoeren {
     if (this.raus) return null;
     if (lust === false) await e.sag('Dann mache ich es, und du schaust zu.');
     return lust;
+  }
+
+  // Einstufung wie Spiel.stufeEin im alten Prototyp: erst macht die Eule einmal vor, dann „Gib mir n Kekse“
+  // in steigenden Räumen, dann „Wer hat mehr?“. Jede Frage einmal, ohne zweiten Versuch und ohne Wertung;
+  // was das Kind kann, trägt neueEinstufung in den Lernstand ein. szene.einstufung nennt zu jeder Frage
+  // den Schritt, der sie baut.
+  async stufeEin() {
+    const { s, eule: e, szene } = this;
+    const einstufung = neueEinstufung(this.inhalt, this.stand);
+    const schritt = (frage) => ({ id: szene.einstufung[frage], frage, wer: 'kind' });
+    const vor = this.baue(szene.einstufung['Z5·Ma'], this.ctx(schritt('Z5·Ma'), { raum: 3, n: 2, vormachen: true }));
+    await vor.eule(s, e);
+    if (this.raus) return;
+    await e.sag('Jetzt du.');
+    while (!einstufung.fertig && !this.raus) {
+      const n = einstufung.naechste();
+      const q = this.baue(szene.einstufung[n.frage], this.ctx(schritt(n.frage), { raum: n.raum, n: n.n }));
+      await q.vor(s, e);
+      if (this.raus) return;
+      this.geholfen = false;
+      this.hilfeGegeben = null;
+      this.fuehreEin(q);
+      const ok = await this.hoereAntwort(q);
+      if (ok === null || this.raus) return;
+      if (ok) await q.folge(s, e, { ok: true, wahl: this.wahl });
+      else await q.loese(s, e);
+      s.raeumeAntworten?.();
+      if (this.raus) return;
+      einstufung.antwort(ok && !this.geholfen); // mit Hilfe gilt hier als noch nicht gekonnt
+    }
+    if (this.raus) return;
+    this.stand.profil.eingestuft = true;
+    this.sichere();
   }
 
   // Der Kontext, mit dem ein Schritt gebaut wird (5.2).

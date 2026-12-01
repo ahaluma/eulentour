@@ -8,8 +8,10 @@ import { zahl, gross, menge } from '../sprache.js';
 import { GAESTE } from '../geschichte.js';
 import { Abbruch } from '../buehne.js';
 import { STILLE } from '../antwort.js';
-import { zw, optionen } from '../bausteine/gemeinsam.js';
-import { ohne, gibAus, raeumeZurueck, alleAuf, zaehleAlle, tippeJeden, entmarke } from '../bausteine/verteilen.js';
+import { zw, optionen, verdecke, luefte, kommt as kommtDazu } from '../bausteine/gemeinsam.js';
+import { ohne, gibAus, raeumeZurueck, alleAuf, zaehleAlle, tippeJeden, entmarke, teileAus } from '../bausteine/verteilen.js';
+import * as altPicknick from '../orte/picknick.js';
+import * as perlen from '../orte/perlen.js';
 import { picknickwiese, WIESE } from '../kulissen.js';
 
 export const schritte = {};
@@ -261,16 +263,14 @@ function holenVerdeckt(ctx) {
       await e.sag('Ich hole Teller. Schau genau!');
       await s.gib(KISTE, STAPEL, n);
       await s.warte(900);
-      s.decke(STAPEL);
+      verdecke(s, STAPEL);
       await e.sag(kurz);
     },
     async folge(s, e, { ok }) {
       if (!ok) {
         // Hilfestufe 1: kurz unter die Serviette schauen.
-        s.decke(STAPEL, false);
         await e.sag('Ich schaue kurz drunter.');
-        await s.warte(1200);
-        s.decke(STAPEL);
+        await luefte(s, STAPEL);
         return;
       }
       s.decke(STAPEL, false);
@@ -472,9 +472,7 @@ schritte['P1.klingel'] = (ctx) => {
   const gast = lage.spaeter ?? Object.keys(GAESTE).find((g) => g !== ctx.figurId && !lage.personen.includes(g));
   const kurz = 'Wie viele Teller brauchen wir jetzt?';
   const kommt = (s) => {
-    if (!lage.personen.includes(gast)) lage.personen.push(gast);
-    lage.spaeter = null;
-    if (!lage.da.includes(gast)) lage.da.push(gast);
+    kommtDazu(lage, gast);
     zeigeSzene(s, lage);
   };
   const bringe = async (s) => {
@@ -516,9 +514,7 @@ schritte['P1.klingel'] = (ctx) => {
       await bringe(s);
     },
     wirkung(l) {
-      if (!l.da.includes(gast)) l.da.push(gast);
-      if (!l.personen.includes(gast)) l.personen.push(gast);
-      l.spaeter = null;
+      kommtDazu(l, gast);
     },
   };
 };
@@ -753,3 +749,289 @@ vorhaben.P1 = {
   },
 };
 
+
+// ---------- Die vier Keks-Vorhaben P2a bis P2d (Paket 1c)
+// Die Mathematik kommt aus den Keks-Fragen des alten Picknicks (js/orte/picknick.js, Anhang A); wo dort eine
+// Frage fehlt, aus dem Perlenfädeln (mit Keksen statt Perlen). ausFrage macht aus einer alten Frage einen
+// Schritt: Die Szene (Decke, Korb, die Teller von Eule und Kind) bleibt, die Kekse legt jeder Schritt neu.
+// Die alte Rückmeldung (nach) kommt erst, wenn es richtig ist oder die Eule löst; nach einem Fehler sagt die
+// Folge nichts, damit der zweite Versuch etwas zählt.
+
+const QUELLEN = [altPicknick, perlen];
+const quelleVon = (frage) => QUELLEN.find((q) => q.KANN.includes(frage));
+
+// Geliehene Fragen sprechen von Perlen und Matten; am Picknick sind es Kekse und Teller. Und die Eule
+// urteilt nicht über sich, sie merkt es: „Da habe ich mich vertan.“
+const WORTE = [
+  [/eine Perle\b/g, 'einen Keks'], [/[Ee]ine Perle\b/g, 'Einen Keks'], [/jede Perle\b/g, 'jeden Keks'], [/Perlen/g, 'Kekse'], [/Perle\b/g, 'Keks'],
+  [/die rote Matte/g, 'den roten Teller'], [/der roten Matte/g, 'dem roten Teller'], [/Matten/g, 'Teller'], [/Matte/g, 'Teller'],
+  [/\beine mehr\b/g, 'einen mehr'], [/\b([Dd]u|[Ii]ch) eine\b/g, '$1 einen'],
+  [/Das stimmt nicht\./g, 'Da habe ich mich vertan.'],
+];
+export const keksWorte = (text) => WORTE.reduce((t, [a, b]) => t.replace(a, b), text);
+const mitWorten = (e) => new Proxy(e, {
+  get(ziel, name) {
+    if (name === 'sag' || name === 'ruf') return (text) => ziel[name](keksWorte(text));
+    const wert = ziel[name];
+    return typeof wert === 'function' ? wert.bind(ziel) : wert;
+  },
+});
+
+// anlass(ctx): ein kurzer Satz aus welt.md vor der Bitte. Mehr: Felder, die den Schritt ergänzen (mit q und s).
+export function ausFrage(anlass = null, mehr = () => ({})) {
+  return (ctx) => {
+    const quelle = quelleVon(ctx.frage);
+    const q = quelle.erzeuge(ctx.frage, {
+      raum: ctx.raum, zufall: ctx.zufall, kind: ctx.kind || figur('baer'), figurId: ctx.figurId, n: ctx.n, gaeste: (ctx.lage.gaeste?.length ?? 0) > 0,
+    });
+    const buehne = { s: null };
+    const satz = anlass?.(ctx);
+    const schritt = {
+      form: q.form, kurz: keksWorte(q.kurz), karten: q.karten, richtig: q.richtig, soll: q.soll, waehle: q.waehle, dinge: q.dinge, alle: q.alle, loesung: q.loesung,
+      tu: q.tu && ((s, e) => q.tu(s, mitWorten(e))),
+      async vor(s, e) {
+        buehne.s = s;
+        s.leere();
+        if (satz) await e.sag(satz);
+        await q.vor(s, mitWorten(e));
+      },
+      // Die Eule macht den Schritt selbst, wie im alten Prototyp beim Vormachen (Spiel.macheVor).
+      async eule(s, e) {
+        buehne.s = s;
+        s.leere();
+        if (ctx.ausfuehrlich || ctx.vormachen) await e.sag(ctx.vormachen ? 'Schau, ich zeige es dir.' : 'Das mache ich. Schau zu.');
+        else if (satz) await e.sag(satz);
+        await q.vor(s, mitWorten(e));
+        if (q.form === 'H') {
+          await q.zeige(s, mitWorten(e));
+        } else {
+          if (q.form === 'A3' && q.karten) {
+            s.zeigeKarten(q.karten);
+            await s.warte(700);
+            s.zeigeKarte(q.richtig);
+          }
+          await q.nach(s, mitWorten(e), false);
+        }
+        await s.warte(500);
+        s.raeumeAntworten();
+      },
+      async folge(s, e, { ok }) {
+        s.eulenkopf(ok ? 'nickt' : 'schaut');
+        if (!ok) return;
+        e.ton('richtig');
+        await q.nach(s, mitWorten(e), true);
+      },
+      async zerlege(s, e) {
+        await e.sag(q.form === 'H' ? 'Ich helfe dir.' : `Schau genau. ${schritt.kurz}`);
+      },
+      async loese(s, e) {
+        s.eulenkopf('schaut');
+        if (q.form === 'A3' && q.karten) s.zeigeKarte(q.richtig);
+        if (q.form !== 'JN') s.zeigeLoesung(q);
+        await q.nach(s, mitWorten(e), false);
+      },
+      mitFolge: () => false,
+    };
+    return Object.assign(schritt, mehr(q, buehne, ctx));
+  };
+}
+
+const gast = (ctx) => (ctx.lage.gaeste?.[0] ? gross(GAESTE[ctx.lage.gaeste[0]][0]) : null);
+
+// P2a Kekse für alle
+schritte['P2a.hunger'] = ausFrage(() => 'Ich habe Hunger.', (q, b, ctx) => ({
+  // Folge „zu wenig“: Liegen auf dem roten Teller weniger als gewünscht, fragt die Eule, wie viele noch fehlen.
+  mitFolge(lage) {
+    const hat = b.s?.auf('eule').length ?? 0;
+    const soll = q.soll?.();
+    if (ctx.frage !== 'Z5·Ma' || soll == null || hat >= soll || hat === 0) return false;
+    lage.noch = { soll, hat };
+    return true;
+  },
+  stimmt: () => ctx.frage !== 'Z5·Ma' || b.s?.auf('eule').length === q.soll?.(),
+}));
+schritte['P2a.federn'] = ausFrage(() => 'Ich zeige es mit meinen Federn.');
+schritte['P2a.mehr'] = ausFrage((ctx) => (gast(ctx) ? `${gast(ctx)} will wissen: Wer hat mehr?` : null));
+schritte['P2a.gerecht'] = ausFrage(() => 'Alle sollen gleich viele bekommen.');
+schritte['P2a.gleich'] = ausFrage(() => 'Ich möchte so viele wie du.');
+
+// Folgefrage nach „Gib mir n Kekse“ mit zu wenigen: Wie viele fehlen noch? (Z15 An)
+schritte['P2a.noch'] = (ctx) => {
+  const { lage, raum, zufall: z } = ctx;
+  const soll0 = Math.max(2, zw(z, 2, Math.min(raum ?? 5, 9)));
+  const noch = lage.noch ?? { soll: soll0, hat: zw(z, 1, soll0 - 1) };
+  const k = noch.soll - noch.hat;
+  const kurz = 'Wie viele Kekse fehlen noch?';
+  const fuelle2 = async (s, e, zaehlen) => {
+    for (let i = 1; i <= k; i += 1) {
+      if (!s.auf('korb').length) s.lege('korb', 1);
+      await s.gib('korb', 'eule', 1);
+      if (zaehlen) await e.sag(zahl(noch.hat + i));
+    }
+  };
+  return {
+    form: 'A3', ...optionen(k, [noch.hat, noch.soll]), kurz,
+    async vor(s, e) {
+      if (s.auf('eule').length !== noch.hat) {
+        s.leere();
+        s.lege('eule', noch.hat);
+      }
+      if (!s.auf('korb').length) s.lege('korb', k + 2);
+      s.leuchtePlatz('eule', true);
+      await e.sag(`Ich wollte ${zahl(noch.soll)}. ${kurz}`);
+    },
+    async eule(s, e) {
+      await e.sag(k === 1 ? 'Es fehlt einer.' : `Es fehlen ${zahl(k)}.`);
+      await fuelle2(s, e, false);
+    },
+    async folge(s, e, { ok }) {
+      if (!ok) return;
+      s.leuchtePlatz('eule', false);
+      await e.sag(k === 1 ? 'Ja, einer fehlt.' : `Ja, ${zahl(k)} fehlen.`);
+      await fuelle2(s, e, false);
+    },
+    mitFolge: () => false,
+    async zerlege(s, e) {
+      await e.sag(`Ich habe ${zahl(noch.hat)}. Zähl weiter bis ${zahl(noch.soll)}.`);
+    },
+    async loese(s, e) {
+      s.leuchtePlatz('eule', false);
+      await e.sag(`Ich habe ${zahl(noch.hat)}. Ich zähle weiter.`);
+      await fuelle2(s, e, true);
+      await e.sag(k === 1 ? 'Es fehlt einer.' : `Es fehlen ${zahl(k)}.`);
+    },
+    wirkung(l) {
+      l.noch = null;
+    },
+  };
+};
+
+// P2b Naschen und Nachschub
+schritte['P2b.einer'] = ausFrage(() => 'Schau genau hin.');
+schritte['P2b.nascht'] = ausFrage(() => 'Psst, ich nasche ein bisschen.');
+schritte['P2b.dazu'] = ausFrage(() => 'Aus der Dose gibt es Nachschub.');
+schritte['P2b.dose'] = ausFrage(() => 'In der Dose sind schon welche.');
+
+// P2c Kekse vor Krümel verstecken
+schritte['P2c.drunter'] = ausFrage(() => 'Schnell, Krümel kommt!');
+schritte['P2c.schauen'] = ausFrage(() => 'Krümel schleicht herum.');
+schritte['P2c.verrutscht'] = ausFrage(() => 'Oh, die Kekse sind verrutscht.');
+schritte['P2c.lueften'] = ausFrage(() => 'Ich lüfte die Serviette kurz.');
+
+// P2d Zwei Teller für später
+schritte['P2d.anders'] = ausFrage(() => 'Wir legen Kekse für später zurück.');
+schritte['P2d.andere'] = ausFrage(() => 'Auf einem Teller liegen schon welche.');
+schritte['P2d.sagt'] = ausFrage(() => 'Ich zähle zusammen.');
+schritte['P2d.zusammen'] = ausFrage(() => 'Welche Teller passen zusammen?');
+
+// ---------- Szene der Keks-Vorhaben: die alte Picknickdecke, ein Gast, am Ende essen alle
+
+// Ein offener Teil wartet höchstens so lange wie eine Frage. Liefert das Ergebnis, 'still' nach langer
+// Stille, oder undefined, wenn das Kind gegangen ist.
+async function offeneWahl(s, warte) {
+  let still = false;
+  const uhr = setTimeout(() => {
+    still = true;
+    s.wartend?.abbrechen();
+  }, STILLE.frage);
+  try {
+    return await warte();
+  } catch (fehler) {
+    if (!(fehler instanceof Abbruch)) throw fehler;
+    return still ? 'still' : undefined;
+  } finally {
+    clearTimeout(uhr);
+  }
+}
+
+function keksSzene(id, offen) {
+  return {
+    kulisse: 'picknick',
+    async aufbau(s, e, lage) {
+      const gaeste = (lage.lauf?.gaeste ?? []).filter((g) => g !== lage.figurId && GAESTE[g]);
+      Object.assign(lage, { gaeste, noch: null });
+      if (gaeste[0]) s.setzeGast(gaeste[0]);
+      s.leere();
+    },
+    async anlass(s, e, lage) {
+      const saetze = welt.vorhaben.find((x) => x.id === id).anlass;
+      const satz = saetze[lage.lauf?.anlass ?? 0] ?? saetze[0];
+      // Wie im alten Picknick: Der Gast winkt, solange die Eule den Anlass erzählt. Auf der alten Decke ist
+      // neben den beiden Tellern kein Platz für ihn; beim Essen am Ende sitzt er mit am Teller.
+      if (lage.gaeste.length) s.zeigeBesuch(true);
+      if (satz) await e.sag(satz);
+      s.zeigeBesuch(false);
+    },
+    offen,
+    async ende(s, e) {
+      s.leere();
+      s.zeigeAbschluss();
+      await e.sag('Jetzt essen wir.');
+      await s.esseKekse();
+      await e.sag('Mmh, lecker!');
+    },
+  };
+}
+
+const anteil = (a, b) => (b > a ? 'Du hast ja auch mehr Hunger.' : a > b ? 'Oh, so viele für mich. Danke!' : 'Gleich viele für uns.');
+
+vorhaben.P2a = {
+  ...keksSzene('P2a', {
+    // Sieben Kekse für zwei: Jede Aufteilung gilt, die Eule nimmt sie freundlich auf.
+    async 'P2a.sieben'(s, e) {
+      s.leere();
+      s.lege('korb', 7);
+      await e.sag('Hier sind sieben Kekse. Teil sie für uns zwei auf.');
+      const r = await offeneWahl(s, () => s.verteile('korb', ['eule', 'kind']).then(() => true));
+      if (r === undefined) return;
+      if (r === 'still' && !s.auf('eule').length && !s.auf('kind').length) await teileAus(s, 7, ['kind', 'eule']);
+      await e.sag(anteil(s.auf('eule').length, s.auf('kind').length));
+    },
+  }),
+  // Vor dem ersten Schritt: die Einstufung als Bitten der Eule (D11), wenn das Kind noch nicht eingestuft ist.
+  einstufung: { 'Z5·Ma': 'P2a.hunger', 'Z8·Er': 'P2a.mehr' },
+};
+
+vorhaben.P2b = keksSzene('P2b', {
+  async 'P2b.letzter'(s, e) {
+    s.leere();
+    s.lege('eule', 2);
+    s.lege('kind', 2);
+    s.lege('korb', 1);
+    await e.sag('Einer ist noch übrig. Wer bekommt den letzten Keks?');
+    let wer = await offeneWahl(s, () => s.waehlePlatz());
+    if (wer === undefined) return;
+    if (wer === 'still') wer = 'kind';
+    await s.gib('korb', wer, 1);
+    await e.sag(wer === 'kind' ? 'Lass ihn dir schmecken!' : 'Danke, das ist lieb!');
+  },
+});
+
+vorhaben.P2c = keksSzene('P2c', {
+  async 'P2c.wo'(s, e) {
+    s.leere();
+    s.lege('korb', 4);
+    await e.sag('Wo verstecken wir die Kekse? Tipp auf einen Teller.');
+    let wo = await offeneWahl(s, () => s.waehlePlatz());
+    if (wo === undefined) return;
+    if (wo === 'still') wo = 'eule';
+    await s.gib('korb', wo, 4);
+    s.decke(wo);
+    await e.sag('Gut versteckt. Krümel findet sie nicht.');
+  },
+});
+
+vorhaben.P2d = keksSzene('P2d', {
+  async 'P2d.aufteilen'(s, e, lage) {
+    const n = (lage.raum ?? 5) >= 5 ? 5 : 3;
+    s.leere();
+    s.lege('korb', n);
+    await e.sag(`Hier sind ${zahl(n)} Kekse für die zwei Teller. Wie viele bekommt jeder?`);
+    const r = await offeneWahl(s, () => s.verteile('korb', ['eule', 'kind']).then(() => true));
+    if (r === undefined) return;
+    if (r === 'still' && !s.auf('eule').length && !s.auf('kind').length) await teileAus(s, n, ['kind', 'eule']);
+    const a = s.auf('eule').length;
+    const b = s.auf('kind').length;
+    await e.sag(`${gross(zahl(a))} und ${zahl(b)}. Zusammen ${zahl(a + b)}.`);
+  },
+});

@@ -194,7 +194,7 @@ async function zeigeVorhaben(id) {
     };
   } else r = rollen(inhalt, stand, tag, v, { zufall, reihenfolge });
   const lauf = { anlass: Math.floor(zufall() * v.anlass.length), gaeste, raum: r.raum, reihenfolge };
-  const buehne = new Buehne($('buehne'), { figurId: kind.figur, zweite: kind.zweite, tuch: kind.zweite ? TUCH : null, eule, kulisse: 'welt' });
+  const buehne = new Buehne($('buehne'), { figurId: kind.figur, zweite: kind.zweite, tuch: kind.zweite ? TUCH : null, eule, kulisse: szenen[id].kulisse ?? 'welt' });
   const ablauf = new Ablauf({
     inhalt, stand, tag, vorhaben: v, rollen: r, buehne, eule, baue, szene: szenen[id], lauf, kind: bildVon(kind), figurId: kind.figur,
   });
