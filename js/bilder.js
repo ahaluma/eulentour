@@ -159,6 +159,13 @@ export function figurSvg(id, opt = {}) {
   return `<svg viewBox="0 0 200 240" role="img" aria-label="${FIGUREN[id].name}">${figur(id, opt)}</svg>`;
 }
 
+// Der Stempel einer Figur (welt.md, Gäste): ein kleines Bild ihres Kopfes in einem Kreis, um den Nullpunkt.
+// Er sitzt auf allem, was ihr gehört, und unterscheidet auch dort, wo Farben zu ähnlich wären (UX 8).
+export function stempel(id, r = 30) {
+  const rand = FIGUREN[id].farben.dunkel;
+  return `<g class="stempel"><circle r="${r}" fill="${FARBEN.papier}" stroke="${rand}" stroke-width="${r * 0.14}"/><svg x="${-r * 0.86}" y="${-r * 0.86}" width="${r * 1.72}" height="${r * 1.72}" viewBox="18 4 164 164">${ZEICHNUNG[id](FIGUREN[id].farben)}</svg></g>`;
+}
+
 // ---------- Dinge und Zeichen
 
 export function keks(x, y, r = 30, leuchtet = false) {

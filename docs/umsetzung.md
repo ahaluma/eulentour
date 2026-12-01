@@ -224,6 +224,15 @@ Unterschiede zum heutigen Frage-Objekt:
 
 Jedes Vorhaben hat zusätzlich einen Eintrag `vorhaben['P1'] = { async aufbau(s, e, lage, tag), async anlass(s, e, lage, tag), async ende(s, e, lage, tag), offen: { 'P1.sitzen': async (s, e, lage) => {} } }`.
 
+Umgesetzt in Paket 1b (P1). Was dabei festgelegt wurde:
+
+- Jede Datei in `js/vorhaben/` exportiert `schritte` und `vorhaben`; `js/vorhaben/index.js` sammelt sie zu `schritte`, `szenen`, `GEBAUT` und `baue`.
+- Die Lage gehört dem Vorhaben. `aufbau` richtet sie ein (`neueLage` in `js/vorhaben/picknick.js`: `personen`, `da`, `spaeter`, `gaeste`, `fehlt`). `folge` darf in die Lage schreiben, was die Welt gerade zeigt, etwa `lage.fehlt = { art: 'teller', ohne: ['hase'] }`; `wirkung` schreibt, was nach dem Schritt gilt.
+- Zwei freiwillige Felder: `mitFolge(lage)` sagt, ob nach einem Fehler die Folgefrage passt (bei zu vielen Tellern fehlt nichts, also kein „Wie viele fehlen noch?“), und `stimmt(lage)` sagt nach der Folgefrage, ob die Welt schon in Ordnung ist (5.7).
+- `soll(s)` gibt wie im alten Prototyp der Hilfe der Bühne an, wohin es geht (bei `verteile` eine Funktion, die den leeren Platz nennt).
+- Eine Folge bei drei Karten verrät die Zahl möglichst nicht, damit der zweite Versuch etwas zählt: Beim Vorhersagen schaut die Eule nur kurz unter die Serviette, beim Klingeln zeigt sie den leeren Platz des neuen Gasts. Nur bei „Reichen die Becher?“ teilt sie aus, denn das ist die Folge. Bei einer Handlung zeigt sie, was passiert ist.
+- Der Anlass bekommt die Namen der Gäste, die schon da sind; bei einem Gast heißt es „hat“ statt „haben“, ohne Gast „Wir haben Hunger.“.
+
 ### 5.3 Lernstand Version 2: `js/lernstand.js`
 
 ```js
@@ -349,6 +358,8 @@ Ein Baustein ist ein Modul mit Funktionen, die auf der Bühne arbeiten und von d
 | `nebeneinander.js` | Zwei oder drei Dinge mit einer Größe (Länge, Gewicht, Inhalt); anlegen an eine Lücke, Wippe kippt, umschütten; das passende wählen; mit Einheiten auslegen und zählen | `teich.js` (`zweiStoecke`), `spielplatz.js` (Wippe), `picknick.js` (`becher`), `bauecke.js` (Messen) |
 | `gemeinsam.js` | `anzahl`, `zw`, `muenze`, `optionen`, `knapp`, `rechnung` (heute in `picknick.js`); **Verdeckt** (`decke`, `luefte`, Schild mit Zahl); **Kommen und Gehen** (ein Gast, eine Ente kommt oder geht, mit Platz in der Szene) | `picknick.js`, Bühne: `decke`, `setzeGast` |
 
+Umgesetzt in Paket 1b: `gemeinsam.js` hat die reinen Hilfen aus `picknick.js`, `verteilen.js` dazu `richte` und `teileAus` (beide aus `picknick.js`, das alte Picknick holt sie von dort) und für die neue Welt `ohne`, `gibAus`, `raeumeZurueck`, `alleAuf`, `zaehleAlle`, `tippeJeden`, `entmarke`. Die Bühne kann `zeigeKulisse(bild)` (ein Bild aus `js/kulissen.js`, keine ID), `richtePlatz(name, platz)` (ein Platz, den eine Szene zur Laufzeit festlegt, etwa der Teller jedes Gasts), `setzeGaeste(liste)` und `gastBild(id)`; `stempel(id)` steht in `js/bilder.js`. Verdeckt nutzt vorerst die Serviette der Bühne (`decke`), Kommen und Gehen der Gäste macht P1 selbst; beides wandert in Paket 1c nach `gemeinsam.js`.
+
 Neue Methoden der Bühne nur für das, was mehreren Bausteinen fehlt: `zeigeKulisse(id)`, `setzeGaeste(liste)` (bis zu vier Gäste mit Stempel und festem Platz), `stempel(figurId)` als kleines Bild in `js/bilder.js`, `waehleStelleOderDaumen(stellen)` (D13), `zeigeWegweiser(wege)`, `geheNach(platz)`. Halte `js/buehne.js` unter 1500 Zeilen; was nur ein Baustein braucht, steht im Baustein.
 
 **Platz auf dem Bildschirm.** Sechs Figuren am Tisch mit Teller, Becher und Stempel sind die engste Szene. Prüfe sie zuerst bei 360 × 640 Pixeln. Kein Ding, das das Kind anfassen muss, ist kleiner als heute ein Keks.
@@ -391,6 +402,12 @@ Umgesetzt in Paket 1a. Was dabei festgelegt wurde:
 - Zweiter Versuch gibt es wie im alten Prototyp nur bei drei Karten und Handlungen (`zweiterVersuch`). Bei Daumen und zwei Seiten löst die Eule gleich, Art `'h'`. Bei Prüfen mit Fehler der Eule bekommt `folge` zusätzlich `fehlerDerEule: true`.
 - Nach einem Abbruch kommt, was schon gewertet ist, mit `merkeVorhaben` in den Tag; das Vorhaben gilt dann als heute gespielt.
 
+Ergänzt in Paket 1b:
+
+- `spieleVorhaben` nimmt zusätzlich `lauf` (aus `waehleVorhaben`). Die Lage beginnt als `{ lauf, raum, schritte, figurId }` (`schritte`: die Schritt-IDs des Laufs), `aufbau` richtet den Rest ein.
+- Eine Folgefrage kommt nur, wenn `q.mitFolge?.(lage)` nicht falsch ist.
+- Gelingt der dritte Versuch nach dem Zerlegen, kommt `q.folge` mit `ok: true` wie nach einem gelungenen zweiten Versuch, damit die Welt danach stimmt.
+
 ### 5.8 Ablauf eines Tages: `js/tag.js`
 
 ```js
@@ -410,6 +427,7 @@ spieleTag({ inhalt, stand, buehne, eule, einstellungen, sichere, jetzt, zufall }
 
 - `?welt` oder `daten.einstellungen.welt === true` startet nach der Wahl des Kindes `spieleTag` statt der Karte. Der Schalter „Neue Welt ausprobieren“ steht im Elternbereich.
 - `?welt&vorhaben=P1` spielt ein Vorhaben direkt, `?welt&vorhaben=P1&rollen=kind` gibt dem Kind alle Schritte, `&raum=5` legt den Zahlenraum fest. Das ist nur zum Ansehen und wertet nicht, wie heute `?alle`.
+- Umgesetzt in Paket 1b, dazu: `&rollen=eule` (die Eule macht alles), `&gaeste=baer,hase`, `&reihenfolge=1` und `&frage=Z8·Pr` (diese Variante, wo der Schritt sie hat). Das Spiel arbeitet auf einer Kopie des Lernstands. `window.eulentour = { ablauf, buehne }`, nach dem Ende auch `ende`.
 - `window.eulentour = { tag, buehne }` bleibt für das Ausprobieren im Browser.
 
 ## 6. Die Arbeitspakete
@@ -494,6 +512,7 @@ Jedes Paket nennt, was gebaut wird, welche Dateien es berührt und woran man erk
 - `?welt&vorhaben=P1` (5.9).
 - `test/vorhaben.test.mjs`: für jeden gebauten Schritt, jede Variante, jeden Raum und 300 Zufälle (wie `test/picknick.test.mjs`): Form wie im Inhalt, `vor`, `eule`, `folge`, `loese` sind Funktionen, `kurz` ist ein ganzer Satz ohne `undefined`, Karten sind verschieden und im Zahlenraum, Zahlen passen zur Zahl der Gäste. Dazu: `GEBAUT` enthält nur Schritte, die es im Inhalt gibt.
 - **Fertig, wenn:** P1 im Browser mit einem, zwei und drei Gästen in jeder Rollenverteilung durchspielbar ist, der Fehler „ein Teller zu wenig“ sichtbar einen Gast ohne Teller lässt, und die Szene mit sechs Figuren bei 360 × 640 lesbar ist (Bildschirmfotos).
+- **Umgesetzt in Paket 1b.** Die Szene: Kiste mit Tellern unter dem Apfelbaum (oben rechts), Korb mit Bechern (oben links), Decke in der Mitte, die Gäste hinten auf der Decke mit Rucksack und Stempel, die Eule links und das Kind rechts, jeder mit einem Platz für Teller und Becher. Klingelt es im Lauf, kommt der letzte Gast erst dann; so bleibt „einer mehr“ im Zahlenraum. Die Eule teilt die Teller in der Reihenfolge Eule, Kind, Gäste aus; holt das Kind einen zu wenig, sitzt der letzte Gast ohne da. Der offene Teil fragt „Wer soll neben dir sitzen?“, der Gast setzt sich um, sein Geschirr wandert mit. Am Ende liegt auf jedem Teller ein Stück Kuchen, und alle essen. Details in 5.2, 5.6, 5.7 und 5.9.
 
 **1c. Die vier Keks-Vorhaben P2a bis P2d.**
 
