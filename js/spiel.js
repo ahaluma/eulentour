@@ -7,9 +7,11 @@ import { Abbruch } from './buehne.js';
 import { ladeEin, tagVon } from './baumhaus.js';
 import { ORTE, waehleGeschichte, erzaehle, rateGaeste, RATEN_AB } from './geschichte.js';
 import { figur } from './bilder.js';
+import { Zuhoeren, STILLE, FERTIG_SATZ, SO_ANTWORTEST_DU, antwortArt, zweiterVersuch } from './antwort.js';
 
-// Zeiten ohne Tippen (UX 5): wiederholen, helfen, Pause anbieten.
-export const STILLE = { wiederholen: 6000, hilfe: 14000, frage: 34000, pause: 42000 };
+// Zuhören, Stille und Hilfe liegen in js/antwort.js, damit auch der Ablauf der neuen Welt sie nutzt
+// (Paket 1a). Die Namen bleiben hier erreichbar wie bisher.
+export { STILLE, FERTIG_SATZ, SO_ANTWORTEST_DU, antwortArt, zweiterVersuch };
 
 // Welche Sitzung gilt jetzt? Eine offene läuft weiter, bis ihre Zeit um ist.
 // Meldet null, solange die Pause nach der letzten Sitzung noch läuft.
@@ -48,30 +50,6 @@ export const ORT_SATZ = {
 // Der Anlass einer Runde (UX 10): ein Grund, warum hier etwas zu tun ist, und ein Abschluss, der ihn einlöst.
 // Die Geschichte dazu entsteht an jedem Ort aus dessen Bausteinen (geschichte.js) und ist je Sitzung eine andere.
 
-// Wie man antwortet: Das sagt die Eule bei der ersten Frage jeder Antwortform (UX 12).
-export const SO_ANTWORTEST_DU = {
-  karten: 'Tipp auf das richtige Bild.',
-  bilder: 'Tipp auf das Richtige.',
-  seiten: 'Tipp auf die richtige Seite.',
-  daumen: 'Daumen hoch: ja. Daumen runter: nein.',
-};
-
-// Hat das Kind gehandelt und hält inne, erinnert die Eule an den Weiter-Knopf. Nur die ersten Male spricht sie dazu.
-// Die Eule ohne den Satz „Das stimmt.“ oder „Das stimmt nicht.“: Den zeigt der Daumen auf dem Schild.
-
-// Einen zweiten Versuch gibt es bei drei Karten und bei Handlungen.
-export const zweiterVersuch = (q) => q.form === 'A3' || q.form === 'H';
-
-export const FERTIG_SATZ = 'Bist du fertig? Dann tipp auf den Pfeil.';
-const FERTIG_SAGEN = 3;
-
-// Die Art zu antworten, die eine Frage braucht. Handlungen macht die Eule mit jeder neuen Fähigkeit vor (E31).
-export function antwortArt(q) {
-  if (q.form === 'A3') return q.karten ? 'karten' : 'bilder';
-  if (q.form === 'A2') return q.dinge || q.waehle ? 'bilder' : 'seiten';
-  return q.form === 'JN' ? 'daumen' : null;
-}
-
 // Der Ort mit nur den Fragen, die schon gebaut sind.
 export function gebauterOrt(ort, kann) {
   return {
@@ -80,20 +58,15 @@ export function gebauterOrt(ort, kann) {
   };
 }
 
-export class Spiel {
+export class Spiel extends Zuhoeren {
   constructor({ inhalt, ort, erzeuge, stand, lage, buehne, eule, kindBild, sichere, jetzt = () => Date.now(), zufall = Math.random }) {
+    super();
     Object.assign(this, { inhalt, ort, erzeuge, stand, lage, eule, kindBild, sichere, jetzt, zufall });
     this.s = buehne;
     this.verlauf = [];
     this.handlung = null;
     this.raus = null;
     this.s.beiKarte = () => this.verlasse('karte');
-  }
-
-  verlasse(grund) {
-    this.raus = grund;
-    this.eule.schweig();
-    this.s.abbrechen();
   }
 
   // Spielt, bis die Sitzung endet ('ende', oder 'baumhaus', wenn die Eule danach noch zum Spiel einlädt),
@@ -388,129 +361,5 @@ export class Spiel {
     return this.raus ? null : erster;
   }
 
-  // Wartet auf eine Antwort. weg: die Karte, die schon falsch gewählt war; hilfe: Bei einer
-  // Handlung macht die Eule gleich den ersten Schritt vor.
-  async hoereAntwort(q, { weg = null, hilfe = false } = {}) {
-    const { s, eule: e } = this;
-    s.dran(true);
-    const stille = this.achteAufStille(q);
-    s.beiEule = () => e.ruf(q.kurz);
-    s.beiFertigBereit = () => {
-      const gezeigt = (this.stand.profil.gezeigt ??= {});
-      gezeigt.klingel = (gezeigt.klingel ?? 0) + 1;
-      if (gezeigt.klingel <= FERTIG_SAGEN && !this.nurZeigen) e.ruf(FERTIG_SATZ);
-    };
-    if (hilfe && q.form === 'H') {
-      setTimeout(() => {
-        const kann = s.hilfe && (!s.hilfe.zeigt || [s.tipp].flat().some((i) => i != null));
-        if (!s.wartend || s.reif || !kann) return;
-        this.hilfeGegeben = null;
-        this.hilf(q);
-      }, 600);
-    }
-    let ok;
-    this.wahl = null;
-    try {
-      if (q.form === 'A3') {
-        this.wahl = await (q.waehle ? q.waehle(s, weg) : s.waehleKarte(q.karten, weg));
-        ok = this.wahl === q.richtig;
-      } else if (q.form === 'JN') ok = (await s.jaNein()) === q.richtig;
-      else if (q.form === 'A2') ok = (await (q.waehle ? q.waehle(s) : q.dinge ? s.waehleDing() : s.waehlePlatz())) === q.richtig;
-      else ok = await q.tu(s, e);
-    } catch (fehler) {
-      if (!(fehler instanceof Abbruch)) throw fehler;
-      ok = null;
-    }
-    stille.aus();
-    s.beiEule = () => {};
-    s.beiFertigBereit = () => {};
-    s.dran(false);
-    return ok;
-  }
 
-  fuehreEin(q) {
-    const art = antwortArt(q);
-    const gezeigt = (this.stand.profil.gezeigt ??= {});
-    if (!art || gezeigt[art] || this.nurZeigen) return;
-    setTimeout(() => {
-      if (!this.s.wartend || gezeigt[art]) return; // schon geantwortet: beim nächsten Mal
-      gezeigt[art] = true;
-      this.sichere();
-      this.s.zeigeAntworten();
-      this.eule.ruf(SO_ANTWORTEST_DU[art]);
-    }, 300);
-  }
-
-  // Hilfe nach längerer Stille, einmal je Frage: Die Eule macht den ersten Schritt vor
-  // (Handlung) oder nimmt eine falsche Karte weg (leichter fragen). Bei Ja/Nein und bei
-  // zwei Seiten zeigt sie nur noch einmal, wo man tippt; das zählt nicht als Hilfe.
-  async hilf(q) {
-    const { s, eule: e } = this;
-    if (s.wartend && s.reif) {
-      // Das Kind hat gehandelt und wartet: Die Eule tippt für es auf Weiter. Die Antwort zählt normal.
-      await e.sag('Ich tippe für dich auf den Pfeil.');
-      if (s.wartend && s.reif) s.tippeWeiter();
-      return;
-    }
-    if (!s.wartend || this.hilfeGegeben === q) {
-      e.ruf(q.kurz);
-      return;
-    }
-    this.hilfeGegeben = q;
-    if (q.form === 'A3' && q.alle) {
-      // Hier darf keine Karte fehlen; die Eule sagt, worauf man schaut.
-      this.geholfen = true;
-      e.ruf(`Zwei sind gleich. ${q.kurz}`);
-    } else if (q.form === 'A3' && s.hilfe?.nimmWeg) {
-      // drei Bilder auf der Bühne statt drei Karten
-      this.geholfen = true;
-      await s.hilfe.nimmWeg(q.richtig);
-      e.ruf(`${s.hilfe?.satz ?? 'Eins davon ist es nicht.'} ${q.kurz}`);
-    } else if (q.form === 'A3' && s.hilfe) {
-      this.geholfen = true;
-      await s.hilfe?.(q.richtig);
-      e.ruf(`Eine Karte lege ich weg. ${q.kurz}`);
-    } else if (q.form === 'H' && s.hilfe?.zeigt) {
-      // freie Bilder: Die Eule zeigt, womit es weitergeht, wenn die Frage das weiß (Buehne.tipp)
-      if ([s.tipp].flat().every((i) => i == null)) {
-        e.ruf(q.kurz);
-        return;
-      }
-      this.geholfen = true;
-      e.ruf('Schau, hier geht es weiter.');
-      await s.hilfe();
-    } else if (q.form === 'H' && s.hilfe) {
-      this.geholfen = true;
-      e.ruf('Ich fange an. Mach du weiter.');
-      await s.hilfe(q.soll?.(s));
-    } else if (q.form === 'JN') {
-      await s.hilfe?.();
-      e.ruf(`${q.kurz} Daumen hoch: ja. Daumen runter: nein.`);
-    } else {
-      e.ruf(q.kurz);
-    }
-  }
-
-  // Wenn nichts passiert (UX 5): wiederholen, dann helfen, dann nach einer Pause fragen
-  // und zur Karte gehen. Jeder Tipp stellt die Uhren zurück, auch nach der Frage.
-  achteAufStille(q) {
-    let uhren = [];
-    const stelle = () => {
-      uhren.forEach(clearTimeout);
-      uhren = [
-        setTimeout(() => this.eule.ruf(this.s.reif ? FERTIG_SATZ : q.kurz), STILLE.wiederholen),
-        setTimeout(() => this.hilf(q), STILLE.hilfe),
-        setTimeout(() => this.eule.ruf('Machen wir eine Pause? Wir gehen zur Karte.'), STILLE.frage),
-        setTimeout(() => this.verlasse('pause'), STILLE.pause),
-      ];
-    };
-    stelle();
-    this.s.beiTipp = stelle;
-    return {
-      aus: () => {
-        uhren.forEach(clearTimeout);
-        this.s.beiTipp = () => {};
-      },
-    };
-  }
 }
