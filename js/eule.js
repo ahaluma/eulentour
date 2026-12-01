@@ -119,10 +119,11 @@ export class Eule {
     this.untertitel.hidden = !text || !(this.zeigeText || this.ohneSprache);
   }
 
-  // Töne: 'dran' (zwei aufsteigende), 'richtig' (weich, hell), 'tipp' (leises Klicken).
+  // Töne: 'dran' (zwei aufsteigende), 'richtig' (weich, hell), 'tipp' (leises Klicken), 'biss' (ein Knuspern).
   ton(art) {
     try {
       this.audio ??= new (window.AudioContext ?? window.webkitAudioContext)();
+      if (art === 'biss') return this.knusper();
       const noten = { dran: [[523, 0, 0.12], [784, 0.14, 0.16]], richtig: [[880, 0, 0.25]], tipp: [[330, 0, 0.04]] }[art];
       const t0 = this.audio.currentTime;
       for (const [hz, start, dauer] of noten) {
@@ -140,5 +141,27 @@ export class Eule {
     } catch {
       // Ohne Ton bleibt das Spiel bedienbar (UX 7).
     }
+  }
+
+  // Ein kurzes Rauschen durch einen Bandpass, in drei schnellen Stößen: klingt wie ein Biss in einen Keks.
+  knusper() {
+    const a = this.audio;
+    const laenge = Math.floor(a.sampleRate * 0.16);
+    const puffer = a.createBuffer(1, laenge, a.sampleRate);
+    const d = puffer.getChannelData(0);
+    for (let i = 0; i < laenge; i += 1) {
+      const stoss = (i / laenge) * 3 % 1; // drei Stöße, jeder klingt schnell ab
+      d[i] = (Math.random() * 2 - 1) * (1 - stoss) ** 3;
+    }
+    const q = a.createBufferSource();
+    q.buffer = puffer;
+    const f = a.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 2200;
+    f.Q.value = 0.8;
+    const g = a.createGain();
+    g.gain.value = 0.25 * Math.max(this.laut, 0.05);
+    q.connect(f).connect(g).connect(a.destination);
+    q.start();
   }
 }

@@ -22,14 +22,14 @@ export const GAESTE = {
 
 // Die Bausteine jedes Orts. Die Engine darunter ist für alle Orte dieselbe; ein neuer Ort oder ein neuer
 // Baustein ist nur eine Zeile hier.
-//   frage:  womit die Eule beim allerersten Besuch einlädt
+//   gleich: der Abschluss kommt gleich am Anfang (Picknick: erst essen alle zusammen, dann geht der Gast)
 //   kommt:  zwei Anfänge für denselben Inhalt, damit der Satzbau das Muster nicht verrät
 //   da:     der erste Satz des Abschlusses
 //   was:    die zweite Reihe: [Satz, Bild oder nichts, zwei mögliche Schlüsse]
 // Platzhalter: {wer} {Wer} {wen} {er} {Er} {sein} {Sein} (sein oder ihr, die Endung steht dahinter).
 export const ORTE = {
   picknick: {
-    frage: 'Hilfst du mir?',
+    gleich: true,
     kommt: ['Gleich kommt {wer}.', 'Heute besucht uns {wer}.'],
     da: '{Wer} ist da!',
     was: {
@@ -42,7 +42,6 @@ export const ORTE = {
     },
   },
   tisch: {
-    frage: 'Hilfst du mir?',
     kommt: ['Gleich kommt {wer} zum Essen.', 'Heute isst {wer} mit.'],
     da: '{Wer} ist da!',
     was: {
@@ -55,7 +54,6 @@ export const ORTE = {
     },
   },
   bauecke: {
-    frage: 'Machst du mit?',
     kommt: ['Heute baut {wer} mit.', '{Wer} baut heute mit.'],
     da: 'Fertig gebaut!',
     was: {
@@ -68,7 +66,6 @@ export const ORTE = {
     },
   },
   perlen: {
-    frage: 'Machst du mit?',
     kommt: ['Die Kette ist für {wen}.', 'Heute fädeln wir für {wen}.'],
     da: 'Die Kette ist fertig!',
     was: {
@@ -81,7 +78,6 @@ export const ORTE = {
     },
   },
   spielplatz: {
-    frage: 'Kommst du mit?',
     kommt: ['Heute ist {wer} da.', '{Wer} spielt heute mit.'],
     da: '{Wer} ruft uns.',
     was: {
@@ -94,7 +90,6 @@ export const ORTE = {
     },
   },
   teich: {
-    frage: 'Kommst du mit?',
     kommt: ['Heute geht {wer} mit.', '{Wer} kommt heute mit.'],
     da: 'Schau!',
     was: {
@@ -107,7 +102,6 @@ export const ORTE = {
     },
   },
   wuerfelspiel: {
-    frage: 'Spielst du mit?',
     kommt: ['Heute schaut {wer} zu.', '{Wer} schaut heute zu.'],
     da: 'Das Spiel ist aus!',
     was: {
@@ -160,15 +154,15 @@ export function waehleGeschichte({ ort = 'picknick', figurId, letzte = null, zuf
   };
 }
 
-// Die Sätze einer Geschichte. kurz: bei jedem Besuch; ende: der Abschluss; frage: die Einladung beim
-// allerersten Besuch; ding: das Bild, das der Gast dabeihat.
+// Die Sätze einer Geschichte. kurz: bei jedem Besuch; ende: der Abschluss; tschuess: der Gast geht (Picknick);
+// ding: das Bild, das der Gast dabeihat.
 export function erzaehle({ ort = 'picknick', gast, grund, schluss, form = 0 }) {
   const o = ORTE[ort];
   const [satz, ding, schluesse] = o.was[grund];
   return {
     kurz: setze(`${o.kommt[form]} ${satz}`, gast),
     ende: setze(`${o.da} ${schluesse[schluss]}`, gast),
-    frage: o.frage,
+    tschuess: setze('{Wer} geht nach Hause. Tschüss!', gast),
     ding,
   };
 }

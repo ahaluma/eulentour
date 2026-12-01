@@ -178,7 +178,7 @@ fragen['Z10·Ma'] = ({ zufall: z }) => {
     soll: () => n + m, loesung: null,
     async vor(s, e) {
       s.zeigeBahn({ kind: n });
-      s.zeigeKarten([{ punkte: m }]);
+      s.zeigeKarten([{ punkte: m }], { mitte: 540 }); // die Mitte oben bleibt frei für den Weiter-Knopf
       await e.sag(`Hüpf ${m === 1 ? 'ein Feld' : `${zahl(m)} Felder`} weiter.`);
     },
     async tu(s) {

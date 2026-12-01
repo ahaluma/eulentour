@@ -175,6 +175,7 @@ export class Spiel {
   async stufeEin() {
     const einstufung = neueEinstufung(this.inhalt, this.stand);
     await this.stelleOrtVor();
+    if (this.raus) return;
     await this.macheVor(this.erzeuge('Z5·Ma', { raum: 3, n: 2, kind: this.kindBild, zufall: this.zufall }));
     while (!einstufung.fertig && !this.raus) {
       const n = einstufung.naechste();
@@ -201,7 +202,8 @@ export class Spiel {
   }
 
   // Zu Beginn jeder Sitzung an einem Ort erzählt die Eule die Geschichte von heute, mit dem Gast im Bild.
-  // Beim allerersten Besuch sagt sie davor, worum es hier geht (UX 12), und lädt das Kind ein.
+  // Beim allerersten Besuch sagt sie davor, worum es hier geht (UX 12). Am Picknick essen danach alle
+  // zusammen Kekse, und der Gast geht nach Hause. Dann fragt sie, ob das Kind Lust zu spielen hat.
   async stelleOrtVor() {
     const gezeigt = (this.stand.profil.gezeigt ??= {});
     const orte = (gezeigt.orte ??= {});
@@ -216,13 +218,55 @@ export class Spiel {
     const geraten = erstesMal ? false : await this.rate(g);
     if (this.raus) return;
     this.s.zeigeBesuch(true);
-    await this.eule.sag(erstesMal ? `${ORT_SATZ[this.ort.id][0]} ${t.kurz} ${t.frage}` : `${geraten ? 'Ja! ' : ''}${t.kurz}`);
+    await this.eule.sag(erstesMal ? `${ORT_SATZ[this.ort.id][0]} ${t.kurz}` : `${geraten ? 'Ja! ' : ''}${t.kurz}`);
     this.s.zeigeBesuch(false);
+    if (this.raus) return;
+    if (ORTE[this.ort.id].gleich) {
+      await this.esseZusammen(t);
+      if (this.raus) return;
+    }
+    await this.fragLust();
+  }
+
+  // Am Picknick beginnt die Geschichte mit dem Essen: Alle drei sitzen vor ihren Keksen und essen sie auf.
+  // Danach geht der Gast nach Hause, und die Decke ist wieder frei zum Spielen.
+  async esseZusammen(t) {
+    const { s, eule: e } = this;
+    s.zeigeAbschluss();
+    await e.sag(t.ende);
+    if (this.raus) return;
+    await s.esseKekse();
+    if (this.raus) return;
+    await e.sag(t.tschuess);
+    s.leere();
+    s.zeigeMoebel();
+  }
+
+  // Zwischen Geschichte und erster Aufgabe: „Hast du Lust zu spielen?“ (Daumen hoch oder runter).
+  // Daumen runter: Die Eule geht mit dem Kind zur Karte. Ohne Antwort geht es einfach weiter.
+  async fragLust() {
+    const { s, eule: e } = this;
+    await e.sag('Hast du Lust zu spielen?');
+    if (this.raus) return;
+    const genug = setTimeout(() => s.wartend?.abbrechen(), STILLE.frage);
+    let lust = null;
+    try {
+      lust = await s.jaNein();
+    } catch (fehler) {
+      if (!(fehler instanceof Abbruch)) throw fehler;
+    }
+    clearTimeout(genug);
+    s.leere();
+    if (this.raus) return;
+    if (lust !== false) return void (lust && (await e.sag('Super!')));
+    await e.sag('Schade. Dann bis bald!');
+    this.verlasse('karte');
   }
 
   // Der Abschluss löst die Geschichte ein: Der Gast ist im Bild, und die Eule sagt den Schluss.
+  // Wo der Abschluss schon am Anfang war (Picknick), bleibt er am Ende weg.
   async schliesseAb() {
-    if (!ORTE[this.ort.id]) return;
+    if (!ORTE[this.ort.id] || ORTE[this.ort.id].gleich) return;
     this.s.zeigeAbschluss();
     await this.eule.sag(erzaehle(this.geschichte()).ende);
   }

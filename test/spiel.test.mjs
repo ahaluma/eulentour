@@ -6,6 +6,7 @@ import { neuerStand, beendeSitzung, STUNDE } from '../js/lernstand.js';
 import { Spiel, sitzungsLage, naechsteSitzung, gebauterOrt, antwortArt, SO_ANTWORTEST_DU, zweiterVersuch } from '../js/spiel.js';
 import { KANN } from '../js/orte/picknick.js';
 import { lade, speichere, leer } from '../js/speicher.js';
+import { Abbruch } from '../js/buehne.js';
 
 const MIN = 60000;
 
@@ -160,13 +161,19 @@ test('Solange die Eule eine Ansage spricht, gilt sie als sprechend; ein einzelne
   assert.equal(eule.spricht, false);
 });
 
-test('Geschichte an jedem Ort: beim ersten Besuch mit Einladung, danach einmal je Sitzung kurz, mit dem Gast im Bild', async () => {
+test('Geschichte an jedem Ort: beim ersten Besuch mit dem Satz zum Ort, danach einmal je Sitzung kurz, mit dem Gast im Bild', async () => {
   const log = [];
-  const s = { figurWahl: { figurId: 'hase' }, setzeGast: (id, ding) => log.push(`gast ${id} ${ding}`), zeigeBesuch: (an) => log.push(`besuch ${an}`), zeigeAbschluss: () => log.push('abschluss') };
-  const eule = { sag: async (t) => log.push(t) };
+  let lust = true;
+  const s = {
+    figurWahl: { figurId: 'hase' }, setzeGast: (id, ding) => log.push(`gast ${id} ${ding}`), zeigeBesuch: (an) => log.push(`besuch ${an}`), zeigeAbschluss: () => log.push('abschluss'),
+    esseKekse: async () => log.push('essen'), leere() {}, zeigeMoebel() {}, abbrechen() {}, jaNein: async () => { log.push('daumen'); return lust; },
+  };
+  const eule = { sag: async (t) => log.push(t), schweig() {} };
   const spiel = Object.assign(Object.create(Spiel.prototype), { s, eule, ort: { id: 'picknick' }, stand: { profil: {} }, lage: { id: 's1' }, sichere() {}, zufall: () => 0 });
   await spiel.stelleOrtVor();
-  assert.deepEqual(log, ['gast einhorn geschenk', 'besuch true', 'Wir machen ein Picknick! Gleich kommt das Einhorn. Es hat Geburtstag. Hilfst du mir?', 'besuch false']);
+  // Am Picknick essen gleich am Anfang alle zusammen, dann geht der Gast; danach die Frage nach der Lust.
+  assert.deepEqual(log, ['gast einhorn geschenk', 'besuch true', 'Wir machen ein Picknick! Gleich kommt das Einhorn. Es hat Geburtstag.', 'besuch false',
+    'abschluss', 'Das Einhorn ist da! Alles Gute zum Geburtstag!', 'essen', 'Das Einhorn geht nach Hause. Tschüss!', 'Hast du Lust zu spielen?', 'daumen', 'Super!']);
   log.length = 0;
   await spiel.stelleOrtVor();
   assert.deepEqual(log, ['gast einhorn geschenk'], 'in derselben Sitzung kein zweites Mal, der Gast bleibt');
@@ -174,16 +181,17 @@ test('Geschichte an jedem Ort: beim ersten Besuch mit Einladung, danach einmal j
   log.length = 0;
   await spiel.stelleOrtVor();
   // neue Sitzung: der nächste Gast und der nächste Grund der Reihenfolgen dieses Kindes
-  assert.deepEqual(log, ['gast dino rucksack', 'besuch true', 'Gleich kommt der Dino. Er war lange wandern.', 'besuch false']);
+  assert.deepEqual(log.slice(0, 6), ['gast dino rucksack', 'besuch true', 'Gleich kommt der Dino. Er war lange wandern.', 'besuch false', 'abschluss', 'Der Dino ist da! Jetzt ruhen wir uns aus.']);
   log.length = 0;
   await spiel.schliesseAb();
-  assert.deepEqual(log, ['abschluss', 'Der Dino ist da! Jetzt ruhen wir uns aus.']);
-  // Dieselbe Engine an einem anderen Ort, mit dessen Bausteinen und eigener Reihenfolge.
+  assert.deepEqual(log, [], 'am Picknick war der Abschluss schon am Anfang');
+  // Dieselbe Engine an einem anderen Ort, mit dessen Bausteinen und eigener Reihenfolge; ohne Essen.
   log.length = 0;
   spiel.ort = { id: 'teich' };
   await spiel.stelleOrtVor();
-  assert.equal(log.length, 4);
-  assert.match(log[2], /^Wir gehen zum Teich! Gleich kommt|^Wir gehen zum Teich! (Heute geht .* mit|.* kommt heute mit)\. .* Kommst du mit\?$/);
+  assert.equal(log.length, 7);
+  assert.match(log[2], /^Wir gehen zum Teich! (Gleich kommt .*|Heute geht .* mit|.* kommt heute mit)\. [^?]*\.$/);
+  assert.deepEqual(log.slice(4), ['Hast du Lust zu spielen?', 'daumen', 'Super!']);
   log.length = 0;
   await spiel.schliesseAb();
   assert.match(log[1], /^Schau! /);
@@ -193,6 +201,21 @@ test('Geschichte an jedem Ort: beim ersten Besuch mit Einladung, danach einmal j
   log.length = 0;
   await spiel.stelleOrtVor();
   assert.doesNotMatch(log[2], /Wir decken|Hilfst/);
+  // Daumen runter: Die Eule geht mit dem Kind zur Karte.
+  spiel.ort = { id: 'perlen' };
+  lust = false;
+  log.length = 0;
+  await spiel.stelleOrtVor();
+  assert.deepEqual(log.slice(-3), ['Hast du Lust zu spielen?', 'daumen', 'Schade. Dann bis bald!']);
+  assert.equal(spiel.raus, 'karte');
+  // Keine Antwort: Es geht einfach weiter, ohne Lob.
+  spiel.raus = null;
+  spiel.ort = { id: 'bauecke' };
+  s.jaNein = async () => { log.push('daumen'); throw new Abbruch(); };
+  log.length = 0;
+  await spiel.stelleOrtVor();
+  assert.deepEqual(log.slice(-2), ['Hast du Lust zu spielen?', 'daumen']);
+  assert.equal(spiel.raus, null);
 });
 
 test('Raten, wer kommt: ab dem sechsten Besuch manchmal, ohne Wertung, und die Eule löst immer auf', async () => {
@@ -203,12 +226,14 @@ test('Raten, wer kommt: ab dem sechsten Besuch manchmal, ohne Wertung, und die E
     const s = {
       figurWahl: { figurId: 'hase' }, setzeGast() {}, zeigeBesuch() {}, leere: () => log.push('leer'), warte: async () => {}, eulenkopf: (a) => log.push(a),
       waehleKarte: async (karten) => { log.push(`karten ${karten.length}`); return antwort(karten); },
+      zeigeAbschluss() {}, esseKekse: async () => {}, zeigeMoebel() {}, jaNein: async () => true,
     };
     const eule = { sag: async (x) => log.push(x), ton: (x) => log.push(`ton ${x}`) };
     const stand = { profil: { gezeigt: { orte: { picknick: 's1' }, geschichten: { picknick: { sitzung: 's1', nr: nr - 1, ...folgen } } } } };
     const spiel = Object.assign(Object.create(Spiel.prototype), { s, eule, ort: { id: 'picknick' }, stand, lage: { id: 's2' }, sichere() {}, zufall });
     await spiel.stelleOrtVor();
-    return { log, g: stand.profil.gezeigt.geschichten.picknick };
+    // bis zur Geschichte; danach essen alle, und die Eule fragt nach der Lust (eigener Test)
+    return { log: log.slice(0, log.findIndex((x) => /Gleich kommt|Heute besucht/.test(x)) + 1), g: stand.profil.gezeigt.geschichten.picknick };
   };
   const immer = () => 0.1;
   // fünfter Besuch (nr 4): noch kein Raten
