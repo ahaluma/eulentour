@@ -223,6 +223,9 @@ export class Buehne {
         zaun: gruppe(`${Array.from({ length: 12 }, (_, i) => `<rect x="${x1 + 10 + i * ((x2 - x1 - 40) / 11)}" y="716" width="20" height="110" rx="8" fill="#F1E2C6" stroke="#D9BE94" stroke-width="3"/>`).join('')}
           <rect x="${x1}" y="730" width="${x2 - x1}" height="18" rx="8" fill="#F8EEDC" stroke="#D9BE94" stroke-width="3"/><rect x="${x1}" y="784" width="${x2 - x1}" height="16" rx="8" fill="#F8EEDC" stroke="#D9BE94" stroke-width="3"/>`),
       };
+    } else if (kulisse === 'welt') {
+      // Neue Welt (Paket 1b): Die Kulisse kommt aus js/kulissen.js (zeigeKulisse), die Plätze von den Bausteinen.
+      this.moebel = {};
     } else {
       svg.append(gruppe(`
         <rect width="1600" height="900" fill="${F.himmel}"/>
@@ -240,8 +243,11 @@ export class Buehne {
         dritt: gruppe(`<g class="gastfigur"></g>${kleinerTeller('eule3')}${kleinerTeller('gast')}${kleinerTeller('kind3')}`),
       };
     }
-    this.grundMoebel = { tisch: ['platte', 'schrank', 'teller'], spielplatz: [], wuerfelspiel: ['platte'], perlen: ['platte'], bauecke: ['teppich'], teich: [], baumhaus: ['teppich'] }[kulisse] ?? ['schrank', 'teller'];
-    svg.append(...Object.values(this.moebel));
+    this.grundMoebel = { tisch: ['platte', 'schrank', 'teller'], spielplatz: [], wuerfelspiel: ['platte'], perlen: ['platte'], bauecke: ['teppich'], teich: [], baumhaus: ['teppich'], welt: [] }[kulisse] ?? ['schrank', 'teller'];
+    this.hinten = gruppe('', 'kulisse');
+    this.gaesteBild = gruppe('', 'gaeste');
+    svg.prepend(this.hinten);
+    svg.append(...Object.values(this.moebel), this.gaesteBild);
     if (!this.besucher) neuerBesucher();
     this.setzeGast(this.gastId);
     this.zeigeMoebel();
@@ -273,6 +279,36 @@ export class Buehne {
 
   warte(ms) {
     return this.eule.warte(ms);
+  }
+
+  // ---------- Neue Welt (docs/umsetzung.md 5.6, Paket 1b)
+
+  // Die Kulisse eines Platzes als Bild hinter allem (js/kulissen.js). Sie bleibt über alle Schritte stehen.
+  zeigeKulisse(bild) {
+    this.hinten.innerHTML = bild;
+  }
+
+  // Ein Platz für Dinge, den eine Kulisse oder ein Baustein festlegt: { mitte, slots, g }. Ein Platz, den
+  // das Kind antippen soll, zeichnet der Baustein mit class="teller" und einem Schein (data-platz).
+  richtePlatz(name, platz) {
+    PLATZ[name] = platz;
+  }
+
+  // Die Gäste an ihrem festen Platz: [{ id, x, y, g }] (linke obere Ecke der Figur im Raster 200 × 240).
+  setzeGaeste(liste) {
+    this.gaesteBild.innerHTML = liste.map(({ id, x, y, g = 0.7 }) => `<g class="gastplatz" data-gast="${id}"><circle class="schein" cx="${x + 100 * g}" cy="${y + 130 * g}" r="${125 * g}" fill="${F.leuchten}" opacity="0"/><g transform="translate(${x} ${y}) scale(${g})">${figur(id)}</g></g>`).join('');
+  }
+
+  gastBild(id) {
+    return this.gaesteBild.querySelector(`[data-gast="${id}"]`);
+  }
+
+  // Karten, Daumen und Schild der letzten Frage weg; die Szene bleibt stehen.
+  raeumeAntworten() {
+    this.antworten.innerHTML = '';
+    this.loesung.innerHTML = '';
+    this.blasen.innerHTML = '';
+    this.gewaehlt = null;
   }
 
   // Der Gast dieser Sitzung und was er dabeihat (ein Ding aus bilder.js oder nichts).
@@ -668,7 +704,10 @@ export class Buehne {
     this.artTausch = {};
     this.tipp = null;
     this.zeigeMoebel();
-    for (const p of ['eule', 'kind', 'eule3', 'gast', 'kind3', 'doseEule', 'doseKind', 'dose5Eule', 'dose5Kind']) this.leuchtePlatz(p, false);
+    for (const s of this.svg.querySelectorAll('.schein[data-platz]')) {
+      s.setAttribute('opacity', '0');
+      s.classList.remove('pulsiert');
+    }
   }
 
   // ---------- Zeichen

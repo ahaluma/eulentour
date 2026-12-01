@@ -9,26 +9,11 @@
 //   nach      Rückmeldung; bei Fehlern zeigt die Eule die Lösung (E18)
 import { figur, keks } from '../bilder.js';
 import { zahl, kekse, gross } from '../sprache.js';
+import { BEREICH, zw, muenze, anzahl, optionen, knapp, rechnung } from '../bausteine/gemeinsam.js';
+import { richte, teileAus } from '../bausteine/verteilen.js';
 
-export const BEREICH = { 3: [1, 3], 5: [2, 5], 10: [4, 10] };
-export const zw = (z, a, b) => a + Math.floor(z() * (b - a + 1));
-export const muenze = (z) => z() < 0.5;
-
-export function anzahl(z, raum, { min = 1, max = 10 } = {}) {
-  const [a, b] = BEREICH[raum];
-  return zw(z, Math.max(a, min), Math.max(Math.max(a, min), Math.min(b, max)));
-}
-
-// Drei Karten: die richtige Zahl und zwei typische Fehler (docs/fragen.md).
-export function optionen(richtig, typischeFehler = []) {
-  const werte = [richtig];
-  for (const f of [...typischeFehler, richtig + 1, richtig - 1, richtig + 2, richtig - 2]) {
-    if (werte.length === 3) break;
-    if (f >= 1 && f <= 10 && !werte.includes(f)) werte.push(f);
-  }
-  werte.sort((a, b) => a - b);
-  return { karten: werte.map((punkte) => ({ punkte })), richtig: werte.indexOf(richtig) };
-}
+// Die Hilfen wohnen seit Paket 1b in js/bausteine/; die anderen Orte holen sie weiter von hier.
+export { BEREICH, zw, muenze, anzahl, optionen, knapp, rechnung, richte, teileAus };
 
 // Die Teller heißen nach ihrer Farbe (Rot bei der Eule, Blau beim Kind, Lila beim Gast):
 // Meint die Eule einen Teller, sagt sie, welchen.
@@ -49,12 +34,6 @@ export async function pruefeAnzahl(s, e, platz, n, stimmt, zaehlen = true) {
   s.decke(platz, false);
   if (zaehlen) await s.zaehle(platz);
   await e.sag(`${gross(zahl(n))}. ${stimmt ? 'Das stimmt.' : 'Das stimmt nicht.'}`);
-}
-
-// Bringt einen Platz auf n Kekse, mit dem Vorrat als Gegenstück.
-export async function richte(s, platz, n, vorrat) {
-  while (s.auf(platz).length > n) await s.gib(platz, vorrat, 1);
-  while (s.auf(platz).length < n && s.auf(vorrat).length) await s.gib(vorrat, platz, 1);
 }
 
 export async function zeigeHandlung(s, e, ok, platz, n, vorrat) {
@@ -391,13 +370,6 @@ fragen['Z6·Vo'] = ({ zufall: z, raum }) => {
 
 // ---------- Z8 Mengen genau vergleichen
 
-export function knapp(z, raum, nurEins = false) {
-  const a = anzahl(z, raum);
-  const [min, max] = BEREICH[raum];
-  const moeglich = (nurEins ? [0, 0, 1, -1] : [0, 1, -1, 2, -2]).map((d) => a + d).filter((b) => b >= Math.max(1, min - 1) && b <= max);
-  return muenze(z) ? { eule: a, kind: moeglich[zw(z, 0, moeglich.length - 1)] } : { kind: a, eule: moeglich[zw(z, 0, moeglich.length - 1)] };
-}
-
 fragen['Z8·Er'] = ({ zufall: z, raum, kind }) => {
   const m = knapp(z, raum);
   const eule = figur('eule');
@@ -440,24 +412,6 @@ fragen['Z8·Pr'] = ({ zufall: z, raum }) => {
 };
 
 // ---------- Z9 Eins mehr, eins weniger; Z16 Dazutun; Z17 Wegnehmen
-
-// Wählt Anfang, Veränderung und Ergebnis im Zahlenraum. Das Ergebnis ist mindestens eins.
-export function rechnung(z, id, raum) {
-  const max = BEREICH[raum][1];
-  if (id === 'Z9') {
-    const dazu = muenze(z);
-    const start = dazu ? zw(z, 1, max - 1) : zw(z, 2, max);
-    return { start, k: 1, dazu, ergebnis: start + (dazu ? 1 : -1) };
-  }
-  if (id === 'Z16') {
-    const k = zw(z, 2, Math.max(2, Math.min(5, max - 1)));
-    const start = zw(z, 1, max - k);
-    return { start, k, dazu: true, ergebnis: start + k };
-  }
-  const start = zw(z, Math.min(3, max), max);
-  const k = zw(z, raum === 3 ? 1 : 2, start - 1);
-  return { start, k, dazu: false, ergebnis: start - k };
-}
 
 function rechne(id, perspektive) {
   return ({ zufall: z, raum }) => {
@@ -642,11 +596,6 @@ const DREI = ['eule3', 'gast', 'kind3'];
 const MIT_GAST = ['schrank', 'dritt'];
 const zuDritt = (z, gaeste) => Boolean(gaeste) && muenze(z);
 const jeder = (n) => (n === 1 ? 'einen' : zahl(n)); // „Jeder hat einen.“
-
-export async function teileAus(s, n, plaetze = ZWEI) {
-  for (const p of plaetze) while (s.auf(p).length) await s.gib(p, 'korb', 1);
-  for (let i = 0; i < n; i += 1) await s.gib('korb', plaetze[i % plaetze.length], 1);
-}
 
 function verteilt(z) {
   const h = zw(z, 2, 4);

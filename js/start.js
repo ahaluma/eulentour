@@ -11,6 +11,11 @@ import { lade, speichere } from './speicher.js';
 import { Eule } from './eule.js';
 import { Buehne } from './buehne.js';
 import { Spiel, sitzungsLage, gebauterOrt } from './spiel.js';
+import { Ablauf } from './ablauf.js';
+import { rollen } from './weltwahl.js';
+import { gaesteFuer } from './tageszustand.js';
+import { schluessel } from './lernstand.js';
+import { baue, szenen } from './vorhaben/index.js';
 import * as picknick from './orte/picknick.js';
 import * as tisch from './orte/tisch.js';
 import * as spielplatz from './orte/spielplatz.js';
@@ -75,6 +80,7 @@ function zeigeStart() {
 
 function waehleKind(p) {
   kind = p;
+  if (parameter.has('welt') && parameter.get('vorhaben')) return zeigeVorhaben(parameter.get('vorhaben'));
   const lage = sitzungsLage(p.stand, Date.now(), daten.einstellungen.minuten * 60000, { zeitlimit: daten.einstellungen.zeitlimit });
   sichere();
   if (!lage) return zeigeSchlaf();
@@ -151,6 +157,52 @@ async function spieleOrt(lage, id) {
   if (ausgang === 'baumhaus') await spieleImBaumhaus();
   if (ausgang === 'ende' || ausgang === 'baumhaus') zeigeSchlaf();
   else zeigeKarte(lage);
+}
+
+// ---------- Neue Welt, nur zum Ansehen (docs/umsetzung.md 5.9): ?welt&vorhaben=P1 spielt ein Vorhaben
+// direkt. &rollen=kind gibt dem Kind alle Schritte, &rollen=eule der Eule; &raum=5 legt den Zahlenraum fest,
+// &gaeste=baer,hase die Gäste, &reihenfolge=1 die Reihenfolge, &frage=Z8·Pr die Variante eines Schritts.
+// Gewertet wird nichts: Das Spiel arbeitet auf einer Kopie des Lernstands.
+
+async function zeigeVorhaben(id) {
+  const v = inhalt.vorhaben[id];
+  if (!v || !szenen[id]) return zeigeStart();
+  zeige('ort');
+  const zufall = Math.random;
+  const stand = structuredClone(kind.stand);
+  const raum = Number(parameter.get('raum')) || (v.raeume.includes(5) ? 5 : v.raeume[0]);
+  const gaeste = parameter.get('gaeste')?.split(',').filter((g) => g !== kind.figur) ?? gaesteFuer(raum, kind.figur, zufall);
+  const tag = { datum: 'ansehen', gaeste, geuebt: {}, verlauf: [], gespielt: [], besucht: [] };
+  const reihenfolge = parameter.has('reihenfolge') ? Number(parameter.get('reihenfolge')) : Math.floor(zufall() * (v.reihenfolgen?.length ?? 1));
+  const wunsch = parameter.get('frage');
+  const wer = parameter.get('rollen');
+  let r;
+  if (wer === 'kind' || wer === 'eule') {
+    const folge = v.reihenfolgen?.[reihenfolge] ?? v.schritte.filter((x) => !x.nurFolge).map((x) => x.id);
+    r = {
+      raum,
+      schritte: folge.map((sid) => {
+        const schritt = inhalt.schritt[sid];
+        const passt = schritt.fragen.filter((n) => {
+          const f = inhalt.faehigkeit[n.split('·')[0]];
+          return !f.zahlenraeume.length || f.zahlenraeume.includes(raum);
+        });
+        const frage = passt.includes(wunsch) ? wunsch : passt[Math.floor(zufall() * passt.length)];
+        const f = inhalt.faehigkeit[frage.split('·')[0]];
+        return { id: sid, wer, frage, key: schluessel(f.id, f.zahlenraeume.length ? raum : null), art: 'frei', vormachen: false, fehlerDerEule: zufall() < 0.5 };
+      }),
+    };
+  } else r = rollen(inhalt, stand, tag, v, { zufall, reihenfolge });
+  const lauf = { anlass: Math.floor(zufall() * v.anlass.length), gaeste, raum: r.raum, reihenfolge };
+  const buehne = new Buehne($('buehne'), { figurId: kind.figur, zweite: kind.zweite, tuch: kind.zweite ? TUCH : null, eule, kulisse: 'welt' });
+  const ablauf = new Ablauf({
+    inhalt, stand, tag, vorhaben: v, rollen: r, buehne, eule, baue, szene: szenen[id], lauf, kind: bildVon(kind), figurId: kind.figur,
+  });
+  window.eulentour = { ablauf, buehne }; // zum Ausprobieren und für Tests
+  const ende = await ablauf.spiele();
+  window.eulentour.ende = ende;
+  eule.schweig();
+  return zeigeStart();
 }
 
 // ---------- Das geheime Baumhaus: ein Spiel gegen die Eule, nur auf Einladung (baumhaus.js)

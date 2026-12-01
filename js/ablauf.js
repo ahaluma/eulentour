@@ -18,18 +18,20 @@ export const LUST_SATZ = 'Machst du mit?';
 //   szene                der Eintrag des Vorhabens im Code: { aufbau, anlass, ende, offen: { id: fn } }
 //   gewaender            die gebauten Gewänder, für „zwei Gewänder“ (D3); ohne Angabe gilt eins
 //   sichere, jetzt, zufall, kind (Bild des Kindes), figurId
+//   lauf                 der Lauf aus waehleVorhaben (Anlass, Gäste, Raum, Reihenfolge); steht in lage.lauf
 // Liefert { ende: 'fertig' | 'pause' | 'weg', ergebnisse: [{ schritt, key, perspektive, r, art, folge }] }.
 export async function spieleVorhaben(eingaben) {
   return new Ablauf(eingaben).spiele();
 }
 
 export class Ablauf extends Zuhoeren {
-  constructor({ inhalt, stand, tag, vorhaben, rollen, buehne, eule, baue, szene = {}, gewaender, sichere = () => {}, jetzt = () => Date.now(), zufall = Math.random, kind = '', figurId = null }) {
+  constructor({ inhalt, stand, tag, vorhaben, rollen, buehne, eule, baue, szene = {}, gewaender, sichere = () => {}, jetzt = () => Date.now(), zufall = Math.random, kind = '', figurId = null, lauf = null }) {
     super();
     Object.assign(this, { inhalt, stand, tag, vorhaben, rollen, eule, baue, szene, gewaender, sichere, jetzt, zufall, kind, figurId });
     this.s = buehne;
     this.raus = null;
-    this.lage = {};
+    // Die Lage gehört dem Vorhaben: aufbau richtet sie ein, wirkung schreibt hinein, was jetzt gilt (5.2).
+    this.lage = { lauf, raum: rollen.raum, schritte: rollen.schritte.map((x) => x.id), figurId };
     this.ergebnisse = [];
     // In der neuen Welt gilt ein zweites Tippen auf die Eule als Bitte um Hilfe (5.7, Schritt 4.2).
     this.zweiterRufHilft = true;
@@ -44,11 +46,13 @@ export class Ablauf extends Zuhoeren {
       await szene.anlass?.(s, e, lage, tag);
       if (this.raus) return this.schluss();
       const zuschauen = (await this.fragLust()) === false;
+      s.raeumeAntworten?.();
       if (this.raus) return this.schluss();
       const offen = this.vorhaben.offen ?? [];
       for (const schritt of this.rollen.schritte) {
         if (zuschauen || schritt.wer === 'eule') await this.euleMacht(schritt);
         else await this.kindMacht(schritt);
+        s.raeumeAntworten?.();
         if (this.raus) return this.schluss();
         for (const o of offen.filter((x) => x.nach === schritt.id)) await this.offenerTeil(o);
         if (this.raus) return this.schluss();
@@ -144,7 +148,9 @@ export class Ablauf extends Zuhoeren {
       return;
     }
     // 4.4 Falsch: der erste Versuch zählt immer. Die Art steht erst fest, wenn klar ist, wie es weiterging.
-    const folge = this.folgefrage(schritt);
+    // Eine Folgefrage gibt es nur, wenn die Welt sie gerade stellt (q.mitFolge, freiwillig): Bei zu vielen
+    // Tellern fehlt nichts, also fragt niemand „Wie viele fehlen noch?“.
+    const folge = (q.mitFolge?.(this.lage) ?? true) ? this.folgefrage(schritt) : null;
     if (folge) {
       if (zaehlt) this.werte(schritt, perspektive, false);
       const gut = await this.stelleFolgefrage(folge);
@@ -165,6 +171,7 @@ export class Ablauf extends Zuhoeren {
         const dritter = await this.hoereAntwort(q, { weg: q.alle ? null : this.wahl, hilfe: true });
         if (dritter === null || this.raus) return;
         if (!dritter) await q.loese(s, e);
+        else await q.folge(s, e, { ok: true, wahl: this.wahl });
       } else await q.folge(s, e, { ok: true, wahl: this.wahl });
     } else {
       // Bei zwei Möglichkeiten wäre ein zweiter Versuch nur das Gegenteil: die Eule löst (Hilfestufe 4).
