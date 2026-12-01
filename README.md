@@ -50,4 +50,5 @@ Benötigt Node.js ab Version 22, keine weiteren Pakete.
 npm run pruefe      # stimmen die Inhalte in sich?
 npm test            # alle Tests
 npm run simuliere   # simulierte Kinder
+npm run simuliere:welt   # simulierte Kinder spielen Tage in der neuen Welt
 ```

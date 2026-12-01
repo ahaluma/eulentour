@@ -1,6 +1,6 @@
 // Tageszustand und Weltzustand der neuen Welt (docs/umsetzung.md 5.4). Rein: kein DOM, kein Speicher.
 // stand.tag gilt für einen Kalendertag, stand.welt bleibt über Tage (angelegt in js/lernstand.js).
-import { tagVon, neueWelt } from './lernstand.js';
+import { tagVon, neueWelt, istOffen } from './lernstand.js';
 import { GAESTE } from './geschichte.js';
 
 export const FIGUREN = Object.keys(GAESTE);
@@ -53,14 +53,33 @@ export function heute(stand, jetzt, zufall = Math.random, raum = 5) {
   return neuerTag(stand, jetzt, zufall, raum);
 }
 
-// Nach einem Vorhaben. ergebnisse: [{ schritt, key, perspektive, r, art }] wie aus js/ablauf.js.
+// Nach einem Vorhaben. ergebnisse: [{ schritt, key, perspektive, r, art, folge }] wie aus js/ablauf.js;
+// folge ist wahr bei der Antwort auf eine Folgefrage.
 export function merkeVorhaben(tag, vorhaben, ergebnisse = []) {
   if (!tag.gespielt.includes(vorhaben.id)) tag.gespielt.push(vorhaben.id);
   for (const e of ergebnisse) {
     const faehigkeit = e.key.split('@')[0];
     tag.geuebt[faehigkeit] ??= vorhaben.gewand;
-    tag.verlauf.push({ key: e.key, faehigkeit, richtig: Boolean(e.r), art: e.art, gewand: vorhaben.gewand });
+    tag.verlauf.push({ key: e.key, faehigkeit, richtig: Boolean(e.r), art: e.art, gewand: vorhaben.gewand, folge: Boolean(e.folge) });
   }
+}
+
+// Am Ende eines Spieltags: Wie viele Spieltage wartet jeder offene Lernschritt schon darauf, ein Schritt
+// des Kindes zu sein? Gezählt werden nur Lernschritte, die in einem gebauten Gewand von selbst kommen
+// (inhalt.gewaenderJe). js/weltwahl.js holt lange Wartende nach vorn (nachgetragen in Paket 0d: sonst
+// kam etwa Z5@3 nie dran, weil ein Schritt mit kleinerer Stufe im Zahlenraum 10 immer den Raum festlegte).
+// gebaut: die Menge der gebauten Gewänder.
+export function merkeWarten(inhalt, stand, tag, gebaut) {
+  const welt = (stand.welt ??= neueWelt());
+  const vorher = welt.wartet ?? {};
+  const dran = new Set(tag.verlauf.filter((v) => !v.folge).map((v) => v.key));
+  const wartet = {};
+  for (const [key, gewaender] of Object.entries(inhalt.gewaenderJe ?? {})) {
+    if (![...gewaender].some((g) => gebaut.has(g)) || dran.has(key) || !istOffen(inhalt, stand, key)) continue;
+    wartet[key] = (vorher[key] ?? 0) + 1;
+  }
+  welt.wartet = wartet;
+  return wartet;
 }
 
 // Merkt den Lauf eines Vorhabens für die Abwechslung (D16): das letzte Vorhaben je Platz und den letzten
