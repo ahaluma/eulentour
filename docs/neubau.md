@@ -667,9 +667,16 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N15 | Der Neubau speichert mit `ladeNeubau` und `speichereNeubau` aus `js/speicher.js` unter `eulentour-v3`, in derselben Form wie bisher (Liste der Profile, Einstellungen). `leererStand(name)` verlangt den Namen | Abschnitt 7, einfachste Lösung (Paket Q0) |
 | N16 | Mit vier Gästen und sechs Gründen wiederholt sich das Paar aus Gast und Grund nach zwölf Besuchen statt nach dreißig | Folge von N3, das Muster der Gäste bleibt (Paket Q0) |
 | N17 | Die Sätze des alten Spiels mit „Oh“, „Mmh“, „Psst“, „Hm“ und „Huch“ sind umgeschrieben, sonst bleibt das alte Spiel gleich | Abschnitt 9, Regel 3 (Paket Q0) |
+| N18 | Bis Q12 lädt `index.html` nur `js/weiche.js`: Mit `?quer` startet `js/quer/rahmen.js` und baut seine eigene Seite, sonst läuft `js/start.js` wie bisher | Eine Adresse, zwei Spiele, kein alter Code geändert (Paket Q1) |
+| N19 | Orte heißen in Skripten als Wort: `sitz:hase`, `platz:hase`, `platz:hase:becher`, `bei:hase`, `vorrat:teller`, `dose`, `mitte`, `uebrig`, `aus`, oder der Name einer Figur. Die Bühne rechnet daraus die Stelle | So steht in einem Skript kein Maß (Paket Q1) |
+| N20 | `stelleVorrat` zeigt den Vorrat: Teller, Becher und Löffel stehen sichtbar auf ihrem Tablett, und `nimm(wer, 'teller')` nimmt das nächste davon | Leitfaden R1: Nichts erscheint aus dem Nichts (Paket Q1) |
+| N21 | Die Bildblase eines Gasts steht neben seinem Kopf und so hoch, dass sie dem Nachbarn nicht das Gesicht verdeckt. Ohne Ton steht sein Satz zum Lesen in der Blase oben links | In der Eulenwiese quer lag sie auf dem Nachbarn (Paket Q1) |
+| N22 | `ziehe` liefert `{ ding, ziel, ort }`. Tippen zählt wie Ziehen: bei einem einzigen Ding genügt ein Tipp aufs Ziel, bei einem einzigen Ziel ein Tipp aufs Ding, sonst erst das Ding, dann das Ziel | Abschnitt 3, Bedienung (Paket Q1) |
+| N23 | Ein Kind je Gerät. Ein neues Kind ersetzt das bisherige | Einfachste Lösung, bis die Person mehrere Kinder wünscht (Paket Q1) |
+| N24 | Nach dem Start steht in Q1 nur das Ruhebild der Wiese. Der Tag beginnt dort ab Q5 | Ablauf und Skripte kommen mit Q2 bis Q5 (Paket Q1) |
 
 ### Offene Punkte
 
 1. **Test mit einem Kind nach Q5.** Davon hängt ab, ob Tempo, Wartezeit (15 Sekunden) und Länge der Kurzformen stimmen.
-2. **Stimmen auf dem echten Gerät.** Die Werte in Abschnitt 9 sind gesetzt, aber nicht auf dem Tablet der Familie gehört. Im Schaukasten von Q1 kann die Person sie anhören. Geändert wird dann nur die Tabelle `STIMMEN`.
+2. **Stimmen auf dem echten Gerät.** Erledigt am 1.12.2026: Die Person hat die Stimmen in der Eulenwiese quer gehört und für gut befunden. Die Werte in `STIMMEN` bleiben.
 3. **Spricht der Dino?** Bisher sagt die Figur des Spielers nichts. Der Wert in der Stimmentabelle ist nur vorgesehen.
