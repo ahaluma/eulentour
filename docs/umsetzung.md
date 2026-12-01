@@ -273,6 +273,8 @@ stand.welt = {
 
 Reine Funktionen: `neuerTag(stand, jetzt, zufall)`, `heute(stand, jetzt)` (liefert den laufenden Tag oder legt einen neuen an), `merkeVorhaben(tag, vorhaben, ergebnisse)`, `merkeWeg(tag, welt, platz, wer)`, `zaehleZeit(tag, ms)`, `istMuede(tag, dauer)` (wahr, wenn `spielzeit >= dauer` und `besucht.length >= 2`), `gaesteFuer(raum, figurId, zufall)` (1 Gast im Raum 3, bis 3 im Raum 5, nie mehr als 4), `ausgeschlossen(inhalt, tag)` (Vorhaben, deren Zwilling heute gespielt ist).
 
+Umgesetzt in Paket 0c, mit diesen Ergänzungen: `neuerTag` und `heute` nehmen als viertes Argument den Zahlenraum, nach dem die Gäste kommen (ohne Angabe 5). Ein neuer Tag steht an der Kreuzung (`platz: 'kreuzung'`, `besucht: []`); `istMuede` zählt die Kreuzung nicht als Platz. `merkeWeg(tag, welt, platz, null)` ist ein Gang ohne Wahl und wechselt nicht, wer am Zug ist. Neu ist `merkeLauf(welt, vorhaben, platz, lauf)` für `welt.zuletzt` und `welt.laeufe` (D16); ein Lauf hat zusätzlich `teil`, `zahlenAnders` und `datum`.
+
 ### 5.5 Auswahl in der Welt: `js/weltwahl.js`
 
 Alles hier ist rein und nutzt `kandidaten`, `proben`, `erfolgsquote` aus `js/auswahl.js` weiter. Der Kniff: Ein Vorhaben lässt sich als „Ort“ im alten Sinn darstellen (`alsOrt(vorhaben)` liefert `{ id, handlungen: [{ id: schritt.id, fragen }] }`), dann gelten alle bestehenden Regeln (offen, sicher, ruht, Wiederholung, Nachprüfung, Rang der Perspektiven, Schnellprobe) ohne Änderung.
@@ -314,6 +316,15 @@ Regeln für `waehleWeg`:
 6. `satz` ist ein Wunsch des Ziels aus `plaetze[].wunsch`, dazu immer „Nächstes Mal bist du dran.“
 
 `kindWege` liefert alle Orte außer dem aktuellen. Nicht gebaute Orte kommen mit `gebaut: false` und werden am Wegweiser grau gezeigt.
+
+Umgesetzt in Paket 0c. Was dabei festgelegt wurde:
+
+- `ctx.gebaut` ist die Menge der gebauten **Vorhaben** (IDs); ohne Angabe gelten alle als gebaut. `gebauteGewaender(inhalt, gebaut)` macht daraus die Menge der Gewänder, die `werte` für „zwei Gewänder“ braucht.
+- Hat der wichtigste Kind-Schritt keinen Zahlenraum, ist der Raum des Laufs der größte Raum des Vorhabens, in dem das Kind eine seiner Fähigkeiten erreicht (offen oder gemeistert), sonst der kleinste.
+- Am Bach gehört ein Lauf zu einem Teil (`teil`): Alle Kind-Schritte stammen aus dem Teil des wichtigsten; ohne Kind-Schritt ein anderer Teil als beim letzten Lauf.
+- Ein Vorhaben ist an einem Platz nur spielbar, wenn die Gäste des Tages für seine Mindestzahl reichen.
+- D16 (2): Der Anlass wechselt immer. Reicht das nicht, wechseln die Gäste (andere Auswahl aus den Gästen des Tages), sonst die Kind-Schritte (bei gleichem Rang gewinnt, was beim letzten Lauf nicht dran war). Hilft beides nicht, setzt der Lauf `zahlenAnders: true`, und die Schritte wählen andere Zahlen als beim letzten Lauf (ab Paket 1b). `unterschiede(lauf, letzter)` zählt die Unterschiede.
+- `brueckeKaputt(inhalt, stand, tag, ctx)` setzt D15 um, `wegUeber(inhalt, a, b)` nennt die Wegstation zwischen zwei Orten. `waehleWeg` liefert zusätzlich `werte` je Ort, damit Tests und Simulation die Wegwahl nachvollziehen können.
 
 ### 5.6 Bausteine: `js/bausteine/*.js`
 
