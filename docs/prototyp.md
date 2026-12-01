@@ -349,6 +349,7 @@ Die neue Welt aus [welt.md](welt.md) wird nach dem [Umsetzungsplan](umsetzung.md
 
 - **Paket 0a (Welt als Daten):** Alle sieben Plätze und 23 Vorhaben mit ihren 133 Schritten stehen in `inhalt/welt.js`. `npm run pruefe` prüft sie mit: jede der 149 Fragen in einem Schritt, jede Fähigkeit in zwei Gewändern (die mit Zahlenräumen in jedem Raum), Zahl-Fähigkeiten an zwei Plätzen, Folgen, Zwillinge, Anlässe und Reihenfolgen. Spielbar ist davon noch nichts; für Kinder ändert sich nichts.
 - **Paket 0b (Lernstand Version 2):** Jede Antwort kann ihr Gewand und ihre Art (selbst korrigiert, mit Hilfe) tragen, und „gemeistert“ verlangt in der neuen Welt zwei Gewänder. Gespeicherte Stände ziehen beim Laden um; der alte Stand bleibt als Kopie unter `eulentour-alt`. Der Prototyp spielt und wertet wie bisher.
+- **Paket 0c (Tag und Auswahl):** `js/tageszustand.js` führt den Tag (Gäste, besuchte Plätze, wer am Zug ist, Müdigkeit, Zwillinge), `js/weltwahl.js` entscheidet, welche Schritte das Kind übernimmt, welches Vorhaben an einem Platz läuft und wohin die Eule geht. Beides ist reine Logik mit Tests; zu sehen ist noch nichts.
 
 ## Was noch fehlt
 
