@@ -133,3 +133,29 @@ Die drei Regeln beheben die Schwächen aus [simulation.md](simulation.md).
 **E33. Ein geheimes Baumhaus mit Spielen gegen die Eule.** Eine unvorhersehbare Überraschung hält die Neugier wach. Damit daraus kein Trick wird, der das Kind am Bildschirm hält (6), gelten feste Grenzen: Die Einladung kommt nur am Ende einer Sitzung, nach der ersten des Tages immer und danach mit einem Drittel Wahrscheinlichkeit, und es bleibt bei einem kurzen Spiel. Sie hängt nicht von richtigen Antworten ab, damit auch schwächere Kinder hinkommen. Nichts dort zählt für den Lernstand, es gibt keine Punkte und keine Sticker. Die Eule spielt nicht perfekt. Schnelligkeitsspiele gibt es nicht, weil Zeitdruck nicht zur Altersgruppe passt. Umsetzung: [UX-Leitfaden](ux-leitfaden.md) 10.
 
 **E34. Vor der ersten Aufgabe fragt die Eule, ob das Kind Lust hat.** Nach der Geschichte fragt sie an jedem Ort „Hast du Lust zu spielen?“. Das Kind entscheidet mit, ob es spielt, und darf ohne Folgen Nein sagen; dann geht es zur Karte (Lust, 5; nicht festhalten, 6). Ohne Antwort geht es weiter, damit ein zögerndes Kind nicht hängen bleibt. Am Picknick beginnt die Runde mit dem gemeinsamen Essen, weil ein Picknick so anfängt; danach geht der Gast, und die Decke ist frei für die Aufgaben. Umsetzung: [UX-Leitfaden](ux-leitfaden.md) 10.
+
+---
+
+## 10. Die neue Welt (Entscheidungen vom 1.12.2026)
+
+Aus sieben Orten wird eine zusammenhängende Welt mit Kreuzung, Wegen und Vorhaben ([welt.md](welt.md), Bauplan in [umsetzung.md](umsetzung.md)). Diese Entscheidungen ändern das Konzept und frühere Entscheidungen. Sie gelten in der neuen Welt; der alte Prototyp folgt bis Schritt 4 den alten. Umgesetzt ab Paket 1d.
+
+**E35. Das Kind beendet den Tag, die Eule wird müde.** Das Zuhause ist ein Ort am Wegweiser; wer dort bleibt, beendet den Tag (vor Schritt 4 steht dort das Bild „heimgehen“). Das Zeitlimit der Eltern bleibt: Ist es erreicht, wird die Eule nach dem laufenden Vorhaben müde, weil sie ein Nachttier ist, frühestens nach dem zweiten Platz. Ersetzt E23 und Konzept 7.
+
+**E36. Anlass einmal, dann Bitten und echte Fragen.** Jedes Vorhaben beginnt mit ein bis zwei Sätzen Anlass. Danach bittet die Eule („Holst du die Teller?“) und stellt Fragen, deren Antwort sie oder ein Gast braucht, weiter kurz. Sie urteilt nicht: Statt „Das stimmt nicht“ zeigt die Welt, was ist. Ändert Konzept 12.
+
+**E37. Gäste und Rucksäcke wandern mit.** Jede Szene bleibt fest aufgebaut, aber die Gäste des Tages gehen von Ort zu Ort mit, kommen dazu oder gehen heim. Ändert Konzept 15 und Regel 5 der Situationen.
+
+**E38. Weg wählen und um Hilfe bitten zählen nicht.** Neben Machen und Antworten gibt es zwei Interaktionen ohne Wertung: am Wegweiser einen Weg wählen und mit einem zweiten Tipp auf die Eule um Hilfe bitten. Ergänzt Konzept 17.
+
+**E39. Kind und Eule wählen abwechselnd.** Das Kind wählt den ersten Weg, danach wechselt die Wahl streng. Die Eule nennt einen Wunsch aus der Welt und sagt immer „Nächstes Mal bist du dran.“; jede dritte Wahl bietet sie zwei Wege an. Nach einem Vorhaben geht es immer an einen anderen Platz. Ändert Konzept 24.
+
+**E40. Anlass je Tag und je Vorhaben; Nein heißt Zuschauen.** Der Tag beginnt an der Kreuzung mit dem Anlass des Tages, jedes Vorhaben mit seinem eigenen. Die Lust-Frage heißt „Machst du mit?“. Sagt das Kind Nein, macht die Eule das Vorhaben allein, und das Kind schaut zu, ohne Wertung. Ändert Konzept 32 und E34.
+
+**E41. Baumhaus nur beim Heimgehen.** Die Eule lädt nur ein, wenn das Kind heimgeht, nie wenn sie müde ist. Davor wird aufgeräumt, danach gibt es eine Aufgabe; im Spiel zählen höchstens zwei Fragen. Ändert Konzept 33 und E33.
+
+**E42. Sicher heißt auch: in zwei Gewändern.** Eine Fähigkeit ist erst sicher, wenn sie in zwei verschiedenen Vorhaben gelungen ist. Ergänzt E10 und E14.
+
+**E43. Fehler haben Folgen in der Welt.** Nach einem Fehler zeigt die Welt die Folge, dann kommt, wenn erreichbar, eine Folgefrage, dann ein zweiter Versuch, dann zerlegt die Eule, zuletzt löst sie. Das Lösungsschild bleibt für die letzte Stufe. Ändert E18.
+
+**E44. Gäste sind so alt wie das Kind, höchstens vier.** Im Zahlenraum bis 3 kommt ein Gast, bis 5 bis zu drei, nie mehr als vier. Am selben Platz läuft nie zweimal dieselbe Routine: Kommt ein Vorhaben wieder, dann mit anderem Anlass, anderen Gästen, anderen Zahlen oder anderen Schritten.
