@@ -3,13 +3,15 @@
 // Baut auf js/auswahl.js auf: Ein Vorhaben wird als „Ort“ im alten Sinn dargestellt (alsOrt), dann
 // gelten alle bisherigen Regeln (offen, sicher, ruht, Wiederholung, Nachprüfung, Rang, Schnellprobe).
 import { kandidaten, proben, erfolgsquote, QUOTE_HOCH, QUOTE_NIEDRIG } from './auswahl.js';
-import { RANG, schluessel, teile, istGemeistert, istOffen, brauchtVormachen, gelungenIn } from './lernstand.js';
+import { RANG, schluessel, teile, istGemeistert, istOffen, istSicher, brauchtVormachen, gelungenIn, gewaenderNoetig } from './lernstand.js';
 import { ausgeschlossen, hoechstensGaeste } from './tageszustand.js';
 
 export const MAX_SCHRITTE = 5;
 export const MAX_KIND = 3;
 export const NAECHSTES_MAL = 'Nächstes Mal bist du dran.';
-const WERT = { wiederholung: 3, nachpruefung: 3, zweitesGewand: 4, neu: 2, probe: 2, frei: 0 };
+// Ab so vielen Spieltagen Warten kommt ein offener Lernschritt vor allen anderen (nachgetragen in Paket 0d).
+export const WARTEN = 4;
+const WERT = { wiederholung: 3, nachpruefung: 3, zweitesGewand: 4, neu: 2, probe: 2, frei: 0, wartet: 5 };
 const ART_RANG = { wiederholung: 0, nachpruefung: 1, probe: 2, neu: 2 };
 
 // ---------- Hilfen
@@ -89,6 +91,7 @@ export function rollen(inhalt, stand, tag, vorhaben, ctx = {}) {
   const anderesGewand = (id) => tag?.geuebt?.[id] && tag.geuebt[id] !== vorhaben.gewand;
   let liste = kandidaten(inhalt, stand, ort, ctx);
   if (quote !== null && quote > QUOTE_HOCH) liste = [...liste, ...proben(inhalt, stand, ort)];
+  liste = [...liste, ...zweitesGewand(inhalt, stand, vorhaben, liste, ctx)];
   const moeglich = [];
   for (const k of liste) {
     if (anderesGewand(k.faehigkeit)) continue;
@@ -98,12 +101,15 @@ export function rollen(inhalt, stand, tag, vorhaben, ctx = {}) {
   }
 
   // Regel 2: Rang wie waehle in js/auswahl.js; bei gleichem Rang das Gewand, in dem es noch nicht gelang.
+  // Davor kommt, was schon WARTEN Spieltage wartet (stand.welt.wartet aus js/tageszustand.js), das am
+  // längsten Wartende zuerst.
   const hierGelungen = (k) => (gelungenIn(stand, k.key).has(vorhaben.gewand) ? 1 : 0);
   const rang = (k) => {
+    const w = wartetLange(stand, k.key);
     const art = k.art === 'probe' && quote !== null && quote > QUOTE_HOCH ? -1 : ART_RANG[k.art];
     const perspektive = quote !== null && quote < QUOTE_NIEDRIG ? RANG[k.perspektive] : 0;
     const stufe = quote !== null && quote > QUOTE_HOCH ? -k.stufe : k.stufe;
-    return [art, perspektive, stufe, hierGelungen(k), vermeide.includes(k.schritt) ? 1 : 0, zufall()];
+    return [-w, art, perspektive, stufe, hierGelungen(k), vermeide.includes(k.schritt) ? 1 : 0, zufall()];
   };
   const geordnet = sortiere(moeglich, rang);
 
@@ -132,6 +138,7 @@ export function rollen(inhalt, stand, tag, vorhaben, ctx = {}) {
       const gelungen = gelungenIn(stand, k.key);
       wert = gelungen.size && !gelungen.has(vorhaben.gewand) ? WERT.zweitesGewand : WERT.neu;
     }
+    if (wartetLange(stand, k.key)) wert += WERT.wartet;
     const frage = `${k.faehigkeit}·${k.perspektive}`;
     return {
       id: k.schritt, wer: 'kind', frage, key: k.key, art,
@@ -143,9 +150,13 @@ export function rollen(inhalt, stand, tag, vorhaben, ctx = {}) {
   };
   const kindSchritte = kind.map(zuSchritt);
 
-  // Regel 4: ohne Kandidaten ein freier Schritt mit Gemeistertem, ohne Wertung; sonst nur der offene Teil.
+  // Regel 4: ohne Kandidaten ein freier Schritt mit Gemeistertem, ohne Wertung. Gibt es keinen, darf das
+  // Kind ohne Wertung einen Schritt machen, dessen Fähigkeit heute schon in einem anderen Gewand gewertet
+  // wurde (nachgetragen in Paket 0d: Sonst stand ein Kind nach einem vollen Tag in einem Vorhaben ohne
+  // offenen Teil nur daneben). Sonst bleibt nur der offene Teil.
   if (!kindSchritte.length) {
-    const frei = freierSchritt(inhalt, stand, vorhaben, raum, vermeide);
+    const frei = freierSchritt(inhalt, stand, vorhaben, raum, vermeide, (key) => istGemeistert(stand, key))
+      ?? freierSchritt(inhalt, stand, vorhaben, raum, vermeide, (key) => anderesGewand(teile(key).id) && istOffen(inhalt, stand, key));
     if (frei) kindSchritte.push(frei);
   }
 
@@ -175,6 +186,35 @@ export function rollen(inhalt, stand, tag, vorhaben, ctx = {}) {
   return { raum, wert, teil, schritte };
 }
 
+// Ein Lernschritt, dessen Perspektiven schon sicher sind, der aber nur in einem Gewand gelang, ist noch
+// nicht gemeistert (D3). js/auswahl.js bietet sichere Perspektiven nicht mehr an; in einem Vorhaben mit
+// einem neuen Gewand kommen sie deshalb hier wieder dazu (nachgetragen in Paket 0d: ohne das blieb ein
+// Kind, das alles beim Kekse teilen gelernt hatte, für immer offen).
+function zweitesGewand(inhalt, stand, vorhaben, liste, ctx) {
+  const gewaender = gebauteGewaender(inhalt, gebauteVorhaben(inhalt, ctx));
+  const da = new Set(liste.map((k) => `${k.key}·${k.perspektive}`));
+  const neu = new Map();
+  for (const s of vorhaben.schritte) {
+    if (s.nurFolge) continue;
+    for (const n of s.fragen) {
+      const [id, perspektive] = n.split('·');
+      const f = inhalt.faehigkeit[id];
+      for (const raum of f.zahlenraeume.length ? f.zahlenraeume : [null]) {
+        if (!raumPasst(vorhaben, s, raum)) continue;
+        const key = schluessel(id, raum);
+        if (da.has(`${key}·${perspektive}`) || !istOffen(inhalt, stand, key)) continue;
+        const gelungen = gelungenIn(stand, key);
+        if (!gelungen.size || gelungen.has(vorhaben.gewand) || gelungen.size >= gewaenderNoetig(inhalt, key, gewaender)) continue;
+        if (!istSicher(inhalt, stand, key, perspektive)) continue;
+        const name = `${key}·${perspektive}`;
+        if (!neu.has(name)) neu.set(name, { key, faehigkeit: id, raum, perspektive, art: 'neu', stufe: f.stufe, handlungen: [] });
+        neu.get(name).handlungen.push(s.id);
+      }
+    }
+  }
+  return [...neu.values()];
+}
+
 function passtInRaum(inhalt, vorhaben, schritt, frage, raum) {
   const f = inhalt.faehigkeit[frage.split('·')[0]];
   if (!f.zahlenraeume.length) return true;
@@ -188,14 +228,20 @@ function ordnung(vorhaben, index) {
   return [...folge, ...ohneFolge.filter((id) => !folge.includes(id))];
 }
 
-function freierSchritt(inhalt, stand, vorhaben, raum, vermeide) {
+// Wie lange ein Lernschritt schon wartet, wenn es mindestens WARTEN Spieltage sind; sonst 0.
+function wartetLange(stand, key) {
+  const n = stand.welt?.wartet?.[key] ?? 0;
+  return n >= WARTEN ? n : 0;
+}
+
+function freierSchritt(inhalt, stand, vorhaben, raum, vermeide, passt) {
   const schritte = sortiere(vorhaben.schritte.filter((s) => !s.nurFolge), (s) => [vermeide.includes(s.id) ? 1 : 0]);
   for (const s of schritte) {
     for (const frage of s.fragen) {
       if (!passtInRaum(inhalt, vorhaben, s, frage, raum)) continue;
       const f = inhalt.faehigkeit[frage.split('·')[0]];
       const key = schluessel(f.id, f.zahlenraeume.length ? raum : null);
-      if (istGemeistert(stand, key)) {
+      if (passt(key)) {
         return { id: s.id, wer: 'kind', frage, key, art: 'frei', vormachen: false, grund: 'frei', wert: 0, fehlerDerEule: false };
       }
     }
@@ -255,9 +301,20 @@ export function waehleVorhaben(inhalt, stand, tag, platz, ctx = {}) {
   if (!moeglich.length) moeglich = alle.map(bewerte).filter(Boolean);
   if (!moeglich.length) return null;
 
-  const hatKind = (m) => m.rollen.schritte.some((s) => s.wer === 'kind');
+  const hatKind = (m) => (m.rollen.schritte.some((s) => s.wer === 'kind') ? 0 : m.vorhaben.offen?.length ? 1 : 2);
   const zuletztGespielt = (m) => m.letzter?.datum ?? '';
-  const beste = sortiere(moeglich, (m) => [-m.rollen.wert, hatKind(m) ? 0 : 1, zuletztGespielt(m), ctx.zufall ? ctx.zufall() : 0])[0];
+  // Ein Vorhaben, das heute seinen Zwilling sperrt, obwohl dort ein lange Wartender drankäme, kommt nach
+  // hinten (nachgetragen in Paket 0d: P5 sperrte sonst die Brücke, und R5·Pr liegt nur dort).
+  const sperrt = (m) => {
+    if (!Object.values(welt.wartet ?? {}).some((n) => n >= WARTEN)) return 0;
+    const hier = new Set(m.rollen.schritte.filter((s) => s.wer === 'kind').map((s) => s.key));
+    return (m.vorhaben.zwilling ?? []).some((z) => {
+      const zw = inhalt.vorhaben[z];
+      if (!zw || !gebaut.has(z) || tag?.gespielt?.includes(z)) return false;
+      return rollen(inhalt, stand, tag, zw, ctx).schritte.some((s) => s.wer === 'kind' && wartetLange(stand, s.key) && !hier.has(s.key));
+    }) ? 1 : 0;
+  };
+  const beste = sortiere(moeglich, (m) => [sperrt(m), -m.rollen.wert, hatKind(m), zuletztGespielt(m), ctx.zufall ? ctx.zufall() : 0])[0];
   return { vorhaben: beste.vorhaben, rollen: beste.rollen, lauf: neuerLauf(beste, tag, ctx) };
 }
 
@@ -341,6 +398,16 @@ export function waehleWeg(inhalt, stand, tag, ctx = {}) {
     if (kaputt && wegUeber(inhalt, tag.platz, p.id)) wert += w1Wert / 2;
     const zuletzt = tag.besucht.lastIndexOf(p.id);
     optionen.push({ platz: p.id, wert, heute: zuletzt >= 0 ? 1 : 0, zuletzt, besuche: stand.welt?.besuche?.[p.id] ?? 0 });
+  }
+  // Ist die Brücke kaputt, kann die Eule auch zum Bach führen (Paket 3b; nachgetragen in Paket 0d: sonst
+  // erreicht sie Fähigkeiten, die nur an der Brücke liegen, nur auf dem Weg zwischen Picknick und Spielplatz).
+  if (kaputt && tag.platz !== 'bach') {
+    const r = rollen(inhalt, stand, tag, inhalt.vorhaben.W1, ctx);
+    const erster = r.schritte.find((s) => s.wer === 'kind' && s.art !== 'frei');
+    let wert = r.wert;
+    if (erster && lieblinge.size && ![...lieblinge].some((l) => liegtAn(teile(erster.key).id, l))) wert += 2;
+    const zuletzt = tag.besucht.lastIndexOf('bach');
+    optionen.push({ platz: 'bach', wert, heute: zuletzt >= 0 ? 1 : 0, zuletzt, besuche: stand.welt?.besuche?.bach ?? 0 });
   }
   if (!optionen.length) return null;
   // Regel 3: bei Gleichstand der heute noch nicht besuchte, dann der am längsten nicht besuchte.

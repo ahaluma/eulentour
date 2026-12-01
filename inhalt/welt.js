@@ -178,8 +178,8 @@ export default {
     },
     {
       id: 'P3', name: 'Saft einschenken', platz: 'picknick', gewand: 'P3', zwilling: [],
-      gaeste: [2, 4],
-      anlass: ['{Gaeste} streiten, wer mehr Saft hat.', '{Gast} kann den hohen Becher nicht halten. Wir nehmen den breiten.'],
+      gaeste: [1, 4],
+      anlass: ['{Gast} und ich streiten, wer mehr Saft hat.', '{Gast} kann den hohen Becher nicht halten. Wir nehmen den breiten.'],
       reihenfolgen: [
         ['P3.mehr', 'P3.umschuetten', 'P3.weniger'],
         ['P3.umschuetten', 'P3.mehr', 'P3.weniger'],
@@ -372,7 +372,7 @@ export default {
       },
       schritte: [
         { id: 'T1.wieviele', was: 'Wie viele Enten sind da?', fragen: ['Z6·Er', 'Z6·An', 'Z4·Ma'], baustein: 'verteilen' },
-        { id: 'T1.brot', was: 'Jede Ente bekommt ein Stück Brot. Reicht das Brot?', fragen: ['Z5·An', 'Z8·An'], baustein: 'verteilen', folge: 'T1.fehlt' },
+        { id: 'T1.brot', was: 'Jede Ente bekommt ein Stück Brot. Reicht das Brot?', fragen: ['Z5·An', 'Z8·An', 'Z19·An'], baustein: 'verteilen', folge: 'T1.fehlt' },
         { id: 'T1.fehlt', was: 'Eine Ente hat nichts bekommen. Wie viele Stücke fehlen?', fragen: ['Z19·An'], baustein: 'verteilen', nurFolge: true },
         { id: 'T1.tauchen', was: 'Enten tauchen kurz auf und wieder unter.', fragen: ['Z2·Er'], baustein: 'verteilen', verdeckt: true },
         { id: 'T1.landen', was: 'Enten landen, andere fliegen weg.', fragen: ['Z16·An', 'Z17·An'], baustein: 'verteilen', kommen: true },
@@ -454,7 +454,7 @@ export default {
       },
       schritte: [
         { id: 'H1.teller', was: 'Die Teller stehen im Schrank. Wie viele holen wir?', fragen: ['Z5·An', 'Z6·Vo'], baustein: 'verteilen', folge: 'H1.fehlen', noetig: true },
-        { id: 'H1.stuehle', was: 'Reichen die Stühle für alle?', fragen: ['Z8·An'], baustein: 'verteilen', folge: 'H1.fehlen' },
+        { id: 'H1.stuehle', was: 'Reichen die Stühle für alle? Wie viele fehlen?', fragen: ['Z8·An', 'Z19·An'], baustein: 'verteilen', folge: 'H1.fehlen' },
         { id: 'H1.klingel', was: 'Es klingelt, noch jemand kommt.', fragen: ['Z9·An'], baustein: 'verteilen', kommen: true },
         { id: 'H1.sitzt', was: 'Ein Teil sitzt schon. Wie viele kommen noch?', fragen: ['Z15·An', 'Z16·An'], baustein: 'verteilen' },
         { id: 'H1.kuchen', was: 'Der Kuchen wird gerecht geteilt.', fragen: ['Z12·Ma', 'Z12·Vo'], baustein: 'verteilen' },

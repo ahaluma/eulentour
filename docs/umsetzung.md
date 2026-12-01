@@ -244,6 +244,7 @@ Jedes Vorhaben hat zusätzlich einen Eintrag `vorhaben['P1'] = { async aufbau(s,
 - `gelungenIn(stand, key)`: Menge der Gewänder mit mindestens einer richtigen Antwort. Die Auswahl braucht sie.
 - Für den Elternbereich: `merktSelbst(stand, key)` zählt Antworten mit `a: 'k'` (Anzeige „merkt es selbst“ kommt in Paket 4f).
 - Umgesetzt in Paket 0b, mit zwei Abweichungen: Ohne `gewand` speichert `werte` kein Feld `g`, eine Antwort ohne `g` zählt überall als `'alt'` (so bleiben die Erwartungen der alten Tests unverändert, wie Paket 0b verlangt). Weil von jeder Perspektive nur acht Antworten bleiben, merkt sich der Eintrag die Gewänder mit Gelingen zusätzlich in `gelungen`. `werte` liefert bei selbst korrigiert und gemeistert das Ereignis `'selbst'`.
+- Nachgetragen in Paket 0d: `gewaenderNoetig(inhalt, key, gebaut)` nimmt den Lernschritt (`'Z5@3'`), nicht die Fähigkeit. Gezählt werden nur Gewänder, in denen dieser Lernschritt von selbst kommt: kein Schritt mit `nurFolge`, nicht im geheimen Baumhaus, und der Schritt erlaubt den Raum. `baueWelt` legt dafür `inhalt.gewaenderJe[key]` an. Vorher zählte etwa für Z3@10 im Stand von Schritt 1 das Gewand K1 mit, das nur die Räume 3 und 5 hat; das Kind konnte Z3@10 dann nie meistern.
 
 ### 5.4 Tageszustand und Weltzustand: `js/tageszustand.js`
 
@@ -274,6 +275,8 @@ stand.welt = {
 Reine Funktionen: `neuerTag(stand, jetzt, zufall)`, `heute(stand, jetzt)` (liefert den laufenden Tag oder legt einen neuen an), `merkeVorhaben(tag, vorhaben, ergebnisse)`, `merkeWeg(tag, welt, platz, wer)`, `zaehleZeit(tag, ms)`, `istMuede(tag, dauer)` (wahr, wenn `spielzeit >= dauer` und `besucht.length >= 2`), `gaesteFuer(raum, figurId, zufall)` (1 Gast im Raum 3, bis 3 im Raum 5, nie mehr als 4), `ausgeschlossen(inhalt, tag)` (Vorhaben, deren Zwilling heute gespielt ist).
 
 Umgesetzt in Paket 0c, mit diesen Ergänzungen: `neuerTag` und `heute` nehmen als viertes Argument den Zahlenraum, nach dem die Gäste kommen (ohne Angabe 5). Ein neuer Tag steht an der Kreuzung (`platz: 'kreuzung'`, `besucht: []`); `istMuede` zählt die Kreuzung nicht als Platz. `merkeWeg(tag, welt, platz, null)` ist ein Gang ohne Wahl und wechselt nicht, wer am Zug ist. Neu ist `merkeLauf(welt, vorhaben, platz, lauf)` für `welt.zuletzt` und `welt.laeufe` (D16); ein Lauf hat zusätzlich `teil`, `zahlenAnders` und `datum`.
+
+Nachgetragen in Paket 0d: `stand.welt.wartet` zählt je offenem Lernschritt die Spieltage, an denen er kein Schritt des Kindes war (`{ 'Z5@3': 3 }`). `merkeWarten(inhalt, stand, tag, gebaut)` läuft am Ende jedes Spieltags (`gebaut`: die gebauten Gewänder); gezählt werden nur Lernschritte, die in einem gebauten Gewand von selbst kommen. Eine Folgefrage setzt nicht zurück, nur ein Schritt des Kindes; deshalb trägt ein Ergebnis aus `js/ablauf.js` bei einer Folgefrage `folge: true`, und `merkeVorhaben` übernimmt das in den Verlauf.
 
 ### 5.5 Auswahl in der Welt: `js/weltwahl.js`
 
@@ -325,6 +328,14 @@ Umgesetzt in Paket 0c. Was dabei festgelegt wurde:
 - Ein Vorhaben ist an einem Platz nur spielbar, wenn die Gäste des Tages für seine Mindestzahl reichen.
 - D16 (2): Der Anlass wechselt immer. Reicht das nicht, wechseln die Gäste (andere Auswahl aus den Gästen des Tages), sonst die Kind-Schritte (bei gleichem Rang gewinnt, was beim letzten Lauf nicht dran war). Hilft beides nicht, setzt der Lauf `zahlenAnders: true`, und die Schritte wählen andere Zahlen als beim letzten Lauf (ab Paket 1b). `unterschiede(lauf, letzter)` zählt die Unterschiede.
 - `brueckeKaputt(inhalt, stand, tag, ctx)` setzt D15 um, `wegUeber(inhalt, a, b)` nennt die Wegstation zwischen zwei Orten. `waehleWeg` liefert zusätzlich `werte` je Ort, damit Tests und Simulation die Wegwahl nachvollziehen können.
+
+Nachgetragen in Paket 0d, weil die Simulation Lücken zeigte, die die Eule sonst nie erreicht hätte:
+
+- **Zweites Gewand (Regel 1):** `js/auswahl.js` bietet sichere Perspektiven nicht mehr an. Ist ein Lernschritt in allen Perspektiven sicher, aber erst in einem Gewand gelungen, bietet `rollen` ihn in einem Vorhaben eines anderen Gewands wieder als `'neu'` an (Wert 4 wie jedes zweite Gewand). Ohne das blieb ein Kind, das Z1 ganz beim Kekse teilen gelernt hatte, für immer offen.
+- **Wer lange wartet, kommt zuerst (Regel 2 und 7):** Wartet ein Lernschritt seit `WARTEN = 4` Spieltagen (`stand.welt.wartet`), steht er vor allen anderen Kandidaten, der am längsten wartende zuerst, und sein Schritt zählt 5 mehr. So legt er auch den Zahlenraum fest. Ohne das kam Z5@3 bei einem langsamen Kind nie dran, weil Z3@10 (kleinere Stufe) jeden Tag den Raum 10 festlegte.
+- **Freier Schritt (Regel 4):** Gibt es keinen gemeisterten Schritt, darf das Kind ohne Wertung einen Schritt machen, dessen Fähigkeit heute schon in einem anderen Gewand gewertet wurde. Sonst stand ein Kind in U1 nur daneben.
+- **Zwilling (waehleVorhaben):** Ein Vorhaben, das heute seinen Zwilling sperren würde, obwohl dort ein lange wartender Lernschritt drankäme, den es selbst nicht bietet, kommt nach allen anderen. Sonst sperrte Schmuck fürs Fest (P5) jeden Tag die Brücke, und R5·Pr liegt nur dort. Bei gleichem Wert kommt ein Vorhaben mit Schritt des Kindes vor einem mit nur offenem Teil.
+- **Zum Bach (waehleWeg):** Ist die Brücke kaputt, kann die Eule auch zum Bach führen, mit dem Wert von W1 (und dem Bonus für Lücken nach Regel 2). Sonst erreichte sie Fähigkeiten, die nur an der Brücke liegen (etwa G2, G5 und R5·Pr), nur auf dem Weg zwischen Picknick und Spielplatz, und vor Schritt 4 gar nicht.
 
 ### 5.6 Bausteine: `js/bausteine/*.js`
 
@@ -448,6 +459,11 @@ Jedes Paket nennt, was gebaut wird, welche Dateien es berührt und woran man erk
 - Sie berichtet (ohne Schwelle, das Tempo ist kein Ziel): Tage und gewertete Antworten bis zum Meistern des Kerns, Antworten je Tag, Anteil der Schritte des Kindes, Besuche je Platz, wie oft die Brücke kaputt war. Mit `--md` schreibt sie `docs/simulation-welt.md`.
 - Die GitHub-Aktion `.github/workflows/pruefen.yml` ruft `npm run simuliere:welt` zusätzlich auf.
 - **Fertig, wenn:** alle sieben simulierten Kinder, auch das mit festem Lieblingsort, ohne Abbruch durchlaufen, und der Bericht im Repository liegt. Zeigt die Simulation, dass eine Regel aus Abschnitt 5.5 eine Lücke nicht erreicht, wird die Regel angepasst und hier nachgetragen, nicht die Prüfung gelockert.
+- **Umgesetzt in Paket 0d.** Das Kind-Modell liegt in `werkzeuge/kindmodell.mjs`; `werkzeuge/simuliere.mjs` nutzt es und rechnet wie vorher. Die Simulation rechnet jedes der sieben Kinder drei Mal in fünf Ständen (Schritt 1, 1–2, 1–3, 1–4, alle 23) und mit zwei Vorlieben (gemischt, treu). Erreichbar heißt: Die gebauten Schritte, die von selbst kommen, decken genug Perspektiven ab, um zu meistern, und das gilt auch für alle Vorstufen. Im Stand von Schritt 1 fehlt etwa Z2·Pr ganz; Z2 zählt dort nicht zum Kern. Ein Lauf endet spätestens nach 365 Spieltagen; die langsamen Kinder brauchen mit allen 23 Vorhaben gut 200. Die Simulation fand diese Lücken, nachgetragen in 5.3 bis 5.5:
+  - Regeln: zweites Gewand, „wer lange wartet, kommt zuerst“, freier Schritt ohne Gemeistertes, Zwilling mit lange Wartendem, zum Bach bei kaputter Brücke, Gewänder je Lernschritt statt je Fähigkeit.
+  - Daten: P3 braucht nur noch einen Gast (an Tagen im Raum 3 gibt es nur einen, G4 lag sonst brach) und hat einen neuen ersten Anlass; T1.brot fragt zusätzlich Z19·An, H1.stuehle nur noch Z8·An und Z19·An (Z19 kam sonst nur als Folgefrage in ein zweites Gewand).
+  - `npm run pruefe`, Regel 8 ist strenger: Jede Fähigkeit braucht in jedem Raum zwei Gewänder, in denen ein Schritt von selbst kommt; Folgefragen und das Baumhaus zählen nicht.
+  - Laufzeit: gut eine Minute.
 
 ### Schritt 1: Kreuzung und Picknick mit P1 und P2 (erster Test mit Kindern)
 

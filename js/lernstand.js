@@ -93,7 +93,7 @@ export function neuerStand(profil) {
 
 // Der Weltzustand, der über Tage bleibt (docs/umsetzung.md 5.4). Gefüllt wird er von js/tageszustand.js.
 export function neueWelt() {
-  return { bruecke: null, besuche: {}, kindWahlen: [], zuletzt: {}, laeufe: {} };
+  return { bruecke: null, besuche: {}, kindWahlen: [], zuletzt: {}, laeufe: {}, wartet: {} };
 }
 
 // Version 1 wird Version 2 (docs/umsetzung.md 5.3): Jede Antwort bekommt das Gewand 'alt', die
@@ -184,10 +184,13 @@ export function gelungenIn(stand, key) {
 
 // Aus wie vielen Gewändern die richtigen Antworten kommen müssen: zwei, aber nie mehr, als gebaut sind.
 // gebaut ist die Menge der gebauten Gewänder (etwa new Set(['P1', 'kekse'])). Ohne Angabe gilt eins,
-// damit der alte Prototyp und alte Aufrufe unverändert bleiben.
-export function gewaenderNoetig(inhalt, id, gebaut) {
+// damit der alte Prototyp und alte Aufrufe unverändert bleiben. Gezählt werden die Gewänder, in denen
+// der Lernschritt (key, etwa 'Z5@3') von selbst kommt (inhalt.gewaenderJe; nachgetragen in Paket 0d:
+// ein Gewand, das nur eine Folgefrage oder einen anderen Zahlenraum hat, kann das Kind nicht erreichen).
+export function gewaenderNoetig(inhalt, key, gebaut) {
   if (!gebaut) return 1;
-  const vorhanden = [...(inhalt.gewaender?.[id] ?? [])].filter((g) => gebaut.has(g)).length;
+  const quelle = inhalt.gewaenderJe ? inhalt.gewaenderJe[key] : inhalt.gewaender?.[teile(key).id];
+  const vorhanden = [...(quelle ?? [])].filter((g) => gebaut.has(g)).length;
   return Math.max(1, Math.min(2, vorhanden));
 }
 
@@ -200,7 +203,7 @@ export function merktSelbst(stand, key) {
 // Gemeistert (E10, E11, E25), dazu in genug Gewändern (D3).
 export function erfuelltMeisterung(inhalt, stand, key, gebaut) {
   const { id } = teile(key);
-  if (gelungenIn(stand, key).size < gewaenderNoetig(inhalt, id, gebaut)) return false;
+  if (gelungenIn(stand, key).size < gewaenderNoetig(inhalt, key, gebaut)) return false;
   const f = inhalt.faehigkeit[id];
   const sicher = (p) => f.perspektiven.includes(p) && istSicher(inhalt, stand, key, p);
   const ohnePruefen = f.perspektiven.filter((p) => p !== 'Pr' && sicher(p)).length;

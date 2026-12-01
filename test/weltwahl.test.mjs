@@ -83,8 +83,10 @@ test('Eine heute in Gewand E1 gewertete Fähigkeit macht in N2 die Eule', () => 
   assert.ok(kind(vorher).some((x) => x.key === 'A'));
   T.merkeVorhaben(tag, inhalt.vorhaben.E1, [{ schritt: 'E1.a', key: 'A', perspektive: 'Ma', r: 1 }]);
   const nachher = W.rollen(inhalt, s, tag, inhalt.vorhaben.N2, ctxVon(tag, zufallAus(3)));
-  assert.ok(!kind(nachher).some((x) => x.key === 'A'));
-  assert.ok(nachher.schritte.some((x) => x.id === 'N2.a' && x.wer === 'eule'));
+  // Gewertet wird A heute nicht mehr; ohne andere Kandidaten darf das Kind den Schritt frei mitmachen.
+  assert.ok(!kind(nachher).some((x) => x.key === 'A' && x.art !== 'frei'));
+  const n2a = nachher.schritte.find((x) => x.id === 'N2.a');
+  assert.ok(n2a.wer === 'eule' || n2a.art === 'frei');
 });
 
 test('Ganze Zwillinge sind am selben Tag gesperrt, am nächsten wieder frei', () => {
@@ -280,4 +282,68 @@ test('Ein Vorhaben als Ort: Folgefragen fehlen', () => {
   const ort = W.alsOrt(echt.vorhaben.P1);
   assert.ok(!ort.handlungen.some((h) => h.id === 'P1.fehlen'));
   assert.equal(ort.handlungen.length, 5);
+});
+
+test('Alles sicher, aber nur in einem Gewand: ein anderes Vorhaben bietet den Lernschritt wieder an (Paket 0d)', () => {
+  const s = neu();
+  const gebaut = new Set(['E1', 'E2', 'N1', 'N2', 'U']);
+  for (const p of ['Ma', 'Er', 'Vo', 'Pr', 'An']) {
+    for (const t of ['2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29']) L.werte(inhalt, s, { key: 'A', perspektive: p, richtig: true, sitzung: t, jetzt: 0, gewand: 'E1', gebaut });
+  }
+  assert.equal(L.istGemeistert(s, 'A'), false, 'nur in E1 gelungen');
+  const tag = T.heute(s, MORGEN, zufallAus(3));
+  const imGleichen = W.rollen(inhalt, s, tag, inhalt.vorhaben.E1, ctxVon(tag, zufallAus(3), { gebaut }));
+  assert.ok(!kind(imGleichen).some((x) => x.key === 'A' && x.art !== 'frei'), 'in E1 nicht noch einmal');
+  const imAnderen = W.rollen(inhalt, s, tag, inhalt.vorhaben.N1, ctxVon(tag, zufallAus(3), { gebaut }));
+  const a = kind(imAnderen).find((x) => x.key === 'A');
+  assert.equal(a?.art, 'neu');
+  assert.equal(a.wert, 4, 'zweites Gewand');
+});
+
+test('Ein Lernschritt, der lange wartet, kommt vor kleineren Stufen und zählt mehr (Paket 0d)', () => {
+  const s = neu();
+  meistere(s, 'A');
+  meistere(s, 'C@3');
+  const tag = T.heute(s, MORGEN, zufallAus(3));
+  const vorher = W.rollen(inhalt, s, tag, inhalt.vorhaben.E2, ctxVon(tag, zufallAus(3)));
+  assert.equal(kind(vorher)[0].key, 'B', 'ohne Warten zuerst die kleinere Stufe');
+  s.welt.wartet = { 'D@3': W.WARTEN };
+  const nachher = W.rollen(inhalt, s, tag, inhalt.vorhaben.E2, ctxVon(tag, zufallAus(3)));
+  const d = kind(nachher).find((x) => x.key === 'D@3');
+  assert.ok(d, 'D@3 ist dabei');
+  assert.equal(nachher.raum, 3);
+  assert.equal(d.wert, 2 + 5);
+  s.welt.wartet = { 'D@3': W.WARTEN - 1 };
+  assert.equal(kind(W.rollen(inhalt, s, tag, inhalt.vorhaben.E2, ctxVon(tag, zufallAus(3))))[0].key, 'B');
+});
+
+test('Ein Vorhaben, das einen Zwilling mit lange Wartendem sperrt, kommt nur, wenn nichts anderes geht (Paket 0d)', () => {
+  // D@3 liegt (von selbst) nur in E2 und N1. E2 lief heute schon; E1 würde N1 sperren.
+  const s = neu();
+  meistere(s, 'C@3');
+  const tag = T.heute(s, MORGEN, zufallAus(3));
+  T.merkeVorhaben(tag, inhalt.vorhaben.E2, []);
+  const gewaehlt = (i) => W.waehleVorhaben(inhalt, s, tag, 'eins', ctxVon(tag, zufallAus(i)))?.vorhaben.id;
+  const ohne = new Set(Array.from({ length: 40 }, (_, i) => gewaehlt(i + 1)));
+  assert.ok(ohne.has('E1'), 'ohne Warten kommt E1 vor');
+  s.welt.wartet = { 'D@3': W.WARTEN };
+  for (let i = 1; i <= 40; i += 1) assert.notEqual(gewaehlt(i), 'E1');
+  // Ist E1 das einzige Vorhaben, läuft es trotzdem.
+  const nurE1 = { sitzung: tag.datum, jetzt: MORGEN, zufall: zufallAus(1), gebaut: new Set(['E1', 'N1']) };
+  assert.equal(W.waehleVorhaben(inhalt, s, tag, 'eins', nurE1)?.vorhaben.id, 'E1');
+});
+
+test('Ist die Brücke kaputt, kann die Eule zum Bach führen (Paket 0d)', () => {
+  for (let i = 1; i < 20; i += 1) {
+    const s = neu(5);
+    nachAlter(echt, s, 5);
+    const tag = T.heute(s, MORGEN, zufallAus(i));
+    const ctx = ctxVon(tag, zufallAus(i));
+    if (!W.brueckeKaputt(echt, s, tag, ctx)) continue;
+    assert.equal(typeof W.waehleWeg(echt, s, tag, ctx).werte.bach, 'number');
+    T.merkeVorhaben(tag, echt.vorhaben.P5, []);
+    assert.equal(W.waehleWeg(echt, s, tag, ctx).werte.bach, undefined, 'nach Schmuck fürs Fest ist die Brücke heil');
+    return;
+  }
+  assert.fail('in keinem Stand war die Brücke kaputt');
 });

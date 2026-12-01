@@ -82,11 +82,12 @@ test('Regel 7: jeder Ort hat drei Vorhaben, Reihenfolgen passen', () => {
   meldet((w) => { vorhaben(w, 'E1').reihenfolgen.push(['E1.a', 'E1.f']); }, 'E1.f kommt nur als Folge');
 });
 
-test('Regel 8: kein Lernziel hängt nur an Folgefragen', () => {
+test('Regel 8: jedes Lernziel hat zwei Gewänder, in denen es von selbst kommt', () => {
+  meldet((w) => { w.plaetze.find((p) => p.id === 'zwei').art = 'geheim'; }, 'im Zahlenraum 3: nur 1 Gewänder');
   meldet((w) => {
     vorhaben(w, 'E2').schritte = [vorhaben(w, 'E2').schritte[0], { id: 'E2.x', fragen: ['B·Ma'], baustein: 'verteilen' }];
     vorhaben(w, 'N1').schritte.pop();
-  }, 'D im Zahlenraum 3: kein Schritt, der von selbst kommt');
+  }, 'D im Zahlenraum 3: nur 0 Gewänder, in denen ein Schritt von selbst kommt');
 });
 
 test('Raum 20 gibt es nur für Z21', () => {

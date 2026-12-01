@@ -33,7 +33,7 @@ test('Ein neuer Stand hat Version 2, Tageszustand und Weltzustand', () => {
   const s = neu();
   assert.equal(s.version, 2);
   assert.equal(s.tag, null);
-  assert.deepEqual(s.welt, { bruecke: null, besuche: {}, kindWahlen: [], zuletzt: {}, laeufe: {} });
+  assert.deepEqual(s.welt, { bruecke: null, besuche: {}, kindWahlen: [], zuletzt: {}, laeufe: {}, wartet: {} });
 });
 
 test('Gewand und Art werden mitgespeichert; ohne Gewand zählt die Antwort als „alt“', () => {
@@ -173,4 +173,17 @@ test('Was das Laden nicht versteht, bleibt als Kopie erhalten', () => {
   const leer = lager();
   lade(leer);
   assert.equal(leer.m.has(ALT), false, 'ohne Stand gibt es nichts zu bewahren');
+});
+
+test('Für zwei Gewänder zählen nur Gewänder, in denen der Lernschritt von selbst kommt (Paket 0d)', () => {
+  // D kommt in E1 nur als Folgefrage, in E2 nur im Raum 3, in N1 in beiden Räumen.
+  const welt = kleineWelt((w) => {
+    w.vorhaben.find((v) => v.id === 'E2').raeume = [3];
+  });
+  assert.deepEqual([...welt.gewaenderJe['D@3']].sort(), ['E2', 'N1']);
+  assert.deepEqual([...welt.gewaenderJe['D@5']], ['N1']);
+  const alle = new Set(['E1', 'E2', 'N1', 'N2', 'U']);
+  assert.equal(L.gewaenderNoetig(welt, 'D@3', alle), 2);
+  assert.equal(L.gewaenderNoetig(welt, 'D@5', alle), 1, 'E1 hat D nur als Folgefrage, E2 nur im Raum 3');
+  assert.equal(L.gewaenderNoetig(welt, 'D@3', new Set(['E1', 'E2'])), 1);
 });

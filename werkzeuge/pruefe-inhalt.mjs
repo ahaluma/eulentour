@@ -215,7 +215,8 @@ export function pruefeWelt(inhalt) {
         if (!raeume.length) melde(`${ws}: ${name} hat in keinem Zahlenraum des Schritts einen Platz.`);
         for (const r of raeume) {
           merke(gewaender, id, r, v.gewand);
-          if (!s.nurFolge) merke(vonSelbst, id, r, v.id);
+          // Regel 8 zählt Gewänder, deren Schritt von selbst kommt, ohne das geheime Baumhaus.
+          if (!s.nurFolge && plaetze.get(v.platz)?.art !== 'geheim') merke(vonSelbst, id, r, v.gewand);
         }
         if (!plaetzeJe.has(id)) plaetzeJe.set(id, new Set());
         if (v.platz) plaetzeJe.get(id).add(v.platz);
@@ -271,11 +272,14 @@ export function pruefeWelt(inhalt) {
     }
     const anzahl = plaetzeJe.get(f.id)?.size ?? 0;
     if (f.bereich === 'zahl' && anzahl < 2) melde(`${f.id}: Kernkonzept braucht mindestens zwei Plätze (E20), hat ${anzahl}.`);
-    // Regel 8, wie sie hier gilt: Jede Fähigkeit hat in jedem Raum ein Vorhaben, in dem ihr Schritt von
-    // selbst kommt (nicht nur als Folgefrage). Ganze Zwillinge sperren sich nur am selben Tag; dass ein
-    // Lernziel nur an einem Zwillingspaar hängt (M2 an W1 und P5), ist nach welt.md gewollt. Siehe PR zu 0a.
+    // Regel 8, wie sie hier gilt: Jede Fähigkeit hat in jedem Raum zwei Gewänder, in denen ihr Schritt von
+    // selbst kommt, nicht nur als Folgefrage und nicht nur im geheimen Baumhaus. Sonst kann ein Kind sie
+    // nach „sicher in zwei Gewändern“ nicht meistern, ohne Fehler zu machen (gefunden mit der Simulation
+    // in Paket 0d). Ganze Zwillinge sperren sich nur am selben Tag; dass ein Lernziel nur an einem
+    // Zwillingspaar hängt (M2 an W1 und P5), ist nach welt.md gewollt (Paket 0a).
     for (const r of f.zahlenraeume.length ? f.zahlenraeume : [null]) {
-      if (!(vonSelbst.get(f.id)?.get(r)?.size)) melde(`${f.id}${r ? ` im Zahlenraum ${r}` : ''}: kein Schritt, der von selbst kommt, nur Folgefragen.`);
+      const n = vonSelbst.get(f.id)?.get(r)?.size ?? 0;
+      if (n < 2) melde(`${f.id}${r ? ` im Zahlenraum ${r}` : ''}: nur ${n} Gewänder, in denen ein Schritt von selbst kommt (Folgefragen und Baumhaus zählen nicht).`);
     }
   }
 
