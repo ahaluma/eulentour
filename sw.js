@@ -22,6 +22,8 @@ const DATEIEN = [
   'inhalt/woerter.js',
   'js/auswahl.js',
   'js/baumhaus.js',
+  'js/ablauf.js',
+  'js/antwort.js',
   'js/bilder.js',
   'js/buehne.js',
   'js/einstufung.js',

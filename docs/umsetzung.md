@@ -380,6 +380,17 @@ Der Ablauf:
 
 `werte` wird für jeden gewerteten Schritt sofort aufgerufen, mit `gewand: vorhaben.gewand`, `sitzung: tag.datum`. Der Eintrag kommt in `tag.verlauf` und `tag.geuebt`.
 
+Umgesetzt in Paket 1a. Was dabei festgelegt wurde:
+
+- `spieleVorhaben` nimmt zusätzlich `szene` (der Eintrag des Vorhabens im Code mit `aufbau`, `anlass`, `ende`, `offen`), `gewaender` (die gebauten Gewänder für `werte`, D3), `kind` und `figurId`. Die Klasse `Ablauf` erweitert `Zuhoeren` aus `js/antwort.js`, wie `Spiel` im alten Prototyp.
+- Die Lust-Frage heißt „Machst du mit?“. Ohne Antwort geht es weiter wie bei Ja.
+- Ein offener Teil kommt nach dem Schritt, den sein Feld `nach` nennt; ohne `nach` nach dem letzten Schritt, vor `ende`.
+- Die Eule bekommt beim ersten Mal je Schritt `ctx.ausfuehrlich`, beim Vormachen `ctx.vormachen`.
+- Zweites Tippen auf die Eule: `Zuhoeren` hat dafür den Schalter `zweiterRufHilft`. Der Ablauf setzt ihn; der alte Prototyp bleibt, wie er war.
+- Folgefrage: Ihr Ergebnis trägt `folge: true`. Der falsche erste Versuch des Schritts wird ohne Art gewertet (die Folgefrage ist kein zweiter Versuch am selben Schritt). Danach löst `loese` des Schritts, wenn die Folgefrage falsch war oder `q.stimmt(lage)` falsch meldet (`stimmt` ist freiwillig).
+- Zweiter Versuch gibt es wie im alten Prototyp nur bei drei Karten und Handlungen (`zweiterVersuch`). Bei Daumen und zwei Seiten löst die Eule gleich, Art `'h'`. Bei Prüfen mit Fehler der Eule bekommt `folge` zusätzlich `fehlerDerEule: true`.
+- Nach einem Abbruch kommt, was schon gewertet ist, mit `merkeVorhaben` in den Tag; das Vorhaben gilt dann als heute gespielt.
+
 ### 5.8 Ablauf eines Tages: `js/tag.js`
 
 ```js
@@ -473,6 +484,7 @@ Jedes Paket nennt, was gebaut wird, welche Dateien es berührt und woran man erk
 - `js/ablauf.js` nach 5.7. `test/hilfen.mjs` bekommt eine Attrappe der Bühne und der Eule (alle Methoden sofort erledigt, Antworten aus einer Liste) und zwei kleine Test-Schritte.
 - Tests (`test/ablauf.test.mjs`): gleich richtig; falsch mit erreichbarer Folgefrage (beide gewertet, je für ihre Fähigkeit); falsch ohne Folgefrage und selbst korrigiert (`a: 'k'`); falsch bis zur Lösung (`a: 'h'`); Hilfe vor dem ersten Versuch (nicht gewertet); Schritt der Eule und offener Teil (nicht gewertet); Nein auf die Lust-Frage; Abbruch mitten im Schritt; Vormachen genau einmal je neuer Fähigkeit; nach `loese` ist die Lage stimmig; Prüfen mit und ohne Fehler der Eule.
 - **Fertig, wenn:** die Tests grün sind und der alte Prototyp im Browser unverändert spielt.
+- **Umgesetzt in Paket 1a.** `js/antwort.js` enthält die Klasse `Zuhoeren` (`verlasse`, `hoereAntwort`, `fuehreEin`, `hilf`, `achteAufStille`) und `STILLE`, `FERTIG_SATZ`, `SO_ANTWORTEST_DU`, `antwortArt`, `zweiterVersuch`; `js/spiel.js` erweitert sie und gibt die Namen weiter, `test/spiel.test.mjs` ist unverändert. `test/hilfen.mjs` hat `attrappe(antworten)` und `testSchritte(log)`. Der alte Prototyp zeigt im Browser Bild für Bild dasselbe wie vorher. Details in 5.7.
 
 **1b. Baustein Verteilen, Kulisse Picknickwiese, P1.**
 
