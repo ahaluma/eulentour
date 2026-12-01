@@ -40,7 +40,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 | Ablauf einer Frage mit „du bist dran“, Rückmeldung, Zeiten bei Stille | gebaut |
 | Hilfe bei Stille (UX 5) | gebaut, siehe unten |
 | Sitzung von zehn Minuten, danach schlafende Eule | gebaut |
-| Geschichte an jedem Ort: Gast, Anlass und Abschluss aus Bausteinen, mit verstecktem Muster und Ratefrage „Wer kommt heute?“ (UX 10) | gebaut, eine Engine für alle sieben Orte (`js/geschichte.js`) |
+| Geschichte an jedem Ort: Gast, Anlass und Abschluss aus Bausteinen, mit verstecktem Muster und Ratefrage „Wer kommt heute?“; danach „Hast du Lust zu spielen?“; am Picknick essen zu Beginn alle zusammen Kekse (UX 10) | gebaut, eine Engine für alle sieben Orte (`js/geschichte.js`) |
 | Geheimes Baumhaus: Einladung am Ende der Sitzung, Kugelautomat (bis 5 oder bis 10 Bälle) Memory (3 oder 6 Paare) und Perlen klauen (5 oder 10 Perlen) (UX 10) | gebaut (`js/baumhaus.js`) |
 | Zweiter Versuch bei drei Karten, drei Bildern und Handlungen; Lösungsschild der Eule (UX 6) | gebaut |
 | Tippen und Ziehen als zwei Wege für dieselbe Handlung (UX 2) | gebaut; Ausnahmen: Spielfigur und Drehen in der Bauecke |
@@ -56,7 +56,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 | „Daumen hoch“ hieß sowohl „ja“ als auch „fertig“. | Die Daumen bleiben für Ja und Nein. Für „fertig“ gibt es eine Klingel. |
 | Nach dem Handeln kommt das Kind nicht von selbst auf den Fertig-Knopf. | Der Weiter-Knopf meldet sich von selbst, die Eule erinnert die ersten drei Male, und nach 14 Sekunden tippt die Eule für das Kind auf den Pfeil. |
 
-Zum Fertig-Zeichen (bis 30.11.2026 eine Klingel, seitdem ein Weiter-Knopf mit Pfeil): Studien mit Vorschulkindern zeigen, dass abstrakte Zeichen wie Häkchen, Kreuz oder Pfeil oft nicht verstanden werden. Besser sind Dinge, die Kinder kennen, dazu Bewegung und ein kurzer gesprochener Hinweis, wenn das Kind nicht weiterkommt.
+Zum Fertig-Zeichen (bis 30.11.2026 eine Klingel, seitdem ein Weiter-Knopf mit Pfeil; seit 1.12.2026 blau mit weißem Pfeil, oben in der Mitte am Platz der Daumen): Studien mit Vorschulkindern zeigen, dass abstrakte Zeichen wie Häkchen, Kreuz oder Pfeil oft nicht verstanden werden. Besser sind Dinge, die Kinder kennen, dazu Bewegung und ein kurzer gesprochener Hinweis, wenn das Kind nicht weiterkommt.
 
 ### Was der zweite Test geändert hat: Die Eule sagt nur, was das Bild nicht zeigt
 

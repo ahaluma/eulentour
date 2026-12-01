@@ -75,7 +75,6 @@ test('Die Sätze stimmen in Artikel, Fall und Fürwort', () => {
 test('An jedem Ort bleibt jede Geschichte kurz, und kein Platzhalter bleibt stehen', () => {
   for (const [ort, o] of Object.entries(ORTE)) {
     assert.equal(o.kommt.length, 2, ort);
-    assert.match(o.frage, /^(Hilfst|Machst|Kommst|Spielst) du/, ort);
     for (const gast of Object.keys(GAESTE)) for (const grund of Object.keys(o.was)) for (const schluss of [0, 1]) for (const form of [0, 1]) {
       const g = erzaehle({ ort, gast, grund, schluss, form });
       assert.ok(g.kurz.split(' ').length <= 10, g.kurz);
@@ -83,6 +82,11 @@ test('An jedem Ort bleibt jede Geschichte kurz, und kein Platzhalter bleibt steh
       for (const satz of [g.kurz, g.ende]) assert.doesNotMatch(satz, /undefined|[{}]/);
     }
   }
+});
+
+test('Am Picknick kommt der Abschluss gleich am Anfang, und der Gast verabschiedet sich', () => {
+  assert.deepEqual(Object.entries(ORTE).filter(([, o]) => o.gleich).map(([ort]) => ort), ['picknick']);
+  assert.equal(erzaehle({ gast: 'katze', grund: 'hunger', schluss: 0 }).tschuess, 'Die Katze geht nach Hause. Tschüss!');
 });
 
 test('Zu jedem Mitbringsel gibt es ein Bild', () => {

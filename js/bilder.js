@@ -7,7 +7,7 @@ export const FARBEN = {
   // Zähldinge und alles, was gemeint ist: kräftig.
   keks: '#C98A4B', keksPunkt: '#6B4226', teller: '#FFFFFF', tellerRand: '#C9D3DC', tellerFeld: '#EEF1F4',
   // Zeichen
-  leuchten: '#FFD23F', fertig: '#3DAA6D', tinte: '#2F3440', papier: '#FFFDF8',
+  leuchten: '#FFD23F', fertig: '#3DAA6D', weiter: '#3D8BD3', tinte: '#2F3440', papier: '#FFFDF8',
   // Musterfarben: auch bei Rot-Grün-Schwäche unterscheidbar, immer zusammen mit einer Form.
   musterBlau: '#2E7DD1', musterOrange: '#F28C28', musterWeiss: '#FFFFFF',
 };
@@ -279,9 +279,8 @@ export function zehnerteller(x, y, r = 30) {
 export function weiterknopf(x, y, r = 70) {
   const s = r / 70;
   return `<g transform="translate(${x} ${y}) scale(${s})">
-    <ellipse cy="66" rx="64" ry="12" fill="#000" opacity=".12"/>
-    <circle r="70" fill="#F6C445" stroke="#D9A21B" stroke-width="6"/>
-    <path d="M-34 0 H18 M0 -30 L34 0 L0 30" fill="none" stroke="${FARBEN.tinte}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    <circle r="70" fill="${FARBEN.weiter}"/><circle r="70" fill="none" stroke="#fff" stroke-width="5" opacity=".5"/>
+    <path d="M-34 0 H18 M0 -30 L34 0 L0 30" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 }
 
 // Daumen: hoch heißt ja, runter heißt nein.

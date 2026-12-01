@@ -51,7 +51,7 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 
 *Die Eule sagt: „Drei Kekse auf den roten Teller!“ (Entwurf; wie die Eule spricht, regelt [fragen.md](fragen.md), Satzbau.)*
 
-- **Feste Plätze** (UX 9): die Eule unten links, die Figur des Kindes unten rechts, die Karte oben links, das Fertig-Zeichen oben rechts.
+- **Feste Plätze** (UX 9): die Eule unten links, die Figur des Kindes unten rechts, die Karte oben links, der Weiter-Knopf oben in der Mitte. Er teilt sich den Platz mit den Daumen für Ja und Nein, weil beide nie zugleich zu sehen sind.
 - **Die Bühne liegt in der Mitte:** die Decke mit Korb und Tellern. Dort passiert alles.
 - **Der Himmel bleibt frei.** Dort erscheinen die Antworten, wenn es welche gibt.
 - **Nur was gemeint ist, leuchtet** (12): hier die Kekse im Korb.
@@ -60,13 +60,13 @@ Jede Figur gibt es pro Gerät nur einmal (UX 10). Wählt ein zweites Kind diesel
 
 ### Der Gast der Geschichte
 
-Zu Beginn einer Runde erzählt die Eule, wer heute dazukommt (UX 10). Solange sie davon spricht, ist der Gast im Bild und winkt: am Picknick klein auf dem Hügel, am Spielplatz und am Teich auf der Wiese, drinnen hinter dem Tisch, in der Bauecke am Teppich. Was er dabeihat, liegt als kleines Bild neben ihm (Geschenk, Ball, Schüssel Suppe, Fernglas). Zum Abschluss der Sitzung ist er wieder zu sehen. Während der Fragen ist er weg, damit nur auffällt, worum es geht (14).
+Zu Beginn einer Runde erzählt die Eule, wer heute dazukommt (UX 10). Solange sie davon spricht, ist der Gast im Bild und winkt: am Picknick klein auf dem Hügel, am Spielplatz und am Teich auf der Wiese, drinnen hinter dem Tisch, in der Bauecke am Teppich. Was er dabeihat, liegt als kleines Bild neben ihm (Geschenk, Ball, Schüssel Suppe, Fernglas). Zum Abschluss der Sitzung ist er wieder zu sehen. Am Picknick kommt der Abschluss gleich am Anfang: Alle drei sitzen vor ihren Keksen und essen. Jeder hebt einen Keks an den Mund und beißt viermal ab, es knuspert und Krümel fallen; die drei essen gleichzeitig, leicht versetzt. Dann geht der Gast nach Hause. Während der Fragen ist er weg, damit nur auffällt, worum es geht (14).
 
 ### Das Baumhaus
 
 Das geheime Baumhaus sieht anders aus als alle Orte, damit das Kind sofort merkt, dass es etwas Besonderes ist: Bretterwand, Abend, eine leuchtende Laterne oben links, ein rundes Fenster mit Mond und Sternen oben rechts, ein roter Spielteppich. Eule und Kind stehen an ihren festen Plätzen. Es gibt keinen Karten-Knopf.
 
-- **Kugelautomat:** eine Glaskugel mit zwölf Bällen auf rotem Sockel, in der Mitte der Bühne. Der Drehknopf ist groß, gelb wie der Weiter-Knopf und leuchtet, wenn das Kind dran ist; er ist das Einzige, was sich antippen lässt. Der Griff dreht sich sichtbar, der Ball fällt unten in den Auswurf. Blau gehört dem Kind, Rot der Eule, wie bei den Tellern; Gelb gehört keinem.
+- **Kugelautomat:** eine Glaskugel mit zwölf Bällen auf rotem Sockel, in der Mitte der Bühne. Der Drehknopf ist groß und gelb und leuchtet, wenn das Kind dran ist; er ist das Einzige, was sich antippen lässt. Der Griff dreht sich sichtbar, der Ball fällt unten in den Auswurf. Blau gehört dem Kind, Rot der Eule, wie bei den Tellern; Gelb gehört keinem.
 - **Dosen:** zwei durchsichtige, hohe Dosen neben dem Automaten. Die Bälle liegen übereinander, an jedem Platz steht die Zahl. Im leichten Spiel sind es fünf große Plätze, im schweren zehn. Die Dose der Eule hat einen roten Rand, die des Kindes einen blauen.
 - **Perlen klauen:** eine braune Schnur mit Knoten und blauen Perlen quer über der Mitte, ein lila Beutel beim Kind. Das Tuch der Eule ist so breit wie die Kette. Hält die Eule sich die Augen zu, hat sie geschlossene Augen wie beim Schlafen. Wer richtig liegt, bekommt einen gelben Stern über seiner Figur.
 - **Memory-Karten:** Rückseite braun mit dem Brustmuster der Eule, Vorderseite ein Würfelbild. Ein gefundenes Paar bleibt offen und bekommt einen Rand in Blau (Kind) oder Rot (Eule).
@@ -104,7 +104,7 @@ Das geheime Baumhaus sieht anders aus als alle Orte, damit das Kind sofort merkt
 |---|---|---|
 | **Du bist dran** | Der Boden unter der eigenen Figur leuchtet gelb, die Figur hebt den Kopf, dazu ein kurzer, immer gleicher Ton. | bei der Figur |
 | **Das ist gemeint** | Ein gelber Schein um das Ding, der ruhig pulsiert, etwa einmal pro Sekunde. | am Ding |
-| **Fertig** | Ein runder gelber Weiter-Knopf mit dunklem Pfeil. Er leuchtet und der Pfeil stupst nach rechts, sobald das Kind gehandelt hat und innehält. Bis 30.11.2026 war es eine Klingel. | oben rechts, gegenüber der Karte |
+| **Fertig** | Ein runder blauer Weiter-Knopf mit weißem Pfeil, im selben Stil wie die Daumen (gefüllter Kreis, heller Rand, weißes Zeichen). Er leuchtet und der Pfeil stupst nach rechts, sobald das Kind gehandelt hat und innehält. Bis 30.11.2026 war es eine Klingel, bis 1.12.2026 ein gelber Knopf oben rechts. | oben in der Mitte, am Platz der Daumen. Zeigt eine Karte dabei nur etwas (Hüpfkästchen: der Würfel), rückt die Karte nach links. |
 | **Ja oder Nein** | Daumen hoch in Grün, Daumen runter in Grau. Die Richtung zeigt den Unterschied, nicht nur die Farbe. | oben in der Mitte |
 | **Karte** | Gefaltete Karte mit rotem Punkt. | oben links |
 | **Zahl als Antwort** | Helle Karte mit Punktbild, die Null und alles über sechs als Ziffer. Wo nach Keksen gefragt wird, zeigt die Karte Kekse. | oben in der Mitte |

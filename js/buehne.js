@@ -42,6 +42,8 @@ const PLATZ = {
   reihe: { mitte: [800, 690], slots: Array.from({ length: 10 }, (_, i) => [380 + i * 88 + (i >= 5 ? 48 : 0), 690]) },
 };
 const SCHNABEL = [200, 640];
+// Wo die drei am Picknick ihre Kekse essen: vor dem Schnabel der Eule, dem Mund des Gasts und des Kinds.
+const MUND = { eule: [158, 668], gast: [800, 598], kind: [1445, 680] };
 const FELD = { x0: 360, b: 88, y: 650, h: 96 }; // Hüpfkästchen: zehn Felder in einer geraden Reihe (E19)
 const feldMitte = (i) => FELD.x0 + (i - 0.5) * FELD.b;
 
@@ -253,7 +255,8 @@ export class Buehne {
     this.blasen = gruppe('', 'blasen');
     this.loesung = gruppe('', 'loesung');
     this.antworten = gruppe('', 'antworten');
-    this.fertig = gruppe(`<circle class="ruf" cx="1492" cy="102" r="80" fill="${F.leuchten}" opacity="0"/><g class="pfeil">${weiterknopf(1492, 102, 52)}</g>`, 'fertig knopf');
+    // Der Weiter-Knopf: oben in der Mitte, am Platz der Daumen und im selben Stil. Beide kommen nie zugleich.
+    this.fertig = gruppe(`<circle class="ruf" cx="800" cy="136" r="112" fill="${F.leuchten}" opacity="0"/><g class="pfeil">${weiterknopf(800, 136, 92)}</g>`, 'fertig knopf');
     this.beiFertigBereit = () => {};
     this.fertig.style.display = 'none';
     this.karte = gruppe(kartenzeichen(56, 50, 104), 'knopf');
@@ -291,7 +294,72 @@ export class Buehne {
   zeigeAbschluss() {
     if (!this.moebel.dritt) return this.zeigeBesuch(true);
     this.zeigeMoebel(['dritt']);
-    for (const platz of ['eule3', 'gast', 'kind3']) this.lege(platz, 2);
+    for (const platz of ['eule3', 'gast', 'kind3']) this.lege(platz, 2, { art: 'keks' });
+  }
+
+  // Alle drei essen ihre Kekse (Picknick): Jeder hebt einen Keks an den Mund und beißt dreimal ab,
+  // bis er weg ist; dabei knuspert es und Krümel fallen. Die drei essen gleichzeitig, leicht versetzt.
+  async esseKekse() {
+    const mund = { eule3: MUND.eule, gast: MUND.gast, kind3: MUND.kind };
+    const isst = async (platz, versatz) => {
+      await this.warte(versatz);
+      for (const k of this.auf(platz).reverse()) await this.beisse(k, mund[platz]);
+    };
+    await Promise.all(Object.keys(mund).map((platz, i) => isst(platz, i * 380)));
+    await this.warte(300);
+  }
+
+  // Ein Keks wandert an den Mund und wird in drei Bissen kleiner, der vierte isst den Rest. Die Bisse
+  // sind Löcher in einer Maske.
+  async beisse(k, [x, y]) {
+    const nr = (this.bissNr = (this.bissNr ?? 0) + 1);
+    const maske = document.createElementNS(NS, 'mask');
+    maske.id = `biss-${nr}`;
+    maske.setAttribute('maskUnits', 'userSpaceOnUse');
+    maske.setAttribute('x', -2 * R);
+    maske.setAttribute('y', -2 * R);
+    maske.setAttribute('width', 4 * R);
+    maske.setAttribute('height', 4 * R);
+    maske.innerHTML = `<rect x="${-2 * R}" y="${-2 * R}" width="${4 * R}" height="${4 * R}" fill="#fff"/>`;
+    k.el.append(maske);
+    k.el.setAttribute('mask', `url(#biss-${nr})`);
+    k.platz = null;
+    this.dinge.append(k.el);
+    k.el.style.transition = `transform ${450 * this.eule.tempo}ms ease-in-out`;
+    k.el.style.transform = `translate(${x}px, ${y + R * 0.9}px) scale(0.8)`;
+    await this.warte(560);
+    for (let biss = 0; biss < 3; biss += 1) {
+      // Jeder Biss: ein Bogen aus fünf Löchern quer über den oberen Rand, jedes Mal tiefer.
+      const tiefe = -R * 1.0 + biss * R * 0.55;
+      maske.insertAdjacentHTML('beforeend', [-0.84, -0.42, 0, 0.42, 0.84].map((dx) => `<circle cx="${dx * R}" cy="${tiefe + Math.abs(dx) * R * 0.2}" r="${R * 0.42}" fill="#000"/>`).join(''));
+      k.el.style.transform = `translate(${x}px, ${y + R * 0.9}px) scale(0.8) translateY(-6px)`;
+      this.eule.ton('biss');
+      this.kruemel(x, y + R * 0.6);
+      await this.warte(140);
+      k.el.style.transform = `translate(${x}px, ${y + R * 0.9}px) scale(0.8)`;
+      await this.warte(480);
+    }
+    // Der letzte Bissen: der Rest ist auf einmal weg.
+    this.eule.ton('biss');
+    this.kruemel(x, y + R * 0.6);
+    k.el.remove();
+    await this.warte(300);
+    this.kekse = this.kekse.filter((x) => x !== k);
+  }
+
+  // Ein paar Krümel fallen nach unten und verschwinden.
+  kruemel(x, y) {
+    for (let i = 0; i < 4; i += 1) {
+      const el = gruppe(`<circle r="${4 + Math.random() * 4}" fill="${F.keks}"/>`, 'kruemel');
+      el.setAttribute('pointer-events', 'none');
+      el.style.transform = `translate(${x + (Math.random() - 0.5) * 40}px, ${y}px)`;
+      this.dinge.append(el);
+      el.getBoundingClientRect();
+      el.style.transition = `transform ${600 * this.eule.tempo}ms ease-in, opacity ${600 * this.eule.tempo}ms ease-in`;
+      el.style.transform = `translate(${x + (Math.random() - 0.5) * 90}px, ${y + 80 + Math.random() * 50}px)`;
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 700 * this.eule.tempo);
+    }
   }
 
   // Welche Möbel zu sehen sind: 'platte' (Tischplatte), 'schrank' (Vorrat; beim
@@ -743,13 +811,15 @@ export class Buehne {
   }
 
   // Karten zeigen, ohne auf eine Antwort zu warten (Vormachen).
-  zeigeKarten(karten) {
+  // mitte: Wo die Karten stehen. Eine Karte, die nur etwas zeigt, rückt nach links, wenn oben in der
+  // Mitte der Weiter-Knopf gebraucht wird (Hüpfkästchen).
+  zeigeKarten(karten, { mitte = 800 } = {}) {
     const g = karten.some((k) => k.gross) ? 270 : 190; // Bilder mit Einzelheiten brauchen Platz
     const abstand = 60;
     const breite = karten.length * g + (karten.length - 1) * abstand;
     this.antworten.innerHTML = '';
     karten.forEach((karte, i) => {
-      const x = 800 - breite / 2 + i * (g + abstand);
+      const x = mitte - breite / 2 + i * (g + abstand);
       this.antworten.append(gruppe(this.kartenbild(karte, x, g), 'karte'));
     });
   }
