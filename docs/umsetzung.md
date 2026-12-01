@@ -437,12 +437,24 @@ spieleTag({ inhalt, stand, buehne, eule, einstellungen, sichere, jetzt, zufall }
 7. **Baumhaus:** Nur bei `'heim'` und wenn `ladeEin` aus `js/baumhaus.js` ja sagt, lädt die Eule ein. Bei `'muede'` nie.
 8. Sonst weiter bei 2.
 
+Umgesetzt in Paket 1d. Was dabei festgelegt wurde:
+
+- `spieleTag` nimmt statt `buehne` die Funktion `neueBuehne(kulisse)` (jede Szene bekommt eine neue Bühne), dazu `gebaut` (die ganz gebauten Vorhaben, `gebauteVorhaben` aus `js/vorhaben/index.js`), `kind`, `figurId` und für Tests `ui` (die Bühnenteile aus `js/wegweiser.js`) und `spiele` (`spieleVorhaben`). Es liefert zusätzlich `'weg'`, wenn das Kind die Szene verlässt; dann bleibt der Tag offen.
+- Die reinen Regeln: `beginneTag` (neuer Tag mit Anlass aus `waehleGeschichte` am Picknick; der Gast der Geschichte steht vorn in `tag.gaeste`, die Geschichte von gestern in `welt.geschichte`, so bleibt das Muster der Gäste), `naechsterGang` (Wahl des Kindes, Wahl der Eule, zurück zur Kreuzung oder nichts mehr) und `tagesRaum` (wie in der Simulation).
+- Die Bühnenteile stehen in `js/wegweiser.js`, nicht in der Bühne: `zeigeKreuzung`, `kindWaehlt`, `euleWaehlt`, `gehe` (ein Satz und kurz dunkel, noch ohne Laufen), `muede` (das Bild der müden Eule: halb geschlossene Augen, `figur('eule', { muede: true })`), `heim`, `einladen`, `bleiben`. Die Wahl zeigt immer die Kreuzung mit dem Wegweiser; die Schilder sind Teil der Kulisse (`js/kulissen.js`), beim Wählen liegen Tippflächen mit Schein darüber.
+- Am Wegweiser wartet die Eule ohne Frist; ein Tipp auf die Eule wiederholt „Wohin gehen wir?“, der Knopf oben links verlässt den Tag (`'weg'`). Bietet die Eule zwei Wege an, gilt ohne Antwort ihr Wunsch.
+- Ein angefangener Tag beginnt an der Kreuzung (`merkeWeg` ohne Wahl) und geht am Wegweiser weiter, ohne Morgen und ohne K1.
+- Gibt es heute nirgends mehr ein Vorhaben, wird die Eule müde.
+- Die Einladung ins Baumhaus fragt wie im Prototyp „Psst! Spielst du mit mir im Baumhaus?“; nur bei Ja liefert der Tag `'baumhaus'`.
+- Der Knopf „Pause überspringen“ im Elternbereich öffnet auch den beendeten Tag wieder (D14: Er behält sein Datum).
+
 ### 5.9 Einstieg: `js/start.js`
 
 - `?welt` oder `daten.einstellungen.welt === true` startet nach der Wahl des Kindes `spieleTag` statt der Karte. Der Schalter „Neue Welt ausprobieren“ steht im Elternbereich.
 - `?welt&vorhaben=P1` spielt ein Vorhaben direkt, `?welt&vorhaben=P1&rollen=kind` gibt dem Kind alle Schritte, `&raum=5` legt den Zahlenraum fest. Das ist nur zum Ansehen und wertet nicht, wie heute `?alle`.
 - Umgesetzt in Paket 1b, dazu: `&rollen=eule` (die Eule macht alles), `&gaeste=baer,hase`, `&reihenfolge=1` und `&frage=Z8·Pr` (diese Variante, wo der Schritt sie hat). Das Spiel arbeitet auf einer Kopie des Lernstands. `window.eulentour = { ablauf, buehne }`, nach dem Ende auch `ende`.
 - Ergänzt in Paket 1c: `?welt&vorhaben=P2a` bis `P2d`; die Bühne nimmt die Kulisse aus dem Eintrag der Szene (`kulisse`, sonst `'welt'`).
+- Ergänzt in Paket 1d: `?welt` ohne `vorhaben` oder `einstellungen.welt` spielt einen Tag (`spieleWelt`), gewertet auf dem echten Lernstand. Ist der Tag beendet, schläft die Eule. `?welt&vorhaben=K1` zeigt K1; der Lauf bekommt dort wie im Tag `grau`, die grauen Schilder.
 - `window.eulentour = { tag, buehne }` bleibt für das Ausprobieren im Browser.
 
 ## 6. Die Arbeitspakete
@@ -546,6 +558,7 @@ Jedes Paket nennt, was gebaut wird, welche Dateien es berührt und woran man erk
 - Tests (`test/tag.test.mjs`) mit Attrappen: Das Kind wählt zuerst; danach strenger Wechsel; nie zweimal derselbe Platz hintereinander; die Eule wird nie mitten im Vorhaben und nie vor dem zweiten Platz müde; „heimgehen“ beendet den Tag; ein unterbrochener Tag geht am Wegweiser weiter; am nächsten Kalendertag beginnt ein neuer Tag mit neuen Gästen; kein Baumhaus, wenn die Eule müde ist.
 - Doku: `docs/prototyp.md` (wie man die neue Welt startet), `docs/entscheidungen.md` bekommt die Entscheidungen vom 1.12. als E35 und folgende (aus der Tabelle „Was sich im Konzept und in den Entscheidungen ändert“ in `welt.md`), `KONZEPT.md` die geänderten Punkte 7, 12, 15, 17, 24, 32, 33.
 - **Fertig, wenn:** ein ganzer Tag mit `?welt` auf dem Handy spielbar ist: Kreuzung, Wahl des Kindes, P1 oder ein Keks-Vorhaben, Wahl der Eule mit „Nächstes Mal bist du dran.“, bis das Kind heimgeht oder die Eule müde wird. **Danach hält die Umsetzung an, bis der Auftraggeber den Test mit Kindern gemacht und freigegeben hat.** Schreib das in den Pull Request.
+- **Umgesetzt in Paket 1d.** Ein ganzer Tag ist mit `?welt` spielbar. Die Kreuzung: vier Wege, der Wegweiser mit vier Schildern (Zuhause oben, Teich links, Spielplatz rechts, Wiese unten), rechts die Bank für die Gäste. K1 in `js/vorhaben/kreuzung.js`: zählen (Z6 Er), einer kommt (Z9 Er, Z16 An; es kommt immer einer), die Eule zählt und verzählt sich vielleicht (Z3 Pr: ein Zahlwort fehlt, Z4 Pr: einer doppelt), einer muss heim (Z17 An; ist nur ein Gast da, holt er schnell seinen Rucksack und kommt am Ende wieder), wo ist rechts (R3 An: zwei Pfeile). Der offene Teil „Wohin möchtest du zuerst?“ ist die Wahl am Wegweiser gleich danach. Tests in `test/tag.test.mjs`; im Browser liefen K1 in allen Varianten und ganze Tage mit einem Bot durch. Details in 5.8 und 5.9.
 
 ### Schritt 2: Teich, Wegwahl der Eule, zwei Gewänder
 

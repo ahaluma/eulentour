@@ -41,6 +41,7 @@ const ZEICHNUNG = {
     <ellipse cx="100" cy="82" rx="62" ry="54" fill="${f.koerper}"/>
     <circle cx="74" cy="84" r="29" fill="${f.hell}"/><circle cx="126" cy="84" r="29" fill="${f.hell}"/>
     ${f.schlaeft ? `<path d="M62 86 q14 12 28 0 M110 86 q14 12 28 0" fill="none" stroke="${T}" stroke-width="5" stroke-linecap="round"/>` : auge(76, 84, 13) + auge(124, 84, 13)}
+    ${f.muede ? `<path d="M45 84 a29 29 0 0 1 58 0 Z M97 84 a29 29 0 0 1 58 0 Z" fill="${f.dunkel}"/><path d="M47 84 H101 M99 84 H153" stroke="${T}" stroke-width="4" stroke-linecap="round"/>` : ''}
     <path d="M90 98 L110 98 L100 116 Z" fill="${f.akzent}"/></g>
     <path d="M70 222 q8 -12 16 0 M114 222 q8 -12 16 0" fill="none" stroke="${f.akzent}" stroke-width="8" stroke-linecap="round"/>`,
 
@@ -145,9 +146,10 @@ export const SPIELFIGUREN = ['einhorn', 'dino', 'baer', 'hase', 'katze', 'robote
 
 // Zeichnet eine Figur als Gruppe im Raster 200 × 240.
 // zweite: zweite Farbe für Geschwister; tuch: Farbe des Halstuchs; dran: leuchtender Boden.
-export function figur(id, { zweite = false, tuch = null, dran = false, schlaeft = false } = {}) {
+// muede: halb geschlossene Augen (nur die Eule, Paket 1d: Sie ist ein Nachttier und wird am Tag müde).
+export function figur(id, { zweite = false, tuch = null, dran = false, schlaeft = false, muede = false } = {}) {
   const def = FIGUREN[id];
-  const farben = { ...def.farben, ...(zweite ? def.zweite : {}), schlaeft };
+  const farben = { ...def.farben, ...(zweite ? def.zweite : {}), schlaeft, muede };
   const boden = dran
     ? `<ellipse cx="100" cy="228" rx="88" ry="16" fill="${FARBEN.leuchten}" opacity=".85"/>`
     : `<ellipse cx="100" cy="228" rx="64" ry="9" fill="#000" opacity=".1"/>`;

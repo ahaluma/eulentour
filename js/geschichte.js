@@ -167,6 +167,12 @@ export function erzaehle({ ort = 'picknick', gast, grund, schluss, form = 0 }) {
   };
 }
 
+// Nur der Grund, mit dem Namen statt des Fürworts: „Der Bär hat großen Hunger.“ (der Anlass des Tages an
+// der Kreuzung, Paket 1d).
+export function grundSatz({ ort = 'picknick', gast, grund }) {
+  return setze(ORTE[ort].was[grund][0].replace('{Er}', '{Wer}'), gast);
+}
+
 // Ab diesem Besuch (gezählt ab 0) darf das Kind manchmal raten, wer kommt: Dann war jeder Gast schon einmal da.
 export const RATEN_AB = 5;
 

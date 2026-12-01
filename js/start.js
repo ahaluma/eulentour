@@ -15,7 +15,8 @@ import { Ablauf } from './ablauf.js';
 import { rollen } from './weltwahl.js';
 import { gaesteFuer } from './tageszustand.js';
 import { schluessel } from './lernstand.js';
-import { baue, szenen } from './vorhaben/index.js';
+import { baue, szenen, gebauteVorhaben } from './vorhaben/index.js';
+import { spieleTag, grauePlaetze } from './tag.js';
 import * as picknick from './orte/picknick.js';
 import * as tisch from './orte/tisch.js';
 import * as spielplatz from './orte/spielplatz.js';
@@ -81,6 +82,7 @@ function zeigeStart() {
 function waehleKind(p) {
   kind = p;
   if (parameter.has('welt') && parameter.get('vorhaben')) return zeigeVorhaben(parameter.get('vorhaben'));
+  if (parameter.has('welt') || daten.einstellungen.welt) return spieleWelt();
   const lage = sitzungsLage(p.stand, Date.now(), daten.einstellungen.minuten * 60000, { zeitlimit: daten.einstellungen.zeitlimit });
   sichere();
   if (!lage) return zeigeSchlaf();
@@ -193,7 +195,8 @@ async function zeigeVorhaben(id) {
       }),
     };
   } else r = rollen(inhalt, stand, tag, v, { zufall, reihenfolge });
-  const lauf = { anlass: Math.floor(zufall() * v.anlass.length), gaeste, raum: r.raum, reihenfolge };
+  const grau = grauePlaetze(inhalt, stand, tag, { gebaut: gebauteVorhaben(inhalt) });
+  const lauf = { anlass: Math.floor(zufall() * v.anlass.length), gaeste, raum: r.raum, reihenfolge, grau };
   const buehne = new Buehne($('buehne'), { figurId: kind.figur, zweite: kind.zweite, tuch: kind.zweite ? TUCH : null, eule, kulisse: szenen[id].kulisse ?? 'welt' });
   const ablauf = new Ablauf({
     inhalt, stand, tag, vorhaben: v, rollen: r, buehne, eule, baue, szene: szenen[id], lauf, kind: bildVon(kind), figurId: kind.figur,
@@ -203,6 +206,34 @@ async function zeigeVorhaben(id) {
   window.eulentour.ende = ende;
   eule.schweig();
   return zeigeStart();
+}
+
+// ---------- Neue Welt (docs/umsetzung.md 5.9, Paket 1d): ein ganzer Tag mit Kreuzung, Wegweiser und Vorhaben.
+// Startet mit ?welt oder mit dem Schalter „Neue Welt ausprobieren“ im Elternbereich. Gewertet wird wie im
+// Spiel. Ist der Tag zu Ende (heimgegangen oder die Eule müde), schläft die Eule bis morgen (D14).
+
+async function spieleWelt() {
+  zeige('ort');
+  window.eulentour = {};
+  const neueBuehne = (kulisse) => {
+    const buehne = new Buehne($('buehne'), { figurId: kind.figur, zweite: kind.zweite, tuch: kind.zweite ? TUCH : null, eule, kulisse });
+    Object.assign(window.eulentour, { buehne, tag: kind.stand.tag });
+    return buehne;
+  };
+  const spiele = (eingaben) => {
+    const ablauf = new Ablauf(eingaben);
+    window.eulentour.ablauf = ablauf; // zum Ausprobieren und für Tests
+    return ablauf.spiele();
+  };
+  const ausgang = await spieleTag({
+    inhalt, stand: kind.stand, eule, neueBuehne, einstellungen: daten.einstellungen, sichere, gebaut: gebauteVorhaben(inhalt), kind: bildVon(kind), figurId: kind.figur, spiele,
+  });
+  window.eulentour.ende = ausgang;
+  eule.schweig();
+  sichere();
+  if (ausgang === 'baumhaus') await spieleImBaumhaus();
+  if (ausgang === 'weg' || ausgang === 'pause') return zeigeStart();
+  return zeigeSchlaf();
 }
 
 // ---------- Das geheime Baumhaus: ein Spiel gegen die Eule, nur auf Einladung (baumhaus.js)
@@ -313,6 +344,8 @@ function zeigeElternInhalt(innen) {
       ${daten.einstellungen.zeitlimit ? '' : '<p class="hinweis">Das Zeitlimit ist aus. Das Spiel endet nicht von selbst und es gibt keine Pause. Das ist zum Ausprobieren gedacht.</p>'}
       <p class="reihe"><label>Lautstärke: <select id="laut">${[[1, 'laut'], [0.6, 'mittel'], [0.3, 'leise']].map(([w, n]) => `<option value="${w}" ${w === daten.einstellungen.lautstaerke ? 'selected' : ''}>${n}</option>`).join('')}</select></label></p>
       <p><label><input type="checkbox" id="text" ${daten.einstellungen.untertitel ? 'checked' : ''}> Sätze der Eule auch als Text zeigen</label></p>
+      <p><label><input type="checkbox" id="welt" ${daten.einstellungen.welt ? 'checked' : ''}> Neue Welt ausprobieren</label></p>
+      <p class="hinweis">Statt der Karte beginnt der Tag an der Kreuzung. Gebaut sind bisher die Kreuzung und die Picknickwiese.</p>
       <p><button id="pause-weg">Pause überspringen</button> <span class="hinweis">Nur im Prototyp, zum Ausprobieren.</span></p>
       ${Object.keys(ORTE).map((id) => inhalt.ort[id]).map((ort) => `<h2>${ort.name}</h2>
       <p>${ort.eltern.satz}</p><p class="hinweis">${ort.eltern.vorschlag}</p>`).join('')}
@@ -353,10 +386,13 @@ function zeigeElternInhalt(innen) {
     innen.querySelector('#laut').onchange = (ev) => { daten.einstellungen.lautstaerke = Number(ev.target.value); eule.laut = daten.einstellungen.lautstaerke; eule.wecke(); eule.ruf('So laut spricht die Eule.'); sichere(); };
     innen.querySelector('#minuten').onchange = (ev) => { daten.einstellungen.minuten = Number(ev.target.value); sichere(); };
     innen.querySelector('#text').onchange = (ev) => { daten.einstellungen.untertitel = ev.target.checked; eule.zeigeText = ev.target.checked; sichere(); };
+    innen.querySelector('#welt').onchange = (ev) => { daten.einstellungen.welt = ev.target.checked; sichere(); };
     innen.querySelector('#pause-weg').onclick = () => {
       for (const p of daten.profile) {
         const letzte = p.stand.sitzungen.at(-1);
         if (letzte) letzte.ende = Date.now() - STUNDE;
+        // Neue Welt (D14): Der Tag geht weiter und behält sein Datum; die Eule ist wieder wach.
+        if (p.stand.tag) Object.assign(p.stand.tag, { beendet: false, muede: false, spielzeit: 0 });
       }
       sichere();
       innen.querySelector('#pause-weg').textContent = 'Pause übersprungen';
