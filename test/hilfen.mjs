@@ -233,6 +233,10 @@ export function attrappeQuer(antworten = []) {
       ding.traeger = null;
     },
     leuchte() {},
+    iss(wer) {
+      figur(wer);
+      b.dinge = b.dinge.filter((d) => !(d.art === 'keks' && d.ort === `platz:${wer}` && !d.traeger));
+    },
     oeffne(behaelter, auf = true) {
       if (!(behaelter in b.offen)) throw new Error(`Kein Behälter: ${behaelter}`);
       b.offen[behaelter] = auf;

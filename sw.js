@@ -2,7 +2,7 @@
 // des Spiels ab. Mit Netz kommt jede Datei frisch vom Server und der Vorrat wird
 // dabei erneuert. Ohne Netz, oder wenn das Netz zu lange braucht, kommt sie aus
 // dem Vorrat. Ein Test prüft, dass die Liste vollständig ist.
-const VORRAT = 'eulentour-6';
+const VORRAT = 'eulentour-7';
 const GEDULD = 3000; // so lange wartet das Spiel auf das Netz
 const DATEIEN = [
   './',
@@ -76,6 +76,12 @@ const DATEIEN = [
   'js/skript/pruefer.js',
   'js/skript/saetze.js',
   'js/skript/stelle.js',
+  'js/stationen/gemeinsam.js',
+  'js/stationen/index.js',
+  'js/stationen/picknick/P1.js',
+  'js/stationen/picknick/rahmen.js',
+  'js/stationen/picknick/saetze.js',
+  'js/stationen/picknick/tisch.js',
 ];
 
 self.addEventListener('install', (ev) => {

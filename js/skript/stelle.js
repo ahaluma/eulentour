@@ -34,7 +34,9 @@ function kontext(k, z, rolle, mehr = {}) {
 }
 
 // Die Bitte gibt es je Perspektive ('P1.holen.An') oder für alle ('P1.holen'). Eine freie Handlung hat keine Perspektive.
-function bitteVon(k, z, perspektive) {
+// Die Frage kann eine eigene Bitte nennen (f.bitte), wenn die Lage andere Worte braucht.
+function bitteVon(k, z, perspektive, f = null) {
+  if (f?.bitte) return f.bitte;
   const mit = `${z.bitte}.${perspektive}`;
   return !z.frei && mit in k.saetze ? mit : z.bitte;
 }
@@ -73,7 +75,7 @@ async function alsGast(k, z, rolle) {
   besuch.gastInLage = true;
   besuch.gefragt.push(gast);
   await z.davor?.(b, lage, f);
-  await b.sag(bitteVon(k, z, ctx.perspektive), { ...f.mit, an: gast });
+  await b.sag(bitteVon(k, z, ctx.perspektive, f), { ...f.mit, an: gast });
   await b.denkt(gast, gastDenkt(zufall));
   const { wahl, passt } = gastAntwort(f, zufall);
   await z.gast?.(b, lage, f, gast, wahl);
@@ -95,26 +97,34 @@ const passt = (f, wahl, lage) => {
 };
 
 // Zwei Möglichkeiten: Eine Nachfrage wäre nur das Gegenteil der ersten Antwort.
-const nurZwei = (f) => f.antwortart === 'daumen' || (f.antwortart === 'karten' && f.karten.length < 3) || (f.antwortart === 'tippen' && Array.isArray(f.ziele) && f.ziele.length < 3);
+const nurZwei = (f) => !f.fertig && (f.antwortart === 'daumen' || (f.antwortart === 'karten' && f.karten.length < 3)
+  || (['tippen', 'ziehen'].includes(f.antwortart) && Array.isArray(f.ziele) && f.ziele.length < 3));
 
 // Zeigt die Eingabe und liefert die Wahl: einen Wert, null nach der Wartezeit, { daneben } oder { figur }.
+// Eine Antwort aus mehreren Zügen (ziehenBisWeiter, oder f.fertig bei Tippen und Ziehen): Jeder Zug wird
+// sofort ausgeführt (z.zug). Sie endet mit Weiter, wenn f.fertig(lage) gilt, oder wenn der Spieler nach
+// mindestens einem Zug innehält. Dann kommt { weiter: true }, und f.passt(wahl, lage) liest die Lage.
 async function frageEin(k, z, f, ohne) {
   const { b, lage } = k;
   const liste = (x) => (typeof x === 'function' ? x(lage) : x);
-  if (f.antwortart === 'karten') return b.karten(ohne != null && f.karten.length > 2 ? f.karten.filter((n) => n !== ohne) : f.karten);
-  if (f.antwortart === 'daumen') return b.daumen();
-  if (f.antwortart === 'tippen') return b.tippe(liste(f.ziele));
-  if (f.antwortart === 'ziehen') return b.ziehe(liste(f.dinge), liste(f.ziele));
-  if (f.antwortart === 'ziehenBisWeiter') {
-    // Der Spieler bewegt Dinge und tippt dann auf Weiter. Jeder Zug wird sofort ausgeführt (z.zug).
-    for (let zuege = 0; ; zuege += 1) {
-      const w = await b.ziehe(liste(f.dinge), liste(f.ziele), { weiter: true });
-      if (w === null) return zuege ? { weiter: true } : null;
-      if (w.daneben || w.figur || w.weiter) return w;
-      await z.zug?.(b, lage, f, w);
-    }
+  const bisWeiter = f.antwortart === 'ziehenBisWeiter';
+  const einmal = () => {
+    if (f.antwortart === 'karten') return b.karten(ohne != null && f.karten.length > 2 ? f.karten.filter((n) => n !== ohne) : f.karten);
+    if (f.antwortart === 'daumen') return b.daumen();
+    if (f.antwortart === 'tippen') return b.tippe(liste(f.ziele));
+    if (f.antwortart === 'ziehen') return b.ziehe(liste(f.dinge), liste(f.ziele));
+    if (bisWeiter) return b.ziehe(liste(f.dinge), liste(f.ziele), { weiter: (f.zuege ?? 0) > 0 });
+    throw new Error(`Unbekannte Antwortart: ${f.antwortart}`);
+  };
+  if (!bisWeiter && !f.fertig) return einmal();
+  for (;;) {
+    const w = await einmal();
+    if (w === null) return f.zuege ? { weiter: true } : null;
+    if (w.daneben || w.figur || w.weiter) return w;
+    f.zuege = (f.zuege ?? 0) + 1;
+    await z.zug?.(b, lage, f, w);
+    if (f.fertig?.(lage)) return { weiter: true };
   }
-  throw new Error(`Unbekannte Antwortart: ${f.antwortart}`);
 }
 
 // Hört zu, bis eine Antwort da ist. Tut der Spieler etwas anderes, läuft Zweig e, und die Eule wiederholt
@@ -151,7 +161,7 @@ async function alsSpieler(k, z, rolle, gast) {
     besuch.gefragt.push(gast);
   }
   await z.davor?.(b, lage, f);
-  const bitte = bitteVon(k, z, ctx.perspektive);
+  const bitte = bitteVon(k, z, ctx.perspektive, f);
   await b.sag(bitte, { ...f.mit, an: 'spieler' });
   const erste = await hoere(k, z, f, bitte);
 
@@ -179,7 +189,9 @@ async function alsSpieler(k, z, rolle, gast) {
   }
   // Zweig b: Die Eule tut genau das Gesagte, man sieht die Folge. Die erste Antwort zählt immer.
   await z.b(b, lage, f, wahl, {});
-  if (nurZwei(f)) {
+  // Ohne Nachfrage: bei zwei Möglichkeiten, oder wenn das Skript sagt, dass es nichts mehr zu fragen gibt
+  // (z.nochmal), weil die Lage nach b schon stimmt.
+  if (nurZwei(f) || z.nochmal?.(lage, f, wahl) === false) {
     await z.c(b, lage, f);
     wertung(false, 'h');
     return fertig('c', { wahl, r: 0 });
@@ -237,7 +249,7 @@ async function stelleFolgefrage(k, folge) {
   const f = z.frage(ctx, lage);
   await b.raeumeAntworten();
   await z.davor?.(b, lage, f);
-  const bitte = bitteVon(k, z, ctx.perspektive);
+  const bitte = bitteVon(k, z, ctx.perspektive, f);
   await b.sag(bitte, { ...f.mit, an: 'spieler' });
   const antwort = await hoere(k, z, f, bitte);
   let ergebnis;

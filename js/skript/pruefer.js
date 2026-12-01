@@ -9,7 +9,7 @@ export const ANTWORTARTEN = ['karten', 'daumen', 'tippen', 'ziehen', 'ziehenBisW
 const WER = ['eule', ...FIGUREN_NEUBAU, 'ereignis'];
 const SCHLUESSEL = /^[\p{L}\p{N}]+(\.[\p{L}\p{N}]+)+$/u;
 const FELDER_ZEILE = ['nr', 'wer', 'wenn', 'tu', 'sagt', 'mit', 'bild', 'reaktion', 'danach'];
-const FELDER_STELLE = ['nr', 'stelle', 'wenn', 'kannGast', 'frei', 'frage', 'davor', 'bitte', 'eule', 'vormachen', 'gast', 'zug', 'mitFolge', 'a', 'b', 'c', 'd', 'e', 'danach'];
+const FELDER_STELLE = ['nr', 'stelle', 'wenn', 'kannGast', 'frei', 'frage', 'davor', 'bitte', 'eule', 'vormachen', 'gast', 'zug', 'mitFolge', 'nochmal', 'a', 'b', 'c', 'd', 'e', 'danach'];
 
 const istFn = (x) => typeof x === 'function';
 

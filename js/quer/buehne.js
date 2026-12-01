@@ -15,7 +15,7 @@ export const GESTEN = ['nicken', 'huepfen', 'stutzen', 'winken', 'kauen', 'denke
 export const SCHNITTSTELLE = [
   'zeigeStation', 'setzeFigur', 'stelleVorrat', 'raeumeAntworten',
   'geheZu', 'fliegeZu', 'schaue', 'geste',
-  'nimm', 'trage', 'lege', 'rutscheZurueck', 'leuchte', 'oeffne',
+  'nimm', 'trage', 'lege', 'rutscheZurueck', 'leuchte', 'oeffne', 'iss',
   'sag', 'gastSagt', 'denkt', 'stille',
   'zeigeTipp', 'zaehleLaut',
   'karten', 'daumen', 'weiter', 'tippe', 'ziehe',
@@ -48,7 +48,7 @@ export class Buehne {
   }
 
   leere() {
-    Object.assign(this, { L: null, kulisse: null, fig: {}, sitz: {}, traegt: {}, vorrat: {}, kekse: {}, uebrig: 0, behaelter: {}, gastBlase: null });
+    Object.assign(this, { L: null, kulisse: null, fig: {}, sitz: {}, traegt: {}, vorrat: {}, kekse: {}, uebrig: 0, behaelter: {}, gastBlase: null, aufTeller: {} });
   }
 
   // ---------- Orte
@@ -67,7 +67,7 @@ export class Buehne {
   // Ein Ort als { x, y, rx, ry }. Erlaubt sind: ein Objekt mit x und y, ein Ding (Element), der Name einer
   // Figur (wo sie gerade ist) und diese Wörter:
   //   'sitz:hase'      der Sitz der Figur        'platz:hase'       vor ihr, wo ihr Teller steht
-  //   'platz:hase:becher'  dort, wo ihr Becher steht (teller, becher, loeffel, keks)
+  //   'platz:hase:becher'  dort, wo ihr Becher steht (teller, becher, loeffel, keks, rechts)
   //   'bei:hase'       wo jemand steht, der ihr etwas bringt
   //   'vorrat:teller'  das Tablett               'an:vorrat:teller' wo man steht, um daraus zu nehmen
   //   'dose', 'an:dose', 'mitte', 'uebrig', 'aus'
@@ -92,7 +92,8 @@ export class Buehne {
         const [dx, dy] = KEKS_ORT[(this.kekse[b] ?? 0) % KEKS_ORT.length];
         return { x: t.x + dx, y: t.y + dy, rx: 18, ry: 18 };
       }
-      const [dx, dy] = L.off[c ?? 'teller'], [rx, ry] = DING_MASS[c ?? 'teller'];
+      // 'rechts': rechts neben dem Teller, wo ein Löffel liegen kann, der dort nicht hingehört.
+      const [dx, dy] = L.off[c ?? 'teller'], [rx, ry] = DING_MASS[c === 'rechts' ? 'loeffel' : c ?? 'teller'];
       return { x: t.x + dx, y: t.y + dy, rx, ry };
     }
     if (a === 'vorrat') {
@@ -280,7 +281,7 @@ export class Buehne {
 
   // Die Figur nimmt ein Ding. ding: ein Ding aus der Szene oder die Art ('teller', 'keks' …): dann kommt
   // das nächste aus dem Vorrat. Liefert das Ding.
-  async nimm(wer, ding) {
+  async nimm(wer, ding, { sofort = false } = {}) {
     let d = ding;
     if (typeof ding === 'string') {
       const v = this.vorrat[ding];
@@ -295,7 +296,8 @@ export class Buehne {
     last.push(d);
     d.dataset.s = 1;
     const t = this.tragOrt(wer, p, last.length - 1, last.length);
-    await fliege(d, t.x, t.y, 350, 30);
+    if (sofort) setze(d, t.x, t.y, 1);
+    else await fliege(d, t.x, t.y, 350, 30);
     return d;
   }
 
@@ -323,14 +325,18 @@ export class Buehne {
 
   // Legt das Ding an den Ort. 'platz:hase' meint die Stelle für diese Art von Ding, 'vorrat:teller' das
   // Tablett, 'uebrig' den Rand. von: wo es losgelassen wurde (dann rutscht es von dort).
-  async lege(ding, ort, { von = null } = {}) {
+  // sofort: ohne Weg, für den Aufbau einer Szene, die schon so dasteht.
+  async lege(ding, ort, { von = null, sofort = false } = {}) {
     let ziel = ort;
     const art = ding.dataset.art, [a, b, c] = typeof ort === 'string' ? ort.split(':') : [];
     if (a === 'platz' && !c) ziel = `platz:${b}:${art}`;
     const p = this.ort(ziel);
     ding.dataset.heim = JSON.stringify(ortVon(ding));
     this.gibFrei(ding);
-    if (a === 'platz' && art === 'keks') this.kekse[b] = (this.kekse[b] ?? 0) + 1;
+    if (a === 'platz' && art === 'keks') {
+      this.kekse[b] = (this.kekse[b] ?? 0) + 1;
+      (this.aufTeller[b] ??= []).push(ding);
+    }
     if (a === 'uebrig') this.uebrig += 1;
     let x = p.x, y = p.y, s = 1;
     if (a === 'vorrat') {
@@ -342,7 +348,19 @@ export class Buehne {
     }
     if (von) setze(ding, von.x, von.y);
     ding.dataset.s = s;
-    await fliege(ding, x, y, von ? 220 : 600, von ? 6 : 80);
+    if (sofort) setze(ding, x, y, s);
+    else await fliege(ding, x, y, von ? 220 : 600, von ? 6 : 80);
+  }
+
+  // Die Figur isst die Kekse auf ihrem Teller: Sie kaut, dann sind sie weg.
+  async iss(wer) {
+    const f = this.figur(wer);
+    f.classList.add('mampf');
+    await warte(1600);
+    f.classList.remove('mampf');
+    for (const d of this.aufTeller[wer] ?? []) d.remove();
+    this.aufTeller[wer] = [];
+    this.kekse[wer] = 0;
   }
 
   // Daneben ist kein Fehler: Das Ding rutscht dorthin zurück, wo es vor dem letzten Legen war.
@@ -395,6 +413,8 @@ export class Buehne {
 
   // Die Eule spricht: Text in der Blase oben links und Sprachausgabe zugleich.
   async sag(satz) {
+    this.gastBlase?.remove();
+    this.gastBlase = null;
     this.zeigeBlase('eule', satz);
     await this.spricht('eule', satz);
   }

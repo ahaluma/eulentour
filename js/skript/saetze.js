@@ -2,7 +2,7 @@
 // Abschnitt 9). Rein: fasst kein DOM an. Die Sätze selbst stehen je Station in js/stationen/<platz>/saetze.js;
 // hier stehen nur die wenigen, die der Ablauf an jeder Station braucht.
 import { merkeSatz } from '../lernstand.js';
-import { figurName, anrede, gross, zahl, mehrere, kekse, findeLaute } from '../sprache.js';
+import { figurName, anrede, gross, zahl, mehrere, menge, kekse, findeLaute } from '../sprache.js';
 
 export const ALLGEMEIN = {
   'allgemein.jetztDu': ['Jetzt du.', 'Jetzt bist du dran.'],
@@ -33,13 +33,19 @@ export function waehleSatz(schluessel, stand, zufall, saetze = ALLGEMEIN) {
 }
 
 // Die Wörter, die für die Platzhalter eingesetzt werden. werte: { gast, ding, n, k, name, … }.
-// {gast} „der Hase“, {Gast} „Der Hase“, {dem} „dem Hasen“, {den} „den Hasen“, {D} „Teller“ (Mehrzahl),
-// {n} Zahl als Wort, {k} „drei Kekse“, {name} der Name des Spielers. Jeder weitere Wert gilt unter seinem Namen.
+// {gast} „der Hase“, {Gast} „Der Hase“, {dem} „dem Hasen“, {den} „den Hasen“, {ruf} „Hase“ (Anrede),
+// {D} „Teller“ (Mehrzahl), {einD} „ein Teller“, {EinD}, {einenD} „einen Teller“, {keinD} „keinen Teller“,
+// {n} Zahl als Wort, {N} dasselbe groß, {nD} „einen Teller“ oder „drei Teller“, {ND} „Ein Teller“, {k} „drei Kekse“, {name} der Name des Spielers.
+// Jeder weitere Wert gilt unter seinem Namen.
 function ersatz(werte) {
   const e = { ...werte };
-  if (werte.gast) Object.assign(e, { gast: figurName(werte.gast), Gast: gross(figurName(werte.gast)), dem: figurName(werte.gast, 'wem'), den: figurName(werte.gast, 'wen') });
-  if (werte.ding) e.D = mehrere(werte.ding);
-  if (werte.n != null) e.n = zahlwort(werte.n);
+  if (werte.gast) Object.assign(e, { gast: figurName(werte.gast), Gast: gross(figurName(werte.gast)), dem: figurName(werte.gast, 'wem'), den: figurName(werte.gast, 'wen'), ruf: anrede(werte.gast) });
+  if (werte.ding) {
+    const ein = menge(1, werte.ding, 'wer'), einen = menge(1, werte.ding, 'wen');
+    Object.assign(e, { D: mehrere(werte.ding), einD: ein, EinD: gross(ein), einenD: einen, keinD: `k${einen}` });
+  }
+  if (werte.n != null) Object.assign(e, { n: zahlwort(werte.n), N: gross(zahlwort(werte.n)) });
+  if (werte.n != null && werte.ding && werte.n <= 20) Object.assign(e, { nD: menge(werte.n, werte.ding, 'wen'), ND: gross(menge(werte.n, werte.ding, 'wer')) });
   if (werte.k != null) e.k = kekse(werte.k);
   return e;
 }
@@ -56,7 +62,7 @@ export function fuelle(satz, werte = {}) {
 }
 
 // Wörter, die auch hinter dem Namen groß bleiben: Namen der Figuren und der Dinge.
-const NAMEN = new Set([...['eule', 'dino', 'hase', 'baer', 'igel', 'fuchs'].map(anrede), ...['teller', 'becher', 'loeffel', 'keks'].map(mehrere), 'Keks', 'Ich']);
+const NAMEN = new Set([...['eule', 'dino', 'hase', 'baer', 'igel', 'fuchs'].map(anrede), ...['teller', 'becher', 'loeffel', 'keks'].map(mehrere), 'Keks']);
 
 // Setzt eine Anrede vorn an: „Mia, wie viele Teller brauchen wir?“ Das erste Wort wird klein, außer es
 // ist der Name einer Figur oder eines Dings.
