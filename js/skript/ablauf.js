@@ -1,0 +1,208 @@
+// Ein Besuch an einer Station (docs/neubau.md, Abschnitte 5 und 6): Ankunft, Lagen und Abschied aus dem
+// Rahmen, dazwischen die ausführlichen Lagen des gewählten Vorhabens. Zeilen laufen streng nacheinander.
+// Der Ablauf fasst kein DOM an. Er spricht nur mit der Bühne (js/quer/buehne.js oder der Attrappe).
+import { merkeVorhaben } from '../tageszustand.js';
+import { werte } from '../lernstand.js';
+import { anrede } from '../sprache.js';
+import { ALLGEMEIN, satz } from './saetze.js';
+import { neuerBesuch } from './besetzung.js';
+import { spieleStelle } from './stelle.js';
+
+// Der Spieler geht weg ('weg') oder die Eule legt sich schlafen ('pause'). Die Bühne meldet das über
+// buehne.raus; der Ablauf hört dann vor dem nächsten Aufruf auf.
+export class Abbruch extends Error {
+  constructor(art = 'weg') {
+    super(`Abbruch: ${art}`);
+    this.art = art === 'pause' ? 'pause' : 'weg';
+  }
+}
+
+// Ein Skript bricht eine Regel aus Abschnitt 5.
+export class Regelbruch extends Error {}
+
+// Welche Figur bei einem Aufruf der Bühne handelt, und welche Aufrufe man sieht, bevor jemand spricht.
+const HANDELT = { geheZu: 0, fliegeZu: 0, schaue: 0, geste: 0, nimm: 0, trage: 0, denkt: 0, gastSagt: 0 };
+const EULE_HANDELT = ['sag', 'zaehleLaut', 'zeigeTipp'];
+const SPRICHT = ['sag', 'gastSagt', 'zaehleLaut'];
+const SICHTBAR = ['schaue', 'geste', 'geheZu', 'fliegeZu', 'nimm', 'trage', 'lege', 'rutscheZurueck', 'leuchte', 'oeffne', 'zeigeTipp', 'denkt'];
+const EINGABE = ['karten', 'daumen', 'tippe', 'ziehe'];
+
+// Spielt ein Vorhaben. Eingaben:
+//   inhalt, stand, tag   wie überall; gewertet wird mit sitzung = tag.datum
+//   vorhaben             das Vorhaben aus inhalt/welt.js
+//   rollen               das Ergebnis von rollen() aus js/weltwahl.js: { raum, schritte: [{ id, wer, frage, key, … }] }
+//   lauf                 der Lauf aus waehleVorhaben (Anlass, Gäste, Raum); steht in lage.lauf
+//   buehne               die Bühne oder die Attrappe
+//   skript, rahmen       das Skript des Vorhabens und der Rahmen seiner Station, beide mit ihren Sätzen (saetze)
+//   sichere, jetzt, zufall
+//   streng               ein Regelbruch wirft (Vorgabe). Ohne streng wird er nur gemeldet.
+// Liefert { ende: 'fertig' | 'pause' | 'weg', ergebnisse: [{ schritt, key, perspektive, r, art, folge }] }.
+export async function spieleVorhaben(eingaben) {
+  return new Besuch(eingaben).spiele();
+}
+
+export class Besuch {
+  constructor({ inhalt, stand, tag, vorhaben, rollen, lauf = null, buehne, skript, rahmen, sichere = () => {}, jetzt = () => Date.now(), zufall, streng = true, gebaut }) {
+    if (typeof zufall !== 'function') throw new Error('spieleVorhaben braucht zufall.');
+    if (!stand?.profil?.name) throw new Error('spieleVorhaben braucht einen Lernstand mit Namen.');
+    Object.assign(this, { inhalt, stand, tag, vorhaben, rollen, lauf, buehne, skript, rahmen, sichere, jetzt, zufall, streng, gebaut });
+    this.saetze = { ...ALLGEMEIN, ...(rahmen.saetze ?? {}), ...(skript.saetze ?? {}) };
+    // Die Lage ist die einzige Wahrheit über die Szene. Rahmen und Skript füllen sie in anfang.
+    this.lage = { lauf, raum: rollen.raum, spieler: stand.profil.name, gaeste: [...(lauf?.gaeste ?? [])], besuch: neuerBesuch() };
+    this.ergebnisse = [];
+    this.raus = null;
+    this.abschnitt = null; // { art: 'tu' | 'reaktion' | 'stelle', zeile, wer, rufe }
+    this.maengel = [];
+    this.b = this.regie();
+  }
+
+  // Die Bühne, wie ein Skript sie sieht: dieselben Methoden, aber sag und gastSagt nehmen einen Schlüssel
+  // statt eines fertigen Satzes, und jeder Aufruf wird gegen die Regeln 1 bis 3 geprüft.
+  regie() {
+    const besuch = this;
+    const eigen = {
+      // werte: Platzhalter, dazu an: 'spieler' oder eine Figur für die Anrede vorn.
+      sag: (schluessel, werte) => besuch.buehne.sag(besuch.satz(schluessel, werte)),
+      gastSagt: (wer, schluessel, bild, werte) => besuch.buehne.gastSagt(wer, schluessel == null ? '' : besuch.satz(schluessel, werte), bild),
+    };
+    return new Proxy({}, {
+      get: (_, m) => {
+        const ziel = eigen[m] ?? besuch.buehne[m];
+        if (typeof ziel !== 'function') return besuch.buehne[m];
+        return async (...a) => {
+          besuch.halt();
+          besuch.merkeRuf(m, a);
+          const r = await (eigen[m] ? ziel(...a) : ziel.apply(besuch.buehne, a));
+          besuch.halt();
+          return r;
+        };
+      },
+    });
+  }
+
+  halt() {
+    if (this.buehne.raus) throw new Abbruch(this.buehne.raus);
+  }
+
+  satz(schluessel, werte = {}) {
+    const { an, ...rest } = werte ?? {};
+    const name = an === 'spieler' ? this.lage.spieler : an ? anrede(an) : null;
+    return satz(schluessel, this.stand, this.zufall, this.saetze, { name: this.lage.spieler, ...rest, ...(name ? { anrede: name } : {}) });
+  }
+
+  bruch(text) {
+    const z = this.abschnitt?.zeile;
+    const voll = `${this.skriptName ?? ''}${z ? ` Zeile ${z.nr ?? '?'}` : ''}: ${text}`.trim();
+    this.maengel.push(voll);
+    if (this.streng) throw new Regelbruch(voll);
+    console.warn(voll);
+  }
+
+  // Regeln 1 bis 3 beim Laufen: eine Figur je Zeile, erst sehen und dann sagen, Eingaben nur an einer Stelle.
+  merkeRuf(m, a) {
+    const ab = this.abschnitt;
+    if (!ab || ab.art === 'stelle') return;
+    if (EINGABE.includes(m)) this.bruch(`${m} steht außerhalb einer Stelle.`);
+    const wer = m in HANDELT ? a[HANDELT[m]] : EULE_HANDELT.includes(m) ? 'eule' : null;
+    if (ab.art === 'tu' && wer) {
+      ab.wer ??= wer;
+      if (wer !== ab.wer) this.bruch(`In „Tut“ handeln zwei Figuren: ${ab.wer} und ${wer}.`);
+    }
+    if (ab.art === 'reaktion' && SPRICHT.includes(m) && !ab.rufe.some((r) => SICHTBAR.includes(r))) this.bruch(`In der Reaktion kommt ${m} vor einem Blick, einer Geste oder einer Bewegung.`);
+    ab.rufe.push(m);
+  }
+
+  async spiele() {
+    const { rahmen, skript, lage, b } = this;
+    try {
+      rahmen.anfang?.(lage, this);
+      skript.anfang?.(lage, this);
+      this.abschnitt = null;
+      await rahmen.aufbau?.(b, lage);
+      for (const teil of rahmen.teile) {
+        for (const [name, zeilen] of lagenFuer(teil, skript)) {
+          this.skriptName = name;
+          Object.assign(lage.besuch, { gastInLage: false, spielerInLage: false });
+          for (const z of zeilen) await this.zeile(z);
+        }
+      }
+      this.abschnitt = null;
+      this.pruefeEnde(() => skript.ende?.(lage));
+      this.pruefeEnde(() => rahmen.ende?.(lage));
+    } catch (fehler) {
+      if (!(fehler instanceof Abbruch)) throw fehler;
+      this.raus = fehler.art;
+    }
+    return this.schluss();
+  }
+
+  pruefeEnde(pruefe) {
+    try {
+      pruefe();
+    } catch (fehler) {
+      if (this.streng) throw fehler;
+      console.warn(fehler.message);
+    }
+  }
+
+  // Nach dem Lauf, auch nach einem Abbruch: Was gewertet ist, kommt in den Tag.
+  schluss() {
+    merkeVorhaben(this.tag, this.vorhaben, this.ergebnisse);
+    this.sichere();
+    return { ende: this.raus ?? 'fertig', ergebnisse: this.ergebnisse };
+  }
+
+  // Eine Zeile: tu, dann sagt, dann reaktion, dann danach. Eine Zeile mit Stelle läuft in js/skript/stelle.js.
+  async zeile(z) {
+    const { b, lage } = this;
+    if (z.wenn && !z.wenn(lage)) return;
+    if (z.stelle) {
+      this.abschnitt = { art: 'stelle', zeile: z, rufe: [] };
+      await spieleStelle(this, z);
+      await b.raeumeAntworten();
+      return;
+    }
+    lage.besuch.ebenGefragt = false;
+    const wer = typeof z.wer === 'function' ? z.wer(lage) : z.wer;
+    this.abschnitt = { art: 'tu', zeile: z, wer: wer === 'ereignis' ? null : wer, rufe: [] };
+    await z.tu?.(b, lage);
+    if (z.sagt) {
+      if (wer === 'ereignis') this.bruch('Ein Ereignis spricht nicht.');
+      const werte = z.mit?.(lage);
+      if (wer === 'eule') await b.sag(z.sagt, werte);
+      else await b.gastSagt(wer, z.sagt, z.bild ?? '', werte);
+    }
+    this.abschnitt = { art: 'reaktion', zeile: z, rufe: [] };
+    if (typeof z.reaktion !== 'function') this.bruch('Die Reaktion fehlt.');
+    else {
+      await z.reaktion(b, lage);
+      if (!this.abschnitt.rufe.length) this.bruch('Die Reaktion ruft die Bühne nicht auf.');
+    }
+    this.abschnitt = null;
+    z.danach?.(lage);
+  }
+
+  // Trägt eine Antwort in den Lernstand und in die Ergebnisse ein.
+  werte(rolle, perspektive, richtig, art, folge = false) {
+    const { inhalt, stand, tag, vorhaben } = this;
+    werte(inhalt, stand, {
+      key: rolle.key, perspektive, richtig, sitzung: tag.datum, jetzt: this.jetzt(),
+      probe: rolle.art === 'probe', gewand: vorhaben.gewand, art, gebaut: this.gebaut,
+    });
+    this.ergebnisse.push({ schritt: rolle.id, key: rolle.key, perspektive, r: richtig ? 1 : 0, art, folge });
+    this.sichere();
+  }
+}
+
+// Die Lagen eines Teils des Rahmens: [[Name, Zeilen]]. Ersetzt das Vorhaben den Teil, kommen seine Lagen
+// mit dem Namen des Teils ('tisch') oder mit dem Teil als Vorsilbe ('tisch.holen', 'tisch.becher') in der
+// Reihenfolge des Skripts. Sonst kommt die Fassung des Rahmens.
+export function lagenFuer(teil, skript) {
+  if (!(skript.ersetzt ?? []).includes(teil.id)) return [[teil.id, teil.zeilen ?? []]];
+  return Object.entries(skript.lagen ?? {}).filter(([k]) => k === teil.id || k.startsWith(`${teil.id}.`));
+}
+
+// Alle Zeilen eines Besuchs in der Reihenfolge, in der sie laufen: [{ lage, zeile }].
+export function alleZeilen(rahmen, skript) {
+  return rahmen.teile.flatMap((teil) => lagenFuer(teil, skript).flatMap(([lage, zeilen]) => zeilen.map((zeile) => ({ lage, zeile }))));
+}
