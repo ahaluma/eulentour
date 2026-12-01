@@ -233,6 +233,13 @@ Umgesetzt in Paket 1b (P1). Was dabei festgelegt wurde:
 - Eine Folge bei drei Karten verrät die Zahl möglichst nicht, damit der zweite Versuch etwas zählt: Beim Vorhersagen schaut die Eule nur kurz unter die Serviette, beim Klingeln zeigt sie den leeren Platz des neuen Gasts. Nur bei „Reichen die Becher?“ teilt sie aus, denn das ist die Folge. Bei einer Handlung zeigt sie, was passiert ist.
 - Der Anlass bekommt die Namen der Gäste, die schon da sind; bei einem Gast heißt es „hat“ statt „haben“, ohne Gast „Wir haben Hunger.“.
 
+Ergänzt in Paket 1c (P2a bis P2d):
+
+- Die meisten Keks-Schritte bauen eine alte Frage um: `ausFrage(anlass)` in `js/vorhaben/picknick.js` nimmt die Frage aus `js/orte/picknick.js` (oder, wo das alte Picknick sie nicht hat, aus `js/orte/perlen.js` mit Keksen statt Perlen) und gibt ihr die Form eines Schritts. `vor` erzählt zuerst den Anlass des Schritts, dann kommt die alte Frage; `eule` macht sie vor wie `Spiel.macheVor`; `folge` freut sich nur, ein Fehler zeigt sich über den zweiten Versuch und `loese` wie im Prototyp. Eine Folgefrage gibt es dort nicht (`mitFolge` ist falsch).
+- `keksWorte(text)` tauscht in allen Sätzen der geliehenen Fragen Perle gegen Keks, Matte gegen Teller und „Das stimmt nicht.“ gegen „Da habe ich mich vertan.“, damit die Eule nicht urteilt.
+- Geliehen aus dem Perlentisch: Z1·Vo, Z8·Vo und Z19 (alle Perspektiven). Z15·An ist ein eigener Schritt `P2a.noch`: Die Eule hat zu wenig Kekse und fragt „Wie viele Kekse fehlen noch?“; er kommt auch als Folgefrage nach `P2a.hunger`, wenn die Eule zu wenige bekam.
+- Prüf-Fragen aus dem alten Prototyp würfeln selbst, ob sich die Eule vertut; `ctx.fehlerDerEule` gilt nur für neu gebaute Schritte.
+
 ### 5.3 Lernstand Version 2: `js/lernstand.js`
 
 ```js
@@ -360,6 +367,8 @@ Ein Baustein ist ein Modul mit Funktionen, die auf der Bühne arbeiten und von d
 
 Umgesetzt in Paket 1b: `gemeinsam.js` hat die reinen Hilfen aus `picknick.js`, `verteilen.js` dazu `richte` und `teileAus` (beide aus `picknick.js`, das alte Picknick holt sie von dort) und für die neue Welt `ohne`, `gibAus`, `raeumeZurueck`, `alleAuf`, `zaehleAlle`, `tippeJeden`, `entmarke`. Die Bühne kann `zeigeKulisse(bild)` (ein Bild aus `js/kulissen.js`, keine ID), `richtePlatz(name, platz)` (ein Platz, den eine Szene zur Laufzeit festlegt, etwa der Teller jedes Gasts), `setzeGaeste(liste)` und `gastBild(id)`; `stempel(id)` steht in `js/bilder.js`. Verdeckt nutzt vorerst die Serviette der Bühne (`decke`), Kommen und Gehen der Gäste macht P1 selbst; beides wandert in Paket 1c nach `gemeinsam.js`.
 
+Ergänzt in Paket 1c: `gemeinsam.js` hat **Verdeckt** (`verdecke(s, platz, schild)`, `deckeAuf`, `luefte(s, platz, ms)`: kurz drunter schauen) über die Serviette der Bühne und **Kommen und Gehen** als reine Regeln auf der Lage (`kommt(lage, wer)` hält die Reihenfolge der Sitze, `geht(lage, wer)`). P1 nutzt beides. Die vier Keks-Vorhaben spielen vorerst auf der alten Picknickdecke mit zwei Tellern und Korb (`kulisse: 'picknick'` im Eintrag der Szene, siehe 5.9), weil die geliehenen Fragen deren Plätze brauchen. Der Gast winkt hinter der Decke, solange die Eule den Anlass erzählt, und sitzt beim Essen am Ende mit am Teller, wie im Prototyp.
+
 Neue Methoden der Bühne nur für das, was mehreren Bausteinen fehlt: `zeigeKulisse(id)`, `setzeGaeste(liste)` (bis zu vier Gäste mit Stempel und festem Platz), `stempel(figurId)` als kleines Bild in `js/bilder.js`, `waehleStelleOderDaumen(stellen)` (D13), `zeigeWegweiser(wege)`, `geheNach(platz)`. Halte `js/buehne.js` unter 1500 Zeilen; was nur ein Baustein braucht, steht im Baustein.
 
 **Platz auf dem Bildschirm.** Sechs Figuren am Tisch mit Teller, Becher und Stempel sind die engste Szene. Prüfe sie zuerst bei 360 × 640 Pixeln. Kein Ding, das das Kind anfassen muss, ist kleiner als heute ein Keks.
@@ -408,6 +417,11 @@ Ergänzt in Paket 1b:
 - Eine Folgefrage kommt nur, wenn `q.mitFolge?.(lage)` nicht falsch ist.
 - Gelingt der dritte Versuch nach dem Zerlegen, kommt `q.folge` mit `ok: true` wie nach einem gelungenen zweiten Versuch, damit die Welt danach stimmt.
 
+Ergänzt in Paket 1c:
+
+- **Einstufung (D11)** als Vorspann: Hat der Eintrag der Szene `einstufung` (Fähigkeit-Variante zu Schritt-ID, bei P2a `{ 'Z5·Ma': 'P2a.hunger', 'Z8·Er': 'P2a.mehr' }`) und ist das Kind noch nicht eingestuft, macht die Eule nach der Lust-Frage einmal „Gibst du mir … Kekse?“ mit kleinen Zahlen vor, sagt „Jetzt du.“ und stellt dann die Bitten aus `neueEinstufung` wie `Spiel.stufeEin`. Danach gilt `profil.eingestuft`. Schaut das Kind nur zu, gibt es keine Einstufung.
+- Nach jeder Frage räumt der Ablauf Karten und Daumen weg (`raeumeAntworten`), die Szene bleibt.
+
 ### 5.8 Ablauf eines Tages: `js/tag.js`
 
 ```js
@@ -428,6 +442,7 @@ spieleTag({ inhalt, stand, buehne, eule, einstellungen, sichere, jetzt, zufall }
 - `?welt` oder `daten.einstellungen.welt === true` startet nach der Wahl des Kindes `spieleTag` statt der Karte. Der Schalter „Neue Welt ausprobieren“ steht im Elternbereich.
 - `?welt&vorhaben=P1` spielt ein Vorhaben direkt, `?welt&vorhaben=P1&rollen=kind` gibt dem Kind alle Schritte, `&raum=5` legt den Zahlenraum fest. Das ist nur zum Ansehen und wertet nicht, wie heute `?alle`.
 - Umgesetzt in Paket 1b, dazu: `&rollen=eule` (die Eule macht alles), `&gaeste=baer,hase`, `&reihenfolge=1` und `&frage=Z8·Pr` (diese Variante, wo der Schritt sie hat). Das Spiel arbeitet auf einer Kopie des Lernstands. `window.eulentour = { ablauf, buehne }`, nach dem Ende auch `ende`.
+- Ergänzt in Paket 1c: `?welt&vorhaben=P2a` bis `P2d`; die Bühne nimmt die Kulisse aus dem Eintrag der Szene (`kulisse`, sonst `'welt'`).
 - `window.eulentour = { tag, buehne }` bleibt für das Ausprobieren im Browser.
 
 ## 6. Die Arbeitspakete
@@ -521,6 +536,7 @@ Jedes Paket nennt, was gebaut wird, welche Dateien es berührt und woran man erk
 - Die Einstufung (D11) als Vorspann von P2a: `neueEinstufung` wie in `Spiel.stufeEin`, aber als Bitten der Eule („Ich habe Hunger. Gibst du mir drei Kekse?“).
 - Der offene Teil „7 Kekse für zwei aufteilen“: Jede Aufteilung gilt, die Eule kommentiert freundlich („Du hast ja auch mehr Hunger.“).
 - **Fertig, wenn:** alle Varianten den Test aus 1b bestehen und jedes der vier Vorhaben im Browser durchspielbar ist.
+- **Umgesetzt in Paket 1c.** Alle Schritte von P2a bis P2d sind gebaut und bestehen den Test aus 1b. Im Browser liefen alle vier Vorhaben mit einem Bot durch: Kind, Eule oder Lernschritte am Zug, richtig oder erst falsch, mit und ohne Gast, Raum 3, 5 und 10 (144 Läufe ohne Fehler). Die Einstufung läuft als Vorspann von P2a. Der offene Teil von P2a ist „Sieben Kekse für zwei“, von P2b der letzte Keks, von P2c das Versteck unter der Serviette, von P2d das Aufteilen. Details in 5.2, 5.6, 5.7 und 5.9.
 
 **1d. Kreuzung, Wegweiser, Tag.**
 

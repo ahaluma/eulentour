@@ -5,6 +5,7 @@ import * as L from '../js/lernstand.js';
 import * as T from '../js/tageszustand.js';
 import { spieleVorhaben, LUST_SATZ } from '../js/ablauf.js';
 import { kleineWelt, attrappe, testSchritte } from './hilfen.mjs';
+import { inhalt as echterInhalt } from '../inhalt/index.js';
 
 const inhalt = kleineWelt();
 const MORGEN = new Date(2026, 11, 1, 9).getTime();
@@ -77,6 +78,7 @@ test('Falsch bis zur Lösung: zerlegen, dritter Versuch, lösen; a = h, und dana
   // Nach dem Zerlegen richtig: auch h, aber ohne Lösen.
   const zerlegt = await spiele({ schritte: [kindA()], antworten: [true, false, false, true] });
   assert.ok(!zerlegt.log.includes('loese E1.a'));
+  assert.ok(zerlegt.log.indexOf('folge E1.a true') > zerlegt.log.indexOf('zerlege E1.a'), 'nach dem gelungenen dritten Versuch zeigt die Welt die Folge (Paket 1b)');
   assert.deepEqual(zerlegt.ergebnisse.map((x) => [x.r, x.art]), [[0, 'h']]);
   // Daumen: kein zweiter Versuch, die Eule löst gleich.
   const daumen = await spiele({ schritte: [{ id: 'E1.c', wer: 'kind', frage: 'C·Pr', key: 'C@3', art: 'neu' }], antworten: [true, false] });
@@ -174,4 +176,59 @@ test('Prüfen mit und ohne Fehler der Eule (D13)', async () => {
 test('Ein freier Schritt wird nie gewertet', async () => {
   const r = await spiele({ schritte: [kindA({ art: 'frei' })], antworten: [true, true] });
   assert.deepEqual(r.ergebnisse, []);
+});
+
+test('Keine Folgefrage, wenn die Welt sie nicht stellt (q.mitFolge, Paket 1b)', async () => {
+  const stand = L.neuerStand({ figur: 'dino', alter: 4 });
+  L.nimmAn(stand, 'C@3', Infinity);
+  const tag = T.heute(stand, MORGEN, () => 0.5);
+  const { s, eule, log } = attrappe([true, false, true]);
+  const baue = testSchritte(log);
+  const r = await spieleVorhaben({
+    inhalt, stand, tag, vorhaben: inhalt.vorhaben.E1, buehne: s, eule, gewaender, jetzt: () => MORGEN, zufall: () => 0.5,
+    rollen: { raum: 3, schritte: [{ id: 'E1.c', wer: 'kind', frage: 'C·Ma', key: 'C@3', art: 'nachpruefung' }] },
+    baue: (id, ctx) => ({ ...baue(id, ctx), mitFolge: (lage) => { lage.gefragt = true; return false; } }),
+    lauf: { anlass: 0, gaeste: ['baer'] },
+  });
+  assert.ok(!log.some((x) => x.startsWith('vor E1.f')), 'die Folgefrage wäre erreichbar, aber nichts fehlt');
+  assert.ok(log.includes('sagt: Noch mal!'));
+  assert.deepEqual(r.ergebnisse.map((x) => [x.key, x.r, x.art]), [['C@3', 0, 'k']]);
+});
+
+test('Die Lage beginnt mit Lauf, Raum und den Schritten des Laufs', async () => {
+  const stand = L.neuerStand({ figur: 'dino', alter: 4 });
+  const tag = T.heute(stand, MORGEN, () => 0.5);
+  const { s, eule, log } = attrappe([true]);
+  let lage = null;
+  await spieleVorhaben({
+    inhalt, stand, tag, vorhaben: inhalt.vorhaben.E1, buehne: s, eule, baue: testSchritte(log), gewaender, figurId: 'dino',
+    rollen: { raum: 5, schritte: [euleC] }, lauf: { anlass: 1, gaeste: ['hase'] },
+    szene: { aufbau: async (b, e, l) => { lage = { ...l }; } },
+  });
+  assert.deepEqual(lage, { lauf: { anlass: 1, gaeste: ['hase'] }, raum: 5, schritte: ['E1.c'], figurId: 'dino' });
+});
+
+test('Einstufung als Vorspann (D11): nur wenn das Kind noch nicht eingestuft ist, und nicht beim Zuschauen', async () => {
+  const stand = L.neuerStand({ figur: 'dino', alter: 4 });
+  const tag = T.heute(stand, MORGEN, () => 0.5);
+  const szene = { einstufung: { 'Z5·Ma': 'P2a.hunger', 'Z8·Er': 'P2a.mehr' } };
+  const lauf = async (antworten) => {
+    const { s, eule, log } = attrappe(antworten);
+    await spieleVorhaben({
+      inhalt: echterInhalt, stand, tag, vorhaben: echterInhalt.vorhaben.P2a, buehne: s, eule, baue: testSchritte(log), szene,
+      rollen: { raum: 3, schritte: [] }, jetzt: () => MORGEN, zufall: () => 0.5,
+    });
+    return log;
+  };
+  const zuschauen = await lauf([false]);
+  assert.ok(!zuschauen.some((x) => x.startsWith('vor P2a.hunger')));
+  assert.equal(stand.profil.eingestuft, undefined);
+  // Gleich die erste Bitte falsch: Die Einstufung ist zu Ende, das Kind fängt ganz vorne an.
+  const erst = await lauf([true, false]);
+  assert.ok(erst.includes('eule P2a.hunger vormachen'), 'erst macht die Eule es einmal vor');
+  assert.ok(erst.includes('vor P2a.hunger Z5·Ma'));
+  assert.ok(erst.includes('loese P2a.hunger'));
+  assert.equal(stand.profil.eingestuft, true);
+  const danach = await lauf([true]);
+  assert.ok(!danach.some((x) => x.includes('P2a.hunger')), 'eingestuft: keine Einstufung mehr');
 });
