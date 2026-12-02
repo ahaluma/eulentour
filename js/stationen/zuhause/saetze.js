@@ -1,6 +1,7 @@
 // Alle Sätze im Zuhause, nach docs/zuhause-verlauf.md. Der Name des Spielers steht nur in Fragen und Bitten an
 // ihn. Platzhalter: {name} der Spieler, {Z} eine Zahl am Satzanfang, {zahl}, {habe} und {rest} mitten im Satz,
-// {Essen} das Gericht. b.* gehört zum Backen, t.* zum Essen am Tisch, z.* zu beiden.
+// {Essen} das Gericht, {wo} ein Ort mit Lagewort. a.* gehört zum Aufräumen, v.* zum Verstecken, b.* zum Backen,
+// t.* zum Essen am Tisch, z.* zu allen.
 export default {
   'zahl': ['{Z}.'], 'stimmt': ['{name}, stimmt das?'],
 
@@ -8,6 +9,35 @@ export default {
   'z.haende': ['Zuerst waschen wir uns die Hände.'],
   'z.raus': ['{name}, gehen wir noch einmal raus?'], 'z.rausJa': ['Dann gehen wir wieder zur Kreuzung.'],
   'z.bleiben': ['Dann bleiben wir zu Hause.'], 'z.tschuess': ['Tschüss. Bis morgen.'], 'z.bisMorgen': ['Ich schlafe mich jetzt aus. Bis morgen.'],
+
+  // ---------- H2 Kinderzimmer aufräumen, Teil 1
+  'a.an.A1': ['Hier liegt alles auf dem Boden.'], 'a.an.A2': ['Da kann man gar nicht spielen.'], 'a.an.A3': ['Wir räumen zusammen auf. Das geht schnell.'],
+  'a.an.B1': ['Mein Zimmer ist unordentlich.'], 'a.an.B2': ['Wir helfen dir.'], 'a.an.B3': ['Ich fange bei den Autos an.'],
+  'a.zuerst': ['{name}, was räumen wir zuerst auf?'], 'a.damit': ['Damit fangen wir an.'],
+  // Teil 2: In die Kisten
+  'a.jedes': ['Jedes Ding hat seine Kiste.'], 'a.raeumst': ['{name}, räumst du die Spielsachen ein?'],
+  'a.falsch.0': ['Das ist ein Auto. Es gehört hierhin.'], 'a.falsch.1': ['Das ist ein Ball. Er gehört hierhin.'], 'a.falsch.2': ['Das ist ein Kuscheltier. Es gehört hierhin.'],
+  'a.wohin': ['Wohin kommt das?'], 'a.welcheKiste': ['{name}, in welche Kiste gehört das?'],
+  'a.zu.0': ['Das Auto kommt zu den Autos.'], 'a.zu.1': ['Der Ball kommt zu den Bällen.'], 'a.zu.2': ['Das Kuscheltier kommt zu den Kuscheltieren.'],
+  'a.ohne1': ['Die Autos zu den Autos.'], 'a.ohne2': ['Die Bälle zu den Bällen.'], 'a.rest': ['Den Rest räumen wir zusammen ein.'],
+  // Teil 3: Formenbox, Bücher, Ball und Teddy
+  'a.box': ['Die Klötze kommen in die Box.'], 'a.steckst': ['{name}, steckst du jeden Klotz in sein Loch?'], 'a.passtHier': ['Hier passt er nicht hinein.'],
+  'a.passtNicht': ['Der passt nicht.'], 'a.drehen': ['{name}, passt der Klotz, wenn wir ihn drehen?'], 'a.jetztPasst': ['Gedreht passt er.'],
+  'a.welcherKlotz': ['{name}, welcher Klotz passt in dieses Loch?'], 'a.form.0': ['Das Loch ist rund. Der runde Klotz passt.'], 'a.form.1': ['Das Loch hat drei Ecken. Das Dreieck passt.'], 'a.form.2': ['Das Loch hat vier Ecken. Das Viereck passt.'],
+  'a.klotzOhne': ['Die Klötze kommen in die Box.'],
+  'a.buecher': ['Die Bücher stehen der Größe nach im Regal.'], 'a.stellst': ['{name}, stellst du sie vom kleinsten zum größten?'], 'a.geordnet': ['Vom kleinsten zum größten.'], 'a.vergleiche': ['Dieses ist kleiner. Es kommt weiter nach links.'],
+  'a.welchesJetzt': ['Welches kommt jetzt?'], 'a.naechstes': ['{name}, welches Buch kommt als nächstes?'], 'a.kleiner': ['Dieses ist das kleinere. Es kommt zuerst.'],
+  'a.ball': ['{name}, legst du den Ball unter das Bett?'], 'a.ballIst': ['Das ist unter dem Bett.'], 'a.teddy': ['{name}, setzt du den Teddy zwischen die Kissen?'], 'a.teddyIst': ['Das ist zwischen den Kissen.'],
+  'a.ballOhne': ['Der Ball kommt unter das Bett.'], 'a.teddyOhne': ['Der Teddy sitzt zwischen den Kissen.'],
+  'a.frei': ['Jetzt ist der Boden frei.'], 'a.spielen': ['Jetzt können wir spielen.'],
+  // Teil 4: Verstecken. {wo} ist ein Ort mit Lagewort: „hinter dem Vorhang“.
+  'v.spielen': ['Wir spielen Verstecken. Ich verstecke mich.'], 'v.zaehlen': ['Wir schauen weg und zählen bis drei.'],
+  'v.wo': ['{name}, wo hat sich unser Gast versteckt?'], 'v.gefunden': ['Du hast mich gefunden.'], 'v.hier': ['Hier bin ich.'], 'v.ichWar': ['Ich war {wo}.'],
+  'v.glaube': ['Ich glaube, unser Gast ist {wo}.'], 'v.sehe': ['Ich sehe etwas {wo}.'], 'v.nachsehen': ['{name}, wo schauen wir nach?'],
+  'v.du': ['{name}, wo versteckst du dich?'], 'v.suche': ['Ich suche dich.'], 'v.duWarst': ['Gefunden. Du warst {wo}.'],
+  // Teil 5: Hinausgehen
+  'a.ab.A1': ['Das Zimmer ist aufgeräumt.'], 'a.ab.A2': ['Jetzt habe ich Hunger.'],
+  'a.ab.B1': ['So findet man alles wieder.'], 'a.ab.B2': ['Kommt, wir gehen in die Küche.'],
 
   // ---------- H3 Kuchen backen, Teil 1
   'b.an.A1': ['Heute backen wir einen Kuchen.'], 'b.an.A2': ['Ich backe gern.'],

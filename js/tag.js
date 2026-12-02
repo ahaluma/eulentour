@@ -77,7 +77,7 @@ export function naechsterGang(inhalt, stand, tag, ctx) {
 //   szenen, baue     aus js/vorhaben/index.js
 //   mehrere          { platz: [min, max] }: An diesem Platz gibt es je Besuch so viele Vorhaben nacheinander.
 //                    Folgt noch eines, steht lauf.folgt
-//   zuletzt          { platz: [Vorhaben] }: Folgt an diesem Platz noch eines, kommen diese erst danach
+//   zuletzt          { platz: [Vorhaben] }: Folgt an diesem Platz noch eines, kommen diese erst danach, in dieser Reihenfolge
 //   ueber            (von, nach) => Wegstation oder null; ohne Angabe gelten die Querwege des Inhalts
 //   wahl             was die Auswahl zusätzlich wissen soll (ctx in js/weltwahl.js)
 // Liefert 'heim', 'baumhaus' (heim, und die Eule lädt ein), 'muede', 'weg' (das Kind hat die Szene
@@ -117,7 +117,9 @@ export async function spieleTag(eingaben) {
   const spieleAm = async (platz, nur = null, noch = 0) => {
     // Soll hier noch eines folgen, kommt zuerst, was nicht ans Ende gehört (erst backen, dann essen).
     const spaeter = noch > 0 ? zuletzt[platz] ?? [] : [];
-    const vorher = spaeter.length ? waehleVorhaben(inhalt, stand, tag, platz, { ...ctx(), gebaut: new Set([...gebaut].filter((v) => !spaeter.includes(v))) }) : null;
+    // Die Reihe ist geordnet: Was weiter hinten steht, kommt später.
+    let vorher = null;
+    for (let i = 0; i < spaeter.length && !vorher; i += 1) vorher = waehleVorhaben(inhalt, stand, tag, platz, { ...ctx(), gebaut: new Set([...gebaut].filter((v) => !spaeter.slice(i).includes(v))) });
     const w = (nur && waehleVorhaben(inhalt, stand, tag, platz, { ...ctx(), gebaut: new Set([nur]) })) || vorher || waehleVorhaben(inhalt, stand, tag, platz, ctx());
     if (!w) return 'fertig';
     // Folgt an diesem Platz gleich noch ein Vorhaben?

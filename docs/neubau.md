@@ -781,6 +781,11 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N115 | Zu Hause gibt es ein oder zwei Vorhaben je Besuch (`JE_BESUCH.zuhause`). Das Essen kommt immer zuletzt (`ZULETZT`, `zuletzt` in `js/tag.js`): erst backen, dann den Kuchen essen. | Entscheidung der Person am 2. Dezember. |
 | N116 | Beim Essen kommen ein oder zwei Tiere als Besuch (`kinderFuer`). Sie grüßen, danken und verabschieden sich und reden sonst nicht mit. Im Zahlenraum bis 3 kommt kein Besuch. | Höchstens ein Gast im Gespräch; drei bis fünf Teller. |
 | N117 | Die Haustür ist rechts, weil das Zuhause links der Kreuzung liegt. Wer kommt, steht erst in der offenen Tür (`kommHerein`). Gebacken und gegessen wird am selben Tisch; die Figuren stehen oder sitzen dahinter. | Links und rechts bleiben im ganzen Spiel gleich. Wer über etwas spricht, sieht es. |
+| N118 | Zu Hause wird erst aufgeräumt, dann gebacken, und gegessen wird zuletzt. `ZULETZT.zuhause` ist dafür eine geordnete Reihe (`['H3', 'H1']`), und `js/tag.js` hält die Reihenfolge ein. Aus dem Kinderzimmer kommen alle von links in die Küche. | So ergibt jeder Besuch eine Geschichte: aufräumen und dann essen, aufräumen und dann backen, backen und dann essen. |
+| N119 | Das Verstecken gehört zu H2 und wird nur mit Gast gespielt. Gewertet wird es als U1 (`U1.wo`, `U1.gesehen`, `U1.stimmt`) über `wertung`, ohne dass U1 ein eigenes Vorhaben im Tag ist. Welche Frage kommt, wechselt von Besuch zu Besuch (`merk.suchen`). | Entscheidung der Person am 2. Dezember: Die Maus Krümel entfällt, stattdessen versteckt sich der Gast. |
+| N120 | Möbel, hinter denen sich jemand versteckt (Bett, Vorhang, Zelt, Kiste), liegen in der Ebene `vorn`, also vor den Figuren. Wer sich versteckt, geht an den Ort `in:i` dahinter. | Die Figur wird nicht ausgeblendet; etwas von ihr schaut heraus, und man sieht sie hineingehen. |
+| N121 | Beim Aufräumen gehen höchstens zwei Fragen an den Spieler, eine dritte beim Verstecken. Weggeräumt wird trotzdem alles. | Zwei bis drei Fragen je Besuch (`FRAGEN_MAX`); der Endzustand „Boden frei“ gilt immer. |
+| N122 | Die Deko im Kinderzimmer (Prinzessin, Einhorn, Schweinchen, Babypuppe) sind eigene Figuren im Stil des Spiels. | Wunsch der Person am 2. Dezember; bekannte Figuren aus Film und Handel werden nicht nachgebaut. |
 
 ### Offene Punkte
 
@@ -1044,7 +1049,7 @@ Zum Ausprobieren: `?quer=S2` und `?quer=S4`, mit `&gaeste=1&gast=hase`, mit `&st
 
 ![Eier holen nach dem Rezept](bilder/q10/1-backen.png)
 
-Gebaut nach dem freigegebenen [Verlauf](zuhause-verlauf.md): die Küche, H3 „Kuchen backen“ und H1 „Essen“. H2 „Kinderzimmer aufräumen“ mit dem Versteckspiel folgt in Teil 2.
+Gebaut nach dem freigegebenen [Verlauf](zuhause-verlauf.md): die Küche, H3 „Kuchen backen“ und H1 „Essen“. H2 „Kinderzimmer aufräumen“ mit dem Versteckspiel steht in Abschnitt 21.
 
 | Datei | Inhalt |
 | --- | --- |
@@ -1061,3 +1066,23 @@ Das Rezept zeigt bis fünf gemalte Eier, darüber nur die Ziffer. Reichen die Ei
 Zum Ausprobieren: `?quer=H3` und `?quer=H1`, mit `&gaeste=1&gast=hase`, mit `&stelle=H3.reichen`, `&stelle=H1.klingel` oder `&stelle=H1.kuchen&frage=Z12·Ma` für einen bestimmten Schritt.
 
 ![Der Tisch ist gedeckt, der Besuch ist da](bilder/q10/2-essen.png)
+
+## 21. Das Zuhause, Teil 2: das Kinderzimmer (Paket Q10)
+
+![Spielsachen in die Kisten](bilder/q10/3-aufraeumen.png)
+
+Gebaut nach dem freigegebenen [Verlauf](zuhause-verlauf.md), Abschnitt 4: H2 „Kinderzimmer aufräumen“ mit dem Versteckspiel.
+
+| Datei | Inhalt |
+| --- | --- |
+| `js/quer/kulissen/zuhause.js` | das Kinderzimmer (`zimmerstelle`, `ZIMMER`, `VERSTECKE`): Bett, Regal, Fenster mit Vorhang, Zelt, Kiste, Teppich, Deko, alle Orte |
+| `js/quer/hausdinge.js` | Spielzeug in drei Sorten (`SORTEN`), Kisten mit Bild, Klötze (`FORMEN`), Formenbox, fünf Bücher (`BUECHER`), Ball, Teddy |
+| `js/stationen/zuhause/saetze.js` | dazu `a.*` Aufräumen und `v.*` Verstecken |
+| `js/stationen/zuhause/H2.js` | Kisten (`KISTEN`), Formenbox (`BOX`), Bücher (`BUCH`), Ball und Teddy (`LAGE`), Verstecken (`SUCHEN`) |
+| `js/quer/tageslauf.js`, `js/tag.js` | `ZUHAUSE.H2`, die geordnete Reihe `ZULETZT` |
+
+Der Spieler zieht Spielsachen in die Kisten, Klötze auf die Löcher, Bücher auf die Plätze im Regal, den Ball unter das Bett und den Teddy zwischen die Kissen. Was falsch liegt, legen Gast oder Eule um und sagen, was man sieht. Beim Verstecken drehen sich Eule und Spieler weg, die Eule zählt bis drei, und der Gast läuft in sein Versteck. Danach versteckt sich der Spieler, wo er mag. Was vom Verlauf abweicht, steht dort in Abschnitt 9.
+
+Zum Ausprobieren: `?quer=H2&gaeste=1&gast=hase`, mit `&stelle=H2.buecher&frage=G2·Ma` für einen bestimmten Schritt.
+
+![Verstecken: Wo ist der Gast?](bilder/q10/4-verstecken.png)

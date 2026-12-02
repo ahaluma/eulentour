@@ -51,7 +51,9 @@ async function neuerKarton(k) {
 
 async function ankommen(k, lage) {
   const t = lage.t;
-  await kommHerein(k, t.da, am(t));
+  // Aus dem Kinderzimmer kommen sie von links durch den Flur, sonst durch die Haustür.
+  if (t.davor === 'H2') for (const w of t.da) await geh(k, w, am(t)(w));
+  else await kommHerein(k, t.da, am(t));
   await alleSchauen(k, 'rezept');
   if (t.fassung.ankommen === 'A') {
     await sagt(k, 'eule', 'b.an.A1');
@@ -279,9 +281,10 @@ export default {
     const t = lage.t;
     await b.zeigeStation(kuechenstelle(t.gast));
     t.tuer = await b.hole('tuer', 'tuerbild');
-    await b.setzeFigur('eule', 'eule', { draussen: 'rechts' });
-    await b.setzeFigur(S, 'spieler', { draussen: 'rechts' });
-    if (t.gast) await b.setzeFigur(t.gast, 0, { draussen: 'rechts' });
+    const draussen = t.davor === 'H2' ? 'links' : 'rechts';
+    await b.setzeFigur('eule', 'eule', { draussen });
+    await b.setzeFigur(S, 'spieler', { draussen });
+    if (t.gast) await b.setzeFigur(t.gast, 0, { draussen });
     for (const i of [0, 1]) await b.hole("stuhl", `wand:${i}`, { i: 1 });
     // Bis fünf zeigt die Karte gemalte Eier. Wer die Ziffer lesen soll, sieht nur die Ziffer.
     t.rezept = await b.hole('rezept', 'rezept', { i: t.n <= 5 && t.holen !== 'ziffer' ? t.n : t.n + 20 });

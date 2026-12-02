@@ -339,3 +339,13 @@ Nach dem letzten Vorhaben stehen alle in der Küche, und die Eule fragt, ob der 
 - „Neben wem möchtest du sitzen?“ hat zwei Antworten: die Eule oder den Gast. Beide sitzen ohnehin neben dem Spieler.
 - Zu viele Teller kann der Spieler nicht hinstellen, nur zu wenige.
 - Es gibt keine Jacken an der Garderobe, keine Eieruhr und keine Handschuhe im Bild. Die Eule sagt, dass die Uhr klingelt.
+
+## 9. Was beim Bau von Teil 2 anders wurde
+
+- Es liegen immer neun Spielsachen da, drei von jeder Sorte.
+- Formenbox, Bücher, Ball und Teddy werden in jedem Besuch alle weggeräumt, damit der Boden am Ende frei ist. Gefragt wird der Spieler beim Aufräumen höchstens zweimal; den Rest räumen Eule und Gast ohne Frage weg.
+- Der Teddy kann zwischen den Kissen, neben den Kissen oder vor dem Bett sitzen.
+- Es gibt vier Verstecke: hinter dem Vorhang, in der Kiste, hinter dem Zelt und hinter dem Bett. „Unter dem Bett“ und „zwischen den Kissen“ lassen sich mit einer ganzen Figur nicht zeigen. Statt „neben dem Regal“ steht ein Spielzelt im Zimmer.
+- Die Eule zählt „Eins. Zwei. Drei.“, während der Gast in sein Versteck läuft. Wo er war, sagt der Gast selbst: „Ich war hinter dem Vorhang.“ Der Hinweis der Eule heißt „Ich sehe etwas hinter dem Vorhang.“, ohne Ohr oder Schwanz, weil nicht jedes Tier beides hat.
+- Nach dem Aufräumen kann auch gebacken werden. Dann kommen alle von links aus dem Flur in die Küche und waschen sich die Hände.
+- Deko im Zimmer, Wunsch vom 2. Dezember: ein Bild mit einer Prinzessin, ein Bild mit einem Einhorn, ein Schweinchen und eine Babypuppe im Regal. Es sind eigene Figuren, keine bekannten aus Film oder Handel.

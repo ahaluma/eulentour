@@ -9,7 +9,7 @@ import { kreuzungsstelle } from './kulissen/kreuzung.js';
 import { teichstelle } from './kulissen/teich.js';
 import { bachstelle } from './kulissen/bach.js';
 import { spielplatzstelle } from './kulissen/spielplatz.js';
-import { kuechenstelle } from './kulissen/zuhause.js';
+import { kuechenstelle, zimmerstelle } from './kulissen/zuhause.js';
 import { leererStand } from '../lernstand.js';
 import { SPIELER, TIERE, WAHL, besetze, andere } from '../besetzung.js';
 import { FIG } from './figuren.js';
@@ -133,7 +133,7 @@ export class Rahmen {
     if (TEICH[this.s.quer]) return b.zeigeStation(teichstelle(null, this.s.quer === 'T2' ? 'graben' : 'teich'));
     if (BACH[this.s.quer]) return b.zeigeStation(bachstelle());
     if (SPIELPLATZ[this.s.quer]) return b.zeigeStation(spielplatzstelle(null, { form: { S2: 'eis', S3: 'huepfen', S4: 'wippe' }[this.s.quer] ?? 'rutsche' }));
-    if (ZUHAUSE[this.s.quer]) return b.zeigeStation(kuechenstelle());
+    if (ZUHAUSE[this.s.quer]) return b.zeigeStation(this.s.quer === 'H2' ? zimmerstelle() : kuechenstelle());
     if (!this.s.quer) return b.zeigeStation(kreuzungsstelle());
     b.zeigeStation(wiese);
     b.setzeFigur('eule', 'eule');

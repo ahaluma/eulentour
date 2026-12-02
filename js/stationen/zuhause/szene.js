@@ -33,7 +33,8 @@ export const karten = (k, n) => dreiKarten(n, k.zufall, { min: 1, max: Math.max(
 // Eine Figur geht an einen Ort; die Eule fliegt.
 export const geh = (k, wer, wohin) => (wer === 'eule' ? k.b.fliegeZu('eule', wohin) : k.b.geheZu(wer, wohin));
 
-const tuer = (k, offen) => k.b.wandle(k.lage.t.tuer, 'tuer', { i: offen ? 1 : 0 });
+// Die Haustür zeigt nach draußen, die Zimmertür in den Flur (t.flur).
+const tuer = (k, offen) => k.b.wandle(k.lage.t.tuer, 'tuer', { i: offen ? (k.lage.t.flur ? 2 : 1) : 0 });
 
 // Die Tür geht auf. Wer kommt, steht erst in der Tür und geht dann an seinen Ort. wohin: (Figur) => Ort.
 export async function kommHerein(k, wer, wohin) {

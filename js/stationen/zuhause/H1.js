@@ -52,7 +52,9 @@ async function setzt(k, w) {
 
 async function ankommen(k, lage) {
   const t = lage.t, mit = { Essen: t.essen }, ohne = t.angesagt ? '' : 'ohne';
-  if (!t.nachBacken) await kommHerein(k, t.da, hinter(t));
+  // Aus dem Kinderzimmer kommen sie von links durch den Flur, sonst durch die Haustür.
+  if (t.vomZimmer) for (const w of t.da) await geh(k, w, hinter(t)(w));
+  else if (!t.nachBacken) await kommHerein(k, t.da, hinter(t));
   await alleSchauen(k, 'mitte');
   if (t.fassung.ankommen === 'A') {
     await sagt(k, S, 't.an.A1');
@@ -349,11 +351,11 @@ export default {
     if (!t.gast) throw new Error('Zum Essen zu Hause braucht es einen Gast.');
     // Im Zahlenraum bis 3 sitzen drei am Tisch. Sonst kommen ein oder zwei Besucher dazu.
     const nb = t.raum <= 3 ? 0 : lage.nb ?? (hat('klingel') ? 2 : 1 + Math.floor(zufall() * 2)), mehr = nb === 2 && (lage.mehr ?? (hat('klingel') || zufall() < 0.3));
-    const P = 3 + nb, P0 = mehr ? P - 1 : P, nachBacken = t.davor === 'H3';
+    const P = 3 + nb, P0 = mehr ? P - 1 : P, nachBacken = t.davor === 'H3', vomZimmer = t.davor === 'H2';
     const stuhlFrage = hat('stuehle') || hat('fehlen'), wenig = stuhlFrage ? Math.max(hat('fehlen') && !hat('stuehle') ? 1 : 0, Math.floor(zufall() * (mehr ? 2 : 3))) : 0;
     const essen = nachBacken ? 'Kuchen' : lage.essen ?? (hat('kuchen') ? 'Kuchen' : aus(ESSEN, zufall));
     Object.assign(t, {
-      besuch: kinderFuer(t.gast, nb, zufall), P, P0, mehr, angesagt: P0 - 3, nachBacken, essen,
+      besuch: kinderFuer(t.gast, nb, zufall), P, P0, mehr, angesagt: P0 - 3, nachBacken, vomZimmer, essen,
       tellerWie: lage.tellerWie ?? (hat('teller') ? (p('teller').frage?.startsWith('Z6') ? 'vorhersagen' : 'holen') : t.kind.size ? 'ohne' : 'holen'),
       stuhlFrage, ohneStuhl: lage.ohneStuhl ?? wenig,
       loeffelWie: lage.loeffelWie ?? (hat('loeffel') ? (p('loeffel').perspektive === 'Ma' ? 'legen' : 'pruefen') : 'ohne'),
@@ -366,7 +368,7 @@ export default {
   },
 
   async aufbau(b, lage) {
-    const t = lage.t, draussen = t.nachBacken ? false : 'rechts';
+    const t = lage.t, draussen = t.nachBacken ? false : t.vomZimmer ? 'links' : 'rechts';
     await b.zeigeStation(kuechenstelle(t.gast, t.besuch));
     t.tuer = await b.hole('tuer', 'tuerbild');
     await b.setzeFigur('eule', 'eule', { draussen });
