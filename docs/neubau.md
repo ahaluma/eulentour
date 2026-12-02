@@ -374,7 +374,7 @@ Es gibt keine Frage „Machst du mit?“ mehr. Wer nichts antippt, schaut zu, un
 | `gast` | `rollen` sagt Eule, die Stelle hat `kannGast`, ein Gast ist da, und der Zufall liegt unter 0,35 | Die Eule fragt einen Gast beim Namen. Er denkt 2 bis 3,4 Sekunden und antwortet in einem von drei Fällen unpassend. Dann läuft Zweig a oder b mit seiner Antwort | keine |
 | `vormachen` | `rollen` meldet `vormachen` für einen Schritt des Spielers | Die Eule macht denselben Schritt zuerst mit anderen Zahlen als ihre eigene Tat. Danach ist der Spieler dran | keine für das Vormachen |
 | `spieler` | `rollen` sagt Spieler | Zweige a bis e | ja |
-| `gastPrueft` | `rollen` sagt Spieler, die Variante hat die Perspektive Pr, die Stelle hat `kannGast`, und der Zufall liegt unter 0,5 | Ein Gast statt der Eule macht die Behauptung. Die Eule fragt: „\[Spielername\], stimmt das?“ | ja, als Pr |
+| `gastPrueft` | `rollen` sagt Spieler, die Variante hat die Perspektive Pr, die Stelle hat `kannGast`, und der Zufall liegt unter 0,5 | Ein Gast statt der Eule macht die Behauptung. Die Eule fragt: „[Spielername], stimmt das?“ | ja, als Pr |
 
 Drei feste Grenzen:
 
@@ -497,11 +497,11 @@ Diese Regeln bleiben, wie sie sind. Sie stehen in `js/tag.js`, `js/weltwahl.js`,
 ### Was sich am Bild ändert
 
 - **Kreuzung:** dieselbe Anordnung wie überall. Die Figuren stehen in der Reihe, der Wegweiser steht rechts neben dem letzten Gast, seine vier Schilder sind groß genug zum Antippen (mindestens 60 Pixel) und tragen ein Bild des Ziels, kein Wort.
-- **Wegwahl des Spielers:** Die Eule sagt „\[Spielername\], wohin gehen wir?“. Die Schilder der möglichen Ziele haben den gelben Ring. Noch nicht gebaute Ziele sind grau und ohne Ring.
+- **Wegwahl des Spielers:** Die Eule sagt „[Spielername], wohin gehen wir?“. Die Schilder der möglichen Ziele haben den gelben Ring. Noch nicht gebaute Ziele sind grau und ohne Ring.
 - **Wegwahl der Eule:** Sie geht zum Wegweiser, schaut auf ein Schild, sagt ihren Wunsch und „Nächstes Mal bist du dran.“ Die Gäste schauen zum Schild.
 - **Gang:** Die Figuren laufen nacheinander nach rechts aus dem Bild, die Eule fliegt voraus. Die neue Station erscheint, und sie kommen von links herein. Führt der Weg über den Bach, ist das eine eigene Szene.
 - **Müde Eule:** halb geschlossene Lider, sie gähnt mit dem Flügel vor dem Schnabel. Der Satz aus `js/tag.js` bleibt, ohne Laute.
-- **Einladung ins Baumhaus:** Die Eule kommt nah an den Spieler heran und sagt leise: „\[Spielername\], ich habe ein Geheimnis. Spielst du mit mir im Baumhaus?“ Antwort mit den Daumen. Der bisherige Anfang „Psst!“ entfällt.
+- **Einladung ins Baumhaus:** Die Eule kommt nah an den Spieler heran und sagt leise: „[Spielername], ich habe ein Geheimnis. Spielst du mit mir im Baumhaus?“ Antwort mit den Daumen. Der bisherige Anfang „Psst!“ entfällt.
 
 ### Reihenfolge beim Bau
 
@@ -511,7 +511,7 @@ Solange nur die Wiese gebaut ist, führt jeder zweite Weg über die Kreuzung zur
 
 ### Regeln für jeden Satz
 
-1. **Name:** Die Eule spricht den Spieler mit seinem Namen an, wenn sie ihn etwas bittet oder fragt, und beim Begrüßen und Verabschieden. In den Sätzen steht dafür nichts: `saetze.js` setzt den Namen bei jeder Bitte an den Spieler vorn an („Mia, wie viele Teller brauchen wir?“). Das gilt auch für die Nachfrage (Entscheidung N38).
+1. **Name:** Die Eule spricht den Spieler mit seinem Namen an, wenn sie ihn etwas bittet oder fragt. Bei Begrüßung, Abschied und im Gespräch fällt der Name nicht (Abschnitt 13). In den Sätzen steht dafür nichts: `saetze.js` setzt den Namen bei jeder Bitte an den Spieler vorn an („Mia, wie viele Teller brauchen wir?“). Bei der Nachfrage im selben Zweig entfällt er.
 2. **Länge:** höchstens zehn Wörter je Satz, der Name zählt nicht mit. Höchstens zwei Sätze am Stück.
 3. **Keine Laute und Ausrufe:** Mmh, Mhm, Hm, Hmm, Psst, Pst, Aha, Oh, Oha, Ah, Tja, Puh, Uff, Ui, Hui, Hoppla, Ups, Juhu, Hurra, Na, Ach, Och, Huch, Wow, Ähm. Die Sprachausgabe buchstabiert sie. Was die Figur fühlt, zeigt ihre Bewegung.
 4. **Kein Lob als Urteil:** nie „richtig“, „falsch“, „super“, „toll“, „prima“, „gut gemacht“, „leider“. Erlaubt ist Dank und was man sieht: „Jeder hat einen Teller.“
@@ -534,7 +534,7 @@ Jede Figur hat eine eindeutig eigene Stimme. Sie entsteht nur aus **Tonhöhe** (
 | Eule | 1,0 | 0,85 | ruhig und klar, die Stimme, die man am meisten hört |
 | Bär | 0,5 | 0,7 | sehr tief und langsam |
 | Fuchs | 0,75 | 1,05 | etwas tief und zügig |
-| Dino (Spieler, falls er etwas sagt) | 1,25 | 1,0 | etwas heller als die Eule |
+| Dino (Spieler) | 1,25 | 1,0 | etwas heller als die Eule |
 | Igel | 1,5 | 0,8 | hell und bedächtig |
 | Hase | 1,8 | 1,15 | sehr hoch und flink |
 
@@ -582,32 +582,43 @@ Für jedes Paket mit einem Vorhaben gilt dieselbe Reihenfolge der Arbeit:
 - Ein Probeskript mit drei Zeilen und einer Stelle nur für Tests.
 - **Fertig, wenn:** Tests für alle fünf Zweige, alle fünf Werte der Besetzung, die Wertung und die Rückgabeform grün sind und kein Test ein Bild braucht.
 
-### Q3 Wiese: Rahmen und P1
+### Q3 Wiese: Picknick ohne Mathe (neu nach dem Picknick-Verlauf)
 
-- `js/stationen/picknick/rahmen.js` (Ankunft, Tisch decken, Kekse, Aufräumen, Abschied in Kurzform), `P1.js`, `saetze.js`.
-- Spielbar unter `?quer=P1`.
-- **Fertig, wenn:** ein Besuch ohne jede Berührung ganz durchläuft (Grundverlauf), jeder Schritt von P1 als Stelle für den Spieler spielbar ist, und nach jedem Zweig am Ende jeder einen Teller, einen Becher und einen Löffel hat.
+Grundlage ist Abschnitt 13 und das Dokument „Picknick: Verlauf des Besuchs“. Zuerst als `docs/picknick-verlauf.md` ablegen.
 
-### Q4 Wiese: P2a bis P2d
+- Zwei Ansichten der Wiese, weit und nah, mit der Fahrt dazwischen (Abschnitt 13.2).
+- Neue Dinge: rechteckiger Teller mit zehn Plätzen, Tablett mit zwanzig Plätzen, Rucksack, Decke gerollt und ausgebreitet, Korb, Dose, Saftflasche, Becher, Papiertuch glatt und zerknüllt, Mülleimer, Keks, Weintraube.
+- Die Teile 1, 2, 3, 7, 8 und 9 mit allen Fassungen aus dem Verlauf, dazu die Handgriffe des Spielers.
+- Die Figur des Spielers spricht ihre Gesprächssätze mit der Stimme des Dinos.
+- Zwischen Teil 3 und Teil 7 verteilt in diesem Paket die Eule selbst reihum, ohne Fragen.
+- Spielbar unter `?quer=picknick`.
+- **Fertig, wenn:** der Besuch ohne Berührung von der leeren Wiese bis zur leeren Wiese durchläuft, mit und ohne Gast, mit Keksen und mit Weintrauben; zwei Besuche hintereinander nie dieselbe Fassung eines Teils zeigen; und in der nahen Ansicht bei 800×360 jeder Platz auf Teller und Tablett mindestens 44 Pixel misst, bei 1280×720 mindestens 70 (Bildschirmfotos im PR).
 
-- Die vier Keks-Vorhaben. Die Einstufung beim ersten Besuch läuft als Vorspann in P2a, als Bitten der Eule, nicht als Test.
-- **Fertig, wenn:** jedes der vier unter `?quer=<ID>` durchläuft und die Kekse nach jedem Zweig aufgehen oder der Rest sichtbar benannt ist.
+### Q4 Wiese: Teilen und Mathegespräch
 
-### Q5 Wiese: P4, Kreuzung, K1, ganzer Tag
+- Inhalt: In `inhalt/welt.js` ersetzt das eine Vorhaben `PK` die bisherigen P1, P2a bis P2d und P4 (Abschnitt 13.3). `npm run simuliere:welt` bleibt grün.
+- Teil 4 (erste Frage), Teil 5 (der Spieler verteilt frei), Teil 6 mit den Gesprächen 6a bis 6f und allen Fassungen.
+- Fragen an den Spieler und Fragen an die Gruppe, der Gast antwortet nach sechs Sekunden und irrt in einem von drei Fällen (Abschnitt 13.4).
+- `waehleGespraeche` wählt nach Lage und Lernstand (Abschnitt 13.4). „Nur kleine Mengen“ nach der ersten Frage.
+- Das Spiel merkt sich die letzte Verteilung (Abschnitt 13.5).
+- **Fertig, wenn:** Tests ohne Bild jede der vier Lagen nach dem Verteilen abdecken; der Spieler in jedem Besuch zwei- bis dreimal gefragt wird, das erste Mal immer mit Namen; nie zwei Fragen an ihn direkt aufeinander folgen; nach jeder Antwort, passend oder nicht, die Zahlen auf Tellern und Tablett zusammen die Anfangsmenge ergeben; und der Satz mit „Gestern“ nur fällt, wenn er stimmt.
 
-- P4 Aufräumen. Kreuzung mit Wegweiser, K1, Wegwahl von Spieler und Eule, Gang, müde Eule, Heimweg (Abschnitt 8). `js/tag.js` treibt den Neubau unter `?quer`.
+### Q5 Kreuzung, K1, ganzer Tag
+
+- Kreuzung mit Wegweiser, K1, Wegwahl von Spieler und Eule, Gang, müde Eule, Heimweg (Abschnitt 8). `js/tag.js` treibt den Neubau unter `?quer`.
+- Kommt der Gast vom Picknick mit weiter, geht er mit zur Kreuzung. Geht er heim, sind Eule und Spieler allein.
 - **Fertig, wenn:** ein ganzer Tag unter `?quer` vom Start bis „Bis morgen“ spielbar ist und nach dem Neuladen an der richtigen Stelle weitergeht.
-- **Halt:** Nach diesem Paket probiert die Person das Spiel mit einem Kind aus. Erst nach ihrer Rückmeldung geht es mit Q6 weiter.
+- **Halt:** Nach diesem Paket probiert die Person das Spiel mit einem Kind aus. Erst nach ihrer Rückmeldung geht es weiter.
 
 ### Q6 bis Q11 Die übrigen Stationen
 
 | Paket | Station | Vorhaben | Neu an der Bühne |
 | --- | --- | --- | --- |
 | Q6 | Teich | T1, T2 | Kulisse Teich, Rahmen Teich |
-| Q7 | Bach | W1, dazu P5 auf der Wiese | Kulisse Bach, Szene „über den Bach“ |
+| Q7 | Bach | W1 | Kulisse Bach, Szene „über den Bach“ |
 | Q8 | Spielplatz | S1, S2 | Kulisse Spielplatz, Rahmen Spielplatz |
-| Q9 | Spielplatz und Wiese | S3, S4, P3 | nichts Neues |
-| Q10 | Zuhause | H1, H2, H3, U1, dazu P6 | Kulisse Zuhause, Rahmen Zuhause |
+| Q9 | Spielplatz und Wiese | S3, S4 | nichts Neues |
+| Q10 | Zuhause | H1, H2, H3, U1 | Kulisse Zuhause, Rahmen Zuhause |
 | Q11 | Baumhaus | B1, B2 und die drei Spiele Kugeln, Memory, Perlen | Kulisse Baumhaus, Einladung |
 
 Für jedes gilt: **Fertig, wenn** jedes Vorhaben unter `?quer=<ID>` ohne Berührung durchläuft, jeder Schritt aus `inhalt/welt.js` als Stelle vorkommt, die Skript-Tabellen im PR liegen und die Station im ganzen Tag erreichbar ist.
@@ -707,9 +718,128 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N55 | Bevor die Eule jemanden an einer Keks-Stelle fragt, fliegt sie auf ihren Platz zurück | Sonst steht sie vor dem Teller, um den es geht (Paket Q4) |
 | N56 | An einer Keks-Stelle behauptet beim Prüfen immer die Eule selbst, nie ein Gast. Ein Gast wird nur mit Karten gefragt | Die Behauptungen hängen an dem, was die Eule gerade getan hat (Paket Q4) |
 | N57 | In der Dose sind 90 Kekse | Sie soll in keinem Besuch leer werden, auch wenn das Kind jeden Teller vollzieht (Paket Q4) |
+| N58 | Das neue Picknick läuft in Q3 neben den alten Vorhaben: `?quer=picknick` spielt den Verlauf, `?quer=P1` und `?quer=P2a` bis `P2d` gibt es noch, bis in Q4 das Vorhaben PK sie im Inhalt ersetzt | Q4 nimmt die alten Skripte, ihren Rahmen und ihre Sätze heraus, wenn PK im Inhalt steht (Paket Q3 neu) |
+| N59 | Technisch ist das Picknick ein Rahmen mit acht Teilen in fester Folge (ankommen, decke, auspacken, tablett, teilen, essen, aufraeumen, weiter). Jede Fassung ist eine Reihe von Zeilen mit `wenn`. Q4 ersetzt den Teil `teilen` durch Teil 4 bis 6 | So gelten Ablauf, Prüfer und die Regeln für Zeilen unverändert (Paket Q3 neu) |
+| N60 | Ein Platz ist in der Szene 60 Einheiten groß. Die Dinge liegen immer gleich, nur der Ausschnitt hängt vom Bildschirm ab: nah 18,1 Plätze breit und 7,55 hoch (Band oben 1, vier Reihen und ein Zwischenraum 4,25, Band unten 0,95, Leiste 1,35), weit das 1,35-Fache. Das ergibt 44,2 Pixel bei 800×360, 70,7 bei 1280×720 und 56,6 bei 1024×768 | Abschnitt 13.2. Die Figuren sind 1,3 Plätze breit; mehr geht bei 800×360 nicht, wenn ein Platz 44 Pixel haben soll (Paket Q3 neu) |
+| N61 | Die Sachen der Eule (Rucksack, Becher, Tuch, Korb, Dose) liegen im Band über ihrem Teller, die des Gasts im Band unter seinem, die des Spielers über und unter seinem Teller | So liegt nichts auf Tellern oder Tablett (Paket Q3 neu) |
+| N62 | Die leere Sprechblase steht über dem Kopf der Figur, die spricht. Der Satz steht nur mit `?stumm` zum Lesen da, beim Picknick klein in der Leiste unten | Über dem Kopf verdeckt sie weder Teller noch Tablett (Paket Q3 neu) |
+| N63 | Neue Methoden der Bühne: `ansicht`, `hole` (ein Ding kommt aus einem Behälter), `packe` (es verschwindet in einem Behälter, im Mülleimer oder im Mund), `wandle` (es sieht anders aus: Rolle wird Decke, Tuch wird Knäuel, Becher wird voll). Eine Kulisse kann eigene Orte nennen (`teller:hase:3`, `tablett:7`, `muell`) | Rucksack, Korb, Dose und Mülleimer brauchen keinen sichtbaren Vorrat (Paket Q3 neu) |
+| N64 | Ein Handgriff ist eine Zeile mit `handgriff: true`. Darin darf das Skript `tippe` und `ziehe` rufen, gewertet wird nichts. Das Kind hat fünf Sekunden; tippt es daneben, wartet das Spiel noch einmal | Verlauf Teil 2, 7 und 8. Eine Stelle wäre falsch, weil nichts gefragt wird (Paket Q3 neu) |
+| N65 | Ohne Gast sagt die Eule oder die Figur des Spielers dessen Zeile, oder sie entfällt, so wie es je Fassung im Skript steht. Fassung D von „Weitergehen“ (der Gast geht heim) gibt es nur mit Gast | Verlauf Teil 1: „Ohne Gast fällt seine Zeile weg, oder die Eule sagt sie“ (Paket Q3 neu) |
+| N66 | In Q3 verteilt die Eule reihum, bis es nicht mehr für alle reicht. Darum kommen von „Einigen“ nur die Fassungen A und D vor. B steht bereit, C („Gestern hattest du weniger“) braucht das Gedächtnis aus Q4 | Bauplan Q3: „verteilt in diesem Paket die Eule selbst reihum, ohne Fragen“ (Paket Q3 neu) |
+| N67 | Wer die Tücher wegbringt: In Fassung A zieht das Kind, sonst trägt der Gast sie hin (ohne Gast die Figur des Spielers). In B zieht das Kind, sonst trägt seine Figur. In C trägt seine Figur von sich aus. „Danke“ sagt die Eule in A nur, wenn das Kind gezogen hat | Verlauf Teil 8 (Paket Q3 neu) |
 
 ### Offene Punkte
 
-1. **Test mit einem Kind nach Q5.** Davon hängt ab, ob Tempo, Wartezeit (15 Sekunden) und Länge der Kurzformen stimmen.
-2. **Stimmen auf dem echten Gerät.** Erledigt am 1.12.2026: Die Person hat die Stimmen in der Eulenwiese quer gehört und für gut befunden. Die Werte in `STIMMEN` bleiben.
-3. **Spricht der Dino?** Bisher sagt die Figur des Spielers nichts. Der Wert in der Stimmentabelle ist nur vorgesehen.
+1. **Test mit einem Kind nach Q5.** Davon hängt ab, ob Tempo, Wartezeiten und Länge der Teile ohne Mathe stimmen.
+2. **Stimmen auf dem echten Gerät.** Die Werte in Abschnitt 9 sind gesetzt, aber nicht auf dem Tablet der Familie gehört. Im Schaukasten von Q1 kann die Person sie anhören. Geändert wird dann nur die Tabelle `STIMMEN`.
+3. ★ **Die übrigen Stationen.** Teich, Bach, Spielplatz, Zuhause und Baumhaus sind noch nach dem alten Muster geplant. Mein Vorschlag: Jede bekommt vor dem Bau einen eigenen Verlauf wie das Picknick, den die Person freigibt.
+4. ★ **P3, P5 und P6.** Diese drei Vorhaben der Wiese kommen im neuen Picknick nicht vor. Sie bleiben im Inhalt stehen, werden aber nicht gebaut, bis entschieden ist, ob sie in den Verlauf passen.
+
+## 13. Das Picknick nach dem freigegebenen Verlauf
+
+Die Person hat am 2. Dezember den Verlauf „Picknick: Verlauf des Besuchs“ freigegeben: https://claude.ai/artifact/944gbbAWvPhv8z5Crkv42p. **Für die Wiese geht er allem vor, was weiter oben steht.** Dort stehen alle Teile, alle Fassungen und alle Sätze. Dieser Abschnitt sagt, was das für den Bau heißt.
+
+### 13.1 Was sich gegenüber den Abschnitten 3 bis 9 ändert
+
+| Thema | Bisher im Plan | Jetzt |
+| --- | --- | --- |
+| Gäste auf der Wiese | bis zu vier | höchstens einer, manchmal keiner. `gaesteFuer` liefert für die Wiese null oder einen Gast |
+| Rahmen mit Kurzformen (Abschnitt 5) | Decken, Kekse, Aufräumen als Lagen, eine davon ausführlich | Entfällt für die Wiese. Das Picknick ist ein Skript mit neun Teilen, die immer alle in fester Reihenfolge laufen |
+| Vorhaben der Wiese | P1, P2a bis P2d, P4 | ein Vorhaben `PK` |
+| Figur des Spielers | stumm | spricht Gesprächssätze von allein, beantwortet nie eine Mathefrage |
+| Name des Spielers | bei Bitten, Fragen, Begrüßung, Abschied | nur bei Fragen und Bitten an den Spieler. Gilt für alle Stationen |
+| Wer fragt | Eule | Eule oder Gast, selten die Figur des Spielers einen Gast |
+| Fragen an die Gruppe | gibt es nicht | neu, Abschnitt 13.4 |
+| Fassungen | wechselnde Sätze je Schlüssel | wechselnde Fassungen je Teil: mehrere Zeilen mit wechselnden Sprechern. Gilt für alle Stationen |
+| Geschirr | runde Teller, Tabletts unten | rechteckige Teller mit zehn Plätzen, ein Tablett mit zwanzig, Rucksäcke |
+| Ansicht | eine feste Anordnung | weit und nah, Abschnitt 13.2 |
+| Einstufung | Alter und Vorspann in P2a | die erste Frage in Teil 4 |
+
+Unverändert gelten: alles läuft nacheinander, jede Zeile hat eine sichtbare Reaktion, kein Urteil, keine Laute, höchstens zehn Wörter je Satz, die Stimmen aus Abschnitt 9, die Knöpfe aus Abschnitt 3, die Regeln des Tages aus Abschnitt 8.
+
+### 13.2 Darstellung: erst weit, dann nah
+
+Vorgabe der Person: Am Anfang ist eine weite Wiese da. Sobald alle sitzen, wird nur noch der Teil gezeigt, der zählt. Teller und Tablett erscheinen so groß, wie der Bildschirm es zulässt.
+
+- Die Bühne bekommt `b.ansicht('weit' | 'nah')`. Der Wechsel ist eine Fahrt von 1,2 Sekunden über die `viewBox`, kein Schnitt. In der Attrappe wird er protokolliert.
+- **Weit:** Teil 1 und Teil 2, bis alle sitzen. Wieder ab dem Wegbringen der Tücher in Teil 8 bis zum Ende. In der weiten Ansicht sind Papiertücher und Mülleimer als Tippziele mindestens 60 Pixel groß und haben den gelben Ring.
+- **Nah:** vom Hinsetzen bis alle eingepackt haben. Zu sehen sind Decke, Tablett, Teller, dazu Eule, Gast und Spieler als sitzende Figuren neben ihrem Teller, Becher und Rucksack. Kein Himmel, kein Baum.
+- Anordnung nah: Das Tablett (fünf Spalten, vier Reihen) liegt in der Mitte. Links davon liegen die Teller von Eule (oben) und Gast (unten) übereinander, rechts der Teller des Spielers, jeweils fünf Spalten und zwei Reihen. Jede Figur sitzt außen neben ihrem Teller. Ohne Gast liegt links nur der Teller der Eule, mittig zur Höhe des Tabletts.
+- Größe: Ein Platz ist ein Quadrat, auf Tellern und Tablett gleich groß. Seine Seite ist der größte Wert, bei dem 15 Spalten samt zwei Zwischenräumen und den Figuren in die Breite und vier Reihen samt Rändern und der Leiste für Karten und Daumen in die Höhe passen. Die Funktion dafür ist rein und hat Tests für 800×360, 1280×720 und 1024×768.
+- Zahlenkarten und Daumen liegen am unteren Rand und verdecken nie einen Platz. Der Weiter-Knopf liegt an derselben Stelle.
+- Beim Vergleichen (Gespräch 6c) rücken zwei Teller kurz nebeneinander über das Tablett und danach zurück. **Sprechblase:** Sobald eine Figur spricht, erscheint vor ihr eine Sprechblase ohne Text und bleibt bis zum Ende des Satzes. `b.sag` und `b.gastSagt` zeigen sie von selbst, in beiden Ansichten und an allen Stationen. Die Blase verdeckt weder Teller noch Tablett. Nur mit `?stumm` steht der Satz darin.
+
+### 13.3 Inhalt und Lernstand
+
+In `inhalt/welt.js` steht für die Wiese das Vorhaben `PK` mit sieben Schritten. Jeder Schritt bekommt die Varianten (Fähigkeit und Perspektive), die zu den Fassungen im Verlauf passen.
+
+| Schritt | Gespräch im Verlauf | Worum es geht | Antwort |
+| --- | --- | --- | --- |
+| `PK.menge` | Teil 4 | zehn bis zwanzig auf dem Tablett zählen | Zahlenkarte |
+| `PK.teller` | 6a | Menge auf einem Teller, bis zehn | Zahlenkarte |
+| `PK.rest` | 6b | Rest auf dem Tablett | Zahlenkarte |
+| `PK.mehr` | 6c | zwei oder drei Mengen vergleichen | Teller antippen oder Daumen |
+| `PK.geben` | 6d | eines oder zwei dazu oder weg, auch als Vorhersage | ziehen oder Zahlenkarte |
+| `PK.gleich` | 6e | anders hingelegt ist nicht mehr | Daumen |
+| `PK.gerecht` | 6f | gleich aufteilen, Rest | Daumen oder Zahlenkarte |
+
+- Ordne jeden Schritt den passenden Fähigkeiten aus `faehigkeiten.js` zu und lege die Zuordnung als Tabelle in den PR. Fehlt eine Fähigkeit (voraussichtlich für „anders hingelegt“ und „Rest beim Aufteilen“), ergänze sie dort mit Voraussetzungen und Tests und passe `npm run simuliere:welt` an.
+- Die drei Zahlenkarten sind die passende Zahl und zwei Nachbarn (eins oder zwei daneben), in aufsteigender Reihenfolge.
+- **Nur kleine Mengen:** Antwortet der Spieler in Teil 4 unpassend oder gar nicht, oder ist „bis zehn zählen“ im Lernstand noch offen, fragt Teil 6 den Spieler nur nach Mengen bis fünf. Das Tablett trägt trotzdem zehn bis zwanzig Stück.
+- Ist „bis zehn zählen“ schon vor dem Besuch offen, geht Teil 4 als Frage an die Gruppe, und die Eule zählt laut vor.
+
+### 13.4 Wer gefragt wird
+
+`besetzung` aus Abschnitt 6 bekommt für das Picknick diese Werte:
+
+| Wert | Was geschieht | Wertung |
+| --- | --- | --- |
+| `spieler` | Frage mit Namen von Eule oder Gast. Alle schauen den Spieler an. Wartezeit 15 Sekunden, dann zählt der Fragende selbst nach | ja |
+| `gruppe` | Frage ohne Namen. Antwortet das Kind binnen sechs Sekunden, zählt es wie `spieler`. Sonst antwortet der Gast, ohne Gast die Eule | nur wenn das Kind antwortet |
+| `gastIrrt` | Der Gast antwortet auf eine Gruppenfrage um eins daneben (ein Fall von drei). Die Eule fragt: „[Spielername], stimmt das?“ | ja, als Prüfen |
+| `spielerFragt` | Die Figur des Spielers fragt den Gast, der Gast antwortet passend | keine |
+| `ohne` | Ein Gespräch läuft ganz unter den Figuren | keine |
+
+`waehleGespraeche(lage, stand, zufall)` ist rein und liefert für Teil 6 zwei bis vier Gespräche in fester Reihenfolge:
+
+1. Nur Gespräche, die zur Lage passen (Tabelle in Teil 6 des Verlaufs).
+2. Davon zuerst die, deren Fähigkeit `rollen` für den Spieler vorsieht (Wiederholung, Nachprüfung, Neues).
+3. Der Spieler wird je Besuch zwei- bis dreimal gefragt, Teil 4 mitgezählt. Die erste Frage an ihn trägt immer den Namen.
+4. Zwischen zwei Fragen an den Spieler liegt mindestens eine Zeile von jemand anderem.
+5. Dieselbe Fassung eines Gesprächs kommt nicht in zwei Besuchen hintereinander.
+
+Die Wertung der Antworten folgt Abschnitt 6: Die erste Antwort zählt, es gibt höchstens eine Nachfrage, danach zählt die fragende Figur laut nach.
+
+### 13.5 Was sich das Spiel merkt
+
+Im Lernstand Version 3 kommt unter `welt` dazu:
+
+```js
+welt.picknick = {
+  letzte: { tag: '2026-12-02', essen: 'kekse', spieler: 6, eule: 4, gast: 4, gastId: 'hase' },
+  fassungen: { ankommen: 'A', decke: 'C', '6c': 'B' },   // zuletzt gespielte Fassung je Teil
+};
+```
+
+- „Gestern hattest du weniger“ fällt nur, wenn `letzte.tag` der vorige Kalendertag ist und der Angesprochene damals weniger hatte als der Sprecher. Liegt der Besuch länger zurück, heißt es „Letztes Mal“. Gibt es keinen Eintrag, entfällt der Satz.
+- Kekse und Weintrauben wechseln: nie dreimal hintereinander dasselbe.
+- Wer die Decke trägt und ob ein Gast dabei ist, lost das Spiel je Besuch aus. Ob der Gast am Ende mitkommt oder heimgeht, ebenfalls. Niemand bleibt auf der Wiese zurück.
+
+### 13.6 Form des Skripts
+
+Ein Teil mit Fassungen sieht so aus. Die Regeln für Zeilen aus Abschnitt 5 gelten unverändert.
+
+```js
+// js/stationen/picknick/teile/ankommen.js
+export default {
+  teil: 'ankommen',
+  fassungen: {
+    A: [ zeile('gast', 'ankommen.A1'), zeile('spieler', 'ankommen.A2'), zeile('eule', 'ankommen.A3') ],
+    B: [ /* ... */ ],
+  },
+  ohneGast: { A: ['spieler', 'eule'] },   // wer die Zeile des Gasts übernimmt oder dass sie entfällt
+};
+```
+
+Jeder Satz aus dem Verlauf steht wörtlich in `js/stationen/picknick/saetze.js`. Ein Test vergleicht die Sätze dort mit `docs/picknick-verlauf.md`, damit beim Bau kein Satz verändert wird.

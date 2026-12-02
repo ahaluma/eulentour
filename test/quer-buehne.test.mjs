@@ -243,8 +243,8 @@ test('?stumm, Ton aus und der schnelle Lauf sprechen nicht, schreiben aber mit',
 // ---------- Schalter, Start, Schaukasten
 
 test('Die Schalter der Adresse: ?quer, ?schnell, ?seed, ?stumm', () => {
-  assert.deepEqual(schalter('?quer'), { quer: '', schnell: false, tempo: 1, stumm: false, geduld: false, seed: null, stelle: null, frage: null, gaeste: null });
-  assert.deepEqual(schalter('?quer=buehne&schnell&seed=7&stumm'), { quer: 'buehne', schnell: true, tempo: 0.03, stumm: true, geduld: false, seed: 7, stelle: null, frage: null, gaeste: null });
+  assert.deepEqual(schalter('?quer'), { quer: '', schnell: false, tempo: 1, stumm: false, geduld: false, seed: null, stelle: null, frage: null, gaeste: null, ohneGast: false });
+  assert.deepEqual(schalter('?quer=buehne&schnell&seed=7&stumm'), { quer: 'buehne', schnell: true, tempo: 0.03, stumm: true, geduld: false, seed: 7, stelle: null, frage: null, gaeste: null, ohneGast: false });
   assert.deepEqual([schalter('?quer=P1&stelle=P1.becher&frage=Z8·Pr').stelle, schalter('?quer=P1&stelle=P1.becher&frage=Z8·Pr').frage], ['P1.becher', 'Z8·Pr']);
   assert.equal(schalter('').quer, null);
   const a = zufallMit(7), b = zufallMit(7), c = zufallMit(8);
@@ -305,7 +305,7 @@ test('Keine Datei des Neubaus hat mehr als 600 Zeilen, und der Zufall kommt nie 
 
 test('Die Attrappe hat genau die Methoden der Bühne', () => {
   const a = attrappeQuer();
-  assert.equal(SCHNITTSTELLE.length, 29);
+  assert.equal(SCHNITTSTELLE.length, 33);
   for (const m of SCHNITTSTELLE) {
     assert.equal(typeof Buehne.prototype[m], 'function', `Bühne: ${m}`);
     assert.equal(typeof a[m], 'function', `Attrappe: ${m}`);

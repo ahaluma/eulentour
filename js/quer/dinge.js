@@ -2,6 +2,8 @@
 // Diese Datei fasst das DOM nicht an. Alle Maße und Farben stammen aus der Eulenwiese quer, die drei runden
 // Knöpfe aus dem bisherigen Spiel (js/bilder.js: daumen, weiterknopf).
 
+import { BILD, MASS, SAFT } from './picknickdinge.js';
+
 export const FARBEN = {
   tinte: '#2b1a10', ring: '#ffd23f', keksgold: '#f2b23a', karte: '#fffaf0', kartenrand: '#e7d6b8',
   passt: '#3DAA6D', passtNicht: '#5B6170', weiter: '#3D8BD3', ruft: '#FFD23F', papier: '#FFFDF8',
@@ -19,11 +21,13 @@ export function dingBild(art, i = 0) {
   }
   if (art === 'loeffel') return '<g transform="rotate(-70)" fill="#e4eaee" stroke="#4f5b63" stroke-width="2"><ellipse cx="0" cy="-26" rx="8" ry="11"/><rect x="-3" y="-15" width="6" height="32" rx="3"/></g>';
   if (art === 'keks') return '<circle r="13" fill="#d89a4a"/><circle r="13" fill="none" stroke="#b97a32" stroke-width="2"/><g fill="#5a3a22"><circle cx="-4" cy="-4" r="2.4"/><circle cx="5" cy="-1" r="2.4"/><circle cx="-1" cy="6" r="2.4"/></g>';
+  if (art === 'bechervoll') return dingBild('becher', i) + SAFT;
+  if (BILD[art]) return BILD[art](i);
   throw new Error(`Unbekanntes Ding: ${art}`);
 }
 
 // Halbe Breite und Höhe eines Dings, für Ringe und Tippflächen.
-export const DING_MASS = { teller: [54, 24], becher: [20, 26], loeffel: [30, 16], keks: [18, 18] };
+export const DING_MASS = { teller: [54, 24], becher: [20, 26], loeffel: [30, 16], keks: [18, 18], ...MASS };
 
 // Wo die Kekse auf einem Teller liegen, der Reihe nach.
 export const KEKS_ORT = [[-22, -2], [0, -2], [22, -2], [-11, -14], [11, -14], [0, -26], [-22, -26], [22, -26], [-11, -38], [11, -38]];

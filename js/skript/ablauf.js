@@ -24,7 +24,7 @@ export class Regelbruch extends Error {}
 const HANDELT = { geheZu: 0, fliegeZu: 0, schaue: 0, geste: 0, nimm: 0, trage: 0, denkt: 0, gastSagt: 0, iss: 0, zeigeBild: 0 };
 const EULE_HANDELT = ['sag', 'zaehleLaut', 'zeigeTipp', 'decke'];
 const SPRICHT = ['sag', 'gastSagt', 'zaehleLaut'];
-const SICHTBAR = ['schaue', 'geste', 'geheZu', 'fliegeZu', 'nimm', 'trage', 'lege', 'rutscheZurueck', 'leuchte', 'oeffne', 'zeigeTipp', 'denkt', 'iss', 'decke', 'husche', 'zeigeBild'];
+const SICHTBAR = ['schaue', 'geste', 'geheZu', 'fliegeZu', 'nimm', 'trage', 'lege', 'rutscheZurueck', 'leuchte', 'oeffne', 'zeigeTipp', 'denkt', 'iss', 'decke', 'husche', 'zeigeBild', 'ansicht', 'hole', 'packe', 'wandle'];
 const EINGABE = ['karten', 'daumen', 'tippe', 'ziehe'];
 
 // Spielt ein Vorhaben. Eingaben:
@@ -102,7 +102,8 @@ export class Besuch {
   merkeRuf(m, a) {
     const ab = this.abschnitt;
     if (!ab || ab.art === 'stelle') return;
-    if (EINGABE.includes(m)) this.bruch(`${m} steht außerhalb einer Stelle.`);
+    // Ein Handgriff ist keine Stelle: Der Spieler tippt oder zieht, gewertet wird nichts.
+    if (EINGABE.includes(m) && !(ab.zeile.handgriff && (m === 'tippe' || m === 'ziehe'))) this.bruch(`${m} steht außerhalb einer Stelle.`);
     const wer = m in HANDELT ? a[HANDELT[m]] : EULE_HANDELT.includes(m) ? 'eule' : null;
     if (ab.art === 'tu' && wer) {
       ab.wer ??= wer;
