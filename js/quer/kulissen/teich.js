@@ -6,12 +6,15 @@
 //
 // Alle Orte stehen in Einheiten der Szene. Der Inhalt ist 20 Felder breit und 9 hoch wie an der Kreuzung,
 // unten bleibt die Leiste für Karten, Daumen und Weiter frei.
+import { MASSSTAB } from '../figuren.js';
+import { SPIELER } from '../../besetzung.js';
 import { Q, BREITE, ausschnitte, kopfHoehe } from './kreuzung.js';
 import { PLATZ, BRETT_LAENGE } from '../teichdinge.js';
 
 export { ausschnitte };
 const BODEN = 7.3, OBEN = 3.55, HOR = 1.5;
-const MASS = { eule: 0.56, dino: 0.7, hase: 0.76, baer: 0.72, igel: 0.64, fuchs: 0.7 };
+// Der Maßstab dieser Kulisse; wie groß ein Tier darin steht, sagt sein Profil (MASSSTAB).
+const MASS = (wer) => 0.7 * (MASSSTAB[wer] ?? 1);
 const UFER = [1.2, 2.9, 4.6], DRUEBEN = [15.7, 17.3, 18.9];
 // Das Wasser des Teichs und der Graben, in Feldern.
 export const WASSER = { x: 0.7, y: 4.05, b: 18.6, h: 3.45 };
@@ -25,10 +28,10 @@ const BROTBRETT = { x: 8.9, y: 2.95 };
 // Die Anordnung. form: 'teich' oder 'graben'. Eule, Spieler und Gast stehen am linken Ufer.
 export function anordnung(gast = null, form = 'teich') {
   const y = (form === 'graben' ? BODEN : OBEN) * Q;
-  const steh = (wer, feld) => { const x = form === 'graben' ? BREITE - feld : feld; return { x: x * Q, y, s: MASS[wer] ?? 0.7, t: { x: x * Q, y } }; };
+  const steh = (wer, feld) => { const x = form === 'graben' ? BREITE - feld : feld; return { x: x * Q, y, s: MASS(wer), t: { x: x * Q, y } }; };
   return {
     id: 'teich', form, q: Q, boden: y, breite: BREITE * Q, hor: HOR * Q, bs: 0.5, vb: ausschnitte(1600, 720).nah.join(' '),
-    eule: steh('eule', UFER[0]), spieler: steh('dino', UFER[1]), gaeste: [steh(gast, UFER[2])],
+    eule: steh('eule', UFER[0]), spieler: steh(SPIELER, UFER[1]), gaeste: [steh(gast, UFER[2])],
     aus: -9 * Q, rechts: 29 * Q,
   };
 }

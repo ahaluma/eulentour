@@ -7,7 +7,7 @@
 //   vorrat   Mitte der Tabletts, dose die Keksdose, mitte dorthin trägt die Eule, uebrig Platz für Übriges
 //   aus      so weit rechts wartet, wer noch nicht da ist; extra: zwei Plätze für Teller, die niemandem gehören
 export const LAYOUT = {
-  id: 'wiese', vb: '300 400 1400 590', breite: 1700, hor: 545,
+  id: 'wiese', nachProfil: true, vb: '300 400 1400 590', breite: 1700, hor: 545,
   eule: { x: 500, y: 722, s: 0.6, t: { x: 500, y: 772 } },
   spieler: { x: 700, y: 722, s: 0.78, t: { x: 700, y: 772 } },
   gaeste: [900, 1100, 1300, 1500].map((x) => ({ x, y: 722, s: 0.7, t: { x, y: 772 } })),

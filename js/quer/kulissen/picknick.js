@@ -3,7 +3,8 @@
 //
 // Alle Orte stehen in Einheiten der Szene. Ein Platz auf Teller oder Tablett ist ein Quadrat mit der Seite Q.
 // Die Dinge liegen immer gleich; nur der Ausschnitt (weit oder nah) hängt vom Bildschirm ab.
-import { KOPF_H } from '../figuren.js';
+import { KOPF_H, MASSSTAB } from '../figuren.js';
+import { SPIELER, tier } from '../../besetzung.js';
 
 export const Q = 60;
 // Die nahe Ansicht in Plätzen. Es gibt zwei Formen, und der Bildschirm bekommt die, in der ein Platz größer wird:
@@ -44,7 +45,8 @@ export function ausschnitte(breite, hoehe, form = waehleForm(breite, hoehe)) {
 const X_LINKS = FIGUR * Q, X_TABLETT = (FIGUR + 5 + ZWISCHEN) * Q, X_RECHTS = (FIGUR + 10 + 2 * ZWISCHEN) * Q;
 const MITTE_Y = (OBEN + (REIHEN + ZWISCHEN) / 2) * Q;
 // So groß sitzt jede Figur neben ihrem Teller.
-const MASS = { eule: 0.42, dino: 0.5, hase: 0.58, baer: 0.52, igel: 0.45, fuchs: 0.5 };
+// Der Maßstab dieser Kulisse; wie groß ein Tier darin steht, sagt sein Profil (MASSSTAB).
+const MASS = (wer) => 0.5 * Math.min(1.04, MASSSTAB[wer] ?? 1); // im Sitzen ist der Bär nicht so viel größer
 
 // Die Anordnung. gast: die Figur des Gasts oder null. Ohne Gast liegt der Teller der Eule mittig.
 export function anordnung(gast = null, form = 'breit') {
@@ -54,12 +56,12 @@ export function anordnung(gast = null, form = 'breit') {
     spieler: hoch ? { x: X_TABLETT, y: oben + (REIHEN + ZWISCHEN) * Q } : { x: X_RECHTS, y: mitte },
     0: { x: X_LINKS, y: oben + (2 + ZWISCHEN) * Q },
   };
-  const sitz = (wer, x, y) => ({ x, y, s: MASS[wer] ?? 0.5, t: { x, y } });
+  const sitz = (wer, x, y) => ({ x, y, s: MASS(wer), t: { x, y } });
   return {
     id: 'picknick', q: Q, gast, form, breite: F.breite * Q, hor: -1.1 * Q, bs: 0.5, vb: ausschnitte(1600, 900, form).weit.join(' '),
     teller, tablett: { x: X_TABLETT, y: oben + (hoch ? 0 : ZWISCHEN / 2) * Q },
     eule: sitz('eule', 0.65 * Q, teller.eule.y + 2 * Q),
-    spieler: sitz('dino', teller.spieler.x + (hoch ? 5.75 : 5.5) * Q, teller.spieler.y + (hoch ? 2.15 : 2.3) * Q),
+    spieler: sitz(SPIELER, teller.spieler.x + (hoch ? 5.75 : 5.5) * Q, teller.spieler.y + (hoch ? 2.15 : 2.3) * Q),
     gaeste: [sitz(gast, (gast === 'fuchs' ? 0.5 : 0.65) * Q, teller[0].y + 2 * Q)],
     decke: { x: 0.3 * Q, y: -0.15 * Q, b: (F.breite - 0.6) * Q, h: (F.hoehe - LEISTE + 0.2) * Q },
     muell: { x: (F.breite + 1.8) * Q, y: 1.4 * Q }, baum: { x: -1.7 * Q, y: -0.9 * Q, s: 0.3 },
@@ -126,7 +128,7 @@ export function ort(o, b) {
 export const EBENE = { decke: 'sitze', deckeknick: 'sitze', deckehoch: 'sitze', deckehochknick: 'sitze', teller10: 'faecher', tablett20: 'faecher', tuch: 'faecher', knuell: 'faecher' };
 
 // Wie hoch der Kopf einer Figur wirklich reicht (Ohren), für die Sprechblase.
-export const kopfHoehe = (wer) => ({ hase: 250, fuchs: 204 })[wer] ?? KOPF_H[wer];
+export const kopfHoehe = (wer) => ({ hase: 250, fuchs: 204, baer: 197 })[tier(wer)] ?? KOPF_H[wer];
 
 // Der Hintergrund als SVG-Text: { welt, sitze }. Die Blumen stehen immer gleich und nie auf der Decke.
 export function male(L) {

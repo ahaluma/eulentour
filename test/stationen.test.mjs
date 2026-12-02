@@ -16,7 +16,7 @@ import { attrappeQuer } from './hilfen.mjs';
 
 const P1 = inhalt.vorhaben.P1;
 const GAESTE = ['hase', 'baer', 'igel'];
-const LINKS = 'platz:dino:loeffel', RECHTS = 'platz:dino:rechts';
+const LINKS = 'platz:ich:loeffel', RECHTS = 'platz:ich:rechts';
 const zufallAus = (werte = []) => { const l = [...werte]; return () => (l.length ? l.shift() : 0.99); };
 const kind = (id, frage, mehr = {}) => ({ id, wer: 'kind', frage, key: L.schluessel(frage.split('·')[0], inhalt.faehigkeit[frage.split('·')[0]].zahlenraeume.length ? 5 : null), art: 'neu', vormachen: false, fehlerDerEule: false, ...mehr });
 const eule = (id) => ({ id, wer: 'eule', frage: inhalt.schritt[id].fragen[0], key: 'x', art: null });
@@ -39,7 +39,7 @@ async function besuch({ antworten = [], rollen = [], zufall = zufallAus(), stand
 const wertung = (x) => x.r.ergebnisse.map((e) => [e.schritt, e.perspektive, e.r, e.art, e.folge]);
 const gib = (art, n) => [...Array.from({ length: n }, () => ({ ding: art, ziel: 'eule', ort: null })), { weiter: true }];
 const teller = (personen) => personen.map((p) => `platz:${p}`);
-const AM_TISCH = [...GAESTE, 'dino', 'eule'];
+const AM_TISCH = [...GAESTE, 'ich', 'eule'];
 
 // ---------- Skript-Prüfer und Sätze
 
@@ -96,7 +96,7 @@ test('Grundverlauf: Ohne jede Berührung läuft der Besuch von der Ankunft bis z
   }
   // Jeder hat Teller, Becher und Löffel, die Kekse sind gegessen, nichts kam aus dem Nichts.
   for (const p of AM_TISCH) {
-    assert.deepEqual(x.b.liegtAuf(`platz:${p}`).map((d) => d.art).sort(), p === 'dino' ? ['becher', 'teller'] : ['becher', 'loeffel', 'teller'], p);
+    assert.deepEqual(x.b.liegtAuf(`platz:${p}`).map((d) => d.art).sort(), p === 'ich' ? ['becher', 'teller'] : ['becher', 'loeffel', 'teller'], p);
   }
   assert.deepEqual(x.b.liegtAuf(LINKS).map((d) => d.art), ['loeffel']);
   assert.deepEqual(x.b.vorrat, { teller: 3, becher: 3, loeffel: 3, keks: 85 });
@@ -108,11 +108,11 @@ test('Grundverlauf: Ohne jede Berührung läuft der Besuch von der Ankunft bis z
 
 test('Grundverlauf mit einem Gast im Zahlenraum 3 und mit einem Gast, der später kommt', async () => {
   const klein = await besuch({ gaeste: ['fuchs', 'igel', 'hase'], raum: 3 });
-  assert.deepEqual(klein.lage.da, ['fuchs', 'dino', 'eule']);
+  assert.deepEqual(klein.lage.da, ['fuchs', 'ich', 'eule']);
   assert.ok(klein.saetze.includes('Ich nehme drei Teller.'));
   assert.ok(klein.saetze.includes('Der Fuchs hat Hunger. Alle brauchen einen Teller.'));
   const spaeter = await besuch({ rollen: [eule('P1.klingel')] });
-  assert.deepEqual(spaeter.lage.da, ['hase', 'baer', 'igel', 'dino', 'eule']);
+  assert.deepEqual(spaeter.lage.da, ['hase', 'baer', 'igel', 'ich', 'eule']);
   for (const erwartet of ['Ich nehme vier Teller.', 'Da kommt der Igel.', 'Hallo. Darf ich mitessen?', 'Ja, gern. Setz dich.', 'Wir waren vier.', 'Jetzt sind wir fünf.', 'Hier, Igel.', 'Danke.']) {
     assert.ok(spaeter.saetze.includes(erwartet), `fehlt: ${erwartet}\n${spaeter.saetze.join(' | ')}`);
   }
@@ -225,7 +225,7 @@ test('P1.teller (Z4 Ma): jeden Teller einmal antippen, die Eule zählt mit', asy
   const i = a.saetze.indexOf('Mia, zähl die Teller. Tipp jeden einmal an.');
   assert.deepEqual(a.saetze.slice(i + 1, i + 7), ['Eins.', 'Zwei.', 'Drei.', 'Vier.', 'Fünf.', 'Fünf Teller.']);
   // Einen doppelt angetippt: Das zählen wir noch einmal.
-  const doppelt = await besuch({ rollen, antworten: [...teller(['hase', 'hase', 'baer', 'igel', 'dino', 'eule']), ...teller(AM_TISCH)] });
+  const doppelt = await besuch({ rollen, antworten: [...teller(['hase', 'hase', 'baer', 'igel', 'ich', 'eule']), ...teller(AM_TISCH)] });
   assert.deepEqual(wertung(doppelt), [['P1.teller', 'Ma', 0, 'k', false]]);
   assert.ok(doppelt.saetze.includes('Den hatten wir schon.') && doppelt.saetze.includes('Das zählen wir noch einmal.'));
   // Mittendrin aufgehört, und beim zweiten Mal wieder.

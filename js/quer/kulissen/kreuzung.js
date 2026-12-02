@@ -3,7 +3,8 @@
 //
 // Alle Orte stehen in Einheiten der Szene. Der Inhalt ist 20 Felder breit und 9 hoch; ein Feld hat die Seite Q.
 // Der Ausschnitt füllt den Bildschirm ganz. Unten bleibt eine Leiste für Karten, Daumen und Weiter frei.
-import { KOPF_H } from '../figuren.js';
+import { KOPF_H, MASSSTAB } from '../figuren.js';
+import { SPIELER, tier } from '../../besetzung.js';
 
 export const Q = 60;
 export const BREITE = 20, HOEHE = 9, LEISTE = 1.35;
@@ -16,7 +17,8 @@ export const SCHILDER = {
 export const SCHILD = { b: 2.7, h: 1.6 };
 const PFOSTEN = 15.6, BODEN = 6.6;
 // So groß steht jede Figur in der Reihe.
-const MASS = { eule: 0.62, dino: 0.78, hase: 0.85, baer: 0.8, igel: 0.7, fuchs: 0.76 };
+// Der Maßstab dieser Kulisse; wie groß ein Tier darin steht, sagt sein Profil (MASSSTAB).
+const MASS = (wer) => 0.78 * (MASSSTAB[wer] ?? 1);
 
 // Die Seite eines Feldes in Pixeln: der größte Wert, bei dem alles in Breite und Höhe passt. Rein.
 export const feldSeite = (breite, hoehe) => Math.min(breite / BREITE, hoehe / HOEHE);
@@ -32,10 +34,10 @@ export function ausschnitte(breite, hoehe) {
 // Die Anordnung. Eule und Spieler stehen links, daneben ist Platz für zwei weitere. Der Gast des Tages wartet
 // auf der Bank dahinter (Sitz 0), wer vorbeikommt, bekommt Sitz 1.
 export function anordnung(gast = null) {
-  const steh = (wer, x) => ({ x: x * Q, y: BODEN * Q, s: MASS[wer] ?? 0.75, t: { x: x * Q, y: BODEN * Q } });
+  const steh = (wer, x) => ({ x: x * Q, y: BODEN * Q, s: MASS(wer), t: { x: x * Q, y: BODEN * Q } });
   return {
     id: 'kreuzung', q: Q, breite: BREITE * Q, hor: 2.1 * Q, bs: 0.5, vb: ausschnitte(1600, 720).nah.join(' '),
-    eule: steh('eule', 3.3), spieler: steh('dino', 5.9),
+    eule: steh('eule', 3.3), spieler: steh(SPIELER, 5.9),
     gaeste: [{ ...steh(gast, 8.6), y: 5.55 * Q }, steh('baer', 11.2)],
     reihe: [3.3, 5.9, 8.6, 11.2], bank: { x: 8.6 * Q, y: 5.55 * Q },
     aus: -9 * Q, rechts: 29 * Q,
@@ -57,7 +59,7 @@ export function ort(o, b) {
   return null;
 }
 
-export const kopfHoehe = (wer) => ({ hase: 250, fuchs: 204 })[wer] ?? KOPF_H[wer];
+export const kopfHoehe = (wer) => ({ hase: 250, fuchs: 204, baer: 197 })[tier(wer)] ?? KOPF_H[wer];
 
 // Die kleinen Bilder auf den Schildern, um den Nullpunkt, etwa 100 breit und 60 hoch. Kein Wort.
 const ZEICHEN = {

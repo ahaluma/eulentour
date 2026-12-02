@@ -2,7 +2,7 @@
 // Ebenen, Figuren, Dingen, Blasen und Eingabe. Skripte benutzen nur die Methoden unter „Schnittstelle“.
 // Die Bühne kennt weder Lernstand noch Auswahl. Für Tests gibt es die Attrappe in test/hilfen.mjs.
 import { svg, setze, ortVon, fliege, laufe, hopse, warte, takt } from './werkzeug.js';
-import { FIG, KOPF_H, BREITE, stempel } from './figuren.js';
+import { FIG, KOPF_H, BREITE, MASSSTAB, stempel } from './figuren.js';
 import { dingBild, DING_MASS, KEKS_ORT, tablettOrt, tablettBild, doseBild, punkte3, servietteBild, mausBild } from './dinge.js';
 import { Eingabe } from './eingabe.js';
 import { Sprecher } from './sprechen.js';
@@ -167,7 +167,7 @@ export class Buehne {
     this.fig[id]?.remove();
     const p = this.sitzOrt(sitz);
     const g = svg('g', { class: `fig g${Object.keys(this.fig).length + 1}`, 'data-id': id }, FIG[id]());
-    setze(g, draussen === 'rechts' ? this.L.rechts : draussen ? this.L.aus : p.x, p.y, p.s);
+    setze(g, draussen === 'rechts' ? this.L.rechts : draussen ? this.L.aus : p.x, p.y, p.s * (this.L.nachProfil && sitz !== 'eule' ? MASSSTAB[id] : 1));
     this.e.figuren.append(g);
     this.fig[id] = g;
     this.sitz[id] = sitz;

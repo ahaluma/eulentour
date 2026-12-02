@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import * as L from '../js/lernstand.js';
 import { lade, speichere, ladeNeubau, speichereNeubau, leerNeubau, NAME_NEUBAU } from '../js/speicher.js';
-import { FIGUREN, FIGUREN_NEUBAU, gaesteFuer, neuerTag, hoechstensGaeste } from '../js/tageszustand.js';
+import { FIGUREN, FIGUREN_NEUBAU, gaesteNeubau, gaesteFuer, neuerTag, hoechstensGaeste } from '../js/tageszustand.js';
 import { GAESTE, GAESTE_NEUBAU, ORTE, waehleGeschichte, erzaehle, grundSatz } from '../js/geschichte.js';
 import { VERBOTENE_LAUTE, findeLaute, figurName, anrede } from '../js/sprache.js';
-import { STIMMEN, ABSTAND_TONHOEHE, stimmeVon, waehleGeraetestimme } from '../js/stimmen.js';
+import { STIMMEN, ABSTAND_TONHOEHE, verschieden, klingtAnders, stimmeVon, waehleGeraetestimme } from '../js/stimmen.js';
 
 function lagerMit(start = {}) {
   const m = new Map(Object.entries(start));
@@ -97,9 +97,9 @@ test('Unter dem neuen Schlüssel zählt nur Version 3: Anderes und Unlesbares wi
 
 // ---------- Figuren
 
-test('Der Spieler ist der Dino, Gäste sind Hase, Bär, Igel und Fuchs', () => {
-  assert.deepEqual(FIGUREN_NEUBAU, ['dino', 'hase', 'baer', 'igel', 'fuchs']);
-  assert.deepEqual(Object.keys(GAESTE_NEUBAU), ['hase', 'baer', 'igel', 'fuchs']);
+test('Neun Tiere stehen zur Wahl, jedes kann Spieler oder Gast sein', () => {
+  assert.deepEqual(FIGUREN_NEUBAU, ['baer', 'dino', 'fuchs', 'hase', 'katze', 'eichhoernchen', 'igel', 'frosch', 'maus']);
+  assert.deepEqual(Object.keys(GAESTE_NEUBAU), FIGUREN_NEUBAU);
   assert.deepEqual(Object.keys(GAESTE), FIGUREN, 'die Liste des alten Spiels bleibt bis Q12');
 });
 
@@ -147,7 +147,9 @@ test('Die Figuren haben Namen im Wer-, Wen- und Wem-Fall', () => {
   assert.equal(anrede('fuchs'), 'Fuchs');
   for (const f of ['eule', ...FIGUREN_NEUBAU]) for (const fall of ['wer', 'wen', 'wem', 'er']) assert.ok(figurName(f, fall));
   for (const [g, [wer, wen]] of Object.entries(GAESTE_NEUBAU)) assert.deepEqual([figurName(g), figurName(g, 'wen')], [wer, wen]);
-  assert.throws(() => figurName('katze'));
+  assert.equal(figurName('katze', 'er'), 'sie');
+  assert.equal(anrede('eichhoernchen'), 'Eichhörnchen');
+  assert.throws(() => figurName('einhorn'));
   assert.throws(() => figurName('hase', 'wessen'));
 });
 
@@ -203,23 +205,35 @@ test('Jede Figur hat eine Stimme, und sonst niemand', () => {
 });
 
 test('Die Werte sind die aus dem Bauplan', () => {
-  assert.deepEqual(STIMMEN, {
-    eule: { pitch: 1.0, rate: 0.85 }, baer: { pitch: 0.5, rate: 0.7 }, fuchs: { pitch: 0.75, rate: 1.05 },
-    dino: { pitch: 1.25, rate: 1.0 }, igel: { pitch: 1.5, rate: 0.8 }, hase: { pitch: 1.8, rate: 1.15 },
+  assert.deepEqual({ ...STIMMEN }, {
+    baer: { pitch: 0.5, rate: 0.7 }, frosch: { pitch: 0.6, rate: 1.25 }, fuchs: { pitch: 0.75, rate: 1.05 },
+    eule: { pitch: 1.0, rate: 0.85 }, dino: { pitch: 1.25, rate: 1.0 }, katze: { pitch: 1.25, rate: 0.7 },
+    eichhoernchen: { pitch: 1.4, rate: 1.3 }, igel: { pitch: 1.5, rate: 0.8 }, hase: { pitch: 1.8, rate: 1.15 }, maus: { pitch: 2.0, rate: 0.95 },
   });
 });
 
-test('Je zwei Figuren liegen in der Tonhöhe mindestens 0,25 auseinander', () => {
+test('Je zwei Figuren unterscheiden sich in Tonhöhe oder Tempo, jede klingt anders als die Eule', () => {
   const figuren = Object.keys(STIMMEN);
-  for (const a of figuren) for (const b of figuren) {
-    if (a < b) assert.ok(Math.abs(STIMMEN[a].pitch - STIMMEN[b].pitch) >= ABSTAND_TONHOEHE - 1e-9, `${a} und ${b}`);
-  }
+  for (const a of figuren) for (const b of figuren) if (a < b) assert.ok(verschieden(a, b), `${a} und ${b}`);
+  for (const a of FIGUREN_NEUBAU) assert.ok(klingtAnders(a, 'eule'), a);
   assert.equal(ABSTAND_TONHOEHE, 0.25);
+});
+
+test('Der Gast klingt immer anders als der Spieler, und jedes Tier hat genug mögliche Gäste', () => {
+  for (const ich of FIGUREN_NEUBAU) {
+    const gaeste = gaesteNeubau(ich);
+    assert.ok(gaeste.length >= 5, `${ich}: ${gaeste}`);
+    assert.ok(!gaeste.includes(ich) && gaeste.every((g) => klingtAnders(g, ich)), ich);
+    for (let saat = 1; saat <= 30; saat += 1) {
+      const tag = neuerTag(L.leererStand('Mia', { tier: ich }), Date.UTC(2026, 11, 1), zufallMit(saat), 3);
+      assert.ok(gaeste.includes(tag.gaeste[0]), `${ich}: ${tag.gaeste}`);
+    }
+  }
 });
 
 test('Eine Äußerung ohne Figur oder mit unbekannter Figur ist ein Fehler', () => {
   assert.equal(stimmeVon('hase'), STIMMEN.hase);
-  for (const f of [undefined, null, '', 'katze']) assert.throws(() => stimmeVon(f), /Keine Stimme/);
+  for (const f of [undefined, null, '', 'einhorn']) assert.throws(() => stimmeVon(f), /Keine Stimme/);
 });
 
 test('Alle Figuren sprechen mit derselben Stimme des Geräts: der ersten lokalen deutschen, sonst der ersten deutschen', () => {

@@ -6,6 +6,7 @@
 // Spieler warten links außerhalb des Bildes. Endzustand: Eule, Spieler und der Gast stehen in der Reihe vor
 // dem Wegweiser; wer vorbeikam, ist wieder gegangen.
 import { SPIELER } from '../../lernstand.js';
+import { andere } from '../../besetzung.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import { wertung, dreiKarten } from '../picknick/gespraech.js';
 import { SCHILDER } from '../../quer/kulissen/kreuzung.js';
@@ -16,7 +17,6 @@ export const SKRIPT = { id: 'K1', ersetzt: [], lagen: {}, saetze: {} };
 const S = SPIELER;
 // Wohin jemand unterwegs sein kann, der vorbeikommt. Zur Wiese nicht: Dorthin könnte er einfach mitgehen.
 export const ZIELE = { zuhause: ['nach Hause', 'Nach Hause'], teich: ['zum Teich', 'Zum Teich'], spielplatz: ['zum Spielplatz', 'Zum Spielplatz'] };
-const VORBEI = ['hase', 'baer', 'igel', 'fuchs'];
 const aus = (liste, zufall) => liste[Math.min(liste.length - 1, Math.floor(zufall() * liste.length))];
 
 // r für die Szenen: die Bühne des Besuchs, und sagt mit Schlüsseln aus saetze.js.
@@ -192,7 +192,7 @@ export default {
     const kind = besuch.rollen.schritte.filter((s) => s.wer === 'kind').map((s) => s.id);
     // Wenigstens eine Frage geht an den Spieler. Zählt er, wenn jemand kommt, zählt die Eule nicht auch noch.
     lage.kr.fragen = new Set(kind.length ? kind : ['K1.kommt']);
-    lage.vorbei = aus(VORBEI.filter((f) => f !== gast), zufall);
+    lage.vorbei = aus(andere().filter((f) => f !== gast), zufall); // jedes Tier außer dem Spieler und dem Gast
     lage.ziel = aus(Object.keys(ZIELE), zufall);
     lage.eulirrt = besuch.rollen.schritte.find((s) => s.id === 'K1.verzaehlt')?.fehlerDerEule ?? zufall() < 0.5;
   },

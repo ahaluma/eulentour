@@ -8,8 +8,9 @@ import { wiese } from './kulissen/wiese.js';
 import { warte } from './werkzeug.js';
 import { figurName, gross } from '../sprache.js';
 
-export const GAESTE = ['hase', 'baer', 'igel', 'fuchs'];
-export const ALLE = ['eule', 'dino', ...GAESTE];
+// Zehn Figuren passen nicht in eine Reihe. Der Schaukasten zeigt sie auf zwei Seiten (?tiere=2), jeweils mit der Eule.
+export const SEITEN = [['dino', 'hase', 'baer', 'igel', 'fuchs'], ['katze', 'eichhoernchen', 'frosch', 'maus']];
+export const ALLE = ['eule', ...SEITEN.flat()];
 const ARTEN = ['teller', 'becher', 'loeffel'];
 
 // Je Figur derselbe kurze Satz, damit man die Stimmen nebeneinander hört.
@@ -21,29 +22,32 @@ const LANG = 600000; // im Schaukasten wartet die Bühne lange auf die Hand
 export class Schaukasten {
   constructor(rahmen) {
     this.r = rahmen;
+    this.seite = new URLSearchParams(location.search).get('tiere') === '2' ? 1 : 0;
+    this.da = ['eule', ...SEITEN[this.seite]];
     this.b = rahmen.buehne;
     // Ein Papierknopf neben dem Ton öffnet die Liste der Vorführungen. So bleibt die Szene frei.
     this.leiste = document.createElement('div');
     this.leiste.id = 'schau';
     this.leiste.innerHTML = `<button class="papier" id="schauKnopf" aria-expanded="false">Zeigen</button>
-      <div id="schauListe" hidden>${Object.entries(TEILE).map(([id, name]) => `<button data-teil="${id}" aria-pressed="false">${name}</button>`).join('')}</div>`;
+      <div id="schauListe" hidden>${Object.entries(TEILE).map(([id, name]) => `<button data-teil="${id}" aria-pressed="false">${name}</button>`).join('')}<a href="?quer=buehne${this.seite ? '' : '&tiere=2'}">Andere Tiere</a></div>`;
     rahmen.wurzel.append(this.leiste);
     this.knopf = this.leiste.querySelector('#schauKnopf');
     this.liste = this.leiste.querySelector('#schauListe');
     this.knopf.onclick = () => this.klappe(this.liste.hidden);
-    for (const k of this.liste.children) k.onclick = () => this.zeige(k.dataset.teil);
+    for (const k of this.liste.querySelectorAll('button')) k.onclick = () => this.zeige(k.dataset.teil);
     this.baue();
     const gleich = new URLSearchParams(location.search).get('zeige');
     if (TEILE[gleich]) this.zeige(gleich);
   }
 
-  // Alle sechs Figuren in der Reihe, volle Tabletts und die Dose.
+  // Die Eule und die Tiere dieser Seite in der Reihe, volle Tabletts und die Dose.
   baue() {
     const b = this.b;
     b.zeigeStation(wiese);
     b.setzeFigur('eule', 'eule');
-    b.setzeFigur('dino', 'spieler');
-    GAESTE.forEach((g, i) => b.setzeFigur(g, i));
+    const [erstes, ...gaeste] = SEITEN[this.seite];
+    b.setzeFigur(erstes, 'spieler');
+    gaeste.forEach((g, i) => b.setzeFigur(g, i));
     for (const art of ARTEN) b.stelleVorrat(art, 6);
     b.stelleVorrat('keks', 12);
     if (FIGUREN.length !== ALLE.length) throw new Error('Der Schaukasten zeigt nicht alle Figuren.');
@@ -78,14 +82,14 @@ export class Schaukasten {
   // Erst sprechen alle der Reihe nach. Danach ist jede Figur ein Knopf: antippen, und sie spricht.
   async stimmen(noch) {
     const b = this.b;
-    for (const wer of ALLE) {
+    for (const wer of this.da) {
       if (!noch()) return;
       await this.spricht(wer);
       await warte(300);
     }
     b.stille();
     while (noch()) {
-      const wer = await b.tippe(ALLE.map((f) => ({ ort: f, wert: f })), { ms: LANG });
+      const wer = await b.tippe(this.da.map((f) => ({ ort: f, wert: f })), { ms: LANG });
       if (!noch() || typeof wer !== 'string') return;
       await this.spricht(wer);
     }
@@ -96,12 +100,12 @@ export class Schaukasten {
     for (const art of GESTEN) {
       if (!noch()) return;
       b.zeigeBlase('eule', GESTE_NAME[art]);
-      await Promise.all(ALLE.map((f) => b.geste(f, art)));
+      await Promise.all(this.da.map((f) => b.geste(f, art)));
       await warte(500);
     }
     b.zeigeBlase('eule', 'Hinschauen');
     for (const ziel of ['fuchs', 'vorrat:teller', null]) {
-      await Promise.all(ALLE.filter((f) => f !== ziel).map((f) => b.schaue(f, ziel)));
+      await Promise.all(this.da.filter((f) => f !== ziel).map((f) => b.schaue(f, ziel)));
       await warte(700);
     }
     b.stille();
@@ -116,14 +120,14 @@ export class Schaukasten {
       const stapel = [];
       for (let i = 0; i < (art === 'becher' ? 6 : 5); i += 1) stapel.push(await b.nimm('eule', art));
       await b.fliegeZu('eule', 'mitte');
-      for (const [i, d] of stapel.entries()) await b.lege(d, ALLE[i + 1] ? `platz:${ALLE[i + 1]}` : 'uebrig');
+      for (const [i, d] of stapel.entries()) await b.lege(d, this.da[i + 1] ? `platz:${this.da[i + 1]}` : 'uebrig');
       if (art === 'teller') await b.leuchte('platz:eule');
     }
     if (!noch()) return;
     await b.fliegeZu('eule', 'dose');
     await b.oeffne('dose');
     const kekse = [];
-    for (const wer of ['dino', 'hase', 'hase', 'baer', 'baer', 'baer']) {
+    for (const wer of [1, 2, 2, 3, 3, 3].map((i) => this.da[i])) {
       const k = await b.nimm('eule', 'keks');
       await b.lege(k, `platz:${wer}`);
       kekse.push(k);
@@ -164,7 +168,7 @@ export class Schaukasten {
   // Jede Figur und jedes Tablett antippen: Was getroffen ist, leuchtet. Daneben und Figuren zählen auch.
   async tippen(noch) {
     const b = this.b;
-    const ziele = [...ALLE.map((f) => `platz:${f}`), ...ARTEN.map((a) => `vorrat:${a}`), 'dose'];
+    const ziele = [...this.da.map((f) => `platz:${f}`), ...ARTEN.map((a) => `vorrat:${a}`), 'dose'];
     while (noch()) {
       const wahl = await b.tippe(ziele, { ms: LANG });
       if (!noch() || wahl == null) return;
@@ -182,7 +186,7 @@ export class Schaukasten {
     const liegt = [];
     while (noch()) {
       const quellen = [{ art: 'keks', von: 'dose' }, ...ARTEN.map((a) => ({ art: a, von: `vorrat:${a}` })), ...liegt];
-      const ziele = [...ALLE.map((f) => `platz:${f}`), ...ARTEN.map((a) => `vorrat:${a}`)];
+      const ziele = [...this.da.map((f) => `platz:${f}`), ...ARTEN.map((a) => `vorrat:${a}`)];
       const zug = await b.ziehe(quellen, ziele, { ms: LANG });
       if (!noch() || zug == null) return;
       if (zug.daneben || zug.figur) {

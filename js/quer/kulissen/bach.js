@@ -5,13 +5,16 @@
 // Die Figuren stehen oben am Ufer: Kiste, Treppe und Brücke liegen vor ihnen, so sehen sie, worüber sie reden.
 // Die Brücke liegt erhöht: Links führen vier Pfosten als Stufen hinauf, rechts vier hinunter. Das Geländer
 // steht hinten, damit die Figuren auf der Brücke es nicht verdecken.
+import { MASSSTAB } from '../figuren.js';
+import { SPIELER } from '../../besetzung.js';
 import { Q, BREITE, ausschnitte, kopfHoehe } from './kreuzung.js';
 import { himmel, blumen } from './teich.js';
 import { BILD, PFOSTEN, LATTE } from '../bachdinge.js';
 
 export { ausschnitte };
 const BODEN = 7.3, OBEN = 3.55, HOR = 1.5;
-const MASS = { eule: 0.56, dino: 0.7, hase: 0.76, baer: 0.72, igel: 0.64, fuchs: 0.7 };
+// Der Maßstab dieser Kulisse; wie groß ein Tier darin steht, sagt sein Profil (MASSSTAB).
+const MASS = (wer) => 0.7 * (MASSSTAB[wer] ?? 1);
 const UFER = [1.0, 2.6];
 // Die Brücke: von AB an LANG Felder lang. Ihr Boden liegt zwischen HINTEN und VORN, die Figuren stehen auf STEG.
 export const BRUECKE = { ab: 7.5, lang: 8, hinten: 5.3, vorn: 6.2, steg: 5.85 };
@@ -25,10 +28,10 @@ const ABLAGE = { x: 4.95, schritt: 0.9 };
 
 // Die Anordnung. bretter: so viele Bretter hat der Boden. latten: so viele Latten das Geländer.
 export function anordnung(gast = null, { bretter = 8, latten = 8 } = {}) {
-  const steh = (wer, feld) => ({ x: feld * Q, y: OBEN * Q, s: MASS[wer] ?? 0.7, t: { x: feld * Q, y: OBEN * Q } });
+  const steh = (wer, feld) => ({ x: feld * Q, y: OBEN * Q, s: MASS(wer), t: { x: feld * Q, y: OBEN * Q } });
   return {
     id: 'bach', q: Q, breite: BREITE * Q, hor: HOR * Q, bs: 0.5, vb: ausschnitte(1600, 720).nah.join(' '), bretter, latten,
-    eule: steh('eule', 4.2), spieler: steh('dino', UFER[0]), gaeste: [steh(gast, UFER[1])],
+    eule: steh('eule', 4.2), spieler: steh(SPIELER, UFER[0]), gaeste: [steh(gast, UFER[1])],
     aus: -9 * Q, rechts: 29 * Q,
   };
 }

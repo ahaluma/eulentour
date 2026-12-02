@@ -3,6 +3,7 @@
 // hier stehen nur die wenigen, die der Ablauf an jeder Station braucht.
 import { merkeSatz } from '../lernstand.js';
 import { figurName, anrede, gross, zahl, mehrere, menge, kekse, findeLaute } from '../sprache.js';
+import { WAHL } from '../besetzung.js';
 
 export const ALLGEMEIN = {
   'allgemein.jetztDu': ['Jetzt du.', 'Jetzt bist du dran.'],
@@ -62,7 +63,7 @@ export function fuelle(satz, werte = {}) {
 }
 
 // Wörter, die auch hinter dem Namen groß bleiben: Namen der Figuren und der Dinge.
-const NAMEN = new Set([...['eule', 'dino', 'hase', 'baer', 'igel', 'fuchs'].map(anrede), ...['teller', 'becher', 'loeffel', 'keks'].map(mehrere), 'Keks']);
+const NAMEN = new Set([...['eule', ...WAHL].map(anrede), ...['teller', 'becher', 'loeffel', 'keks'].map(mehrere), 'Keks']);
 
 // Setzt eine Anrede vorn an: „Mia, wie viele Teller brauchen wir?“ Das erste Wort wird klein, außer es
 // ist der Name einer Figur oder eines Dings.

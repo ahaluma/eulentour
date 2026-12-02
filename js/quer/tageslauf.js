@@ -1,9 +1,8 @@
 // Ein ganzer Tag im Neubau (docs/neubau.md, Abschnitt 8 und Paket Q5): Die Regeln aus js/tag.js treiben ihn,
 // die Kreuzung und die gebauten Stationen geben ihm das Bild. Gebaut sind die Kreuzung mit K1, das
 // Picknick und der Teich; alle anderen Schilder sind grau.
-import { SPIELER } from '../lernstand.js';
 import { beginneTag, angefangen, spieleTag } from '../tag.js';
-import { gaesteFuer, FIGUREN_NEUBAU } from '../tageszustand.js';
+import { gaesteFuer, gaesteNeubau } from '../tageszustand.js';
 import { spieleVorhaben } from '../skript/ablauf.js';
 import picknick, { VORHABEN as PK, SKRIPT as PK_SKRIPT } from '../stationen/picknick/verlauf.js';
 import kreuzung, { SKRIPT as K1_SKRIPT } from '../stationen/kreuzung/K1.js';
@@ -24,8 +23,8 @@ export const OHNE_GAST = 0.25;
 export function tagFuerNeubau(stand, jetzt, zufall) {
   const tag = beginneTag(stand, jetzt, zufall);
   if (!tag.neubau) {
-    const gast = gaesteFuer(3, SPIELER, zufall, FIGUREN_NEUBAU)[0] ?? 'hase';
-    Object.assign(tag, { neubau: true, gaeste: zufall() < OHNE_GAST ? [] : [gast], anlass: null });
+    const ich = stand.profil?.figur ?? 'dino', gast = gaesteFuer(3, ich, zufall, gaesteNeubau(ich))[0];
+    Object.assign(tag, { neubau: true, gaeste: zufall() < OHNE_GAST || !gast ? [] : [gast], anlass: null });
   }
   return tag;
 }

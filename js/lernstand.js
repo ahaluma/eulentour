@@ -1,6 +1,8 @@
 // Lernstand: Was ein Kind sicher kann, was in Übung ist und was gemeistert ist.
 // Reine Rechenregeln ohne Bildschirm und ohne Speicher (docs/bauplan.md, Abschnitt 4).
 
+import { TIERE } from './besetzung.js';
+
 export const VERSION = 2;
 export const TAG = 24 * 60 * 60 * 1000;
 export const STUNDE = 60 * 60 * 1000;
@@ -95,15 +97,16 @@ export function neuerStand(profil) {
 // keine Migration: Ein Stand mit anderer Version gilt für den Neubau als „kein Stand“ (istNeubauStand).
 // Das alte Spiel bleibt bis Paket Q12 bei VERSION 2 und zieheUm.
 export const VERSION_NEUBAU = 3;
-export const SPIELER = 'dino';
+export { SPIELER } from './besetzung.js';
 export const BEWEGUNGEN = ['tippen', 'ziehen', 'karten', 'daumen', 'weiter'];
 
-export function leererStand(name, { alter = null, angelegt = null } = {}) {
+export function leererStand(name, { alter = null, angelegt = null, tier = 'dino' } = {}) {
+  if (!TIERE[tier]) throw new Error(`Dieses Tier steht nicht zur Wahl: ${tier}`);
   const sauber = typeof name === 'string' ? name.trim() : '';
   if (!sauber) throw new Error('Der Lernstand braucht den Namen des Spielers.');
   return {
     version: VERSION_NEUBAU,
-    profil: { name: sauber, figur: SPIELER, alter, angelegt, eingestuft: false, gezeigt: { schritte: {}, bewegungen: {} } },
+    profil: { name: sauber, figur: tier, alter, angelegt, eingestuft: false, gezeigt: { schritte: {}, bewegungen: {} } },
     saetze: {},
     sitzungen: [], stand: {}, tag: null, welt: neueWelt(),
   };

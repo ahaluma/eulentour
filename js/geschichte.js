@@ -10,6 +10,8 @@
 // Wer nur auf den Gast achtet, findet das Muster nach etwa zehn Besuchen; beide zusammen sind schwer.
 // Die Reihenfolgen sind für jedes Kind anders gemischt. Schluss und Satzform sind Zufall.
 
+import { TIERE } from './besetzung.js';
+
 // Gast: Name mit Artikel (wer), im vierten Fall (wen) und das Fürwort dazu. Der Gast ist nie die Figur des Kindes.
 export const GAESTE = {
   baer: ['der Bär', 'den Bären', 'er'],
@@ -20,14 +22,9 @@ export const GAESTE = {
   roboter: ['der Roboter', 'den Roboter', 'er'],
 };
 
-// Die Gäste des Neubaus (docs/neubau.md, Abschnitt 7). Der Spieler ist dort immer der Dino. Das alte Spiel
+// Die Tiere des Neubaus (docs/tierprofile.md): Eines ist der Spieler, die anderen kommen als Gast. Das alte Spiel
 // behält bis Paket Q12 seine Liste oben.
-export const GAESTE_NEUBAU = {
-  hase: GAESTE.hase,
-  baer: GAESTE.baer,
-  igel: ['der Igel', 'den Igel', 'er'],
-  fuchs: ['der Fuchs', 'den Fuchs', 'er'],
-};
+export const GAESTE_NEUBAU = Object.fromEntries(Object.entries(TIERE).map(([t, p]) => [t, [p.name[0], p.name[1], p.name[3]]]));
 const ALLE_GAESTE = { ...GAESTE, ...GAESTE_NEUBAU };
 
 // Die Bausteine jedes Orts. Die Engine darunter ist für alle Orte dieselbe; ein neuer Ort oder ein neuer

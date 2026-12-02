@@ -132,7 +132,7 @@ test('Orte: Sitz, Platz, Vorrat, Dose und Dinge haben feste Stellen', () => {
   const hase = b.ort('hase');
   assert.ok(hase.x === 900 && hase.y < 722 && hase.ry > 40, 'der Name einer Figur meint ihren Körper');
   assert.throws(() => b.ort('mond'), /Unbekannter Ort/);
-  assert.throws(() => b.ort('sitz:katze'));
+  assert.throws(() => b.ort('sitz:einhorn'));
 });
 
 test('Kekse liegen nebeneinander auf dem Teller, und Übriges reiht sich am Rand', () => {
@@ -221,7 +221,7 @@ test('Jede Figur spricht mit ihren Werten aus STIMMEN und alle mit derselben Sti
   }
   assert.deepEqual(s.protokoll.map((p) => p.figur), FIGUREN);
   assert.throws(() => s.sprich(undefined, 'Hallo.'), /Keine Stimme/);
-  assert.throws(() => s.sprich('katze', 'Hallo.'), /Keine Stimme/);
+  assert.throws(() => s.sprich('einhorn', 'Hallo.'), /Keine Stimme/);
 });
 
 test('?stumm, Ton aus und der schnelle Lauf sprechen nicht, schreiben aber mit', async () => {
@@ -243,8 +243,8 @@ test('?stumm, Ton aus und der schnelle Lauf sprechen nicht, schreiben aber mit',
 // ---------- Schalter, Start, Schaukasten
 
 test('Die Schalter der Adresse: ?quer, ?schnell, ?seed, ?stumm', () => {
-  assert.deepEqual(schalter('?quer'), { quer: '', schnell: false, tempo: 1, stumm: false, geduld: false, seed: null, stelle: null, frage: null, gaeste: null, ohneGast: false });
-  assert.deepEqual(schalter('?quer=buehne&schnell&seed=7&stumm'), { quer: 'buehne', schnell: true, tempo: 0.03, stumm: true, geduld: false, seed: 7, stelle: null, frage: null, gaeste: null, ohneGast: false });
+  assert.deepEqual(schalter('?quer'), { quer: '', schnell: false, tempo: 1, stumm: false, geduld: false, seed: null, stelle: null, frage: null, gaeste: null, ohneGast: false, gast: null });
+  assert.deepEqual(schalter('?quer=buehne&schnell&seed=7&stumm'), { quer: 'buehne', schnell: true, tempo: 0.03, stumm: true, geduld: false, seed: 7, stelle: null, frage: null, gaeste: null, ohneGast: false, gast: null });
   assert.deepEqual([schalter('?quer=P1&stelle=P1.becher&frage=Z8·Pr').stelle, schalter('?quer=P1&stelle=P1.becher&frage=Z8·Pr').frage], ['P1.becher', 'Z8·Pr']);
   assert.equal(schalter('').quer, null);
   const a = zufallMit(7), b = zufallMit(7), c = zufallMit(8);

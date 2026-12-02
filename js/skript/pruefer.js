@@ -2,11 +2,12 @@
 // (eine Figur je Zeile, keine leere Reaktion, erst sehen und dann sagen) sieht man erst beim Laufen: Die
 // erzwingt spieleVorhaben in js/skript/ablauf.js. Hier steht, was man am Skript selbst ablesen kann.
 import { FIGUREN_NEUBAU } from '../tageszustand.js';
+import { SPIELER } from '../besetzung.js';
 import { ALLGEMEIN, pruefeSaetze } from './saetze.js';
 import { alleZeilen, lagenFuer } from './ablauf.js';
 
 export const ANTWORTARTEN = ['karten', 'daumen', 'tippen', 'ziehen', 'ziehenBisWeiter'];
-const WER = ['eule', ...FIGUREN_NEUBAU, 'ereignis'];
+const WER = ['eule', SPIELER, ...FIGUREN_NEUBAU, 'ereignis'];
 const SCHLUESSEL = /^[\p{L}\p{N}]+(\.[\p{L}\p{N}]+)+$/u;
 const FELDER_ZEILE = ['nr', 'wer', 'wenn', 'tu', 'sagt', 'mit', 'bild', 'reaktion', 'danach', 'handgriff'];
 const FELDER_STELLE = ['nr', 'stelle', 'wenn', 'kannGast', 'frei', 'frage', 'davor', 'bitte', 'eule', 'vormachen', 'gast', 'zug', 'mitFolge', 'nochmal', 'a', 'b', 'c', 'd', 'e', 'danach'];
