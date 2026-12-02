@@ -138,7 +138,7 @@ test('Orte: Sitz, Platz, Vorrat, Dose und Dinge haben feste Stellen', () => {
 test('Kekse liegen nebeneinander auf dem Teller, und Übriges reiht sich am Rand', () => {
   const { b } = buehneOhneBild();
   const erster = b.ort('platz:hase:keks');
-  b.kekse.hase = 1;
+  b.aufTeller.hase = [{ dataset: { nr: erster.nr } }];
   const zweiter = b.ort('platz:hase:keks');
   assert.notDeepEqual([erster.x, erster.y], [zweiter.x, zweiter.y]);
   assert.ok(Math.abs(erster.x - 900) <= 30 && Math.abs(zweiter.x - 900) <= 30);
@@ -305,7 +305,7 @@ test('Keine Datei des Neubaus hat mehr als 600 Zeilen, und der Zufall kommt nie 
 
 test('Die Attrappe hat genau die Methoden der Bühne', () => {
   const a = attrappeQuer();
-  assert.equal(SCHNITTSTELLE.length, 26);
+  assert.equal(SCHNITTSTELLE.length, 29);
   for (const m of SCHNITTSTELLE) {
     assert.equal(typeof Buehne.prototype[m], 'function', `Bühne: ${m}`);
     assert.equal(typeof a[m], 'function', `Attrappe: ${m}`);

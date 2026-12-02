@@ -105,7 +105,7 @@ export default {
           await nimm(b, lage, 'keks', lage.da.length);
         },
         sagt: 'wiese.einerJeden',
-        reaktion: (b, lage) => alle(gaesteDa(lage), (g) => b.schaue(g, 'eule')),
+        reaktion: (b, lage) => alle([SPIELER, ...gaesteDa(lage)], (g) => b.schaue(g, 'eule')),
         danach: (lage) => { lage.doseOffen = true; },
       },
       {

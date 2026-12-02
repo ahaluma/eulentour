@@ -44,7 +44,7 @@ const AM_TISCH = [...GAESTE, 'dino', 'eule'];
 // ---------- Skript-Prüfer und Sätze
 
 test('P1 und der Rahmen der Wiese bestehen den Skript-Prüfer', () => {
-  assert.deepEqual([...GEBAUT], ['P1']);
+  assert.ok(GEBAUT.has('P1'));
   for (const r of alleRahmen()) assert.deepEqual(pruefeRahmen(r), []);
   for (const s of alleSkripte()) assert.deepEqual(pruefeSkript(s, { rahmen: rahmenVon(inhalt.vorhaben[s.id].platz), inhalt }), []);
   assert.throws(() => skript('P9'), /kein Skript/);
@@ -98,7 +98,7 @@ test('Grundverlauf: Ohne jede Berührung läuft der Besuch von der Ankunft bis z
     assert.deepEqual(x.b.liegtAuf(`platz:${p}`).map((d) => d.art).sort(), p === 'dino' ? ['becher', 'teller'] : ['becher', 'loeffel', 'teller'], p);
   }
   assert.deepEqual(x.b.liegtAuf(LINKS).map((d) => d.art), ['loeffel']);
-  assert.deepEqual(x.b.vorrat, { teller: 3, becher: 3, loeffel: 3, keks: 7 });
+  assert.deepEqual(x.b.vorrat, { teller: 3, becher: 3, loeffel: 3, keks: 85 });
   assert.equal(x.b.offen.dose, true);
   // Jede Figur spricht mit ihrer Stimme, und kein Satz enthält einen Laut.
   assert.deepEqual([...new Set(x.b.gesprochen.map((g) => g.figur))].sort(), ['eule', 'hase']);

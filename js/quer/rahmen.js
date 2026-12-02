@@ -181,6 +181,7 @@ export class Rahmen {
     const r = rollen(inhalt, stand, tag, vorhaben, { zufall: this.zufall, gebaut: GEBAUT });
     const schritt = vorhaben.schritte.find((x) => x.id === this.s.stelle);
     if (!schritt) return r;
+    stand.profil.eingestuft = true; // wer eine Stelle ausprobiert, überspringt den Vorspann der Einstufung
     const frage = schritt.fragen.includes(this.s.frage) ? this.s.frage : schritt.fragen[0];
     const [id, perspektive] = frage.split('·'), f = inhalt.faehigkeit[id];
     const eigen = {

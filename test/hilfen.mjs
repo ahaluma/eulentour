@@ -154,7 +154,7 @@ import { FIG } from '../js/quer/figuren.js';
 export function attrappeQuer(antworten = []) {
   const offen = [...antworten];
   const b = {
-    protokoll: [], gesprochen: [], wo: {}, sitz: {}, dinge: [], vorrat: {}, offen: {}, station: null, blase: null, antwortfeld: null,
+    protokoll: [], gesprochen: [], wo: {}, sitz: {}, dinge: [], vorrat: {}, offen: {}, zugedeckt: {}, station: null, blase: null, antwortfeld: null,
     rufe: (m) => b.protokoll.filter((p) => p.m === m).map((p) => p.a),
     liegtAuf: (ort) => b.dinge.filter((d) => d.ort === ort && !d.traeger),
     restAntworten: () => offen.length,
@@ -226,6 +226,10 @@ export function attrappeQuer(antworten = []) {
       ding.heim = ding.traeger ? ding.heim : ding.ort;
       ding.traeger = null;
       ding.ort = ort;
+      if (ort === 'dose' && ding.art === 'keks') {
+        b.vorrat.keks += 1;
+        b.dinge = b.dinge.filter((d) => d !== ding);
+      }
       if (typeof ort === 'string' && ort.startsWith('vorrat:')) b.vorrat[ort.split(':')[1]] = (b.vorrat[ort.split(':')[1]] ?? 0) + 1;
     },
     rutscheZurueck(ding) {
@@ -233,10 +237,15 @@ export function attrappeQuer(antworten = []) {
       ding.traeger = null;
     },
     leuchte() {},
-    iss(wer) {
+    iss(wer, n = Infinity) {
       figur(wer);
-      b.dinge = b.dinge.filter((d) => !(d.art === 'keks' && d.ort === `platz:${wer}` && !d.traeger));
+      const da = b.dinge.filter((d) => d.art === 'keks' && d.ort === `platz:${wer}` && !d.traeger);
+      const weg = da.slice(Math.max(0, da.length - n));
+      b.dinge = b.dinge.filter((d) => !weg.includes(d));
     },
+    decke(ort, zu = true) { b.zugedeckt[ort] = zu; },
+    husche() {},
+    zeigeBild(wer) { figur(wer); },
     oeffne(behaelter, auf = true) {
       if (!(behaelter in b.offen)) throw new Error(`Kein Behälter: ${behaelter}`);
       b.offen[behaelter] = auf;

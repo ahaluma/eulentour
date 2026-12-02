@@ -26,7 +26,7 @@ export function dingBild(art, i = 0) {
 export const DING_MASS = { teller: [54, 24], becher: [20, 26], loeffel: [30, 16], keks: [18, 18] };
 
 // Wo die Kekse auf einem Teller liegen, der Reihe nach.
-export const KEKS_ORT = [[-22, -2], [0, -2], [22, -2], [-11, -14], [11, -14], [0, -26], [-22, -26], [22, -26]];
+export const KEKS_ORT = [[-22, -2], [0, -2], [22, -2], [-11, -14], [11, -14], [0, -26], [-22, -26], [22, -26], [-11, -38], [11, -38]];
 
 // ---------- Tabletts im Vorrat
 
@@ -108,3 +108,11 @@ export const zahlBild = (n) => `<text y="18" text-anchor="middle" font-family="F
 export const daumenBild = (hoch) => `<g transform="scale(.42)"><circle r="${KNOPF_RADIUS}" fill="${hoch ? FARBEN.passt : FARBEN.passtNicht}"/><g${hoch ? '' : ' transform="rotate(180)"'}>${DAUMEN_ZEICHEN}</g></g>`;
 export const dingImBild = (art, ohne = false) => `<g transform="scale(1.4)">${dingBild(art)}${ohne ? `<path d="M-18 -18 L18 18" stroke="${FARBEN.passtNicht}" stroke-width="6" stroke-linecap="round"/>` : ''}</g>`;
 export const punkte3 = '<g fill="#8a7a66"><circle class="punkt" cx="-24" cy="2" r="8"/><circle class="punkt" cx="0" cy="2" r="8"/><circle class="punkt" cx="24" cy="2" r="8"/></g>';
+
+// Ein Würfelbild für vier bis sechs, so wie die Eule es mit den Federn zeigt: Punkte in fester Anordnung.
+const WUERFEL = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
+export const wuerfelBild = (n) => `<g fill="${FARBEN.tinte}">${(WUERFEL[n] ?? []).map(([x, y]) => `<circle cx="${x * 22}" cy="${y * 22}" r="9"/>`).join('')}</g>`;
+
+// Die Serviette, die einen Teller zudeckt, und die Maus Krümel.
+export const servietteBild = '<g transform="rotate(-4)"><rect x="-52" y="-58" width="104" height="72" rx="8" fill="#fffdf8" stroke="#d9cbb3" stroke-width="3"/><path d="M-52 -34 H52 M-52 -10 H52" stroke="#e58a8a" stroke-width="5" opacity=".7"/></g>';
+export const mausBild = '<g transform="scale(.6)"><path d="M34 12 q34 6 30 -22" fill="none" stroke="#B7A7A0" stroke-width="5" stroke-linecap="round"/><ellipse cx="0" cy="6" rx="40" ry="26" fill="#9A8F8B"/><circle cx="-12" cy="-22" r="13" fill="#9A8F8B"/><circle cx="-12" cy="-22" r="7" fill="#F5A3B5"/><circle cx="-34" cy="-18" r="13" fill="#9A8F8B"/><circle cx="-34" cy="-18" r="7" fill="#F5A3B5"/><circle cx="-26" cy="2" r="5" fill="#2b1a10"/><circle cx="-41" cy="12" r="4.5" fill="#F27FA8"/></g>';

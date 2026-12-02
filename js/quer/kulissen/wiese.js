@@ -5,7 +5,7 @@
 //   vb       der sichtbare Ausschnitt der Szene
 //   eule, spieler, gaeste   Sitz (x, y, s) und davor der Platz für Dinge (t)
 //   vorrat   Mitte der Tabletts, dose die Keksdose, mitte dorthin trägt die Eule, uebrig Platz für Übriges
-//   aus      so weit rechts wartet, wer noch nicht da ist
+//   aus      so weit rechts wartet, wer noch nicht da ist; extra: zwei Plätze für Teller, die niemandem gehören
 export const LAYOUT = {
   id: 'wiese', vb: '300 400 1400 590', breite: 1700, hor: 545,
   eule: { x: 500, y: 722, s: 0.6, t: { x: 500, y: 772 } },
@@ -13,7 +13,7 @@ export const LAYOUT = {
   gaeste: [900, 1100, 1300, 1500].map((x) => ({ x, y: 722, s: 0.7, t: { x, y: 772 } })),
   kissen: { x: 700, y: 724, s: 0.62 },
   vorrat: { x: 1000, y: 962, s: 0.9 }, dose: { x: 1000, y: 852 }, mitte: { x: 1000, y: 700 },
-  uebrig: { x: 1290, y: 950, dx: 28 }, aus: 1950,
+  uebrig: { x: 1290, y: 950, dx: 28 }, aus: 1950, extra: [[590, 846], [770, 846]],
   decke: [[410, 722], [1590, 722], [1625, 868], [375, 868]],
   baum: { x: 340, y: 600, s: 0.6 }, sonne: { x: 1580, y: 450, r: 36 }, schorle: { x: 352, y: 800 }, falter: { x: 1380, y: 480 },
   huegel: ['M-600 480 Q260 400 540 450 T1080 430 T2200 450 V600 H-600Z', 'M-600 520 Q330 470 700 510 T2200 500 V620 H-600Z'],

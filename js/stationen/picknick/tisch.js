@@ -4,7 +4,7 @@ import { SPIELER } from '../../lernstand.js';
 
 export const GESCHIRR = ['teller', 'becher', 'loeffel'];
 export const VORRAT = 8; // so viel steht von jeder Sorte auf dem Tablett: für fünf am Tisch und einige mehr
-export const KEKSE = 12;
+export const KEKSE = 90; // die Dose ist tief: Sie wird in keinem Besuch leer
 
 // Wer am Tisch sitzt, in der Reihenfolge, in der bedient wird: erst die Gäste, dann der Spieler, zuletzt
 // die Eule selbst. Am Tisch sitzen nie mehr, als der Zahlenraum erlaubt.
