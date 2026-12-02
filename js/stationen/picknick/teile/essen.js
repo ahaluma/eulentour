@@ -1,24 +1,8 @@
-// Teil 7 des Verlaufs: einigen und essen. Davor steht in Paket Q3 die Kurzform des Teilens: Die Eule
-// verteilt reihum, ohne Fragen. Teil 4 bis 6 (erste Frage, der Spieler verteilt, Gespräch) kommen mit Q4.
+// Teil 7 des Verlaufs: einigen und essen. Welche Einigung passt, steht nach Teil 6 fest
+// (js/stationen/picknick/teile/reden.js).
 import { SPIELER } from '../../../lernstand.js';
-import { griff, anzahl, stuecke, legeStueck, nimmStueck, einigenErlaubt, waehleFassung } from '../besuch.js';
-import { zahlwort } from '../../../skript/saetze.js';
+import { griff, anzahl, nimmStueck, wieViele } from '../besuch.js';
 import { fassungen, still, teil } from './bau.js';
-
-// Reihum je ein Stück auf jeden Teller, solange es für alle reicht. Was dann noch liegt, bleibt als Rest.
-async function verteileReihum(b, lage) {
-  const { da } = lage.pk;
-  await b.geste('eule', 'winken');
-  while (anzahl(lage, 'tablett') >= da.length && da.every((wer) => anzahl(lage, wer) < 10)) {
-    for (const wer of da) await legeStueck(b, lage, stuecke(lage, 'tablett').at(-1), wer);
-  }
-}
-
-export const teilen = teil('teilen', [{
-  ...still('E', verteileReihum, { reaktion: (b) => b.schaue(SPIELER, `teller:${SPIELER}`) }),
-  // Jetzt steht fest, worüber man sich einigt.
-  danach: (lage) => { lage.pk.fassung.einigen = waehleFassung(lage.pk.merk, 'einigen', einigenErlaubt(lage), lage.pk.zufall); },
-}]);
 
 // Wer isst, wischt sich danach mit dem Papiertuch ab und legt es zerknüllt auf die Decke.
 async function iss(b, lage, wer) {
@@ -41,9 +25,15 @@ const hat = (wer) => (lage) => anzahl(lage, wer === 'G' ? lage.pk.gast : SPIELER
 
 export const essen = teil('essen', [
   ...fassungen('einigen', {
-    A: [{ wer: 'G', ohne: 'E', mit: (lage) => ({ n: hat('S')(lage) }) }, { wer: 'S' }],
-    B: [{ wer: 'G', mit: (lage) => ({ n: hat('G')(lage), m: zahlwort(hat('S')(lage)) }) }, { wer: 'S' }],
-    C: [{ wer: 'E', mit: (lage) => ({ m: zahlwort(hat('S')(lage)) }) }, { wer: 'G' }],
+    A: [{ wer: 'G', ohne: 'E', mit: (lage) => ({ n: wieViele(lage, hat('S')(lage)) }) }, { wer: 'S' }],
+    // Wer weniger hat, ist zufrieden; wer mehr hat, bedankt sich.
+    B: [{ wer: (lage) => lage.pk.einig.wenig, mit: (lage) => ({ n: wieViele(lage, anzahl(lage, lage.pk.einig.wenig)), m: wieViele(lage, anzahl(lage, lage.pk.einig.viel)) }) }, { wer: (lage) => lage.pk.einig.viel }],
+    // „Gestern“ nur, wenn der letzte Besuch am vorigen Tag war und der Spieler damals weniger hatte; sonst „Letztes Mal“.
+    C: [
+      { wer: 'E', wenn: (lage) => lage.pk.einig.damals === 'gestern', mit: (lage) => ({ m: wieViele(lage, hat('S')(lage)) }) },
+      { wer: 'E', satz: 'einigen.C1b', wenn: (lage) => lage.pk.einig.damals === 'letztesMal', mit: (lage) => ({ m: wieViele(lage, hat('S')(lage)) }) },
+      { wer: 'G', satz: 'einigen.C2' },
+    ],
     D: [{ wer: 'E' }, { wer: 'S' }],
   }),
   ...fassungen('appetit', { A: [{ wer: 'E' }], B: [{ wer: 'E' }], C: [{ wer: 'G', ohne: 'S' }] }),

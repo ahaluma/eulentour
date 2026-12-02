@@ -60,8 +60,8 @@ test('Die drei Tabletts stehen nebeneinander um die Mitte des Vorrats: 160, 120 
 });
 
 test('Karten zeigen für 0 bis 10 so viele Punkte wie die Zahl', () => {
-  for (let n = 0; n <= 10; n += 1) assert.equal((D.punkteBild(n).match(/<circle/g) ?? []).length, n, String(n));
-  assert.throws(() => D.punkteBild(11));
+  for (let n = 0; n <= 20; n += 1) assert.equal((D.punkteBild(n).match(/<circle/g) ?? []).length, n, String(n));
+  assert.throws(() => D.punkteBild(21));
 });
 
 test('Passt, passt nicht und weiter: rund, gleich groß, in den Farben des bisherigen Spiels, kein Rot', async () => {

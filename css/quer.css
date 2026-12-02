@@ -28,6 +28,9 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 #szene[data-station=picknick]~#antwortfeld{top:auto;bottom:0;left:0;right:0;width:auto;height:var(--leiste,60px);align-items:center;padding:0 calc(var(--rand-r) + 120px) 0 calc(var(--rand-l) + 60px);--knopf:calc(var(--leiste,60px) - 8px)}
 #szene[data-station=picknick]~#blase{top:auto;bottom:6px;left:calc(var(--rand-l) + 60px);width:auto;max-width:44%;min-height:0;padding:5px 14px;font-size:15px;border-radius:16px}
 #szene[data-station=picknick]~#blase .wer{width:28px;height:28px}
+/* Die Zahlenkarten liegen quer in der Leiste: links das Punktbild, rechts die Ziffer. So verdecken sie keinen Platz. */
+#szene[data-station=picknick]~#antwortfeld .karte{--hoch:calc(var(--leiste,60px) - 11px);height:var(--hoch);width:auto;grid-template-rows:none;grid-template-columns:auto auto;gap:calc(var(--hoch)*.12);padding:0 calc(var(--hoch)*.22);margin-bottom:5px;border-radius:calc(var(--hoch)*.3);font-size:calc(var(--hoch)*.5)}
+#szene[data-station=picknick]~#antwortfeld .karte svg{height:calc(var(--hoch) - 12px);width:calc((var(--hoch) - 12px)*1.2)}
 .sprechblase{animation:blasauf .18s ease-out}
 @keyframes blasauf{from{opacity:0}}
 #antworten{display:flex;justify-content:center;align-items:center;gap:clamp(8px,1.4vw,16px);pointer-events:auto}

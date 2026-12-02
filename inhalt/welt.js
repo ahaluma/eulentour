@@ -67,8 +67,33 @@ export default {
     },
 
     // ——— Picknickwiese ———
+    // Das Picknick nach dem freigegebenen Verlauf (docs/picknick-verlauf.md, docs/neubau.md Abschnitt 13).
+    // Im Neubau ersetzt es P1, P2a bis P2d und P4. Die tragen „alt“: Der Neubau spielt sie nicht mehr, der
+    // alte Prototyp (?welt) bis Paket Q12 schon. PK trägt „neu“ und hat nur im Neubau ein Skript.
+    // sekunden: so lange dauert der Besuch ohne die Fragen. Offen ist, welche Stationen die Fragen
+    // übernehmen, die nur das alte Picknick hatte (docs/neubau.md, Offene Punkte).
     {
-      id: 'P1', name: 'Decken für alle', platz: 'picknick', gewand: 'P1', zwilling: ['H1'],
+      id: 'PK', name: 'Picknick', platz: 'picknick', gewand: 'picknick', zwilling: ['H1'], neu: true,
+      raeume: [3, 5, 10], gaeste: [0, 1], sekunden: 150,
+      anlass: ['Ich habe etwas Leckeres dabei. Wir machen Picknick.', 'Auf der Wiese ist Platz für unsere Decke.'],
+      eltern: {
+        satz: 'Beim Picknick verteilt Ihr Kind selbst und spricht darüber, wer wie viele hat.',
+        vorschlag: 'Lassen Sie Ihr Kind beim Essen austeilen und fragen Sie: „Hat jeder gleich viele?“',
+      },
+      schritte: [
+        { id: 'PK.menge', was: 'Auf dem Tablett liegen zehn bis zwanzig Stück. Wie viele sind das?', fragen: ['Z21·Ma', 'Z3·Ma', 'Z4·Ma', 'Z6·Er'], baustein: 'verteilen' },
+        { id: 'PK.teller', was: 'Wie viele liegen auf einem Teller?', fragen: ['Z3·Ma', 'Z3·Pr', 'Z4·Ma', 'Z4·Pr', 'Z6·Er', 'Z6·Pr', 'Z6·An'], baustein: 'verteilen' },
+        { id: 'PK.rest', was: 'Wie viele liegen noch auf dem Tablett?', fragen: ['Z3·Ma', 'Z3·Pr', 'Z4·Ma', 'Z4·Pr', 'Z6·Er', 'Z6·Pr', 'Z21·Ma', 'Z21·Pr'], baustein: 'verteilen' },
+        { id: 'PK.mehr', was: 'Wer hat mehr? Haben alle gleich viele?', fragen: ['Z1·Er', 'Z1·Pr', 'Z8·Er', 'Z8·Pr'], baustein: 'nebeneinander' },
+        { id: 'PK.geben', was: 'Einer bekommt eines oder zwei dazu. Wie viele hat er dann?', fragen: ['Z5·Ma', 'Z9·Ma', 'Z9·Er', 'Z9·Vo', 'Z17·Er'], baustein: 'verteilen' },
+        { id: 'PK.gleich', was: 'Die Stücke liegen anders auf dem Teller. Es sind nicht mehr geworden.', fragen: ['Z7·Pr'], baustein: 'verteilen' },
+        { id: 'PK.gerecht', was: 'Bekommt jeder gleich viele? Wie viele bleiben übrig?', fragen: ['Z12·Pr', 'Z12·An'], baustein: 'verteilen' },
+      ],
+      offen: [{ id: 'PK.verteilen', satz: 'Wer bekommt wie viele?' }],
+      ende: 'weitergehen',
+    },
+    {
+      id: 'P1', name: 'Decken für alle', platz: 'picknick', gewand: 'P1', zwilling: ['H1'], alt: true,
       raeume: [3, 5], gaeste: [1, 4],
       anlass: ['{Gaeste} haben Hunger. Alle brauchen einen Teller.', '{Gast} hat Geburtstag. Wir decken festlich.'],
       reihenfolgen: [
@@ -91,7 +116,7 @@ export default {
       ende: 'essen',
     },
     {
-      id: 'P2a', name: 'Kekse für alle', platz: 'picknick', gewand: 'kekse', zwilling: ['H1'],
+      id: 'P2a', name: 'Kekse für alle', platz: 'picknick', gewand: 'kekse', zwilling: ['H1'], alt: true,
       raeume: [3, 5, 10], gaeste: [0, 4],
       anlass: ['Der Korb ist voll Kekse. Jeder soll etwas bekommen.', 'Ich habe so einen Hunger. Und der Korb ist voll.'],
       reihenfolgen: [
@@ -114,7 +139,7 @@ export default {
       ende: 'essen',
     },
     {
-      id: 'P2b', name: 'Naschen und Nachschub', platz: 'picknick', gewand: 'kekse', zwilling: ['H1'],
+      id: 'P2b', name: 'Naschen und Nachschub', platz: 'picknick', gewand: 'kekse', zwilling: ['H1'], alt: true,
       raeume: [3, 5, 10], gaeste: [0, 4],
       anlass: ['Ich nasche ein bisschen. Zum Glück gibt es Nachschub.', 'Die Keksdose hat einen Deckel. Da ist Nachschub drin.'],
       reihenfolgen: [
@@ -135,7 +160,7 @@ export default {
       ende: 'essen',
     },
     {
-      id: 'P2c', name: 'Kekse vor Krümel verstecken', platz: 'picknick', gewand: 'kekse', zwilling: ['H1'],
+      id: 'P2c', name: 'Kekse vor Krümel verstecken', platz: 'picknick', gewand: 'kekse', zwilling: ['H1'], alt: true,
       raeume: [3, 5, 10], gaeste: [0, 4],
       anlass: ['Die Maus Krümel schleicht um die Decke. Schnell, unter die Serviette!', 'Ich glaube, Krümel hat Hunger. Wir verstecken die Kekse.'],
       reihenfolgen: [
@@ -156,7 +181,7 @@ export default {
       ende: 'essen',
     },
     {
-      id: 'P2d', name: 'Zwei Teller für später', platz: 'picknick', gewand: 'kekse', zwilling: ['H1'],
+      id: 'P2d', name: 'Zwei Teller für später', platz: 'picknick', gewand: 'kekse', zwilling: ['H1'], alt: true,
       raeume: [3, 5, 10], gaeste: [0, 4],
       anlass: ['Gleich kommen noch zwei Freunde. Wir legen Kekse für sie zurück.', 'Zwei Freunde kommen später. Jeder bekommt einen Teller.'],
       reihenfolgen: [
@@ -197,7 +222,7 @@ export default {
       ende: 'trinken',
     },
     {
-      id: 'P4', name: 'Aufräumen', platz: 'picknick', gewand: 'P4', zwilling: ['H2'],
+      id: 'P4', name: 'Aufräumen', platz: 'picknick', gewand: 'P4', zwilling: ['H2'], alt: true,
       gaeste: [1, 4],
       anlass: ['Wir haben gegessen. Jetzt packt jeder seinen Rucksack.', 'Gleich gehen wir weiter. Alles muss in die Rucksäcke.'],
       reihenfolgen: [
@@ -441,7 +466,7 @@ export default {
 
     // ——— Zuhause ———
     {
-      id: 'H1', name: 'Essen zu Hause', platz: 'zuhause', gewand: 'H1', zwilling: ['P1', 'P2a', 'P2b', 'P2c', 'P2d'],
+      id: 'H1', name: 'Essen zu Hause', platz: 'zuhause', gewand: 'H1', zwilling: ['P1', 'P2a', 'P2b', 'P2c', 'P2d', 'PK'],
       raeume: [3, 5], gaeste: [1, 4],
       anlass: ['Es gibt Mittagessen. {Gaeste} essen mit.', 'Heute gibt es Kuchen. {Gast} kommt zu Besuch.'],
       reihenfolgen: [

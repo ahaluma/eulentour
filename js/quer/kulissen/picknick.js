@@ -92,6 +92,13 @@ export function ort(o, b) {
   const L = b.L, [a, wer, nr] = String(o).split(':'), sitz = b.sitz[wer];
   const platz = (t, i, rx = Q / 2) => ({ x: t.x + ((i % 5) + 0.5) * Q, y: t.y + (Math.floor(i / 5) + 0.5) * Q, rx, ry: rx });
   if (a === 'teller') return nr == null ? { x: L.teller[sitz].x + 2.5 * Q, y: L.teller[sitz].y + Q, rx: 2.5 * Q, ry: Q } : platz(L.teller[sitz], Number(nr));
+  // Zum Vergleichen rücken zwei Teller übereinander auf das leere Tablett: 'vergleich:0' oben, 'vergleich:1' unten.
+  if (a === 'vergleich') {
+    const t = { x: L.tablett.x, y: L.tablett.y + Number(wer) * 2 * Q };
+    return nr == null ? { x: t.x + 2.5 * Q, y: t.y + Q, rx: 2.5 * Q, ry: Q } : platz(t, Number(nr));
+  }
+  // Eng zusammengeschoben auf dem eigenen Teller: 'eng:hase:3'.
+  if (a === 'eng') return { x: L.teller[sitz].x + (1.7 + (Number(nr) % 4) * 0.42) * Q, y: L.teller[sitz].y + (0.6 + Math.floor(Number(nr) / 4) * 0.4) * Q, rx: Q / 2, ry: Q / 2 };
   if (a === 'tablett') return wer == null ? { x: L.tablett.x + 2.5 * Q, y: L.tablett.y + 2 * Q, rx: 2.5 * Q, ry: 2 * Q } : platz(L.tablett, Number(wer));
   if (['becher', 'tuch', 'rucksack'].includes(a)) { const [x, y] = sachen(L, sitz)[a]; return { x, y, rx: 0.4 * Q, ry: 0.4 * Q }; }
   if (a === 'korb' || a === 'dose') { const [x, y] = sachen(L, 'eule')[a]; return { x, y, rx: 0.5 * Q, ry: 0.4 * Q }; }

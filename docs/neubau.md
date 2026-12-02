@@ -729,6 +729,17 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N66 | In Q3 verteilt die Eule reihum, bis es nicht mehr für alle reicht. Darum kommen von „Einigen“ nur die Fassungen A und D vor. B steht bereit, C („Gestern hattest du weniger“) braucht das Gedächtnis aus Q4 | Bauplan Q3: „verteilt in diesem Paket die Eule selbst reihum, ohne Fragen“ (Paket Q3 neu) |
 | N67 | Wer die Tücher wegbringt: In Fassung A zieht das Kind, sonst trägt der Gast sie hin (ohne Gast die Figur des Spielers). In B zieht das Kind, sonst trägt seine Figur. In C trägt seine Figur von sich aus. „Danke“ sagt die Eule in A nur, wenn das Kind gezogen hat | Verlauf Teil 8 (Paket Q3 neu) |
 | N68 | Die nahe Ansicht hat zwei Formen, und der Bildschirm bekommt die, in der ein Platz größer wird. Breit (Telefon quer): wie in N60. Hoch (Tablet, Rechner): links die Teller von Eule und Gast, daneben das Tablett, der Teller des Spielers liegt unter dem Tablett; 13,05 Plätze breit und 8,85 hoch. Das ergibt 81 Pixel bei 1280×720 (vorher 71) und 78 bei 1024×768 (vorher 57). Die Form wird beim Aufbau der Station gewählt | Rückmeldung der Person am 2. Dezember: Nach dem Hinsetzen war das Bild noch zu klein. Auf höheren Bildschirmen begrenzten die 15 Spalten nebeneinander die Größe (nach Paket Q3 neu) |
+| N69 | Im Inhalt stehen das neue Vorhaben `PK` (`neu: true`) und die alten P1, P2a bis P2d und P4 (`alt: true`) nebeneinander. `npm run simuliere:welt` rechnet weiter mit den alten, `?quer=picknick` spielt PK | PK allein deckt den Katalog nicht: 26 Fragen gab es nur im alten Picknick, und ohne sie werden 26 von 63 Lernschritten in der Simulation nie gemeistert. Wer sie übernimmt, steht unter den offenen Punkten. Darum bleiben auch die alten Skripte bis dahin im Code, anders als N58 vorsah (Paket Q4) |
+| N70 | Teil 4 bis 6 sind Zeilen mit `gespraech: (besuch, lage) => …`. Der Ablauf führt sie wie eine Stelle aus; wer fragt, wer antwortet und was gewertet wird, steht in `teile/fragen.js`. Welche Gespräche laufen, wählt `naechstesGespraech` in `gespraech.js` nach jedem Gespräch neu | Geben und Ausgleichen ändern die Lage. Eine Liste, die vorab feststeht, würde danach nicht mehr passen. `waehleGespraeche` gibt es weiter für den Fall, dass sich nichts ändert, und für die Tests (Paket Q4) |
+| N71 | Sätze, die im Verlauf nur als Beispiel für eine Zahl oder einen Sprecher stehen, sind gebeugt: „Ich habe {n}, du hast {m}“ für jeden Sprecher, „Es ist {einer}“ neben „Es sind {n}“, „Letztes Mal hattest du weniger“ neben „Gestern …“, die Frage an die Gruppe ohne Namen. Der Test nennt sie einzeln | Sonst wären Sätze wie „Es sind eins“ gefallen (Paket Q4) |
+| N72 | Teil 4 geht nur dann an die Gruppe, wenn der Spieler die erste Frage beim letzten Besuch nicht passend beantwortet hat und „bis zehn zählen“ noch nicht gemeistert ist. „Nur kleine Mengen“ gilt für Teil 6, wenn die erste Frage heute nicht passend beantwortet wurde | Nach der Einstufung nach Alter ist „bis zehn zählen“ bei fast jedem neuen Kind offen. Wörtlich nach 13.3 wäre die erste Frage dann nie an den Spieler gegangen. So ist sie die Einstufung, wie 13.1 es sagt (Paket Q4) |
+| N73 | Es gibt keine Nachfrage. Passt die Antwort nicht oder bleibt sie aus, zählt die fragende Figur sofort laut nach, Stück für Stück mit Zeigen | Verlauf Teil 4: „Die Eule zählt mit“. Eine zweite Frage gleich danach wären zwei Fragen hintereinander (Paket Q4) |
+| N74 | Beim Zählen kann das Kind die Stücke antippen. Sie leuchten kurz auf, gewertet wird nur die Zahlenkarte | So zählt es mit dem Finger, wie am Tisch (Paket Q4) |
+| N75 | Für das Vergleichen (6c) rücken zwei Teller nur dann über das Tablett, wenn es leer ist. Sonst vergleichen die Figuren von ihrem Platz aus und zählen beide Teller | Auf dem Tablett liegende Stücke würden verdeckt (Paket Q4) |
+| N76 | Reichen die passenden Gespräche nicht, um den Spieler zweimal zu fragen, lockert sich die Wahl in dieser Folge: Reihenfolge, Fassung vom letzten Besuch, Grenze für kleine Mengen, zuletzt darf ein Gespräch noch einmal kommen, aber nie zweimal hintereinander | „Zwei- bis dreimal gefragt“ geht den anderen Regeln vor (Paket Q4) |
+| N77 | Die Wertung von „Wie viele sind es?“ folgt der Kette Zahlwortreihe, Eins-zu-eins-Zählen, Anzahl: Es zählt die unterste, die noch offen ist. Über zehn zählt „Zählen bis 20“. Gewertet wird nur, was im Lernstand offen oder gemeistert ist | Eine Antwort soll nichts werten, was das Kind laut Lernstand noch nicht lernt (Paket Q4) |
+| N78 | Zahlenkarten über zehn zeigen die Punkte in Reihen zu je fünf, die ersten zehn abgesetzt | Teil 4 fragt nach zehn bis zwanzig Stück (Paket Q4) |
+| N79 | Beim Verteilen hilft die Eule, wenn das Kind 15 Sekunden nichts tut: Sie legt reihum je ein Stück hin, bis es weitermacht oder es nicht mehr für alle reicht. Auf einen vollen Teller passt nichts: Das Stück rutscht zurück aufs Tablett | Der Besuch läuft auch ohne Berührung durch, und nichts verschwindet (Paket Q4) |
 
 ### Offene Punkte
 
@@ -736,6 +747,7 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 2. **Stimmen auf dem echten Gerät.** Die Werte in Abschnitt 9 sind gesetzt, aber nicht auf dem Tablet der Familie gehört. Im Schaukasten von Q1 kann die Person sie anhören. Geändert wird dann nur die Tabelle `STIMMEN`.
 3. ★ **Die übrigen Stationen.** Teich, Bach, Spielplatz, Zuhause und Baumhaus sind noch nach dem alten Muster geplant. Mein Vorschlag: Jede bekommt vor dem Bau einen eigenen Verlauf wie das Picknick, den die Person freigibt.
 4. ★ **P3, P5 und P6.** Diese drei Vorhaben der Wiese kommen im neuen Picknick nicht vor. Sie bleiben im Inhalt stehen, werden aber nicht gebaut, bis entschieden ist, ob sie in den Verlauf passen.
+5. **Fragen, die nur das alte Picknick hatte.** Der freigegebene Verlauf fragt nach Zählen, Vergleichen, Geben, „anders hingelegt“ und gerechtem Teilen. Diese Fragen aus dem Katalog kommen darin nicht vor: Z1 (Ma, Vo), Z5 (Pr), Z7 (Vo), Z8 (Ma, Vo), Z9 (Pr), Z12 (Er), Z14 (alle), Z15 (Pr), Z16 (Ma, Vo, Pr), Z17 (Ma, Pr), Z18 (Vo), Z19 (Ma, Vo, Pr), M1 (Pr), G3 (An). **Entschieden am 2. Dezember:** Die Stationen aus Q6 bis Q11 übernehmen sie, der Verlauf des Picknicks bleibt, wie er freigegeben ist. Bis dahin rechnet die Simulation der Welt mit dem alten Picknick (N69).
 
 ## 13. Das Picknick nach dem freigegebenen Verlauf
 
@@ -789,7 +801,7 @@ In `inhalt/welt.js` steht für die Wiese das Vorhaben `PK` mit sieben Schritten.
 - Ordne jeden Schritt den passenden Fähigkeiten aus `faehigkeiten.js` zu und lege die Zuordnung als Tabelle in den PR. Fehlt eine Fähigkeit (voraussichtlich für „anders hingelegt“ und „Rest beim Aufteilen“), ergänze sie dort mit Voraussetzungen und Tests und passe `npm run simuliere:welt` an.
 - Die drei Zahlenkarten sind die passende Zahl und zwei Nachbarn (eins oder zwei daneben), in aufsteigender Reihenfolge.
 - **Nur kleine Mengen:** Antwortet der Spieler in Teil 4 unpassend oder gar nicht, oder ist „bis zehn zählen“ im Lernstand noch offen, fragt Teil 6 den Spieler nur nach Mengen bis fünf. Das Tablett trägt trotzdem zehn bis zwanzig Stück.
-- Ist „bis zehn zählen“ schon vor dem Besuch offen, geht Teil 4 als Frage an die Gruppe, und die Eule zählt laut vor.
+- Ist „bis zehn zählen“ schon vor dem Besuch offen, geht Teil 4 als Frage an die Gruppe, und die Eule zählt laut vor. Gebaut ist das enger, siehe Entscheidung N72.
 
 ### 13.4 Wer gefragt wird
 
@@ -811,7 +823,7 @@ In `inhalt/welt.js` steht für die Wiese das Vorhaben `PK` mit sieben Schritten.
 4. Zwischen zwei Fragen an den Spieler liegt mindestens eine Zeile von jemand anderem.
 5. Dieselbe Fassung eines Gesprächs kommt nicht in zwei Besuchen hintereinander.
 
-Die Wertung der Antworten folgt Abschnitt 6: Die erste Antwort zählt, es gibt höchstens eine Nachfrage, danach zählt die fragende Figur laut nach.
+Die Wertung der Antworten folgt Abschnitt 6: Die erste Antwort zählt, danach zählt die fragende Figur laut nach. Eine Nachfrage gibt es nicht (Entscheidung N73).
 
 ### 13.5 Was sich das Spiel merkt
 

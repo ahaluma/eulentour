@@ -97,7 +97,9 @@ export function simuliereWelt(kind, startwert = 1, optionen = {}) {
   const inhalt = optionen.inhalt ?? standardInhalt;
   const annahmen = optionen.annahmen ?? ANNAHMEN;
   const wa = { ...WELT_ANNAHMEN, ...optionen.welt };
-  const gebaut = optionen.gebaut ?? new Set(inhalt.welt.vorhaben.map((v) => v.id));
+  // Ohne Angabe gelten die 23 Vorhaben, auf die die Welt abgestimmt ist. Das neue Picknick (PK, „neu“) ist
+  // noch nicht dabei: Welche Stationen die Fragen des alten Picknicks übernehmen, ist offen (docs/neubau.md).
+  const gebaut = optionen.gebaut ?? new Set(inhalt.welt.vorhaben.filter((v) => !v.neu).map((v) => v.id));
   const gewaender = W.gebauteGewaender(inhalt, gebaut);
   const vorliebe = VORLIEBEN[optionen.vorliebe ?? 'gemischt'];
   const zufall = zufallsquelle(startwert);
