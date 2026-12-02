@@ -76,6 +76,11 @@ export default {
   't.loeffelRechts': ['Der Löffel liegt rechts neben dem Teller.'], 't.legstLoeffel': ['{name}, legst du die Löffel hin?'], 't.dasRechts': ['Das ist rechts.'],
   't.fertig': ['Die Löffel liegen.'], 't.alleRechts': ['{name}, liegen alle Löffel rechts?'], 't.dieserLinks': ['Dieser Löffel liegt links.'], 't.jetztRechts': ['Jetzt liegen alle rechts.'], 't.alleRechtsJa': ['Alle Löffel liegen rechts.'],
   't.eckig': ['Die Servietten sind eckig.'], 't.wasRund': ['{name}, was auf dem Tisch ist rund?'], 't.tellerRund': ['Der Teller ist rund.'],
+  // Saft zum Essen: Inhalt vergleichen.
+  'sa.durst': ['Ich habe Durst.'], 'sa.hier': ['Hier ist Saft.'], 'sa.mehr': ['{name}, in welchem Glas ist mehr Saft?'], 'sa.hoeher': ['Hier steht der Saft höher. Hier ist mehr.'],
+  'sa.schuette': ['Ich schütte den Saft in das breite Glas.'], 'sa.wieHoch': ['{name}, wie hoch steht er dann?'], 'sa.tiefer': ['Der Saft steht jetzt tiefer. Das Glas ist breiter.'],
+  'sa.gleichVoll': ['Die zwei Gläser sind gleich voll.'], 'sa.weniger': ['Jetzt ist es weniger Saft.'], 'sa.immerNoch': ['Es ist immer noch gleich viel Saft.'],
+  'sa.zurueck': ['Ich schütte den Saft zurück.'], 'sa.gleich': ['Es ist gleich viel. Das Glas ist nur breiter.'], 'sa.fuerEuch': ['Der Saft ist für euch.'],
   't.ohne1': ['Ein Teller für jeden. Ein Löffel für jeden.'], 't.ohne2': ['Die Servietten lege ich hin.'],
   // Teil 3: Es klingelt
   't.klingelt': ['Es klingelt. Ich mache auf.'], 't.gutenTag': ['Guten Tag.'], 't.komm': ['Schön, dass du da bist. Komm herein.'], 't.kommt': ['Schön, dass ihr da seid. Kommt herein.'],

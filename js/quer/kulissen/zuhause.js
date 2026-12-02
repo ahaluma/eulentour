@@ -6,6 +6,7 @@
 // Schrank. Vorn steht der Tisch; die Figuren stehen oder sitzen dahinter und sehen, was darauf liegt.
 import { MASSSTAB } from '../figuren.js';
 import { SPIELER } from '../../besetzung.js';
+import { GLAS } from '../hausdinge.js';
 import { Q, BREITE, ausschnitte, kopfHoehe } from './kreuzung.js';
 
 export { ausschnitte };
@@ -17,6 +18,8 @@ export const PLAETZE = TISCH.sitz.length;
 // Die Rückwand von links nach rechts.
 export const KUECHE = { kuehl: 1.6, ofen: 3.8, becken: 6.2, schrank: 8.6, schrankSchritt: 0.65, teller: 6, wand: [0.75, 1.95], tuer: 18.6, boden: 4.5 };
 // Die zwei Eierkartons auf dem Tisch (ihre Mitte) und die Reihe der geholten Eier.
+// Die Gläser stehen vorn auf dem Tisch, zwischen den Tellern: zwei gewöhnliche und rechts das breite.
+export const SAFT = { x: [8.2, 9.0, 11.4], boden: 7.4, giess: 4.9 };
 export const BACKEN = { karton: [[6.3, 6.15], [9.7, 6.15]], ab: 5.0, schritt: 0.55, rezept: [3.6, 6.2], schuessel: [13.2, 6.35], form: [15.9, 6.4] };
 
 // Das Kinderzimmer: hinten Bett, Regal und Fenster, rechts die Tür zur Küche. Die Gruppe steht bei STEH;
@@ -46,6 +49,7 @@ const feld = (x, y, rx = 0.6, ry = 0.5) => ({ x: x * Q, y: y * Q, rx: rx * Q, ry
 //   'an:ofen', 'ofen', 'herd'   'an:schrank'   'muell'
 //   'k:0:7'  ein Platz im ersten Karton   'karton:1'  der zweite Karton   'ab:3'  ein geholtes Ei   'ablage'  die ganze Reihe
 //   'rezept', 'schuessel', 'form'
+//   'glas:1:2'  ein Glas der Form 2 auf Platz 1   'giess:2'  über dem Glas auf Platz 2   'strich:0'  ein Strich am breiten Glas
 export function ort(o, b) {
   if (b.L.form === 'zimmer') { const p = zimmerOrt(o); if (p) return p; }
   const T = TISCH, K = KUECHE, B = BACKEN, [a, x, y] = String(o).split(':'), i = Number(x);
@@ -77,6 +81,9 @@ export function ort(o, b) {
   if (a === 'karton') return feld(...B.karton[i], 1.55, 0.75);
   if (a === 'ab') return feld(B.ab + i * B.schritt, 7.0, 0.26, 0.28);
   if (a === 'ablage') return feld(B.ab + 2.5, 7.0, 3.0, 0.4);
+  if (a === 'glas') return feld(SAFT.x[i], SAFT.boden - GLAS.h[Number(y)] / 2 / Q, 0.5, GLAS.h[Number(y)] / 2 / Q);
+  if (a === 'giess') return feld(SAFT.x[i] - 0.5, SAFT.giess, 0.4, 1.0);
+  if (a === 'strich') { const g = [0, 54, 88, 120], u = g[i], o = g[i + 1]; return feld(SAFT.x[2], SAFT.boden - (u + o) / 2 / Q, 0.95, (o - u) / 2 / Q); }
   if (a === 'rezept') return feld(...B.rezept, 0.7, 0.9);
   if (a === 'schuessel') return feld(...B.schuessel, 0.9, 0.5);
   if (a === 'form') return feld(...B.form, 0.95, 0.55);
@@ -193,7 +200,7 @@ export function male(L) {
 
 // Beim Sortieren kommt der Bereich nah heran, damit das Ziehen leichter fällt. x: die Mitte in Feldern,
 // oben: die obere Kante, f: wie stark vergrößert wird. Die Leiste unten bleibt frei.
-export const NAH = { kisten: { x: 6.4, oben: 9, f: 1.7 }, box: { x: 12.8, oben: 9, f: 2.1 }, buecher: { x: 8.5, oben: 1.4, f: 1.8 } };
+export const NAH = { kisten: { x: 6.4, oben: 9, f: 1.7 }, box: { x: 12.8, oben: 9, f: 2.1 }, buecher: { x: 8.5, oben: 1.4, f: 1.8 }, saft: { x: 9.4, oben: 9, f: 1.25 } };
 export function zimmerAusschnitte(breite, hoehe) {
   const a = ausschnitte(breite, hoehe), [x0, y0, b, h] = a.nah, zwischen = (v, min, max) => Math.max(min, Math.min(max, v));
   for (const [name, n] of Object.entries(NAH)) {
@@ -209,5 +216,5 @@ export function zimmerstelle(gast = null) {
   return { id: 'zuhause', LAYOUT: anordnung(gast, [], 'zimmer'), male, ort, EBENE, kopfHoehe, ausschnitte: zimmerAusschnitte };
 }
 export function kuechenstelle(gast = null, besuch = []) {
-  return { id: 'zuhause', LAYOUT: anordnung(gast, besuch), male, ort, EBENE, kopfHoehe, ausschnitte };
+  return { id: 'zuhause', LAYOUT: anordnung(gast, besuch), male, ort, EBENE, kopfHoehe, ausschnitte: zimmerAusschnitte };
 }

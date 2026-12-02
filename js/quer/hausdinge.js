@@ -49,7 +49,18 @@ const formenbox = () => `<ellipse cx="0" cy="34" rx="92" ry="7" fill="#0002"/><r
 export const BUECHER = 5;
 const buch = (i) => { const h = 26 + (i % BUECHER) * 8, f = ['#d9534f', '#3d8bd3', '#6fae4a', '#9b59d0', '#f2a23a'][i % BUECHER]; return `<rect x="-12" y="${-h}" width="24" height="${h}" rx="3" fill="${f}" stroke="#2b1a10" stroke-opacity=".45" stroke-width="2.5"/><path d="M-12 ${-h + 9} h24 M-12 -9 h24" stroke="#fff" stroke-width="2.5" opacity=".7"/>`; };
 
+// Ein Glas: i = Form · 10 + Stand. Formen: 0 das gewöhnliche, 1 das hohe schmale, 2 das breite mit drei Strichen.
+// Stand 0 ist leer. In allen Formen ist bei gleichem Saft die Fläche gleich: Umschütten ändert nur die Höhe.
+export const GLAS = { b: [44, 34, 84], h: [84, 120, 120], stand: [[0, 30, 52, 76], [0, 104], [0, 37]], striche: [37, 72, 104] };
+const glas = (i) => {
+  const f = Math.floor(i / 10) % 3, b = GLAS.b[f], h = GLAS.h[f], st = GLAS.stand[f][i % 10] ?? 0, u = h / 2;
+  const saft = st ? `<rect x="${-b / 2 + 3}" y="${u - 3 - st}" width="${b - 6}" height="${st}" rx="3" fill="#f5a623"/><path d="M${-b / 2 + 3} ${u - 3 - st} h${b - 6}" stroke="#d98312" stroke-width="3"/>` : '';
+  const striche = f === 2 ? GLAS.striche.map((y) => `<path d="M${-b / 2 + 2} ${u - 3 - y} h16" stroke="#3d7fb8" stroke-width="4" stroke-linecap="round"/>`).join('') : '';
+  return `<ellipse cx="0" cy="${u}" rx="${b / 2 + 4}" ry="5" fill="#0002"/>${saft}<path d="M${-b / 2} ${-u} V${u - 6} Q${-b / 2} ${u} ${-b / 2 + 6} ${u} H${b / 2 - 6} Q${b / 2} ${u} ${b / 2} ${u - 6} V${-u}" fill="#dff1fb44" stroke="#4f86b3" stroke-width="4" stroke-linejoin="round"/>${striche}`;
+};
+
 export const BILD = {
+  glas: (i = 0) => glas(i),
   spielzeug: (i = 0) => spielzeug(i), spielkiste: (i = 0) => spielkiste(i), klotz: (i = 0) => klotz(i), formenbox, buch: (i = 0) => buch(i),
   spielball: () => ballBild('#f25f5c', 24),
   teddy: () => `<g transform="scale(1.6)">${tierchen('#b98a5a')}</g>`,
@@ -86,5 +97,5 @@ export const BILD = {
 export const MASS = {
   spielzeug: [26, 22], spielkiste: [54, 34], klotz: [22, 22], formenbox: [92, 38], buch: [16, 50], spielball: [28, 28], teddy: [30, 34],
   ei: [15, 17], eischale: [14, 12], eikarton: [92, 44], rezept: [42, 54], schuessel: [54, 30], backform: [56, 34], kuchenstueck: [20, 16], topf: [58, 40],
-  tellervoll: [50, 19], mundtuch: [18, 18], stuhl: [36, 48], tuer: [54, 100], strahl: [14, 26], ofenlicht: [42, 26],
+  glas: [44, 60], tellervoll: [50, 19], mundtuch: [18, 18], stuhl: [36, 48], tuer: [54, 100], strahl: [14, 26], ofenlicht: [42, 26],
 };

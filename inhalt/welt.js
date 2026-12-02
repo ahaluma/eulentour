@@ -470,8 +470,8 @@ export default {
       raeume: [3, 5], gaeste: [1, 4],
       anlass: ['Es gibt Mittagessen. {Gaeste} essen mit.', 'Heute gibt es Kuchen. {Gast} kommt zu Besuch.'],
       reihenfolgen: [
-        ['H1.teller', 'H1.stuehle', 'H1.klingel', 'H1.sitzt', 'H1.kuchen', 'H1.loeffel', 'H1.servietten'],
-        ['H1.stuehle', 'H1.sitzt', 'H1.teller', 'H1.loeffel', 'H1.servietten', 'H1.klingel', 'H1.kuchen'],
+        ['H1.teller', 'H1.stuehle', 'H1.klingel', 'H1.sitzt', 'H1.kuchen', 'H1.loeffel', 'H1.servietten', 'H1.saft'],
+        ['H1.stuehle', 'H1.sitzt', 'H1.teller', 'H1.saft', 'H1.loeffel', 'H1.servietten', 'H1.klingel', 'H1.kuchen'],
       ],
       eltern: {
         satz: 'Beim Tischdecken zu Hause übt Ihr Kind dasselbe wie beim Picknick, nur in einem anderen Gewand.',
@@ -485,6 +485,7 @@ export default {
         { id: 'H1.kuchen', was: 'Der Kuchen wird gerecht geteilt.', fragen: ['Z12·Ma', 'Z12·Vo'], baustein: 'verteilen' },
         { id: 'H1.loeffel', was: 'Der Löffel liegt rechts neben dem Teller.', fragen: ['R3·Ma', 'R3·Er', 'R3·Pr'], baustein: 'verteilen' },
         { id: 'H1.servietten', was: 'Runde Teller, eckige Servietten.', fragen: ['R4·An'], baustein: 'verteilen' },
+        { id: 'H1.saft', was: 'Saft zum Essen: In welchem Glas ist mehr? Und nach dem Umschütten?', fragen: ['G4·Er', 'G4·Vo', 'G4·Pr'], baustein: 'nebeneinander' },
         { id: 'H1.fehlen', was: 'Einer hat keinen Stuhl. Wie viele fehlen?', fragen: ['Z19·An'], baustein: 'verteilen', nurFolge: true },
       ],
       offen: [{ id: 'H1.nachbarn', satz: 'Wer sitzt neben wem?' }],

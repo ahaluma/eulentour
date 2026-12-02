@@ -17,7 +17,7 @@ import { FRAGEN_MAX } from '../js/stationen/zuhause/szene.js';
 import { ZUHAUSE, GEBAUT_TAG, JE_BESUCH, ZULETZT, spieleTagQuer } from '../js/quer/tageslauf.js';
 import { kuechenstelle, zimmerstelle, ort, TISCH, KUECHE, PLAETZE, ZIMMER, VERSTECKE } from '../js/quer/kulissen/zuhause.js';
 import { feldSeite, Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzung.js';
-import { MASS, BUECHER } from '../js/quer/hausdinge.js';
+import { MASS, BUECHER, GLAS } from '../js/quer/hausdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
 import { attrappeQuer } from './hilfen.mjs';
 
@@ -185,6 +185,33 @@ test('H1 läuft mit jeder Frage durch; am Ende ist gegessen, abgeräumt, und der
   }
   for (const x of ['P3', 'P4', 'P5', 'Suppe', 'Nudeln', 'Kuchen', 'mehr', 'angesagt']) assert.ok(gesehen.has(x), x);
   await assert.rejects(besuch('H1', { gast: null }), /braucht es einen Gast/);
+});
+
+test('H1 Saft: je Besuch eine Fassung; gleich viel Saft bleibt beim Umschütten gleich viel; am Ende sind die Gläser weg', async () => {
+  const { SAFT, saftFuer } = await import('../js/stationen/zuhause/saft.js');
+  assert.deepEqual(['Er', 'Vo', 'Pr'].map(saftFuer), ['erkennen', 'vorhersagen', 'pruefen']);
+  // Bei gleichem Saft ist die Fläche in jedem Glas gleich.
+  const flaeche = (f, st) => (GLAS.b[f] - 6) * GLAS.stand[f][st];
+  assert.ok(Math.abs(flaeche(0, 3) - flaeche(2, 1)) < 60 && Math.abs(flaeche(1, 1) - flaeche(2, 1)) < 60);
+  for (const saftWie of SAFT) for (let saat = 1; saat <= 8; saat += 1) {
+    const recht = (m, a, lage) => {
+      if (m === 'tippe') { const z = a[0]; if (!lage.t.glaeser.length) return null; return z[0]?.ort ? 0 : lage.t.glaeser.reduce((x, g) => (g.stand > x.stand ? g : x)).ding; }
+      return m === 'daumen' && a.length === 0 ? null : null;
+    };
+    const x = await besuch('H1', { saat, kind: ['saft'], frage: { saft: 'G4·Er' }, antwort: saat % 3 ? recht : zufaellig(saat), lage: { saftWie, tellerWie: 'ohne', loeffelWie: 'ohne', kuchenWie: 'ohne', folgt: true } });
+    const hier = `${saftWie} ${saat}`;
+    assert.equal(x.r.ende, 'fertig', hier);
+    assert.equal(da(x.b, 'glas').length, 0, hier);
+    assert.equal(x.t.getrunken, saftWie !== 'ohne', hier);
+    assert.equal(x.txt.includes('Ich habe Durst.'), saftWie !== 'ohne', hier);
+    if (saftWie === 'erkennen') assert.ok(x.txt.includes('Mia, in welchem Glas ist mehr Saft?') && (saat % 3 === 0 || x.txt.includes('Hier steht der Saft höher. Hier ist mehr.')), hier);
+    if (saftWie === 'vorhersagen') assert.ok(x.txt.includes('Mia, wie hoch steht er dann?') && x.txt.indexOf('Der Saft steht jetzt tiefer. Das Glas ist breiter.') > x.txt.indexOf('Mia, wie hoch steht er dann?'), hier);
+    if (saftWie === 'pruefen') assert.ok(x.txt.includes('Mia, stimmt das?') && x.txt.includes('Es ist gleich viel. Das Glas ist nur breiter.'), hier);
+    if (saftWie !== 'ohne') assert.deepEqual(x.b.rufe('ansicht').map((a) => a[0]), ['saft', 'weit'], hier);
+  }
+  // Ohne Vorgabe richtet sich die Fassung nach der geplanten Frage.
+  const x = await besuch('H1', { saat: 2, kind: ['saft'], frage: { saft: 'G4·Pr' }, lage: { folgt: true } });
+  assert.equal(x.t.saftWie, 'pruefen');
 });
 
 test('H1: Wer jedem zwei Stücke gibt, verteilt gerecht; wer die Löffel links hinlegt, sieht sie nach rechts wandern', async () => {
