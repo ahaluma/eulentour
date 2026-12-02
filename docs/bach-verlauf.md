@@ -1,6 +1,6 @@
 # Bach: Verlauf des Besuchs an der Brücke
 
-Entwurf zum Lesen und Korrigieren · 2026-12-02
+Freigegeben am 2026-12-02 · gebaut in Paket Q7. Wo der Bau vom Entwurf abweicht, steht es in Abschnitt 4.
 
 ## 1. Worum es geht
 
@@ -28,11 +28,12 @@ Die Eule, der Spieler als Figur und höchstens ein Gast.
 
 ### Die Dinge
 
+- **Wo alle stehen:** Die Figuren stehen oben links am Ufer. Brücke, Kiste und Treppe liegen unten vor ihnen, so sehen sie, worüber sie reden. Die Eule sitzt auf einem Pfahl neben ihnen.
 - **Der Bach:** fließt von oben nach unten durch die Mitte des Bildes.
-- **Die Brücke:** führt von links nach rechts hinüber. Ihr Boden hat acht bis zehn Bretter nebeneinander. Vorn hat sie ein Geländer aus sechs bis acht Latten.
+- **Die Brücke:** führt von links nach rechts hinüber. Ihr Boden hat acht Bretter nebeneinander, für Kinder, die bis zwanzig zählen, sechzehn. Hinten hat sie ein Geländer aus acht Latten, damit niemand hinter den Latten verschwindet.
 - **Die Latten:** Jede hat eine Farbe (rot, blau, gelb, grün) und einen Kopf (rund, spitz oder eckig). Sie stehen in einem Muster, zum Beispiel rot, blau, rot, blau.
-- **Die Brückenkiste:** steht am Ufer, auf der Seite, von der die Gruppe kommt. Im Deckel hängt der Bauplan: ein Bild des Geländers. In der Kiste liegen Latten und Bretter.
-- **Die Treppe:** Vom Ufer führen vier Pfosten als Stufen zur Brücke hinauf, jeder etwas höher als der davor.
+- **Die Brückenkiste:** steht links unten am Ufer. Im Deckel hängt der Bauplan: ein Bild des Geländers. In der Kiste liegen Latten und Bretter.
+- **Die Treppe:** Vom Ufer führen vier Pfosten als Stufen zur Brücke hinauf, jeder etwas höher als der davor. Drüben führt eine feste Treppe wieder hinab.
 
 ## 2. Der Verlauf
 
@@ -165,8 +166,18 @@ Alle kommen an, einer sagt einen Satz, alle gehen hinüber.
 | Treppe | `W1.treppe` | der Höhe nach ordnen |
 | Hinübergehen | `W1.bretter`, `W1.lang` | Ordnungszahlen, Zählen bis zwanzig |
 
-## 4. Fragen an dich
+## 4. So ist es gebaut
 
-1. Stimmt B-A1: bunte Holzlatten statt Steine im Geländer?
-2. Stimmt B-A3: je Besuch ist nur ein Teil kaputt (Boden, Geländer oder Treppe)?
-3. B-A7: Über den Bach kommt man erst, wenn es den Spielplatz gibt. Soll ich trotzdem zuerst den Bach bauen und danach den Spielplatz, oder beide in einem Paket?
+Die drei Fragen aus dem Entwurf sind beantwortet: Holzlatten, je Besuch ein Teil, zuerst nur der Bach. Beim Bauen hat sich dies geändert:
+
+| Im Entwurf | Im Spiel | Warum |
+| --- | --- | --- |
+| Das Geländer steht vorn | Es steht hinten | Sonst stehen die Figuren auf der Brücke hinter den Latten |
+| Die Figuren stehen neben der Brücke | Sie stehen oben am Ufer, die Arbeit liegt unten vor ihnen | Wer über etwas spricht, sieht es auch (wie am Teich) |
+| Der Gast baut ein und legt um | Auf der Brücke arbeitet die Eule. Der Gast reicht ihr Latten und Bretter und hält hoch, wovon er spricht | Die Eule kommt überall hin, ohne dass jemand über Lücken steigen muss |
+| Die Kiste wird bei der Treppe geöffnet | Die Pfosten liegen umgefallen im Gras, die Kiste bleibt zu | Pfosten passen nicht in die Kiste |
+| Acht bis zehn Bretter | Acht, bei der langen Brücke sechzehn | Feste Plätze im Bild |
+| Lücke: Latte fehlt oder steckt falsch | Es fehlt immer eine Latte | Eine falsche Latte ist schon die Fassung „Prüfen“ |
+| Die Gruppe kommt von der Seite, von der sie unterwegs ist | Sie kommt bis zum Spielplatz (Q8) immer von links | Bis dahin führt kein Weg im Tag über den Bach (B-A7) |
+
+Zum Ausprobieren: `?quer=W1` spielt einen Besuch allein, `&stelle=W1.treppe` gibt dem Spieler diesen Schritt.

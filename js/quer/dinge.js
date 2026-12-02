@@ -4,8 +4,9 @@
 
 import { BILD as PICKNICK, MASS as PICKNICK_MASS, SAFT } from './picknickdinge.js';
 import { BILD as TEICH, MASS as TEICH_MASS } from './teichdinge.js';
+import { BILD as BACH, MASS as BACH_MASS } from './bachdinge.js';
 
-const BILD = { ...PICKNICK, ...TEICH }, MASS = { ...PICKNICK_MASS, ...TEICH_MASS };
+const BILD = { ...PICKNICK, ...TEICH, ...BACH }, MASS = { ...PICKNICK_MASS, ...TEICH_MASS, ...BACH_MASS };
 
 export const FARBEN = {
   tinte: '#2b1a10', ring: '#ffd23f', keksgold: '#f2b23a', karte: '#fffaf0', kartenrand: '#e7d6b8',

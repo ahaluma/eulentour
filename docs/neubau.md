@@ -758,6 +758,10 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N94 | Nach T2 bleibt das längste Brett als Brücke liegen. Beim nächsten Besuch liegen die Bretter wieder auf dem Stapel, und der Erste sagt: „Jemand hat die Bretter aufgeräumt.“ | Niemand geht ohne Grund zurück (Antwort der Person vom 2. Dezember) |
 | N95 | Am Teich stehen die Figuren oben am Ufer, das Wasser liegt unten vor ihnen. Enten, Küken und fliegende Enten drehen sich in die Richtung, in die sie schwimmen oder fliegen (`wende` in `js/quer/tiere.js`). | Wer über die Enten redet, muss sie sehen können. Keine Ente schwimmt rückwärts. |
 | N96 | Jede Figur hat eine Ansicht von hinten (`RUECKEN` in `js/quer/figuren.js`, `dreheUm` auf der Bühne). Am Wegweiser drehen sich alle zu den Schildern, solange von links und rechts die Rede ist. | Die Figuren schauen dann in dieselbe Richtung wie der Spieler: Ihr Links ist sein Links. Dass man ihre Gesichter so lange nicht sieht, ist in Ordnung. |
+| N97 | Am Bach stehen die Figuren oben links am Ufer; Brücke, Kiste und Treppe liegen unten vor ihnen. Das Geländer steht an der hinteren Kante der Brücke. | Wer über etwas spricht, sieht es (wie N95). Wer auf der Brücke steht, verschwindet nicht hinter den Latten. |
+| N98 | Je Besuch ist ein Teil der Brücke kaputt: Boden, Geländer oder Treppe. Das Spiel wählt den Teil, in dem dem Spieler ein Schritt gehört, möglichst nicht denselben wie beim letzten Besuch. Es merkt sich Teil, Fassungen und Besuche in `stand.welt.bach`. | Freigegeben im [Bach-Verlauf](bach-verlauf.md), B-A3. |
+| N99 | Der Bach ist gebaut, steht aber nicht im Tag: `BACH` in `js/quer/tageslauf.js` kennt W1, der Tageslauf geht erst mit dem Spielplatz (Q8) über die Brücke. Bis dahin: `?quer=W1`. | Entscheidung der Person: „zuerst nur Bach“. Ohne Spielplatz führt kein Weg hinüber. |
+| N100 | `tippe` kennt `weiter`: Der Spieler tippt mehrere Dinge an und schließt mit dem Weiter-Knopf ab (das Stück, das sich wiederholt). | Wie viele Latten zum Stück gehören, ist die Antwort; das Spiel darf die Zahl nicht vorgeben. |
 
 ### Offene Punkte
 
@@ -925,3 +929,28 @@ Der Teich folgt dem freigegebenen [Verlauf](teich-verlauf.md). Er steht dort mit
 Zum Ausprobieren: `?quer=T1` und `?quer=T2` spielen einen Besuch allein. Mit `&stelle=T1.zerlegen` gehört dieser Schritt dem Spieler, mit `&frage=Z16·Vo` in dieser Variante. Im ganzen Tag ist das Schild zum Teich nicht mehr grau; die Eule wünscht sich den Teich, wenn dort etwas zu lernen ist.
 
 ![Über den Graben](bilder/q6/5-hinueber.png)
+
+## 16. Der Bach (Paket Q7)
+
+![Geländer](bilder/q7/1-gelaender.png)
+
+Der Bach folgt dem freigegebenen [Verlauf](bach-verlauf.md). Dort stehen die Sätze und in Abschnitt 4, wo der Bau vom Entwurf abweicht; hier steht nur, wo was im Code liegt.
+
+| Datei | Inhalt |
+| --- | --- |
+| `js/quer/kulissen/bach.js` | Bild und Orte: Ufer, Brücke mit Boden und Geländer, Kiste mit Plan, Treppe, Ablagen |
+| `js/quer/bachdinge.js` | Latten (Farbe, Kopf, Punkte), halbe Latten, Pfosten, Bretter, Kiste, Tücher zum Sortieren |
+| `js/stationen/bach/saetze.js` | alle Sätze |
+| `js/stationen/bach/szene.js` | Lage, Gedächtnis, Wahl des kaputten Teils, Hinauf- und Hinabsteigen |
+| `js/stationen/bach/boden.js` | Boden: messen, Brett wählen, einbauen |
+| `js/stationen/bach/gelaender.js` | Geländer: Sortieren und die neun Fassungen, die wackelnde Latte |
+| `js/stationen/bach/treppe.js` | Treppe: aufstellen, vergleichen, prüfen |
+| `js/stationen/bach/W1.js` | der Besuch: Ankommen, Kiste, Reparieren, Hinübergehen, Weitergehen; dazu die heile Brücke |
+
+Zum Ausprobieren: `?quer=W1` spielt einen Besuch allein, `&stelle=W1.treppe` gibt dem Spieler diesen Schritt, `&frage=M2·Pr` legt die Variante fest.
+
+![Boden](bilder/q7/2-boden.png)
+
+![Treppe](bilder/q7/3-treppe.png)
+
+![Hinüber](bilder/q7/4-hinueber.png)

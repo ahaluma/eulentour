@@ -7,6 +7,7 @@ import { wiese } from './kulissen/wiese.js';
 import { picknickstelle } from './kulissen/picknick.js';
 import { kreuzungsstelle } from './kulissen/kreuzung.js';
 import { teichstelle } from './kulissen/teich.js';
+import { bachstelle } from './kulissen/bach.js';
 import { leererStand } from '../lernstand.js';
 import { ladeNeubau, speichereNeubau } from '../speicher.js';
 import { nachAlter } from '../einstufung.js';
@@ -16,7 +17,7 @@ import { neuerTag } from '../tageszustand.js';
 import { rollen, gebauteGewaender } from '../weltwahl.js';
 import { spieleVorhaben } from '../skript/ablauf.js';
 import { GEBAUT, skript, rahmenVon } from '../stationen/index.js';
-import { TEICH, spieleTagQuer } from './tageslauf.js';
+import { TEICH, BACH, spieleTagQuer } from './tageslauf.js';
 import picknick, { VORHABEN as PICKNICK, SKRIPT as PICKNICK_SKRIPT } from '../stationen/picknick/verlauf.js';
 
 export const ALTER = [3, 4, 5, 6];
@@ -121,6 +122,7 @@ export class Rahmen {
     const b = this.buehne;
     if (this.s.quer === 'picknick') return b.zeigeStation(picknickstelle());
     if (TEICH[this.s.quer]) return b.zeigeStation(teichstelle(null, this.s.quer === 'T2' ? 'graben' : 'teich'));
+    if (BACH[this.s.quer]) return b.zeigeStation(bachstelle());
     if (!this.s.quer) return b.zeigeStation(kreuzungsstelle());
     b.zeigeStation(wiese);
     b.setzeFigur('eule', 'eule');
@@ -182,7 +184,8 @@ export class Rahmen {
     // Bis der ganze Tag gebaut ist (Paket Q5), spielt ?quer=<Vorhaben> einen einzelnen Besuch.
     if (GEBAUT.has(this.s.quer)) this.spieleEinzeln(this.s.quer).catch((fehler) => this.hinweis(fehler.message));
     if (this.s.quer === 'picknick') this.spielePicknick().catch((fehler) => this.hinweis(fehler.message));
-    if (TEICH[this.s.quer]) this.spieleVerlauf(this.s.quer, TEICH[this.s.quer]).catch((fehler) => this.hinweis(fehler.message));
+    const verlauf = TEICH[this.s.quer] ?? BACH[this.s.quer];
+    if (verlauf) this.spieleVerlauf(this.s.quer, verlauf).catch((fehler) => this.hinweis(fehler.message));
     if (!this.s.quer) this.spieleTag().catch((fehler) => this.hinweis(fehler.message));
   }
 
@@ -238,7 +241,7 @@ export class Rahmen {
     this.laeuft = false;
   }
 
-  // Ein Besuch nach einem freigegebenen Verlauf allein, zum Ausprobieren: ?quer=T1, ?quer=T2. Mit
+  // Ein Besuch nach einem freigegebenen Verlauf allein, zum Ausprobieren: ?quer=T1, ?quer=T2, ?quer=W1. Mit
   // ?stelle=T1.landen&frage=Z16·Vo gehört genau dieser Schritt in dieser Variante dem Spieler.
   async spieleVerlauf(id, { rahmen, skript: sk }) {
     const vorhaben = inhalt.vorhaben[id], stand = this.profil.stand;
