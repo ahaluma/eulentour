@@ -558,8 +558,8 @@ export class Buehne {
 
   // ---------- Schnittstelle: Eingabe
 
-  karten(zahlen, optionen) {
-    return this.eingabe.karten(zahlen, optionen);
+  karten(zahlen, o = {}) {
+    return this.eingabe.karten(zahlen, { ...o, zaehlen: (o.zaehlen ?? []).map((z) => this.ort(z)) });
   }
 
   daumen(optionen) {

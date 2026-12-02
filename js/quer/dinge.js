@@ -84,10 +84,14 @@ const PUNKTE = {
 // Ab sieben in zwei Reihen wie auf dem Zehnerfeld: oben fünf, darunter der Rest.
 for (let n = 7; n <= 10; n += 1) PUNKTE[n] = Array.from({ length: n }, (_, i) => [-26 + (i % 5) * 13, i < 5 ? -9 : 9]);
 
+// Über zehn: Reihen zu je fünf, die ersten zehn stehen etwas abgesetzt über den übrigen.
+const reihen = (n) => Array.from({ length: n }, (_, i) => [-24 + 12 * (i % 5), [-21, -10, 5, 16][Math.floor(i / 5)]]);
+
 export function punkteBild(n) {
-  if (!PUNKTE[n]) throw new Error(`Kein Punktbild für ${n}`);
-  const r = n > 6 ? 5.5 : 8;
-  return `<svg viewBox="-36 -30 72 60">${PUNKTE[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#d89a4a" stroke="#b97a32" stroke-width="2"/>`).join('')}</svg>`;
+  const punkte = PUNKTE[n] ?? (n > 10 && n <= 20 ? reihen(n) : null);
+  if (!punkte) throw new Error(`Kein Punktbild für ${n}`);
+  const r = n > 10 ? 4.4 : n > 6 ? 5.5 : 8;
+  return `<svg viewBox="-36 -30 72 60">${punkte.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#d89a4a" stroke="#b97a32" stroke-width="2"/>`).join('')}</svg>`;
 }
 
 // ---------- Die drei runden Knöpfe: passt, passt nicht, weiter

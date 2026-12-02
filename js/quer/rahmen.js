@@ -187,9 +187,12 @@ export class Rahmen {
       const tag = neuerTag(stand, Date.now(), this.zufall);
       const allein = this.s.ohneGast || (!this.s.gaeste && this.zufall() < 0.25);
       const gaeste = allein ? [] : [tag.gaeste[0] ?? 'hase'];
+      // Die Auswahl der Welt sagt, welche Schritte heute dran sind; Teil 6 zieht die passenden Gespräche vor.
+      const gebaut = new Set([...GEBAUT, PICKNICK.id]);
+      const r = rollen(inhalt, stand, tag, PICKNICK, { zufall: this.zufall, gebaut });
       this.ergebnis = await spieleVorhaben({
-        inhalt, stand, tag, vorhaben: PICKNICK, rollen: { raum: 10, schritte: [] }, lauf: { anlass: 0, gaeste }, buehne: this.buehne, skript: PICKNICK_SKRIPT, rahmen: picknick,
-        sichere: () => this.sichere(), jetzt: () => Date.now(), zufall: this.zufall, streng: false,
+        inhalt, stand, tag, vorhaben: PICKNICK, rollen: { ...r, raum: 10 }, lauf: { anlass: 0, gaeste }, buehne: this.buehne, skript: PICKNICK_SKRIPT, rahmen: picknick,
+        sichere: () => this.sichere(), jetzt: () => Date.now(), zufall: this.zufall, gebaut: gebauteGewaender(inhalt, gebaut), streng: false,
       });
       this.buehne.stille();
       if (!(await this.buehne.weiter({ ms: 600000, ruft: 4000 }))) break;

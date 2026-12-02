@@ -3,11 +3,12 @@
 // lage.pk ist die einzige Wahrheit über die Szene. Diese Datei fasst kein DOM an.
 import { SPIELER } from '../../lernstand.js';
 import { anrede } from '../../sprache.js';
+import { zahlwort } from '../../skript/saetze.js';
 
 export const ESSEN = { keks: 'Kekse', traube: 'Weintrauben' };
 // Jeder Teil hat mehrere Fassungen. Dieselbe kommt nie in zwei Besuchen hintereinander.
 export const FASSUNGEN = {
-  ankommen: 'ABCD', decke: 'ABC', auspacken: 'ABC', saft: 'ABC', tablett: 'ABCD', einigen: 'ABCD', appetit: 'ABC', satt: 'ABCD',
+  ankommen: 'ABCD', decke: 'ABC', auspacken: 'ABC', saft: 'ABC', tablett: 'ABCD', frage: 'ABCD', verteilen: 'ABC', einigen: 'ABCD', appetit: 'ABC', satt: 'ABCD',
   aufraeumen: 'ABC', tuecher: 'ABC', deckeEin: 'AB', weiter: 'ABCD',
 };
 // So groß liegt ein Stück auf seinem Platz, und so lange wartet ein Handgriff auf den Spieler.
@@ -24,9 +25,9 @@ export function waehleFassung(merk, teil, erlaubt, zufall) {
   return f;
 }
 
-// Was das Spiel sich über das Picknick merkt (Abschnitt 13.5). Die letzte Verteilung kommt mit Paket Q4.
+// Was das Spiel sich über das Picknick merkt (Abschnitt 13.5).
 export function gedaechtnis(stand) {
-  stand.welt.picknick ??= { letzte: null, fassungen: {}, essen: [] };
+  stand.welt.picknick ??= { letzte: null, fassungen: {}, essen: [], klein: false };
   return stand.welt.picknick;
 }
 
@@ -40,8 +41,9 @@ export function losePicknick(stand, gaeste, zufall) {
   const fassung = {};
   for (const [teil, alle] of Object.entries(FASSUNGEN)) {
     if (teil === 'einigen') continue; // hängt von der Verteilung ab und wird erst vor dem Essen gewählt
-    // Nur ein Gast kann nach Hause gehen.
-    fassung[teil] = waehleFassung(merk, teil, [...alle].filter((f) => gast || !(teil === 'weiter' && f === 'D')), zufall);
+    // Nur ein Gast kann nach Hause gehen, und nur ein Gast stellt die erste Frage in Fassung C oder D.
+    const nurMitGast = (f) => (teil === 'weiter' && f === 'D') || (teil === 'frage' && 'CD'.includes(f));
+    fassung[teil] = waehleFassung(merk, teil, [...alle].filter((f) => gast || !nurMitGast(f)), zufall);
   }
   // Wer die Decke trägt, folgt aus der Fassung: A der Gast (ohne Gast die Eule), B die Eule, C der Spieler.
   const traeger = { A: gast ?? 'eule', B: 'eule', C: SPIELER }[fassung.decke];
@@ -50,6 +52,8 @@ export function losePicknick(stand, gaeste, zufall) {
     da: [...(gast ? [gast] : []), SPIELER, 'eule'], // in dieser Reihenfolge packt und isst jeder
     ding: { rucksack: {}, teller: {}, becher: {}, tuch: {}, korb: null, tablett: null, dose: null, decke: null },
     auf: { tablett: Array(20).fill(null) }, sitzt: {}, ausgepackt: {}, eingepackt: {}, tuecherWeg: false,
+    // Teil 4 bis 6: wie oft der Spieler schon gefragt wurde, ob nur kleine Mengen gefragt werden, welche Gespräche liefen.
+    gefragt: 0, klein: false, gespraeche: [],
   };
 }
 
@@ -61,13 +65,53 @@ export const farbe = (lage, wer) => lage.pk.da.indexOf(wer);
 // Die anderen am Platz, von wer aus gesehen: zuerst der Spieler, dann die Eule, dann der Gast.
 export const andere = (lage, wer) => [SPIELER, 'eule', lage.pk.gast].filter((x) => x && x !== wer);
 // Die Werte für die Platzhalter in den Sätzen.
-export const werte = (lage, mehr = {}) => ({ Essen: ESSEN[lage.pk.essen], ...(lage.pk.gast ? { ruf: anrede(lage.pk.gast) } : {}), ...mehr });
+// {einen} und {einer} richten sich nach dem Essen: einen Keks, eine Weintraube.
+export const werte = (lage, mehr = {}) => ({
+  Essen: ESSEN[lage.pk.essen], einen: lage.pk.essen === 'keks' ? 'einen' : 'eine', einer: lage.pk.essen === 'keks' ? 'einer' : 'eine',
+  ...(lage.pk.gast ? { ruf: anrede(lage.pk.gast) } : {}), ...mehr,
+});
 
-// Welche Fassungen von „Einigen“ zur Verteilung passen (Teil 7 des Verlaufs). Rein.
-export function einigenErlaubt(lage) {
-  const { gast, gestern } = lage.pk, n = lage.pk.da.map((w) => anzahl(lage, w));
-  const gleich = n.every((x) => x === n[0]), wenigerGast = gast && anzahl(lage, gast) < anzahl(lage, SPIELER);
-  return [...(gleich ? ['A'] : []), ...(wenigerGast ? ['B'] : []), ...(wenigerGast && gestern ? ['C'] : []), ...(anzahl(lage, 'tablett') ? ['D'] : [])];
+// „einen“ oder „eine“ für eins, sonst das Zahlwort: „Jeder hat einen“, „Jeder hat vier“.
+export const wieViele = (lage, x) => (x === 1 ? werte(lage).einen : zahlwort(x));
+
+// Wie die Stücke gerade verteilt sind: je Figur die Anzahl, der Rest auf dem Tablett und ob alle gleich viele haben.
+export function verteilung(lage) {
+  const n = Object.fromEntries(lage.pk.da.map((w) => [w, anzahl(lage, w)])), alle = Object.values(n);
+  return { n, rest: anzahl(lage, 'tablett'), gleich: alle.every((x) => x === alle[0]), max: Math.max(...alle), min: Math.min(...alle) };
+}
+
+// ---------- Was das Spiel sich von der letzten Verteilung merkt (Abschnitt 13.5)
+
+const TAG_MS = 24 * 60 * 60 * 1000;
+const tagNr = (datum) => Math.round(Date.parse(`${datum}T00:00:00Z`) / TAG_MS);
+
+// Die Verteilung beim Essen, für den nächsten Besuch.
+export function merkeVerteilung(lage, datum) {
+  const { gast, essen, merk } = lage.pk;
+  merk.letzte = { tag: datum, essen, spieler: anzahl(lage, SPIELER), eule: anzahl(lage, 'eule'), gast: gast ? anzahl(lage, gast) : null, gastId: gast };
+}
+
+// Hatte der Spieler beim letzten Besuch weniger als wer? Liefert 'gestern', wenn der Besuch am vorigen
+// Kalendertag war, 'letztesMal', wenn er länger zurückliegt (oder am selben Tag war), sonst null. Rein.
+export function hatteWeniger(letzte, wer, gast, heute) {
+  if (!letzte || !heute) return null;
+  const damals = wer === 'eule' ? letzte.eule : wer === gast && letzte.gastId === gast ? letzte.gast : null;
+  if (damals == null || !(letzte.spieler < damals)) return null;
+  return tagNr(heute) - tagNr(letzte.tag) === 1 ? 'gestern' : 'letztesMal';
+}
+
+// Welche Fassungen von „Einigen“ zur Verteilung passen (Teil 7 des Verlaufs), und wer dabei spricht. Rein
+// bis auf lage.pk.einig = { wenig, viel, damals }.
+//   A alle haben gleich viele   B einer hat weniger und ist zufrieden   D es bleibt ein Rest
+//   C der Spieler hat mehr als die Eule, und beim letzten Besuch hatte er weniger als sie
+export function einigenErlaubt(lage, heute = lage.pk.heute) {
+  const { gast, merk, da } = lage.pk, v = verteilung(lage), s = v.n[SPIELER];
+  // Wer weniger hat, sagt, dass er zufrieden ist: am liebsten der Gast oder die Eule zum Spieler.
+  const paare = [[gast, SPIELER], ['eule', SPIELER], [SPIELER, gast], [SPIELER, 'eule'], ['eule', gast], [gast, 'eule']];
+  const [wenig, viel] = paare.find(([a, b]) => da.includes(a) && da.includes(b) && v.n[a] < v.n[b]) ?? [null, null];
+  const damals = gast && s > v.n.eule ? hatteWeniger(merk?.letzte, 'eule', gast, heute) : null;
+  lage.pk.einig = { wenig, viel, damals };
+  return [...(v.gleich ? ['A'] : ['B']), ...(damals ? ['C'] : []), ...(v.rest ? ['D'] : [])];
 }
 
 // ---------- Handgriffe an Dingen. Jeder ändert Bühne und Lage zusammen.

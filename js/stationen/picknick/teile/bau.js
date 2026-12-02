@@ -18,7 +18,7 @@ export function zeile(teil, f, nr, z) {
     wenn: (lage) => lage.pk.fassung[teil] === f && Boolean(sprecher(lage, z)) && (z.wenn ? Boolean(z.wenn(lage)) : true),
     ...(z.tu ? { tu: (b, lage) => z.tu(b, lage, sprecher(lage, z)) } : {}),
     ...(z.handgriff ? { handgriff: true } : {}),
-    sagt: `${teil}.${f}${nr}`,
+    sagt: z.satz ?? `${teil}.${f}${nr}`,
     mit: (lage) => werte(lage, z.mit?.(lage)),
     reaktion: (b, lage) => (z.reaktion ?? schautHin)(b, lage, sprecher(lage, z)),
   };

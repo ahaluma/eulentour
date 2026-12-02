@@ -57,6 +57,12 @@ export function pruefeRahmen(rahmen) {
     if (!Array.isArray(teil.zeilen)) { maengel.push(`Rahmen ${teil.id}: Die Zeilen fehlen.`); continue; }
     for (const z of teil.zeilen) {
       const melde = (text) => maengel.push(`Rahmen ${teil.id} Zeile ${z.nr ?? '?'}: ${text}`);
+      // Ein Gespräch läuft als Ganzes im Skript der Station (docs/neubau.md, Abschnitt 13.4).
+      if (z.gespraech) {
+        if (!istFn(z.gespraech)) melde('„gespraech“ ist keine Funktion');
+        for (const feld of Object.keys(z)) if (!['nr', 'wenn', 'gespraech'].includes(feld)) melde(`unbekanntes Feld „${feld}“`);
+        continue;
+      }
       if (z.stelle) melde('Der Rahmen hat keine Stelle.');
       else pruefeZeile(z, saetze, melde);
     }

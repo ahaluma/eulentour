@@ -1,16 +1,19 @@
-// Paket Q3 neu (docs/neubau.md, Abschnitt 13): das Picknick nach dem freigegebenen Verlauf, ohne Mathe.
+// Pakete Q3 neu und Q4 (docs/neubau.md, Abschnitt 13): das Picknick nach dem freigegebenen Verlauf.
 // Gespielt wird auf der Attrappe, von der leeren Wiese bis zur leeren Wiese.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inhalt } from '../inhalt/index.js';
 import * as L from '../js/lernstand.js';
+import { nachAlter } from '../js/einstufung.js';
 import { spieleVorhaben } from '../js/skript/ablauf.js';
 import { pruefeRahmen } from '../js/skript/pruefer.js';
 import { pruefeSatz, fuelle } from '../js/skript/saetze.js';
 import rahmen, { VORHABEN, SKRIPT } from '../js/stationen/picknick/verlauf.js';
 import saetze from '../js/stationen/picknick/saetze.js';
-import { FASSUNGEN, losePicknick, einigenErlaubt, ESSEN } from '../js/stationen/picknick/besuch.js';
+import { FASSUNGEN, losePicknick, einigenErlaubt, hatteWeniger, anzahl, ESSEN, GRIFF_MS } from '../js/stationen/picknick/besuch.js';
+import { PASSEND, GESPRAECHE, lageArt, naechstesGespraech, waehleGespraeche, FRAGEN_MIN, FRAGEN_MAX, GESPRAECHE_MIN, GESPRAECHE_MAX } from '../js/stationen/picknick/gespraech.js';
+import { VERTEILEN_MS, HELFEN_MS } from '../js/stationen/picknick/teile/verteilen.js';
 import { platzSeite, ausschnitte, anordnung, ort, picknickstelle, waehleForm, FORMEN, LEISTE, Q } from '../js/quer/kulissen/picknick.js';
 import { dingBild, DING_MASS } from '../js/quer/dinge.js';
 import { schalter } from '../js/quer/werkzeug.js';
@@ -20,18 +23,59 @@ import { attrappeQuer } from './hilfen.mjs';
 const S = L.SPIELER;
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const TEILE = Object.keys(FASSUNGEN);
-const istNeu = (schluessel) => TEILE.includes(schluessel.split('.')[0]);
+const istNeu = (schluessel) => [...TEILE, '6a', '6b', '6c', '6d', '6e', '6f', 'dank', 'voll', 'helfe', 'irrt', 'zaehlen'].includes(schluessel.split('.')[0]);
 
-// Ein Besuch. antworten: was der Spieler bei jedem Handgriff tut (ohne Angabe: nichts).
-async function besuch({ stand = L.leererStand('Mia', { alter: 5 }), gaeste = ['hase'], saat = 1, antworten = [] } = {}) {
-  const b = attrappeQuer(antworten);
-  const tag = { datum: '2026-12-02', gespielt: [], geuebt: {}, verlauf: [] };
-  let lage;
+// Ein Besuch. antworten: was der Spieler bei jedem Handgriff tut (ohne Angabe: nichts). Oder kind: eine
+// Funktion (m, a, { b, lage }), die bei jeder Eingabe gefragt wird.
+async function besuch({ stand = L.leererStand('Mia', { alter: 5 }), gaeste = ['hase'], saat = 1, antworten = [], kind = null, datum = '2026-12-02' } = {}) {
+  const c = {};
+  const b = attrappeQuer(kind ? Array.from({ length: 900 }, () => (m, a) => kind(m, a, c)) : antworten);
+  c.b = b;
+  const tag = { datum, gespielt: [], geuebt: {}, verlauf: [] };
   const r = await spieleVorhaben({
     inhalt, stand, tag, vorhaben: VORHABEN, rollen: { raum: 10, schritte: [] }, lauf: { gaeste, anlass: 0 }, buehne: b, skript: SKRIPT,
-    rahmen: { ...rahmen, anfang: (l, be) => { lage = l; rahmen.anfang(l, be); } }, jetzt: () => 1000, zufall: zufallMit(saat),
+    rahmen: { ...rahmen, anfang: (l, be) => { c.lage = l; rahmen.anfang(l, be); } }, jetzt: () => 1000, zufall: zufallMit(saat),
   });
-  return { r, b, lage, stand };
+  return { r, b, lage: c.lage, stand, tag };
+}
+
+// Ein Kind, das spielt. Beim Verteilen legt es nach einem Plan; bei Fragen antwortet es, wie `fragen` sagt:
+// 'zufall' (eine Karte, ein Daumen, ein Ziel nach Zufall), 'nie' oder 'halb' (jede zweite Frage bleibt offen).
+// Es schreibt mit: je Eingabe, wie viele Stücke auf Tellern und Tablett liegen und was zuletzt gesagt wurde.
+//   plan  'alles' reihum, bis das Tablett leer ist   'runden' reihum, dann Weiter mit Rest
+//         'schief' erst vier für sich, dann reihum, dann Weiter   'schiefAlles' ebenso, bis das Tablett leer ist
+//         'reicht' reihum, solange es für alle reicht, dann Weiter
+//         'schiefEule', 'schiefGast' erst vier für die Eule oder den Gast, dann reihum, dann Weiter
+function spielkind({ plan = 'alles', fragen = 'zufall', saat = 1 } = {}) {
+  const z = zufallMit(saat * 7919 + 13), buch = { eingaben: [], art: null }, aus = (l) => l[Math.floor(z() * l.length)];
+  let zug = 0;
+  const kind = (m, a, { b, lage }) => {
+    const o = a.at(-1) ?? {}, pk = lage.pk;
+    if (o.ms === GRIFF_MS) return m === 'ziehe' ? { ding: a[0][0], ziel: a[1][0], ort: null } : a[0][0];
+    const summe = Object.values(pk.auf).flat().filter(Boolean).length;
+    if (m === 'ziehe' && (o.ms === VERTEILEN_MS || o.ms === HELFEN_MS) && 'weiter' in o) {
+      assert.equal(summe, pk.menge);
+      const frei = pk.da.filter((w) => anzahl(lage, w) < 10), runde = Math.floor(zug / pk.da.length);
+      const schief = plan.startsWith('schief') && zug < 4;
+      const fertig = plan === 'runden' ? runde >= 2 + (saat % 3) : ['schief', 'schiefEule', 'schiefGast'].includes(plan) ? zug >= 4 + pk.da.length
+        : plan === 'reicht' ? zug % pk.da.length === 0 && anzahl(lage, 'tablett') < pk.da.length : false;
+      if ((fertig && o.weiter) || !frei.length) return o.weiter ? { weiter: true } : null;
+      const wer = schief ? (plan === 'schiefEule' ? 'eule' : plan === 'schiefGast' ? pk.gast ?? 'eule' : S) : frei[zug % frei.length];
+      zug += 1;
+      buch.verteilt = true;
+      return { ding: a[0].at(-1), ziel: `teller:${wer}`, ort: null };
+    }
+    if (buch.verteilt) buch.art ??= lageArt(lage);
+    buch.eingaben.push({ m, anSpieler: !o.ms, summe, gesagt: b.gesprochen.length, letzte: b.gesprochen.slice(-2).map((g) => g.text) });
+    if (fragen === 'nie' || (fragen === 'halb' && z() < 0.5)) return null;
+    if (m === 'karten') return aus(a[0]);
+    if (m === 'daumen') return z() < 0.5;
+    if (m === 'tippe') return aus(a[0]);
+    // Es zieht ein Stück auf den Teller eines anderen, auf dem noch Platz ist.
+    const ziele = a[1].filter((t) => t !== `teller:${S}` && anzahl(lage, t.split(':')[1]) < 10);
+    return ziele.length ? { ding: aus(a[0]), ziel: aus(ziele), ort: null } : null;
+  };
+  return { kind, buch };
 }
 
 // ---------- Darstellung
@@ -134,15 +178,20 @@ test('Die neuen Dinge haben ein Bild und ein Maß; Teller haben zehn Plätze, da
 // ---------- Sätze
 
 test('Jeder Satz des Picknicks steht wörtlich im freigegebenen Verlauf und hält die Regeln für Sätze', () => {
-  const verlauf = readFileSync(new URL('../docs/picknick-verlauf.md', import.meta.url), 'utf8');
+  // Zahlen stehen im Verlauf als Beispiele (vier, vierzehn, zwei …). Verglichen wird ohne sie und ohne Satzanfang.
+  const ZAHLEN = /\b(eins|einen|einer|eine|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|dreizehn|vierzehn)\b/giu;
+  const glatt = (t) => t.replace(ZAHLEN, '#').toLowerCase();
+  const verlauf = glatt(readFileSync(new URL('../docs/picknick-verlauf.md', import.meta.url), 'utf8'));
+  // Diese Sätze sind Beugungen eines Satzes aus dem Verlauf: für eine andere Zahl, einen anderen Sprecher
+  // oder einen länger zurückliegenden Besuch (docs/neubau.md, Entscheidung N71).
+  const BEUGUNG = ['6c.ich', 'irrt.ist', 'einigen.C1b', 'frage.gruppe', '6f.jeder', '6c.gleich', '6f.uebrig', '6a.zahl', 'zaehlen.zahl', '6e.immer'];
   const neu = Object.entries(saetze).filter(([k]) => istNeu(k));
-  assert.ok(neu.length >= 80, String(neu.length));
+  assert.ok(neu.length >= 140, String(neu.length));
   for (const [k, liste] of neu) {
     assert.equal(liste.length, 1, k);
     assert.deepEqual(pruefeSatz(liste[0]), [], k);
-    // So steht der Satz im Verlauf: mit Keksen oder Weintrauben, dem Hasen als Gast und den Zahlen vier und fünf.
-    const formen = Object.values(ESSEN).map((Essen) => fuelle(liste[0], { Essen, ruf: 'Hase', n: 4, m: 'fünf' }));
-    assert.ok(formen.some((f) => verlauf.includes(`„${f}“`) || verlauf.includes(f)), `${k}: ${formen[0]}`);
+    const formen = Object.values(ESSEN).map((Essen) => glatt(fuelle(liste[0], { Essen, ruf: 'Hase', name: '[Spielername]', n: 4, m: 'fünf', d: 'zwei', Z: 'Vier', O: 'Zwei', u: 'zwei', einen: 'einen', einer: 'einer' })));
+    if (!BEUGUNG.includes(k)) assert.ok(formen.some((f) => verlauf.includes(f)), `${k}: ${formen[0]}`);
   }
   assert.deepEqual(pruefeRahmen(rahmen), []);
 });
@@ -171,7 +220,8 @@ test('Ohne Berührung läuft der Besuch von der leeren Wiese bis zur leeren Wies
     for (const wer of lage.pk.da) assert.equal(b.wo[wer], wer === lage.pk.gast && lage.pk.heim ? 'links' : 'rechts', `${ort} ${wer}`);
     // Jeder Satz hält die Regeln, der Name des Spielers fällt nie, und niemand spricht zweimal denselben Satz hintereinander.
     for (const g of b.gesprochen) assert.deepEqual(pruefeSatz(g.text), [], g.text);
-    assert.ok(b.gesprochen.every((g) => !g.text.includes('Mia')), ort);
+    // Der Name fällt nur in Fragen und Bitten an den Spieler, nie aus dem Mund seiner eigenen Figur.
+    for (const g of b.gesprochen.filter((x) => x.text.includes('Mia'))) assert.ok(g.figur !== S && /Mia, [^.]*[?.]$/u.test(g.text), `${ort}: ${g.text}`);
     assert.ok(b.gesprochen.length >= 18, `${ort}: ${b.gesprochen.length} Sätze`);
     // Die Figur des Spielers spricht mit, mit der Stimme des Dinos.
     assert.ok(b.gesprochen.filter((g) => g.figur === S).length >= 4, ort);
@@ -198,12 +248,13 @@ test('Zwei Besuche hintereinander zeigen nie dieselbe Fassung eines Teils; Kekse
       // „Einigen“ hängt an der Verteilung: Gibt es dort nur eine passende Fassung, darf sie wiederkommen.
       if (davor && t !== 'einigen') assert.notEqual(f[t], davor[t], `Besuch ${saat}, Teil ${t}`);
     }
-    assert.deepEqual(stand.welt.picknick.fassungen, f);
+    for (const t of TEILE) assert.equal(stand.welt.picknick.fassungen[t], f[t]);
     davor = f;
     essen.push(lage.pk.essen);
   }
   for (let i = 2; i < essen.length; i += 1) assert.ok(!(essen[i] === essen[i - 1] && essen[i] === essen[i - 2]), `dreimal ${essen[i]}`);
-  // Jede Fassung kommt vor. Von „Einigen“ gibt es ohne Mathe nur A (alle gleich viele) und D (ein Rest).
+  // Jede Fassung kommt vor. Von „Einigen“ hängt es an der Verteilung: Ohne Berührung hilft die Eule und
+  // legt reihum, darum gibt es hier A (alle gleich viele) und D (ein Rest).
   for (const t of TEILE) assert.deepEqual([...gezeigt[t]].sort(), t === 'einigen' ? ['A', 'D'] : [...FASSUNGEN[t]], t);
 });
 
@@ -221,50 +272,56 @@ test('Wer die Decke trägt, rollt sie aus und am Ende wieder ein; ohne Gast kann
   assert.equal(rolle.traeger, lage.pk.traeger);
 });
 
-test('Die Eule verteilt reihum: Jeder bekommt gleich viele, der Rest bleibt auf dem Tablett und kommt in die Dose', async () => {
-  for (let saat = 1; saat <= 30; saat += 1) {
-    const { b, lage } = await besuch({ saat, gaeste: saat % 2 ? ['baer'] : [] });
-    const { menge, da } = lage.pk, je = Math.min(10, Math.floor(menge / da.length)), rest = menge - je * da.length;
-    const aufTeller = (wer) => b.rufe('lege').filter((a) => String(a[1]).startsWith(`teller:${wer}:`)).length;
-    for (const wer of da) assert.equal(aufTeller(wer), je, `Saat ${saat} ${wer}`);
-    assert.equal(b.rufe('packe').filter((a) => a[1] === 'dose').length, rest, `Saat ${saat}`);
-    assert.equal(b.rufe('packe').filter((a) => String(a[1]).startsWith('mund:')).length, je * da.length);
-    const satz = b.gesprochen.map((g) => g.text);
-    if (lage.pk.fassung.einigen === 'D') assert.ok(rest > 0 && satz.includes('Den Rest nehmen wir mit.'));
-    else assert.ok(satz.some((t) => /^Jetzt hat jeder \p{L}+\.$/u.test(t)));
-  }
-});
-
-test('„Einigen“ passt zur Verteilung: gleich viele, einer hat weniger, ein Rest', () => {
-  const lage = (spieler, gast, tablett, gestern = false) => ({ pk: { gast: 'hase', gestern, da: ['hase', S, 'eule'], auf: { [S]: Array(spieler).fill(1), hase: Array(gast).fill(1), eule: Array(spieler).fill(1), tablett: Array(tablett).fill(1) } } });
-  assert.deepEqual(einigenErlaubt(lage(4, 4, 0)), ['A']);
-  assert.deepEqual(einigenErlaubt(lage(4, 4, 2)), ['A', 'D']);
-  assert.deepEqual(einigenErlaubt(lage(5, 4, 0)), ['B']);
-  assert.deepEqual(einigenErlaubt(lage(5, 4, 1, true)), ['B', 'C', 'D']);
+test('„Einigen“ passt zur Verteilung: gleich viele, einer hat weniger, ein Rest; „Gestern“ nur, wenn es stimmt', () => {
+  const lage = (spieler, gast, tablett, letzte = null) => ({ pk: { gast: 'hase', merk: { letzte }, da: ['hase', S, 'eule'], auf: { [S]: Array(spieler).fill(1), hase: Array(gast).fill(1), eule: Array(4).fill(1), tablett: Array(tablett).fill(1) } } });
+  const heute = '2026-12-02';
+  assert.deepEqual(einigenErlaubt(lage(4, 4, 0), heute), ['A']);
+  assert.deepEqual(einigenErlaubt(lage(4, 4, 2), heute), ['A', 'D']);
+  const mehr = lage(5, 4, 0);
+  assert.deepEqual(einigenErlaubt(mehr, heute), ['B']);
+  assert.deepEqual([mehr.pk.einig.wenig, mehr.pk.einig.viel], ['hase', S]);
+  // Der Spieler hat heute mehr als die Eule. Gestern hatte er weniger als sie: Dann fällt „Gestern hattest du weniger“.
+  const gestern = { tag: '2026-12-01', spieler: 3, eule: 5, gast: 4, gastId: 'hase' };
+  const l = lage(5, 4, 1, gestern);
+  assert.deepEqual(einigenErlaubt(l, heute), ['B', 'C', 'D']);
+  assert.equal(l.pk.einig.damals, 'gestern');
+  // Liegt der Besuch länger zurück, heißt es „Letztes Mal“.
+  const alt = lage(5, 4, 0, { ...gestern, tag: '2026-11-20' });
+  assert.deepEqual(einigenErlaubt(alt, heute), ['B', 'C']);
+  assert.equal(alt.pk.einig.damals, 'letztesMal');
+  // Hatte er damals nicht weniger, oder hat er heute nicht mehr, entfällt der Satz. Ohne Eintrag auch.
+  assert.deepEqual(einigenErlaubt(lage(5, 4, 0, { ...gestern, spieler: 5 }), heute), ['B']);
+  assert.deepEqual(einigenErlaubt(lage(3, 4, 0, gestern), heute), ['B']);
+  assert.equal(hatteWeniger(null, 'eule', 'hase', heute), null);
+  assert.equal(hatteWeniger(gestern, 'eule', 'hase', heute), 'gestern');
+  assert.equal(hatteWeniger(gestern, 'hase', 'hase', heute), 'gestern');
+  assert.equal(hatteWeniger(gestern, 'igel', 'igel', heute), null, 'ein anderer Gast als damals');
 });
 
 test('Die Handgriffe des Spielers: Decke, Rucksack, Teller, Einpacken und Tücher. Tut er nichts, geht es von allein weiter', async () => {
   // Tippt und zieht das Kind immer, wandern alle Tücher durch seine Hand in den Mülleimer.
-  const immer = Array.from({ length: 40 }, () => (m, a) => (m === 'ziehe' ? { ding: a[0][0], ziel: 'muell', ort: null } : a[0][0]));
+  // Handgriffe erkennt man an ihrer Wartezeit von fünf Sekunden; auf Fragen antwortet dieses Kind nicht.
+  const immer = Array.from({ length: 300 }, () => (m, a) => (a.at(-1)?.ms !== 5000 ? null : m === 'ziehe' ? { ding: a[0][0], ziel: 'muell', ort: null } : a[0][0]));
   let gezogen = 0;
   for (let saat = 1; saat <= 30; saat += 1) {
     const { b, lage } = await besuch({ saat, antworten: immer });
     const f = lage.pk.fassung, tippe = b.rufe('tippe'), ziehe = b.rufe('ziehe');
     // Wartezeit je Handgriff: fünf Sekunden.
-    for (const a of [...tippe, ...ziehe]) assert.equal(a.at(-1).ms, 5000);
-    const ziele = tippe.map((a) => a[0][0]);
+    const griff = (a) => a.at(-1)?.ms === 5000;
+    const tippeG = tippe.filter(griff), zieheG = ziehe.filter(griff);
+    const ziele = tippeG.map((a) => a[0][0]);
     assert.equal(ziele.includes('ecke:0'), f.decke === 'A', `Saat ${saat}`);
     assert.equal(ziele.some((z) => z?.art === 'rolle' || z?.art === 'decke' || z?.art === 'deckeknick'), f.decke === 'C', `Saat ${saat}`);
     assert.ok(ziele.includes(`rucksack:${S}`) && ziele.includes(`teller:${S}`), `Saat ${saat}`);
     assert.equal(ziele.filter((z) => z?.art === 'teller10' || z?.art === 'becher' || z?.art === 'bechervoll').length, 2, 'Teller und Becher einpacken');
     // In Fassung C trägt die Figur die Tücher von sich aus weg, sonst zieht das Kind.
-    assert.equal(ziehe.length, f.tuecher === 'C' ? 0 : 3, `Saat ${saat}`);
-    if (ziehe.length) {
+    assert.equal(zieheG.length, f.tuecher === 'C' ? 0 : 3, `Saat ${saat}`);
+    if (zieheG.length) {
       gezogen += 1;
-      assert.ok(ziehe.every((a) => a[1][0] === 'muell'));
+      assert.ok(zieheG.every((a) => a[1][0] === 'muell'));
       assert.equal(b.rufe('geheZu').some((a) => a[1] === 'an:muell'), false, 'niemand trägt sie mehr');
       assert.equal(b.gesprochen.some((g) => g.text === 'Ich bringe sie zum Mülleimer.'), false);
-      if (f.tuecher === 'A') assert.equal(b.gesprochen.filter((g) => g.text === 'Danke.').length, 1);
+      if (f.tuecher === 'A') assert.ok(b.gesprochen.some((g) => g.text === 'Danke.'));
     }
     assert.equal(b.rufe('packe').filter((a) => a[1] === 'muell').length, 3);
   }
@@ -275,5 +332,122 @@ test('Die Handgriffe des Spielers: Decke, Rucksack, Teller, Einpacken und Tüche
     const traeger = b.rufe('geheZu').filter((a) => a[1] === 'an:muell').map((a) => a[0]);
     assert.deepEqual(traeger, [lage.pk.fassung.tuecher === 'A' ? lage.pk.gast : S], `Saat ${saat}`);
     assert.equal(b.rufe('packe').filter((a) => a[1] === 'muell').length, 3);
+  }
+});
+
+// ---------- Paket Q4: Teilen und Mathegespräch
+
+const PLAENE = ['alles', 'runden', 'schief', 'schiefAlles', 'schiefGast', 'reicht'];
+
+test('Q4: Nach dem Verteilen kommt jede der vier Lagen vor, und es laufen nur Gespräche, die zur Lage passen', async () => {
+  const lagen = {}, gezeigt = {}, gewertet = new Set();
+  for (let saat = 1; saat <= 240; saat += 1) {
+    const { kind, buch } = spielkind({ plan: PLAENE[saat % 6], fragen: ['zufall', 'halb', 'nie'][Math.floor(saat / 6) % 3], saat });
+    // Kinder von drei bis sechs Jahren, eingestuft nach dem Alter.
+    const stand = L.leererStand('Mia', { alter: 3 + (saat % 4) });
+    nachAlter(inhalt, stand, 3 + (saat % 4));
+    const { r, lage } = await besuch({ stand, saat, kind, gaeste: saat % 11 === 0 ? [] : ['hase'] });
+    assert.equal(r.ende, 'fertig', `Saat ${saat}`);
+    const pk = lage.pk;
+    assert.ok(buch.art, `Saat ${saat}`);
+    lagen[buch.art] = (lagen[buch.art] ?? 0) + 1;
+    // Das erste Gespräch passt zur Lage nach dem Verteilen. Spätere können eine neue Lage antreffen.
+    assert.ok(PASSEND[buch.art].includes(pk.gespraeche[0].g), `Saat ${saat}: ${buch.art} ${pk.gespraeche[0].g}`);
+    assert.ok(pk.gespraeche.length >= GESPRAECHE_MIN && pk.gespraeche.length <= GESPRAECHE_MAX, `Saat ${saat}: ${pk.gespraeche.length}`);
+    for (const [i, g] of pk.gespraeche.entries()) if (i) assert.notEqual(g.g, pk.gespraeche[i - 1].g, 'nie dasselbe Gespräch zweimal hintereinander');
+    for (const g of pk.gespraeche) (gezeigt[g.g] ??= new Set()).add(g.f);
+    // Gewertet wird nur, was der Schritt im Inhalt nennt.
+    for (const e of r.ergebnisse) {
+      const frage = `${e.key.split('@')[0]}·${e.perspektive}`;
+      assert.ok(VORHABEN.schritte.find((x) => x.id === e.schritt).fragen.includes(frage), `Saat ${saat}: ${e.schritt} ${frage}`);
+      gewertet.add(`${e.schritt} ${frage}`);
+    }
+  }
+  assert.deepEqual(Object.keys(lagen).sort(), Object.keys(PASSEND).sort());
+  for (const [art, n] of Object.entries(lagen)) assert.ok(n >= 8, `${art}: ${n}`);
+  // Jedes Gespräch und jede seiner Fassungen kommt vor.
+  for (const [g, f] of Object.entries(GESPRAECHE)) assert.deepEqual([...(gezeigt[g] ?? [])].sort(), Object.keys(f), g);
+});
+
+test('Q4: Der Spieler wird zwei- bis dreimal gefragt, das erste Mal mit Namen, nie zweimal direkt hintereinander; die Summe stimmt immer', async () => {
+  for (let saat = 1; saat <= 240; saat += 1) {
+    const fragen = ['zufall', 'halb', 'nie'][Math.floor(saat / 6) % 3];
+    const { kind, buch } = spielkind({ plan: PLAENE[saat % 6], fragen, saat });
+    const { b, lage } = await besuch({ saat, kind, gaeste: saat % 11 === 0 ? [] : ['hase'] });
+    const pk = lage.pk, ort = `Saat ${saat} (${fragen})`;
+    assert.ok(pk.gefragt >= FRAGEN_MIN && pk.gefragt <= FRAGEN_MAX, `${ort}: ${pk.gefragt}`);
+    // Wartet das Spiel nach einem Tipp daneben noch einmal, ist das dieselbe Frage.
+    const anIhn = buch.eingaben.filter((e, i, alle) => e.anSpieler && !(i && alle[i - 1].anSpieler && alle[i - 1].gesagt === e.gesagt));
+    assert.equal(anIhn.length, pk.gefragt, ort);
+    // Die erste Frage an ihn trägt seinen Namen.
+    assert.ok(anIhn[0].letzte.some((t) => t.includes('Mia')), `${ort}: ${anIhn[0].letzte.join(' | ')}`);
+    // Zwischen zwei Fragen an ihn sagt jemand etwas, bevor die nächste Frage fällt.
+    for (const [i, e] of anIhn.entries()) if (i) assert.ok(e.gesagt - anIhn[i - 1].gesagt >= 2, `${ort}: ${e.letzte.join(' | ')}`);
+    // Vor jeder Eingabe, also nach jeder Antwort davor, liegen auf Tellern und Tablett zusammen so viele wie am Anfang.
+    for (const e of buch.eingaben) assert.equal(e.summe, pk.menge, ort);
+    const l = lage.pk.merk.letzte;
+    assert.ok(l.spieler + l.eule + (l.gast ?? 0) <= pk.menge && l.spieler + l.eule + (l.gast ?? 0) >= pk.da.length, ort);
+    // Die Figur des Spielers nennt nie eine Zahl als Antwort auf eine Frage an ihn: Sie spricht nur ihre Gesprächszeilen.
+    assert.ok(b.gesprochen.every((g) => g.figur !== S || !g.text.includes('Mia')), ort);
+  }
+});
+
+test('Q4: „Gestern hattest du weniger“ fällt nur, wenn es stimmt', async () => {
+  let gefallen = 0;
+  for (let saat = 1; saat <= 120; saat += 1) {
+    const stand = L.leererStand('Mia', { alter: 5 });
+    const eins = spielkind({ plan: saat % 3 ? 'schiefEule' : 'alles', saat }), zwei = spielkind({ plan: saat % 5 ? 'schief' : 'runden', saat: saat + 500 });
+    await besuch({ stand, saat, kind: eins.kind, datum: '2026-12-01' });
+    const damals = { ...stand.welt.picknick.letzte };
+    const { b, lage } = await besuch({ stand, saat: saat + 1000, kind: zwei.kind, datum: saat % 4 === 0 ? '2026-12-05' : '2026-12-02' });
+    const heute = stand.welt.picknick.letzte;
+    const gestern = b.gesprochen.some((g) => g.text.includes('Gestern hattest du weniger')), letztes = b.gesprochen.some((g) => g.text.includes('Letztes Mal hattest du weniger'));
+    if (gestern || letztes) {
+      gefallen += 1;
+      assert.equal(gestern, saat % 4 !== 0, `Saat ${saat}`);
+      assert.ok(damals.spieler < damals.eule && heute.spieler > heute.eule, `Saat ${saat}`);
+      assert.equal(lage.pk.fassung.einigen, 'C');
+    }
+  }
+  assert.ok(gefallen >= 3, String(gefallen));
+});
+
+test('Q4: Die Auswahl der Gespräche ist rein und hält die Regeln in jeder Lage, mit und ohne Gast, auch bei kleinen Mengen', () => {
+  const lage = (n, rest, gast) => ({ pk: { gast, da: [...(gast ? [gast] : []), S, 'eule'], auf: { ...Object.fromEntries(Object.entries(n).map(([w, x]) => [w, Array(x).fill(1)])), tablett: Array(rest).fill(1) } } });
+  const LAGEN = {
+    gleichLeer: [{ [S]: 4, eule: 4, hase: 4 }, 0], gleichRest: [{ [S]: 4, eule: 4, hase: 4 }, 2],
+    mehrRest: [{ [S]: 6, eule: 3, hase: 2 }, 3], mehrLeer: [{ [S]: 7, eule: 3, hase: 4 }, 0],
+  };
+  for (const [art, [n, rest]] of Object.entries(LAGEN)) {
+    for (const gast of ['hase', null]) {
+      const m = gast ? n : { [S]: n[S], eule: n.eule };
+      const l = lage(m, rest, gast);
+      assert.equal(lageArt(l), art);
+      for (const klein of [false, true]) {
+        for (let saat = 1; saat <= 40; saat += 1) {
+          const c = { gast, klein, gefragt: 1 };
+          const liste = waehleGespraeche(l, null, zufallMit(saat), c);
+          assert.deepEqual(liste, waehleGespraeche(l, null, zufallMit(saat), c), 'dieselbe Saat, dieselbe Wahl');
+          const ort = `${art} ${gast} ${klein} ${saat}: ${liste.map((x) => x.g + x.f).join(' ')}`;
+          assert.ok(liste.length >= GESPRAECHE_MIN && liste.length <= GESPRAECHE_MAX, ort);
+          assert.ok(liste.every((x) => PASSEND[art].includes(x.g)), ort);
+          const anIhn = 1 + liste.filter((x) => x.art === 'spieler').length;
+          assert.ok(anIhn >= FRAGEN_MIN && anIhn <= FRAGEN_MAX, ort);
+          // Ohne Gast kommt keine Fassung vor, die einen Gast braucht.
+          if (!gast) assert.ok(liste.every((x) => !GESPRAECHE[x.g][x.f].gast), ort);
+        }
+      }
+    }
+  }
+  // Wurde der Spieler noch gar nicht gefragt, geht das erste Gespräch mit Namen an ihn.
+  for (let saat = 1; saat <= 40; saat += 1) {
+    const [n, rest] = LAGEN.mehrRest;
+    assert.equal(naechstesGespraech(lage(n, rest, 'hase'), { gefragt: 0, gespielt: [] }, zufallMit(saat), { gast: 'hase' }).art, 'spieler');
+  }
+  // Die Fassung vom letzten Besuch kommt nicht wieder, solange es eine andere gibt.
+  for (let saat = 1; saat <= 40; saat += 1) {
+    const [n, rest] = LAGEN.gleichLeer;
+    const zuletzt = { '6a': 'A', '6e': 'B' };
+    for (const x of waehleGespraeche(lage(n, rest, 'hase'), null, zufallMit(saat), { gast: 'hase', gefragt: 1, zuletzt })) assert.notEqual(x.f, zuletzt[x.g], `${x.g}${x.f}`);
   }
 });

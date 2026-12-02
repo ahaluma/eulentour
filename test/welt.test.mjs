@@ -13,10 +13,10 @@ function meldet(aendere, teil) {
   assert.ok(fehler.some((f) => f.includes(teil)), `erwartet „${teil}“, gemeldet: ${fehler.join(' | ') || 'nichts'}`);
 }
 
-test('Die echte Welt stimmt: 23 Vorhaben, sieben Plätze, keine Fehler', () => {
+test('Die echte Welt stimmt: 24 Vorhaben, sieben Plätze, keine Fehler', () => {
   const { fehler, zahlen, gewaender } = pruefeWelt(inhalt);
   assert.deepEqual(fehler, []);
-  assert.equal(zahlen.vorhaben, 23);
+  assert.equal(zahlen.vorhaben, 24); // 23 und das neue Picknick PK
   assert.equal(zahlen.plaetze, 7);
   for (const f of inhalt.faehigkeiten) assert.ok(gewaender[f.id].length >= 2, f.id);
 });

@@ -95,8 +95,17 @@ export class Eingabe {
   }
 
   // Bildkarten: oben das Punktbild, darunter die Ziffer.
-  karten(zahlen, { ms = WARTEZEIT } = {}) {
+  // zaehlen: Orte in der Szene, die der Spieler beim Zählen antippen kann. Sie leuchten kurz auf.
+  karten(zahlen, { ms = WARTEZEIT, zaehlen = [] } = {}) {
     this.raeume();
+    for (const z of zaehlen) {
+      this.flaeche(z, 'tipp zaehl').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const licht = svg('ellipse', { class: 'leuchten', cx: z.x, cy: z.y, rx: z.rx + 6, ry: z.ry + 6 });
+        this.ringe.append(licht);
+        setTimeout(() => licht.remove(), 900);
+      });
+    }
     return this.wahl(zahlen.map((n) => [this.knopf('karte', `${punkteBild(n)}<span>${n}</span>`, String(n)), n]), ms);
   }
 

@@ -163,6 +163,15 @@ export class Besuch {
       await b.raeumeAntworten();
       return;
     }
+    // Ein Gespräch (Abschnitt 13.4): Die Station führt es selbst, mit Fragen an den Spieler und an die Gruppe.
+    // Darin gelten dieselben Freiheiten wie an einer Stelle; gewertet wird über besuch.werte.
+    if (z.gespraech) {
+      this.abschnitt = { art: 'stelle', zeile: z, rufe: [] };
+      await z.gespraech(this, lage);
+      await b.raeumeAntworten();
+      this.abschnitt = null;
+      return;
+    }
     lage.besuch.ebenGefragt = false;
     const wer = typeof z.wer === 'function' ? z.wer(lage) : z.wer;
     this.abschnitt = { art: 'tu', zeile: z, wer: wer === 'ereignis' ? null : wer, rufe: [] };
