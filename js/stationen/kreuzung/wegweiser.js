@@ -1,0 +1,170 @@
+// Die Kreuzung zwischen den Vorhaben (docs/neubau.md, Abschnitt 8): der Morgen ohne K1, die Wahl des Wegs,
+// der Gang, die müde Eule und der Heimweg. Die Regeln des Tages stehen in js/tag.js; diese Klasse gibt ihnen
+// das Bild und hat dafür dieselben Methoden wie js/wegweiser.js im alten Spiel.
+import { SPIELER } from '../../lernstand.js';
+import { satz } from '../../skript/saetze.js';
+import saetze from './saetze.js';
+import { neueLage, baue, kommtAn, morgen, gehtLos, alleSchauen, schautAuf, gedaechtnis, werte } from './szenen.js';
+
+// So lange wartet die Eule am Wegweiser auf eine Wahl, und so oft bittet sie noch einmal (zusammen 60 Sekunden).
+export const WAHL_MS = 20000, WAHL_RUNDEN = 3;
+const S = SPIELER;
+
+export class Wegweiser {
+  // tag: der Tag aus js/tag.js. morgen: Der Tag fängt gerade erst an.
+  constructor({ buehne, stand, tag, zufall, morgen: frueh = false }) {
+    Object.assign(this, { b: buehne, stand, tag, zufall, frueh, grau: [], steht: false, kr: neueLage() });
+    this.r = {
+      b: buehne,
+      sagt: (wer, schluessel, mit = {}) => {
+        const text = satz(schluessel, stand, zufall, saetze, { name: stand.profil.name, ...werte(this.kr), ...mit });
+        return wer === 'eule' ? buehne.sag(text) : buehne.gastSagt(wer, text);
+      },
+    };
+  }
+
+  hell() {}
+
+  // js/tag.js meldet: Jetzt ist die Kreuzung zu sehen. Aufgebaut wird sie erst, wenn dort etwas geschieht.
+  zeigeKreuzung(s, { grau = [] } = {}) {
+    this.grau = grau;
+    this.steht = false;
+  }
+
+  // K1 hat die Kreuzung schon aufgebaut, und alle stehen da.
+  uebernimm() {
+    this.steht = true;
+    this.frueh = false;
+  }
+
+  // Alle stehen vor dem Wegweiser. Am Morgen mit Begrüßung, später mit einem Satz zur Rückkehr.
+  async bereit() {
+    if (this.steht) return;
+    const { r, kr } = this, frueh = this.frueh;
+    kr.gast = this.tag.gaeste[0] ?? null;
+    await baue(this.b, kr, this.grau, { morgen: frueh });
+    await kommtAn(r, kr);
+    if (frueh) await morgen(r, kr, gedaechtnis(this.stand), this.zufall);
+    else {
+      await this.b.schaue('eule', 'schild:picknick');
+      await r.sagt('eule', 'zurueck.1');
+      await schautAuf(r, kr);
+    }
+    this.steht = true;
+    this.frueh = false;
+  }
+
+  // Der Satz am Morgen, wenn K1 nicht läuft: Die Begrüßung steht in saetze.js, der übergebene Text entfällt.
+  sagMorgen() {
+    return this.bereit();
+  }
+
+  // Der Spieler wählt: Die Schilder der möglichen Ziele haben den gelben Ring. Liefert den Platz, 'heim' für
+  // das Haus oder null, wenn eine Minute lang nichts kommt.
+  async kindWaehlt(s, e, { wege, heim = true }) {
+    await this.bereit();
+    const { b, r, kr } = this;
+    const ziele = wege.filter((w) => w.gebaut || (heim && w.platz === 'zuhause')).map((w) => `schild:${w.platz}`);
+    await b.fliegeZu('eule', 'an:wegweiser');
+    for (let runde = 0; runde < WAHL_RUNDEN; runde += 1) {
+      await b.schaue('eule', S);
+      await r.sagt('eule', runde ? 'wahl.nochmal' : 'wahl.frage');
+      await alleSchauen(r, kr, S, 'eule');
+      let w = await b.tippe(ziele, { ms: WAHL_MS });
+      // Daneben getippt oder eine Figur: Die Bitte bleibt stehen, die Schilder leuchten weiter.
+      for (let i = 0; i < 4 && (w?.daneben || w?.figur); i += 1) w = await b.tippe(ziele, { ms: WAHL_MS });
+      await b.raeumeAntworten();
+      if (typeof w !== 'string') continue;
+      const platz = w.split(':')[1];
+      await this.zeigeZiel(platz);
+      return platz === 'zuhause' ? 'heim' : platz;
+    }
+    return null;
+  }
+
+  async zeigeZiel(platz) {
+    const { b, r, kr } = this;
+    await b.leuchte(`schild:${platz}`);
+    await alleSchauen(r, kr, `schild:${platz}`);
+    await r.sagt('eule', `los.${platz}`);
+    await b.fliegeZu('eule', 'reihe:0');
+    await schautAuf(r, kr);
+  }
+
+  // Die Eule wählt: Sie fliegt zum Wegweiser, schaut auf ein Schild und sagt ihren Wunsch. Bei zwei Wegen
+  // fragt sie den Spieler, welchen er lieber mag.
+  async euleWaehlt(s, e, { ziel, zweites = null }) {
+    await this.bereit();
+    const { b, r, kr } = this;
+    await b.fliegeZu('eule', 'an:wegweiser');
+    await b.schaue('eule', `schild:${ziel}`);
+    await alleSchauen(r, kr, `schild:${ziel}`, 'eule');
+    let wahl = ziel;
+    if (zweites) {
+      await b.schaue('eule', S);
+      await r.sagt('eule', 'wunsch.zwei');
+      const w = await b.tippe([`schild:${ziel}`, `schild:${zweites}`], { ms: WAHL_MS });
+      await b.raeumeAntworten();
+      if (typeof w === 'string') wahl = w.split(':')[1];
+    } else {
+      await r.sagt('eule', `wunsch.${ziel}`);
+      await r.sagt('eule', 'wunsch.naechstes');
+    }
+    await this.zeigeZiel(wahl);
+    return wahl;
+  }
+
+  // Alle gehen los. Zurück zur Kreuzung führt der Weg aus dem Bild der Station; hier ist dann nichts zu tun.
+  async gehe(s, e, nach) {
+    if (!this.steht || nach === 'kreuzung') return;
+    await gehtLos(this.r, this.kr, nach);
+    this.steht = false;
+  }
+
+  // Die Eule ist müde: Sie gähnt, und alle gehen nach Hause.
+  async muede() {
+    await this.bereit();
+    const { b, r, kr } = this;
+    await b.geste('eule', 'gaehnen');
+    await alleSchauen(r, kr, 'eule');
+    await r.sagt('eule', 'muede.1');
+    await b.geste(S, 'nicken');
+    await r.sagt(S, 'muede.2');
+    await r.sagt('eule', 'muede.3');
+    await this.abschied();
+  }
+
+  // Der Spieler hat das Haus gewählt.
+  async heim() {
+    await this.bereit();
+    await this.r.sagt('eule', 'heim.1');
+    await this.abschied();
+  }
+
+  // Der Gast verabschiedet sich und geht seinen Weg, dann gehen Eule und Spieler nach Hause.
+  async abschied() {
+    const { b, r, kr } = this, G = kr.gast && kr.da.includes(kr.gast) ? kr.gast : null;
+    if (G) {
+      await b.geste(G, 'winken');
+      await r.sagt(G, 'heim.gast');
+      await b.geste(S, 'winken');
+      await b.geheZu(G, 'rechts');
+      kr.da = kr.da.filter((x) => x !== G);
+    }
+    await b.schaue('eule', S);
+    await r.sagt('eule', 'heim.2');
+    await gehtLos(r, kr, 'zuhause');
+    this.steht = false;
+  }
+
+  // Eine Minute ohne Wahl: Die Eule ruht sich aus. Der Tag bleibt offen.
+  async pause() {
+    if (!this.steht) return;
+    await this.r.sagt('eule', 'pause.1');
+    await this.b.geste('eule', 'gaehnen');
+  }
+
+  // Baumhaus und Zuhause sind noch nicht gebaut (Pakete Q10 und Q11).
+  async einladen() { return false; }
+  async bleiben() { return false; }
+}

@@ -5,6 +5,7 @@ import { Sprecher } from './sprechen.js';
 import { schalter, takt, zufallMit } from './werkzeug.js';
 import { wiese } from './kulissen/wiese.js';
 import { picknickstelle } from './kulissen/picknick.js';
+import { kreuzungsstelle } from './kulissen/kreuzung.js';
 import { leererStand } from '../lernstand.js';
 import { ladeNeubau, speichereNeubau } from '../speicher.js';
 import { nachAlter } from '../einstufung.js';
@@ -14,6 +15,7 @@ import { neuerTag } from '../tageszustand.js';
 import { rollen, gebauteGewaender } from '../weltwahl.js';
 import { spieleVorhaben } from '../skript/ablauf.js';
 import { GEBAUT, skript, rahmenVon } from '../stationen/index.js';
+import { spieleTagQuer } from './tageslauf.js';
 import picknick, { VORHABEN as PICKNICK, SKRIPT as PICKNICK_SKRIPT } from '../stationen/picknick/verlauf.js';
 
 export const ALTER = [3, 4, 5, 6];
@@ -117,6 +119,7 @@ export class Rahmen {
   ruhebild() {
     const b = this.buehne;
     if (this.s.quer === 'picknick') return b.zeigeStation(picknickstelle());
+    if (!this.s.quer) return b.zeigeStation(kreuzungsstelle());
     b.zeigeStation(wiese);
     b.setzeFigur('eule', 'eule');
     b.setzeFigur('dino', 'spieler');
@@ -129,7 +132,7 @@ export class Rahmen {
     start.hidden = false;
     if (!neu) {
       const name = this.profil.stand.profil.name;
-      start.innerHTML = `<div class="tafel"><h1>Eulentour</h1><p>Die Eule wartet schon auf der Wiese.</p>
+      start.innerHTML = `<div class="tafel"><h1>Eulentour</h1><p>Die Eule wartet schon.</p>
         <button class="gross" id="los">Weiter mit ${name}</button><button class="klein" id="anderes">Neues Kind anlegen</button></div>`;
       start.querySelector('#los').onclick = () => this.beginne();
       start.querySelector('#anderes').onclick = () => this.zeigeStart(true);
@@ -177,6 +180,37 @@ export class Rahmen {
     // Bis der ganze Tag gebaut ist (Paket Q5), spielt ?quer=<Vorhaben> einen einzelnen Besuch.
     if (GEBAUT.has(this.s.quer)) this.spieleEinzeln(this.s.quer).catch((fehler) => this.hinweis(fehler.message));
     if (this.s.quer === 'picknick') this.spielePicknick().catch((fehler) => this.hinweis(fehler.message));
+    if (!this.s.quer) this.spieleTag().catch((fehler) => this.hinweis(fehler.message));
+  }
+
+  // Der ganze Tag (Paket Q5): Kreuzung, Wegwahl, Stationen, bis die Eule müde ist oder der Spieler heimgeht.
+  // Bleibt der Tag offen, weil lange nichts kam, geht er mit Weiter am Wegweiser weiter.
+  async spieleTag() {
+    const stand = this.profil.stand;
+    for (;;) {
+      this.ergebnis = null;
+      const ende = await spieleTagQuer({ inhalt, stand, buehne: this.buehne, minuten: this.daten.einstellungen.minuten, sichere: () => this.sichere(), zufall: this.zufall });
+      this.ergebnis = { ende };
+      this.buehne.stille();
+      if (ende === 'heim' || ende === 'muede') break;
+      if (!(await this.buehne.weiter({ ms: 3600000, ruft: 4000 }))) break;
+      this.buehne.raeumeAntworten();
+    }
+    this.laeuft = false;
+    this.zeigeBisMorgen();
+  }
+
+  // Der Tag ist zu Ende. Für Eltern steht klein darunter, wie es heute noch einmal losgeht.
+  zeigeBisMorgen() {
+    const start = this.$('#start');
+    start.hidden = false;
+    start.innerHTML = `<div class="tafel"><h1>Bis morgen</h1><p>Die Eule schläft jetzt. Morgen geht der Ausflug weiter.</p>
+      <button class="klein" id="nochmal">Für Eltern: heute noch einmal spielen</button></div>`;
+    start.querySelector('#nochmal').onclick = () => {
+      this.profil.stand.tag = null;
+      this.sichere();
+      this.beginne();
+    };
   }
 
   // Das Picknick nach dem freigegebenen Verlauf (Abschnitt 13), ein Besuch nach dem anderen. Höchstens ein

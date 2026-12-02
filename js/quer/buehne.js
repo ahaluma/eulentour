@@ -11,7 +11,9 @@ import { zahl, gross } from '../sprache.js';
 
 // Von hinten nach vorn.
 export const EBENEN = ['welt', 'sitze', 'faecher', 'figuren', 'vorn', 'kisten', 'dinge', 'blasen', 'hinweise', 'ringe'];
-export const GESTEN = ['nicken', 'huepfen', 'stutzen', 'winken', 'kauen', 'denken'];
+// Jede Geste: die Klassen an der Figur und die Dauer in Millisekunden.
+const GESTE = { nicken: ['nickt', 800], huepfen: ['', 450], stutzen: ['denkt stutzt', 900], winken: ['winkt', 1100], kauen: ['mampf', 1600], denken: ['denkt', 900], gaehnen: ['gaehnt', 1600] };
+export const GESTEN = Object.keys(GESTE);
 // Die Methoden, die ein Skript benutzen darf. Die Attrappe hat genau dieselben.
 export const SCHNITTSTELLE = [
   'zeigeStation', 'setzeFigur', 'stelleVorrat', 'raeumeAntworten',
@@ -163,7 +165,7 @@ export class Buehne {
     this.fig[id]?.remove();
     const p = this.sitzOrt(sitz);
     const g = svg('g', { class: `fig g${Object.keys(this.fig).length + 1}`, 'data-id': id }, FIG[id]());
-    setze(g, draussen ? this.L.aus : p.x, p.y, p.s);
+    setze(g, draussen === 'rechts' ? this.L.rechts : draussen ? this.L.aus : p.x, p.y, p.s);
     this.e.figuren.append(g);
     this.fig[id] = g;
     this.sitz[id] = sitz;
@@ -304,28 +306,16 @@ export class Buehne {
     await warte(300);
   }
 
+  // gaehnen: Die Figur hält den Flügel oder die Hand vor den Mund. Danach bleiben ihre Lider halb zu.
   async geste(wer, art) {
-    const f = this.figur(wer);
-    if (art === 'huepfen') {
-      hopse(f);
-      await warte(450);
-    } else if (art === 'nicken' || art === 'kauen') {
-      f.classList.add(art === 'nicken' ? 'nickt' : 'mampf');
-      await warte(art === 'nicken' ? 800 : 1600);
-      f.classList.remove('nickt', 'mampf');
-    } else if (art === 'stutzen') {
-      f.classList.add('denkt', 'stutzt');
-      await warte(900);
-      f.classList.remove('denkt', 'stutzt');
-    } else if (art === 'denken') {
-      f.classList.add('denkt');
-      await warte(900);
-      f.classList.remove('denkt');
-    } else if (art === 'winken') {
-      f.classList.add(wer === 'eule' ? 'flattert' : 'winkt');
-      await warte(1100);
-      f.classList.remove('flattert', 'winkt');
-    } else throw new Error(`Unbekannte Geste: ${art}`);
+    const f = this.figur(wer), g = GESTE[art];
+    if (!g) throw new Error(`Unbekannte Geste: ${art}`);
+    if (art === 'huepfen') hopse(f);
+    const klassen = (art === 'winken' && wer === 'eule' ? 'flattert' : g[0]).split(' ').filter(Boolean);
+    f.classList.add(...klassen);
+    await warte(g[1]);
+    f.classList.remove(...klassen);
+    if (art === 'gaehnen') f.classList.add('muede');
   }
 
   // ---------- Schnittstelle: Dinge

@@ -171,7 +171,7 @@ test('Die Ebenen liegen in der Reihenfolge des Bauplans von hinten nach vorn', (
   const reihe = [...GERUEST.matchAll(/<g id="(\w+)">/g)].map((m) => m[1]);
   assert.deepEqual(reihe, EBENEN);
   assert.match(GERUEST, /id="blase"[\s\S]*id="antwortfeld"/);
-  assert.deepEqual(GESTEN, ['nicken', 'huepfen', 'stutzen', 'winken', 'kauen', 'denken']);
+  assert.deepEqual(GESTEN, ['nicken', 'huepfen', 'stutzen', 'winken', 'kauen', 'denken', 'gaehnen']);
 });
 
 // ---------- Eingabe

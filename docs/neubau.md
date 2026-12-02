@@ -608,6 +608,7 @@ Grundlage ist Abschnitt 13 und das Dokument „Picknick: Verlauf des Besuchs“.
 - Kreuzung mit Wegweiser, K1, Wegwahl von Spieler und Eule, Gang, müde Eule, Heimweg (Abschnitt 8). `js/tag.js` treibt den Neubau unter `?quer`.
 - Kommt der Gast vom Picknick mit weiter, geht er mit zur Kreuzung. Geht er heim, sind Eule und Spieler allein.
 - **Fertig, wenn:** ein ganzer Tag unter `?quer` vom Start bis „Bis morgen“ spielbar ist und nach dem Neuladen an der richtigen Stelle weitergeht.
+- **Gebaut:** siehe Abschnitt 14 und die Entscheidungen N80 bis N87.
 - **Halt:** Nach diesem Paket probiert die Person das Spiel mit einem Kind aus. Erst nach ihrer Rückmeldung geht es weiter.
 
 ### Q6 bis Q11 Die übrigen Stationen
@@ -740,6 +741,14 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N77 | Die Wertung von „Wie viele sind es?“ folgt der Kette Zahlwortreihe, Eins-zu-eins-Zählen, Anzahl: Es zählt die unterste, die noch offen ist. Über zehn zählt „Zählen bis 20“. Gewertet wird nur, was im Lernstand offen oder gemeistert ist | Eine Antwort soll nichts werten, was das Kind laut Lernstand noch nicht lernt (Paket Q4) |
 | N78 | Zahlenkarten über zehn zeigen die Punkte in Reihen zu je fünf, die ersten zehn abgesetzt | Teil 4 fragt nach zehn bis zwanzig Stück (Paket Q4) |
 | N79 | Beim Verteilen hilft die Eule, wenn das Kind 15 Sekunden nichts tut: Sie legt reihum je ein Stück hin, bis es weitermacht oder es nicht mehr für alle reicht. Auf einen vollen Teller passt nichts: Das Stück rutscht zurück aufs Tablett | Der Besuch läuft auch ohne Berührung durch, und nichts verschwindet (Paket Q4) |
+| N80 | Die Kreuzung hat eine Ansicht. Der Wegweiser steht rechts, links daneben eine Bank. Haus und Teich liegen links, Wiese und Spielplatz rechts. Wer losgeht, läuft in die Richtung seines Schildes | Links und rechts sollen stimmen, wenn die Eule das Schild vorliest (Paket Q5) |
+| N81 | In K1 kommt jemand vorbei, fragt nach dem Weg und geht weiter. So ändert sich die Zahl der Anwesenden durch eine vollständige Handlung | Feste Vorgabe: keine Abkürzung, immer eine realistische Situation (Paket Q5) |
+| N82 | Der Gast des Tages wartet am Morgen auf der Bank und geht den ganzen Tag mit. Geht er nach dem Picknick heim, sind Eule und Spieler danach allein. Im Neubau hat ein Tag höchstens einen Gast, an einem von vier Tagen keinen | Höchstens ein Gast am Picknick (N57); der Gast soll nicht ohne Grund auftauchen oder verschwinden (Paket Q5) |
+| N83 | Solange nur Kreuzung und Wiese gebaut sind, hat ein Tag ein Picknick: Morgen, Wegwahl, Picknick, zurück zum Wegweiser, die Eule wird müde. Die Regeln in `js/tag.js` bleiben unverändert und füllen den Tag mit jeder neuen Station von selbst. Abschnitt 8 „Reihenfolge beim Bau“ ist damit überholt | Ein Vorhaben läuft höchstens einmal am Tag (Paket Q5) |
+| N84 | Wählt der Spieler dreimal 20 Sekunden lang kein Schild, ruht die Eule sich aus, und der Tag bleibt offen. Nach dem Neuladen geht er am Wegweiser weiter | Der Tag läuft nie ohne den Spieler weiter (Paket Q5) |
+| N85 | Die Einladung ins Baumhaus und „Zuhause bleiben oder noch einmal raus“ kommen erst mit Baumhaus und Zuhause (Q10, Q11). Bis dahin endet der Tag mit „Bis morgen“ | Beide Plätze sind noch nicht gebaut (Paket Q5) |
+| N86 | Nach „Bis morgen“ steht für Eltern ein Knopf „heute noch einmal spielen“. Er beginnt den Tag neu, der Lernstand bleibt | Für den Test mit einem Kind soll ein zweiter Durchgang am selben Tag möglich sein (Paket Q5) |
+| N87 | Nach dem Start ohne Wert hinter `?quer` beginnt der Tag an der Kreuzung. `?quer=picknick` zeigt weiter das Picknick allein | Löst N24 ab (Paket Q5) |
 
 ### Offene Punkte
 
@@ -857,3 +866,31 @@ export default {
 ```
 
 Jeder Satz aus dem Verlauf steht wörtlich in `js/stationen/picknick/saetze.js`. Ein Test vergleicht die Sätze dort mit `docs/picknick-verlauf.md`, damit beim Bau kein Satz verändert wird.
+
+## 14. Die Kreuzung und der ganze Tag (Paket Q5)
+
+![Der Gast wartet auf der Bank](bilder/q5/1-gast-auf-der-bank.png)
+
+### 14.1 Darstellung
+
+Die Kreuzung ist 20 Felder breit und 9 hoch und hat nur eine Ansicht. Von links nach rechts: die Reihe mit Eule, Spieler und Gast, die Bank, der Wegweiser. Die vier Schilder sind 2,7 mal 1,6 Felder groß, bei 800×360 also mindestens 60 Pixel, und tragen ein Bild des Ziels. Die beiden linken zeigen nach links (Haus, Teich), die beiden rechten nach rechts (Wiese, Spielplatz). Noch nicht gebaute Ziele sind grau.
+
+Die Eule kann gähnen (Geste `gaehnen`): Flügel vor dem Schnabel, danach bleiben die Lider halb geschlossen.
+
+### 14.2 Der Tag
+
+`js/quer/tageslauf.js` ruft `spieleTag` aus `js/tag.js` mit der neuen Bühne auf. Die Regeln aus Abschnitt 8 bleiben unverändert. `js/stationen/kreuzung/wegweiser.js` gibt ihnen das Bild:
+
+| Regel | Bild |
+| --- | --- |
+| Morgen | Eule fliegt herein, Spieler läuft hinterher, der Gast steht von der Bank auf. An Tagen mit Gast läuft K1 ([Skript](skripte/K1.md)) |
+| Der Spieler wählt | „[Name], wohin gehen wir?“ Die Schilder der gebauten Ziele und das Haus haben den gelben Ring. Nach 20 Sekunden bittet die Eule noch zweimal, dann ruht sie sich aus (N84) |
+| Die Eule wählt | Sie fliegt zum Wegweiser, schaut auf ein Schild, sagt ihren Wunsch und „Nächstes Mal bist du dran.“ Erreichbar wird das mit der zweiten Station (Q6) |
+| Gang | Das Schild leuchtet, die Eule sagt das Ziel, dann laufen alle nacheinander in seine Richtung aus dem Bild |
+| Zurück | Alle kommen wieder am Wegweiser an. „Da ist wieder der Wegweiser.“ |
+| Müde | Die Eule gähnt, sagt, dass sie müde ist, der Gast verabschiedet sich nach rechts, Eule und Spieler gehen nach links nach Hause. „Bis morgen.“ |
+| Heim | Wählt der Spieler das Haus, gehen sie ohne Gähnen heim |
+
+Der Stand des Tages liegt wie bisher in `stand.tag` und wird nach jedem Vorhaben gespeichert. Nach dem Neuladen steht die Gruppe wieder am Wegweiser, ohne Morgengruß und ohne K1 zum zweiten Mal.
+
+![Wegwahl](bilder/q5/4-wohin-gehen-wir.png)
