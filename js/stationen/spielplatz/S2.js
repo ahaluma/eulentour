@@ -1,0 +1,300 @@
+// S2 „Eiswagen“ nach dem freigegebenen Verlauf (docs/spielplatz-verlauf.md): Der Eiswagen kommt, Nummer ziehen
+// und warten, bestellen, auf der Bank essen, weitergehen.
+//
+// Anlass: Es ist heiß, der Eiswagen kommt. Anfangszustand: Die Gruppe wartet links außerhalb des Bildes, der
+// Wagen rechts. Endzustand: Alle haben ihr Eis gegessen, die Servietten sind im Mülleimer, der Wagen ist
+// weitergefahren, alle sind aus dem Bild gegangen.
+import { spielplatzstelle, EISWAGEN } from '../../quer/kulissen/spielplatz.js';
+import { SORTEN, eis } from '../../quer/spielplatzdinge.js';
+import { inhalt } from '../../../inhalt/index.js';
+import { tier } from '../../besetzung.js';
+import { dreiKarten } from '../picknick/gespraech.js';
+import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
+import saetze from './saetze.js';
+import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, kinderFuer, stelle, sagWeiter, geheWeg } from './szene.js';
+
+export const VORHABEN = inhalt.vorhaben.S2;
+export const SKRIPT = { id: 'S2', ersetzt: [], lagen: {}, saetze: {} };
+export const FASSUNGEN = { ankommen: 'AB', weiter: 'AB' };
+// Was beim Warten und was beim Bestellen gefragt werden kann.
+export const WARTEN = ['nummer', 'dran', 'stelle', 'ohne'];
+export const BESTELLEN = ['waffel', 'verteilen', 'vorhersagen', 'stapel', 'ohne'];
+
+// Wer das Eis verkauft: der Bär. Ist er heute Spieler oder Gast, der Igel, sonst der Fuchs.
+export const verkaeufer = (gast) => ['baer', 'igel', 'fuchs'].find((v) => v !== tier(S) && v !== gast);
+
+const karten = (k, n) => dreiKarten(n, k.zufall, { min: 1, max: Math.max(5, n + 2) });
+const platz = (i) => `schlange:${i}`;
+
+// Alle in der Reihe gehen auf ihren Platz. Die Eule fliegt.
+const ruecke = (k) => Promise.all(k.lage.t.reihe.map((w, i) => (w === 'eule' ? k.b.fliegeZu('eule', platz(i)) : k.b.geheZu(w, platz(i)))));
+
+// ---------- Teil 1: Der Eiswagen kommt
+
+async function ankommen(k, lage) {
+  const { b } = k, t = lage.t;
+  await b.fliegeZu('eule', 'sitz:eule');
+  await b.geheZu(S, 'weg:0');
+  if (t.gast) await b.geheZu(t.gast, 'weg:1');
+  // Der Verkäufer fährt von rechts herein, hält an und spannt den Schirm auf.
+  await Promise.all([b.schiebe(t.wagen, 'wagen', { ms: 2400 }), b.gleite(t.V, 'hinter', { ms: 2400 })]);
+  await b.wandle(t.wagen, 'eiswagen');
+  t.tafel = await b.hole('tafel', 'tafel', { i: t.nr });
+  for (let i = 0; i < 3; i += 1) t.sorten.push(await b.hole('sorte', `sorte:${i}`, { i }));
+  await alleSchauen(k, 'wagen');
+  if (t.fassung.ankommen === 'A') {
+    await sagt(k, 'G', 'e.ankommen.A1', {}, S);
+    if (t.gast) await sagt(k, S, 'e.ankommen.A2');
+    await sagt(k, 'eule', 'e.ankommen.A3');
+  } else {
+    await sagt(k, S, 'e.ankommen.B1');
+    await sagt(k, 'G', 'e.ankommen.B2', {}, null);
+    await sagt(k, 'eule', 'e.ankommen.B3');
+  }
+  // Zwei Spielplatzkinder laufen sofort hin.
+  t.reihe = [...t.kinder];
+  await ruecke(k);
+  await schautAuf(k);
+}
+
+// ---------- Teil 2: Nummer ziehen und warten
+
+// Der Verkäufer ruft die nächste Nummer. Das Kind vorn bekommt sein Eis und geht, alle rücken vor.
+async function bediene(k, t) {
+  const { b } = k, kind = t.reihe.shift();
+  const d = await b.hole('eis', 'halter:1', { i: eis(Math.floor(k.zufall() * 3), 1) });
+  await b.nimm(kind, d);
+  await sagt(k, kind, 'e.danke');
+  t.nr += 1;
+  await Promise.all([b.geheZu(kind, 'hinten'), ruecke(k), b.wandle(t.tafel, 'tafel', { i: t.nr })]);
+}
+
+async function warten(k, lage) {
+  const { b } = k, t = lage.t, wie = t.warten;
+  // Alle stellen sich an. Die Eule zieht einen Zettel von der Rolle und gibt ihn dem Spieler.
+  t.reihe.push(...t.da.slice(1).reverse(), 'eule');
+  await ruecke(k);
+  await b.fliegeZu('eule', 'rolle');
+  t.zettel = await b.hole('zettel', 'rolle', { i: t.unsere });
+  await b.trage('eule', t.zettel, platz(t.reihe.indexOf('eule')));
+  await b.nimm(S, t.zettel);
+  if (wie === 'nummer') {
+    await frage(k, { fragt: 'eule', satz: 'e.nummer', antwort: { art: 'karten', karten: karten(k, t.unsere), richtig: t.unsere }, zaehlt: zaehltFuer(k, 'S2.zettel', t.unsere, ([, q]) => q === 'Er'), passt: async () => { await b.zeigeTipp(t.zettel, 500); await sagt(k, 'eule', 'e.nummerIst', { Z: Z(t.unsere) }); } });
+  }
+  await sagt(k, t.V, 'e.ruft', { Z: Z(t.nr) });
+  await bediene(k, t);
+  if (wie === 'stelle') {
+    const p = t.reihe.indexOf(S) + 1, bist = () => sagt(k, 'eule', 'e.duStelle', stelle(p));
+    await frage(k, {
+      fragt: 'eule', satz: 'e.stelle', antwort: { art: 'karten', karten: karten(k, p), richtig: p, zaehlen: t.reihe.filter((w) => w !== S) }, zaehlt: zaehltFuer(k, 'S2.wievielte', p), passt: bist,
+      zeige: async () => { await sagt(k, 'eule', 'e.zaehle'); await zaehle(k, 'eule', t.reihe.slice(0, p), 'zahl'); await bist(); },
+    });
+  }
+  await sagt(k, t.V, 'e.ruft', { Z: Z(t.nr) });
+  if (wie === 'dran') {
+    // Der Gast meint, das seien wir. Die Eule hält den Zettel neben die Tafel.
+    await sagt(k, 'G', 'e.sindWir', {}, null);
+    await frage(k, { fragt: 'eule', satz: 'e.dran', antwort: { art: 'daumen', richtig: false }, zaehlt: zaehltFuer(k, 'S2.zettel', t.unsere, ([, q]) => q === 'An'), passt: async () => { await b.zeigeTipp(t.zettel, 500); await b.zeigeTipp(t.tafel, 500); await sagt(k, 'eule', 'e.wirHaben', { Z: Z(t.unsere), Y: Z(t.nr) }); } });
+  }
+  await bediene(k, t);
+  await sagt(k, t.V, 'e.ruft', { Z: Z(t.nr) });
+  await sagt(k, S, 'e.sindWir');
+  await b.packe(t.zettel, 'rolle');
+  t.zettel = null;
+  await schautAuf(k);
+}
+
+// ---------- Teil 3: Bestellen
+
+// So viele Kugeln hat jede Waffel jetzt: Das Bild folgt der Zahl.
+async function setze(k, t, j, kugeln) {
+  t.kugeln[j] = kugeln;
+  await k.b.wandle(t.waffeln[j], 'eis', { i: eis(t.sorte, kugeln) });
+}
+
+// Der Verkäufer gibt reihum eine Kugel auf jede Waffel, bis jede so viele hat wie die vollste oder wie ziel.
+async function reihum(k, t, ziel, sagen = true) {
+  for (let r = 0; r < ziel; r += 1) for (let j = 0; j < t.esser.length; j += 1) {
+    if (t.kugeln[j] > r) continue;
+    await setze(k, t, j, r + 1);
+    if (sagen && r === 0) await sagt(k, t.V, 'e.fuerDich');
+  }
+}
+const jederHat = (k, n) => (n === 1 ? sagt(k, k.lage.t.V, 'e.jederEine') : sagt(k, k.lage.t.V, 'e.jederHat', { zahl: z(n) }));
+
+const BESTELLE = {
+  // Reichen die Waffeln für alle? Manchmal ist es eine zu viel oder eine zu wenig.
+  async waffel(k, t, P) {
+    const { b } = k, n = t.waffeln.length, da = () => sagt(k, 'eule', n > P ? 'e.uebrig' : n < P ? 'e.fehlt' : 'e.reichenJa');
+    await frage(k, { fragt: 'eule', satz: 'e.reichen', antwort: { art: 'daumen', richtig: n >= P }, zaehlt: zaehltFuer(k, 'S2.waffel', P), passt: da });
+    if (n > P) await b.packe(t.waffeln.pop(), 'hinter');
+    if (n < P) { await sagt(k, t.V, 'e.hole'); t.waffeln.push(await b.hole('eis', `halter:${n}`, { i: eis(t.sorte, 0) })); }
+    t.kugeln = t.waffeln.map(() => 0);
+    await reihum(k, t, 1);
+  },
+  // Der Spieler zieht die Kugeln einzeln auf die Waffeln. Was er liegen lässt, verteilt der Verkäufer reihum.
+  async verteilen(k, t, P) {
+    const { b } = k, K = 2 * P, vorrat = [], ziele = t.waffeln.map((_, j) => `halter:${j}`);
+    for (let j = 0; j < K; j += 1) vorrat.push(await b.hole('kugel', `theke:${j}`, { i: t.sorte }));
+    await sagt(k, t.V, 'e.habe', { zahl: z(K), Sorte: SORTEN[t.sorte] });
+    await b.schaue('eule', S);
+    await sagt(k, 'eule', 'e.gleich');
+    t.gefragt += 1;
+    let getan = 0;
+    while (vorrat.length) {
+      const w = await b.ziehe([...vorrat], ziele, { ms: 8000 });
+      const j = ziele.indexOf(w?.ziel);
+      if (j < 0 || !vorrat.includes(w.ding)) break;
+      vorrat.splice(vorrat.indexOf(w.ding), 1);
+      await b.packe(w.ding, ziele[j], { ms: 200 });
+      await setze(k, t, j, Math.min(3, t.kugeln[j] + 1));
+      getan += 1;
+    }
+    await b.raeumeAntworten();
+    const gleich = !vorrat.length && t.kugeln.every((x) => x === 2);
+    if (getan) { k.tag.ohneAntwort = 0; werteAntwort(k, zaehltFuer(k, 'S2.kugeln', 2, ([, q]) => q === 'Ma'), gleich); }
+    if (!gleich) {
+      // Der Verkäufer verteilt noch einmal reihum, und alle sehen es.
+      for (const d of vorrat) await b.packe(d, 'hinter', { ms: 200 });
+      for (let j = 0; j < P; j += 1) await setze(k, t, j, 0);
+      await reihum(k, t, 2);
+    }
+    await jederHat(k, 2);
+  },
+  // Sechs Kugeln für drei: Wie viele bekommt jeder?
+  async vorhersagen(k, t, P) {
+    const je = 1 + Math.floor(k.zufall() * 2), K = je * P;
+    await sagt(k, t.V, 'e.fuer', { Z: Z(K), zahl: z(P) });
+    await frage(k, { fragt: 'eule', satz: 'e.wieViele', antwort: { art: 'karten', karten: karten(k, je), richtig: je }, zaehlt: zaehltFuer(k, 'S2.kugeln', je, ([, q]) => q === 'Vo') });
+    await reihum(k, t, je);
+    await jederHat(k, je);
+  },
+  // In der Theke liegen die Kugeln im Muster. Eine fehlt: Welche kommt als nächste?
+  async stapel(k, t) {
+    const { b } = k, a = Math.floor(k.zufall() * 3), c = (a + 1 + Math.floor(k.zufall() * 2)) % 3, reihe = [];
+    for (let j = 0; j < 4; j += 1) reihe.push(await b.hole('kugel', `theke:${j}`, { i: j % 2 ? c : a }));
+    const legt = async () => { reihe.push(await b.hole('kugel', 'theke:4', { i: a })); };
+    await alleSchauen(k, 'theke:4');
+    await sagt(k, t.V, 'e.welche');
+    await frage(k, {
+      fragt: 'eule', satz: 'e.naechste', antwort: { art: 'tippen', ziele: [t.sorten[a], t.sorten[c]], richtig: t.sorten[a] }, zaehlt: zaehltFuer(k, 'S2.stapel', 2), passt: legt,
+      zeige: async () => { await sagt(k, 'eule', 'e.muster', { A: SORTEN[a], a: SORTEN[a], b: SORTEN[c] }); await legt(); },
+    });
+    t.theke = reihe;
+    await reihum(k, t, 1);
+  },
+  async ohne(k, t) {
+    await reihum(k, t, 1);
+  },
+};
+
+async function bestellen(k, lage) {
+  const { b } = k, t = lage.t, P = t.esser.length;
+  await b.schaue(t.V, S);
+  await sagt(k, t.V, 'e.gutenTag');
+  await sagt(k, 'eule', 'e.fuerJeden');
+  // Die Sorte wählt der Spieler frei. Es gibt kein Richtig und kein Falsch.
+  await sagt(k, t.V, 'e.sorte');
+  const wahl = await hoere(k, { art: 'tippen', ziele: t.sorten });
+  await b.raeumeAntworten();
+  if (t.sorten.includes(wahl)) { t.sorte = t.sorten.indexOf(wahl); k.tag.ohneAntwort = 0; }
+  await sagt(k, t.V, 'e.gern', { Sorte: SORTEN[t.sorte] });
+  // Die Waffeln kommen in den Halter.
+  const n = t.bestellen === 'waffel' ? P + [-1, 0, 1][Math.floor(k.zufall() * 3)] : P;
+  for (let j = 0; j < n; j += 1) t.waffeln.push(await b.hole('eis', `halter:${j}`, { i: eis(t.sorte, 0) }));
+  t.kugeln = t.waffeln.map(() => 0);
+  await BESTELLE[t.bestellen](k, t, P);
+  // Jeder bekommt sein Eis in die Hand.
+  for (const [j, w] of t.esser.entries()) await b.nimm(w, t.waffeln[j]);
+  await sagt(k, S, 'e.danke');
+  await sagt(k, t.V, 'e.schmecken');
+  await schautAuf(k);
+}
+
+// ---------- Teil 4: Auf der Bank
+
+async function bank(k, lage) {
+  const { b } = k, t = lage.t, G = t.gast, iS = t.esser.indexOf(S), iG = t.esser.indexOf(G);
+  await b.fliegeZu('eule', 'bank:0');
+  await b.geheZu(S, 'bank:1');
+  if (G) await b.geheZu(G, 'bank:2');
+  await sagt(k, 'G', 'e.kalt');
+  await sagt(k, S, 'e.meins', { Sorte: SORTEN[t.sorte] });
+  // Der Gast hat schon eine Kugel gegessen: Wer hat mehr?
+  if (G && t.kugeln[iS] >= 2 && t.gefragt < FRAGEN_MAX) {
+    await b.geste(G, 'kauen');
+    await setze(k, t, iG, t.kugeln[iG] - 1);
+    await sagt(k, G, 'e.duMehr');
+    const mehr = t.waffeln[iS];
+    await frage(k, { fragt: 'eule', satz: 'e.werMehr', antwort: { art: 'tippen', ziele: [t.waffeln[iG], mehr], richtig: mehr }, zaehlt: null, passt: async () => { await b.zeigeTipp(mehr, 500); await sagt(k, 'eule', 'e.hierMehr'); } });
+  }
+  // Alle essen: Die Kugeln werden weniger, zuletzt verschwindet die Waffel.
+  while (t.kugeln.some((x) => x > 0)) {
+    await Promise.all(t.esser.map((w) => b.geste(w, 'kauen')));
+    for (const [j, x] of t.kugeln.entries()) if (x > 0) await setze(k, t, j, x - 1);
+  }
+  for (const [j, w] of t.esser.entries()) await b.packe(t.waffeln[j], w, { ms: 300 });
+  t.waffeln = [];
+  // Wer am Rand sitzt, wirft die Servietten in den Mülleimer.
+  const traegt = G ?? S, tuecher = [];
+  for (const w of t.esser) tuecher.push(await b.hole('serviette', w));
+  for (const d of tuecher) await b.nimm(traegt, d);
+  await b.geheZu(traegt, 'muell');
+  for (const d of tuecher) await b.packe(d, 'muell', { ms: 300 });
+  t.gegessen = true;
+  await schautAuf(k);
+}
+
+// ---------- Teil 5: Weitergehen. Der Verkäufer klappt den Schirm zu und fährt weiter.
+
+async function weiter(k, lage) {
+  const { b } = k, t = lage.t;
+  for (const d of [t.tafel, ...t.sorten, ...t.theke]) await b.packe(d, 'wagen', { ms: 150 });
+  Object.assign(t, { tafel: null, sorten: [], theke: [] });
+  await b.wandle(t.wagen, 'eiswagenzu');
+  const faehrt = Promise.all([b.schiebe(t.wagen, 'wagen:aus', { ms: 2600 }), b.gleite(t.V, 'hinter:aus', { ms: 2600 })]);
+  await alleSchauen(k, 'wagen');
+  await sagWeiter(k, { id: 'e', A: S, B: 'G' });
+  await faehrt;
+  t.fort = true;
+  await geheWeg(k, ['links']);
+}
+
+export default {
+  platz: 'spielplatz',
+  saetze,
+
+  anfang(lage, besuch) {
+    lage.gaeste = lage.gaeste.slice(0, 1);
+    const t = lage.t = neueLage(lage, besuch, FASSUNGEN), zufall = besuch.zufall, V = verkaeufer(t.gast);
+    const zettel = t.kind.get('S2.zettel')?.perspektive, kugeln = t.kind.get('S2.kugeln')?.perspektive;
+    // Beim Warten und beim Bestellen je eine Frage: was dem Spieler heute gehört, sonst die Nummer und nichts.
+    const warte = zettel === 'An' ? 'dran' : zettel ? 'nummer' : t.kind.has('S2.wievielte') ? 'stelle' : 'nummer';
+    const bestelle = kugeln === 'Ma' ? 'verteilen' : kugeln ? 'vorhersagen' : t.kind.has('S2.waffel') ? 'waffel' : t.kind.has('S2.stapel') ? 'stapel' : 'ohne';
+    const nr = 1 + Math.floor(zufall() * 2);
+    Object.assign(t, {
+      V, kinder: kinderFuer(t.gast, 3, zufall).filter((x) => x !== V).slice(0, 2), reihe: [], warten: lage.warten ?? warte, bestellen: lage.bestellen ?? bestelle,
+      nr, unsere: nr + 2, sorte: Math.floor(zufall() * 3), esser: [...t.da.slice(1).reverse(), 'eule'], waffeln: [], kugeln: [], sorten: [], theke: [],
+      wagen: null, tafel: null, zettel: null, gegessen: false, fort: false,
+    });
+  },
+
+  async aufbau(b, lage) {
+    const t = lage.t, E = EISWAGEN, alle = [...t.kinder, t.V];
+    await b.zeigeStation(spielplatzstelle(t.gast, { form: 'eis', kinder: alle, orte: [[E.schlange, 7.0], [E.schlange - E.schritt, 7.0], [E.hinter.x, E.hinter.y]] }));
+    await b.setzeFigur('eule', 'eule', { draussen: 'links' });
+    await b.setzeFigur(S, 'spieler', { draussen: 'links' });
+    if (t.gast) await b.setzeFigur(t.gast, 0, { draussen: 'links' });
+    for (const [i, w] of alle.entries()) await b.setzeFigur(w, i + 1, { draussen: w === t.V ? 'rechts' : 'links' });
+    t.wagen = await b.hole('eiswagenzu', 'wagen:aus');
+  },
+
+  teile: [teil('ankommen', ankommen), teil('warten', warten), teil('bestellen', bestellen), teil('bank', bank), teil('weiter', weiter)],
+
+  ende(lage) {
+    const t = lage.t;
+    if (!t.gegessen || t.waffeln.length) throw new Error('Am Ende hat noch jemand sein Eis in der Hand.');
+    if (!t.fort) throw new Error('Am Ende steht der Eiswagen noch da.');
+    if (t.da.length) throw new Error(`Am Ende sind noch am Eiswagen: ${t.da.join(', ')}`);
+  },
+};

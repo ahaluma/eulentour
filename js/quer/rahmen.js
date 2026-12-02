@@ -10,7 +10,7 @@ import { teichstelle } from './kulissen/teich.js';
 import { bachstelle } from './kulissen/bach.js';
 import { spielplatzstelle } from './kulissen/spielplatz.js';
 import { leererStand } from '../lernstand.js';
-import { SPIELER, TIERE, WAHL, besetze } from '../besetzung.js';
+import { SPIELER, TIERE, WAHL, besetze, andere } from '../besetzung.js';
 import { FIG } from './figuren.js';
 import { gross } from '../sprache.js';
 import { ladeNeubau, speichereNeubau } from '../speicher.js';
@@ -131,7 +131,7 @@ export class Rahmen {
     if (this.s.quer === 'picknick') return b.zeigeStation(picknickstelle());
     if (TEICH[this.s.quer]) return b.zeigeStation(teichstelle(null, this.s.quer === 'T2' ? 'graben' : 'teich'));
     if (BACH[this.s.quer]) return b.zeigeStation(bachstelle());
-    if (SPIELPLATZ[this.s.quer]) return b.zeigeStation(spielplatzstelle(null, { form: this.s.quer === 'S3' ? 'huepfen' : 'rutsche' }));
+    if (SPIELPLATZ[this.s.quer]) return b.zeigeStation(spielplatzstelle(null, { form: { S2: 'eis', S3: 'huepfen', S4: 'wippe' }[this.s.quer] ?? 'rutsche' }));
     if (!this.s.quer) return b.zeigeStation(kreuzungsstelle());
     b.zeigeStation(wiese);
     b.setzeFigur('eule', 'eule');
@@ -252,13 +252,15 @@ export class Rahmen {
     this.laeuft = false;
   }
 
-  // Ein Besuch nach einem freigegebenen Verlauf allein, zum Ausprobieren: ?quer=T1, ?quer=T2, ?quer=W1, ?quer=S1, ?quer=S3. Mit
+  // Ein Besuch nach einem freigegebenen Verlauf allein, zum Ausprobieren: ?quer=T1, ?quer=T2, ?quer=W1, ?quer=S1 bis ?quer=S4. Mit
   // ?stelle=T1.landen&frage=Z16·Vo gehört genau dieser Schritt in dieser Variante dem Spieler.
   async spieleVerlauf(id, { rahmen, skript: sk }) {
     const vorhaben = inhalt.vorhaben[id], stand = this.profil.stand;
     for (this.besuche = 0; this.laeuft; this.besuche += 1) {
       const tag = neuerTag(stand, Date.now(), this.zufall), gebaut = new Set([...GEBAUT, id]);
-      const gaeste = this.s.ohneGast || (!this.s.gaeste && !this.s.gast && this.zufall() < 0.25) ? [] : this.gast(tag);
+      // Ein Vorhaben, das einen Gast braucht (die Wippe), bekommt immer einen.
+      const braucht = (vorhaben.gaeste?.[0] ?? 0) > 0, allein = !braucht && (this.s.ohneGast || (!this.s.gaeste && !this.s.gast && this.zufall() < 0.25));
+      const da = allein ? [] : this.gast(tag), gaeste = braucht && !da.length ? andere().slice(0, 1) : da;
       const r = this.rollenFuer(vorhaben, stand, tag, gebaut);
       this.ergebnis = await spieleVorhaben({
         inhalt, stand, tag, vorhaben, rollen: r, lauf: { anlass: 0, gaeste }, buehne: this.buehne, skript: sk, rahmen,

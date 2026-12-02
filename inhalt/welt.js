@@ -318,7 +318,7 @@ export default {
     },
     {
       id: 'S2', name: 'Eisstand', platz: 'spielplatz', gewand: 'S2', zwilling: [],
-      raeume: [3, 5], gaeste: [1, 4],
+      raeume: [3, 5], gaeste: [0, 4],
       anlass: ['Alle wollen ein Eis. Am Stand gibt es Nummernzettel.', 'Es ist so heiß. Wir holen uns ein Eis.'],
       reihenfolgen: [
         ['S2.zettel', 'S2.wievielte', 'S2.waffel', 'S2.kugeln', 'S2.stapel'],

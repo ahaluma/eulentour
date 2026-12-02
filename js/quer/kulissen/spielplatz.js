@@ -4,6 +4,7 @@
 // unten bleibt die Leiste für Karten, Daumen und Weiter frei. Die Gruppe kommt von links, von der Brücke.
 // Sie steht oben links auf dem Weg; das Gerät des Besuchs steht groß unten vor ihr. Zwei Formen:
 //   'rutsche'  die Rutsche mit der Schlange davor      'huepfen'  das Hüpfkästchen mit zehn Feldern
+//   'eis'      der Eiswagen, die Bank und der Mülleimer  'wippe'    Wippe, Messlatte und Sandkasten
 import { MASSSTAB } from '../figuren.js';
 import { SPIELER } from '../../besetzung.js';
 import { Q, BREITE, ausschnitte, kopfHoehe } from './kreuzung.js';
@@ -21,16 +22,23 @@ export const RUTSCHE = { boden: 7.0, vorn: 9.0, schritt: 1.5, weit: 1.85, leiter
 export const SCHLANGE_MAX = 6, WEIT_MAX = 5;
 // Das Hüpfkästchen: zehn Felder ab AB, jedes BREIT. Hinten hüpft der Gast, vorn der Spieler. Die Zahlen stehen davor.
 export const BAHN = { ab: 2.9, breit: 1.55, n: 10, oben: 5.3, unten: 7.0, spur: [6.0, 6.8], zahl: 7.33, sitz: { x: 10.3, y: 2.6 } };
+// Der Eiswagen steht bei WAGEN, seine Theke liegt auf THEKE. Der Verkäufer steht dahinter, die Schlange links davor.
+export const EISWAGEN = { x: 14.6, y: 7.2, theke: 5.47, hinter: { x: 15.7, y: 6.45 }, schlange: 11.0, schritt: 1.55, bank: [6.6, 8.2, 9.8], muell: 11.7 };
+// Die Wippe steht bei x; die Sitze sind ARM Felder vom Bock entfernt. Die Messlatte hat ihren Strich zwischen
+// Katze und Eichhörnchen (docs/tierprofile.md): 177 von 250.
+export const WIPPE = { x: 6.0, y: 7.2, arm: 2.3, hoch: 0.85, kipp: 0.37, latte: 10.6, boden: 7.1, strich: 177 };
+export const SAND = { x0: 12.9, x1: 19.5, y0: 5.9, y1: 7.55 };
 const feldX = (n) => BAHN.ab + (n - 0.5) * BAHN.breit;
 
-// Die Anordnung. form: 'rutsche' oder 'huepfen'. kinder: die Tiere, die schon auf dem Spielplatz sind; sie
+// Die Anordnung. form: 'rutsche', 'huepfen', 'eis' oder 'wippe'. orte: wo die Kinder stattdessen stehen ([Feld, y]).
+// form: wie oben. kinder: die Tiere, die schon auf dem Spielplatz sind; sie
 // stehen der Reihe nach in der Schlange (weit: mit Abstand).
-export function anordnung(gast = null, { form = 'rutsche', kinder = [], weit = false } = {}) {
+export function anordnung(gast = null, { form = 'rutsche', kinder = [], weit = false, orte = null } = {}) {
   const steh = (wer, feld, y = OBEN) => ({ x: feld * Q, y: y * Q, s: MASS(wer), t: { x: feld * Q, y: y * Q } });
   return {
     id: 'spielplatz', form, mass: MASS, q: Q, breite: BREITE * Q, hor: HOR * Q, bs: 0.5, vb: ausschnitte(1600, 720).nah.join(' '),
     eule: steh('eule', 4.2), spieler: steh(SPIELER, WEG[0]),
-    gaeste: [steh(gast, WEG[1]), ...kinder.map((k, i) => steh(k, RUTSCHE.vorn - i * (weit ? RUTSCHE.weit : RUTSCHE.schritt), RUTSCHE.boden))],
+    gaeste: [steh(gast, WEG[1]), ...kinder.map((k, i) => (orte ? steh(k, ...orte[i]) : steh(k, RUTSCHE.vorn - i * (weit ? RUTSCHE.weit : RUTSCHE.schritt), RUTSCHE.boden)))],
     aus: -9 * Q, rechts: 29 * Q,
   };
 }
@@ -75,12 +83,63 @@ export function ort(o, b) {
     if (x === 'ab') return feld(18.9, 5.5, 0.4, 0.3);
     return feld(i === 0 ? 2.65 : feldX(i) + 0.42, B.spur[Number(y)] + 0.08, 0.4, 0.3);
   }
+  if (L.form === 'eis') { const p = eisOrt(a, x, y, L); if (p) return p; }
+  if (L.form === 'wippe') { const p = wippeOrt(a, x, y); if (p) return p; }
   if (a === 'wind') return feld(22 + i, 3.6 + i * 0.5);
   if (a === 'laub') return feld([6.3, 13.2, 16.9][i % 3], [4.6, 4.3, 4.75][i % 3], 0.5, 0.35);
   return null;
 }
 
-export const EBENE = { stein: 'sitze' };
+// Am Eiswagen:
+//   'wagen', 'wagen:aus'  der Wagen, und rechts außerhalb   'hinter', 'hinter:aus'  der Verkäufer hinter der Theke
+//   'schlange:1'  ein Platz in der Reihe   'sorte:1'  ein Becher in der Theke   'halter:2'  eine Waffel im Halter
+//   'theke:3'  eine Kugel vorn an der Theke   'tafel', 'rolle'   'bank:1'  ein Platz auf der Bank   'muell'
+function eisOrt(a, x, y, L) {
+  const E = EISWAGEN, i = Number(x);
+  if (a === 'wagen') return x === 'aus' ? { x: L.rechts, y: E.y * Q, rx: 190, ry: 130 } : { x: E.x * Q, y: E.y * Q, rx: 190, ry: 130 };
+  if (a === 'hinter') return x === 'aus' ? { x: L.rechts + (E.hinter.x - E.x) * Q, y: E.hinter.y * Q, rx: 40, ry: 20 } : feld(E.hinter.x, E.hinter.y, 0.5, 0.3);
+  if (a === 'schlange') return feld(E.schlange - i * E.schritt, 7.0, 0.5, 0.3);
+  if (a === 'sorte') return feld(15.0 + i * 0.72, E.theke - 0.22, 0.4, 0.4);
+  if (a === 'halter') return feld(12.75 + i * 0.52, E.theke - 0.5, 0.3, 0.55);
+  if (a === 'theke') return feld(12.95 + i * 0.6, E.theke + 0.75, 0.28, 0.28);
+  if (a === 'tafel') return feld(12.0, 4.35, 0.5, 0.45);
+  if (a === 'rolle') return feld(12.35, 5.9, 0.35, 0.4);
+  if (a === 'bank') return feld(E.bank[i], 3.75, 0.5, 0.3);
+  if (a === 'muell') return feld(E.muell, 3.15, 0.4, 0.5);
+  return null;
+}
+
+// An Wippe und Sandkasten:
+//   'wippe'  der Bock   'ws:0:mitte'  der linke Sitz, waagrecht ('unten', 'oben'; 'ws:1:…' der rechte)
+//   'wd:0:unten'  wo die Eule sitzt, wenn sie sich links dazusetzt   'wt:0'  der Sitz zum Antippen
+//   'latte'  an der Messlatte   'strich'  der rote Strich   'an:latte'  die Eule oben darauf
+//   'sand:0'  hinter dem Sandkasten   'form', 'ueber:form', 'haufen', 'bau', 'wahl:1', 'eimer:0', 'schaufel'
+//   'rand:2'  ein Kuchen auf dem Rand   'teil:0:1'  ein Kuchen vor dem Gast (teil:1 vor dem Spieler)   'an:sand'
+function wippeOrt(a, x, y) {
+  const W = WIPPE, i = Number(x), seite = i === 0 ? -1 : 1, hub = { unten: W.kipp, oben: -W.kipp, mitte: 0 };
+  if (a === 'wippe') return feld(W.x, W.y, 2.7, 0.6);
+  if (a === 'ws') return feld(W.x + seite * W.arm, W.y - W.hoch + hub[y], 0.5, 0.3);
+  if (a === 'wd') return feld(W.x + seite * 1.25, W.y - W.hoch + hub[y] * 0.55, 0.4, 0.3);
+  if (a === 'wt') return feld(W.x + seite * W.arm, W.y - W.hoch - 0.9, 0.7, 1.2);
+  if (a === 'latte') return feld(W.latte + 0.95, W.boden, 0.5, 0.3);
+  if (a === 'strich') return { x: W.latte * Q, y: W.boden * Q - 0.7 * W.strich, rx: 30, ry: 12 };
+  if (a === 'an' && x === 'latte') return { x: W.latte * Q, y: 3.75 * Q, rx: 20, ry: 10 };
+  if (a === 'an' && x === 'sand') return { x: 19.45 * Q, y: 4.95 * Q, rx: 20, ry: 10 };
+  if (a === 'sand') return feld(i === 0 ? 14.0 : 16.3, 5.75, 0.5, 0.3);
+  if (a === 'form') return feld(14.0, 6.95, 0.55, 0.35);
+  if (a === 'ueber') return feld(14.0, 6.45, 0.4, 0.3);
+  if (a === 'haufen') return feld(15.3, 7.05, 0.5, 0.3);
+  if (a === 'bau') return feld(16.4, 6.8, 0.6, 0.5);
+  if (a === 'wahl') return feld(15.2 + i * 1.1, 6.6, 0.5, 0.5);
+  if (a === 'eimer') return i === 0 ? feld(17.9, 6.6, 0.4, 0.4) : feld(18.8, 6.65, 0.5, 0.5);
+  if (a === 'schaufel') return feld(17.6, 7.15, 0.3, 0.4);
+  if (a === 'rand') return feld(13.35 + i * 0.85, 7.35, 0.42, 0.3);
+  if (a === 'teil') return feld((i === 0 ? 13.15 : 15.55) + Number(y) * 0.6, 6.35, 0.3, 0.3);
+  return null;
+}
+
+// Der Wagen steht über den Figuren: So sieht man den Verkäufer hinter der Theke.
+export const EBENE = { stein: 'sitze', eiswagen: 'vorn', eiswagenzu: 'vorn', wippe: 'sitze' };
 
 const zaun = () => {
   let s = `<path d="M-6000 ${(ZAUN - 0.55) * Q} H6000 M-6000 ${(ZAUN - 0.2) * Q} H6000" stroke="#c9955c" stroke-width="9"/>`;
@@ -113,14 +172,34 @@ function bahn() {
   return s;
 }
 
+function eisplatz() {
+  const E = EISWAGEN, x0 = (E.bank[0] - 0.8) * Q, x1 = (E.bank[2] + 0.8) * Q, y = 3.75 * Q, mx = E.muell * Q;
+  return `<g stroke="#8a6248" stroke-width="9" stroke-linecap="round"><path d="M${x0 + 20} ${y + 6} v26 M${x1 - 20} ${y + 6} v26"/></g>
+  <rect x="${x0}" y="${y - 6}" width="${x1 - x0}" height="14" rx="6" fill="#c9955c" stroke="#8a6248" stroke-width="3"/><rect x="${x0}" y="${y - 52}" width="${x1 - x0}" height="12" rx="6" fill="#c9955c" stroke="#8a6248" stroke-width="3"/><rect x="${x0}" y="${y - 32}" width="${x1 - x0}" height="12" rx="6" fill="#c9955c" stroke="#8a6248" stroke-width="3"/>
+  <path d="M${mx - 20} ${3.2 * Q} H${mx + 20} L${mx + 15} ${3.95 * Q} H${mx - 15}Z" fill="#6f7f8c" stroke="#4c5a66" stroke-width="3" stroke-linejoin="round"/><rect x="${mx - 24}" y="${3.2 * Q - 8}" width="48" height="10" rx="5" fill="#4c5a66"/>
+  <path d="M${0.6 * Q} ${6.55 * Q} H${19.4 * Q} V${7.6 * Q} H${0.6 * Q}Z" fill="#ead9b8" opacity=".85"/>`;
+}
+
+function wippenplatz() {
+  const W = WIPPE, S = SAND, lx = W.latte * Q, ly = W.boden * Q, strich = ly - 0.7 * W.strich;
+  let marken = '';
+  for (let h = 40; h < 190; h += 30) marken += `M${lx - 9} ${ly - h} h18 `;
+  return `<path d="M${2.6 * Q} ${6.9 * Q} H${9.4 * Q} V${7.55 * Q} H${2.6 * Q}Z" fill="#ead9b8" opacity=".85"/>
+  <rect x="${lx - 9}" y="${3.75 * Q}" width="18" height="${ly - 3.75 * Q}" rx="5" fill="#fffaf0" stroke="#8a6248" stroke-width="3"/><path d="${marken}" stroke="#8a7a66" stroke-width="3"/>
+  <path d="M${lx - 22} ${strich} h44" stroke="#e23b36" stroke-width="8" stroke-linecap="round"/><path d="M${lx - 18} ${3.75 * Q} h36" stroke="#8a6248" stroke-width="8" stroke-linecap="round"/>
+  <rect x="${S.x0 * Q}" y="${S.y0 * Q}" width="${(S.x1 - S.x0) * Q}" height="${(S.y1 - S.y0) * Q}" rx="14" fill="#f0dca8" stroke="#a9743c" stroke-width="10"/>
+  <path d="M${15.3 * Q - 40} ${7.2 * Q} q40 -46 80 0Z" fill="#e3c88f" stroke="#b9975a" stroke-width="2"/>
+  <path d="M${19.45 * Q} ${S.y1 * Q} V${4.95 * Q}" stroke="#a9743c" stroke-width="12" stroke-linecap="round"/><path d="M${19.45 * Q - 18} ${4.95 * Q} h36" stroke="#a9743c" stroke-width="8" stroke-linecap="round"/>`;
+}
+
 // Der Hintergrund als SVG-Text: { welt, sitze, vorn }.
 export function male(L) {
   const hor = L.hor, rut = L.form === 'rutsche';
   const sand = rut ? `<path d="M${0.6 * Q} ${6.55 * Q} H${19.4 * Q} V${7.6 * Q} H${0.6 * Q}Z" fill="#ead9b8" opacity=".85"/>` : '';
   const welt = `${himmel(hor)}${zaun()}
   <rect x="-6000" y="${(OBEN - 0.4) * Q}" width="${6000 + 4.9 * Q}" height="${0.75 * Q}" rx="20" fill="#ead9b8"/>
-  ${blumen(53, (x, y) => y > ZAUN + 0.3 && y < (rut ? 4.4 : 4.9) && x > 5.2 && (rut ? x < 9.4 || x > 13.9 : true))}
-  ${sand}${rut ? rutsche() : pfahl(BAHN.sitz) + bahn()}`;
+  ${blumen(53, (x, y) => y > ZAUN + 0.3 && y < (rut ? 4.4 : 4.9) && x > 5.2 && (rut ? x < 9.4 || x > 13.9 : L.form === 'huepfen' || (y > 4.1 && x < 12)))}
+  ${sand}${{ rutsche, huepfen: () => pfahl(BAHN.sitz) + bahn(), eis: eisplatz, wippe: wippenplatz }[L.form]()}`;
   return { welt, sitze: '', vorn: '' };
 }
 
