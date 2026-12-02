@@ -77,6 +77,7 @@ export function naechsterGang(inhalt, stand, tag, ctx) {
 //   szenen, baue     aus js/vorhaben/index.js
 //   mehrere          { platz: [min, max] }: An diesem Platz gibt es je Besuch so viele Vorhaben nacheinander.
 //                    Folgt noch eines, steht lauf.folgt
+//   zuletzt          { platz: [Vorhaben] }: Folgt an diesem Platz noch eines, kommen diese erst danach
 //   ueber            (von, nach) => Wegstation oder null; ohne Angabe gelten die Querwege des Inhalts
 //   wahl             was die Auswahl zusätzlich wissen soll (ctx in js/weltwahl.js)
 // Liefert 'heim', 'baumhaus' (heim, und die Eule lädt ein), 'muede', 'weg' (das Kind hat die Szene
@@ -86,7 +87,7 @@ export async function spieleTag(eingaben) {
   const {
     inhalt, stand, eule: e, neueBuehne, einstellungen = {}, sichere = () => {}, jetzt = () => Date.now(), zufall = Math.random,
     gebaut, kind = '', figurId = null, ui = wegweiser, spiele = spieleVorhaben, szenen = alleSzenen, baue = baueSchritt,
-    mehrere = {}, ueber: ueberWeg = (a, b) => wegUeber(inhalt, a, b), wahl = {},
+    mehrere = {}, zuletzt = {}, ueber: ueberWeg = (a, b) => wegUeber(inhalt, a, b), wahl = {},
   } = eingaben;
   const dauer = einstellungen.zeitlimit === false ? 0 : (einstellungen.minuten ?? 10) * 60000;
   const tag = beginneTag(stand, jetzt(), zufall);
@@ -114,7 +115,10 @@ export async function spieleTag(eingaben) {
 
   // Ein Vorhaben an einem Platz. nur: dieses Vorhaben, wenn es geht (D11: P2a mit der Einstufung).
   const spieleAm = async (platz, nur = null, noch = 0) => {
-    const w = (nur && waehleVorhaben(inhalt, stand, tag, platz, { ...ctx(), gebaut: new Set([nur]) })) || waehleVorhaben(inhalt, stand, tag, platz, ctx());
+    // Soll hier noch eines folgen, kommt zuerst, was nicht ans Ende gehört (erst backen, dann essen).
+    const spaeter = noch > 0 ? zuletzt[platz] ?? [] : [];
+    const vorher = spaeter.length ? waehleVorhaben(inhalt, stand, tag, platz, { ...ctx(), gebaut: new Set([...gebaut].filter((v) => !spaeter.includes(v))) }) : null;
+    const w = (nur && waehleVorhaben(inhalt, stand, tag, platz, { ...ctx(), gebaut: new Set([nur]) })) || vorher || waehleVorhaben(inhalt, stand, tag, platz, ctx());
     if (!w) return 'fertig';
     // Folgt an diesem Platz gleich noch ein Vorhaben?
     const folgt = noch > 0 && Boolean(waehleVorhaben(inhalt, stand, { ...tag, gespielt: [...tag.gespielt, w.vorhaben.id] }, platz, ctx()));

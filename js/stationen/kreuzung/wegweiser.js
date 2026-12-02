@@ -13,7 +13,7 @@ const S = SPIELER;
 export class Wegweiser {
   // tag: der Tag aus js/tag.js. morgen: Der Tag fängt gerade erst an.
   constructor({ buehne, stand, tag, zufall, morgen: frueh = false }) {
-    Object.assign(this, { b: buehne, stand, tag, zufall, frueh, grau: [], steht: false, kr: neueLage() });
+    Object.assign(this, { b: buehne, stand, tag, zufall, frueh, grau: [], steht: false, daheim: false, kr: neueLage() });
     this.r = {
       b: buehne,
       sagt: (wer, schluessel, mit = {}) => {
@@ -77,7 +77,8 @@ export class Wegweiser {
       if (typeof w !== 'string') continue;
       const platz = w.split(':')[1];
       await this.zeigeZiel(platz);
-      return platz === 'zuhause' ? 'heim' : platz;
+      // Solange zu Hause nichts zu tun ist, heißt das Haus „heimgehen“. Sonst gehen alle hin.
+      return platz === 'zuhause' && !wege.find((x) => x.platz === 'zuhause')?.gebaut ? 'heim' : platz;
     }
     return null;
   }
@@ -136,6 +137,7 @@ export class Wegweiser {
 
   // Der Spieler hat das Haus gewählt.
   async heim() {
+    if (this.daheim) return; // Der Abschied war schon zu Hause.
     await this.bereit();
     await this.r.sagt('eule', 'heim.1');
     await this.abschied();
@@ -164,7 +166,8 @@ export class Wegweiser {
     await this.b.geste('eule', 'gaehnen');
   }
 
-  // Baumhaus und Zuhause sind noch nicht gebaut (Pakete Q10 und Q11).
+  // Das Baumhaus ist noch nicht gebaut (Paket Q11).
   async einladen() { return false; }
-  async bleiben() { return false; }
+  // Zu Hause hat die Eule schon gefragt (js/stationen/zuhause/szene.js). daheim: Der Spieler bleibt.
+  async bleiben() { return Boolean(this.daheim); }
 }

@@ -169,14 +169,23 @@ async function tag({ stand = neuerStand(), ziel = 'picknick', saat = 1, datum = 
 }
 
 test('Ein ganzer Tag: Kreuzung, Wegwahl, Picknick, Teich, zurück, müde Eule, „Bis morgen“', async () => {
-  let mitGast = 0, mitK1 = 0, heimGegangen = 0;
+  let mitGast = 0, mitK1 = 0, heimGegangen = 0, daheim = 0;
   const besuche = {};
   for (let saat = 1; saat <= 40; saat += 1) {
     const { ende, b, stand } = await tag({ saat, stumm: saat % 5 === 0 });
     const t = text(b), d = stand.tag;
+    assert.ok(d.beendet && d.neubau);
+    assert.deepEqual([d.besucht[0], d.besucht[1]], ['kreuzung', 'picknick']);
+    // Wer zu Hause bleibt, beendet den Tag dort: kein Abschied an der Kreuzung.
+    if (ende === 'heim') {
+      daheim += 1;
+      assert.ok(!d.muede && d.besucht.at(-1) === 'zuhause' && b.station === 'zuhause', `Saat ${saat}`);
+      assert.equal(t.at(-1), 'Ich schlafe mich jetzt aus. Bis morgen.');
+      continue;
+    }
     assert.equal(ende, 'muede', `Saat ${saat}`);
-    assert.ok(d.beendet && d.muede && d.neubau);
-    assert.deepEqual([d.besucht[0], d.besucht[1], d.besucht.at(-1)], ['kreuzung', 'picknick', 'kreuzung']);
+    assert.ok(d.muede);
+    assert.equal(d.besucht.at(-1), 'kreuzung');
     assert.equal(d.gespielt.filter((v) => v !== 'K1')[0], 'PK');
     assert.equal(new Set(d.gespielt).size, d.gespielt.length, 'kein Vorhaben läuft zweimal am Tag');
     for (const v of d.gespielt) besuche[v] = (besuche[v] ?? 0) + 1;
@@ -212,19 +221,20 @@ test('Ein ganzer Tag: Kreuzung, Wegwahl, Picknick, Teich, zurück, müde Eule, �
   assert.ok(besuche.T1 >= 5 && besuche.T2 >= 3, JSON.stringify(besuche));
 });
 
-test('Der Tag: Wer das Haus wählt, geht heim; wer nichts wählt, lässt den Tag offen, und er geht am Wegweiser weiter', async () => {
-  // Das Haus: Der Tag endet sofort.
+test('Der Tag: Wer das Haus wählt und dort bleibt, beendet den Tag; wer nichts wählt, lässt den Tag offen, und er geht am Wegweiser weiter', async () => {
+  // Das Haus: Alle gehen hin. Bleibt der Spieler dort, endet der Tag zu Hause.
   let x = await tag({ ziel: 'zuhause', saat: 3 });
   assert.equal(x.ende, 'heim');
   assert.ok(x.stand.tag.beendet && !x.stand.tag.muede);
-  assert.deepEqual(text(x.b).slice(-3).filter((t) => t !== 'Tschüss. Bis morgen.').slice(-2), ['Dann schlafe ich mich aus.', 'Bis morgen.']);
+  assert.equal(x.stand.tag.besucht[1], 'zuhause');
+  assert.ok(['Bis morgen.', 'Ich schlafe mich jetzt aus. Bis morgen.'].includes(text(x.b).at(-1)));
   // Ein beendeter Tag beginnt nicht noch einmal: Niemand spricht.
   const wieder = await tag({ stand: x.stand, saat: 4 });
   assert.equal(wieder.ende, 'heim');
   assert.deepEqual(text(wieder.b), []);
   // Am nächsten Kalendertag beginnt ein neuer Tag.
   const morgen = await tag({ stand: x.stand, saat: 5, datum: '2026-12-03' });
-  assert.equal(morgen.ende, 'muede');
+  assert.ok(['muede', 'heim'].includes(morgen.ende));
   assert.equal(morgen.stand.tag.datum, '2026-12-03');
 
   // Keine Wahl: Die Eule bittet noch zweimal, dann ruht sie sich aus. Der Tag bleibt offen.
@@ -236,7 +246,7 @@ test('Der Tag: Wer das Haus wählt, geht heim; wer nichts wählt, lässt den Tag
   // Nach dem Neuladen geht es am Wegweiser weiter: kein Morgen, kein K1 zum zweiten Mal.
   const gespielt = [...x.stand.tag.gespielt];
   const weiter = await tag({ stand: x.stand, ziel: 'picknick', saat: 7 });
-  assert.equal(weiter.ende, 'muede');
+  assert.ok(['muede', 'heim'].includes(weiter.ende));
   const t = text(weiter.b);
   assert.equal(t[0], 'Da ist wieder der Wegweiser.');
   assert.equal(t[1], 'Mia, wohin gehen wir?');
@@ -257,5 +267,5 @@ test('Der Tag im Neubau hat höchstens einen Gast aus den Figuren des Neubaus, u
   }
   assert.deepEqual([...gaeste].sort(), ['baer', 'frosch', 'fuchs', 'hase', 'igel', 'maus']); // der Dino klingt wie Katze und Eichhörnchen
   assert.ok(ohne > 25 && ohne < 80, String(ohne));
-  assert.deepEqual([...GEBAUT_TAG].sort(), ['K1', 'PK', 'S1', 'S2', 'S3', 'S4', 'T1', 'T2', 'W1']);
+  assert.deepEqual([...GEBAUT_TAG].sort(), ['H1', 'H3', 'K1', 'PK', 'S1', 'S2', 'S3', 'S4', 'T1', 'T2', 'W1']);
 });

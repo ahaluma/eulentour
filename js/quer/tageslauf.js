@@ -1,6 +1,6 @@
 // Ein ganzer Tag im Neubau (docs/neubau.md, Abschnitt 8 und Paket Q5): Die Regeln aus js/tag.js treiben ihn,
 // die Kreuzung und die gebauten Stationen geben ihm das Bild. Gebaut sind die Kreuzung mit K1, das
-// Picknick, der Teich, die Brücke über den Bach und der Spielplatz.
+// Picknick, der Teich, die Brücke über den Bach, der Spielplatz und die Küche zu Hause.
 import { beginneTag, angefangen, spieleTag } from '../tag.js';
 import { gaesteFuer, gaesteNeubau } from '../tageszustand.js';
 import { spieleVorhaben } from '../skript/ablauf.js';
@@ -13,6 +13,8 @@ import rutsche, { SKRIPT as S1_SKRIPT } from '../stationen/spielplatz/S1.js';
 import huepfen, { SKRIPT as S3_SKRIPT } from '../stationen/spielplatz/S3.js';
 import eiswagen, { SKRIPT as S2_SKRIPT } from '../stationen/spielplatz/S2.js';
 import wippe, { SKRIPT as S4_SKRIPT } from '../stationen/spielplatz/S4.js';
+import backen, { SKRIPT as H3_SKRIPT } from '../stationen/zuhause/H3.js';
+import essen, { SKRIPT as H1_SKRIPT } from '../stationen/zuhause/H1.js';
 import { Wegweiser } from '../stationen/kreuzung/wegweiser.js';
 
 // Die Besuche am Teich nach ihrem Verlauf (docs/teich-verlauf.md).
@@ -21,8 +23,11 @@ export const TEICH = { T1: { rahmen: enten, skript: T1_SKRIPT }, T2: { rahmen: g
 export const BACH = { W1: { rahmen: bruecke, skript: W1_SKRIPT } };
 // Der Spielplatz (docs/spielplatz-verlauf.md): Je Besuch gibt es zwei bis drei Vorhaben nacheinander.
 export const SPIELPLATZ = { S1: { rahmen: rutsche, skript: S1_SKRIPT }, S2: { rahmen: eiswagen, skript: S2_SKRIPT }, S3: { rahmen: huepfen, skript: S3_SKRIPT }, S4: { rahmen: wippe, skript: S4_SKRIPT } };
-export const JE_BESUCH = { spielplatz: [2, 3] };
-export const GEBAUT_TAG = new Set(['K1', PK.id, ...Object.keys(TEICH), ...Object.keys(BACH), ...Object.keys(SPIELPLATZ)]);
+// Das Zuhause (docs/zuhause-verlauf.md): ein oder zwei Vorhaben je Besuch. Das Essen kommt immer zuletzt.
+export const ZUHAUSE = { H1: { rahmen: essen, skript: H1_SKRIPT }, H3: { rahmen: backen, skript: H3_SKRIPT } };
+export const JE_BESUCH = { spielplatz: [2, 3], zuhause: [1, 2] };
+export const ZULETZT = { zuhause: ['H1'] };
+export const GEBAUT_TAG = new Set(['K1', PK.id, ...Object.keys(TEICH), ...Object.keys(BACH), ...Object.keys(SPIELPLATZ), ...Object.keys(ZUHAUSE)]);
 // An einem von vier Tagen kommt kein Gast mit.
 export const OHNE_GAST = 0.25;
 
@@ -54,11 +59,19 @@ export async function spieleTagQuer({ inhalt, stand, buehne, minuten = 10, siche
       if (r.ende === 'fertig' && lage?.pk.heim) tag.gaeste = [];
       return r;
     }
-    const id = o.vorhaben.id, verlauf = TEICH[id] ?? BACH[id] ?? SPIELPLATZ[id];
+    const id = o.vorhaben.id, verlauf = TEICH[id] ?? BACH[id] ?? SPIELPLATZ[id] ?? ZUHAUSE[id];
     if (verlauf) {
       const besuch = (rahmen, wo = tag, vorhaben = o.vorhaben, rollen = o.rollen) => spieleVorhaben({ ...gemeinsam, tag: wo, vorhaben, rollen, lauf: { ...o.lauf, gaeste: tag.gaeste.slice(0, 1) }, skript: verlauf.skript, rahmen, gebaut: o.gewaender });
       // Über die heile Brücke gehen alle ohne Halt. Das ist kein Vorhaben und zählt nicht zum Tag.
       const quere = (rahmen) => spieleVorhaben({ ...gemeinsam, tag: { datum: tag.datum, gespielt: [], geuebt: {}, verlauf: [], gaeste: tag.gaeste }, vorhaben: inhalt.vorhaben.W1, rollen: { raum: 5, schritte: [] }, lauf: { gaeste: tag.gaeste.slice(0, 1) }, skript: W1_SKRIPT, rahmen });
+      if (ZUHAUSE[id]) {
+        // Zu Hause fragt die Eule am Ende, ob es noch einmal hinausgeht. Die Antwort steht in der Lage.
+        letztes = id;
+        let lage = null;
+        const r = await besuch({ ...verlauf.rahmen, anfang: (l, b) => { lage = l; verlauf.rahmen.anfang(l, b); } });
+        if (r.ende === 'fertig') weg.daheim = Boolean(lage?.bleibt);
+        return r;
+      }
       if (!SPIELPLATZ[id]) { letztes = id; return besuch(verlauf.rahmen); }
       // Der Weg zum Spielplatz führt über die Brücke. Wurde sie nicht eben repariert, ist sie heil.
       if (!drueben && letztes !== 'W1') { const q = await quere(heil); if (q.ende !== 'fertig') return q; }
@@ -77,7 +90,7 @@ export async function spieleTagQuer({ inhalt, stand, buehne, minuten = 10, siche
   const ende = await spieleTag({
     inhalt, stand, eule: { sag: () => weg.sagMorgen() }, neueBuehne: () => buehne, einstellungen: { minuten }, sichere, jetzt, zufall,
     gebaut: GEBAUT_TAG, ui: weg, spiele, szenen: Object.fromEntries([...GEBAUT_TAG].map((v) => [v, {}])), baue: null,
-    mehrere: JE_BESUCH, ueber: (von, nach) => (nach === 'spielplatz' ? 'bach' : null), wahl: { nurUnterwegs: true },
+    mehrere: JE_BESUCH, zuletzt: ZULETZT, ueber: (von, nach) => (nach === 'spielplatz' ? 'bach' : null), wahl: { nurUnterwegs: true },
   });
   if (ende === 'weg' || ende === 'pause') await weg.pause();
   return ende;
