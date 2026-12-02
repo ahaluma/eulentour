@@ -3,9 +3,9 @@
 // {te} eine Ordnungszahl („dritte“).
 export default {
   // ---------- T1 Teil 1: Ankommen, die Enten kommen
-  'ankommen.A1': ['Da ist der Teich. Die Enten sind weit draußen.'], 'ankommen.A2': ['Ich sehe sie. Dort hinten schwimmen sie.'],
+  'ankommen.A1': ['Da ist der Teich. Die Enten sind weit draußen.'], 'ankommen.A2': ['Ich sehe sie. Dort draußen schwimmen sie.'],
   'ankommen.A3': ['Ich habe Brot dabei.'], 'ankommen.A4': ['Schaut, sie kommen schon.'],
-  'ankommen.B1': ['Wo sind denn die Enten?'], 'ankommen.B2': ['Dort hinten. Wartet, ich hole das Brot.'], 'ankommen.B3': ['Jetzt haben sie uns gesehen.'],
+  'ankommen.B1': ['Wo sind denn die Enten?'], 'ankommen.B2': ['Dort draußen. Wartet, ich hole das Brot.'], 'ankommen.B3': ['Jetzt haben sie uns gesehen.'],
   'ankommen.C1': ['Ich mag den Teich. Hier ist es still.'], 'ankommen.C2': ['Die Enten haben bestimmt Hunger.'], 'ankommen.C3': ['Da kommen sie angeschwommen.'],
 
   // ---------- Teil 2: Die erste Frage

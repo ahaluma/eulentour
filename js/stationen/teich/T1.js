@@ -238,7 +238,7 @@ export default {
     await b.setzeFigur('eule', 'eule', { draussen: 'rechts' });
     await b.setzeFigur(S, 'spieler', { draussen: 'rechts' });
     if (t.gast) await b.setzeFigur(t.gast, 0, { draussen: 'rechts' });
-    for (let i = 0; i < t.n; i += 1) t.enten.push(await b.hole('ente', `ente:weit:${i}`, { s: 0.5 }));
+    for (let i = 0; i < t.n; i += 1) t.enten.push(await b.hole('ente', `ente:weit:${i}`, { s: 0.7 }));
     t.korb = await b.hole('korb', 'rechts');
     await b.nimm('eule', t.korb, { sofort: true });
   },
