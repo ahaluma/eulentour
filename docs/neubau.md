@@ -768,6 +768,11 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N102 | Im Code heißt der Spieler `ich` (`SPIELER`). Welches Tier dahinter steht, sagt `js/besetzung.js`; jede Tabelle je Tier (Bild, Rücken, Stimme, Name, Maße) hat über `mitSpieler` einen Eintrag, der dem gewählten Tier folgt. | So kann der Dino Gast sein, wenn der Spieler die Maus ist, und kein Skript musste sich ändern. |
 | N103 | Größe und Gewicht sind feste Reihen ohne Gleichstand (`GROESSE`, `GEWICHT`). Im Bild steht jedes Tier im Maßstab seiner Größe (`MASSSTAB`); die Kulisse gibt nur noch ihren eigenen Maßstab dazu. Der Bär ist jetzt der Größte, der Hase kleiner als der Fuchs. | Wippe und Messlatte auf dem Spielplatz sollen immer dasselbe zeigen. |
 | N104 | Der Gast unterscheidet sich in der Tonhöhe um mindestens 0,25 vom Spieler (`gaesteNeubau`). Zehn Stimmen aus einer Gerätestimme liegen sonst zu eng. | Wer miteinander spricht, muss am Klang zu unterscheiden sein. |
+| N105 | Auf dem Spielplatz gibt es je Besuch zwei bis drei Vorhaben nacheinander (`JE_BESUCH`, `mehrere` in `js/tag.js`). Folgt noch eines, steht `lauf.folgt`, und die Gruppe geht nach rechts weiter; nach dem letzten geht sie zurück zur Brücke. | Entscheidung der Person am 2. Dezember. |
+| N106 | Im Hüpfkästchen wird ein Stein geworfen, nicht gewürfelt. Der Schritt `S3.wuerfel` bleibt im Inhalt, wird aber nicht gespielt. | Entscheidung der Person am 2. Dezember: wie im echten Spiel. |
+| N107 | Spielplatzkinder sind Nebenfiguren: Tiere, die heute weder Spieler noch Gast sind (`kinderFuer`). Sie stehen in der Schlange, rutschen, kommen und gehen und sagen höchstens einen kurzen Satz. S1 braucht deshalb keinen Gast mehr (`gaeste: [0, 4]`). | „An der Schlange kann jeder stehen.“ |
+| N108 | Der Weg zum Spielplatz führt im Tag immer über die Brücke (`ueber` in `spieleTag`). Ist sie kaputt, läuft W1; sonst gehen alle ohne Halt hinüber. Zurück kommen sie von rechts (`zurueck` in W1). Diese Gänge zählen nicht als Vorhaben. Die Eule wählt den Bach nicht als eigenes Ziel (`nurUnterwegs`), weil der Wegweiser kein Schild dafür hat. | Links und rechts bleiben im ganzen Spiel gleich. |
+| N109 | Die Bühne kennt `gleite`: Eine Figur rutscht oder springt an einen Ort, ohne zu laufen. Die Kulisse gibt mit `mass(wer)` an, wie groß eine Figur steht, auch wenn sie nicht auf ihrem Sitz angefangen hat. | Rutsche und Hüpfkästchen. |
 
 ### Offene Punkte
 
@@ -981,3 +986,26 @@ Zum Ausprobieren: `?quer=T1&gast=baer` legt den Gast fest. Das Tier des Spielers
 ![Von hinten](bilder/tiere/2-von-hinten.png)
 
 ![Die Maus am Teich, der Bär als Gast](bilder/tiere/4-teich.png)
+
+## 18. Der Spielplatz, Teil 1 (Paket Q8)
+
+![Die Schlange an der Rutsche](bilder/q8/1-rutsche.png)
+
+Gebaut nach dem freigegebenen [Verlauf](spielplatz-verlauf.md): der Platz, S1 „Rutsche“ und S3 „Hüpfkästchen“, dazu der Weg über den Bach. S2 „Eiswagen“ und S4 „Wippe und Sandkasten“ mit der Messlatte folgen in Teil 2.
+
+| Datei | Inhalt |
+| --- | --- |
+| `js/quer/kulissen/spielplatz.js` | der Platz in zwei Formen (`rutsche`, `huepfen`), alle Orte |
+| `js/quer/spielplatzdinge.js` | Stein und Blatt |
+| `js/stationen/spielplatz/saetze.js` | alle Sätze, `r.*` für die Rutsche, `h.*` für das Hüpfkästchen |
+| `js/stationen/spielplatz/szene.js` | Lage, Spielplatzkinder, die letzten Sätze und der Weg hinaus |
+| `js/stationen/spielplatz/S1.js` | die Schlange: anstellen, drei Ereignisse beim Warten, rutschen, noch einmal |
+| `js/stationen/spielplatz/S3.js` | Würfe bis zur Zehn, acht Fragen (`FRAGEN`), Laub |
+| `js/stationen/bach/W1.js` | neu: `zurueck`, der Rückweg von rechts nach links |
+| `js/quer/tageslauf.js` | `SPIELPLATZ`, `JE_BESUCH`, die Gänge über die Brücke |
+
+Was bewusst anders ist als im Verlauf: Statt „der Erste“ und „der Vierte“ heißt es „vorne“ und „an vierter Stelle“, weil in der Schlange auch die Katze und die Maus stehen. Die Stelle zum Anstellen tippt der Spieler an; ziehen lässt sich eine Figur noch nicht.
+
+Zum Ausprobieren: `?quer=S1` und `?quer=S3`, mit `&stelle=S1.kommen` oder `&stelle=S3.laub&frage=Z18·An` für eine bestimmte Frage, mit `&gast=maus` für den Gast.
+
+![Das Hüpfkästchen mit Stein](bilder/q8/2-huepfkaestchen.png)

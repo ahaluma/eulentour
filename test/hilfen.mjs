@@ -260,6 +260,7 @@ export function attrappeQuer(antworten = []) {
     },
     wandle(ding, art) { ding.art = art; },
     schiebe(ding, ort) { ding.traeger = null; ding.ort = ort; },
+    gleite(wer, ort) { figur(wer); b.wo[wer] = ort; },
     pause() {},
     oeffne(behaelter, auf = true) {
       if (!(behaelter in b.offen)) throw new Error(`Kein Behälter: ${behaelter}`);

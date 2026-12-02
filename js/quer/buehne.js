@@ -20,7 +20,7 @@ export const SCHNITTSTELLE = [
   'zeigeStation', 'setzeFigur', 'stelleVorrat', 'raeumeAntworten',
   'geheZu', 'fliegeZu', 'schaue', 'geste', 'dreheUm',
   'nimm', 'trage', 'lege', 'rutscheZurueck', 'leuchte', 'oeffne', 'iss', 'decke', 'husche', 'zeigeBild',
-  'ansicht', 'hole', 'packe', 'wandle', 'schiebe', 'pause',
+  'ansicht', 'hole', 'packe', 'wandle', 'schiebe', 'gleite', 'pause',
   'sag', 'gastSagt', 'denkt', 'stille',
   'zeigeTipp', 'zaehleLaut',
   'karten', 'daumen', 'weiter', 'tippe', 'ziehe',
@@ -167,7 +167,7 @@ export class Buehne {
     this.fig[id]?.remove();
     const p = this.sitzOrt(sitz);
     const g = svg('g', { class: `fig g${Object.keys(this.fig).length + 1}`, 'data-id': id }, FIG[id]());
-    setze(g, draussen === 'rechts' ? this.L.rechts : draussen ? this.L.aus : p.x, p.y, p.s * (this.L.nachProfil && sitz !== 'eule' ? MASSSTAB[id] : 1));
+    setze(g, draussen === 'rechts' ? this.L.rechts : draussen ? this.L.aus : p.x, p.y, this.L.mass?.(id) ?? p.s * (this.L.nachProfil && sitz !== 'eule' ? MASSSTAB[id] : 1));
     this.e.figuren.append(g);
     this.fig[id] = g;
     this.sitz[id] = sitz;

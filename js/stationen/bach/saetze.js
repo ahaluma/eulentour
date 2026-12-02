@@ -66,5 +66,7 @@ export default {
 
   // ---------- Die Brücke ist heil
   'heil.A1': ['Die Brücke ist noch heil.'], 'heil.A2': ['Dann gehen wir gleich hinüber.'],
+  // ---------- Der Rückweg vom Spielplatz
+  'zurueck.1': ['Da ist wieder die Brücke.'], 'zurueck.2': ['Dahinter liegt die Wiese.'],
   'heil.B1': ['Ich höre den Bach rauschen.'], 'heil.B2': ['Kommt, über die Brücke.'],
 };

@@ -75,6 +75,10 @@ export function naechsterGang(inhalt, stand, tag, ctx) {
 //   ui               die Bühnenteile aus js/wegweiser.js (in Tests Attrappen)
 //   spiele           spieleVorhaben aus js/ablauf.js (in Tests eine Attrappe)
 //   szenen, baue     aus js/vorhaben/index.js
+//   mehrere          { platz: [min, max] }: An diesem Platz gibt es je Besuch so viele Vorhaben nacheinander.
+//                    Folgt noch eines, steht lauf.folgt
+//   ueber            (von, nach) => Wegstation oder null; ohne Angabe gelten die Querwege des Inhalts
+//   wahl             was die Auswahl zusätzlich wissen soll (ctx in js/weltwahl.js)
 // Liefert 'heim', 'baumhaus' (heim, und die Eule lädt ein), 'muede', 'weg' (das Kind hat die Szene
 // verlassen) oder 'pause' (lange Stille). Bei 'weg' und 'pause' bleibt der Tag offen und geht beim nächsten
 // Mal am Wegweiser weiter.
@@ -82,6 +86,7 @@ export async function spieleTag(eingaben) {
   const {
     inhalt, stand, eule: e, neueBuehne, einstellungen = {}, sichere = () => {}, jetzt = () => Date.now(), zufall = Math.random,
     gebaut, kind = '', figurId = null, ui = wegweiser, spiele = spieleVorhaben, szenen = alleSzenen, baue = baueSchritt,
+    mehrere = {}, ueber: ueberWeg = (a, b) => wegUeber(inhalt, a, b), wahl = {},
   } = eingaben;
   const dauer = einstellungen.zeitlimit === false ? 0 : (einstellungen.minuten ?? 10) * 60000;
   const tag = beginneTag(stand, jetzt(), zufall);
@@ -89,7 +94,7 @@ export async function spieleTag(eingaben) {
   if (tag.beendet) return tag.muede ? 'muede' : 'heim';
   sichere();
   const gewaender = gebauteGewaender(inhalt, gebaut);
-  const ctx = () => ({ sitzung: tag.datum, jetzt: jetzt(), zufall, gebaut });
+  const ctx = () => ({ ...wahl, sitzung: tag.datum, jetzt: jetzt(), zufall, gebaut });
   const grau = grauePlaetze(inhalt, stand, tag, ctx());
   let s = null;
   let anDerKreuzung = false;
@@ -108,27 +113,30 @@ export async function spieleTag(eingaben) {
   };
 
   // Ein Vorhaben an einem Platz. nur: dieses Vorhaben, wenn es geht (D11: P2a mit der Einstufung).
-  const spieleAm = async (platz, nur = null) => {
+  const spieleAm = async (platz, nur = null, noch = 0) => {
     const w = (nur && waehleVorhaben(inhalt, stand, tag, platz, { ...ctx(), gebaut: new Set([nur]) })) || waehleVorhaben(inhalt, stand, tag, platz, ctx());
     if (!w) return 'fertig';
+    // Folgt an diesem Platz gleich noch ein Vorhaben?
+    const folgt = noch > 0 && Boolean(waehleVorhaben(inhalt, stand, { ...tag, gespielt: [...tag.gespielt, w.vorhaben.id] }, platz, ctx()));
     const szene = szenen[w.vorhaben.id];
     buehne(szene.kulisse ?? 'welt');
     anDerKreuzung = false;
     const start = jetzt();
     const r = await spiele({
-      inhalt, stand, tag, vorhaben: w.vorhaben, rollen: w.rollen, lauf: { ...w.lauf, grau }, buehne: s, eule: e, baue, szene,
+      inhalt, stand, tag, vorhaben: w.vorhaben, rollen: w.rollen, lauf: { ...w.lauf, grau, folgt }, buehne: s, eule: e, baue, szene,
       gewaender, sichere, jetzt, zufall, kind, figurId,
     });
     zaehleZeit(tag, jetzt() - start);
     merkeLauf(stand.welt, w.vorhaben, platz, w.lauf);
     if (w.vorhaben.platz === 'kreuzung') anDerKreuzung = true; // die Szene von K1 ist die Kreuzung
     sichere();
+    if (r.ende === 'fertig' && folgt) return spieleAm(platz, null, noch - 1);
     return r.ende;
   };
 
   const gehe = async (nach, wer) => {
     // Unterwegs vielleicht die Brücke (5.8, Schritt 3): nur, wenn ihr Vorhaben gebaut ist.
-    const ueber = wegUeber(inhalt, tag.platz, nach);
+    const ueber = ueberWeg(tag.platz, nach);
     if (ueber && gebaut.has('W1') && brueckeKaputt(inhalt, stand, tag, ctx())) {
       await ui.gehe(s, e, ueber);
       merkeWeg(tag, stand.welt, ueber, null);
@@ -207,7 +215,8 @@ export async function spieleTag(eingaben) {
     } else ziel = await ui.euleWaehlt(s, e, gang);
     const r1 = await gehe(ziel, wer);
     if (r1 !== 'fertig') return r1;
-    const r = await spieleAm(ziel);
+    const [min, max] = mehrere[ziel] ?? [1, 1];
+    const r = await spieleAm(ziel, null, min - 1 + Math.floor(zufall() * (max - min + 1)));
     if (r !== 'fertig') return r;
     // Am Zuhause fragt die Eule, ob das Kind bleibt (5.8, Schritt 5).
     if (ziel === 'zuhause' && (await ui.bleiben(s, e))) return schluss('heim');

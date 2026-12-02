@@ -26,6 +26,12 @@ export const Tiere = {
   },
 
 
+  // Eine Figur gleitet oder springt zum Ort, ohne zu laufen: die Rutsche hinunter (bogen 0) oder mit einem
+  // Sprung von Feld zu Feld (bogen: so hoch).
+  gleite(wer, ort, optionen) {
+    return this.schiebe(this.figur(wer), ort, optionen);
+  },
+
   // Die Szene steht einen Augenblick still, damit man hinsehen kann.
   pause(ms = 800) {
     return warte(ms);

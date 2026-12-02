@@ -1,66 +1,314 @@
-// Die Fragen auf dem Spielplatz: Jede baut eine gültige Aufgabe im Zahlenraum.
+// Paket Q8, Teil 1 (docs/spielplatz-verlauf.md): der Spielplatz mit S1 „Rutsche“ und S3 „Hüpfkästchen“.
+// Gespielt wird auf der Attrappe, ohne Bild.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inhalt } from '../inhalt/index.js';
-import { KANN, erzeuge } from '../js/orte/spielplatz.js';
+import * as L from '../js/lernstand.js';
+import { nachAlter } from '../js/einstufung.js';
+import { spieleVorhaben } from '../js/skript/ablauf.js';
+import { pruefeSatz } from '../js/skript/saetze.js';
+import { besetze, WAHL } from '../js/besetzung.js';
+import saetze from '../js/stationen/spielplatz/saetze.js';
+import { EREIGNISSE } from '../js/stationen/spielplatz/S1.js';
+import { FRAGEN, ENDE, wuerfe } from '../js/stationen/spielplatz/S3.js';
+import { zurueck } from '../js/stationen/bach/W1.js';
+import { FRAGEN_MAX } from '../js/stationen/spielplatz/szene.js';
+import { SPIELPLATZ, BACH, GEBAUT_TAG, JE_BESUCH, spieleTagQuer, tagFuerNeubau } from '../js/quer/tageslauf.js';
+import { spielplatzstelle, ort, RUTSCHE, BAHN, SCHLANGE_MAX, WEIT_MAX } from '../js/quer/kulissen/spielplatz.js';
+import { feldSeite, Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzung.js';
+import { MASS } from '../js/quer/spielplatzdinge.js';
+import { dingBild } from '../js/quer/dinge.js';
+import { attrappeQuer } from './hilfen.mjs';
 
-function zufallsquelle(start) {
-  let a = start;
-  return () => {
-    a = (a * 1664525 + 1013904223) % 4294967296;
-    return a / 4294967296;
-  };
+const S = L.SPIELER;
+const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const text = (b) => b.gesprochen.map((g) => g.text);
+const ZAHLWORT = /\b(eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\b/iu;
+
+const zufaellig = (saat) => { const z = zufallMit(saat + 99); return (m, a) => {
+  if (m === 'karten' || m === 'tippe') { const w = a[0][Math.floor(z() * a[0].length)]; return w && typeof w === 'object' && 'wert' in w ? w.wert : w; }
+  if (m === 'daumen') return z() < 0.5;
+  return true;
+}; };
+const stumm = () => null;
+
+// Ein Besuch. kind: die Schritte des Spielers (ohne Vorsilbe) oder 'alle'. frage: { schritt: 'Z11·Pr' }.
+async function besuch(id, { saat = 1, kind = [], antwort = stumm, gast = 'hase', raum = 5, frage = {}, lage: fest = {}, rahmen = SPIELPLATZ[id].rahmen } = {}) {
+  const stand = L.leererStand('Mia', { alter: 6 });
+  nachAlter(inhalt, stand, 6);
+  let lage;
+  const vorhaben = inhalt.vorhaben[id], b = attrappeQuer(Array.from({ length: 300 }, () => (m, a) => antwort(m, a, lage)));
+  const eigen = kind === 'alle' ? vorhaben.schritte.map((s) => s.id) : kind.map((x) => `${id}.${x}`);
+  const schritte = vorhaben.schritte.map((s, i) => {
+    const fr = frage[s.id.split('.')[1]] ?? s.fragen[(saat + i) % s.fragen.length], [f, p] = fr.split('·'), fa = inhalt.faehigkeit[f];
+    return { id: s.id, wer: eigen.includes(s.id) ? 'kind' : 'eule', frage: fr, key: L.schluessel(f, fa.zahlenraeume.length ? raum : null), art: 'neu', perspektive: p };
+  });
+  const tag = { datum: '2026-12-02', gespielt: [], geuebt: {}, verlauf: [], gaeste: gast ? [gast] : [] };
+  const r = await spieleVorhaben({
+    inhalt, stand, tag, vorhaben, rollen: { raum, schritte }, lauf: { gaeste: tag.gaeste }, buehne: b, skript: SPIELPLATZ[id].skript, streng: true,
+    rahmen: { ...rahmen, anfang: (l, be) => { lage = l; Object.assign(l, fest); rahmen.anfang(l, be); } }, jetzt: () => 1000, zufall: zufallMit(saat),
+  });
+  return { r, b, lage, t: lage.t, stand, txt: text(b) };
 }
 
-test('Jede gebaute Frage gehört zum Spielplatz und hat die Antwortform aus dem Inhalt', () => {
-  const imOrt = new Set(inhalt.ort.spielplatz.handlungen.flatMap((h) => h.fragen));
-  for (const name of KANN) {
-    assert.ok(imOrt.has(name), `${name} steht nicht im Ort Spielplatz`);
-    const [id] = name.split('·');
-    const raum = inhalt.faehigkeit[id].zahlenraeume[0] ?? null;
-    const q = erzeuge(name, { raum, zufall: zufallsquelle(1), kind: '' });
-    assert.equal(q.form, inhalt.frage[name].antwort, name);
+// ---------- Sätze und Darstellung
+
+test('Spielplatz: Jeder Satz hält die Regeln; der Name steht nur in Fragen und Bitten', () => {
+  for (const [k, liste] of Object.entries(saetze)) for (const s of liste) {
+    assert.deepEqual(pruefeSatz(s), [], `${k}: ${s}`);
+    if (s.includes('{name}')) assert.match(s, /^\{name\}, .*\?$/u, k);
   }
 });
 
-test('Jede Frage ist für jeden Zahlenraum und viele Zufälle gültig', () => {
-  for (const name of KANN) {
-    const [id] = name.split('·');
-    const raeume = inhalt.faehigkeit[id].zahlenraeume.length ? inhalt.faehigkeit[id].zahlenraeume : [null];
-    for (const raum of raeume) {
-      for (let start = 1; start <= 300; start += 1) {
-        const q = erzeuge(name, { raum, zufall: zufallsquelle(start), kind: '', figurId: ['dino', 'katze', undefined][start % 3] });
-        const wo = `${name}@${raum} Zufall ${start}`;
-        assert.equal(typeof q.vor, 'function', wo);
-        assert.equal(typeof q.nach, 'function', wo);
-        assert.ok(q.kurz && !/undefined|NaN/.test(q.kurz), `${wo}: ${q.kurz}`);
-        if (q.form === 'A3' && !q.karten) {
-          // Antwort ist ein Feld der Bahn
-          assert.equal(typeof q.waehle, 'function', wo);
-          assert.ok(q.richtig >= 1 && q.richtig <= 10, `${wo}: Feld ${q.richtig}`);
-        } else if (q.form === 'A3') {
-          assert.equal(q.karten.length, 3, wo);
-          assert.ok(q.richtig >= 0 && q.richtig < 3, wo);
-          const punkte = q.karten.map((k) => k.punkte).filter((p) => p != null);
-          assert.equal(new Set(punkte).size, punkte.length, `${wo}: doppelte Karte`);
-          for (const p of punkte) assert.ok(p >= 1 && p <= 10, `${wo}: Karte ${p}`);
-          for (const k of q.karten) assert.ok(k.punkte != null || k.paar || (typeof k.bild === 'string' && !/undefined|NaN/.test(k.bild)), `${wo}: Karte ohne Bild`);
-          for (const k of q.karten) if (k.paar) assert.ok(k.paar.every((x) => x >= 0 && x <= 10), `${wo}: Paar ${k.paar}`);
-          if (raum && punkte.length) assert.ok(punkte[q.richtig] <= raum, `${wo}: Ergebnis über dem Zahlenraum`);
-        } else if (q.form === 'JN') {
-          assert.equal(typeof q.richtig, 'boolean', wo);
-        } else if (q.form === 'A2') {
-          assert.ok((q.dinge ? [0, 1] : ['eule', 'kind']).includes(q.richtig), wo);
-        } else {
-          assert.equal(typeof q.tu, 'function', wo);
-          assert.equal(typeof q.zeige, 'function', wo);
-        }
-      }
+test('Spielplatz: Alles liegt im Bild, die Gruppe steht über dem Gerät, und was man antippt, ist groß genug', () => {
+  const px = feldSeite(800, 360) / Q;
+  const drin = (b, o) => { const p = ort(o, b); assert.ok(p, o); assert.ok(p.x - p.rx >= 0 && p.x + p.rx <= BREITE * Q && p.y + p.ry <= (HOEHE - LEISTE) * Q + 1 && p.y - p.ry >= 0, `${o}: ${JSON.stringify(p)}`); return p; };
+  const r = { L: spielplatzstelle('hase', { form: 'rutsche', kinder: ['baer', 'maus', 'igel'] }).LAYOUT };
+  for (let i = 0; i < SCHLANGE_MAX; i += 1) for (const o of [`reihe:${i}`, `stelle:${i}`]) drin(r, o);
+  for (let i = 0; i < WEIT_MAX; i += 1) for (const o of [`weit:${i}`, `stelle:weit:${i}`]) drin(r, o);
+  for (const o of ['weg:0', 'weg:1', 'leiter', 'leiter:0', 'leiter:2', 'oben', 'unten', 'ab:0', 'ab:1', 'bahn', 'an:rutsche', 'vorbei']) drin(r, o);
+  // Die Schlange steht links der Leiter, der Erste direkt davor. Die Gruppe kommt oben links an und sieht hinunter.
+  assert.ok(ort('reihe:0', r).x < RUTSCHE.leiter * Q && ort('reihe:1', r).x < ort('reihe:0', r).x);
+  for (const o of ['reihe:0', 'leiter', 'bahn', 'unten']) assert.ok(ort(o, r).y > ort('weg:1', r).y, o);
+  assert.ok(ort('oben', r).y < ort('unten', r).y && ort('oben', r).x < ort('unten', r).x, 'die Bahn führt nach rechts hinunter');
+  assert.equal(r.L.gaeste.length, 4);
+  assert.ok(r.L.gaeste[1].s > r.L.gaeste[2].s, 'der Bär steht größer in der Schlange als die Maus');
+  for (const o of ['leiter', 'bahn', 'stelle:0']) assert.ok(2 * ort(o, r).rx * px >= 30, o);
+
+  const h = { L: spielplatzstelle('hase', { form: 'huepfen' }).LAYOUT };
+  for (let n = 1; n <= BAHN.n; n += 1) for (const o of [`feld:${n}`, `feld:${n}:0`, `feld:${n}:1`, `zahl:${n}`, `stein:${n}:0`, `stein:${n}:1`]) drin(h, o);
+  for (const o of ['feld:0:0', 'feld:0:1', 'stein:0:0', 'stein:neben', 'stein:ab', 'an:zaun', 'laub:0', 'laub:1']) drin(h, o);
+  // Die Felder liegen lückenlos von links nach rechts, jedes groß genug zum Antippen.
+  for (let n = 2; n <= BAHN.n; n += 1) assert.ok(Math.abs(ort(`feld:${n}`, h).x - ort(`feld:${n - 1}`, h).x - BAHN.breit * Q) < 1e-6);
+  assert.ok(2 * ort('feld:1', h).rx * px >= 36);
+  assert.ok(ort('feld:1', h).y > ort('weg:0', h).y);
+  for (const art of Object.keys(MASS)) assert.ok(dingBild(art, 0).length > 20, art);
+  for (const form of ['rutsche', 'huepfen']) { const k = spielplatzstelle(null, { form }); assert.ok(k.male(k.LAYOUT).welt.length > 500); }
+  assert.match(spielplatzstelle(null, { form: 'huepfen' }).male(h.L).welt, />10<\/text>/);
+});
+
+// ---------- S1 Rutsche
+
+test('S1 läuft ohne Berührung und mit beliebigen Antworten durch; am Ende sind Gast und Spieler gerutscht', async () => {
+  const gesehen = new Set();
+  for (let saat = 1; saat <= 120; saat += 1) {
+    const kind = saat % 3 === 0 ? [] : saat % 3 === 1 ? 'alle' : [['erster'], ['anstellen'], ['ruecken', 'gehen'], ['kommen']][saat % 4];
+    const gast = saat % 4 ? ['hase', 'baer', 'maus', 'frosch'][saat % 4] : null;
+    const { r, b, t, txt } = await besuch('S1', { saat, kind, gast, raum: saat % 2 ? 5 : 3, antwort: saat % 5 === 1 ? stumm : zufaellig(saat), lage: { folgt: saat % 2 === 0 } });
+    assert.equal(r.ende, 'fertig', `Saat ${saat}`);
+    for (const e of t.ereignisse) gesehen.add(e);
+    assert.ok(t.gerutscht >= 1 && t.gerutscht <= 2);
+    // Niemand aus der Gruppe steht mehr an; alle sind aus dem Bild gegangen, weiter nach rechts oder zurück nach links.
+    const aus = saat % 2 === 0 ? 'rechts' : 'heim';
+    assert.equal(b.wo[S], aus, `Saat ${saat}`);
+    assert.equal(b.wo.eule, saat % 2 === 0 ? 'rechts' : 'links');
+    if (gast) assert.equal(b.wo[gast], aus);
+    assert.equal(txt.at(-1).includes('Brücke'), saat % 2 === 1, txt.at(-1));
+    // Jedes Spielplatzkind ist entweder noch in der Schlange, gerutscht oder heimgegangen, keines zweimal.
+    const kinder = Object.keys(b.wo).filter((w) => !['eule', S, gast].includes(w));
+    assert.ok(kinder.length >= 4 && kinder.length <= 6 && t.schlange.length <= SCHLANGE_MAX && !kinder.includes(gast));
+    for (const w of t.schlange) assert.match(b.wo[w], /^(reihe|weit):\d$/, `${w}: ${b.wo[w]}`);
+    assert.deepEqual(t.schlange.map((w) => b.wo[w]), t.schlange.map((_, i) => `reihe:${i}`), 'die Schlange steht lückenlos');
+    for (const w of t.fort) assert.ok(['rechts', 'hinten'].includes(b.wo[w]), `${w}: ${b.wo[w]}`);
+    assert.equal(new Set([...t.schlange, ...t.fort, ...t.spaeter]).size, kinder.length);
+    // Wer rutscht, klettert zuerst die Leiter hinauf.
+    const gleitet = b.rufe('gleite');
+    assert.ok(gleitet.length >= 2 && gleitet.every((a) => a[1] === 'unten'));
+    // Der Spieler wird höchstens dreimal gefragt, und seine Figur nennt nie eine Zahl.
+    assert.ok(t.gefragt <= FRAGEN_MAX, `Saat ${saat}: ${t.gefragt}`);
+    for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
+    for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
+  }
+  assert.deepEqual([...gesehen].sort(), [...EREIGNISSE].sort());
+});
+
+test('S1: Wer vorne steht, an welcher Stelle, und die Lücke in der Reihe', async () => {
+  // Wer steht vorne? Antippen des Kindes an der Leiter zählt.
+  let { t, txt, b } = await besuch('S1', { saat: 3, kind: ['erster'], frage: { erster: 'Z11·Er' }, antwort: (m, a) => (m === 'tippe' && typeof a[0][0] === 'string' && !a[0][0].includes(':') ? a[0][0] : null) });
+  assert.ok(txt.includes('Mia, wer steht vorne in der Reihe?') && txt.includes('Vorne steht, wer an der Leiter ist.'));
+  // Der Gast nennt seine Stelle; die Eule zählt von der Leiter her nach.
+  ({ t, txt } = await besuch('S1', { saat: 4, kind: ['erster'], frage: { erster: 'Z11·Pr' }, antwort: (m) => (m === 'daumen' ? true : null) }));
+  const i = txt.findIndex((s) => /^Ich stehe an \p{L}+ Stelle\.$/u.test(s));
+  assert.ok(i > 0 && txt[i + 1] === 'Mia, stimmt das?' && txt[i + 2] === 'Ich zähle von der Leiter her.', txt.slice(i, i + 4).join(' | '));
+  assert.match(txt.slice(i).find((s) => s.startsWith('Du stehst an')), /^Du stehst an (zweiter|dritter|vierter|fünfter) Stelle\.$/);
+  // Stell dich an die dritte Stelle: Der Spieler tippt die Lücke an, und seine Figur steht danach genau dort.
+  for (let saat = 1; saat <= 20; saat += 1) {
+    let luecke = null;
+    ({ t, txt, b } = await besuch('S1', { saat, kind: ['anstellen'], lage: { ereignisse: [] }, antwort: (m, a, lage) => {
+      if (m !== 'tippe' || !a[0][0]?.ort?.startsWith('stelle:')) return null;
+      luecke = lage.t.schlange.indexOf(null);
+      return saat % 2 ? luecke : a[0].at(-1).wert;
+    } }));
+    assert.ok(luecke >= 1, 'vor der Lücke steht jemand');
+    assert.ok(txt.includes('Komm, hier ist Platz.'));
+    assert.ok(b.rufe('geheZu').some((a) => a[0] === S && a[1].endsWith(`:${luecke}`)), `Saat ${saat}`);
+    const nach = txt[txt.findIndex((s) => s.startsWith('Mia, stellst du dich an die')) + 1];
+    assert.equal(nach === 'Ich zähle von der Leiter her.', saat % 2 === 0, nach);
+    assert.match(txt.find((s) => s.startsWith('Das ist die')), /^Das ist die (zweite|dritte|vierte|fünfte) Stelle\.$/);
+  }
+});
+
+test('S1: Zusammenrücken, Dazukommen und Heimgehen stimmen mit dem Bild überein', async () => {
+  for (let saat = 1; saat <= 30; saat += 1) for (const e of EREIGNISSE) {
+    const { t, txt, b } = await besuch('S1', { saat, kind: [e], lage: { ereignisse: [e] }, antwort: stumm, gast: saat % 3 ? 'fuchs' : null });
+    const zahl = (s) => ['eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben'].findIndex((w) => s.toLowerCase().includes(w)) + 1;
+    if (e === 'ruecken') {
+      assert.ok(txt.includes('Mia, sind es noch gleich viele?'));
+      assert.ok(b.rufe('geheZu').some((a) => String(a[1]).startsWith('weit:')), 'vorher stehen alle weit auseinander');
+      const s = txt.find((x) => x.startsWith('Es sind immer noch'));
+      assert.ok(zahl(s) >= 2, s);
+    } else if (e === 'kommen') {
+      const s = txt.find((x) => / warten\. (Zwei kommen|Eines kommt) dazu\.$/.test(x)), jetzt = txt.find((x) => x.startsWith('Jetzt warten'));
+      assert.ok(s && txt.includes('Mia, wie viele warten jetzt?'), `Saat ${saat}`);
+      assert.equal(zahl(jetzt.slice(6)), zahl(s.split('.')[0]) + (s.includes('Zwei kommen') ? 2 : 1), `${s} ${jetzt}`);
+      assert.ok(t.spaeter.length < 2);
+    } else {
+      const s = txt.find((x) => /^(Zwei gehen|Eines geht) nach Hause\.$/.test(x));
+      assert.ok(s && txt.includes('Mia, wie viele warten noch?'), `Saat ${saat}`);
+      assert.equal(b.rufe('geheZu').filter((a) => a[1] === 'hinten').length, s.startsWith('Zwei') ? 2 : 1);
     }
   }
 });
 
-test('Der Spielplatz ist vollständig: Jede Frage des Orts ist gebaut', () => {
-  const imOrt = inhalt.ort.spielplatz.handlungen.flatMap((h) => h.fragen);
-  assert.deepEqual(imOrt.filter((f) => !KANN.includes(f)), []);
+test('S1: Noch einmal? Bei Ja stellt sich die Figur hinten an und rutscht ein zweites Mal', async () => {
+  const ja = await besuch('S1', { saat: 2, antwort: (m) => (m === 'daumen' ? true : null) });
+  assert.equal(ja.t.gerutscht, 2);
+  assert.ok(ja.txt.includes('Mia, möchtest du noch einmal rutschen?') && ja.txt.includes('Dann stelle ich mich wieder hinten an.'));
+  assert.equal((await besuch('S1', { saat: 2, antwort: (m) => (m === 'daumen' ? false : null) })).t.gerutscht, 1);
+});
+
+// ---------- S3 Hüpfkästchen
+
+test('S3: Die Würfe führen genau bis zur Zehn, keiner weiter als vier Felder', () => {
+  const z = zufallMit(5);
+  for (let i = 0; i < 200; i += 1) {
+    const w = wuerfe(z);
+    assert.ok(w.length >= 3 && w.length <= 4 && w.every((x) => x >= 1 && x <= 4) && w.reduce((a, b) => a + b, 0) === ENDE);
+  }
+});
+
+test('S3 läuft ohne Berührung und mit beliebigen Antworten durch; am Ende stehen beide auf der Zehn', async () => {
+  const gefragt = new Set();
+  for (let saat = 1; saat <= 150; saat += 1) {
+    const kind = saat % 3 === 0 ? [] : saat % 3 === 1 ? 'alle' : [['zahl'], ['huepfen'], ['wer', 'laub'], ['laub']][saat % 4];
+    const gast = saat % 4 ? ['hase', 'baer', 'maus', 'igel'][saat % 4] : null;
+    const { r, b, t, txt } = await besuch('S3', { saat, kind, gast, raum: [5, 10, 20][saat % 3], antwort: saat % 5 === 1 ? stumm : zufaellig(saat), lage: { folgt: saat % 2 === 0 }, frage: saat % 7 === 2 ? { wer: 'Z10·An' } : {} });
+    assert.equal(r.ende, 'fertig', `Saat ${saat}`);
+    for (const f of t.fragen) gefragt.add(f);
+    assert.deepEqual(t.pos, { [t.mit]: ENDE, [S]: ENDE });
+    assert.equal(t.mit, gast ?? 'eule');
+    // Der Stein fliegt nur nach vorn, höchstens vier Felder weit, und liegt am Ende neben der Bahn.
+    const wurf = b.rufe('schiebe').filter((a) => a[0].art === 'stein');
+    assert.equal(wurf.at(-1)[1], 'stein:ab');
+    assert.deepEqual(b.dinge.map((d) => `${d.art}@${d.ort}`), ['stein@stein:ab'], 'kein Laub bleibt liegen');
+    // Niemand hüpft rückwärts: Jeder Sprung führt auf ein höheres Feld.
+    for (const wer of [S, gast].filter(Boolean)) {
+      const f = b.rufe('gleite').filter((a) => a[0] === wer).map((a) => Number(a[1].split(':')[1]));
+      assert.equal(f.at(-1), ENDE);
+      if (!t.fragen.includes('pruefe')) assert.ok(f.every((x, i) => !i || x > f[i - 1]), `${wer}: ${f}`);
+    }
+    assert.ok(t.gefragt >= (saat % 5 === 1 ? 1 : 2) && t.gefragt <= FRAGEN_MAX, `Saat ${saat}: ${t.gefragt}`);
+    for (const g of b.gesprochen.filter((x) => x.figur === S)) if (g.text !== 'Ich bin auf der Zehn.') assert.doesNotMatch(g.text, ZAHLWORT, g.text);
+    for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
+    assert.ok(txt.includes(gast ? 'Jetzt seid ihr beide am Ende.' : 'Jetzt sind wir beide am Ende.'));
+    assert.ok(txt.includes('Ich bin auf der Zehn.'));
+    assert.equal(b.wo[S], saat % 2 === 0 ? 'rechts' : 'hinten');
+  }
+  assert.deepEqual([...gefragt].sort(), Object.keys(FRAGEN).sort(), 'jede Frage kommt vor');
+});
+
+test('S3: Jede Frage passt zu dem, was man sieht', async () => {
+  const zahl = (s) => ['Eins', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn'].findIndex((w) => new RegExp(`\\b${w}\\b`, 'i').test(s)) + 1;
+  for (let saat = 1; saat <= 25; saat += 1) {
+    // Auf welcher Zahl liegt der Stein? Die Eule liest die Zahl des Feldes, auf das der Stein gerade flog.
+    let { b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['lesen'] } });
+    const liegt = txt.find((s) => s.startsWith('Der Stein liegt auf der'));
+    const karten = b.rufe('karten')[0][0];
+    assert.ok(karten.includes(zahl(liegt)) && karten.length === 3, `${liegt} ${karten}`);
+    assert.ok(b.rufe('schiebe').some((a) => a[1] === `stein:${zahl(liegt)}:1`));
+    // Spring auf die Sechs: Wer das Feld antippt, springt hin, ohne dass die Eule es zeigt.
+    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['spring'] }, antwort: (m, a) => (m === 'tippe' && a[0][0]?.ort ? a[0].find((x) => x.wert === Number(globalThis.zielZahl))?.wert ?? null : null) }));
+    const ruf = txt.find((s) => s.startsWith('Mia, springst du auf die'));
+    assert.ok(ruf && txt.some((s) => s.startsWith('Hier steht die')), 'ohne Antwort zeigt die Eule das Feld');
+    assert.ok(b.rufe('gleite').some((a) => a[0] === S && a[1] === `feld:${zahl(ruf)}:1`));
+    // Wie viele Felder fehlen noch? Es fehlen so viele, wie bis zur Zehn übrig sind.
+    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['fehlen'] }, gast: saat % 2 ? 'katze' : null }));
+    const fehlt = txt.find((s) => /^Es (fehlen noch|fehlt noch)/.test(s));
+    assert.ok(txt.includes('Mia, wie viele Felder fehlen noch?') && fehlt, `Saat ${saat}`);
+    // Laub: Das Blatt liegt auf einer Zahl, die Karten zeigen sie, und danach weht es fort.
+    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['laub'] } }));
+    const unter = txt.find((s) => s.startsWith('Unter dem Blatt steht die'));
+    assert.ok(b.rufe('schiebe').some((a) => a[0].art === 'blatt' && a[1] === `zahl:${zahl(unter)}`), unter);
+    assert.equal(b.rufe('packe').filter((a) => a[0].art === 'blatt').length, 3);
+    // Wer ist weiter? Zur Wahl stehen die beiden Figuren.
+    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['werWeiter'] }, gast: 'fuchs' }));
+    assert.ok(b.rufe('tippe').some((a) => a[0].length === 2 && a[0].includes('fuchs') && a[0].includes(S)));
+    assert.ok(txt.includes('Du bist weiter.') || txt.includes('Der Fuchs ist weiter.'));
+    // Der Gast zählt seine Sprünge, manchmal einen zu viel. Dann hüpft er noch einmal, und die Eule zählt mit.
+    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['pruefe'] }, gast: 'igel' }));
+    const war = txt.findIndex((s) => /^Das (waren|war) /.test(s));
+    assert.ok(war > 0 && txt[war + 1] === 'Mia, stimmt das?' && txt[war + 2] === 'Ich hüpfe noch einmal.', txt.slice(war, war + 3).join(' | '));
+  }
+});
+
+// ---------- Der Tag
+
+test('Der Rückweg über die Brücke: Alle kommen von rechts und gehen nach links hinaus', async () => {
+  const stand = L.leererStand('Mia', { alter: 6 }), b = attrappeQuer([]);
+  nachAlter(inhalt, stand, 6);
+  const tag = { datum: '2026-12-02', gespielt: [], geuebt: {}, verlauf: [], gaeste: ['hase'] };
+  const r = await spieleVorhaben({ inhalt, stand, tag, vorhaben: inhalt.vorhaben.W1, rollen: { raum: 5, schritte: [] }, lauf: { gaeste: ['hase'] }, buehne: b, skript: BACH.W1.skript, rahmen: zurueck, streng: true, jetzt: () => 1000, zufall: zufallMit(1) });
+  assert.equal(r.ende, 'fertig');
+  assert.deepEqual(b.rufe('setzeFigur').map((a) => a[2].draussen), ['rechts', 'rechts', 'rechts']);
+  for (const w of ['eule', S, 'hase']) assert.equal(b.wo[w], 'links');
+  // Jeder steigt rechts hinauf und links hinunter: zuerst die Stufen des Abstiegs von unten nach oben.
+  const weg = b.rufe('geheZu').filter((a) => a[0] === S).map((a) => a[1]);
+  assert.deepEqual(weg.slice(0, 6), ['drueben', 'abstieg:3', 'abstieg:2', 'abstieg:1', 'abstieg:0', 'boden:7:auf']);
+  assert.deepEqual(text(b), ['Da ist wieder die Brücke.', 'Dahinter liegt die Wiese.']);
+});
+
+test('Ein Tag mit Spielplatz: über die Brücke hin, zwei Geräte nacheinander, über die Brücke zurück', async () => {
+  assert.deepEqual(JE_BESUCH.spielplatz, [2, 3]);
+  for (const v of ['S1', 'S3', 'W1']) assert.ok(GEBAUT_TAG.has(v));
+  let mitBruecke = 0, heil = 0;
+  for (let saat = 1; saat <= 24; saat += 1) {
+    const ich = WAHL[saat % WAHL.length];
+    besetze(ich);
+    const stand = L.leererStand('Mia', { alter: 6, tier: ich }), z = zufallMit(saat + 7);
+    nachAlter(inhalt, stand, 6);
+    // Das Kind wählt immer den Spielplatz, solange sein Schild zur Wahl steht.
+    const kind = (m, a) => {
+      if (m === 'tippe') { const w = a[0].includes('schild:spielplatz') ? 'schild:spielplatz' : a[0][Math.floor(z() * a[0].length)]; return w && typeof w === 'object' && 'wert' in w ? w.wert : w; }
+      if (m === 'karten') return a[0][Math.floor(z() * a[0].length)];
+      if (m === 'daumen') return z() < 0.5;
+      if (m === 'ziehe') return { ding: a[0].at(-1), ziel: a[1][Math.floor(z() * a[1].length)], ort: null };
+      return true;
+    };
+    const b = attrappeQuer(Array.from({ length: 2000 }, () => kind));
+    let t = Date.parse('2026-12-02T08:00:00Z');
+    const stationen = [];
+    const zeige = b.zeigeStation;
+    b.zeigeStation = async (k) => { stationen.push(k.LAYOUT.id + (k.LAYOUT.form ? `:${k.LAYOUT.form}` : '')); return zeige(k); };
+    // An jedem dritten Tag ist die Brücke heil: Das Fest auf der Wiese (P5) hat sie heute schon gebraucht.
+    if (saat % 3 === 0) tagFuerNeubau(stand, t, zufallMit(saat)).gespielt.push('P5');
+    const ende = await spieleTagQuer({ inhalt, stand, buehne: b, minuten: 10, jetzt: () => (t += 500), zufall: zufallMit(saat) });
+    assert.ok(['muede', 'heim'].includes(ende), `Saat ${saat}: ${ende}`);
+    const d = stand.tag, txt = text(b);
+    if (!d.gespielt.includes('S1') && !d.gespielt.includes('S3')) continue;
+    // Beide Geräte am selben Besuch, direkt nacheinander.
+    const i = stationen.findIndex((s) => s.startsWith('spielplatz'));
+    assert.ok(d.gespielt.includes('S1') && d.gespielt.includes('S3'), `Saat ${saat}: ${d.gespielt}`);
+    assert.deepEqual(stationen.slice(i, i + 2).sort(), ['spielplatz:huepfen', 'spielplatz:rutsche']);
+    // Davor und danach liegt der Bach. Wurde die Brücke repariert, zählt W1 zum Tag, sonst nicht.
+    assert.equal(stationen[i - 1], 'bach', `Saat ${saat}: ${stationen}`);
+    assert.equal(stationen[i + 2], 'bach', `Saat ${saat}: ${stationen}`);
+    assert.ok(txt.includes('Da ist wieder die Brücke.'));
+    if (d.gespielt.includes('W1')) mitBruecke += 1; else { heil += 1; assert.ok(txt.includes('Die Brücke ist noch heil.') || txt.includes('Kommt, über die Brücke.')); }
+    // Nach dem ersten Gerät geht es weiter, nach dem zweiten zurück zur Brücke.
+    assert.ok(txt.some((s) => ['Kommt, wir gehen weiter.', 'Ja. Wir gehen weiter.', 'Dann gehen wir langsam weiter.'].includes(s)), `Saat ${saat}`);
+    assert.equal(txt.filter((s) => s.endsWith('zurück zur Brücke.')).length, d.besucht.filter((p) => p === 'spielplatz').length, `Saat ${saat}`);
+  }
+  besetze('dino');
+  assert.ok(mitBruecke + heil >= 12, `${mitBruecke} + ${heil}`);
+  assert.ok(mitBruecke >= 1 && heil >= 1, `repariert ${mitBruecke}, heil ${heil}`);
 });

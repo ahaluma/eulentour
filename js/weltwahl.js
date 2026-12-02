@@ -401,7 +401,7 @@ export function waehleWeg(inhalt, stand, tag, ctx = {}) {
   }
   // Ist die Brücke kaputt, kann die Eule auch zum Bach führen (Paket 3b; nachgetragen in Paket 0d: sonst
   // erreicht sie Fähigkeiten, die nur an der Brücke liegen, nur auf dem Weg zwischen Picknick und Spielplatz).
-  if (kaputt && tag.platz !== 'bach') {
+  if (kaputt && tag.platz !== 'bach' && !ctx.nurUnterwegs) {
     const r = rollen(inhalt, stand, tag, inhalt.vorhaben.W1, ctx);
     const erster = r.schritte.find((s) => s.wer === 'kind' && s.art !== 'frei');
     let wert = r.wert;

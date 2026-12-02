@@ -296,7 +296,7 @@ export default {
     // ——— Spielplatz ———
     {
       id: 'S1', name: 'Anstellen', platz: 'spielplatz', gewand: 'S1', zwilling: [],
-      raeume: [3, 5], gaeste: [1, 4],
+      raeume: [3, 5], gaeste: [0, 4],
       anlass: ['Vor der Rutsche warten schon welche.', 'Alle wollen rutschen. Wir stellen uns an.'],
       reihenfolgen: [
         ['S1.erster', 'S1.anstellen', 'S1.ruecken', 'S1.kommen', 'S1.gehen'],
