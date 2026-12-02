@@ -455,6 +455,7 @@ export default {
         { id: 'W1.punkte', was: 'Die Steine haben Punkte oder Ziffern.', fragen: ['Z13·Er', 'Z20·Pr'], baustein: 'reihe', teil: 'gelaender', stufe: [3] },
         { id: 'W1.wackelt', was: 'Ein Stein wackelt. Es ist der dritte.', fragen: ['Z11·Er'], baustein: 'reihe', teil: 'gelaender' },
         { id: 'W1.messen', was: 'Wie viele Bretter lang ist die Lücke?', fragen: ['G5·Ma', 'G5·Er', 'G5·Vo', 'G5·Pr'], baustein: 'nebeneinander', teil: 'boden' },
+        { id: 'W1.weiter', was: 'Vier Bretter liegen schon. Die anderen kommen dazu, und die Eule zählt weiter.', fragen: ['Z18·Ma', 'Z18·Vo'], baustein: 'bahn', teil: 'boden' },
         { id: 'W1.brett', was: 'Reicht das Brett über die Lücke?', fragen: ['G1·Vo'], baustein: 'nebeneinander', teil: 'boden' },
         { id: 'W1.bretter', was: 'Auf der fertigen Brücke: Ich bin auf dem vierten Brett, du auf dem siebten.', fragen: ['Z10·Er', 'Z10·An'], baustein: 'bahn', teil: 'boden' },
         { id: 'W1.lang', was: 'Die lange Brücke hat viele Bretter. Die Eule zählt sie.', fragen: ['Z21·Pr'], baustein: 'bahn', teil: 'boden', raeume: [20] },

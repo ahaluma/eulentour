@@ -190,6 +190,28 @@ test('W1 Boden: zählen, vorhersagen, prüfen, das zu kurze Brett und das Einbau
   }
 });
 
+test('W1 Boden, Weiterzählen: Vorn liegen schon Bretter; jedes neue bekommt die nächste Zahl; am Ende sind es acht', async () => {
+  const wort = ['eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht'];
+  for (let saat = 1; saat <= 12; saat += 1) for (const p of ['Ma', 'Vo']) {
+    const antwort = saat % 4 === 1 ? stumm : saat % 4 === 2 ? zufaellig(saat) : (me, a, l) => (me === 'karten' ? l.t.n : klug(me, a, l));
+    const x = await besuch({ teil: 'boden', saat, kind: ['weiter'], frage: { weiter: `Z18·${p}` }, antwort, gast: saat % 3 ? 'hase' : null });
+    const hier = `${p} ${saat}`, m = x.t.loch.length, von = 8 - m, txt = x.txt;
+    assert.equal(x.r.ende, 'fertig', hier);
+    // Das Loch liegt am Ende, davor liegen alle anderen Bretter.
+    assert.deepEqual(x.t.loch, Array.from({ length: m }, (_, i) => von + i), hier);
+    assert.ok(x.t.bretter.every(Boolean), hier);
+    const i0 = txt.findIndex((s) => /^\p{L}+ Bretter liegen schon\.$/u.test(s));
+    assert.equal(txt[i0].split(' ')[0].toLowerCase(), wort[von - 1], hier);
+    // Niemand zählt von vorn: Die erste Zahl nach dem Anfang ist die nächste.
+    const zahlen = txt.slice(i0, txt.indexOf('Zusammen sind es acht Bretter.')).filter((s) => /^\p{L}+\.$/u.test(s)).map((s) => wort.indexOf(s.slice(0, -1).toLowerCase()) + 1).filter(Boolean);
+    assert.deepEqual(zahlen, Array.from({ length: m }, (_, i) => von + 1 + i), hier);
+    assert.ok(txt.includes('Zusammen sind es acht Bretter.') && txt.includes('Jetzt ist der Boden wieder ganz.'), hier);
+    assert.equal(txt.includes('Mia, wie viele sind es zusammen?'), p === 'Vo', hier);
+    assert.equal(txt.includes('Mia, legst du die anderen dazu?'), p === 'Ma', hier);
+    assert.ok(!txt.includes('Mia, wie viele Bretter fehlen?'), hier);
+  }
+});
+
 test('W1 Treppe: der Höhe nach hinstellen, vergleichen und prüfen', async () => {
   for (let saat = 1; saat <= 12; saat += 1) {
     const gut = await besuch({ teil: 'treppe', saat, kind: ['treppe'], frage: { treppe: 'G2·Ma' }, antwort: klug });
