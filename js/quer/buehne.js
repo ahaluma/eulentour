@@ -480,14 +480,16 @@ export class Buehne {
     this.gibFrei(ding);
     this.e.dinge.append(ding);
     const p = this.ort(ort);
+    this.wende(ding, p.x);
     await fliege(ding, p.x, p.y, ms, 40);
     ding.remove();
   }
 
   // Ein Ding sieht ab jetzt anders aus: die Rolle wird zur Decke, das Tuch zum Knäuel, der Becher voll.
   async wandle(ding, art, { i = 0 } = {}) {
+    const dreh = ding.firstElementChild?.getAttribute('transform'); // ein Tier schaut weiter dorthin, wohin es schaute
     ding.dataset.art = art = this.kulisse.ARTEN?.[art] ?? art;
-    ding.innerHTML = `<g>${dingBild(art, i)}</g>`;
+    ding.innerHTML = `<g${dreh ? ` transform="${dreh}"` : ''}>${dingBild(art, i)}</g>`;
     if (!Object.values(this.traegt).some((l) => l.includes(ding))) this.ebeneVon(art).append(ding);
     await warte(250);
   }

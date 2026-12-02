@@ -31,8 +31,8 @@ Die Eule, der Spieler als Figur und höchstens ein Gast. Die Enten sprechen nich
 
 ### Die Dinge
 
-- **Der Teich:** füllt das Bild rechts der Figuren. Eine kleine Landzunge mit Seerosen teilt ihn in eine linke und eine rechte Bucht. Am rechten Rand steht Schilf.
-- **Das Ufer:** Eule, Spieler und Gast stehen links am Ufer. Vor dem Wasser liegt das Brotbrett. Die Gruppe kommt von rechts, vom Wegweiser her, und geht dorthin zurück.
+- **Der Teich:** liegt unten im Bild, vor den Figuren. Eine kleine Insel mit Schilf teilt ihn in eine linke und eine rechte Bucht. Am rechten Rand steht Schilf.
+- **Das Ufer:** Eule, Spieler und Gast stehen oben am Ufer und schauen auf das Wasser vor ihnen. So sehen sie die Enten, über die sie reden. Neben ihnen liegt das Brotbrett. Die Enten schwimmen immer mit dem Schnabel voran. Die Gruppe kommt von rechts, vom Wegweiser her, und geht dorthin zurück.
 - **Das Brotbrett:** zehn Plätze in zwei Reihen zu fünf, wie ein Teller beim Picknick.
 - **Die Brottüte:** Die Eule trägt sie im Korb. Am Ufer steht ein Mülleimer.
 - **Der Graben (nur T2):** fließt aus dem Teich und liegt links, auf dem Weg, der vom Teich weiterführt. Am Ufer liegt ein Stapel mit drei Brettern verschiedener Länge. Auf der anderen Seite blühen Blumen, und der Weg führt dort weiter.
@@ -51,16 +51,16 @@ Die Eule, der Spieler als Figur und höchstens ein Gast. Die Enten sprechen nich
 
 ### Teil 1: Ankommen, die Enten kommen
 
-Die Eule fliegt von rechts herein und landet am Ufer. Spieler und Gast laufen hinterher. Die Enten schwimmen weit hinten. Die Eule stellt den Korb ab und holt die Brottüte heraus. Die Enten sehen die Tüte und schwimmen eine nach der anderen ans Ufer.
+Die Eule fliegt von rechts herein und landet am Ufer. Spieler und Gast laufen hinterher. Die Enten schwimmen weit draußen. Die Eule stellt den Korb ab und holt die Brottüte heraus. Die Enten sehen die Tüte und schwimmen eine nach der anderen ans Ufer.
 
 | Fassung | Wer | Satz |
 | --- | --- | --- |
 | A | E | „Da ist der Teich. Die Enten sind weit draußen.“ |
-| | S | „Ich sehe sie. Dort hinten schwimmen sie.“ |
+| | S | „Ich sehe sie. Dort draußen schwimmen sie.“ |
 | | E | „Ich habe Brot dabei.“ (holt die Tüte) |
 | | G | „Schaut, sie kommen schon.“ |
 | B | G | „Wo sind denn die Enten?“ |
-| | E | „Dort hinten. Wartet, ich hole das Brot.“ |
+| | E | „Dort draußen. Wartet, ich hole das Brot.“ |
 | | S | „Jetzt haben sie uns gesehen.“ |
 | C | S | „Ich mag den Teich. Hier ist es still.“ |
 | | E | „Die Enten haben bestimmt Hunger.“ (holt die Tüte) |

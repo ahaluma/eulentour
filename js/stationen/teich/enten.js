@@ -5,7 +5,7 @@ export const SCHWIMM_MS = 1100;
 
 // Alle Enten schwimmen nacheinander in eine Reihe: 'vorn', 'hinten' oder 'weit'.
 export async function reihe(b, t, wo, enten = t.enten) {
-  for (const [i, e] of enten.entries()) await b.schiebe(e, `ente:${wo}:${i}`, { ms: SCHWIMM_MS * (wo === 'weit' ? 1.3 : 0.7), s: wo === 'weit' ? 0.5 : wo === 'hinten' ? 0.9 : 1 });
+  for (const [i, e] of enten.entries()) await b.schiebe(e, `ente:${wo}:${i}`, { ms: SCHWIMM_MS * (wo === 'weit' ? 1.3 : 0.7), s: wo === 'weit' ? 0.7 : wo === 'hinten' ? 0.9 : 1 });
 }
 
 // Eine Ente landet auf dem Platz und gehört dann dazu.

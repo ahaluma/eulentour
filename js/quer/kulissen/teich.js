@@ -1,34 +1,40 @@
 // Der Teich (docs/teich-verlauf.md) in zwei Formen: 'teich' für das Entenfüttern (T1) und 'graben' für den
 // Weg über den Graben (T2). Diese Datei fasst das DOM nicht an.
 //
+// Am Teich stehen die Figuren oben am Ufer und schauen auf das Wasser vor ihnen: So sehen sie die Enten, über
+// die sie reden. Am Graben stehen sie unten auf dem Weg.
+//
 // Alle Orte stehen in Einheiten der Szene. Der Inhalt ist 20 Felder breit und 9 hoch wie an der Kreuzung,
 // unten bleibt die Leiste für Karten, Daumen und Weiter frei.
 import { Q, BREITE, ausschnitte, kopfHoehe } from './kreuzung.js';
 import { PLATZ, BRETT_LAENGE } from '../teichdinge.js';
 
 export { ausschnitte };
-const BODEN = 7.3, HOR = 1.5;
+const BODEN = 7.3, OBEN = 3.55, HOR = 1.5;
 const MASS = { eule: 0.56, dino: 0.7, hase: 0.76, baer: 0.72, igel: 0.64, fuchs: 0.7 };
 const UFER = [1.2, 2.9, 4.6], DRUEBEN = [15.7, 17.3, 18.9];
 // Das Wasser des Teichs und der Graben, in Feldern.
-export const WASSER = { x: 6.2, y: 1.75, b: 13.5, h: 4.2 };
+export const WASSER = { x: 0.7, y: 4.05, b: 18.6, h: 3.45 };
+// Die kleine Insel mit Schilf teilt das Wasser in zwei Buchten.
+const ZUNGE = 9.1;
 export const GRABEN = { x: 12.2, b: 1.8 };
 // Wo das Brett am linken Ufer des Grabens beginnt und wo die Bretter zum Ordnen anfangen.
 const BRETT_AB = 11.6 * Q, ORDNEN_AB = 5.4 * Q;
-const BROTBRETT = { x: 8.9, y: 6.72 };
+const BROTBRETT = { x: 8.9, y: 2.95 };
 
 // Die Anordnung. form: 'teich' oder 'graben'. Eule, Spieler und Gast stehen am linken Ufer.
 export function anordnung(gast = null, form = 'teich') {
-  const steh = (wer, feld) => { const x = form === 'graben' ? BREITE - feld : feld; return { x: x * Q, y: BODEN * Q, s: MASS[wer] ?? 0.7, t: { x: x * Q, y: BODEN * Q } }; };
+  const y = (form === 'graben' ? BODEN : OBEN) * Q;
+  const steh = (wer, feld) => { const x = form === 'graben' ? BREITE - feld : feld; return { x: x * Q, y, s: MASS[wer] ?? 0.7, t: { x: x * Q, y } }; };
   return {
-    id: 'teich', form, q: Q, breite: BREITE * Q, hor: HOR * Q, bs: 0.5, vb: ausschnitte(1600, 720).nah.join(' '),
+    id: 'teich', form, q: Q, boden: y, breite: BREITE * Q, hor: HOR * Q, bs: 0.5, vb: ausschnitte(1600, 720).nah.join(' '),
     eule: steh('eule', UFER[0]), spieler: steh('dino', UFER[1]), gaeste: [steh(gast, UFER[2])],
     aus: -9 * Q, rechts: 29 * Q,
   };
 }
 
 const feld = (x, y, rx = 0.6, ry = 0.5) => ({ x: x * Q, y: y * Q, rx: rx * Q, ry: ry * Q });
-const STREU = [[8, 3.2], [10.6, 5.2], [12.3, 2.9], [14.6, 5.3], [16.6, 3.3]];
+const STREU = [[8, 5.1], [10.6, 6.9], [12.3, 4.8], [14.6, 7.0], [16.6, 5.2]];
 const WIRR = [[6.6, 2.4], [9.2, 4.0], [6.9, 5.4]];
 
 // Ein Ort am Teich als { x, y, rx, ry }, oder null, wenn die Bühne ihn selbst kennt.
@@ -43,26 +49,26 @@ function ortRoh(o, b) {
   const L = b.L, [a, x, y] = String(o).split(':'), i = Number(x), j = Number(y);
   if (a === 'ente') {
     const n = Number(y);
-    if (x === 'vorn') return feld(7.3 + n * 1.27, 5.3);
-    if (x === 'hinten') return feld(7.9 + n * 1.2, 4.1);
-    return feld(8.6 + (n % 10) * 0.95, 2.45 + Math.floor(n / 10) * 0.5, 0.4, 0.3);
+    if (x === 'vorn') return feld(6.4 + n * 1.25, 4.75);
+    if (x === 'hinten') return feld(6.9 + n * 1.2, 5.85);
+    return feld(4.4 + (n % 10) * 1.4, 6.65 + Math.floor(n / 10) * 0.5, 0.5, 0.3);
   }
   if (a === 'bucht') {
-    const links = x === 'links', ab = links ? 7.4 : 14.0;
-    if (y == null) return feld(ab + 2.3, 3.75, 2.9, 1.15);
-    if (y === 'krume') return feld(ab + 0.3 + Number(String(o).split(':')[3]) * 0.75, 5.25, 0.4, 0.4);
-    return feld(ab + (j % 5) * 1.15, 3.25 + Math.floor(j / 5) * 1.0);
+    const links = x === 'links', ab = links ? 3.1 : 10.6;
+    if (y == null) return feld(ab + 2.3, 5.75, 2.9, 1.2);
+    if (y === 'krume') return feld(ab + 0.3 + Number(String(o).split(':')[3]) * 0.75, 4.5, 0.4, 0.4);
+    return feld(ab + (j % 5) * 1.15, 5.3 + Math.floor(j / 5) * 1.0);
   }
-  if (a === 'schilf') return feld(19.0 + (i % 2) * 0.45, 3.2 + i * 0.7);
-  if (a === 'schar') return feld(9.6 + (i % 5) * 1.3, 2.75 + Math.floor(i / 5) * 0.87);
-  if (a === 'kette') return feld(8.4 + i * 1.3, 4.7);
+  if (a === 'schilf') return feld(18.75 + (i % 2) * 0.4, 4.7 + i * 0.6);
+  if (a === 'schar') return feld(9.9 + (i % 5) * 1.3, 4.6 + Math.floor(i / 5) * 0.85);
+  if (a === 'kette') return feld(8.4 + i * 1.3, 5.3);
   if (a === 'streu') return feld(...STREU[i % STREU.length]);
   if (a === 'luft') return feld(9 + i * 1.4, -2.5);
   if (a === 'himmel') return feld(9.5 + i * 1.7, 0.75);
   if (a === 'brotbrett') return x == null ? { x: BROTBRETT.x * Q, y: BROTBRETT.y * Q, rx: 2.5 * PLATZ, ry: PLATZ } : { x: BROTBRETT.x * Q + ((i % 5) - 2) * PLATZ, y: BROTBRETT.y * Q + (Math.floor(i / 5) - 0.5) * PLATZ, rx: PLATZ / 2, ry: PLATZ / 2 };
-  if (a === 'tuete') return feld(11.5, 7.25, 0.4, 0.5);
-  if (a === 'korb') return feld(5.75, 7.3, 0.5, 0.4);
-  if (a === 'muell') return feld(19.2, 6.9, 0.6, 0.7);
+  if (a === 'tuete') return feld(11.5, 3.6, 0.4, 0.5);
+  if (a === 'korb') return feld(6.0, 3.65, 0.5, 0.4);
+  if (a === 'muell') return feld(19.2, 3.2, 0.6, 0.7);
   if (a === 'wirr') return feld(...WIRR[i % WIRR.length], 1.7, 0.4);
   if (a === 'lage') return { x: ORDNEN_AB + BRETT_LAENGE[j], y: (2.3 + i * 1.5) * Q, rx: BRETT_LAENGE[j], ry: 0.4 * Q };
   if (a === 'reihe') return { x: ORDNEN_AB + 100, y: (2.3 + i * 1.5) * Q, rx: 120, ry: 0.7 * Q };
@@ -71,16 +77,16 @@ function ortRoh(o, b) {
   if (a === 'spur') return { x: BRETT_AB + 14 + (i + 0.5) * ((2 * BRETT_LAENGE[2] - 28) / j), y: (BODEN + 0.05) * Q, rx: 16, ry: 14 };
   if (a === 'graben') return feld(GRABEN.x + GRABEN.b / 2, 5.4, GRABEN.b / 2, 1.2);
   if (a === 'drueben') return feld(DRUEBEN[i], BODEN, 0.6, 0.3);
-  if (a === 'ufer') return feld(UFER[i], BODEN, 0.6, 0.3);
+  if (a === 'ufer') return feld(UFER[i], L.boden / Q, 0.6, 0.3);
   if (a === 'an') {
-    if (x === 'brotbrett') return feld(12.5, BODEN, 0.6, 0.3);
+    if (x === 'brotbrett') return feld(12.7, OBEN, 0.6, 0.3);
     if (x === 'graben') return feld(10.9, BODEN, 0.6, 0.3);
     if (x === 'stapel') return feld(7.4, BODEN, 0.6, 0.3);
-    if (x === 'muell') return feld(18.1, BODEN, 0.6, 0.3);
+    if (x === 'muell') return feld(18.1, OBEN, 0.6, 0.3);
     if (x === 'wiese') return feld(4.4, 4.2, 0.6, 0.3); // neben den Brettern, die geordnet werden
   }
-  if (a === 'links') return { x: L.aus, y: BODEN * Q, rx: 40, ry: 20 };
-  if (a === 'rechts') return { x: L.rechts, y: BODEN * Q, rx: 40, ry: 20 };
+  if (a === 'links') return { x: L.aus, y: L.boden, rx: 40, ry: 20 };
+  if (a === 'rechts') return { x: L.rechts, y: L.boden, rx: 40, ry: 20 };
   return null;
 }
 
@@ -126,19 +132,19 @@ export function male(L) {
     ${blumen(53, (x, y) => x > g.x + g.b + 0.6 && y > 2.6 && y < 6.5, 2.2, 260)}</g>`;
     return { welt, sitze: '', vorn: '' };
   }
-  const w = WASSER, x = w.x * Q, y = w.y * Q, b = w.b * Q, h = w.h * Q;
+  const w = WASSER, x = w.x * Q, y = w.y * Q, b = w.b * Q, h = w.h * Q, zx = ZUNGE * Q, unten = y + h;
+  const blatt = (bx, by, dreh) => `<g transform="translate(${bx * Q} ${by * Q}) rotate(${dreh})"><ellipse rx="26" ry="12" fill="#5aa64a"/><path d="M0 0 L20 -8" stroke="#8fcbe6" stroke-width="4"/></g>`;
   const welt = `${himmel(hor)}
-  <rect x="${x - 10}" y="${y - 10}" width="${b + 20}" height="${h + 20}" rx="${1.6 * Q}" fill="#e8d5b5"/>
-  <rect x="${x}" y="${y}" width="${b}" height="${h}" rx="${1.5 * Q}" fill="#8fcbe6"/>
-  <path d="M${x + 60} ${y + 70} h70 M${x + 400} ${y + 50} h60 M${x + 620} ${y + 200} h80 M${x + 150} ${y + 190} h50" stroke="#fff" stroke-width="5" opacity=".5" stroke-linecap="round"/>
-  <path d="M${12.95 * Q - 26} ${y - 6} Q${12.95 * Q} ${y + 1.1 * Q} ${12.95 * Q + 26} ${y - 6}Z" fill="#6cba55" stroke="#e8d5b5" stroke-width="6"/>
-  ${halm(12.95 * Q - 8, y + 30, 50)}${halm(12.95 * Q + 9, y + 38, 40)}
-  <g transform="translate(${12.95 * Q} ${3.9 * Q})"><ellipse rx="26" ry="12" fill="#5aa64a"/><path d="M0 0 L20 -8" stroke="#8fcbe6" stroke-width="4"/><circle cx="-6" cy="-5" r="7" fill="#ff8fb3"/></g>
-  <g transform="translate(${12.95 * Q + 10} ${4.9 * Q})"><ellipse rx="22" ry="10" fill="#5aa64a"/><path d="M0 0 L-18 -6" stroke="#8fcbe6" stroke-width="4"/></g>
-  ${blumen(71, (bx, by) => (bx < w.x - 0.5 || by > w.y + w.h + 0.3 || by < w.y - 0.3) && !(by > 5.7 && bx > 5 && bx < 13.2))}
-  ${eimer(19.2 * Q, 7.3 * Q)}`;
+  <rect x="${x - 10}" y="${y - 10}" width="${b + 20}" height="${h + 9000}" rx="${1.2 * Q}" fill="#e8d5b5"/>
+  <rect x="${x}" y="${y}" width="${b}" height="${h + 9000}" rx="${1.1 * Q}" fill="#8fcbe6"/>
+  <path d="M${x + 90} ${y + 60} h70 M${x + 520} ${y + 40} h60 M${x + 760} ${y + 150} h80 M${x + 200} ${y + 170} h50 M${x + 980} ${y + 70} h60" stroke="#fff" stroke-width="5" opacity=".5" stroke-linecap="round"/>
+  <ellipse cx="${zx}" cy="${unten - 24}" rx="34" ry="18" fill="#6cba55" stroke="#e8d5b5" stroke-width="6"/>
+  ${halm(zx - 8, unten - 22, 30)}${halm(zx + 9, unten - 28, 24)}
+  ${blatt(2.0, 6.9, 0)}<circle cx="${2.0 * Q - 6}" cy="${6.9 * Q - 5}" r="7" fill="#ff8fb3"/>${blatt(16.9, 4.6, 180)}
+  ${blumen(71, (bx, by) => by < 2.4 || (bx > 13.4 && bx < 17.2 && by < 3.7))}
+  ${eimer(19.2 * Q, 3.6 * Q)}`;
   let schilf = '';
-  for (let i = 0; i < 9; i += 1) schilf += halm((18.55 + (i % 3) * 0.48 + (i % 2) * 0.1) * Q, (3.6 + Math.floor(i / 3) * 1.05) * Q, 86 + (i % 4) * 12);
+  for (let i = 0; i < 9; i += 1) schilf += halm((18.5 + (i % 3) * 0.45 + (i % 2) * 0.1) * Q, (5.2 + Math.floor(i / 3) * 1.05) * Q, 86 + (i % 4) * 12);
   return { welt, sitze: '', vorn: schilf };
 }
 
