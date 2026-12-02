@@ -806,6 +806,7 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N138 | `js/skript/pruefer.js` bleibt, obwohl das Spiel ihn nicht lädt. | Er ist das Werkzeug der Tests für die Skriptregeln. |
 | N139 | Im Kinderzimmer kommt beim Sortieren der Bereich nah heran: Kisten 1,7-fach, Formenbox 2,1-fach, Bücherregal 1,8-fach (`NAH` und `zimmerAusschnitte` in `js/quer/kulissen/zuhause.js`, `b.ansicht('kisten')`). Danach fährt das Bild zurück. Ball und Teddy bleiben in der weiten Ansicht, weil ihre Orte im ganzen Zimmer liegen. | Entscheidung der Person am 2. Dezember: So fällt das Ziehen leichter. |
 | N140 | Verstecken: Niemand findet sofort. Die Eule fragt „Wo ist unser Gast?“, schaut an einer anderen Stelle nach („Hier ist niemand.“) und bittet dann: „[Spielername], weißt du, wo unser Gast ist? Zeig es mir.“ Ist der Spieler dran, sagt sie: „[Spielername], jetzt bist du dran. Versteck dich schnell!“ Der Gast sucht erst an einer anderen Stelle („Hier bist du nicht.“). | Entscheidung der Person am 2. Dezember. Der Name steht damit auch in Bitten, nicht nur in Fragen. |
+| N141 | Die drei Lage-Fragen beim Verstecken (zeigen, prüfen, nachsehen) sind feste Schritte des Kinderzimmers: `H2.wo`, `H2.stimmt`, `H2.gesehen`. Ist einer für den Besuch geplant, fragt die Eule genau danach. | Vorher hingen sie am gestrichenen Vorhaben U1 und wurden nie gezielt eingeplant. Bild und Sätze bleiben gleich. |
 
 ### Offene Punkte
 

@@ -320,7 +320,7 @@ Nach dem letzten Vorhaben stehen alle in der Küche, und die Eule fragt, ob der 
 | H2 | `H2.box` | Formen erkennen, gleich trotz Drehung |
 | H2 | `H2.buecher` | Nach Größe ordnen |
 | H2 | `H2.lage` | Lage: auf, unter, neben, zwischen |
-| H2 | `U1.wo`, `U1.gesehen`, `U1.stimmt` | Lage: hinter, unter, neben, in |
+| H2 | `H2.wo`, `H2.gesehen`, `H2.stimmt` | Lage beim Verstecken: hinter, unter, neben, in (früher `U1.*`) |
 
 `U1.korb` („Setz Krümel in den Korb“) entfällt mit der Maus Krümel.
 

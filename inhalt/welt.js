@@ -495,8 +495,8 @@ export default {
       gaeste: [0, 4],
       anlass: ['Gleich kommt Besuch. Der Boden muss frei sein.', 'Im Kinderzimmer liegt alles herum. Wir räumen zusammen auf.'],
       reihenfolgen: [
-        ['H2.kisten', 'H2.box', 'H2.buecher', 'H2.lage'],
-        ['H2.lage', 'H2.buecher', 'H2.kisten', 'H2.box'],
+        ['H2.kisten', 'H2.box', 'H2.buecher', 'H2.lage', 'H2.wo', 'H2.gesehen', 'H2.stimmt'],
+        ['H2.lage', 'H2.buecher', 'H2.kisten', 'H2.box', 'H2.gesehen', 'H2.stimmt', 'H2.wo'],
       ],
       eltern: {
         satz: 'Aufräumen ist Sortieren: Was gehört zusammen?',
@@ -507,6 +507,10 @@ export default {
         { id: 'H2.box', was: 'Klötze in die Formsortierbox, manche nur gedreht.', fragen: ['R4·Er', 'R6·Ma', 'R6·Er'], baustein: 'reihe' },
         { id: 'H2.buecher', was: 'Die Bücher kommen der Größe nach ins Regal.', fragen: ['G2·Ma', 'G2·An'], baustein: 'nebeneinander' },
         { id: 'H2.lage', was: 'Der Ball unter das Bett, der Teddy zwischen die Kissen.', fragen: ['R1·Ma', 'R2·Ma'], baustein: 'verteilen' },
+        // Verstecken: Der Gast versteckt sich. Die drei Fragen kamen aus „Krümel versteckt sich“ (U1).
+        { id: 'H2.wo', was: 'Der Gast hat sich versteckt. Zeig, wo er ist.', fragen: ['R1·Er', 'R2·Er'], baustein: 'verteilen' },
+        { id: 'H2.gesehen', was: 'Die Eule sagt, wo sie etwas sieht. Wo schauen wir nach?', fragen: ['R1·An', 'R2·An'], baustein: 'verteilen' },
+        { id: 'H2.stimmt', was: 'Er ist hinter dem Vorhang, meint die Eule.', fragen: ['R1·Pr', 'R2·Pr'], baustein: 'verteilen' },
       ],
       offen: [{ id: 'H2.zuerst', satz: 'Was räumen wir zuerst auf?' }],
       ende: 'spielen',

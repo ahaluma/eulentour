@@ -248,14 +248,14 @@ async function verstecken(k, lage_) {
   const heraus = async (satz) => { await b.geheZu(G, 'steh:2'); await sagt(k, G, satz); await sagt(k, G, 'v.ichWar', { wo }); };
   const zaehlt = (schritt, q) => (t.suchen === 'ohne' ? null : wertung(k, schritt, [['R1', q], ['R2', q]], 0));
   if (t.suchen === 'suchen') {
-    await frage(k, { fragt: 'eule', satz: 'v.wo', antwort: { art: 'tippen', ziele: plaetze, richtig: v }, zaehlt: zaehlt('U1.wo', 'Er'), passt: () => heraus('v.gefunden'), zeige: async () => { await b.zeigeTipp(`versteck:${v}`, 600); await heraus('v.hier'); } });
+    await frage(k, { fragt: 'eule', satz: 'v.wo', antwort: { art: 'tippen', ziele: plaetze, richtig: v }, zaehlt: zaehlt('H2.wo', 'Er'), passt: () => heraus('v.gefunden'), zeige: async () => { await b.zeigeTipp(`versteck:${v}`, 600); await heraus('v.hier'); } });
   } else if (t.suchen === 'raet') {
     const meint = k.zufall() < 0.5 ? v : anders(v);
     await sagt(k, 'eule', 'v.glaube', { wo: VERSTECKE[meint].wo });
-    await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: meint === v }, zaehlt: zaehlt('U1.stimmt', 'Pr'), passt: async () => { await b.zeigeTipp(`versteck:${meint}`, 600); await heraus('v.hier'); } });
+    await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: meint === v }, zaehlt: zaehlt('H2.stimmt', 'Pr'), passt: async () => { await b.zeigeTipp(`versteck:${meint}`, 600); await heraus('v.hier'); } });
   } else {
     await sagt(k, 'eule', 'v.sehe', { wo });
-    if (t.suchen === 'hinweis') await frage(k, { fragt: 'eule', satz: 'v.nachsehen', antwort: { art: 'tippen', ziele: plaetze, richtig: v }, zaehlt: zaehlt('U1.gesehen', 'An'), passt: () => heraus('v.gefunden'), zeige: async () => { await b.zeigeTipp(`versteck:${v}`, 600); await heraus('v.hier'); } });
+    if (t.suchen === 'hinweis') await frage(k, { fragt: 'eule', satz: 'v.nachsehen', antwort: { art: 'tippen', ziele: plaetze, richtig: v }, zaehlt: zaehlt('H2.gesehen', 'An'), passt: () => heraus('v.gefunden'), zeige: async () => { await b.zeigeTipp(`versteck:${v}`, 600); await heraus('v.hier'); } });
     else await heraus('v.gefunden');
   }
   // Jetzt versteckt sich der Spieler, wo er mag. Das ist frei und wird nicht gewertet.
@@ -308,7 +308,10 @@ export default {
     const wie = { kistenWie, boxWie, buchWie, lageWie }, gefragt = mische(Object.keys(wie).filter((x) => wie[x] !== 'ohne'), zufall);
     for (const x of gefragt.slice(2)) wie[x] = 'ohne';
     // Wonach die Eule beim Verstecken fragt, wechselt von Besuch zu Besuch.
+    // Ist eine der drei Lage-Fragen für diesen Besuch geplant, kommt sie dran.
     t.merk.suchen = ((t.merk.suchen ?? Math.floor(zufall() * 3)) + 1) % 3;
+    const geplant = ['wo', 'stimmt', 'gesehen'].findIndex(hat);
+    if (geplant >= 0) t.merk.suchen = geplant;
     const suchen = t.gast ? SUCHEN[t.merk.suchen] : 'ohne';
     Object.assign(t, {
       flur: true, kistenWie: lage_.kistenWie ?? wie.kistenWie, boxWie: lage_.boxWie ?? wie.boxWie, buchWie: lage_.buchWie ?? wie.buchWie, lageWie: lage_.lageWie ?? wie.lageWie, suchen: lage_.suchen ?? suchen,

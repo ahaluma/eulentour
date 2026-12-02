@@ -312,6 +312,11 @@ test('H2: Wer richtig einräumt, braucht keine Hilfe; was falsch liegt, legt der
   // Die Eule rät das Versteck: Der Spieler prüft mit dem Daumen.
   x = await besuch('H2', { saat: 4, antwort: (m) => (m === 'daumen' ? true : null), lage: { suchen: 'raet', zuerstFrage: false, folgt: true } });
   assert.ok(x.txt.some((s) => /^Ich glaube, unser Gast ist /.test(s)) && x.txt.includes('Mia, stimmt das?'));
+  // Ist eine Lage-Frage für diesen Besuch geplant, fragt die Eule beim Verstecken genau danach.
+  for (const [schritt, wie] of [['wo', 'suchen'], ['stimmt', 'raet'], ['gesehen', 'hinweis']]) {
+    x = await besuch('H2', { saat: 6, kind: [schritt], antwort: (m) => (m === 'daumen' ? true : null), lage: { zuerstFrage: false, folgt: true } });
+    assert.equal(x.t.suchen, wie, schritt);
+  }
   // Was zuerst aufgeräumt wird, wählt der Spieler: Tippt er ein Buch an, kommen die Bücher gleich nach den Kisten.
   x = await besuch('H2', { saat: 5, antwort: (m, a) => (m === 'tippe' && a[0].length === 5 ? a[0][2] : null), lage: { zuerstFrage: true, folgt: true } });
   assert.ok(x.txt.includes('Mia, was räumen wir zuerst auf?') && x.txt.includes('Damit fangen wir an.'));
