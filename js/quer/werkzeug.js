@@ -13,13 +13,14 @@ export function svg(tag, attrs = {}, inner = '') {
 // ?seed=7 macht den Zufall fest, ?stumm schaltet die Sprachausgabe ab. ?geduld lässt im schnellen Lauf die
 // Wartezeit auf den Spieler ungekürzt, damit ein Bot in Ruhe ziehen kann. ?stelle=P1.becher&frage=Z8·Pr gibt dem
 // Spieler im einzelnen Besuch genau diese Stelle, ?gaeste=2 lädt so viele Gäste ein (?gaeste=0: Picknick ohne Gast).
+// ?spiel=memory legt das Spiel im Baumhaus fest.
 export function schalter(suche = '') {
   const p = new URLSearchParams(suche);
   const schnell = p.has('schnell');
   return {
     quer: p.get('quer'), schnell, tempo: schnell ? 0.03 : 1, stumm: p.has('stumm'), geduld: p.has('geduld'),
     seed: Number(p.get('seed')) || null,
-    stelle: p.get('stelle'), frage: p.get('frage'), gaeste: Number(p.get('gaeste')) || null, ohneGast: p.get('gaeste') === '0', gast: p.get('gast'),
+    stelle: p.get('stelle'), frage: p.get('frage'), gaeste: Number(p.get('gaeste')) || null, ohneGast: p.get('gaeste') === '0', gast: p.get('gast'), spiel: p.get('spiel'),
   };
 }
 

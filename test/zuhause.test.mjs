@@ -337,7 +337,7 @@ test('Ein Tag mit Zuhause: Wer das Haus wählt, geht hin; erst aufräumen oder b
     const kind = (m, a) => {
       if (m === 'tippe') { const w = a[0].includes('schild:zuhause') ? 'schild:zuhause' : a[0][Math.floor(z() * a[0].length)]; return w && typeof w === 'object' && 'wert' in w ? w.wert : w; }
       if (m === 'karten') return a[0][Math.floor(z() * a[0].length)];
-      if (m === 'daumen') return b.gesprochen.at(-1).text === 'Mia, gehen wir noch einmal raus?' ? !bleibt : z() < 0.5;
+      if (m === 'daumen') { const s = b.gesprochen.at(-1).text; return s === 'Mia, gehen wir noch einmal raus?' ? !bleibt : s === 'Mia, spielst du mit mir im Baumhaus?' ? false : z() < 0.5; }
       if (m === 'ziehe') return { ding: a[0].at(-1), ziel: a[1][Math.floor(z() * a[1].length)], ort: null };
       return true;
     };
@@ -369,7 +369,8 @@ test('Ein Tag mit Zuhause: Wer das Haus wählt, geht hin; erst aufräumen oder b
       assert.equal(ende, 'heim', hier);
       assert.ok(d.beendet && !d.muede);
       assert.equal(b.station, 'zuhause');
-      assert.equal(txt.at(-1), 'Ich schlafe mich jetzt aus. Bis morgen.');
+      // Nach dem Abschied lädt die Eule ins Baumhaus ein; hier sagt der Spieler Nein.
+      assert.deepEqual(txt.slice(-4), ['Ich schlafe mich jetzt aus. Bis morgen.', 'Warte. Ich habe noch ein Geheimnis.', 'Mia, spielst du mit mir im Baumhaus?', 'Dann ein anderes Mal. Bis morgen.'], hier);
       assert.ok(!txt.includes('Dann schlafe ich mich aus.'));
       assert.equal(txt.filter((s) => s === 'Mia, gehen wir noch einmal raus?').length, 1);
     } else {

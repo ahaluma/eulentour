@@ -179,8 +179,9 @@ test('Ein ganzer Tag: Kreuzung, Wegwahl, Picknick, Teich, zurück, müde Eule, �
     // Wer zu Hause bleibt, beendet den Tag dort: kein Abschied an der Kreuzung.
     if (ende === 'heim') {
       daheim += 1;
-      assert.ok(!d.muede && d.besucht.at(-1) === 'zuhause' && b.station === 'zuhause', `Saat ${saat}`);
-      assert.equal(t.at(-1), 'Ich schlafe mich jetzt aus. Bis morgen.');
+      // Danach lädt die Eule ins Baumhaus ein. Kommt der Spieler mit, endet der Tag dort.
+      assert.ok(!d.muede && d.besucht.at(-1) === 'zuhause' && ['zuhause', 'baumhaus'].includes(b.station), `Saat ${saat}`);
+      assert.ok(t.includes('Ich schlafe mich jetzt aus. Bis morgen.') && t.includes('Mia, spielst du mit mir im Baumhaus?') && t.at(-1).endsWith('Bis morgen.'), `Saat ${saat}`);
       continue;
     }
     assert.equal(ende, 'muede', `Saat ${saat}`);
@@ -227,7 +228,7 @@ test('Der Tag: Wer das Haus wählt und dort bleibt, beendet den Tag; wer nichts 
   assert.equal(x.ende, 'heim');
   assert.ok(x.stand.tag.beendet && !x.stand.tag.muede);
   assert.equal(x.stand.tag.besucht[1], 'zuhause');
-  assert.ok(['Bis morgen.', 'Ich schlafe mich jetzt aus. Bis morgen.'].includes(text(x.b).at(-1)));
+  assert.ok(text(x.b).at(-1).endsWith('Bis morgen.'));
   // Ein beendeter Tag beginnt nicht noch einmal: Niemand spricht.
   const wieder = await tag({ stand: x.stand, saat: 4 });
   assert.equal(wieder.ende, 'heim');

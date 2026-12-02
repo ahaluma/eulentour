@@ -786,6 +786,12 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N120 | Möbel, hinter denen sich jemand versteckt (Bett, Vorhang, Zelt, Kiste), liegen in der Ebene `vorn`, also vor den Figuren. Wer sich versteckt, geht an den Ort `in:i` dahinter. | Die Figur wird nicht ausgeblendet; etwas von ihr schaut heraus, und man sieht sie hineingehen. |
 | N121 | Beim Aufräumen gehen höchstens zwei Fragen an den Spieler, eine dritte beim Verstecken. Weggeräumt wird trotzdem alles. | Zwei bis drei Fragen je Besuch (`FRAGEN_MAX`); der Endzustand „Boden frei“ gilt immer. |
 | N122 | Die Deko im Kinderzimmer (Prinzessin, Einhorn, Schweinchen, Babypuppe) sind eigene Figuren im Stil des Spiels. | Wunsch der Person am 2. Dezember; bekannte Figuren aus Film und Handel werden nicht nachgebaut. |
+| N123 | Das Baumhaus steht an keinem Schild und nicht in `GEBAUT_TAG`. Lädt die Eule ein und der Spieler kommt mit, wählt `spieleTagQuer` mit `waehleVorhaben` zwischen B1 und B2 (`BAUMHAUS`) und spielt den Besuch nach dem Ende des Tages. | Die Regeln der Einladung (`ladeEin`) bleiben; B1 und B2 wechseln sich über `welt.zuletzt` ab. |
+| N124 | Die Einladung kommt nach dem Abschied (`Wegweiser.einladen`). An der Kreuzung bleiben Eule und Spieler dafür nach „Bis morgen.“ noch stehen und gehen erst mit `gehHeim` los. | `js/tag.js` entscheidet erst nach dem Abschied, ob die Eule einlädt; so bleibt es unverändert. |
+| N125 | Die drei Spiele sind in `js/stationen/baumhaus/spiele.js` für die neue Bühne neu geschrieben. Die Regeln (`eulenzug`, `euleRaet`, `restKarten`, Stufen leicht und schwer) kommen weiter aus `js/baumhaus.js`. | Der Rechenkern bleibt, nur Bild und Sätze sind neu. |
+| N126 | Niemand sagt „gewonnen“ oder „verloren“. Liegt der Spieler vorn, sagt die Eule, was geschehen ist. Liegt sie vorn, freut sie sich leise („Ich hatte Glück.“). | Entscheidung der Person am 2. Dezember. |
+| N127 | Fragen mitten im Spiel zählen nicht für den Lernstand. Ausnahme: „Wie viele Perlen habe ich versteckt?“ in B2, wenn der Schritt `B2.geklaut` dem Spieler gehört. | Das Spiel ist keine Prüfung; B2 hat diesen Schritt im Inhalt. |
+| N128 | Tippt der Spieler im Spiel 15 Sekunden nicht, zieht die Eule für ihn (`ZUG_MS`). | Ein Spiel darf nicht hängen bleiben, wenn das Kind weggeht. |
 
 ### Offene Punkte
 
@@ -1086,3 +1092,27 @@ Der Spieler zieht Spielsachen in die Kisten, Klötze auf die Löcher, Bücher au
 Zum Ausprobieren: `?quer=H2&gaeste=1&gast=hase`, mit `&stelle=H2.buecher&frage=G2·Ma` für einen bestimmten Schritt.
 
 ![Verstecken: Wo ist der Gast?](bilder/q10/4-verstecken.png)
+
+## 22. Das Baumhaus (Paket Q11)
+
+![Erst aufräumen](bilder/q11/1-aufraeumen.png)
+
+Gebaut nach dem freigegebenen [Verlauf](baumhaus-verlauf.md): die Einladung, B1 „erst aufräumen“, B2 „spielen und danach“ und die drei Spiele.
+
+| Datei | Inhalt |
+| --- | --- |
+| `js/quer/kulissen/baumhaus.js` | das Baumhaus: Nest, Regal, Fenster mit Fernrohr, Lichterkette, Luke mit Leiter, Teppich, alle Orte |
+| `js/quer/baumhausdinge.js` | Kugel, Automat, Dose, Kugelbahn, Memorykarte, Perle, Schnur, Tuch, Beutel, Stern, Kiste |
+| `js/stationen/baumhaus/saetze.js` | alle Sätze |
+| `js/stationen/baumhaus/szene.js` | Lage, Hinaufklettern, Kiste holen und wegräumen, Abschied |
+| `js/stationen/baumhaus/spiele.js` | Kugelautomat, Memory, Perlen verstecken |
+| `js/stationen/baumhaus/B1.js`, `B2.js` | Aufräumen davor (`KISTEN`, `REGAL`, eine Kugel fehlt), Spielwahl und Gespräch danach |
+| `js/stationen/kreuzung/wegweiser.js`, `js/quer/tageslauf.js` | die Einladung (`einladen`, `gehHeim`) und der Besuch am Ende des Tages (`BAUMHAUS`) |
+
+Im Baumhaus sind nur Eule und Spieler. Wer die Leiter heraufkommt, taucht hinter einem Stück Boden auf, das in der Ebene `vorn` liegt. Was vom Verlauf abweicht, steht dort in Abschnitt 10.
+
+Zum Ausprobieren: `?quer=B1` und `?quer=B2`, mit `&spiel=kugeln`, `&spiel=memory` oder `&spiel=perlen`.
+
+![Der Kugelautomat](bilder/q11/2-kugelautomat.png)
+
+![Perlen verstecken](bilder/q11/3-perlen.png)

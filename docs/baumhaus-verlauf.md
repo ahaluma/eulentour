@@ -1,6 +1,6 @@
 # Baumhaus: Verlauf der Besuche
 
-Entwurf vom 2026-12-02 · noch nicht freigegeben · die offenen Fragen stehen in Abschnitt 9
+Freigegeben am 2026-12-02 · die Antworten stehen in Abschnitt 9
 
 ## 1. Worum es geht
 
@@ -218,10 +218,21 @@ Der Spieler klettert die Leiter hinunter. Die Eule setzt sich in ihr Nest und g�
 
 Gewertet wird wie überall nur, was im Lernstand gerade offen oder gemeistert ist. Die Frage „Wie viele Kugeln brauchst du noch?“ mitten im Kugelspiel und die Daumen beim Perlenspiel zählen nicht. Je Besuch gehen höchstens drei Fragen mit Wertung an den Spieler.
 
-## 9. Fragen an dich
+## 9. Entschieden am 2. Dezember
 
-1. **Wer ist dabei?** Nur Eule und Spieler (B-A1), oder soll der Gast mit hinauf?
-2. **Gewinnen:** Darf die Eule „Du hast gewonnen.“ und „Heute habe ich gewonnen.“ sagen (B-A4)?
-3. **Perlen:** Passt „Perlen verstecken“ statt „Perlen klauen“ (B-A5)?
-4. **Zwei Besuche:** Passt es, dass es einmal „erst aufräumen, dann spielen“ und einmal „spielen und danach reden“ gibt, immer mit einem Spiel?
-5. **Deko:** Soll im Baumhaus etwas Bestimmtes hängen oder stehen, so wie im Kinderzimmer?
+1. **Wer ist dabei?** Nur der Spieler und die Eule. Die Spiele sind für zwei gedacht.
+2. **Gewinnen:** Nicht „Du hast gewonnen.“ Wenn der Spieler vorn liegt, sagt die Eule, was geschehen ist: „Du bist Erster geworden.“, „Du warst schneller da.“ Liegt die Eule vorn, freut sie sich leise und bleibt bodenständig: „Das war Zufall.“, „Ich hatte Glück.“, „Dieses Mal war ich schneller als du.“ Die Sätze in Abschnitt 6 und 7 gelten in diesem Sinn.
+3. **Perlen:** Es heißt „Perlen verstecken“.
+4. **Zwei Besuche:** Ja, einmal erst aufräumen und dann spielen, einmal spielen und danach darüber reden.
+5. **Deko:** Was zu einem Eulenhaus passt, wählt Claude: eine Lichterkette, ein Bild vom Mond, ein Fernrohr am Fenster, Federn und Bücher im Regal.
+
+## 10. Was beim Bau anders wurde
+
+- Die Einladung kommt nach dem Abschied, nicht davor: „Bis morgen.“, dann „Warte. Ich habe noch ein Geheimnis.“ So bleibt der Abschied gleich, ob die Eule einlädt oder nicht.
+- In B1 kommen erst alle drei Kisten an ihren Platz. Danach holt die Eule die Kiste des Spiels von heute wieder heraus: „Heute nehmen wir die Kugeln.“
+- „Eine Kugel fehlt“ läuft über eine Kugelbahn mit drei, fünf oder zehn Plätzen, nicht über den Automaten: „Wir prüfen, ob alle Kugeln da sind.“ Dieselbe Bahn nimmt in B2 nach dem Spiel die Kugeln wieder auf.
+- Beim Perlenspiel nimmt die Eule die Perlen vom Ende der Kette. Man sieht keine Lücken und muss von der ganzen Kette her denken.
+- Hat der Spieler seine Perlen versteckt, tippt er nicht auf Weiter. Tippt er vier Sekunden lang keine Perle mehr an, dreht die Eule sich zurück.
+- Tippt der Spieler in einem Spiel 15 Sekunden lang nicht, zieht die Eule für ihn, damit das Spiel weitergeht.
+- Nach dem Memory liegen die Paare in zwei Reihen untereinander: „Oben liegen meine Paare. Unten liegen deine.“
+- Wer vorn liegt: „Deine Dose ist voll. Du bist Erster geworden.“, „Du warst schneller da.“, „Du hast mehr Paare gefunden.“ Liegt die Eule vorn: „Das war Zufall.“, „Ich hatte Glück.“, „Dieses Mal war ich schneller als du.“
