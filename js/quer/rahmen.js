@@ -65,15 +65,8 @@ export class Rahmen {
     return this.wurzel.querySelector(wahl);
   }
 
-  // Der Neubau bringt seine eigene Seite mit: Das alte Gerüst und sein Aussehen gehen weg.
+  // Die Seite ist leer bis auf dieses Gerüst; das Aussehen kommt aus css/quer.css (index.html).
   baueSeite(dokument) {
-    for (const el of [...dokument.body.children]) if (el.tagName !== 'SCRIPT') el.remove();
-    for (const l of dokument.querySelectorAll('link[rel=stylesheet]')) l.remove();
-    const stil = dokument.createElement('link');
-    stil.rel = 'stylesheet';
-    stil.href = 'css/quer.css';
-    dokument.head.append(stil);
-    dokument.querySelector('meta[name=theme-color]')?.setAttribute('content', '#9fd8ff');
     this.wurzel = dokument.createElement('div');
     this.wurzel.id = 'quer';
     this.wurzel.innerHTML = SEITE;

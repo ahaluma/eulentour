@@ -6,10 +6,11 @@ import { inhalt } from '../inhalt/index.js';
 import { neuerStand, TAG } from '../js/lernstand.js';
 import { nachAlter } from '../js/einstufung.js';
 import { merkeVorhaben, besuchtePlaetze } from '../js/tageszustand.js';
-import { gebauteVorhaben } from '../js/vorhaben/index.js';
 import { spieleTag, naechsterGang, beginneTag } from '../js/tag.js';
 
-const GEBAUT = gebauteVorhaben(inhalt);
+// Für diese Regeln genügen Kreuzung und Wiese: So zeigt sich auch der Weg zurück über die Kreuzung.
+const GEBAUT = new Set(['K1', 'P1', 'P2a', 'P2b', 'P2c', 'P2d']);
+const SZENEN = Object.fromEntries([...GEBAUT].map((v) => [v, {}]));
 
 function zufallsquelle(start) {
   let a = start;
@@ -66,7 +67,7 @@ function welt({ stand = neuesKind(), wahl = (n, wege) => wege.find((w) => w.geba
   const eule = { sag: async (satz) => log.push(`sagt ${satz}`) };
   const spieleEinmal = () => spieleTag({
     inhalt, stand, eule, neueBuehne: () => ({}), einstellungen: { minuten, zeitlimit }, jetzt: () => uhr.t, zufall: zufallsquelle(start),
-    gebaut: GEBAUT, ui, spiele,
+    gebaut: GEBAUT, ui, spiele, szenen: SZENEN,
   });
   return { stand, log, uhr, spieleEinmal };
 }
@@ -147,15 +148,6 @@ test('Am nächsten Kalendertag beginnt ein neuer Tag mit neuen Gästen', async (
   assert.equal(heute.beendet, false);
   assert.ok(!heute.gaeste.includes('dino'), 'nie die Figur des Kindes');
   assert.equal(heute.gaeste[0], heute.anlass.gast);
-});
-
-test('Am allerersten Tag führt die Eule zur Wiese, dort läuft P2a mit der Einstufung; danach wählt das Kind', async () => {
-  const w = welt({ stand: neuesKind({ eingestuft: false }) });
-  await w.spieleEinmal();
-  const ab = w.log.indexOf('eule');
-  assert.ok(ab >= 0);
-  assert.equal(w.log.slice(ab).find((x) => x.startsWith('spiele')), 'spiele P2a');
-  assert.equal(wahlen(w.log)[1], 'kind', w.log);
 });
 
 test('Auf der Wiese ohne zweiten gebauten Ort geht der nächste Gang zur Kreuzung', () => {

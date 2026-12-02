@@ -60,7 +60,7 @@ export function heute(stand, jetzt, zufall = Math.random, raum = 5) {
   return neuerTag(stand, jetzt, zufall, raum);
 }
 
-// Nach einem Vorhaben. ergebnisse: [{ schritt, key, perspektive, r, art, folge }] wie aus js/ablauf.js;
+// Nach einem Vorhaben. ergebnisse: [{ schritt, key, perspektive, r, art, folge }] wie aus js/skript/ablauf.js;
 // folge ist wahr bei der Antwort auf eine Folgefrage.
 export function merkeVorhaben(tag, vorhaben, ergebnisse = []) {
   if (!tag.gespielt.includes(vorhaben.id)) tag.gespielt.push(vorhaben.id);

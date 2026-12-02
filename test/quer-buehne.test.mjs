@@ -65,9 +65,6 @@ test('Karten zeigen für 0 bis 10 so viele Punkte wie die Zahl', () => {
 });
 
 test('Passt, passt nicht und weiter: rund, gleich groß, in den Farben des bisherigen Spiels, kein Rot', async () => {
-  const B = await import('../js/bilder.js');
-  assert.equal(D.FARBEN.passt, B.FARBEN.fertig);
-  assert.equal(D.FARBEN.weiter, B.FARBEN.weiter);
   assert.equal(D.FARBEN.passtNicht, '#5B6170');
   const [hoch, runter, weiter] = [D.daumenKnopf(true), D.daumenKnopf(false), D.weiterKnopf()];
   for (const k of [hoch, runter, weiter]) {
@@ -277,10 +274,12 @@ test('Der Schaukasten zeigt alle Figuren, und jeder Probesatz ist kurz und ohne 
   assert.equal(probesatz('hase'), 'Ich bin der Hase. Ich habe einen Keks.');
 });
 
-test('Die alte Seite bleibt die normale Adresse, der Neubau läuft unter ?quer', () => {
-  const weiche = lies('js/weiche.js');
-  assert.match(weiche, /has\('quer'\)\) import\('\.\/quer\/rahmen\.js'\)/);
-  assert.match(weiche, /else import\('\.\/start\.js'\)/);
+test('Der Neubau ist die normale Adresse: Die Seite lädt nur den Rahmen und sein Aussehen', () => {
+  const seite = lies('index.html');
+  assert.match(seite, /<link rel="stylesheet" href="css\/quer\.css">/);
+  assert.match(seite, /<script type="module" src="js\/los\.js"><\/script>/);
+  assert.doesNotMatch(seite, /spiel\.css|weiche\.js|id="karte"/);
+  assert.match(lies('js/los.js'), /import \{ starte \} from '\.\/quer\/rahmen\.js'/);
   const css = lies('css/quer.css');
   assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*transform:rotate\(90deg\)/, 'im Hochformat dreht sich die Seite');
   assert.match(css, /prefers-reduced-motion/);

@@ -2,6 +2,7 @@
 // die Kiste des Spiels und der Abschied. k ist der Besuch aus js/skript/ablauf.js. Diese Datei fasst kein
 // DOM an.
 import { SPIELER } from '../../lernstand.js';
+import { SPIELE } from '../../baumhaus.js';
 import { waehleFassung as waehle } from '../picknick/besuch.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import { baumhausstelle } from '../../quer/kulissen/baumhaus.js';
@@ -11,7 +12,7 @@ export { S, Z, z, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, gleichze
 export { mische } from '../spielplatz/szene.js';
 
 // Die drei Spiele in der Reihenfolge ihrer Kisten.
-export const SPIELE = ['kugeln', 'memory', 'perlen'];
+export { SPIELE };
 export const FASSUNGEN = { hinauf: 'AB', abschied: 'AB' };
 
 // Was das Spiel sich über das Baumhaus merkt.
