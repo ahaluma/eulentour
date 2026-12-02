@@ -1,15 +1,19 @@
 // Ein ganzer Tag im Neubau (docs/neubau.md, Abschnitt 8 und Paket Q5): Die Regeln aus js/tag.js treiben ihn,
-// die Kreuzung und die gebauten Stationen geben ihm das Bild. Gebaut sind die Kreuzung mit K1 und das
-// Picknick; alle anderen Schilder sind grau.
+// die Kreuzung und die gebauten Stationen geben ihm das Bild. Gebaut sind die Kreuzung mit K1, das
+// Picknick und der Teich; alle anderen Schilder sind grau.
 import { SPIELER } from '../lernstand.js';
 import { beginneTag, angefangen, spieleTag } from '../tag.js';
 import { gaesteFuer, FIGUREN_NEUBAU } from '../tageszustand.js';
 import { spieleVorhaben } from '../skript/ablauf.js';
 import picknick, { VORHABEN as PK, SKRIPT as PK_SKRIPT } from '../stationen/picknick/verlauf.js';
 import kreuzung, { SKRIPT as K1_SKRIPT } from '../stationen/kreuzung/K1.js';
+import enten, { SKRIPT as T1_SKRIPT } from '../stationen/teich/T1.js';
+import graben, { SKRIPT as T2_SKRIPT } from '../stationen/teich/T2.js';
 import { Wegweiser } from '../stationen/kreuzung/wegweiser.js';
 
-export const GEBAUT_TAG = new Set(['K1', PK.id]);
+// Die Besuche am Teich nach ihrem Verlauf (docs/teich-verlauf.md).
+export const TEICH = { T1: { rahmen: enten, skript: T1_SKRIPT }, T2: { rahmen: graben, skript: T2_SKRIPT } };
+export const GEBAUT_TAG = new Set(['K1', PK.id, ...Object.keys(TEICH)]);
 // An einem von vier Tagen kommt kein Gast mit.
 export const OHNE_GAST = 0.25;
 
@@ -38,13 +42,15 @@ export async function spieleTagQuer({ inhalt, stand, buehne, minuten = 10, siche
       if (r.ende === 'fertig' && lage?.pk.heim) tag.gaeste = [];
       return r;
     }
+    const teich = TEICH[o.vorhaben.id];
+    if (teich) return spieleVorhaben({ ...gemeinsam, tag, vorhaben: o.vorhaben, rollen: o.rollen, lauf: { ...o.lauf, gaeste: tag.gaeste.slice(0, 1) }, skript: teich.skript, rahmen: teich.rahmen, gebaut: o.gewaender });
     const r = await spieleVorhaben({ ...gemeinsam, tag, vorhaben: o.vorhaben, rollen: o.rollen, lauf: { ...o.lauf, gaeste: tag.gaeste.slice(0, 1), kr: weg.kr }, skript: K1_SKRIPT, rahmen: kreuzung, gebaut: o.gewaender });
     if (r.ende === 'fertig') weg.uebernimm();
     return r;
   };
   const ende = await spieleTag({
     inhalt, stand, eule: { sag: () => weg.sagMorgen() }, neueBuehne: () => buehne, einstellungen: { minuten }, sichere, jetzt, zufall,
-    gebaut: GEBAUT_TAG, ui: weg, spiele, szenen: { K1: {}, [PK.id]: {} }, baue: null,
+    gebaut: GEBAUT_TAG, ui: weg, spiele, szenen: { K1: {}, [PK.id]: {}, T1: {}, T2: {} }, baue: null,
   });
   if (ende === 'weg' || ende === 'pause') await weg.pause();
   return ende;

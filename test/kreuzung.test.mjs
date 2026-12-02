@@ -147,7 +147,7 @@ test('K1: Die Eule verzählt sich nur, wenn sie sich selbst vergisst, und merkt 
 function tageskind(ziel, saat = 1, stumm = false) {
   const z = zufallMit(saat + 77);
   return (m, a) => {
-    if (m === 'tippe' && String(a[0][0]).startsWith('schild:')) return ziel && a[0].includes(`schild:${ziel}`) ? `schild:${ziel}` : null;
+    if (m === 'tippe' && String(a[0][0]).startsWith('schild:')) return !ziel ? null : a[0].includes(`schild:${ziel}`) ? `schild:${ziel}` : a[0].find((x) => x !== 'schild:zuhause') ?? a[0][0];
     if (stumm) return null;
     if (m === 'karten') return a[0][Math.floor(z() * a[0].length)];
     if (m === 'daumen') return z() < 0.5;
@@ -163,19 +163,22 @@ async function tag({ stand = neuerStand(), ziel = 'picknick', saat = 1, datum = 
   return { ende, b, stand };
 }
 
-test('Ein ganzer Tag: Kreuzung, Wegwahl, Picknick, zurück, müde Eule, „Bis morgen“', async () => {
+test('Ein ganzer Tag: Kreuzung, Wegwahl, Picknick, Teich, zurück, müde Eule, „Bis morgen“', async () => {
   let mitGast = 0, mitK1 = 0, heimGegangen = 0;
+  const besuche = {};
   for (let saat = 1; saat <= 40; saat += 1) {
     const { ende, b, stand } = await tag({ saat, stumm: saat % 5 === 0 });
     const t = text(b), d = stand.tag;
     assert.equal(ende, 'muede', `Saat ${saat}`);
     assert.ok(d.beendet && d.muede && d.neubau);
-    assert.deepEqual(d.besucht, ['kreuzung', 'picknick', 'kreuzung']);
-    assert.deepEqual(d.gespielt.filter((v) => v !== 'K1'), ['PK']);
+    assert.deepEqual([d.besucht[0], d.besucht[1], d.besucht.at(-1)], ['kreuzung', 'picknick', 'kreuzung']);
+    assert.equal(d.gespielt.filter((v) => v !== 'K1')[0], 'PK');
+    assert.equal(new Set(d.gespielt).size, d.gespielt.length, 'kein Vorhaben läuft zweimal am Tag');
+    for (const v of d.gespielt) besuche[v] = (besuche[v] ?? 0) + 1;
     assert.ok(d.gaeste.length <= 1);
-    // Der Spieler wählt zuerst, und nur die Wiese und das Haus stehen zur Wahl.
+    // Der Spieler wählt zuerst. Zur Wahl stehen die Wiese, der Teich und das Haus.
     const wahl = b.rufe('tippe').find((a) => String(a[0][0]).startsWith('schild:'));
-    assert.deepEqual([...wahl[0]].sort(), ['schild:picknick', 'schild:zuhause']);
+    assert.deepEqual([...wahl[0]].sort(), ['schild:picknick', 'schild:teich', 'schild:zuhause']);
     assert.ok(t.indexOf('Mia, wohin gehen wir?') < t.indexOf('Wir gehen zur Wiese.'));
     assert.equal(t.at(-1), 'Bis morgen.');
     assert.ok(t.includes('Da ist wieder der Wegweiser.') && t.includes('Morgen treffen wir uns wieder.'));
@@ -200,6 +203,8 @@ test('Ein ganzer Tag: Kreuzung, Wegwahl, Picknick, zurück, müde Eule, „Bis m
     for (const g of b.gesprochen.filter((x) => x.text.includes('Mia'))) assert.ok(g.figur !== S && /Mia, [^.]*[?.]$/u.test(g.text), g.text);
   }
   assert.ok(mitGast >= 5 && mitK1 >= 10 && heimGegangen >= 2, `${mitGast} ${mitK1} ${heimGegangen}`);
+  // Auch der Teich kommt an diesen Tagen vor, mit beiden Besuchen.
+  assert.ok(besuche.T1 >= 5 && besuche.T2 >= 3, JSON.stringify(besuche));
 });
 
 test('Der Tag: Wer das Haus wählt, geht heim; wer nichts wählt, lässt den Tag offen, und er geht am Wegweiser weiter', async () => {
@@ -231,7 +236,7 @@ test('Der Tag: Wer das Haus wählt, geht heim; wer nichts wählt, lässt den Tag
   assert.equal(t[0], 'Da ist wieder der Wegweiser.');
   assert.equal(t[1], 'Mia, wohin gehen wir?');
   assert.ok(!t.some((s) => s.startsWith('Guten Morgen')));
-  assert.deepEqual(weiter.stand.tag.gespielt, [...gespielt, 'PK']);
+  assert.deepEqual(weiter.stand.tag.gespielt.slice(0, gespielt.length + 1), [...gespielt, 'PK']);
 });
 
 test('Der Tag im Neubau hat höchstens einen Gast aus den Figuren des Neubaus, und er bleibt über das Neuladen derselbe', () => {
@@ -247,5 +252,5 @@ test('Der Tag im Neubau hat höchstens einen Gast aus den Figuren des Neubaus, u
   }
   assert.deepEqual([...gaeste].sort(), ['baer', 'fuchs', 'hase', 'igel']);
   assert.ok(ohne > 25 && ohne < 80, String(ohne));
-  assert.deepEqual([...GEBAUT_TAG].sort(), ['K1', 'PK']);
+  assert.deepEqual([...GEBAUT_TAG].sort(), ['K1', 'PK', 'T1', 'T2']);
 });

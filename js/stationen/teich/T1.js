@@ -1,0 +1,255 @@
+// T1 „Enten füttern“ nach dem freigegebenen Verlauf (docs/teich-verlauf.md, Abschnitt 2): ein durchgehender
+// Besuch aus sieben Teilen in fester Reihenfolge. Mathe steckt in Teil 2 (erste Frage), Teil 3 und 4 (reicht
+// das Brot) und Teil 5 (Ereignisse auf dem Wasser, js/stationen/teich/ereignisse.js).
+//
+// Anlass: Eule, Spieler und höchstens ein Gast füttern die Enten. Anfangszustand: Die Enten schwimmen weit
+// draußen; alle warten rechts außerhalb des Bildes, die Eule mit dem Korb. Endzustand: Die Enten schwimmen
+// wieder draußen, das Brotbrett und die Tüte sind weg, niemand ist mehr da.
+import { teichstelle } from '../../quer/kulissen/teich.js';
+import { inhalt } from '../../../inhalt/index.js';
+import { dreiKarten } from '../picknick/gespraech.js';
+import saetze from './saetze.js';
+import { S, Z, aus, neueLage, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, teil } from './szene.js';
+import { reihe, brote, legeBrot, fuettere, hungrig } from './enten.js';
+import { zuschauen, waehleEreignisse } from './ereignisse.js';
+
+export const VORHABEN = inhalt.vorhaben.T1;
+export const SKRIPT = { id: 'T1', ersetzt: [], lagen: {}, saetze: {} };
+export const FASSUNGEN = { ankommen: 'ABC', erste: 'ABC', weg: 'AB', weiter: 'ABC' };
+// So lange wartet das Füttern auf den nächsten Zug, bevor die Eule hilft.
+export const FUETTERN_MS = 15000, HELFEN_MS = 4000;
+// Wie viele Enten kommen, je nach Zahlenraum des Spielers.
+const ENTEN = { 3: [2, 3], 5: [3, 5], 10: [5, 8], 20: [6, 9] };
+
+// ---------- Teil 1: Ankommen, die Enten kommen
+
+async function ankommen(k, lage) {
+  const { b } = k, t = lage.t, f = t.fassung.ankommen, G = gastOder(k, f === 'A' ? S : 'eule');
+  await b.fliegeZu('eule', 'ufer:0');
+  await b.geheZu(S, 'ufer:1');
+  if (t.gast) await b.geheZu(t.gast, 'ufer:2');
+  const tuete = async () => {
+    await b.lege(t.korb, 'korb');
+    t.tuete = await b.hole('tuete', 'korb');
+    await b.lege(t.tuete, 'tuete');
+  };
+  const kommen = () => reihe(b, t, 'vorn');
+  if (f === 'A') {
+    await alleSchauen(k, 'ente:weit:1');
+    await sagt(k, 'eule', 'ankommen.A1');
+    await sagt(k, S, 'ankommen.A2');
+    await tuete();
+    await sagt(k, 'eule', 'ankommen.A3');
+    await kommen();
+    await sagt(k, G, 'ankommen.A4');
+  } else if (f === 'B') {
+    await b.schaue(G, 'eule');
+    await sagt(k, G, 'ankommen.B1');
+    await b.schaue('eule', 'ente:weit:1');
+    await sagt(k, 'eule', 'ankommen.B2');
+    await tuete();
+    await kommen();
+    await sagt(k, S, 'ankommen.B3');
+  } else {
+    await sagt(k, S, 'ankommen.C1');
+    await b.schaue('eule', 'ente:weit:1');
+    await sagt(k, 'eule', 'ankommen.C2');
+    await tuete();
+    await kommen();
+    await sagt(k, G, 'ankommen.C3');
+  }
+  await schautAuf(k);
+}
+
+// ---------- Teil 2: Die erste Frage geht immer mit Namen an den Spieler.
+
+async function erste(k, lage) {
+  const t = lage.t, f = t.fassung.erste, n = t.enten.length, fragt = f === 'B' ? gastOder(k) : 'eule';
+  if (f !== 'A') await sagt(k, fragt, `erste.${f}1`);
+  await frage(k, {
+    fragt, satz: f === 'A' ? 'erste.A1' : `erste.${f}2`, zaehlt: zaehltFuer(k, 'T1.wieviele', n),
+    antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { max: 10 }), richtig: n, zaehlen: [...t.enten] },
+    passt: () => (t.gast && k.zufall() < 0.5 ? sagt(k, t.gast, 'erste.passtG', { n }) : sagt(k, 'eule', 'erste.passtE', { Z: Z(n) })),
+    zeige: () => zaehleEnten(k),
+  });
+}
+
+// Die Eule zählt alle Enten laut.
+export async function zaehleEnten(k, enten = k.lage.t.enten, am = 'zaehlen.sind') {
+  await sagt(k, 'eule', 'zaehlen.ich');
+  await zaehle(k, 'eule', enten);
+  await sagt(k, 'eule', am, { Z: Z(enten.length), n: enten.length });
+}
+
+// ---------- Teil 3: Brot bereitlegen. So viele wie Enten, eines weniger oder eines mehr.
+
+async function brot(k, lage) {
+  const { b } = k, t = lage.t, n = t.enten.length;
+  await b.fliegeZu('eule', 'an:brotbrett');
+  t.brett = await b.hole('brotbrett', 'brotbrett');
+  await sagt(k, 'eule', 'brot.jede');
+  for (let i = 0; i < n + t.mehr; i += 1) await legeBrot(b, t);
+  if (fragtSpieler(k, 'T1.brot')) {
+    // Niemand sagt, ob die Antwort passt: Das Füttern zeigt es.
+    await frage(k, { fragt: k.zufall() < 0.5 ? 'G' : 'eule', satz: 'brot.frage', antwort: { art: 'daumen', richtig: t.mehr >= 0 }, zaehlt: zaehltFuer(k, 'T1.brot', n), passt: () => sagt(k, 'eule', 'brot.sehen') });
+  } else if (t.gast) {
+    await b.schaue('eule', t.gast);
+    await sagt(k, 'eule', 'brot.fragG');
+    await b.denkt(t.gast, 900);
+    await sagt(k, t.gast, 'brot.glaube');
+  }
+  await b.schaue(S, 'eule');
+  await sagt(k, S, 'brot.moechte');
+  await b.geste('eule', 'nicken');
+  await sagt(k, 'eule', 'brot.gern');
+}
+
+// ---------- Teil 4: Der Spieler füttert. Es gibt kein falsches Füttern.
+
+// Der Spieler zieht Brotstücke zu den Enten, bis das Brett leer ist. Tut er lange nichts, wirft die Eule je
+// ein Stück zu den Enten, die noch vorn warten.
+async function fuettereAlle(k, t) {
+  const { b } = k;
+  let hilft = false;
+  for (let zuege = 0; zuege < 60 && brote(t).length; zuege += 1) {
+    const alleSatt = !hungrig(t).length;
+    const w = await b.ziehe(brote(t), t.enten, { ms: hilft ? HELFEN_MS : FUETTERN_MS, weiter: alleSatt });
+    if (w?.weiter) break;
+    if (w?.daneben || w?.figur) continue;
+    if (w == null) {
+      if (alleSatt) break;
+      if (!hilft) await sagt(k, 'eule', 'fuettern.helfe');
+      hilft = true;
+      for (const e of hungrig(t)) if (brote(t).length) await fuettere(b, t, brote(t).at(-1), e);
+      continue;
+    }
+    await fuettere(b, t, w.ding, w.ziel);
+  }
+  await b.raeumeAntworten();
+}
+
+async function fuettern(k, lage) {
+  const { b } = k, t = lage.t;
+  await fuettereAlle(k, t);
+  if (hungrig(t).length) {
+    // Es fehlt etwas: Vorn warten noch Enten. Die Eule holt so viele Brotstücke aus der Tüte.
+    const fehlt = hungrig(t), f = fehlt.length;
+    await b.zeigeTipp(fehlt[0], 600);
+    await sagt(k, 'eule', 'fuettern.nichts');
+    const sagFehlt = () => sagt(k, 'eule', f === 1 ? 'fuettern.fehlt1' : 'fuettern.fehltN', { Z: Z(f) });
+    await frage(k, {
+      fragt: 'eule', satz: 'fuettern.fehlen', zaehlt: zaehltFuer(k, 'T1.fehlt', t.enten.length), folge: true,
+      antwort: { art: 'karten', karten: dreiKarten(f, k.zufall, { max: 5 }), richtig: f, zaehlen: [...fehlt] },
+      passt: sagFehlt, zeige: async () => { await zaehle(k, 'eule', fehlt); await sagFehlt(); },
+    });
+    await sagt(k, 'eule', 'fuettern.hole');
+    t.geholt = true;
+    for (let i = 0; i < f; i += 1) await legeBrot(b, t);
+    await fuettereAlle(k, t);
+    // Wartet danach immer noch eine Ente, füttert die Eule sie selbst aus der Tüte.
+    if (hungrig(t).length) await sagt(k, 'eule', 'fuettern.helfe');
+    for (const e of hungrig(t)) await fuettere(b, t, await legeBrot(b, t), e);
+  }
+  const rest = brote(t);
+  if (rest.length) {
+    await b.schaue(S, 'brotbrett');
+    await sagt(k, S, rest.length === 1 ? 'fuettern.uebrig1' : 'fuettern.uebrigN');
+    await sagt(k, 'eule', 'fuettern.aufheben');
+    for (const d of rest) await b.packe(d, 'tuete');
+    t.brot.fill(null);
+    t.rest = true;
+  } else if (!t.geholt) {
+    await sagt(k, 'G', 'fuettern.jede', {}, S);
+    await b.geste('eule', 'nicken');
+    await sagt(k, 'eule', 'fuettern.gereicht');
+  }
+  await schautAuf(k);
+}
+
+// ---------- Teil 6: Die Enten schwimmen weg, die Tüte wird weggeräumt.
+
+async function weg(k, lage) {
+  const { b } = k, t = lage.t, f = t.fassung.weg;
+  if (f === 'A') {
+    await sagt(k, 'eule', t.rest ? 'weg.A1rest' : 'weg.A1');
+    await sagt(k, 'G', 'weg.A2', {}, null);
+    await reihe(b, t, 'weit');
+    await b.geste(S, 'winken');
+    await sagt(k, S, 'weg.A3');
+  } else {
+    await reihe(b, t, 'weit');
+    await sagt(k, S, 'weg.B1');
+    await sagt(k, 'eule', t.rest ? 'weg.B2rest' : 'weg.B2');
+    if (t.gast) await b.geste(t.gast, 'winken');
+    await sagt(k, 'G', 'weg.B3', {}, null);
+  }
+  // Das Brotbrett kommt in den Korb. Die leere Tüte kommt in den Mülleimer, eine mit Rest in den Korb.
+  await b.packe(t.brett, 'korb');
+  t.brett = null;
+  if (t.rest) await b.packe(t.tuete, 'korb');
+  else {
+    await b.wandle(t.tuete, 'tueteleer');
+    await b.trage('eule', t.tuete, 'an:muell');
+    await b.packe(t.tuete, 'muell');
+  }
+  t.tuete = null;
+  await b.fliegeZu('eule', 'an:brotbrett');
+  await b.nimm('eule', t.korb);
+}
+
+// ---------- Teil 7: Weitergehen. Alle gehen den Weg zurück, den sie gekommen sind.
+
+export async function weiter(k, lage) {
+  const { b } = k, t = lage.t, f = t.fassung.weiter;
+  if (f === 'A' || (f === 'B' && !t.gast)) await sagt(k, 'eule', 'weiter.A1');
+  else if (f === 'B') {
+    await b.schaue(t.gast, 'eule');
+    await sagt(k, t.gast, 'weiter.B1');
+    await sagt(k, 'eule', 'weiter.B2');
+  } else {
+    await sagt(k, S, 'weiter.C1');
+    await sagt(k, 'eule', 'weiter.C2');
+  }
+  const raus = lage.raus ?? 'rechts';
+  await b.fliegeZu('eule', raus);
+  for (const w of t.da.slice(1)) await b.geheZu(w, raus);
+  t.da = [];
+}
+
+export default {
+  platz: 'teich',
+  saetze,
+
+  anfang(lage, besuch) {
+    lage.gaeste = lage.gaeste.slice(0, 1); // höchstens ein Gast
+    const t = lage.t = neueLage(lage, besuch, FASSUNGEN), zufall = besuch.zufall;
+    const [von, bis] = ENTEN[t.raum] ?? ENTEN[5];
+    // Brot: so viele wie Enten, eines weniger oder eines mehr, nie wie beim letzten Besuch.
+    t.mehr = aus([0, -1, 1].filter((x) => x !== t.merk.brot), zufall);
+    t.merk.brot = t.mehr;
+    Object.assign(t, { n: von + Math.floor(zufall() * (bis - von + 1)), enten: [], satt: [], brot: Array(10).fill(null), brett: null, tuete: null, korb: null, rest: false, geholt: false });
+    t.ereignisse = waehleEreignisse(t, zufall);
+  },
+
+  // Der Anfangszustand, ohne dass Zeit vergeht.
+  async aufbau(b, lage) {
+    const t = lage.t;
+    await b.zeigeStation(teichstelle(t.gast));
+    await b.setzeFigur('eule', 'eule', { draussen: 'rechts' });
+    await b.setzeFigur(S, 'spieler', { draussen: 'rechts' });
+    if (t.gast) await b.setzeFigur(t.gast, 0, { draussen: 'rechts' });
+    for (let i = 0; i < t.n; i += 1) t.enten.push(await b.hole('ente', `ente:weit:${i}`, { s: 0.5 }));
+    t.korb = await b.hole('korb', 'rechts');
+    await b.nimm('eule', t.korb, { sofort: true });
+  },
+
+  teile: [teil('ankommen', ankommen), teil('erste', erste), teil('brot', brot), teil('fuettern', fuettern), teil('zuschauen', zuschauen), teil('weg', weg), teil('weiter', weiter)],
+
+  // Der Teich ist wieder wie am Anfang.
+  ende(lage) {
+    const t = lage.t;
+    if (brote(t).length || t.brett || t.tuete) throw new Error('Am Ende liegt noch Brot, das Brett oder die Tüte am Ufer.');
+    if (t.da.length) throw new Error(`Am Ende sind noch am Teich: ${t.da.join(', ')}`);
+    if (t.kueken?.length) throw new Error('Die Küken sind noch auf dem Wasser.');
+  },
+};

@@ -7,6 +7,7 @@ import { dingBild, DING_MASS, KEKS_ORT, tablettOrt, tablettBild, doseBild, punkt
 import { Eingabe } from './eingabe.js';
 import { Sprecher } from './sprechen.js';
 import { Sprechen } from './blasen.js';
+import { Tiere } from './tiere.js';
 import { zahl, gross } from '../sprache.js';
 
 // Von hinten nach vorn.
@@ -19,7 +20,7 @@ export const SCHNITTSTELLE = [
   'zeigeStation', 'setzeFigur', 'stelleVorrat', 'raeumeAntworten',
   'geheZu', 'fliegeZu', 'schaue', 'geste',
   'nimm', 'trage', 'lege', 'rutscheZurueck', 'leuchte', 'oeffne', 'iss', 'decke', 'husche', 'zeigeBild',
-  'ansicht', 'hole', 'packe', 'wandle',
+  'ansicht', 'hole', 'packe', 'wandle', 'schiebe', 'pause',
   'sag', 'gastSagt', 'denkt', 'stille',
   'zeigeTipp', 'zaehleLaut',
   'karten', 'daumen', 'weiter', 'tippe', 'ziehe',
@@ -145,10 +146,11 @@ export class Buehne {
     const r = this.szene.getBoundingClientRect?.() ?? {};
     this.kulisse = kulisse = kulisse.fuer?.(r.width || 1600, r.height || 900) ?? kulisse; // die Form für diesen Bildschirm
     this.L = kulisse.LAYOUT;
-    const { welt, sitze } = kulisse.male(this.L);
+    const { welt, sitze, vorn = '' } = kulisse.male(this.L);
     for (const e of Object.values(this.e)) e.innerHTML = '';
     this.e.welt.innerHTML = welt;
     this.e.sitze.innerHTML = sitze;
+    this.e.vorn.innerHTML = vorn;
     this.szene.dataset.station = this.L.id;
     this.ansichtName = kulisse.ausschnitte ? 'weit' : null;
     this.passeAn();
@@ -581,4 +583,4 @@ export class Buehne {
   }
 }
 
-Object.assign(Buehne.prototype, Sprechen);
+Object.assign(Buehne.prototype, Sprechen, Tiere);

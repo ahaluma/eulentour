@@ -400,7 +400,7 @@ export default {
         { id: 'T1.brot', was: 'Jede Ente bekommt ein Stück Brot. Reicht das Brot?', fragen: ['Z5·An', 'Z8·An', 'Z19·An'], baustein: 'verteilen', folge: 'T1.fehlt' },
         { id: 'T1.fehlt', was: 'Eine Ente hat nichts bekommen. Wie viele Stücke fehlen?', fragen: ['Z19·An'], baustein: 'verteilen', nurFolge: true },
         { id: 'T1.tauchen', was: 'Enten tauchen kurz auf und wieder unter.', fragen: ['Z2·Er'], baustein: 'verteilen', verdeckt: true },
-        { id: 'T1.landen', was: 'Enten landen, andere fliegen weg.', fragen: ['Z16·An', 'Z17·An'], baustein: 'verteilen', kommen: true },
+        { id: 'T1.landen', was: 'Enten landen, andere fliegen weg.', fragen: ['Z16·An', 'Z17·An', 'Z16·Vo', 'Z16·Pr', 'Z17·Pr'], baustein: 'verteilen', kommen: true },
         { id: 'T1.schilf', was: 'Ein paar Enten schwimmen hinter das Schilf.', fragen: ['Z15·Vo', 'Z15·An'], baustein: 'verteilen', verdeckt: true },
         { id: 'T1.buchten', was: 'Das Brot soll gerecht für zwei Buchten reichen.', fragen: ['Z12·An'], baustein: 'verteilen' },
         { id: 'T1.mehr', was: 'In welcher Bucht sind mehr Enten?', fragen: ['Z1·Er'], baustein: 'verteilen' },

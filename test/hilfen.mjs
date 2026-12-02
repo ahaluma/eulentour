@@ -258,6 +258,8 @@ export function attrappeQuer(antworten = []) {
       b.dinge = b.dinge.filter((d) => d !== ding);
     },
     wandle(ding, art) { ding.art = art; },
+    schiebe(ding, ort) { ding.traeger = null; ding.ort = ort; },
+    pause() {},
     oeffne(behaelter, auf = true) {
       if (!(behaelter in b.offen)) throw new Error(`Kein Behälter: ${behaelter}`);
       b.offen[behaelter] = auf;
