@@ -6,28 +6,39 @@
 import { KOPF_H } from '../figuren.js';
 
 export const Q = 60;
-// Die nahe Ansicht in Plätzen. Breite: Figur, Teller, Zwischenraum, Tablett, Zwischenraum, Teller, Figur.
+// Die nahe Ansicht in Plätzen. Es gibt zwei Formen, und der Bildschirm bekommt die, in der ein Platz größer wird:
+//   breit  für flache Bildschirme (Telefon quer): Figur, Teller, Tablett, Teller, Figur nebeneinander.
+//   hoch   für höhere Bildschirme (Tablet, Rechner): links die Teller von Eule und Gast, daneben das Tablett,
+//          und der Teller des Spielers liegt unter dem Tablett. So bleiben nur zehn Spalten nebeneinander.
 export const FIGUR = 1.3, ZWISCHEN = 0.25, SPALTEN = 15;
-export const BREITE = SPALTEN + 2 * ZWISCHEN + 2 * FIGUR; // 18,1
-// Höhe: Band oben (Korb, Dose, Sprechblasen), vier Reihen mit einem Zwischenraum, Band unten (Sachen des
-// Gasts), Leiste für Karten, Daumen und Weiter.
+// Höhe: Band oben (Korb, Dose, Sprechblasen), die Reihen mit einem Zwischenraum, Band unten, Leiste für
+// Karten, Daumen und Weiter.
 export const OBEN = 1, REIHEN = 4, UNTEN = 0.95, LEISTE = 1.35;
+export const BREITE = SPALTEN + 2 * ZWISCHEN + 2 * FIGUR; // 18,1
 export const HOEHE = OBEN + REIHEN + ZWISCHEN + UNTEN + LEISTE; // 7,55
+export const FORMEN = {
+  breit: { breite: BREITE, hoehe: HOEHE },
+  hoch: { breite: 10 + ZWISCHEN + 2 * FIGUR + 0.2, hoehe: OBEN + REIHEN + ZWISCHEN + 2 + 0.25 + LEISTE }, // 13,05 und 8,85
+};
 // So viel weiter ist die weite Ansicht.
 export const WEIT = 1.35;
 
+const seiteIn = (form, breite, hoehe) => Math.min(breite / FORMEN[form].breite, hoehe / FORMEN[form].hoehe);
+// Die Form, in der ein Platz auf diesem Bildschirm am größten wird. Rein.
+export const waehleForm = (breite, hoehe) => (seiteIn('hoch', breite, hoehe) > seiteIn('breit', breite, hoehe) ? 'hoch' : 'breit');
+
 // Die Seite eines Platzes in Pixeln: der größte Wert, bei dem alles in Breite und Höhe passt. Rein.
-export function platzSeite(breite, hoehe) {
-  return Math.min(breite / BREITE, hoehe / HOEHE);
+export function platzSeite(breite, hoehe, form = waehleForm(breite, hoehe)) {
+  return seiteIn(form, breite, hoehe);
 }
 
 // Die zwei Ausschnitte der Szene für einen Bildschirm, als [x, y, breite, hoehe]. Beide haben das
 // Seitenverhältnis des Bildschirms und füllen ihn ganz. leiste: die Höhe der Leiste in Pixeln. Rein.
-export function ausschnitte(breite, hoehe) {
-  const k = platzSeite(breite, hoehe), b = (breite / k) * Q, h = (hoehe / k) * Q;
-  const nah = [(BREITE * Q - b) / 2, (HOEHE * Q - h) / 2, b, h];
-  const weit = [(BREITE * Q - b * WEIT) / 2, nah[1] - h * (WEIT - 1) * 0.9, b * WEIT, h * WEIT];
-  return { nah, weit, seite: k, leiste: LEISTE * k };
+export function ausschnitte(breite, hoehe, form = waehleForm(breite, hoehe)) {
+  const F = FORMEN[form], k = seiteIn(form, breite, hoehe), b = (breite / k) * Q, h = (hoehe / k) * Q;
+  const nah = [(F.breite * Q - b) / 2, (F.hoehe * Q - h) / 2, b, h];
+  const weit = [(F.breite * Q - b * WEIT) / 2, nah[1] - h * (WEIT - 1) * 0.9, b * WEIT, h * WEIT];
+  return { nah, weit, seite: k, leiste: LEISTE * k, form };
 }
 
 const X_LINKS = FIGUR * Q, X_TABLETT = (FIGUR + 5 + ZWISCHEN) * Q, X_RECHTS = (FIGUR + 10 + 2 * ZWISCHEN) * Q;
@@ -36,18 +47,22 @@ const MITTE_Y = (OBEN + (REIHEN + ZWISCHEN) / 2) * Q;
 const MASS = { eule: 0.42, dino: 0.5, hase: 0.58, baer: 0.52, igel: 0.45, fuchs: 0.5 };
 
 // Die Anordnung. gast: die Figur des Gasts oder null. Ohne Gast liegt der Teller der Eule mittig.
-export function anordnung(gast = null) {
-  const oben = OBEN * Q, mitte = MITTE_Y - Q;
-  const teller = { eule: { x: X_LINKS, y: gast ? oben : mitte }, spieler: { x: X_RECHTS, y: mitte }, 0: { x: X_LINKS, y: oben + (2 + ZWISCHEN) * Q } };
+export function anordnung(gast = null, form = 'breit') {
+  const F = FORMEN[form], hoch = form === 'hoch', oben = OBEN * Q, mitte = MITTE_Y - Q;
+  const teller = {
+    eule: { x: X_LINKS, y: gast ? oben : mitte },
+    spieler: hoch ? { x: X_TABLETT, y: oben + (REIHEN + ZWISCHEN) * Q } : { x: X_RECHTS, y: mitte },
+    0: { x: X_LINKS, y: oben + (2 + ZWISCHEN) * Q },
+  };
   const sitz = (wer, x, y) => ({ x, y, s: MASS[wer] ?? 0.5, t: { x, y } });
   return {
-    id: 'picknick', q: Q, gast, breite: BREITE * Q, hor: -1.1 * Q, bs: 0.5, vb: ausschnitte(1600, 900).weit.join(' '),
-    teller, tablett: { x: X_TABLETT, y: oben + (ZWISCHEN / 2) * Q },
+    id: 'picknick', q: Q, gast, form, breite: F.breite * Q, hor: -1.1 * Q, bs: 0.5, vb: ausschnitte(1600, 900, form).weit.join(' '),
+    teller, tablett: { x: X_TABLETT, y: oben + (hoch ? 0 : ZWISCHEN / 2) * Q },
     eule: sitz('eule', 0.65 * Q, teller.eule.y + 2 * Q),
-    spieler: sitz('dino', 17.3 * Q, teller.spieler.y + 2.3 * Q),
+    spieler: sitz('dino', teller.spieler.x + (hoch ? 5.75 : 5.5) * Q, teller.spieler.y + (hoch ? 2.15 : 2.3) * Q),
     gaeste: [sitz(gast, (gast === 'fuchs' ? 0.5 : 0.65) * Q, teller[0].y + 2 * Q)],
-    decke: { x: 0.5 * Q, y: 0.1 * Q, b: 17.1 * Q, h: 6.05 * Q },
-    muell: { x: 19.9 * Q, y: 1.4 * Q }, baum: { x: -1.7 * Q, y: -0.9 * Q, s: 0.3 },
+    decke: { x: 0.3 * Q, y: -0.15 * Q, b: (F.breite - 0.6) * Q, h: (F.hoehe - LEISTE + 0.2) * Q },
+    muell: { x: (F.breite + 1.8) * Q, y: 1.4 * Q }, baum: { x: -1.7 * Q, y: -0.9 * Q, s: 0.3 },
     aus: -16 * Q, rechts: 34 * Q,
   };
 }
@@ -60,6 +75,8 @@ function sachen(L, sitz) {
     const y = t.y - 0.5 * Q;
     return { rucksack: [t.x + 0.5 * Q, y], becher: [t.x + 1.5 * Q, y + 0.3 * Q], tuch: [t.x + 2.4 * Q, y + 0.05 * Q], korb: [t.x + 3.5 * Q, y + 0.1 * Q], dose: [t.x + 4.5 * Q, y + 0.2 * Q] };
   }
+  // In der hohen Form liegen die Sachen des Spielers über seiner Figur, rechts neben dem Tablett.
+  if (sitz === 'spieler' && L.form === 'hoch') return { rucksack: [t.x + 5.75 * Q, t.y - 3.3 * Q], becher: [t.x + 5.7 * Q, t.y - 2.0 * Q], tuch: [t.x + 5.7 * Q, t.y - 1.0 * Q] };
   if (sitz === 'spieler') return { rucksack: [t.x + 4.4 * Q, t.y - 0.55 * Q], becher: [t.x + 3.6 * Q, t.y + 2.85 * Q], tuch: [t.x + 2.6 * Q, t.y + 2.55 * Q] };
   const y = t.y + 2.5 * Q;
   return { rucksack: [t.x + 0.5 * Q, y], becher: [t.x + 1.5 * Q, y + 0.3 * Q], tuch: [t.x + 2.4 * Q, y + 0.05 * Q] };
@@ -99,7 +116,7 @@ export function ort(o, b) {
 }
 
 // In welcher Ebene der Bühne ein Ding liegt. Flaches liegt unter den Figuren.
-export const EBENE = { decke: 'sitze', deckeknick: 'sitze', teller10: 'faecher', tablett20: 'faecher', tuch: 'faecher', knuell: 'faecher' };
+export const EBENE = { decke: 'sitze', deckeknick: 'sitze', deckehoch: 'sitze', deckehochknick: 'sitze', teller10: 'faecher', tablett20: 'faecher', tuch: 'faecher', knuell: 'faecher' };
 
 // Wie hoch der Kopf einer Figur wirklich reicht (Ohren), für die Sprechblase.
 export const kopfHoehe = (wer) => ({ hase: 250, fuchs: 204 })[wer] ?? KOPF_H[wer];
@@ -136,7 +153,14 @@ export function male(L) {
   return { welt, sitze: '' };
 }
 
-// Die Kulisse für einen Besuch. gast: die Figur des Gasts oder null.
-export function picknickstelle(gast = null) {
-  return { id: 'picknick', LAYOUT: anordnung(gast), male, ort, ausschnitte, EBENE, kopfHoehe };
+// Die Kulisse für einen Besuch. gast: die Figur des Gasts oder null. fuer(breite, hoehe) liefert dieselbe
+// Kulisse in der Form, die auf den Bildschirm passt; die Bühne ruft es beim Aufbau.
+export function picknickstelle(gast = null, form = 'breit') {
+  return {
+    id: 'picknick', LAYOUT: anordnung(gast, form), male, ort, EBENE, kopfHoehe,
+    // In der hohen Form hat die Decke ein anderes Maß; die Bühne nimmt dann dieses Bild.
+    ARTEN: form === 'hoch' ? { decke: 'deckehoch', deckeknick: 'deckehochknick' } : {},
+    ausschnitte: (b, h) => ausschnitte(b, h, form),
+    fuer: (b, h) => picknickstelle(gast, waehleForm(b, h)),
+  };
 }

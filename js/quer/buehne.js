@@ -140,7 +140,8 @@ export class Buehne {
     this.stille();
     this.eingabe.raeume();
     this.leere();
-    this.kulisse = kulisse;
+    const r = this.szene.getBoundingClientRect?.() ?? {};
+    this.kulisse = kulisse = kulisse.fuer?.(r.width || 1600, r.height || 900) ?? kulisse; // die Form für diesen Bildschirm
     this.L = kulisse.LAYOUT;
     const { welt, sitze } = kulisse.male(this.L);
     for (const e of Object.values(this.e)) e.innerHTML = '';
@@ -493,7 +494,7 @@ export class Buehne {
 
   // Ein Ding sieht ab jetzt anders aus: die Rolle wird zur Decke, das Tuch zum Knäuel, der Becher voll.
   async wandle(ding, art, { i = 0 } = {}) {
-    ding.dataset.art = art;
+    ding.dataset.art = art = this.kulisse.ARTEN?.[art] ?? art;
     ding.innerHTML = `<g>${dingBild(art, i)}</g>`;
     if (!Object.values(this.traegt).some((l) => l.includes(ding))) this.ebeneVon(art).append(ding);
     await warte(250);

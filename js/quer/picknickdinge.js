@@ -16,6 +16,16 @@ function feld(spalten, reihen, rand, hell, dunkel) {
 
 const BECHER_SAFT = '<path d="M-12.5 -30 H12.5 L11 -1 H-11Z" fill="#f6c453" opacity=".9"/><ellipse cx="0" cy="-30" rx="12.5" ry="4" fill="#ffd97a"/>';
 
+// Halbe Breite und Höhe der Decke je Form.
+export const DECKE = { breit: [525, 192], hoch: [373.5, 231] };
+// knick: Diese Ecke ist noch umgeschlagen (0 unten rechts, 1 oben links). Ohne Angabe liegt die Decke glatt.
+function deckeBild(b, h, knick = null) {
+  const karo = `<rect x="${-b}" y="${-h}" width="${2 * b}" height="${2 * h}" rx="18" fill="url(#karo)"/><rect x="${-b}" y="${-h}" width="${2 * b}" height="${2 * h}" rx="18" fill="none" stroke="#8f2a22" stroke-width="5"/>`;
+  if (knick == null) return karo;
+  const v = knick ? -1 : 1, x = v * b, y = v * h, e = 90;
+  return `${karo}<path d="M${x + v * 7} ${y + v * 9} H${x - v * (e + 3)} L${x + v * 7} ${y - v * (e + 3)}Z" fill="#6cba55"/><path d="M${x} ${y - v * e} L${x - v * e} ${y} L${x - v * e} ${y - v * e}Z" fill="#f3d9d5" stroke="#8f2a22" stroke-width="5" stroke-linejoin="round"/>`;
+}
+
 export const BILD = {
   // Rechteckiger Teller mit zehn Plätzen, zwei Reihen zu fünf.
   teller10: () => feld(5, 2, '#b9ab95', '#fffdf8', '#d9cfbf'),
@@ -33,13 +43,9 @@ export const BILD = {
   tuch: () => '<g transform="rotate(-6)"><rect x="-17" y="-17" width="34" height="34" rx="3" fill="#fffdf8" stroke="#d9cbb3" stroke-width="2.4"/><path d="M-17 -6 H17 M-17 6 H17" stroke="#9ecbe8" stroke-width="3" opacity=".8"/></g>',
   knuell: () => '<path d="M-14 2 L-10 -10 L-2 -14 L8 -11 L14 -3 L12 8 L3 13 L-8 11Z" fill="#fffdf8" stroke="#cdbfa6" stroke-width="2.4" stroke-linejoin="round"/><path d="M-8 -4 L0 0 L-3 8 M2 -9 L5 -1 L11 2" fill="none" stroke="#cdbfa6" stroke-width="2"/>',
   rolle: () => '<ellipse cx="0" cy="14" rx="40" ry="5" fill="#0002"/><rect x="-38" y="-13" width="76" height="26" rx="13" fill="url(#karo)" stroke="#8f2a22" stroke-width="3"/><ellipse cx="34" cy="0" rx="6" ry="11" fill="#fff" opacity=".35"/><path d="M-12 -13 V13 M12 -13 V13" stroke="#5a3a22" stroke-width="3"/>',
-  decke: () => '<rect x="-513" y="-181.5" width="1026" height="363" rx="18" fill="url(#karo)"/><rect x="-513" y="-181.5" width="1026" height="363" rx="18" fill="none" stroke="#8f2a22" stroke-width="5"/>',
-  // Die Decke mit einer umgeschlagenen Ecke: 0 unten rechts, 1 oben links.
-  deckeknick: (i = 0) => {
-    const k = i ? 'M-513 -91 L-423 -181.5 L-423 -91Z' : 'M513 91 L423 181.5 L423 91Z';
-    const weg = i ? 'M-520 -190 H-420 L-520 -88Z' : 'M520 190 H420 L520 88Z';
-    return `${BILD.decke()}<path d="${weg}" fill="#6cba55"/><path d="${k}" fill="#f3d9d5" stroke="#8f2a22" stroke-width="5" stroke-linejoin="round"/>`;
-  },
+  // Die Decke gibt es in zwei Größen, passend zu den zwei Formen der Picknickstelle (js/quer/kulissen/picknick.js).
+  decke: () => deckeBild(...DECKE.breit), deckeknick: (i = 0) => deckeBild(...DECKE.breit, i),
+  deckehoch: () => deckeBild(...DECKE.hoch), deckehochknick: (i = 0) => deckeBild(...DECKE.hoch, i),
 };
 // Der Saft im vollen Becher. js/quer/dinge.js legt ihn über das Bild des Bechers.
 export const SAFT = BECHER_SAFT;
@@ -47,5 +53,5 @@ export const SAFT = BECHER_SAFT;
 // Halbe Breite und Höhe, für Ringe und Tippflächen.
 export const MASS = {
   teller10: [150, 60], tablett20: [150, 120], traube: [16, 16], rucksack: [24, 28], korb: [34, 26], dose2: [30, 24], dose2auf: [30, 24],
-  flasche: [12, 30], tuch: [20, 20], knuell: [18, 18], rolle: [42, 16], decke: [513, 181], deckeknick: [513, 181], bechervoll: [20, 26],
+  flasche: [12, 30], tuch: [20, 20], knuell: [18, 18], rolle: [42, 16], decke: DECKE.breit, deckeknick: DECKE.breit, deckehoch: DECKE.hoch, deckehochknick: DECKE.hoch, bechervoll: [20, 26],
 };
