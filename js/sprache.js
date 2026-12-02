@@ -1,4 +1,6 @@
 // Wörter und Satzbausteine. Immer dieselben Wörter für dasselbe (E5).
+import { TIERE, mitSpieler } from './besetzung.js';
+
 const ZAHL = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf',
   'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn', 'zwanzig'];
 
@@ -48,14 +50,10 @@ export function findeLaute(text) {
 }
 
 // Die Figuren des Neubaus im Wer-, Wen- und Wem-Fall, dazu das Fürwort.
-const FIGUR = {
+const FIGUR = mitSpieler({
   eule: ['die Eule', 'die Eule', 'der Eule', 'sie'],
-  dino: ['der Dino', 'den Dino', 'dem Dino', 'er'],
-  hase: ['der Hase', 'den Hasen', 'dem Hasen', 'er'],
-  baer: ['der Bär', 'den Bären', 'dem Bären', 'er'],
-  igel: ['der Igel', 'den Igel', 'dem Igel', 'er'],
-  fuchs: ['der Fuchs', 'den Fuchs', 'dem Fuchs', 'er'],
-};
+  ...Object.fromEntries(Object.entries(TIERE).map(([t, p]) => [t, p.name])),
+});
 const FALL = { wer: 0, wen: 1, wem: 2, er: 3 };
 
 export function figurName(figur, fall = 'wer') {

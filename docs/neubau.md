@@ -121,7 +121,7 @@ Schrift ist Fredoka für alles Große und Nunito für den Eltern-Blick. Weil das
 
 ### Figuren
 
-Sechs Figuren, gezeichnet wie in der Eulenwiese quer (`FIG`): Eule, Dino (der Spieler), Hase, Bär, Igel, Fuchs. Jede hat die Teile `atmen`, `kopf`, `lid` und bei der Eule `fl` für die Flügel, damit Blinzeln, Kopfneigen (denkt), Nicken (isst) und Flattern überall gleich funktionieren. Neue Nebenfiguren (Enten, Krümel, Eisverkäuferin) bekommen dieselben Teile. Jede Figur hat einen Stempel (ihr Gesicht im Kreis) und eine eigene Stimmlage (`STIMME`).
+Zehn Figuren, gezeichnet wie in der Eulenwiese quer (`FIG`): die Eule und neun Tiere zur Wahl (seit dem Paket „Tiere“, Abschnitt 17; vorher sechs mit dem Dino als Spieler). Jede hat die Teile `atmen`, `kopf`, `lid` und bei der Eule `fl` für die Flügel, damit Blinzeln, Kopfneigen (denkt), Nicken (isst) und Flattern überall gleich funktionieren. Neue Nebenfiguren (Enten, Krümel, Eisverkäuferin) bekommen dieselben Teile. Jede Figur hat einen Stempel (ihr Gesicht im Kreis) und eine eigene Stimmlage (`STIMME`).
 
 ### Sprechen
 
@@ -468,7 +468,7 @@ Bewegungen sind `tippen`, `ziehen`, `karten`, `daumen`, `weiter`.
 
 ### Gäste und Figuren
 
-- Der Spieler ist der Dino. Es gibt keine Figurenwahl mehr.
+- Der Spieler ist eines von neun Tieren; die Eltern wählen es beim Anlegen (Abschnitt 17, N101). Bis zum Paket „Tiere“ war es immer der Dino.
 - Gäste sind Hase, Bär, Igel und Fuchs. `gaesteFuer(raum, figurId, zufall)` in `js/tageszustand.js` zieht aus dieser Liste. Die Regeln bleiben: ein Gast im Zahlenraum 3, bis zu drei im Zahlenraum 5, nie mehr als vier.
 - `js/geschichte.js` nennt heute die alten Figuren. Ersetze die Liste, das Muster der Gäste bleibt.
 
@@ -534,9 +534,11 @@ Jede Figur hat eine eindeutig eigene Stimme. Sie entsteht nur aus **Tonhöhe** (
 | Eule | 1,0 | 0,85 | ruhig und klar, die Stimme, die man am meisten hört |
 | Bär | 0,5 | 0,7 | sehr tief und langsam |
 | Fuchs | 0,75 | 1,05 | etwas tief und zügig |
-| Dino (Spieler) | 1,25 | 1,0 | etwas heller als die Eule |
+| Dino | 1,25 | 1,0 | etwas heller als die Eule |
 | Igel | 1,5 | 0,8 | hell und bedächtig |
 | Hase | 1,8 | 1,15 | sehr hoch und flink |
+
+Seit dem Paket „Tiere“ sind es zehn Stimmen. Die ganze Tabelle und die neuen Regeln stehen in den [Tierprofilen](tierprofile.md), Abschnitt 4: Je zwei Figuren unterscheiden sich in Tonhöhe **oder** Tempo, jedes Tier klar von der Eule, der Gast klar vom Spieler.
 
 Regeln dazu:
 
@@ -664,7 +666,7 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | --- | --- | --- |
 | N1 | Der Rechenkern bleibt, neu sind Bühne, Ablauf und Skripte | Er ist getestet und mit simulierten Kindern geprüft |
 | N2 | Nur Querformat. Im Hochformat dreht sich das Bild um 90 Grad | Vorgabe: Eulenwiese quer |
-| N3 ★ | Der Spieler ist immer der Dino. Die Figurenwahl entfällt. Gäste sind Hase, Bär, Igel, Fuchs | So ist die freigegebene Eulenwiese gebaut |
+| N3 ★ | Der Spieler ist immer der Dino. Die Figurenwahl entfällt. Gäste sind Hase, Bär, Igel, Fuchs | So ist die freigegebene Eulenwiese gebaut **Ersetzt durch N101.** |
 | N4 | Der Name des Spielers ist Pflicht und wird beim Start von den Eltern eingetippt | Die Eule spricht den Spieler mit Namen an |
 | N5 | Es gibt nur einen Lernstand: den des Repos, Version 3. Er beginnt leer. Weder der Stand der Eulenwiese noch ein alter Stand des bisherigen Spiels wird importiert | Abschnitt 7 |
 | N6 | Wer an einer Stelle dran ist, entscheidet `rollen` und darauf `besetzung` | Abschnitt 6 |
@@ -762,6 +764,10 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N98 | Je Besuch ist ein Teil der Brücke kaputt: Boden, Geländer oder Treppe. Das Spiel wählt den Teil, in dem dem Spieler ein Schritt gehört, möglichst nicht denselben wie beim letzten Besuch. Es merkt sich Teil, Fassungen und Besuche in `stand.welt.bach`. | Freigegeben im [Bach-Verlauf](bach-verlauf.md), B-A3. |
 | N99 | Der Bach ist gebaut, steht aber nicht im Tag: `BACH` in `js/quer/tageslauf.js` kennt W1, der Tageslauf geht erst mit dem Spielplatz (Q8) über die Brücke. Bis dahin: `?quer=W1`. | Entscheidung der Person: „zuerst nur Bach“. Ohne Spielplatz führt kein Weg hinüber. |
 | N100 | `tippe` kennt `weiter`: Der Spieler tippt mehrere Dinge an und schließt mit dem Weiter-Knopf ab (das Stück, das sich wiederholt). | Wie viele Latten zum Stück gehören, ist die Antwort; das Spiel darf die Zahl nicht vorgeben. |
+| N101 | Zehn feste Tiere nach den [Tierprofilen](tierprofile.md): die Eule und neun zur Wahl (Bär, Dino, Fuchs, Hase, Katze, Eichhörnchen, Igel, Frosch, Maus). Die Eltern wählen beim Anlegen des Profils eines als Spieler; die Eule ist nicht wählbar. Ersetzt N3. | Wunsch der Person am 2. Dezember: Der Dino war nur ein Beispiel. Die übrigen acht kommen überall vor. |
+| N102 | Im Code heißt der Spieler `ich` (`SPIELER`). Welches Tier dahinter steht, sagt `js/besetzung.js`; jede Tabelle je Tier (Bild, Rücken, Stimme, Name, Maße) hat über `mitSpieler` einen Eintrag, der dem gewählten Tier folgt. | So kann der Dino Gast sein, wenn der Spieler die Maus ist, und kein Skript musste sich ändern. |
+| N103 | Größe und Gewicht sind feste Reihen ohne Gleichstand (`GROESSE`, `GEWICHT`). Im Bild steht jedes Tier im Maßstab seiner Größe (`MASSSTAB`); die Kulisse gibt nur noch ihren eigenen Maßstab dazu. Der Bär ist jetzt der Größte, der Hase kleiner als der Fuchs. | Wippe und Messlatte auf dem Spielplatz sollen immer dasselbe zeigen. |
+| N104 | Der Gast unterscheidet sich in der Tonhöhe um mindestens 0,25 vom Spieler (`gaesteNeubau`). Zehn Stimmen aus einer Gerätestimme liegen sonst zu eng. | Wer miteinander spricht, muss am Klang zu unterscheiden sein. |
 
 ### Offene Punkte
 
@@ -954,3 +960,24 @@ Zum Ausprobieren: `?quer=W1` spielt einen Besuch allein, `&stelle=W1.treppe` gib
 ![Treppe](bilder/q7/3-treppe.png)
 
 ![Hinüber](bilder/q7/4-hinueber.png)
+
+## 17. Die zehn Tiere (Paket „Tiere“)
+
+![Die zehn Tiere](bilder/tiere/1-reihe.png)
+
+Die Tiere folgen den freigegebenen [Tierprofilen](tierprofile.md). Dort steht in Abschnitt 6, was gebaut ist und was mit dem Spielplatz kommt; hier steht nur, wo was im Code liegt.
+
+| Datei | Inhalt |
+| --- | --- |
+| `js/besetzung.js` | die neun Tiere mit Namen, Höhe, Wesen; Reihen für Größe und Gewicht; wer der Spieler ist (`besetze`, `tier`, `mitSpieler`) |
+| `js/quer/figuren.js` | alle zehn Zeichnungen von vorn (`FIG`) und von hinten (`RUECKEN`), Maße und `MASSSTAB` |
+| `js/stimmen.js` | zehn Stimmen, `verschieden` und `klingtAnders` |
+| `js/tageszustand.js` | `gaesteNeubau`: wer mit dem Spieler mitkommen kann |
+| `js/quer/rahmen.js` | die Wahl des Tiers beim Anlegen und im Eltern-Blick |
+| `js/quer/schaukasten.js` | zwei Seiten, weil zehn Figuren nicht in eine Reihe passen (`?quer=buehne&tiere=2`) |
+
+Zum Ausprobieren: `?quer=T1&gast=baer` legt den Gast fest. Das Tier des Spielers wählt man im Startbild.
+
+![Von hinten](bilder/tiere/2-von-hinten.png)
+
+![Die Maus am Teich, der Bär als Gast](bilder/tiere/4-teich.png)

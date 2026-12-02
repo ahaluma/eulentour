@@ -1,7 +1,8 @@
-// Die sechs Figuren des Neubaus, gezeichnet wie in der Eulenwiese quer (docs/neubau.md, Abschnitt 3).
+// Die zehn Figuren des Neubaus (docs/tierprofile.md), gezeichnet wie in der Eulenwiese quer (docs/neubau.md, Abschnitt 3).
 // Jede hat die Teile atmen, kopf, lid und mund, die Eule dazu fl für die Flügel. Der Nullpunkt ist der Boden
 // unter der Figur. Diese Datei fasst das DOM nicht an: Sie liefert nur SVG als Text.
 import { STIMMEN } from '../stimmen.js';
+import { TIERE, mitSpieler } from '../besetzung.js';
 
 export const FIG = {
   eule: () => `<g class="atmen"><ellipse cx="0" cy="-118" rx="92" ry="116" fill="#8a5a3c"/>
@@ -65,6 +66,41 @@ FIG.dino = () => `<g class="atmen">
     <circle cx="-34" cy="-132" r="7" fill="#f4b6c2" opacity=".6"/><circle cx="34" cy="-132" r="7" fill="#f4b6c2" opacity=".6"/></g>
     <ellipse cx="-26" cy="-4" rx="20" ry="10" fill="#4aa84d"/><ellipse cx="26" cy="-4" rx="20" ry="10" fill="#4aa84d"/></g>`;
 
+const AUGE = '#2b1a10', ROSA = '#f4b6c2';
+const lider = (x, y, g, farbe) => `<rect class="lid" x="${-x - g / 2}" y="${y - g / 2}" width="${g}" height="${g}" rx="${g / 2}" fill="${farbe}"/><rect class="lid" x="${x - g / 2}" y="${y - g / 2}" width="${g}" height="${g}" rx="${g / 2}" fill="${farbe}"/>`;
+const augen = (x, y, r = 6) => `<circle cx="${-x}" cy="${y}" r="${r}" fill="${AUGE}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${AUGE}"/>`;
+const wangen = (x, y) => `<circle cx="${-x}" cy="${y}" r="7" fill="${ROSA}" opacity=".7"/><circle cx="${x}" cy="${y}" r="7" fill="${ROSA}" opacity=".7"/>`;
+
+FIG.katze = () => `<g class="atmen"><path d="M36 -20 Q104 -18 100 -84 Q98 -104 86 -98 Q92 -44 38 -44Z" fill="#f08a4b"/><path d="M88 -98 q10 -8 12 6 q-6 -4 -12 2z" fill="#c96a2e"/>
+    <ellipse cx="0" cy="-52" rx="46" ry="52" fill="#f08a4b"/><ellipse cx="0" cy="-44" rx="26" ry="36" fill="#fce6d2"/>
+    <g fill="none" stroke="#c96a2e" stroke-width="5" stroke-linecap="round"><path d="M-42 -66 h14"/><path d="M-44 -46 h14"/><path d="M28 -66 h14"/><path d="M30 -46 h14"/></g>
+    <g class="kopf"><path d="M-40 -140 L-36 -186 L-8 -156Z M40 -140 L36 -186 L8 -156Z" fill="#f08a4b"/><path d="M-33 -150 L-31 -172 L-18 -156Z M33 -150 L31 -172 L18 -156Z" fill="${ROSA}"/>
+    <circle cx="0" cy="-122" r="42" fill="#f08a4b"/><g fill="none" stroke="#c96a2e" stroke-width="5" stroke-linecap="round"><path d="M0 -162 v12"/><path d="M-12 -159 v9"/><path d="M12 -159 v9"/></g>
+    <ellipse cx="0" cy="-108" rx="22" ry="15" fill="#fce6d2"/>${augen(16, -130)}${lider(16, -130, 14, '#f08a4b')}
+    <path d="M-5 -116 h10 l-5 6z" fill="#e98aa0"/><ellipse class="mund" cx="0" cy="-103" rx="6" ry="4" fill="#3b2416"/>
+    <g stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M-24 -108 l-22 -4"/><path d="M-24 -102 l-22 4"/><path d="M24 -108 l22 -4"/><path d="M24 -102 l22 4"/></g></g>
+    <ellipse cx="-22" cy="-4" rx="17" ry="9" fill="#fce6d2"/><ellipse cx="22" cy="-4" rx="17" ry="9" fill="#fce6d2"/></g>`;
+FIG.eichhoernchen = () => `<g class="atmen"><path d="M26 -14 Q96 -4 104 -76 Q108 -138 62 -150 Q34 -150 36 -122 Q70 -124 62 -78 Q56 -46 26 -44Z" fill="#a94f22"/><path d="M48 -132 Q70 -138 80 -112" fill="none" stroke="#c9713d" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="0" cy="-46" rx="40" ry="46" fill="#c4622d"/><ellipse cx="0" cy="-40" rx="23" ry="32" fill="#f6e2c8"/>
+    <ellipse cx="-34" cy="-56" rx="9" ry="17" transform="rotate(20 -34 -56)" fill="#a94f22"/><ellipse cx="34" cy="-56" rx="9" ry="17" transform="rotate(-20 34 -56)" fill="#a94f22"/>
+    <g class="kopf"><path d="M-30 -130 L-30 -170 L-10 -140Z M30 -130 L30 -170 L10 -140Z" fill="#a94f22"/>
+    <circle cx="0" cy="-108" r="36" fill="#c4622d"/><ellipse cx="0" cy="-94" rx="20" ry="14" fill="#f6e2c8"/>${augen(14, -114)}${lider(14, -114, 14, '#c4622d')}
+    <circle cx="0" cy="-101" r="4" fill="#3b2416"/><ellipse class="mund" cx="0" cy="-90" rx="6" ry="4" fill="#3b2416"/>${wangen(24, -96)}</g>
+    <ellipse cx="-20" cy="-4" rx="16" ry="8" fill="#a94f22"/><ellipse cx="20" cy="-4" rx="16" ry="8" fill="#a94f22"/></g>`;
+FIG.frosch = () => `<g class="atmen"><ellipse cx="-48" cy="-22" rx="22" ry="26" fill="#5fae3a"/><ellipse cx="48" cy="-22" rx="22" ry="26" fill="#5fae3a"/>
+    <ellipse cx="0" cy="-44" rx="54" ry="44" fill="#8fd14f"/><ellipse cx="0" cy="-36" rx="34" ry="30" fill="#e6f5b8"/>
+    <g class="kopf"><ellipse cx="0" cy="-90" rx="52" ry="32" fill="#8fd14f"/><circle cx="-26" cy="-120" r="19" fill="#8fd14f"/><circle cx="26" cy="-120" r="19" fill="#8fd14f"/>
+    <circle cx="-26" cy="-122" r="12" fill="#fff"/><circle cx="26" cy="-122" r="12" fill="#fff"/>${augen(26, -122, 6)}${lider(26, -122, 26, '#8fd14f')}
+    <path class="mund" d="M-30 -84 Q0 -66 30 -84" fill="none" stroke="#3f7f25" stroke-width="5" stroke-linecap="round"/>${wangen(38, -88)}</g>
+    <path d="M-66 -2 h36 M-66 -2 l-8 -6 M-66 -2 l-8 6 M66 -2 h-36 M66 -2 l8 -6 M66 -2 l8 6" stroke="#5fae3a" stroke-width="9" stroke-linecap="round"/></g>`;
+FIG.maus = () => `<g class="atmen"><path d="M28 -10 Q78 -6 70 -44 Q66 -60 80 -66" fill="none" stroke="#e7a9b6" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="0" cy="-36" rx="34" ry="36" fill="#b9b4b0"/><ellipse cx="0" cy="-30" rx="20" ry="25" fill="#efeae6"/>
+    <g class="kopf"><circle cx="-27" cy="-102" r="21" fill="#b9b4b0"/><circle cx="27" cy="-102" r="21" fill="#b9b4b0"/><circle cx="-27" cy="-102" r="12" fill="${ROSA}"/><circle cx="27" cy="-102" r="12" fill="${ROSA}"/>
+    <circle cx="0" cy="-76" r="30" fill="#b9b4b0"/><ellipse cx="0" cy="-66" rx="16" ry="12" fill="#efeae6"/>${augen(12, -82, 5)}${lider(12, -82, 12, '#b9b4b0')}
+    <circle cx="0" cy="-72" r="4" fill="#e98aa0"/><ellipse class="mund" cx="0" cy="-62" rx="5" ry="3.5" fill="#3b2416"/>
+    <g stroke="#8f8a86" stroke-width="2" stroke-linecap="round"><path d="M-16 -68 l-18 -3"/><path d="M-16 -64 l-18 4"/><path d="M16 -68 l18 -3"/><path d="M16 -64 l18 4"/></g></g>
+    <ellipse cx="-16" cy="-3" rx="13" ry="7" fill="#e7a9b6"/><ellipse cx="16" cy="-3" rx="13" ry="7" fill="#e7a9b6"/></g>`;
+
 // Dieselben Figuren von hinten: Was über der Zeichnung liegt, deckt Gesicht und Bauch zu. So stehen sie, wenn
 // sie in dieselbe Richtung schauen wie der Spieler, zum Beispiel auf den Wegweiser. Dann ist ihr Links auch
 // sein Links.
@@ -85,6 +121,16 @@ export const RUECKEN = {
   dino: () => `<ellipse cx="0" cy="-58" rx="56" ry="60" fill="#5cbf5a"/><ellipse cx="0" cy="-146" rx="52" ry="46" fill="#5cbf5a"/>
     <ellipse cx="-52" cy="-62" rx="12" ry="22" transform="rotate(18 -52 -62)" fill="#4aa84d"/><ellipse cx="52" cy="-62" rx="12" ry="22" transform="rotate(-18 52 -62)" fill="#4aa84d"/>
     <g fill="#ff7a2f" stroke="#c9561a" stroke-width="3" stroke-linejoin="round"><path d="M-12 -150 L0 -176 L12 -150Z"/><path d="M-12 -112 L0 -138 L12 -112Z"/><path d="M-12 -74 L0 -100 L12 -74Z"/><path d="M-10 -40 L0 -62 L10 -40Z"/></g>`,
+  katze: () => `<path d="M36 -20 Q104 -18 100 -84 Q98 -104 86 -98 Q92 -44 38 -44Z" fill="#f08a4b"/><ellipse cx="0" cy="-52" rx="46" ry="52" fill="#f08a4b"/><circle cx="0" cy="-122" r="42" fill="#f08a4b"/>
+    <path d="M-40 -140 L-36 -186 L-8 -156Z M40 -140 L36 -186 L8 -156Z" fill="#f08a4b"/>
+    <g fill="none" stroke="#c96a2e" stroke-width="5" stroke-linecap="round"><path d="M-14 -150 v16"/><path d="M0 -154 v20"/><path d="M14 -150 v16"/><path d="M-20 -78 h40"/><path d="M-24 -56 h48"/><path d="M-20 -34 h40"/></g>`,
+  eichhoernchen: () => `<ellipse cx="0" cy="-46" rx="40" ry="46" fill="#c4622d"/><circle cx="0" cy="-108" r="36" fill="#c4622d"/><path d="M-30 -130 L-30 -170 L-10 -140Z M30 -130 L30 -170 L10 -140Z" fill="#a94f22"/>
+    <path d="M-10 -6 Q-34 -40 -22 -90 Q-10 -128 14 -118 Q30 -108 22 -84 Q8 -86 10 -56 Q12 -28 24 -6Z" fill="#a94f22"/><path d="M-8 -84 Q0 -104 12 -100" fill="none" stroke="#c9713d" stroke-width="6" stroke-linecap="round"/>`,
+  frosch: () => `<ellipse cx="-48" cy="-22" rx="22" ry="26" fill="#5fae3a"/><ellipse cx="48" cy="-22" rx="22" ry="26" fill="#5fae3a"/><ellipse cx="0" cy="-44" rx="54" ry="44" fill="#8fd14f"/>
+    <ellipse cx="0" cy="-90" rx="52" ry="32" fill="#8fd14f"/><circle cx="-26" cy="-120" r="19" fill="#8fd14f"/><circle cx="26" cy="-120" r="19" fill="#8fd14f"/>
+    <g fill="#5fae3a"><circle cx="-18" cy="-60" r="7"/><circle cx="14" cy="-70" r="6"/><circle cx="4" cy="-38" r="8"/><circle cx="-24" cy="-30" r="5"/><circle cx="26" cy="-40" r="5"/></g>`,
+  maus: () => `<ellipse cx="0" cy="-36" rx="34" ry="36" fill="#b9b4b0"/><circle cx="-27" cy="-102" r="21" fill="#b9b4b0"/><circle cx="27" cy="-102" r="21" fill="#b9b4b0"/><circle cx="0" cy="-76" r="30" fill="#b9b4b0"/>
+    <path d="M0 -8 Q40 0 40 -34 Q40 -52 54 -58" fill="none" stroke="#e7a9b6" stroke-width="5" stroke-linecap="round"/>`,
 };
 
 export const FIGUREN = Object.keys(FIG);
@@ -92,10 +138,17 @@ if (FIGUREN.some((f) => !RUECKEN[f])) throw new Error('Jede Figur braucht auch e
 if (FIGUREN.some((f) => !STIMMEN[f])) throw new Error('Jede Figur braucht eine Stimme in js/stimmen.js.');
 
 // Wo der Kopf sitzt (für den Stempel) und wie hoch die Figur ist (für Blasen), in Einheiten der Zeichnung.
-export const KOPF_Y = { eule: 168, dino: 146, hase: 128, baer: 140, igel: 64, fuchs: 132 };
-export const KOPF_H = { eule: 250, dino: 232, hase: 150, baer: 175, igel: 100, fuchs: 160 };
+export const KOPF_Y = mitSpieler({ eule: 168, dino: 146, hase: 128, baer: 140, igel: 64, fuchs: 132, katze: 124, eichhoernchen: 108, frosch: 100, maus: 80 });
+export const KOPF_H = mitSpieler({ eule: 250, dino: 232, hase: 150, baer: 175, igel: 100, fuchs: 160, katze: 170, eichhoernchen: 150, frosch: 140, maus: 124 });
 // Halbe Breite des Körpers, für Tippflächen und Ringe.
-export const BREITE = { eule: 92, dino: 60, hase: 52, baer: 62, igel: 80, fuchs: 60 };
+export const BREITE = mitSpieler({ eule: 92, dino: 60, hase: 52, baer: 62, igel: 80, fuchs: 60, katze: 50, eichhoernchen: 46, frosch: 66, maus: 40 });
+// Wie hoch die Zeichnung wirklich ist, mit Ohren und Stacheln.
+const GEZEICHNET = { baer: 197, dino: 232, fuchs: 204, hase: 252, katze: 186, eichhoernchen: 170, igel: 156, frosch: 140, maus: 124 };
+// Der Maßstab je Tier: So stehen sie in der Reihe ihrer Größe aus dem Profil, der Bär am größten, die Maus am
+// kleinsten. Eine Kulisse nimmt ihren eigenen Maßstab mal diesen. Die Eule bleibt, wie sie war.
+export const MASSSTAB = mitSpieler({ eule: 0.8, ...Object.fromEntries(Object.entries(TIERE).map(([t, p]) => [t, p.hoehe / GEZEICHNET[t]])) });
+mitSpieler(FIG);
+mitSpieler(RUECKEN);
 
 // Das Gesicht im Kreis. Der Ausschnitt braucht <clipPath id="kreis"> in der Szene (js/quer/buehne.js).
 export const stempel = (wer) => `<g clip-path="url(#kreis)"><circle r="27" fill="#f3ece0"/><g transform="scale(${wer === 'eule' ? 0.3 : 0.36}) translate(0 ${KOPF_Y[wer]})">${FIG[wer]()}</g></g><circle r="27" fill="none" stroke="#e7d6b8" stroke-width="3"/>`;

@@ -9,6 +9,9 @@ import { kreuzungsstelle } from './kulissen/kreuzung.js';
 import { teichstelle } from './kulissen/teich.js';
 import { bachstelle } from './kulissen/bach.js';
 import { leererStand } from '../lernstand.js';
+import { SPIELER, TIERE, WAHL, besetze } from '../besetzung.js';
+import { FIG } from './figuren.js';
+import { gross } from '../sprache.js';
 import { ladeNeubau, speichereNeubau } from '../speicher.js';
 import { nachAlter } from '../einstufung.js';
 import { inhalt } from '../../inhalt/index.js';
@@ -29,6 +32,9 @@ export const NAME_LAENGE = 20;
 export function sauberName(text) {
   return String(text ?? '').replace(/[^\p{L}\- ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, NAME_LAENGE).trim();
 }
+
+// Die neun Tiere zur Wahl als Bildknöpfe. Die Eule steht nicht dabei: Sie führt.
+const tierwahl = (gewaehlt) => `<div class="wahl tiere" data-art="tier">${WAHL.map((t) => `<button type="button" data-wert="${t}" aria-pressed="${t === gewaehlt}" aria-label="${gross(TIERE[t].name[0].split(' ')[1])}"><svg viewBox="-110 -256 220 262">${FIG[t]()}</svg></button>`).join('')}</div>`;
 
 const zeichen = (pfade, breite = 2.4) => `<svg viewBox="0 0 24 24" fill="none" stroke="#5a3a22" stroke-width="${breite}" stroke-linecap="round" stroke-linejoin="round">${pfade}</svg>`;
 
@@ -120,13 +126,14 @@ export class Rahmen {
   // Das Ruhebild hinter dem Start: die Wiese mit Eule und Spieler.
   ruhebild() {
     const b = this.buehne;
+    if (this.profil) besetze(this.profil.stand.profil.figur);
     if (this.s.quer === 'picknick') return b.zeigeStation(picknickstelle());
     if (TEICH[this.s.quer]) return b.zeigeStation(teichstelle(null, this.s.quer === 'T2' ? 'graben' : 'teich'));
     if (BACH[this.s.quer]) return b.zeigeStation(bachstelle());
     if (!this.s.quer) return b.zeigeStation(kreuzungsstelle());
     b.zeigeStation(wiese);
     b.setzeFigur('eule', 'eule');
-    b.setzeFigur('dino', 'spieler');
+    b.setzeFigur(SPIELER, 'spieler');
     for (const art of Object.keys(wiese.TABLETTS)) b.stelleVorrat(art, 0);
     b.stelleVorrat('keks', 0);
   }
@@ -142,19 +149,20 @@ export class Rahmen {
       start.querySelector('#anderes').onclick = () => this.zeigeStart(true);
       return;
     }
-    const wahl = { alter: 4, minuten: this.daten.einstellungen.minuten };
+    const wahl = { alter: 4, minuten: this.daten.einstellungen.minuten, tier: 'dino' };
     const knoepfe = (art, werte, text) => `<div class="wahl" data-art="${art}">${werte.map((w) => `<button type="button" data-wert="${w}" aria-pressed="${w === wahl[art]}">${text(w)}</button>`).join('')}</div>`;
     start.innerHTML = `<form class="tafel" autocomplete="off"><h1>Eulentour</h1><p>Für Eltern: Wie heißt das Kind? Die Eule spricht es mit Namen an.</p>
       <label for="name">Name des Kindes</label><input id="name" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false">
       <div class="zweispaltig"><div><span class="frage">Alter</span>${knoepfe('alter', ALTER, (w) => w)}</div>
       <div><span class="frage">Spielzeit in Minuten</span>${knoepfe('minuten', MINUTEN, (w) => w)}</div></div>
+      <span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}
       <button class="gross" id="los" disabled>Los geht’s</button></form>`;
     const feld = start.querySelector('#name'), los = start.querySelector('#los');
     feld.oninput = () => { los.disabled = !sauberName(feld.value); };
     for (const k of start.querySelectorAll('.wahl button')) {
       k.onclick = () => {
         const art = k.parentElement.dataset.art;
-        wahl[art] = Number(k.dataset.wert);
+        wahl[art] = art === 'tier' ? k.dataset.wert : Number(k.dataset.wert);
         for (const g of k.parentElement.children) g.setAttribute('aria-pressed', String(g === k));
       };
     }
@@ -162,14 +170,14 @@ export class Rahmen {
       e.preventDefault();
       const name = sauberName(feld.value);
       if (!name) return; // ohne Namen kein Start
-      this.legeAn(name, wahl.alter, wahl.minuten);
+      this.legeAn(name, wahl.alter, wahl.minuten, wahl.tier);
       this.beginne();
     };
   }
 
   // Ein neues Kind: leerer Lernstand der Version 3, eingestuft nach dem Alter. Es gibt ein Kind je Gerät.
-  legeAn(name, alter, minuten, heute = new Date()) {
-    const stand = leererStand(name, { alter, angelegt: heute.toISOString().slice(0, 10) });
+  legeAn(name, alter, minuten, tier = 'dino', heute = new Date()) {
+    const stand = leererStand(name, { alter, tier, angelegt: heute.toISOString().slice(0, 10) });
     nachAlter(inhalt, stand, alter);
     this.daten.profile = [{ stand }];
     this.daten.einstellungen.minuten = minuten;
@@ -179,6 +187,7 @@ export class Rahmen {
 
   beginne() {
     this.$('#start').hidden = true;
+    besetze(this.profil.stand.profil.figur);
     this.sprecher.wecke();
     this.laeuft = true;
     // Bis der ganze Tag gebaut ist (Paket Q5), spielt ?quer=<Vorhaben> einen einzelnen Besuch.
@@ -225,8 +234,8 @@ export class Rahmen {
     const stand = this.profil.stand;
     for (this.besuche = 0; this.laeuft; this.besuche += 1) {
       const tag = neuerTag(stand, Date.now(), this.zufall);
-      const allein = this.s.ohneGast || (!this.s.gaeste && this.zufall() < 0.25);
-      const gaeste = allein ? [] : [tag.gaeste[0] ?? 'hase'];
+      const allein = this.s.ohneGast || (!this.s.gaeste && !this.s.gast && this.zufall() < 0.25);
+      const gaeste = allein ? [] : this.gast(tag);
       // Die Auswahl der Welt sagt, welche Schritte heute dran sind; Teil 6 zieht die passenden Gespräche vor.
       const gebaut = new Set([...GEBAUT, PICKNICK.id]);
       const r = rollen(inhalt, stand, tag, PICKNICK, { zufall: this.zufall, gebaut });
@@ -247,7 +256,7 @@ export class Rahmen {
     const vorhaben = inhalt.vorhaben[id], stand = this.profil.stand;
     for (this.besuche = 0; this.laeuft; this.besuche += 1) {
       const tag = neuerTag(stand, Date.now(), this.zufall), gebaut = new Set([...GEBAUT, id]);
-      const gaeste = this.s.ohneGast || (!this.s.gaeste && this.zufall() < 0.25) ? [] : [tag.gaeste[0] ?? 'hase'];
+      const gaeste = this.s.ohneGast || (!this.s.gaeste && !this.s.gast && this.zufall() < 0.25) ? [] : this.gast(tag);
       const r = this.rollenFuer(vorhaben, stand, tag, gebaut);
       this.ergebnis = await spieleVorhaben({
         inhalt, stand, tag, vorhaben, rollen: r, lauf: { anlass: 0, gaeste }, buehne: this.buehne, skript: sk, rahmen,
@@ -258,6 +267,12 @@ export class Rahmen {
       this.buehne.raeumeAntworten();
     }
     this.laeuft = false;
+  }
+
+  // Der Gast eines einzelnen Besuchs. ?gast=frosch legt ihn zum Ausprobieren fest.
+  gast(tag) {
+    const fest = this.s.gast;
+    return TIERE[fest] && fest !== this.profil.stand.profil.figur ? [fest] : tag.gaeste.slice(0, 1);
   }
 
   // Die Rollen eines Besuchs: wie im ganzen Spiel aus dem Lernstand. Mit ?stelle=P1.becher&frage=Z8·Pr
@@ -283,7 +298,7 @@ export class Rahmen {
       const tag = neuerTag(stand, Date.now(), this.zufall);
       const r = this.rollenFuer(vorhaben, stand, tag);
       // ?gaeste=2 zum Ausprobieren: so viele Gäste, und der Zahlenraum reicht dafür.
-      const mehr = this.s.gaeste ? ['hase', 'baer', 'igel', 'fuchs'].filter((g) => !tag.gaeste.includes(g)) : [];
+      const mehr = this.s.gaeste ? WAHL.filter((g) => g !== stand.profil.figur && !tag.gaeste.includes(g)) : [];
       const gaeste = this.s.gaeste ? [...tag.gaeste, ...mehr].slice(0, this.s.gaeste) : tag.gaeste;
       const lauf = { anlass: Math.floor(this.zufall() * (vorhaben.anlass?.length ?? 1)), gaeste, raum: Math.max(r.raum, this.s.gaeste ? gaeste.length + 2 : 0) };
       this.ergebnis = await spieleVorhaben({
@@ -299,15 +314,30 @@ export class Rahmen {
 
   // ---------- Eltern-Blick
 
+  // Die Eltern wählen ein anderes Tier. Der Lernstand bleibt. War das Tier heute Gast, kommt heute keiner mehr mit.
+  waehleTier(tier) {
+    const stand = this.profil.stand;
+    if (!TIERE[tier] || tier === stand.profil.figur) return;
+    stand.profil.figur = tier;
+    besetze(tier);
+    if (stand.tag?.gaeste) stand.tag.gaeste = stand.tag.gaeste.filter((g) => g !== tier);
+    this.sichere();
+  }
+
   zeigeEltern() {
     const e = this.$('#eltern'), p = this.profil?.stand.profil;
     e.hidden = false;
     e.innerHTML = `<button class="papier zu" id="elternZu" aria-label="Schließen">${zeichen('<path d="M6 6l12 12M18 6L6 18"/>', 2.6)}</button>
       <h2>Eltern-Blick</h2><p class="leise">Das Kind sieht davon nichts.</p>
-      ${p ? `<table><tr><th>Name</th><td>${p.name}</td></tr><tr><th>Alter</th><td>${p.alter} Jahre</td></tr><tr><th>Spielzeit</th><td>${this.daten.einstellungen.minuten} Minuten</td></tr></table>
-      <h3>Neu beginnen</h3><p class="leise">Ein neues Kind beginnt mit einem leeren Lernstand. Der bisherige wird gelöscht.</p><button class="klein" id="neuesKind">Neues Kind anlegen</button>` : '<p>Noch kein Kind angelegt.</p>'}
+      ${p ? `<table><tr><th>Name</th><td>${p.name}</td></tr><tr><th>Alter</th><td>${p.alter} Jahre</td></tr><tr><th>Tier</th><td>${gross(TIERE[p.figur].name[0].split(' ')[1])}</td></tr><tr><th>Spielzeit</th><td>${this.daten.einstellungen.minuten} Minuten</td></tr></table>
+      <h3>Neu beginnen</h3><p class="leise">Ein neues Kind beginnt mit einem leeren Lernstand. Der bisherige wird gelöscht.</p><button class="klein" id="neuesKind">Neues Kind anlegen</button>
+      <h3>Anderes Tier</h3><p class="leise">Das neue Tier gilt ab dem nächsten Besuch einer Station.</p>${tierwahl(p.figur)}` : '<p>Noch kein Kind angelegt.</p>'}
       <h3>Schaukasten</h3><p class="leise">Alle Figuren, Stimmen, Dinge und Knöpfe zum Ansehen und Anhören.</p><a href="?quer=buehne">Schaukasten öffnen</a>`;
     e.querySelector('#elternZu').onclick = () => { e.hidden = true; };
+    for (const k of e.querySelectorAll('.tiere button')) k.onclick = () => {
+      this.waehleTier(k.dataset.wert);
+      this.zeigeEltern();
+    };
     const neu = e.querySelector('#neuesKind');
     if (neu) neu.onclick = () => {
       e.hidden = true;

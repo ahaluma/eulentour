@@ -255,7 +255,7 @@ test('Der Tag im Neubau hat höchstens einen Gast aus den Figuren des Neubaus, u
     for (const g of d.gaeste) gaeste.add(g);
     assert.deepEqual(tagFuerNeubau(stand, jetzt + 3600000, zufallMit(saat + 1)).gaeste, d.gaeste);
   }
-  assert.deepEqual([...gaeste].sort(), ['baer', 'fuchs', 'hase', 'igel']);
+  assert.deepEqual([...gaeste].sort(), ['baer', 'frosch', 'fuchs', 'hase', 'igel', 'maus']); // der Dino klingt wie Katze und Eichhörnchen
   assert.ok(ohne > 25 && ohne < 80, String(ohne));
   assert.deepEqual([...GEBAUT_TAG].sort(), ['K1', 'PK', 'T1', 'T2']);
 });

@@ -1,11 +1,15 @@
 // Tageszustand und Weltzustand der neuen Welt (docs/umsetzung.md 5.4). Rein: kein DOM, kein Speicher.
 // stand.tag gilt für einen Kalendertag, stand.welt bleibt über Tage (angelegt in js/lernstand.js).
-import { tagVon, neueWelt, istOffen, VERSION_NEUBAU, SPIELER } from './lernstand.js';
-import { GAESTE, GAESTE_NEUBAU } from './geschichte.js';
+import { tagVon, neueWelt, istOffen, VERSION_NEUBAU } from './lernstand.js';
+import { WAHL } from './besetzung.js';
+import { STIMMEN, klingtAnders } from './stimmen.js';
+import { GAESTE } from './geschichte.js';
 
 export const FIGUREN = Object.keys(GAESTE);
-// Der Neubau (docs/neubau.md, Abschnitt 7): Der Spieler ist der Dino, Gäste sind Hase, Bär, Igel und Fuchs.
-export const FIGUREN_NEUBAU = [SPIELER, ...Object.keys(GAESTE_NEUBAU)];
+// Der Neubau (docs/tierprofile.md): neun Tiere. Eines ist der Spieler, die anderen acht kommen als Gast.
+export const FIGUREN_NEUBAU = WAHL;
+// Wer mit dem Spieler mitkommen kann: jedes andere Tier, dessen Stimme sich in der Tonhöhe klar von seiner abhebt.
+export const gaesteNeubau = (spieler) => WAHL.filter((t) => t !== spieler && (!STIMMEN[spieler] || klingtAnders(t, spieler)));
 export const MAX_GAESTE = 4;
 const KIND_WAHLEN = 10;
 
@@ -28,7 +32,7 @@ export function gaesteFuer(raum, figurId, zufall = Math.random, figuren = FIGURE
 // Ein neuer Tag beginnt an der Kreuzung. raum: der Zahlenraum, in dem das Kind gerade lernt; er
 // bestimmt, wie viele Gäste kommen. Das Kind wählt den ersten Weg (Konzept 5).
 export function neuerTag(stand, jetzt, zufall = Math.random, raum = 5) {
-  const figuren = stand.version === VERSION_NEUBAU ? FIGUREN_NEUBAU : FIGUREN;
+  const figuren = stand.version === VERSION_NEUBAU ? gaesteNeubau(stand.profil?.figur) : FIGUREN;
   const gaeste = gaesteFuer(raum, stand.profil?.figur, zufall, figuren);
   stand.welt ??= neueWelt();
   stand.tag = {

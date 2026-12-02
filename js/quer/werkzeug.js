@@ -19,7 +19,7 @@ export function schalter(suche = '') {
   return {
     quer: p.get('quer'), schnell, tempo: schnell ? 0.03 : 1, stumm: p.has('stumm'), geduld: p.has('geduld'),
     seed: Number(p.get('seed')) || null,
-    stelle: p.get('stelle'), frage: p.get('frage'), gaeste: Number(p.get('gaeste')) || null, ohneGast: p.get('gaeste') === '0',
+    stelle: p.get('stelle'), frage: p.get('frage'), gaeste: Number(p.get('gaeste')) || null, ohneGast: p.get('gaeste') === '0', gast: p.get('gast'),
   };
 }
 
