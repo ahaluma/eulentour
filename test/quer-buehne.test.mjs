@@ -83,7 +83,7 @@ test('Passt, passt nicht und weiter: rund, gleich groß, in den Farben des bishe
   assert.match(weiter, /stroke-width="20"/, 'der Pfeil ist 20 breit');
   assert.equal(D.DAUMEN_ABSTAND, 2.6);
   const css = lies('css/quer.css');
-  assert.match(css, /--knopf:clamp\(84px,22vh,124px\)/);
+  assert.match(css, /--knopf:clamp\(96px,26vh,144px\)/);
   assert.match(css, /\.kreis\+\.kreis\{margin-left:calc\(var\(--knopf\)\*\.3 - /, 'Mittelpunkte im Abstand 2,6 Radien');
 });
 

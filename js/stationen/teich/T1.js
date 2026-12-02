@@ -9,7 +9,7 @@ import { teichstelle } from '../../quer/kulissen/teich.js';
 import { inhalt } from '../../../inhalt/index.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
-import { S, Z, aus, neueLage, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, teil } from './szene.js';
+import { S, Z, aus, neueLage, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, gleichzeitig, alleGehen, teil } from './szene.js';
 import { reihe, brote, legeBrot, fuettere, hungrig } from './enten.js';
 import { zuschauen, waehleEreignisse } from './ereignisse.js';
 
@@ -25,9 +25,7 @@ const ENTEN = { 3: [2, 3], 5: [3, 5], 10: [5, 8], 20: [6, 9] };
 
 async function ankommen(k, lage) {
   const { b } = k, t = lage.t, f = t.fassung.ankommen, G = gastOder(k, f === 'A' ? S : 'eule');
-  await b.fliegeZu('eule', 'ufer:0');
-  await b.geheZu(S, 'ufer:1');
-  if (t.gast) await b.geheZu(t.gast, 'ufer:2');
+  await alleGehen(k, (w, i) => `ufer:${i}`);
   const tuete = async () => {
     await b.lege(t.korb, 'korb');
     t.tuete = await b.hole('tuete', 'korb');
@@ -155,7 +153,7 @@ async function fuettern(k, lage) {
     await b.schaue(S, 'brotbrett');
     await sagt(k, S, rest.length === 1 ? 'fuettern.uebrig1' : 'fuettern.uebrigN');
     await sagt(k, 'eule', 'fuettern.aufheben');
-    for (const d of rest) await b.packe(d, 'tuete');
+    await gleichzeitig(k, rest, (d) => b.packe(d, 'tuete'));
     t.brot.fill(null);
     t.rest = true;
   } else if (!t.geholt) {
@@ -211,8 +209,7 @@ export async function weiter(k, lage) {
     await sagt(k, 'eule', 'weiter.C2');
   }
   const raus = lage.raus ?? 'rechts';
-  await b.fliegeZu('eule', raus);
-  for (const w of t.da.slice(1)) await b.geheZu(w, raus);
+  await alleGehen(k, raus);
   t.da = [];
 }
 

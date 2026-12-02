@@ -5,6 +5,7 @@ import { gross, zahl } from '../../sprache.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import { wertung } from '../picknick/gespraech.js';
 import { waehleFassung as waehle } from '../picknick/besuch.js';
+import { zugleich } from '../../skript/zugleich.js';
 
 export const S = SPIELER;
 export const Z = (n) => gross(zahl(n) ?? String(n));
@@ -83,5 +84,13 @@ export async function frage(k, q) {
 // Gehört der Schritt heute dem Spieler, und ist noch eine Frage frei? Höchstens drei Fragen je Besuch.
 export const FRAGEN_MAX = 3;
 export const fragtSpieler = (k, schritt) => k.lage.t.kind.has(schritt) && k.lage.t.gefragt < FRAGEN_MAX;
+
+// Mehrere tun etwas zur selben Zeit (js/skript/zugleich.js): b.packe, b.geheZu und Ähnliches, nie ein Satz.
+export const gleichzeitig = (k, liste, tu, versatz) => zugleich(k.b, liste, tu, versatz);
+// Alle gehen zur selben Zeit los: Die Eule fliegt, die anderen laufen. wohin: ein Ort oder (wer, i) => Ort.
+export const alleGehen = (k, wohin, wer = k.lage.t.da) => zugleich(k.b, wer, (w, i) => {
+  const o = typeof wohin === 'function' ? wohin(w, i) : wohin;
+  return o == null ? null : w === 'eule' ? k.b.fliegeZu(w, o) : k.b.geheZu(w, o);
+});
 
 export const teil = (id, gespraech) => ({ id, zeilen: [{ nr: 1, gespraech }] });

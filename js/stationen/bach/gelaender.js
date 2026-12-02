@@ -10,7 +10,7 @@
 import { latte, teile } from '../../quer/bachdinge.js';
 import { werteAntwort } from '../picknick/teile/fragen.js';
 import { dreiKarten } from '../picknick/gespraech.js';
-import { S, Z, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, fragtSpieler, rolle, eulelegt, farbwort, ordnung, KOPF } from './szene.js';
+import { S, Z, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, fragtSpieler, rolle, eulelegt, farbwort, ordnung, KOPF, gleichzeitig } from './szene.js';
 
 export const FASSUNGEN = ['nachlegen', 'fortsetzen', 'luecke', 'material', 'kern', 'formen', 'zusammen', 'drehen', 'punkte'];
 const FARBIG = new Set(['nachlegen', 'fortsetzen', 'luecke', 'material', 'kern']);
@@ -344,7 +344,7 @@ async function kern(k) {
   await b.raeumeAntworten();
   const passt = marken.size === n && [...marken.keys()].every((i) => i < n);
   if (selbst) werteAntwort(k, zaehltFuer(k, 'W1.kern', 5), passt);
-  for (const m of marken.values()) await b.packe(m, 'an:gelaender', { ms: 200 });
+  await gleichzeitig(k, [...marken.values()], (m) => b.packe(m, 'an:gelaender', { ms: 200 }));
   await schautAuf(k);
   for (let i = 0; i < n; i += 1) await b.zeigeTipp(t.latten[i], 450);
   const w = g.kern.map((c) => farbwort(g.farben[c]));

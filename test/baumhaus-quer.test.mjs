@@ -208,7 +208,7 @@ test('Perlen verstecken: zwei Runden; wer es trifft, bekommt einen Stern; die Eu
     let getippt = 0;
     const klug = (m, a, lage, b) => {
       if (m === 'karten') { getippt = 0; return kette - da(b, 'perle').length; }
-      if (m === 'tippe') { getippt += 1; return getippt <= 2 ? a[0][0] : null; }
+      if (m === 'ziehe') { getippt += 1; return getippt <= 2 ? { ding: a[0][0], ziel: a[1][0], ort: null } : null; }
       return m === 'daumen' ? true : null;
     };
     const x = await besuch('B1', { saat, antwort: saat % 4 ? klug : stumm, lage: { spiel: 'perlen', kistenWie: 'ohne', regalWie: 'ohne', kette } });

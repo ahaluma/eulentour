@@ -5,9 +5,9 @@ import { SPIELER } from '../../lernstand.js';
 import { waehleFassung as waehle } from '../picknick/besuch.js';
 import { hoere } from '../picknick/teile/fragen.js';
 import { dreiKarten } from '../picknick/gespraech.js';
-import { sagt, alleSchauen, schautAuf } from '../teich/szene.js';
+import { sagt, alleSchauen, schautAuf, gleichzeitig } from '../teich/szene.js';
 
-export { S, Z, z, aus, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil } from '../teich/szene.js';
+export { S, Z, z, aus, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, gleichzeitig, alleGehen, FRAGEN_MAX, teil } from '../teich/szene.js';
 export { mische, kinderFuer } from '../spielplatz/szene.js';
 
 // Was das Spiel sich über das Zuhause merkt.
@@ -36,24 +36,27 @@ export const geh = (k, wer, wohin) => (wer === 'eule' ? k.b.fliegeZu('eule', woh
 // Die Haustür zeigt nach draußen, die Zimmertür in den Flur (t.flur).
 const tuer = (k, offen) => k.b.wandle(k.lage.t.tuer, 'tuer', { i: offen ? (k.lage.t.flur ? 2 : 1) : 0 });
 
+const DURCH_TUER_MS = 700;
+
 // Die Tür geht auf. Wer kommt, steht erst in der Tür und geht dann an seinen Ort. wohin: (Figur) => Ort.
 export async function kommHerein(k, wer, wohin) {
   await tuer(k, true);
-  for (const w of wer) {
+  // Durch die Tür passt immer nur einer: Der Nächste kommt, wenn der vorige ein paar Schritte weiter ist.
+  await gleichzeitig(k, wer, async (w) => {
     await k.b.gleite(w, 'tuer', { ms: 1 });
     await geh(k, w, wohin(w));
-  }
+  }, DURCH_TUER_MS);
   await tuer(k, false);
 }
 
 // Wer geht, geht zur Tür und hinaus.
 export async function geheHinaus(k, wer) {
   await tuer(k, true);
-  for (const w of wer) {
+  await gleichzeitig(k, wer, async (w) => {
     await geh(k, w, 'vor:tuer');
     await k.b.gleite(w, 'tuer', { ms: 350 });
     await k.b.gleite(w, 'draussen', { ms: 1 });
-  }
+  }, DURCH_TUER_MS);
   await tuer(k, false);
 }
 

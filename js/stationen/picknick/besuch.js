@@ -13,7 +13,6 @@ export const FASSUNGEN = {
 };
 // So groß liegt ein Stück auf seinem Platz, und so lange wartet ein Handgriff auf den Spieler.
 export const STUECK = 1.7;
-export const GRIFF_MS = 5000;
 
 const aus = (liste, zufall) => liste[Math.min(liste.length - 1, Math.floor(zufall() * liste.length))];
 
@@ -115,15 +114,6 @@ export function einigenErlaubt(lage, heute = lage.pk.heute) {
 }
 
 // ---------- Handgriffe an Dingen. Jeder ändert Bühne und Lage zusammen.
-
-// Ein Handgriff des Spielers: Das Kind tippt das Ziel an. Tippt es daneben, wartet das Spiel noch einmal.
-// Nach fünf Sekunden ohne Tipp geht es von allein weiter. Gewertet wird nichts.
-export async function griff(b, ziel) {
-  for (let i = 0; i < 4; i += 1) {
-    const r = await b.tippe([ziel], { ms: GRIFF_MS });
-    if (!r?.daneben && !r?.figur) return;
-  }
-}
 
 // Ein Stück wandert auf den nächsten freien Platz: 'tablett' oder der Teller einer Figur.
 export async function legeStueck(b, lage, d, wo) {

@@ -5,9 +5,9 @@ import { SPIELER } from '../../lernstand.js';
 import { waehleFassung as waehle } from '../picknick/besuch.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import { baumhausstelle } from '../../quer/kulissen/baumhaus.js';
-import { sagt, schautAuf } from '../teich/szene.js';
+import { sagt, schautAuf, gleichzeitig } from '../teich/szene.js';
 
-export { S, Z, z, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil } from '../teich/szene.js';
+export { S, Z, z, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, gleichzeitig, alleGehen, FRAGEN_MAX, teil } from '../teich/szene.js';
 export { mische } from '../spielplatz/szene.js';
 
 // Die drei Spiele in der Reihenfolge ihrer Kisten.
@@ -43,11 +43,10 @@ export async function baue(b) {
 // Die Eule fliegt durch das Fenster herein, der Spieler klettert die Leiter herauf.
 export async function hinauf(k) {
   const { b } = k, t = k.lage.t;
-  await b.gleite('eule', 'fenster', { ms: 1 });
-  await b.fliegeZu('eule', 'steh:0');
-  await b.gleite(SPIELER, 'luke:unten', { ms: 1 });
-  await b.gleite(SPIELER, 'luke', { ms: 900 });
-  await b.geheZu(SPIELER, 'steh:1');
+  await Promise.all([
+    (async () => { await b.gleite('eule', 'fenster', { ms: 1 }); await b.fliegeZu('eule', 'steh:0'); })(),
+    (async () => { await b.gleite(SPIELER, 'luke:unten', { ms: 1 }); await b.gleite(SPIELER, 'luke', { ms: 900 }); await b.geheZu(SPIELER, 'steh:1'); })(),
+  ]);
   if (t.fassung.hinauf === 'A') {
     await sagt(k, 'eule', 'an.A1');
     await sagt(k, SPIELER, 'an.A2');
@@ -70,7 +69,7 @@ export async function holeKiste(k, spiel) {
 // Alles, was vom Spiel noch daliegt, kommt in seine Kiste, und die Kiste kommt zurück ins Regal.
 export async function raeumeWeg(k, dinge) {
   const { b } = k, t = k.lage.t;
-  for (const d of dinge) await b.packe(d, 'kiste', { ms: 90 });
+  await gleichzeitig(k, dinge, (d) => b.packe(d, 'kiste', { ms: 300 }), 50);
   await b.schiebe(t.kiste, `fach:${SPIELE.indexOf(t.spiel)}`, { ms: 700, bogen: 60 });
   t.weg = true;
 }
@@ -87,9 +86,10 @@ export async function abschied(k) {
     await sagt(k, 'eule', 'ab.B2');
   }
   await b.geste(SPIELER, 'winken');
-  await b.geheZu(SPIELER, 'luke');
-  await b.gleite(SPIELER, 'luke:unten', { ms: 900 });
-  await b.fliegeZu('eule', 'platz:hinter');
+  await Promise.all([
+    (async () => { await b.geheZu(SPIELER, 'luke'); await b.gleite(SPIELER, 'luke:unten', { ms: 900 }); })(),
+    b.fliegeZu('eule', 'platz:hinter'),
+  ]);
   await b.geste('eule', 'gaehnen');
   t.unten = true;
 }

@@ -1,13 +1,12 @@
 // Der Rest von Teil 2 und Teil 3 des Verlaufs: auspacken, Saft einschenken, das Tablett füllen, jedem ein
 // Papiertuch. Nahe Ansicht, ohne Mathe. Am Ende liegen zehn bis zwanzig Stück auf dem Tablett.
 import { SPIELER } from '../../../lernstand.js';
-import { griff, STUECK, packeAus, legeStueck, farbe } from '../besuch.js';
-import { fassungen, still, figur, teil } from './bau.js';
+import { STUECK, packeAus, legeStueck, farbe } from '../besuch.js';
+import { fassungen, still, alle, teil } from './bau.js';
 
-// Der Spieler packt aus: Das Kind tippt auf seinen Rucksack.
-const spielerPacktAus = { wer: 'S', handgriff: true, tu: async (b, lage, ich) => { await griff(b, `rucksack:${ich}`); await packeAus(b, lage, ich); } };
+const spielerPacktAus = { wer: 'S', tu: packeAus };
 const packtAus = (wer) => ({ wer, tu: packeAus });
-const nochNicht = (wer) => still(wer, packeAus, { wenn: (lage) => !lage.pk.ausgepackt[figur(lage, wer)] });
+const nochNicht = (lage) => lage.pk.da.filter((w) => !lage.pk.ausgepackt[w]);
 
 async function schenkeEin(b, lage) {
   const flasche = await b.hole('flasche', 'korb');
@@ -26,7 +25,7 @@ export const auspacken = teil('auspacken', [
     B: [spielerPacktAus, packtAus('G')],
     C: [packtAus('E'), spielerPacktAus],
   }),
-  nochNicht('G'), nochNicht('S'), nochNicht('E'),
+  alle(packeAus, { wer: nochNicht }),
   ...fassungen('saft', {
     A: [{ wer: 'E' }, { wer: 'G' }, { wer: 'S' }],
     B: [{ wer: 'E' }, { wer: 'S' }],

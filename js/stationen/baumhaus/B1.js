@@ -8,7 +8,7 @@ import { inhalt } from '../../../inhalt/index.js';
 import { naechstesSpiel } from '../../baumhaus.js';
 import { werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
-import { S, Z, sagt, alleSchauen, schautAuf, zaehltFuer, frage, teil, neueLage, karten, baue, hinauf, holeKiste, raeumeWeg, abschied, SPIELE } from './szene.js';
+import { S, Z, sagt, alleSchauen, schautAuf, zaehltFuer, frage, teil, neueLage, karten, baue, hinauf, holeKiste, raeumeWeg, abschied, SPIELE, gleichzeitig } from './szene.js';
 import { SPIEL, reste } from './spiele.js';
 
 export const VORHABEN = inhalt.vorhaben.B1;
@@ -111,7 +111,7 @@ async function fehlt(k, t) {
   for (let j = 0; j < f; j += 1) await lege('platz:unter');
   await sagt(k, 'eule', 'k.voll');
   await sagt(k, 'eule', 'k.alle');
-  for (const d of [...kugeln, bahn]) await b.packe(d, 'kiste', { ms: 90 });
+  await gleichzeitig(k, [...kugeln, bahn], (d) => b.packe(d, 'kiste', { ms: 300 }), 50);
 }
 
 // ---------- Teil 5: Ein Spiel

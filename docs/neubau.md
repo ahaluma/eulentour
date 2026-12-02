@@ -301,7 +301,7 @@ Regeln, die `spieleVorhaben` erzwingt und die ein Test für jedes Skript prüft:
 3. In `reaktion` kommt `sag` oder `gastSagt` nie vor `schaue`, `geste` oder einer Bewegung. Erst sehen, dann sagen.
 4. `sagt` ist ein Schlüssel, nie ein fertiger Satz. Fertige Sätze stehen nur in `saetze.js`.
 5. `danach` ändert nur die Lage, nie das Bild. Die Lage ist die einzige Wahrheit über die Szene, und `ende(lage)` prüft sie.
-6. Zeilen laufen streng nacheinander. Nichts geschieht gleichzeitig, außer Atmen und Blinzeln.
+6. Sätze laufen streng nacheinander. Bewegungen ohne Satz dürfen zur selben Zeit laufen: gehen, essen, wegräumen (N129).
 
 ### Eine Stelle
 
@@ -792,6 +792,12 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N126 | Niemand sagt „gewonnen“ oder „verloren“. Liegt der Spieler vorn, sagt die Eule, was geschehen ist. Liegt sie vorn, freut sie sich leise („Ich hatte Glück.“). | Entscheidung der Person am 2. Dezember. |
 | N127 | Fragen mitten im Spiel zählen nicht für den Lernstand. Ausnahme: „Wie viele Perlen habe ich versteckt?“ in B2, wenn der Schritt `B2.geklaut` dem Spieler gehört. | Das Spiel ist keine Prüfung; B2 hat diesen Schritt im Inhalt. |
 | N128 | Tippt der Spieler im Spiel 15 Sekunden nicht, zieht die Eule für ihn (`ZUG_MS`). | Ein Spiel darf nicht hängen bleiben, wenn das Kind weggeht. |
+| N129 | Bewegungen ohne Satz laufen zur selben Zeit: Alle gehen zusammen los, kommen zusammen an, essen zusammen und räumen zusammen weg (`zugleich` in `js/skript/zugleich.js`, `alleGehen` und `gleichzeitig` in `js/stationen/teich/szene.js`, Zeilen mit `zugleich: true` im Picknick). Jeder beginnt einen Augenblick nach dem vorigen. Gesprochen wird weiter nacheinander. | Entscheidung der Person am 2. Dezember: Gehen, Essen und Aufräumen passen besser gleichzeitig. Das ändert Regel 6 in Abschnitt 5 und N64. |
+| N130 | Handgriffe ohne Antwort macht die Figur des Spielers selbst: Decke ausrollen, auspacken, essen, einpacken, Tücher wegbringen, klettern und rutschen, weiterhüpfen, Stein werfen, wippen. Das Kind tippt und zieht nur noch, wo es etwas entscheidet oder gefragt ist. | Entscheidung der Person am 2. Dezember. |
+| N131 | Die ganze Szene hat `touch-action:none`, dazu `preventDefault` bei `touchmove`. | Auf Geräten mit Finger brach jedes Ziehen sofort ab (`pointercancel`), weil der Browser die Geste für sich nahm. `touch-action` an einzelnen SVG-Formen wirkt nicht zuverlässig. |
+| N132 | Knöpfe sind größer: `--knopf` bis 144 px, Karten und Kreise in der Leiste das 1,2- bis 1,3-Fache der Leiste (sie ragen nach oben über sie hinaus und stehen rechts), Eckknöpfe 58 px. | Entscheidung der Person am 2. Dezember. |
+| N133 | Was auf den Spieler wartet, blinkt kräftiger: Ringe wechseln zwischen Gelb und Orange, wachsen und füllen sich; Karten und runde Knöpfe pulsieren, solange keine Wahl getroffen ist. Mit `prefers-reduced-motion` steht alles still. | Entscheidung der Person am 2. Dezember. |
+| N134 | Im Perlenspiel zieht der Spieler die Perlen in seinen Beutel; Antippen geht weiter. | Was sich bewegt, lässt sich ziehen oder antippen. |
 
 ### Offene Punkte
 

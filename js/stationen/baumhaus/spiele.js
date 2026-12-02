@@ -159,14 +159,15 @@ export async function perlen(k, { zaehlt = null } = {}) {
     await zurueck('eule', weg);
     await sagt(k, 'eule', weg === 1 ? 'pe.waren1' : 'pe.waren', { Z: Z(weg) });
     if (passt) await stern('kind');
-    // Der Spieler versteckt: Er tippt Perlen an. Tippt er eine Weile nicht mehr, dreht die Eule sich zurück.
+    // Der Spieler versteckt: Er zieht Perlen in seinen Beutel oder tippt sie an. Tut er eine Weile nichts mehr, dreht die Eule sich zurück.
     await sagt(k, 'eule', 'pe.um');
     await b.dreheUm('eule', true);
     await sagt(k, 'eule', 'pe.du');
-    let m = 0;
+    let m = 0, daneben = 0;
     while (m < n - 1) {
-      const w = await b.tippe([...kette], { ms: m ? 4000 : ZUG_MS });
-      if (w == null || !kette.includes(w)) break;
+      const zug = await b.ziehe([...kette], ['beutel:kind'], { ms: m ? 4000 : ZUG_MS }), w = zug?.ding;
+      if ((zug?.daneben || zug?.figur) && (daneben += 1) < 4) continue;
+      if (!kette.includes(w)) break;
       k.tag.ohneAntwort = 0;
       kette.splice(kette.indexOf(w), 1);
       await b.packe(w, 'beutel:kind', { ms: 300 });

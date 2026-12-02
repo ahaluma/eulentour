@@ -8,7 +8,7 @@ import { kuechenstelle } from '../../quer/kulissen/zuhause.js';
 import { inhalt } from '../../../inhalt/index.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
-import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, geh, kommHerein, wasche, schluss } from './szene.js';
+import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, kommHerein, wasche, schluss, gleichzeitig, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.H3;
 export const SKRIPT = { id: 'H3', ersetzt: [], lagen: {}, saetze: {} };
@@ -52,7 +52,7 @@ async function neuerKarton(k) {
 async function ankommen(k, lage) {
   const t = lage.t;
   // Aus dem Kinderzimmer kommen sie von links durch den Flur, sonst durch die Haustür.
-  if (t.davor === 'H2') for (const w of t.da) await geh(k, w, am(t)(w));
+  if (t.davor === 'H2') await alleGehen(k, am(t));
   else await kommHerein(k, t.da, am(t));
   await alleSchauen(k, 'rezept');
   if (t.fassung.ankommen === 'A') {
@@ -220,7 +220,7 @@ async function ofen(k, lage) {
   // Aufräumen: Rezept und Eier kommen weg, die Schüssel zum Waschbecken.
   await b.packe(t.rezept, 'an:schrank', { ms: 300 });
   for (const karton of t.kartons.filter(Boolean)) {
-    for (const d of karton.eier.filter(Boolean)) await b.packe(d, 'kuehl', { ms: 60 });
+    await gleichzeitig(k, karton.eier.filter(Boolean), (d) => b.packe(d, 'kuehl', { ms: 60 }), 40);
     await b.packe(karton.ding, 'kuehl', { ms: 300 });
   }
   t.kartons = [];
@@ -253,7 +253,7 @@ async function abkuehlen(k, lage) {
   const stuecke = [];
   for (const w of t.da) { const d = await b.hole('kuchenstueck', 'mitte'); await b.nimm(w, d); stuecke.push([w, d]); }
   await Promise.all(t.da.map((w) => b.geste(w, 'kauen')));
-  for (const [w, d] of stuecke) await b.packe(d, w, { ms: 250 });
+  await gleichzeitig(k, stuecke, ([w, d]) => b.packe(d, w, { ms: 250 }), 0);
   await sagt(k, S, 'b.gutGeworden');
   await schautAuf(k);
   await schluss(k);
