@@ -65,6 +65,7 @@ async function rein(k, d) {
 async function kisten(k, t) {
   const { b } = k;
   await alleSchauen(k, 'box:1');
+  if (t.kistenWie !== 'ohne') await b.ansicht('kisten');
   if (t.kistenWie === 'selbst') {
     await sagt(k, 'eule', 'a.jedes');
     await b.schaue('eule', S);
@@ -99,6 +100,7 @@ async function kisten(k, t) {
     await sagt(k, S, 'a.ohne2');
   }
   while (t.zeug.length) await rein(k, t.zeug[0]);
+  if (t.kistenWie !== 'ohne') await b.ansicht('weit');
 }
 
 // ---------- Teil 3: Formenbox, Bücher, Ball und Teddy
@@ -115,6 +117,7 @@ async function wirf(k, d) {
 async function box(k, t) {
   const { b } = k;
   await alleSchauen(k, 'formenbox');
+  if (t.boxWie !== 'ohne') await b.ansicht('box');
   if (t.boxWie === 'einwerfen') {
     await sagt(k, 'eule', 'a.box');
     await b.schaue('eule', S);
@@ -142,6 +145,7 @@ async function box(k, t) {
     await frage(k, { fragt: 'eule', satz: 'a.welcherKlotz', antwort: { art: 'tippen', ziele: [...t.kloetze], richtig: (w) => form(w) === j }, zaehlt: zaehltFuer(k, 'H2.box', 3, ([f]) => f === 'R4'), passt: (w) => wirf(k, t.kloetze.includes(w) && form(w) === j ? w : passend), zeige: async () => { await sagt(k, 'eule', `a.form.${j}`); await wirf(k, passend); } });
   } else await sagt(k, 'G', 'a.klotzOhne');
   while (t.kloetze.length) await wirf(k, t.kloetze[0]);
+  if (t.boxWie !== 'ohne') await b.ansicht('weit');
 }
 
 // Ein Buch kommt auf einen Platz im Regal.
@@ -157,6 +161,7 @@ const geordnet = (t) => t.regal.every((d, i) => d && d.hoch === i);
 async function buecher(k, t) {
   const { b } = k;
   await alleSchauen(k, 'regal:2');
+  if (t.buchWie !== 'ohne') await b.ansicht('buecher');
   if (t.buchWie === 'ordnen') {
     await sagt(k, 'eule', 'a.buecher');
     await b.schaue('eule', S);
@@ -184,6 +189,7 @@ async function buecher(k, t) {
   // Die Eule stellt, was noch fehlt oder falsch steht, an seinen Platz.
   for (const d of t.alle) if (t.regal[d.hoch] !== d) { const dort = t.regal[d.hoch]; if (dort) { t.regal[d.hoch] = null; t.buecher.push(dort); } await stell(k, d, d.hoch); }
   await sagt(k, 'eule', 'a.geordnet');
+  if (t.buchWie !== 'ohne') await b.ansicht('weit');
 }
 
 async function lage(k, t) {
@@ -232,13 +238,19 @@ async function verstecken(k, lage_) {
   for (let i = 1; i <= 3; i += 1) await sagt(k, 'eule', 'zahl', { Z: ['Eins', 'Zwei', 'Drei'][i - 1] });
   await laeuft;
   for (const w of ['eule', S]) await b.dreheUm(w, false);
+  // Niemand findet sofort: Erst schaut die Eule an einer anderen Stelle nach.
+  const anders = (i) => aus(VERSTECKE.map((_, j) => j).filter((j) => j !== i), k.zufall);
+  await sagt(k, 'eule', 'v.woIst');
+  await b.fliegeZu('eule', `bei:${anders(v)}`);
+  await sagt(k, 'eule', 'v.niemand');
+  await b.fliegeZu('eule', 'steh:0');
   // Der Gast kommt heraus und sagt, wo er war.
   const heraus = async (satz) => { await b.geheZu(G, 'steh:2'); await sagt(k, G, satz); await sagt(k, G, 'v.ichWar', { wo }); };
   const zaehlt = (schritt, q) => (t.suchen === 'ohne' ? null : wertung(k, schritt, [['R1', q], ['R2', q]], 0));
   if (t.suchen === 'suchen') {
     await frage(k, { fragt: 'eule', satz: 'v.wo', antwort: { art: 'tippen', ziele: plaetze, richtig: v }, zaehlt: zaehlt('U1.wo', 'Er'), passt: () => heraus('v.gefunden'), zeige: async () => { await b.zeigeTipp(`versteck:${v}`, 600); await heraus('v.hier'); } });
   } else if (t.suchen === 'raet') {
-    const meint = k.zufall() < 0.5 ? v : aus(VERSTECKE.map((_, i) => i).filter((i) => i !== v), k.zufall);
+    const meint = k.zufall() < 0.5 ? v : anders(v);
     await sagt(k, 'eule', 'v.glaube', { wo: VERSTECKE[meint].wo });
     await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: meint === v }, zaehlt: zaehlt('U1.stimmt', 'Pr'), passt: async () => { await b.zeigeTipp(`versteck:${meint}`, 600); await heraus('v.hier'); } });
   } else {
@@ -255,7 +267,9 @@ async function verstecken(k, lage_) {
     k.tag.ohneAntwort = 0;
     await b.geheZu(S, `in:${wahl}`);
     await sagt(k, G, 'v.suche');
-    await b.geheZu(G, `steh:1`);
+    await b.geheZu(G, `bei:${anders(wahl)}`);
+    await sagt(k, G, 'v.nichtHier');
+    await b.geheZu(G, `bei:${wahl}`);
     await sagt(k, G, 'v.duWarst', { wo: VERSTECKE[wahl].wo });
     await b.geheZu(S, 'steh:1');
     await b.geheZu(G, 'steh:2');

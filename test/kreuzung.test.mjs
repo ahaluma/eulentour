@@ -215,7 +215,7 @@ test('Ein ganzer Tag: Kreuzung, Wegwahl, Picknick, Teich, zurück, müde Eule, �
       assert.equal(b.wo[gast], 'rechts', 'der Gast verabschiedet sich und geht');
       assert.ok(t.includes('Tschüss. Bis morgen.'));
     }
-    for (const g of b.gesprochen.filter((x) => x.text.includes('Mia'))) assert.ok(g.figur !== S && /Mia, [^.]*[?.]$/u.test(g.text), g.text);
+    for (const g of b.gesprochen.filter((x) => x.text.includes('Mia'))) assert.ok(g.figur !== S && /Mia, .*[?.!]$/u.test(g.text), g.text);
   }
   assert.ok(mitGast >= 5 && mitK1 >= 10 && heimGegangen >= 2, `${mitGast} ${mitK1} ${heimGegangen}`);
   // Auch der Teich kommt an diesen Tagen vor, mit beiden Besuchen.

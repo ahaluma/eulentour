@@ -59,7 +59,7 @@ const da = (b, art) => b.dinge.filter((d) => d.art === art);
 test('Zuhause: Jeder Satz hält die Regeln; der Name steht nur in Fragen und Bitten', () => {
   for (const [k, liste] of Object.entries(saetze)) for (const s of liste) {
     assert.deepEqual(pruefeSatz(s), [], `${k}: ${s}`);
-    if (s.includes('{name}')) assert.match(s, /^\{name\}, .*\?$/u, k);
+    if (s.includes('{name}')) assert.match(s, /^\{name\}, .*[?.!]$/u, k);
   }
 });
 
@@ -260,7 +260,10 @@ test('H2 läuft mit jeder Frage durch; am Ende ist der Boden frei, die Bücher s
       assert.ok(b.rufe('geheZu').some((a) => a[0] === gast && a[1] === `in:${t.versteck}`), hier);
       assert.ok(txt.includes(`Ich war ${VERSTECKE[t.versteck].wo}.`), hier);
       assert.deepEqual(txt.filter((s) => /^(Eins|Zwei|Drei)\.$/.test(s)), ['Eins.', 'Zwei.', 'Drei.'], hier);
-      assert.ok(txt.includes('Mia, wo versteckst du dich?'), hier);
+      assert.ok(txt.includes('Mia, jetzt bist du dran. Versteck dich schnell!'), hier);
+      // Niemand findet sofort: Die Eule schaut erst an einer anderen Stelle nach.
+      assert.ok(txt.indexOf('Hier ist niemand.') > txt.indexOf('Drei.') && txt.indexOf('Hier ist niemand.') < txt.indexOf(`Ich war ${VERSTECKE[t.versteck].wo}.`), hier);
+      assert.ok(b.rufe('fliegeZu').some((a) => /^bei:\d$/.test(a[1]) && a[1] !== `bei:${t.versteck}`), hier);
       gesehen.add(VERSTECKE[t.versteck].wo);
     } else assert.ok(!txt.some((s) => s.includes('Verstecken')), hier);
     // Folgt die Küche, gehen alle hinaus und niemand fragt. Sonst fragt die Eule, ob es noch einmal hinausgeht.
@@ -270,7 +273,7 @@ test('H2 läuft mit jeder Frage durch; am Ende ist der Boden frei, die Bücher s
     }
     for (const e of Object.keys(stand.tag?.geuebt ?? {})) gesehen.add(e);
     for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
-    for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
+    for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*[?.!]$/u);
   }
   assert.ok(geblieben > 10 && gegangen > 10, `${geblieben} ${gegangen}`);
   for (const v of VERSTECKE) assert.ok(gesehen.has(v.wo), v.wo);
@@ -291,7 +294,7 @@ test('H2: Wer richtig einräumt, braucht keine Hilfe; was falsch liegt, legt der
     return null;
   };
   let x = await besuch('H2', { saat: 2, kind: 'alle', antwort: recht, lage: { kistenWie: 'selbst', boxWie: 'einwerfen', buchWie: 'ordnen', lageWie: 'ball', suchen: 'suchen', zuerstFrage: false, folgt: true } });
-  for (const s of ['Mia, räumst du die Spielsachen ein?', 'Mia, steckst du jeden Klotz in sein Loch?', 'Mia, stellst du sie vom kleinsten zum größten?', 'Mia, legst du den Ball unter das Bett?', 'Das ist unter dem Bett.', 'Mia, wo hat sich unser Gast versteckt?', 'Du hast mich gefunden.']) assert.ok(x.txt.includes(s), s);
+  for (const s of ['Mia, räumst du die Spielsachen ein?', 'Mia, steckst du jeden Klotz in sein Loch?', 'Mia, stellst du sie vom kleinsten zum größten?', 'Mia, legst du den Ball unter das Bett?', 'Das ist unter dem Bett.', 'Mia, weißt du, wo unser Gast ist? Zeig es mir.', 'Du hast mich gefunden.']) assert.ok(x.txt.includes(s), s);
   for (const s of ['Den Rest räumen wir zusammen ein.', 'Hier passt er nicht hinein.', 'Dieses ist kleiner. Es kommt weiter nach links.', 'Hier bin ich.']) assert.ok(!x.txt.includes(s), s);
   assert.ok(!x.txt.some((s) => /gehört hierhin/.test(s)));
   assert.equal(x.b.rufe('packe').filter((a) => a[0].art === 'spielzeug').length, 9);
@@ -383,7 +386,7 @@ test('Ein Tag mit Zuhause: Wer das Haus wählt, geht hin; erst aufräumen oder b
     }
     assert.equal(new Set(d.gespielt).size, d.gespielt.length);
     // Der Name steht am Anfang eines Satzes (am Picknick auch am Anfang des zweiten).
-    for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /(^|\. )Mia, [^.]*[?.]$/u);
+    for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /(^|\. )Mia, .*[?.!]$/u);
   }
   assert.ok(geblieben >= 15 && zurueck >= 15 && beides >= 5, `${geblieben} ${zurueck} ${beides}`);
   assert.ok(paare.size >= 2, [...paare].join());

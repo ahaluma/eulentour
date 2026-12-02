@@ -86,7 +86,7 @@ export function ort(o, b) {
 // Im Kinderzimmer:
 //   'steh:1'  wo die Gruppe steht   'zeug:4'  ein Spielzeug auf dem Teppich   'box:1'  eine Kiste
 //   'klotz:2'  ein Klotz   'formenbox', 'loch:1'   'buch:3'  ein Buch am Boden   'regal:3'  sein Platz im Regal
-//   'ball', 'ball:unter', 'teddy', 'teddy:zwischen'   'versteck:2'  zum Antippen   'in:2'  wer dort steckt
+//   'ball', 'ball:unter', 'teddy', 'teddy:zwischen'   'versteck:2'  zum Antippen   'in:2'  wer dort steckt   'bei:2'  wer dort nachschaut
 function zimmerOrt(o) {
   const Z = ZIMMER, [a, x] = String(o).split(':'), i = Number(x);
   if (a === 'steh') return feld(Z.steh[i], Z.boden, 0.6, 0.3);
@@ -101,6 +101,8 @@ function zimmerOrt(o) {
   if (a === 'teddy') return x ? feld(...TEDDY[x], 0.6, 0.55) : feld(16.3, 6.6, 0.5, 0.55);
   if (a === 'versteck') { const v = VERSTECKE[i]; return feld(v.x, v.y - 1.3, 0.75, 1.5); }
   if (a === 'in') return feld(VERSTECKE[i].x, VERSTECKE[i].y, 0.6, 0.3);
+  // Wer sucht, steht neben dem Versteck und schaut nach.
+  if (a === 'bei') { const v = VERSTECKE[i]; return feld(v.x + (v.x > 10 ? -1.5 : 1.5), Math.max(v.y, Z.boden) + 0.35, 0.6, 0.3); }
   return null;
 }
 
@@ -189,10 +191,22 @@ export function male(L) {
   return L?.form === 'zimmer' ? { welt: zimmerwand(), sitze: '', vorn: zimmervorn() } : { welt: wand(), sitze: '', vorn: tisch() };
 }
 
+// Beim Sortieren kommt der Bereich nah heran, damit das Ziehen leichter fällt. x: die Mitte in Feldern,
+// oben: die obere Kante, f: wie stark vergrößert wird. Die Leiste unten bleibt frei.
+export const NAH = { kisten: { x: 6.4, oben: 9, f: 1.7 }, box: { x: 12.8, oben: 9, f: 2.1 }, buecher: { x: 8.5, oben: 1.4, f: 1.8 } };
+export function zimmerAusschnitte(breite, hoehe) {
+  const a = ausschnitte(breite, hoehe), [x0, y0, b, h] = a.nah, zwischen = (v, min, max) => Math.max(min, Math.min(max, v));
+  for (const [name, n] of Object.entries(NAH)) {
+    const nb = b / n.f, nh = h / n.f;
+    a[name] = [zwischen(n.x * Q - nb / 2, x0, x0 + b - nb), zwischen(n.oben * Q, y0, y0 + h - nh), nb, nh];
+  }
+  return a;
+}
+
 // Die Kulisse für einen Besuch. gast: die Figur des Gasts oder null. besuch: wer zum Essen kommt.
 // Die Kulisse für das Kinderzimmer.
 export function zimmerstelle(gast = null) {
-  return { id: 'zuhause', LAYOUT: anordnung(gast, [], 'zimmer'), male, ort, EBENE, kopfHoehe, ausschnitte };
+  return { id: 'zuhause', LAYOUT: anordnung(gast, [], 'zimmer'), male, ort, EBENE, kopfHoehe, ausschnitte: zimmerAusschnitte };
 }
 export function kuechenstelle(gast = null, besuch = []) {
   return { id: 'zuhause', LAYOUT: anordnung(gast, besuch), male, ort, EBENE, kopfHoehe, ausschnitte };

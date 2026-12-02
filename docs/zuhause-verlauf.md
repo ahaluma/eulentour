@@ -276,7 +276,7 @@ Nur mit Gast. Die Eule und der Spieler drehen sich zur Wand, der Gast versteckt 
 
 | Fassung | Wer | Satz | Antwort |
 | --- | --- | --- | --- |
-| Suchen | E | „Wir zählen bis drei. Eins. Zwei. Drei.“ „[Spielername], wo hat sich unser Gast versteckt?“ | Der Spieler tippt das Versteck an. Der Gast kommt heraus: „Du hast mich gefunden.“ Die Eule: „Er war hinter dem Vorhang.“ |
+| Suchen | E | „Wir zählen bis drei. Eins. Zwei. Drei.“ „Wo ist unser Gast?“ Die Eule schaut an einer anderen Stelle nach: „Hier ist niemand.“ „[Spielername], weißt du, wo unser Gast ist? Zeig es mir.“ | Der Spieler tippt das Versteck an. Der Gast kommt heraus: „Du hast mich gefunden.“ Die Eule: „Er war hinter dem Vorhang.“ |
 | Die Eule rät | E | „Ich glaube, er ist unter dem Bett.“ „[Spielername], stimmt das?“ | Daumen. Dann schaut die Eule nach, und der Gast kommt aus seinem Versteck |
 | Hinweis | E | „Ich sehe einen Schwanz neben dem Regal.“ „[Spielername], wo schauen wir nach?“ | Der Spieler tippt eine Stelle an |
 | ohne Frage | E | „Ich sehe ein Ohr hinter dem Vorhang.“ G „Gefunden.“ | |
