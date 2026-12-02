@@ -5,7 +5,6 @@
   "scripts": {
     "pruefe": "node werkzeuge/pruefe-inhalt.mjs",
     "test": "node --test",
-    "simuliere": "node werkzeuge/simuliere.mjs",
     "simuliere:welt": "node werkzeuge/simuliere-welt.mjs"
   }
 }

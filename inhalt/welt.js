@@ -68,8 +68,8 @@ export default {
 
     // ——— Picknickwiese ———
     // Das Picknick nach dem freigegebenen Verlauf (docs/picknick-verlauf.md, docs/neubau.md Abschnitt 13).
-    // Im Neubau ersetzt es P1, P2a bis P2d und P4. Die tragen „alt“: Der Neubau spielt sie nicht mehr, der
-    // alte Prototyp (?welt) bis Paket Q12 schon. PK trägt „neu“ und hat nur im Neubau ein Skript.
+    // Es ersetzt P1, P2a bis P2d und P4. Die tragen „alt“ und werden im Tag nicht mehr gespielt; einzeln
+    // laufen P1 und P2a bis P2d noch unter ?quer=<ID>. PK trägt „neu“.
     // sekunden: so lange dauert der Besuch ohne die Fragen. Offen ist, welche Stationen die Fragen
     // übernehmen, die nur das alte Picknick hatte (docs/neubau.md, Offene Punkte).
     {

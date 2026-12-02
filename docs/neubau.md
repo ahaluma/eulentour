@@ -628,6 +628,8 @@ Für jedes gilt: **Fertig, wenn** jedes Vorhaben unter `?quer=<ID>` ohne Berühr
 
 ### Q12 Umschalten und Aufräumen
 
+**Stand: erledigt.** Was genau gelöscht wurde und was bleibt, steht in N135 bis N138.
+
 - Der Neubau wird die normale Adresse. Gelöscht werden `js/buehne.js`, `js/ablauf.js`, `js/vorhaben/*`, `js/bausteine/*`, `js/orte/*`, die Figurenwahl in `js/start.js` und alle Tests, die nur diesen Code prüfen. `sw.js` und die Dateiliste werden angepasst.
 - **Fertig, wenn:** kein Verweis auf gelöschte Dateien bleibt, das Spiel ohne Netz startet und alle Prüfungen grün sind.
 
@@ -798,6 +800,10 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N132 | Knöpfe sind größer: `--knopf` bis 144 px, Karten und Kreise in der Leiste das 1,2- bis 1,3-Fache der Leiste (sie ragen nach oben über sie hinaus und stehen rechts), Eckknöpfe 58 px. | Entscheidung der Person am 2. Dezember. |
 | N133 | Was auf den Spieler wartet, blinkt kräftiger: Ringe wechseln zwischen Gelb und Orange, wachsen und füllen sich; Karten und runde Knöpfe pulsieren, solange keine Wahl getroffen ist. Mit `prefers-reduced-motion` steht alles still. | Entscheidung der Person am 2. Dezember. |
 | N134 | Im Perlenspiel zieht der Spieler die Perlen in seinen Beutel; Antippen geht weiter. | Was sich bewegt, lässt sich ziehen oder antippen. |
+| N135 | Q12: Der Neubau ist die normale Adresse. `index.html` lädt `css/quer.css` und `js/los.js`, das `starte()` aus `js/quer/rahmen.js` ruft. `?quer=<ID>` spielt weiter ein einzelnes Vorhaben, ohne Angabe läuft der Tag. | Paket Q12 |
+| N136 | Gelöscht sind `js/buehne.js`, `js/ablauf.js`, `js/vorhaben/`, `js/bausteine/`, `js/orte/`, `js/spiel.js`, `js/start.js`, `js/eule.js`, `js/kulissen.js`, `js/wegweiser.js`, `js/antwort.js`, `js/bilder.js`, `js/uebersicht.js`, `js/weiche.js`, `css/spiel.css`, `entwurf/`, `werkzeuge/simuliere.mjs` und die Tests, die nur diesen Code prüften. Aus `js/baumhaus.js` sind die alten Spiele entfernt, die Regeln bleiben. `js/tag.js` bekommt Wegweiser und Vorhaben immer vom Aufrufer; der Sonderweg des ersten Tages (P2a mit Einstufung) ist entfernt. | Kein Verweis auf alten Code bleibt. |
+| N137 | `inhalt/orte/` bleibt vorerst. | `js/auswahl.js`, die Inhaltsprüfung und ihre Tests rechnen mit diesen Daten; der Rechenkern wird in Q12 nicht umgebaut (Arbeitsregel 3). Ein gespeicherter Stand des alten Spiels bleibt unberührt im Gerät liegen und wird nicht gelesen. |
+| N138 | `js/skript/pruefer.js` bleibt, obwohl das Spiel ihn nicht lädt. | Er ist das Werkzeug der Tests für die Skriptregeln. |
 
 ### Offene Punkte
 

@@ -1,6 +1,6 @@
 // Bilder der Dinge, Tabletts, Dose, Karten und Knöpfe als SVG-Text (docs/neubau.md, Abschnitt 3).
 // Diese Datei fasst das DOM nicht an. Alle Maße und Farben stammen aus der Eulenwiese quer, die drei runden
-// Knöpfe aus dem bisherigen Spiel (js/bilder.js: daumen, weiterknopf).
+// Knöpfe in der Form des ersten Prototyps: Daumen und Weiter.
 
 import { BILD as PICKNICK, MASS as PICKNICK_MASS, SAFT } from './picknickdinge.js';
 import { BILD as TEICH, MASS as TEICH_MASS } from './teichdinge.js';

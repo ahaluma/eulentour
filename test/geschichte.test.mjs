@@ -2,8 +2,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GAESTE, ORTE, waehleGeschichte, erzaehle, anzahlGeschichten } from '../js/geschichte.js';
-import { ORT_SATZ } from '../js/spiel.js';
-import { ding } from '../js/bilder.js';
 
 function zufallsquelle(start) {
   let a = start;
@@ -14,7 +12,6 @@ function zufallsquelle(start) {
 }
 
 test('Eine Engine für alle Orte: Jeder Ort hat Bausteine, und an jedem Ort werden daraus 60 Geschichten', () => {
-  assert.deepEqual(Object.keys(ORTE).sort(), Object.keys(ORT_SATZ).sort());
   for (const ort of Object.keys(ORTE)) assert.equal(anzahlGeschichten(ort), 60, ort);
 });
 
@@ -87,10 +84,6 @@ test('An jedem Ort bleibt jede Geschichte kurz, und kein Platzhalter bleibt steh
 test('Am Picknick kommt der Abschluss gleich am Anfang, und der Gast verabschiedet sich', () => {
   assert.deepEqual(Object.entries(ORTE).filter(([, o]) => o.gleich).map(([ort]) => ort), ['picknick']);
   assert.equal(erzaehle({ gast: 'katze', grund: 'hunger', schluss: 0 }).tschuess, 'Die Katze geht nach Hause. Tschüss!');
-});
-
-test('Zu jedem Mitbringsel gibt es ein Bild', () => {
-  for (const o of Object.values(ORTE)) for (const [, bild] of Object.values(o.was)) if (bild) assert.match(ding(bild, 30), /^</, bild);
 });
 
 test('Die Längen der beiden Reihen haben an jedem Ort keinen gemeinsamen Teiler, sonst wiederholen sich Paare zu früh', () => {

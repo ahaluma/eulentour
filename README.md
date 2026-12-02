@@ -18,7 +18,7 @@ Die Herleitung, in dieser Reihenfolge:
 6. [Situationen](docs/situationen.md): sieben Orte und ihre Handlungen
 7. [UX-Leitfaden](docs/ux-leitfaden.md): wie man das Spiel bedient
 8. [Bauplan](docs/bauplan.md): wie es technisch aufgebaut ist
-9. [Gestaltungsleitfaden](docs/gestaltung.md): wie es aussieht und klingt, mit Entwürfen in `entwurf/`
+9. [Gestaltungsleitfaden](docs/gestaltung.md): wie es aussieht und klingt (die Entwürfe des ersten Prototyps sind mit ihm entfernt)
 10. [Simulation](docs/simulation.md): ob die Regeln tragen
 11. [Prototyp](docs/prototyp.md): was schon spielbar ist und wie man es ausprobiert
 12. [Entwurf der neuen Spielwelt](docs/welt.md): eine Kreuzung, vier Orte, 23 Vorhaben statt einzelner Fragen (im Bau: die Welt steht als Daten in `inhalt/welt.js`)
@@ -30,15 +30,15 @@ Dazu das [Review vom 30.11.2026](docs/review-2026-11-30.md) vor dem ersten Code 
 ## Aufbau
 
 ```
-index.html   das Spiel; css/spiel.css, sw.js (ohne Netz), eulentour.webmanifest, symbol/
-inhalt/      Fähigkeiten, Fragen, Orte und Wörter als Daten
-js/          Rechenkern (lernstand.js, einstufung.js, auswahl.js), Ablauf (start.js, spiel.js),
-             Bild und Ton (buehne.js, bilder.js, eule.js, sprache.js), Geschichten (geschichte.js),
-             Baumhaus (baumhaus.js), Elternübersicht (uebersicht.js), Speicher (speicher.js)
-js/orte/     die Fragen der sieben Orte
-entwurf/     Entwürfe der Gestaltung
-werkzeuge/   Inhaltsprüfung, Simulation, Symbol zeichnen
-test/        Tests für Regeln, Orte, Sprache, Geschichten und Baumhaus
+index.html     das Spiel; js/los.js startet es, css/quer.css, sw.js (ohne Netz), eulentour.webmanifest, symbol/
+inhalt/        Fähigkeiten, Fragen, die Welt (welt.js) und Wörter als Daten
+js/            Rechenkern (lernstand.js, einstufung.js, auswahl.js, weltwahl.js, tageszustand.js), der Tag (tag.js),
+               Figuren und Stimmen (besetzung.js, stimmen.js, sprache.js), Regeln im Baumhaus (baumhaus.js), Speicher
+js/quer/       Bühne im Querformat, Eingabe, Figuren, Dinge, Kulissen, Rahmen mit Start und Eltern-Blick
+js/skript/     Ablauf eines Besuchs, Regeln und Prüfer für Skripte
+js/stationen/  die Stationen: Kreuzung, Picknick, Teich, Bach, Spielplatz, Zuhause, Baumhaus
+werkzeuge/     Inhaltsprüfung, Simulation, Symbol zeichnen
+test/          Tests für Regeln, Stationen, Sprache und Bühne
 docs/        Dokumente
 ```
 
@@ -49,6 +49,5 @@ Benötigt Node.js ab Version 22, keine weiteren Pakete.
 ```
 npm run pruefe      # stimmen die Inhalte in sich?
 npm test            # alle Tests
-npm run simuliere   # simulierte Kinder
-npm run simuliere:welt   # simulierte Kinder spielen Tage in der neuen Welt
+npm run simuliere:welt   # simulierte Kinder spielen Tage in der Welt
 ```

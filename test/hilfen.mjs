@@ -1,6 +1,5 @@
 // Ein kleiner Inhalt für Tests, damit die Regeln einzeln prüfbar sind.
 import { baueInhalt } from '../inhalt/index.js';
-import { Abbruch } from '../js/buehne.js';
 
 export function kleinerInhalt() {
   const f = (id, perspektiven, mehr = {}) => ({
@@ -75,63 +74,6 @@ export function kleineWelt(aendere = () => {}) {
   aendere(kopie);
   const k = kleinerInhalt();
   return baueInhalt({ faehigkeiten: k.faehigkeiten, fragen: k.fragen, orte: k.orte, welt: kopie });
-}
-
-// Attrappe der Bühne und der Eule für den Ablauf eines Vorhabens (Paket 1a): Alles ist sofort erledigt,
-// die Antworten des Kindes kommen der Reihe nach aus der Liste. Eine Antwort ist
-//   true oder false   (bei Karten: die richtige Karte oder eine falsche)
-//   { eule: 2, dann } das Kind tippt zweimal auf die Eule, dann antwortet es mit dann
-//   { weg: true }     das Kind verlässt die Szene
-// log sammelt, was geschieht, in Kurzform.
-export function attrappe(antworten = []) {
-  const log = [];
-  const naechste = () => {
-    if (!antworten.length) throw new Error('keine Antwort mehr in der Liste');
-    const a = antworten.shift();
-    if (a?.weg) {
-      s.beiKarte();
-      throw new Abbruch();
-    }
-    if (a?.eule) {
-      for (let i = 0; i < a.eule; i += 1) s.beiEule();
-      return a.dann;
-    }
-    return a;
-  };
-  const s = {
-    log, wartend: null, reif: false, hilfe: null,
-    beiKarte() {}, beiEule() {}, beiTipp() {}, beiFertigBereit() {},
-    leere() {}, dran() {}, abbrechen() {}, zeigeAntworten() {},
-    warte: async () => {},
-    eulenkopf: (a) => log.push(`kopf ${a}`),
-    jaNein: async () => naechste(),
-    waehleKarte: async (karten, weg) => (naechste() ? 1 : weg === 0 ? 2 : 0),
-    tue: async () => naechste(),
-  };
-  const eule = { log, sag: async (t) => log.push(`sagt: ${t}`), ruf: (t) => log.push(`ruft: ${t}`), ton() {}, schweig() {} };
-  return { s, eule, log };
-}
-
-// Test-Schritte zu kleineWelt(): ein Schritt je ID, die Form kommt aus der Frage (Ma Handlung, Er Vo An
-// drei Karten, Pr Daumen). Die richtige Karte ist 1. Beim Prüfen ist „alles richtig“ (Daumen hoch) nur
-// richtig, wenn sich die Eule nicht vertan hat (D13). Jede Methode schreibt in log; loese und wirkung
-// schreiben in die Lage, damit ein Test sehen kann, ob die Welt stimmig ist.
-export function testSchritte(log) {
-  const FORM = { Ma: 'H', Er: 'A3', Vo: 'A3', An: 'A3', Pr: 'JN' };
-  return (id, ctx) => {
-    const perspektive = ctx.frage.split('·')[1];
-    const form = FORM[perspektive];
-    return {
-      form, kurz: `${id}?`, karten: [{}, {}, {}], richtig: form === 'JN' ? !ctx.fehlerDerEule : 1,
-      async vor() { log.push(`vor ${id} ${ctx.frage}`); },
-      async tu(s) { return s.tue(); },
-      async eule() { log.push(`eule ${id}${ctx.vormachen ? ' vormachen' : ''}${ctx.ausfuehrlich ? ' ausführlich' : ''}`); },
-      async folge(s, e, r) { log.push(`folge ${id} ${r.ok}${r.fehlerDerEule ? ' eule-vertan' : ''}`); },
-      async zerlege() { log.push(`zerlege ${id}`); },
-      async loese() { log.push(`loese ${id}`); ctx.lage[id] = 'in Ordnung'; },
-      wirkung(lage) { lage[id] ??= 'in Ordnung'; },
-    };
-  };
 }
 
 // ---------- Neubau: die Attrappe der Bühne im Querformat (docs/neubau.md, Abschnitt 4)

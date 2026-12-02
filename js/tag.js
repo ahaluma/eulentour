@@ -1,16 +1,12 @@
 // Ablauf eines Tages in der neuen Welt (docs/umsetzung.md 5.8, Paket 1d): morgens an der Kreuzung, dann
 // abwechselnd die Wahl des Kindes und der Eule, an jedem Platz ein Vorhaben, bis das Kind heimgeht oder die
 // Eule müde wird. Die Regeln (welcher Gang als Nächstes kommt) sind rein und getestet; was auf der Bühne
-// geschieht, kommt aus js/wegweiser.js und kann in Tests durch Attrappen ersetzt werden.
+// geschieht, gibt der Aufrufer mit (js/quer/tageslauf.js; in Tests Attrappen).
 import { heute, merkeWeg, merkeLauf, merkeWarten, zaehleZeit, istMuede, gaesteFuer } from './tageszustand.js';
 import { waehleVorhaben, waehleWeg, kindWege, wegUeber, brueckeKaputt, gebauteGewaender } from './weltwahl.js';
 import { istGemeistert, neueWelt } from './lernstand.js';
 import { waehleGeschichte } from './geschichte.js';
 import { ladeEin, tagVon } from './baumhaus.js';
-import { spieleVorhaben } from './ablauf.js';
-import { szenen as alleSzenen, baue as baueSchritt } from './vorhaben/index.js';
-import { morgenSatz } from './vorhaben/kreuzung.js';
-import * as wegweiser from './wegweiser.js';
 
 // Der Zahlenraum, in dem das Kind gerade lernt: Er bestimmt, wie viele Gäste kommen (wie in
 // werkzeuge/simuliere-welt.mjs).
@@ -70,11 +66,11 @@ export function naechsterGang(inhalt, stand, tag, ctx) {
 //   jetzt            () => Zeit in ms
 //   neueBuehne(kulisse) baut die Bühne für einen Platz ('welt' oder die Kulisse der Szene)
 //   einstellungen    { minuten, zeitlimit }: ohne Zeitlimit wird die Eule nie müde
-//   gebaut           die gebauten Vorhaben (js/vorhaben/index.js, gebauteVorhaben)
+//   gebaut           die gebauten Vorhaben (GEBAUT_TAG in js/quer/tageslauf.js)
 //   kind, figurId    Bild und Figur des Kindes
-//   ui               die Bühnenteile aus js/wegweiser.js (in Tests Attrappen)
-//   spiele           spieleVorhaben aus js/ablauf.js (in Tests eine Attrappe)
-//   szenen, baue     aus js/vorhaben/index.js
+//   ui               der Wegweiser (js/stationen/kreuzung/wegweiser.js; in Tests eine Attrappe)
+//   spiele           spielt ein Vorhaben und liefert { ende }
+//   szenen           { Vorhaben: { kulisse? } }
 //   mehrere          { platz: [min, max] }: An diesem Platz gibt es je Besuch so viele Vorhaben nacheinander.
 //                    Folgt noch eines, steht lauf.folgt
 //   zuletzt          { platz: [Vorhaben] }: Folgt an diesem Platz noch eines, kommen diese erst danach, in dieser Reihenfolge
@@ -86,7 +82,7 @@ export function naechsterGang(inhalt, stand, tag, ctx) {
 export async function spieleTag(eingaben) {
   const {
     inhalt, stand, eule: e, neueBuehne, einstellungen = {}, sichere = () => {}, jetzt = () => Date.now(), zufall = Math.random,
-    gebaut, kind = '', figurId = null, ui = wegweiser, spiele = spieleVorhaben, szenen = alleSzenen, baue = baueSchritt,
+    gebaut, kind = '', figurId = null, ui, spiele, szenen, baue = null,
     mehrere = {}, zuletzt = {}, ueber: ueberWeg = (a, b) => wegUeber(inhalt, a, b), wahl = {},
   } = eingaben;
   const dauer = einstellungen.zeitlimit === false ? 0 : (einstellungen.minuten ?? 10) * 60000;
@@ -179,17 +175,7 @@ export async function spieleTag(eingaben) {
       if (r !== 'fertig') return r;
     } else {
       zeigeKreuzung();
-      await e.sag(morgenSatz(tag));
-    }
-    // D11: Am allerersten Tag führt die Eule zur Wiese, dort läuft die Einstufung als Teil von P2a.
-    if (!stand.profil.eingestuft && gebaut.has('P2a')) {
-      zeigeKreuzung();
-      await ui.euleWaehlt(s, e, { ziel: 'picknick', satz: 'Ich habe Kekse dabei. Komm mit zur Wiese!' });
-      const r1 = await gehe('picknick', 'eule');
-      if (r1 !== 'fertig') return r1;
-      tag.amZug = 'kind';
-      const r = await spieleAm('picknick', 'P2a');
-      if (r !== 'fertig') return r;
+      await e.sag();
     }
   }
 
