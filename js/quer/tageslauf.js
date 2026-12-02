@@ -2,7 +2,7 @@
 // die Kreuzung und die gebauten Stationen geben ihm das Bild. Gebaut sind die Kreuzung mit K1, das
 // Picknick, der Teich, die Brücke über den Bach, der Spielplatz und die Küche zu Hause.
 import { beginneTag, angefangen, spieleTag } from '../tag.js';
-import { gaesteFuer, gaesteNeubau } from '../tageszustand.js';
+import { gaesteFuer, gaesteNeubau, merkeLauf } from '../tageszustand.js';
 import { spieleVorhaben } from '../skript/ablauf.js';
 import picknick, { VORHABEN as PK, SKRIPT as PK_SKRIPT } from '../stationen/picknick/verlauf.js';
 import kreuzung, { SKRIPT as K1_SKRIPT } from '../stationen/kreuzung/K1.js';
@@ -16,6 +16,9 @@ import wippe, { SKRIPT as S4_SKRIPT } from '../stationen/spielplatz/S4.js';
 import backen, { SKRIPT as H3_SKRIPT } from '../stationen/zuhause/H3.js';
 import essen, { SKRIPT as H1_SKRIPT } from '../stationen/zuhause/H1.js';
 import aufraeumen, { SKRIPT as H2_SKRIPT } from '../stationen/zuhause/H2.js';
+import erstAufraeumen, { SKRIPT as B1_SKRIPT } from '../stationen/baumhaus/B1.js';
+import spielenUndDanach, { SKRIPT as B2_SKRIPT } from '../stationen/baumhaus/B2.js';
+import { waehleVorhaben } from '../weltwahl.js';
 import { Wegweiser } from '../stationen/kreuzung/wegweiser.js';
 
 // Die Besuche am Teich nach ihrem Verlauf (docs/teich-verlauf.md).
@@ -27,6 +30,8 @@ export const SPIELPLATZ = { S1: { rahmen: rutsche, skript: S1_SKRIPT }, S2: { ra
 // Das Zuhause (docs/zuhause-verlauf.md): ein oder zwei Vorhaben je Besuch. Erst wird aufgeräumt, dann gebacken,
 // und das Essen kommt immer zuletzt.
 export const ZUHAUSE = { H1: { rahmen: essen, skript: H1_SKRIPT }, H2: { rahmen: aufraeumen, skript: H2_SKRIPT }, H3: { rahmen: backen, skript: H3_SKRIPT } };
+// Das Baumhaus (docs/baumhaus-verlauf.md) steht an keinem Schild: Die Eule lädt am Ende des Tages dorthin ein.
+export const BAUMHAUS = { B1: { rahmen: erstAufraeumen, skript: B1_SKRIPT }, B2: { rahmen: spielenUndDanach, skript: B2_SKRIPT } };
 export const JE_BESUCH = { spielplatz: [2, 3], zuhause: [1, 2] };
 export const ZULETZT = { zuhause: ['H3', 'H1'] };
 export const GEBAUT_TAG = new Set(['K1', PK.id, ...Object.keys(TEICH), ...Object.keys(BACH), ...Object.keys(SPIELPLATZ), ...Object.keys(ZUHAUSE)]);
@@ -43,7 +48,8 @@ export function tagFuerNeubau(stand, jetzt, zufall) {
   return tag;
 }
 
-// Spielt den Tag weiter, bis er endet oder unterbrochen wird. Liefert 'heim', 'muede', 'weg' oder 'pause'
+// Spielt den Tag weiter, bis er endet oder unterbrochen wird. Lädt die Eule am Ende ins Baumhaus ein und der
+// Spieler kommt mit, gehört der Besuch dort noch dazu. Liefert 'heim', 'muede', 'weg' oder 'pause'
 // wie spieleTag. Bei 'weg' und 'pause' bleibt der Tag offen und geht beim nächsten Aufruf am Wegweiser weiter.
 export async function spieleTagQuer({ inhalt, stand, buehne, minuten = 10, sichere = () => {}, jetzt = () => Date.now(), zufall }) {
   const tag = tagFuerNeubau(stand, jetzt(), zufall);
@@ -95,5 +101,15 @@ export async function spieleTagQuer({ inhalt, stand, buehne, minuten = 10, siche
     mehrere: JE_BESUCH, zuletzt: ZULETZT, ueber: (von, nach) => (nach === 'spielplatz' ? 'bach' : null), wahl: { nurUnterwegs: true },
   });
   if (ende === 'weg' || ende === 'pause') await weg.pause();
-  return ende;
+  if (ende === 'heim' || ende === 'muede' || ende === 'baumhaus') await weg.gehHeim();
+  if (ende !== 'baumhaus') return ende;
+  // Der Spieler kommt mit ins Baumhaus: erst aufräumen und spielen, oder spielen und danach reden.
+  const w = waehleVorhaben(inhalt, stand, tag, 'baumhaus', { sitzung: tag.datum, jetzt: jetzt(), zufall, gebaut: new Set(Object.keys(BAUMHAUS)) });
+  if (w) {
+    const { rahmen, skript } = BAUMHAUS[w.vorhaben.id];
+    await spieleVorhaben({ ...gemeinsam, tag, vorhaben: w.vorhaben, rollen: w.rollen, lauf: { ...w.lauf, gaeste: [] }, skript, rahmen });
+    merkeLauf(stand.welt, w.vorhaben, 'baumhaus', w.lauf);
+    sichere();
+  }
+  return 'heim';
 }

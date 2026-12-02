@@ -10,7 +10,7 @@ import { schwerer, tier, TIERE } from '../../besetzung.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import { hoere } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
-import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, teil, neueLage, sagWeiter, geheWeg } from './szene.js';
+import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, teil, neueLage, sagWeiter, geheWeg, gleichzeitig, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S4;
 export const SKRIPT = { id: 'S4', ersetzt: [], lagen: {}, saetze: {} };
@@ -36,9 +36,7 @@ async function kippe(k, unten, ms = 600) {
 
 async function ankommen(k, lage) {
   const { b } = k, t = lage.t, G = t.gast;
-  await b.fliegeZu('eule', 'an:latte');
-  await b.geheZu(S, 'weg:0');
-  await b.geheZu(G, 'weg:1');
+  await alleGehen(k, (w, i) => (i ? `weg:${i - 1}` : 'an:latte'));
   await alleSchauen(k, 'wippe');
   if (t.fassung.ankommen === 'A') { await sagt(k, G, 'w.ankommen.A1'); await sagt(k, S, 'w.ankommen.A2'); } else { await sagt(k, S, 'w.ankommen.B1'); await sagt(k, G, 'w.ankommen.B2'); }
   await schautAuf(k);
@@ -69,9 +67,8 @@ async function wippen(k, lage) {
   await sagt(k, 'eule', 'w.dazu');
   t.sitzt.push(['eule', 1 - t.schwer]);
   await b.fliegeZu('eule', `wd:${1 - t.schwer}:oben`);
-  // Jetzt wippt es. Der Spieler kann einen Sitz antippen, um Schwung zu geben.
+  // Jetzt wippt es.
   for (let i = 0; i < 4; i += 1) {
-    if (i % 2 === 0) { await b.tippe([{ ort: 'wt:0', wert: 0 }, { ort: 'wt:1', wert: 1 }], { ms: 2500 }); await b.raeumeAntworten(); }
     await kippe(k, i % 2 ? t.schwer : 1 - t.schwer, 500);
     if (i === 0) await sagt(k, G, 'w.jetzt');
   }
@@ -113,9 +110,7 @@ const leere = (k, t) => k.b.wandle(t.form, 'form', { i: 0 });
 
 async function sand(k, lage) {
   const { b } = k, t = lage.t, G = t.gast;
-  await b.fliegeZu('eule', 'an:sand');
-  await b.geheZu(G, 'sand:0');
-  await b.geheZu(S, 'sand:1');
+  await alleGehen(k, (w) => (w === 'eule' ? 'an:sand' : w === S ? 'sand:1' : 'sand:0'));
   await sagt(k, G, 'w.backen');
   await sagt(k, 'eule', 'w.voll');
   if (t.sandFrage === 'eimer') {
@@ -147,7 +142,7 @@ async function sand(k, lage) {
   await b.raeumeAntworten();
   if (bilder.includes(wahl)) k.tag.ohneAntwort = 0;
   const bau = BAUTEN[Math.max(0, bilder.indexOf(wahl))];
-  for (const d of bilder) await b.packe(d, 'haufen', { ms: 200 });
+  await gleichzeitig(k, bilder, (d) => b.packe(d, 'haufen', { ms: 200 }), 60);
   await b.schiebe(t.schaufel, 'bau', { ms: 500, bogen: 30 });
   t.bau = await b.hole(bau, 'bau');
   await b.schiebe(t.schaufel, 'schaufel', { ms: 500, bogen: 30 });

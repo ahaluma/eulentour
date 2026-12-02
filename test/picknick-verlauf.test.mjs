@@ -11,7 +11,7 @@ import { pruefeRahmen } from '../js/skript/pruefer.js';
 import { pruefeSatz, fuelle } from '../js/skript/saetze.js';
 import rahmen, { VORHABEN, SKRIPT } from '../js/stationen/picknick/verlauf.js';
 import saetze from '../js/stationen/picknick/saetze.js';
-import { FASSUNGEN, losePicknick, einigenErlaubt, hatteWeniger, anzahl, ESSEN, GRIFF_MS } from '../js/stationen/picknick/besuch.js';
+import { FASSUNGEN, losePicknick, einigenErlaubt, hatteWeniger, anzahl, ESSEN } from '../js/stationen/picknick/besuch.js';
 import { PASSEND, GESPRAECHE, lageArt, naechstesGespraech, waehleGespraeche, FRAGEN_MIN, FRAGEN_MAX, GESPRAECHE_MIN, GESPRAECHE_MAX } from '../js/stationen/picknick/gespraech.js';
 import { VERTEILEN_MS, HELFEN_MS } from '../js/stationen/picknick/teile/verteilen.js';
 import { platzSeite, ausschnitte, anordnung, ort, picknickstelle, waehleForm, FORMEN, LEISTE, Q } from '../js/quer/kulissen/picknick.js';
@@ -51,7 +51,6 @@ function spielkind({ plan = 'alles', fragen = 'zufall', saat = 1 } = {}) {
   let zug = 0;
   const kind = (m, a, { b, lage }) => {
     const o = a.at(-1) ?? {}, pk = lage.pk;
-    if (o.ms === GRIFF_MS) return m === 'ziehe' ? { ding: a[0][0], ziel: a[1][0], ort: null } : a[0][0];
     const summe = Object.values(pk.auf).flat().filter(Boolean).length;
     if (m === 'ziehe' && (o.ms === VERTEILEN_MS || o.ms === HELFEN_MS) && 'weiter' in o) {
       assert.equal(summe, pk.menge);
@@ -298,41 +297,25 @@ test('„Einigen“ passt zur Verteilung: gleich viele, einer hat weniger, ein R
   assert.equal(hatteWeniger(gestern, 'igel', 'igel', heute), null, 'ein anderer Gast als damals');
 });
 
-test('Die Handgriffe des Spielers: Decke, Rucksack, Teller, Einpacken und Tücher. Tut er nichts, geht es von allein weiter', async () => {
-  // Tippt und zieht das Kind immer, wandern alle Tücher durch seine Hand in den Mülleimer.
-  // Handgriffe erkennt man an ihrer Wartezeit von fünf Sekunden; auf Fragen antwortet dieses Kind nicht.
-  const immer = Array.from({ length: 300 }, () => (m, a) => (a.at(-1)?.ms !== 5000 ? null : m === 'ziehe' ? { ding: a[0][0], ziel: 'muell', ort: null } : a[0][0]));
-  let gezogen = 0;
-  for (let saat = 1; saat <= 30; saat += 1) {
-    const { b, lage } = await besuch({ saat, antworten: immer });
-    const f = lage.pk.fassung, tippe = b.rufe('tippe'), ziehe = b.rufe('ziehe');
-    // Wartezeit je Handgriff: fünf Sekunden.
-    const griff = (a) => a.at(-1)?.ms === 5000;
-    const tippeG = tippe.filter(griff), zieheG = ziehe.filter(griff);
-    const ziele = tippeG.map((a) => a[0][0]);
-    assert.equal(ziele.includes('ecke:0'), f.decke === 'A', `Saat ${saat}`);
-    assert.equal(ziele.some((z) => z?.art === 'rolle' || z?.art === 'decke' || z?.art === 'deckeknick'), f.decke === 'C', `Saat ${saat}`);
-    assert.ok(ziele.includes(`rucksack:${S}`) && ziele.includes(`teller:${S}`), `Saat ${saat}`);
-    assert.equal(ziele.filter((z) => z?.art === 'teller10' || z?.art === 'becher' || z?.art === 'bechervoll').length, 2, 'Teller und Becher einpacken');
-    // In Fassung C trägt die Figur die Tücher von sich aus weg, sonst zieht das Kind.
-    assert.equal(zieheG.length, f.tuecher === 'C' ? 0 : 3, `Saat ${saat}`);
-    if (zieheG.length) {
-      gezogen += 1;
-      assert.ok(zieheG.every((a) => a[1][0] === 'muell'));
-      assert.equal(b.rufe('geheZu').some((a) => a[1] === 'an:muell'), false, 'niemand trägt sie mehr');
-      assert.equal(b.gesprochen.some((g) => g.text === 'Ich bringe sie zum Mülleimer.'), false);
-      if (f.tuecher === 'A') assert.ok(b.gesprochen.some((g) => g.text === 'Danke.'));
-    }
-    assert.equal(b.rufe('packe').filter((a) => a[1] === 'muell').length, 3);
-  }
-  assert.ok(gezogen > 5);
-  // Tut das Kind nichts, bringt in Fassung A der Gast die Tücher weg, sonst die Figur des Spielers.
+test('Handgriffe ohne Antwort macht die Figur des Spielers selbst: Das Kind muss dafür nichts antippen', async () => {
   for (let saat = 1; saat <= 30; saat += 1) {
     const { b, lage } = await besuch({ saat });
+    // Außer beim Verteilen und bei den Fragen wartet nichts auf das Kind.
+    assert.equal(b.rufe('tippe').filter((a) => a.at(-1)?.ms === 5000).length, 0, `Saat ${saat}`);
+    assert.equal(b.rufe('ziehe').filter((a) => a[1][0] === 'muell').length, 0, `Saat ${saat}`);
+    // In Fassung A bringt der Gast die Tücher weg, sonst die Figur des Spielers.
     const traeger = b.rufe('geheZu').filter((a) => a[1] === 'an:muell').map((a) => a[0]);
     assert.deepEqual(traeger, [lage.pk.fassung.tuecher === 'A' ? lage.pk.gast : S], `Saat ${saat}`);
     assert.equal(b.rufe('packe').filter((a) => a[1] === 'muell').length, 3);
+    assert.ok(Object.values(lage.pk.eingepackt).every(Boolean), 'jeder hat eingepackt');
   }
+});
+
+test('Gehen, Hinsetzen und Essen laufen zur selben Zeit: Am Ende gehen alle zusammen los', async () => {
+  const { b } = await besuch({ saat: 3 });
+  const weg = b.protokoll.map((r, i) => [r, i]).filter(([r]) => r.m === 'geheZu' && ['links', 'rechts'].includes(r.a[1])).map(([, i]) => i);
+  assert.equal(weg.length, 3);
+  assert.ok(weg[2] - weg[0] <= 4, 'alle gehen fast im selben Augenblick los');
 });
 
 // ---------- Paket Q4: Teilen und Mathegespräch

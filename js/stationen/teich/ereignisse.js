@@ -3,7 +3,7 @@
 // Ende sieht man, wie es ist. Gehört der Schritt nicht dem Spieler, ist es ein Gespräch zwischen Eule und Gast.
 import { dreiKarten, gastZahl } from '../picknick/gespraech.js';
 import { werteAntwort } from '../picknick/teile/fragen.js';
-import { S, Z, z, aus, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX } from './szene.js';
+import { S, Z, z, aus, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, gleichzeitig, FRAGEN_MAX } from './szene.js';
 import { reihe, lande, fliegWeg, brote, legeBrot } from './enten.js';
 
 // Welche Schritte aus inhalt/welt.js zu welchem Ereignis gehören.
@@ -199,7 +199,7 @@ async function gerecht(k, t, links, rechts) {
     }
   }
   // Die Enten fressen, was in ihrer Bucht schwimmt.
-  for (const [seite, enten] of [['links', links], ['rechts', rechts]]) for (const [i, d] of im[seite].entries()) await b.packe(d, enten[i % enten.length], { ms: 500 });
+  await gleichzeitig(k, [['links', links], ['rechts', rechts]].flatMap(([seite, enten]) => im[seite].map((d, i) => [d, enten[i % enten.length]])), ([d, e]) => b.packe(d, e, { ms: 500 }));
 }
 
 // ---------- 5e Die Küken
@@ -228,17 +228,17 @@ async function kueken(k, t, schritt) {
   } else await sagt(k, 'eule', 'kueken.sind', { n: c });
   if (t.kind.has('T1.auseinander') && t.gefragt < FRAGEN_MAX && schritt) {
     // Die Küken schwimmen auseinander. Sind es noch gleich viele?
-    for (const [i, d] of kl.entries()) await b.schiebe(d, `streu:${i}`, { ms: 900 });
+    await gleichzeitig(k, kl, (d, i) => b.schiebe(d, `streu:${i}`, { ms: 900 }));
     await sagt(k, 'G', 'kueken.mehr');
     const reiht = async () => {
-      for (const [i, d] of kl.entries()) await b.schiebe(d, `kette:${i + 1}`, { ms: 900 });
+      await gleichzeitig(k, kl, (d, i) => b.schiebe(d, `kette:${i + 1}`, { ms: 900 }));
       await zaehle(k, 'eule', kl);
       await sagt(k, 'eule', 'kueken.gleich', { Z: Z(c) });
     };
     await frage(k, { fragt: 'eule', satz: 'kueken.stimmt', antwort: { art: 'daumen', richtig: false }, zaehlt: zaehltFuer(k, 'T1.auseinander', c), passt: reiht, zeige: reiht });
   }
   await sagt(k, 'eule', 'kueken.weg');
-  for (const d of t.kueken) await b.packe(d, 'schilf:0', { ms: 1400 });
+  await gleichzeitig(k, t.kueken, (d) => b.packe(d, 'schilf:0', { ms: 1400 }), 350);
   t.kueken = [];
   await schautAuf(k);
 }

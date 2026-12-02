@@ -9,7 +9,7 @@ import { inhalt } from '../../../inhalt/index.js';
 import { gross, figurName } from '../../sprache.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
-import { S, Z, z, sagt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, mische, sagWeiter, geheWeg } from './szene.js';
+import { S, Z, z, sagt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, mische, sagWeiter, geheWeg, gleichzeitig, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S3;
 export const SKRIPT = { id: 'S3', ersetzt: [], lagen: {}, saetze: {} };
@@ -51,9 +51,7 @@ const sagFelder = (k, wer, schluessel, n) => { const [e, mit] = felder(n); retur
 
 async function ankommen(k, lage) {
   const { b } = k, t = lage.t;
-  if (t.gast) await b.fliegeZu('eule', 'an:zaun'); else await b.fliegeZu('eule', 'sitz:eule');
-  await b.geheZu(S, 'weg:0');
-  if (t.gast) await b.geheZu(t.gast, 'weg:1');
+  await alleGehen(k, (w, i) => (i ? `weg:${i - 1}` : t.gast ? 'an:zaun' : 'sitz:eule'));
   await alleSchauen(k, 'feld:5');
   if (t.fassung.ankommen === 'A') {
     await sagt(k, 'G', 'h.ankommen.A1', {}, S);
@@ -88,14 +86,12 @@ const NACH_WURF = {
     await huepfe(k, S, p, ziel);
     await sagFelder(k, 'eule', 'h.sind', n);
   },
-  // Der Spieler tippt die Felder nacheinander an, die Figur hüpft, und die Eule zählt mit.
+  // Der Spieler tippt das erste Feld an, dann hüpft die Figur von selbst weiter, und die Eule zählt mit.
   async huepf(k, t, p, ziel) {
     const { b } = k, vor = (f) => Array.from({ length: ENDE - f }, (_, i) => ({ ort: `feld:${f + 1 + i}`, wert: f + 1 + i }));
     await frage(k, { fragt: 'eule', satz: 'h.huepf', antwort: { art: 'tippen', ziele: vor(p), richtig: p + 1 }, zaehlt: wertung(k, 'huepf', ziel - p) });
     await huepfe(k, S, p, p + 1);
     for (let f = p + 1; f < ziel; f += 1) {
-      await b.tippe(vor(f), { ms: 5000 });
-      await b.raeumeAntworten();
       await b.gleite(S, `feld:${f + 1}:${t.spur[S]}`, { ms: 450, bogen: 46 });
       await sagt(k, 'eule', 'zahl', { Z: Z(f + 1 - p) });
     }
@@ -118,8 +114,6 @@ async function zug(k, wer, art = null) {
   if (!t.geworfen) { t.geworfen = true; await sagt(k, wer, 'h.ichWerfe'); }
   if (art === 'spring') await spring(k, t, p, ziel);
   else {
-    // Ist der Spieler dran, tippt er den Stein an, und seine Figur wirft.
-    if (wer === S) { await b.tippe([t.stein], { ms: 5000 }); await b.raeumeAntworten(); }
     await b.schiebe(t.stein, `stein:${ziel}:${spur}`, { ms: 700, bogen: 110 });
     if (art === 'pruefe') {
       // Der Gast hüpft still und nennt die Zahl seiner Sprünge, manchmal eine zu viel. Dann hüpft er noch einmal.

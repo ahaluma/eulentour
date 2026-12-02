@@ -8,7 +8,7 @@ import { kuechenstelle, PLAETZE } from '../../quer/kulissen/zuhause.js';
 import { inhalt } from '../../../inhalt/index.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
-import { S, Z, z, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, geh, kommHerein, geheHinaus, wasche, schluss, kinderFuer } from './szene.js';
+import { S, Z, z, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, geh, kommHerein, geheHinaus, wasche, schluss, kinderFuer, gleichzeitig, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.H1;
 export const SKRIPT = { id: 'H1', ersetzt: [], lagen: {}, saetze: {} };
@@ -53,7 +53,7 @@ async function setzt(k, w) {
 async function ankommen(k, lage) {
   const t = lage.t, mit = { Essen: t.essen }, ohne = t.angesagt ? '' : 'ohne';
   // Aus dem Kinderzimmer kommen sie von links durch den Flur, sonst durch die Haustür.
-  if (t.vomZimmer) for (const w of t.da) await geh(k, w, hinter(t)(w));
+  if (t.vomZimmer) await alleGehen(k, hinter(t));
   else if (!t.nachBacken) await kommHerein(k, t.da, hinter(t));
   await alleSchauen(k, 'mitte');
   if (t.fassung.ankommen === 'A') {
@@ -196,7 +196,7 @@ async function klingel(k, lage) {
     await sagt(k, t.besuch[0], 't.gutenTag');
     await sagt(k, 'eule', t.besuch.length > 1 ? 't.kommt' : 't.komm');
     await b.geheZu(S, 'hinter:1');
-    for (const w of t.besuch) await b.geheZu(w, 'vor:tuer');
+    await gleichzeitig(k, t.besuch, (w) => b.geheZu(w, 'vor:tuer'), 700);
     await b.wandle(t.tuer, 'tuer', { i: 0 });
     await wasche(k, t.besuch, hinter(t));
     t.da.push(...t.besuch);
@@ -227,7 +227,7 @@ async function klingel(k, lage) {
     }
     await sagt(k, 'eule', 't.setzt');
   }
-  for (const w of t.da) if (!t.sitzt.includes(w)) await setzt(k, w);
+  await gleichzeitig(k, t.da.filter((w) => !t.sitzt.includes(w)), (w) => setzt(k, w));
   await schautAuf(k);
 }
 
@@ -303,7 +303,7 @@ async function essen(k, lage) {
   await sagt(k, besucher(t), 't.schmeckt', {}, null);
   await kauen();
   // Die Teller werden leer.
-  for (const liste of t.stuecke) for (const d of liste) await b.packe(d, d, { ms: 120 });
+  await gleichzeitig(k, t.stuecke.flat(), (d) => b.packe(d, d, { ms: 120 }), 40);
   t.stuecke = [];
   if (t.essen !== 'Kuchen') for (let j = 0; j < t.P; j += 1) await b.wandle(t.teller[j], 'teller');
   t.gegessen = true;
@@ -316,10 +316,10 @@ async function abraeumen(k, lage) {
   const { b } = k, t = lage.t, G = t.gast;
   const geht = async () => { if (!t.besuch.length) return; await geheHinaus(k, t.besuch); t.da = t.da.filter((w) => !t.besuch.includes(w)); t.besuch = []; };
   const raeume = async () => {
-    for (const d of [...t.loeffel, ...t.tuecher].filter(Boolean)) await b.packe(d, G, { ms: 120 });
+    await gleichzeitig(k, [...t.loeffel, ...t.tuecher].filter(Boolean), (d) => b.packe(d, G, { ms: 120 }), 60);
     for (const d of t.teller.filter(Boolean)) await b.nimm(G, d);
     await b.geheZu(G, 'becken');
-    for (const d of t.teller.filter(Boolean)) await b.packe(d, 'spuele', { ms: 200 });
+    await gleichzeitig(k, t.teller.filter(Boolean), (d) => b.packe(d, 'spuele', { ms: 200 }), 80);
     if (t.topf) await b.packe(t.topf, 'herd', { ms: 400 });
     Object.assign(t, { teller: [], loeffel: [], tuecher: [], topf: null });
     await b.geheZu(G, 'am:2');

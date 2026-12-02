@@ -11,7 +11,7 @@ import { tier } from '../../besetzung.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
-import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, kinderFuer, stelle, sagWeiter, geheWeg } from './szene.js';
+import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, kinderFuer, stelle, sagWeiter, geheWeg, gleichzeitig, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S2;
 export const SKRIPT = { id: 'S2', ersetzt: [], lagen: {}, saetze: {} };
@@ -33,9 +33,7 @@ const ruecke = (k) => Promise.all(k.lage.t.reihe.map((w, i) => (w === 'eule' ? k
 
 async function ankommen(k, lage) {
   const { b } = k, t = lage.t;
-  await b.fliegeZu('eule', 'sitz:eule');
-  await b.geheZu(S, 'weg:0');
-  if (t.gast) await b.geheZu(t.gast, 'weg:1');
+  await alleGehen(k, (w, i) => (i ? `weg:${i - 1}` : 'sitz:eule'));
   // Der Verkäufer fährt von rechts herein, hält an und spannt den Schirm auf.
   await Promise.all([b.schiebe(t.wagen, 'wagen', { ms: 2400 }), b.gleite(t.V, 'hinter', { ms: 2400 })]);
   await b.wandle(t.wagen, 'eiswagen');
@@ -155,7 +153,7 @@ const BESTELLE = {
     if (getan) { k.tag.ohneAntwort = 0; werteAntwort(k, zaehltFuer(k, 'S2.kugeln', 2, ([, q]) => q === 'Ma'), gleich); }
     if (!gleich) {
       // Der Verkäufer verteilt noch einmal reihum, und alle sehen es.
-      for (const d of vorrat) await b.packe(d, 'hinter', { ms: 200 });
+      await gleichzeitig(k, vorrat, (d) => b.packe(d, 'hinter', { ms: 200 }), 60);
       for (let j = 0; j < P; j += 1) await setze(k, t, j, 0);
       await reihum(k, t, 2);
     }
@@ -215,9 +213,7 @@ async function bestellen(k, lage) {
 
 async function bank(k, lage) {
   const { b } = k, t = lage.t, G = t.gast, iS = t.esser.indexOf(S), iG = t.esser.indexOf(G);
-  await b.fliegeZu('eule', 'bank:0');
-  await b.geheZu(S, 'bank:1');
-  if (G) await b.geheZu(G, 'bank:2');
+  await alleGehen(k, (w, i) => `bank:${i}`);
   await sagt(k, 'G', 'e.kalt');
   await sagt(k, S, 'e.meins', { Sorte: SORTEN[t.sorte] });
   // Der Gast hat schon eine Kugel gegessen: Wer hat mehr?
@@ -231,16 +227,16 @@ async function bank(k, lage) {
   // Alle essen: Die Kugeln werden weniger, zuletzt verschwindet die Waffel.
   while (t.kugeln.some((x) => x > 0)) {
     await Promise.all(t.esser.map((w) => b.geste(w, 'kauen')));
-    for (const [j, x] of t.kugeln.entries()) if (x > 0) await setze(k, t, j, x - 1);
+    await gleichzeitig(k, [...t.kugeln.entries()].filter(([, x]) => x > 0), ([j, x]) => setze(k, t, j, x - 1), 0);
   }
-  for (const [j, w] of t.esser.entries()) await b.packe(t.waffeln[j], w, { ms: 300 });
+  await gleichzeitig(k, t.esser, (w, j) => b.packe(t.waffeln[j], w, { ms: 300 }), 0);
   t.waffeln = [];
   // Wer am Rand sitzt, wirft die Servietten in den Mülleimer.
   const traegt = G ?? S, tuecher = [];
   for (const w of t.esser) tuecher.push(await b.hole('serviette', w));
   for (const d of tuecher) await b.nimm(traegt, d);
   await b.geheZu(traegt, 'muell');
-  for (const d of tuecher) await b.packe(d, 'muell', { ms: 300 });
+  await gleichzeitig(k, tuecher, (d) => b.packe(d, 'muell', { ms: 300 }));
   t.gegessen = true;
   await schautAuf(k);
 }
@@ -249,7 +245,7 @@ async function bank(k, lage) {
 
 async function weiter(k, lage) {
   const { b } = k, t = lage.t;
-  for (const d of [t.tafel, ...t.sorten, ...t.theke]) await b.packe(d, 'wagen', { ms: 150 });
+  await gleichzeitig(k, [t.tafel, ...t.sorten, ...t.theke], (d) => b.packe(d, 'wagen', { ms: 150 }), 60);
   Object.assign(t, { tafel: null, sorten: [], theke: [] });
   await b.wandle(t.wagen, 'eiswagenzu');
   const faehrt = Promise.all([b.schiebe(t.wagen, 'wagen:aus', { ms: 2600 }), b.gleite(t.V, 'hinter:aus', { ms: 2600 })]);

@@ -9,7 +9,7 @@ import { inhalt } from '../../../inhalt/index.js';
 import { werteAntwort } from '../picknick/teile/fragen.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
-import { S, Z, neueLage, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, teil } from './szene.js';
+import { S, Z, neueLage, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, alleGehen, teil } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.T2;
 export const SKRIPT = { id: 'T2', ersetzt: [], lagen: {}, saetze: {} };
@@ -23,9 +23,7 @@ const LANG = 2;
 
 async function ankommen(k, lage) {
   const { b } = k, t = lage.t, f = t.fassung.graben;
-  await b.fliegeZu('eule', 'ufer:0');
-  await b.geheZu(S, 'ufer:1');
-  if (t.gast) await b.geheZu(t.gast, 'ufer:2');
+  await alleGehen(k, (w, i) => `ufer:${i}`);
   if (t.merk.graben) {
     await alleSchauen(k, 'stapel:1');
     await sagt(k, 'G', 'graben.wieder', {}, 'S');
@@ -180,8 +178,7 @@ async function drueben(k, lage) {
     await b.geste('eule', 'nicken');
     await sagt(k, 'eule', 'drueben.B3');
   }
-  await b.fliegeZu('eule', 'links');
-  for (const w of t.da.slice(1)) await b.geheZu(w, 'links');
+  await alleGehen(k, 'links');
   t.da = [];
   t.merk.graben = true;
 }

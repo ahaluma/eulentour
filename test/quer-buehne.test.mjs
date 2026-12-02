@@ -83,7 +83,7 @@ test('Passt, passt nicht und weiter: rund, gleich groß, in den Farben des bishe
   assert.match(weiter, /stroke-width="20"/, 'der Pfeil ist 20 breit');
   assert.equal(D.DAUMEN_ABSTAND, 2.6);
   const css = lies('css/quer.css');
-  assert.match(css, /--knopf:clamp\(84px,22vh,124px\)/);
+  assert.match(css, /--knopf:clamp\(96px,26vh,144px\)/);
   assert.match(css, /\.kreis\+\.kreis\{margin-left:calc\(var\(--knopf\)\*\.3 - /, 'Mittelpunkte im Abstand 2,6 Radien');
 });
 
@@ -243,8 +243,8 @@ test('?stumm, Ton aus und der schnelle Lauf sprechen nicht, schreiben aber mit',
 // ---------- Schalter, Start, Schaukasten
 
 test('Die Schalter der Adresse: ?quer, ?schnell, ?seed, ?stumm', () => {
-  assert.deepEqual(schalter('?quer'), { quer: '', schnell: false, tempo: 1, stumm: false, geduld: false, seed: null, stelle: null, frage: null, gaeste: null, ohneGast: false, gast: null });
-  assert.deepEqual(schalter('?quer=buehne&schnell&seed=7&stumm'), { quer: 'buehne', schnell: true, tempo: 0.03, stumm: true, geduld: false, seed: 7, stelle: null, frage: null, gaeste: null, ohneGast: false, gast: null });
+  assert.deepEqual(schalter('?quer'), { quer: '', schnell: false, tempo: 1, stumm: false, geduld: false, seed: null, stelle: null, frage: null, gaeste: null, ohneGast: false, gast: null, spiel: null });
+  assert.deepEqual(schalter('?quer=buehne&schnell&seed=7&stumm'), { quer: 'buehne', schnell: true, tempo: 0.03, stumm: true, geduld: false, seed: 7, stelle: null, frage: null, gaeste: null, ohneGast: false, gast: null, spiel: null });
   assert.deepEqual([schalter('?quer=P1&stelle=P1.becher&frage=Z8·Pr').stelle, schalter('?quer=P1&stelle=P1.becher&frage=Z8·Pr').frage], ['P1.becher', 'Z8·Pr']);
   assert.equal(schalter('').quer, null);
   const a = zufallMit(7), b = zufallMit(7), c = zufallMit(8);

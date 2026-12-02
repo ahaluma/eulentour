@@ -3,9 +3,9 @@
 import { SPIELER } from '../../lernstand.js';
 import { andere } from '../../besetzung.js';
 import { waehleFassung as waehle } from '../picknick/besuch.js';
-import { sagt } from '../teich/szene.js';
+import { sagt, gleichzeitig, alleGehen } from '../teich/szene.js';
 
-export { S, Z, z, aus, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, FRAGEN_MAX, teil } from '../teich/szene.js';
+export { S, Z, z, aus, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, gleichzeitig, alleGehen, FRAGEN_MAX, teil } from '../teich/szene.js';
 export { ORDNUNG } from '../bach/szene.js';
 import { ORDNUNG } from '../bach/szene.js';
 
@@ -46,11 +46,9 @@ export async function sagWeiter(k, vor) {
 export async function geheWeg(k, links) {
   const { b } = k, t = k.lage.t;
   if (t.folgt) {
-    await b.fliegeZu('eule', 'rechts');
-    for (const w of t.da.slice(1).reverse()) await b.geheZu(w, 'rechts');
+    await alleGehen(k, 'rechts');
   } else {
-    await b.fliegeZu('eule', 'links');
-    for (const w of t.da.slice(1).reverse()) { for (const o of links) await b.geheZu(w, o); }
+    await Promise.all([b.fliegeZu('eule', 'links'), gleichzeitig(k, t.da.slice(1).reverse(), async (w) => { for (const o of links) await b.geheZu(w, o); }, 500)]);
   }
   t.da = [];
 }

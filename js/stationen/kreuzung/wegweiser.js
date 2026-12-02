@@ -143,7 +143,8 @@ export class Wegweiser {
     await this.abschied();
   }
 
-  // Der Gast verabschiedet sich und geht seinen Weg, dann gehen Eule und Spieler nach Hause.
+  // Der Gast verabschiedet sich und geht seinen Weg. Eule und Spieler bleiben noch stehen: Vielleicht lädt
+  // die Eule gleich ins Baumhaus ein. Nach Hause gehen sie mit gehHeim.
   async abschied() {
     const { b, r, kr } = this, G = kr.gast && kr.da.includes(kr.gast) ? kr.gast : null;
     if (G) {
@@ -155,7 +156,12 @@ export class Wegweiser {
     }
     await b.schaue('eule', S);
     await r.sagt('eule', 'heim.2');
-    await gehtLos(r, kr, 'zuhause');
+  }
+
+  // Eule und Spieler gehen nach Hause. Zu Hause oder ohne Bild geschieht nichts.
+  async gehHeim() {
+    if (!this.steht || this.daheim) return;
+    await gehtLos(this.r, this.kr, 'zuhause');
     this.steht = false;
   }
 
@@ -166,8 +172,17 @@ export class Wegweiser {
     await this.b.geste('eule', 'gaehnen');
   }
 
-  // Das Baumhaus ist noch nicht gebaut (Paket Q11).
-  async einladen() { return false; }
+  // Die Eule lädt ins Baumhaus ein (docs/baumhaus-verlauf.md, Abschnitt 2). Liefert, ob der Spieler mitkommt.
+  async einladen() {
+    const { b, r } = this;
+    await b.schaue('eule', S);
+    await r.sagt('eule', 'bh.warte');
+    await r.sagt('eule', 'bh.frage');
+    const ja = await b.daumen({ ms: WAHL_MS });
+    await b.raeumeAntworten();
+    await r.sagt('eule', ja === true ? 'bh.ja' : 'bh.nein');
+    return ja === true;
+  }
   // Zu Hause hat die Eule schon gefragt (js/stationen/zuhause/szene.js). daheim: Der Spieler bleibt.
   async bleiben() { return Boolean(this.daheim); }
 }

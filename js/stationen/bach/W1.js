@@ -8,7 +8,7 @@ import { bachstelle } from '../../quer/kulissen/bach.js';
 import { inhalt } from '../../../inhalt/index.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
-import { S, Z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, teil, neueLage, waehleTeil, rolle, steigeHinauf, steigeHinab, ordnung } from './szene.js';
+import { S, Z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, teil, neueLage, waehleTeil, rolle, steigeHinauf, steigeHinab, ordnung, gleichzeitig, alleGehen } from './szene.js';
 import * as boden from './boden.js';
 import * as gelaender from './gelaender.js';
 import * as treppe from './treppe.js';
@@ -22,9 +22,7 @@ const TEIL = { boden, gelaender, treppe };
 
 async function ankommen(k, lage) {
   const { b } = k, t = lage.t, f = t.fassung.ankommen, mitKiste = t.teil !== 'treppe';
-  await b.fliegeZu('eule', 'an:gelaender');
-  await b.geheZu(S, 'ufer:0');
-  if (t.gast) await b.geheZu(t.gast, 'ufer:1');
+  await alleGehen(k, (w, i) => (i ? `ufer:${i - 1}` : 'an:gelaender'));
   await alleSchauen(k, 'mitte');
   if (f === 'A') {
     await sagt(k, 'G', 'ankommen.A1', {}, S);
@@ -151,7 +149,7 @@ async function hinueber(k, lage) {
 async function raeumeAuf(k, t) {
   const { b } = k;
   await b.fliegeZu('eule', 'an:kiste');
-  for (const d of [...t.lose, ...t.plan]) await b.packe(d, 'kiste', { ms: 300 });
+  await gleichzeitig(k, [...t.lose, ...t.plan], (d) => b.packe(d, 'kiste', { ms: 300 }));
   t.lose = [];
   t.plan = [];
   if (t.bo?.kurz) { await b.packe(t.bo.kurz, 'kiste', { ms: 500 }); t.bo.kurz = null; }
@@ -182,8 +180,8 @@ async function weiter(k, lage) {
 // Alle steigen rechts hinunter und gehen aus dem Bild.
 async function geheWeg(k, t) {
   const { b } = k;
-  await b.fliegeZu('eule', 'rechts');
-  for (const w of t.da.slice(1).reverse()) { await steigeHinab(k, w); await b.geheZu(w, 'rechts'); }
+  // Auf der Treppe gehen sie hintereinander: Der Nächste folgt ein Stück dahinter.
+  await Promise.all([b.fliegeZu('eule', 'rechts'), gleichzeitig(k, t.da.slice(1).reverse(), async (w) => { await steigeHinab(k, w); await b.geheZu(w, 'rechts'); }, 1600)]);
   t.da = [];
 }
 
@@ -191,9 +189,7 @@ async function geheWeg(k, t) {
 
 async function ueberquere(k, lage) {
   const { b } = k, t = lage.t;
-  await b.fliegeZu('eule', 'an:gelaender');
-  await b.geheZu(S, 'ufer:0');
-  if (t.gast) await b.geheZu(t.gast, 'ufer:1');
+  await alleGehen(k, (w, i) => (i ? `ufer:${i - 1}` : 'an:gelaender'));
   await alleSchauen(k, 'mitte');
   if (t.fassung.heil === 'A') { await sagt(k, S, 'heil.A1'); await sagt(k, 'eule', 'heil.A2'); } else { await sagt(k, 'G', 'heil.B1', {}, S); await sagt(k, 'eule', 'heil.B2'); }
   t.hinueber = true;

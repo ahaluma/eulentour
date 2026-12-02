@@ -38,5 +38,8 @@ export default {
   'muede.1': ['Ich bin langsam müde und muss schlafen.', 'Ich bin ein Nachttier. Am Tag schlafe ich.'],
   'muede.2': ['Dann gehen wir nach Hause.'], 'muede.3': ['Morgen treffen wir uns wieder.'],
   'heim.1': ['Dann schlafe ich mich aus.'], 'heim.gast': ['Tschüss. Bis morgen.'], 'heim.2': ['Bis morgen.'],
+  // Die Einladung ins Baumhaus kommt nach dem Abschied.
+  'bh.warte': ['Warte. Ich habe noch ein Geheimnis.'], 'bh.frage': ['{name}, spielst du mit mir im Baumhaus?'],
+  'bh.ja': ['Komm mit. Es ist hinter dem Haus.'], 'bh.nein': ['Dann ein anderes Mal. Bis morgen.'],
   'pause.1': ['Ich ruhe mich kurz aus.'],
 };

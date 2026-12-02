@@ -28,6 +28,8 @@ export class Eingabe {
   constructor({ szene, ringe, feld, geduld = false }) {
     Object.assign(this, { szene, ringe, feld, geduld, warter: null, abgelegt: null });
     szene.addEventListener('click', (e) => this.tippInSzene(e));
+    // Der Finger zieht Dinge, er schiebt nicht die Seite: Ältere Browser hören nur auf preventDefault.
+    szene.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
   }
 
   // Ein Tipp in die Szene, der kein Ziel trifft: auf eine Figur oder daneben (Zweig e).

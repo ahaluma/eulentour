@@ -7,6 +7,7 @@
 import { SPIELER } from '../../lernstand.js';
 import { anrede, gross, zahl } from '../../sprache.js';
 import { kreuzungsstelle, SCHILDER } from '../../quer/kulissen/kreuzung.js';
+import { zugleich } from '../../skript/zugleich.js';
 
 export const FASSUNGEN = { morgen: 'ABC', gast: 'AB', kommt: 'AB' };
 export const neueLage = (gast = null) => ({ da: [], gast, wartet: false, p: null });
@@ -48,8 +49,7 @@ export async function schautAuf(r, kr) {
 // Eule und Spieler kommen von links, die Eule fliegt voraus. Ein Gast, der nicht auf der Bank wartet, kommt mit.
 export async function kommtAn(r, kr) {
   const { b } = r;
-  await b.fliegeZu('eule', 'reihe:0');
-  await b.geheZu(SPIELER, 'reihe:1');
+  await Promise.all([b.fliegeZu('eule', 'reihe:0'), b.geheZu(SPIELER, 'reihe:1')]);
   kr.da = ['eule', SPIELER];
   if (kr.gast && !kr.wartet) await stelltSichDazu(r, kr, kr.gast);
 }
@@ -101,6 +101,6 @@ export async function zaehleUns(r, kr, wer, ohne = null) {
 // Alle verlassen die Kreuzung in die Richtung, in die das Schild zeigt. Die Eule fliegt voraus.
 export async function gehtLos(r, kr, nach) {
   const seite = SCHILDER[nach]?.zeigt ?? 'rechts';
-  for (const wer of kr.da) await (wer === 'eule' ? r.b.fliegeZu('eule', seite) : r.b.geheZu(wer, seite));
+  await zugleich(r.b, kr.da, (wer) => (wer === 'eule' ? r.b.fliegeZu('eule', seite) : r.b.geheZu(wer, seite)));
   kr.da = [];
 }

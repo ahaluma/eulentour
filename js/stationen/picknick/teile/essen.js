@@ -1,8 +1,8 @@
 // Teil 7 des Verlaufs: einigen und essen. Welche Einigung passt, steht nach Teil 6 fest
 // (js/stationen/picknick/teile/reden.js).
 import { SPIELER } from '../../../lernstand.js';
-import { griff, anzahl, nimmStueck, wieViele } from '../besuch.js';
-import { fassungen, still, teil } from './bau.js';
+import { anzahl, nimmStueck, wieViele } from '../besuch.js';
+import { fassungen, still, alle, teil } from './bau.js';
 
 // Wer isst, wischt sich danach mit dem Papiertuch ab und legt es zerknüllt auf die Decke.
 async function iss(b, lage, wer) {
@@ -37,10 +37,8 @@ export const essen = teil('essen', [
     D: [{ wer: 'E' }, { wer: 'S' }],
   }),
   ...fassungen('appetit', { A: [{ wer: 'E' }], B: [{ wer: 'E' }], C: [{ wer: 'G', ohne: 'S' }] }),
-  still('G', iss),
-  // Das Kind tippt auf seinen Teller, damit seine Figur isst.
-  still('S', async (b, lage, ich) => { await griff(b, `teller:${ich}`); await iss(b, lage, ich); }, { handgriff: true }),
-  still('E', iss),
+  // Alle essen zur selben Zeit. Die Figur des Spielers isst von allein mit.
+  alle(iss),
   still('E', packeRestEin),
   ...fassungen('satt', { A: [{ wer: 'S' }], B: [{ wer: 'G', ohne: 'S' }], C: [{ wer: 'S' }], D: [{ wer: 'E' }] }),
 ]);

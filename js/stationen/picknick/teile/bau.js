@@ -3,6 +3,7 @@
 // und G (Gast). Die Regeln für Zeilen aus Abschnitt 5 gelten unverändert.
 import { SPIELER } from '../../../lernstand.js';
 import { andere, werte } from '../besuch.js';
+import { zugleich as gleich } from '../../../skript/zugleich.js';
 
 export const figur = (lage, kuerzel) => (typeof kuerzel === 'function' ? kuerzel(lage) : kuerzel === 'E' ? 'eule' : kuerzel === 'S' ? SPIELER : kuerzel === 'G' ? lage.pk.gast : kuerzel);
 // Wer die Zeile spricht. Ohne Gast übernimmt sie, wen „ohne“ nennt; fehlt „ohne“, entfällt die Zeile.
@@ -30,16 +31,20 @@ export function fassungen(teil, tabelle) {
 }
 
 // Eine Zeile ohne Satz: Jemand tut etwas, und ein anderer schaut hin. wer: ein Kürzel oder 'ereignis'.
-export function still(wer, tu, { ohne = null, wenn = null, handgriff = false, reaktion = null } = {}) {
+export function still(wer, tu, { ohne = null, wenn = null, handgriff = false, zugleich = false, reaktion = null } = {}) {
   const ich = (lage) => (wer === 'ereignis' ? null : sprecher(lage, { wer, ohne }));
   return {
     wer: wer === 'ereignis' ? wer : ich,
     wenn: (lage) => (wer === 'ereignis' || Boolean(ich(lage))) && (wenn ? Boolean(wenn(lage)) : true),
     tu: (b, lage) => tu(b, lage, ich(lage)),
     ...(handgriff ? { handgriff: true } : {}),
+    ...(zugleich ? { zugleich: true } : {}),
     reaktion: (b, lage) => (reaktion ? reaktion(b, lage, ich(lage)) : schautHin(b, lage, ich(lage) ?? 'eule')),
   };
 }
+
+// Alle am Platz tun dasselbe zur selben Zeit. wer(lage): wer mitmacht, sonst alle.
+export const alle = (tu, { wer = (lage) => lage.pk.da, ...rest } = {}) => still('ereignis', (b, lage) => gleich(b, wer(lage), (ich) => tu(b, lage, ich)), { zugleich: true, ...rest });
 
 // Gibt den Zeilen eines Teils ihre Nummern.
 export const teil = (id, zeilen) => ({ id, zeilen: zeilen.map((z, i) => ({ nr: i + 1, ...z })) });

@@ -105,7 +105,7 @@ export class Besuch {
     // Ein Handgriff ist keine Stelle: Der Spieler tippt oder zieht, gewertet wird nichts.
     if (EINGABE.includes(m) && !(ab.zeile.handgriff && (m === 'tippe' || m === 'ziehe'))) this.bruch(`${m} steht außerhalb einer Stelle.`);
     const wer = m in HANDELT ? a[HANDELT[m]] : EULE_HANDELT.includes(m) ? 'eule' : null;
-    if (ab.art === 'tu' && wer) {
+    if (ab.art === 'tu' && wer && !ab.zeile.zugleich) { // zugleich: Mehrere handeln zur selben Zeit
       ab.wer ??= wer;
       if (wer !== ab.wer) this.bruch(`In „Tut“ handeln zwei Figuren: ${ab.wer} und ${wer}.`);
     }

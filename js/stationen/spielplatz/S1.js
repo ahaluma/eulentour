@@ -8,7 +8,7 @@ import { spielplatzstelle, SCHLANGE_MAX } from '../../quer/kulissen/spielplatz.j
 import { inhalt } from '../../../inhalt/index.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
-import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, FRAGEN_MAX, teil, neueLage, mische, kinderFuer, stelle, sagWeiter, geheWeg } from './szene.js';
+import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, FRAGEN_MAX, teil, neueLage, mische, kinderFuer, stelle, sagWeiter, geheWeg, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S1;
 export const SKRIPT = { id: 'S1', ersetzt: [], lagen: {}, saetze: {} };
@@ -51,9 +51,7 @@ async function stelltSichAn(k, wer) {
 
 async function ankommen(k, lage) {
   const { b } = k, t = lage.t;
-  await b.fliegeZu('eule', 'an:rutsche');
-  await b.geheZu(S, 'weg:0');
-  if (t.gast) await b.geheZu(t.gast, 'weg:1');
+  await alleGehen(k, (w, i) => (i ? `weg:${i - 1}` : 'an:rutsche'));
   await alleSchauen(k, 'leiter');
   if (t.fassung.ankommen === 'A') {
     await sagt(k, 'G', 'r.ankommen.A1', {}, S);
@@ -208,14 +206,12 @@ async function warten(k, lage) {
 
 // ---------- Teil 4: Rutschen
 
-// Der Spieler tippt die Leiter an, dann die Bahn. Ohne ihn klettert und rutscht die Figur nach kurzer Zeit von selbst.
-async function spielerRutscht(k, t, selbst) {
+// Die Figur des Spielers klettert und rutscht von selbst.
+async function spielerRutscht(k, t) {
   const { b } = k;
   t.schlange = t.schlange.filter((x) => x !== S);
-  if (selbst) { await b.tippe(['leiter'], { ms: 6000 }); await b.raeumeAntworten(); }
   for (let j = 0; j < 3; j += 1) await b.geheZu(S, `leiter:${j}`);
   await b.geheZu(S, 'oben');
-  if (selbst) { await b.tippe(['bahn'], { ms: 6000 }); await b.raeumeAntworten(); }
   await b.gleite(S, 'unten', { ms: 1100 });
   await Promise.all([b.geheZu(S, 'ab:1'), ruecke(k)]);
   t.gerutscht += 1;
@@ -232,7 +228,7 @@ async function rutschen(k, lage) {
       await Promise.all([b.geheZu(G, 'ab:0'), ruecke(k)]);
     } else if (vorn === S) {
       if (!nochmal) { await b.schaue('eule', S); await sagt(k, 'eule', 'r.duDran'); await sagt(k, S, 'r.klettere'); }
-      await spielerRutscht(k, t, !nochmal);
+      await spielerRutscht(k, t);
       // Noch einmal? Dann stellt sich die Figur wieder hinten an und rutscht ein zweites Mal.
       if (!nochmal && !(G && t.schlange.includes(G))) {
         await b.schaue('eule', S);
