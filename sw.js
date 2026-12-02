@@ -2,7 +2,7 @@
 // des Spiels ab. Mit Netz kommt jede Datei frisch vom Server und der Vorrat wird
 // dabei erneuert. Ohne Netz, oder wenn das Netz zu lange braucht, kommt sie aus
 // dem Vorrat. Ein Test prüft, dass die Liste vollständig ist.
-const VORRAT = 'eulentour-8';
+const VORRAT = 'eulentour-9';
 const GEDULD = 3000; // so lange wartet das Spiel auf das Netz
 const DATEIEN = [
   './',
@@ -62,7 +62,7 @@ const DATEIEN = [
   'js/weiche.js',
   'schrift/fredoka.woff2',
   'schrift/nunito.woff2',
-  'js/quer/buehne.js',
+  'js/quer/blasen.js', 'js/quer/buehne.js',
   'js/quer/dinge.js',
   'js/quer/eingabe.js',
   'js/quer/figuren.js',
@@ -70,7 +70,7 @@ const DATEIEN = [
   'js/quer/schaukasten.js',
   'js/quer/sprechen.js',
   'js/quer/werkzeug.js',
-  'js/quer/kulissen/wiese.js',
+  'js/quer/kulissen/picknick.js', 'js/quer/kulissen/wiese.js', 'js/quer/picknickdinge.js',
   'js/skript/ablauf.js',
   'js/skript/besetzung.js',
   'js/skript/pruefer.js',
@@ -86,7 +86,8 @@ const DATEIEN = [
   'js/stationen/picknick/kekse.js',
   'js/stationen/picknick/rahmen.js',
   'js/stationen/picknick/saetze.js',
-  'js/stationen/picknick/tisch.js',
+  'js/stationen/picknick/tisch.js', 'js/stationen/picknick/besuch.js', 'js/stationen/picknick/verlauf.js',
+  'js/stationen/picknick/teile/bau.js', 'js/stationen/picknick/teile/ankommen.js', 'js/stationen/picknick/teile/auspacken.js', 'js/stationen/picknick/teile/essen.js', 'js/stationen/picknick/teile/aufraeumen.js',
 ];
 
 self.addEventListener('install', (ev) => {

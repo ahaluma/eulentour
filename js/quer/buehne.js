@@ -6,6 +6,7 @@ import { FIG, KOPF_H, BREITE, stempel } from './figuren.js';
 import { dingBild, DING_MASS, KEKS_ORT, tablettOrt, tablettBild, doseBild, punkte3, servietteBild, mausBild } from './dinge.js';
 import { Eingabe } from './eingabe.js';
 import { Sprecher } from './sprechen.js';
+import { Sprechen } from './blasen.js';
 import { zahl, gross } from '../sprache.js';
 
 // Von hinten nach vorn.
@@ -16,6 +17,7 @@ export const SCHNITTSTELLE = [
   'zeigeStation', 'setzeFigur', 'stelleVorrat', 'raeumeAntworten',
   'geheZu', 'fliegeZu', 'schaue', 'geste',
   'nimm', 'trage', 'lege', 'rutscheZurueck', 'leuchte', 'oeffne', 'iss', 'decke', 'husche', 'zeigeBild',
+  'ansicht', 'hole', 'packe', 'wandle',
   'sag', 'gastSagt', 'denkt', 'stille',
   'zeigeTipp', 'zaehleLaut',
   'karten', 'daumen', 'weiter', 'tippe', 'ziehe',
@@ -45,10 +47,11 @@ export class Buehne {
     this.sprecher = sprecher;
     this.eingabe = new Eingabe({ szene: this.szene, ringe: this.e.ringe, feld: wurzel.querySelector('#antworten'), geduld });
     this.leere();
+    globalThis.addEventListener?.('resize', () => this.kulisse && this.passeAn());
   }
 
   leere() {
-    Object.assign(this, { L: null, kulisse: null, fig: {}, sitz: {}, traegt: {}, vorrat: {}, uebrig: 0, behaelter: {}, gastBlase: null, aufTeller: {}, decken: {} });
+    Object.assign(this, { L: null, kulisse: null, fig: {}, sitz: {}, traegt: {}, vorrat: {}, uebrig: 0, behaelter: {}, gastBlase: null, aufTeller: {}, decken: {}, ansichtName: null, vb: null });
   }
 
   // ---------- Orte
@@ -81,6 +84,8 @@ export class Buehne {
       return { rx: 30, ry: 30, ...o };
     }
     const L = this.L, [a, b, c] = String(o).split(':');
+    const eigen = this.fig[a] && b === undefined ? null : this.kulisse.ort?.(o, this);
+    if (eigen) return eigen;
     if (this.fig[a] && b === undefined) {
       const p = ortVon(this.fig[a]);
       return { x: p.x, y: p.y - (KOPF_H[a] * p.s) / 2, rx: BREITE[a] * p.s, ry: (KOPF_H[a] * p.s) / 2 };
@@ -141,8 +146,9 @@ export class Buehne {
     for (const e of Object.values(this.e)) e.innerHTML = '';
     this.e.welt.innerHTML = welt;
     this.e.sitze.innerHTML = sitze;
-    this.szene.setAttribute('viewBox', this.L.vb);
     this.szene.dataset.station = this.L.id;
+    this.ansichtName = kulisse.ausschnitte ? 'weit' : null;
+    this.passeAn();
     const weite = this.L.breite + 600;
     this.e.welt.querySelectorAll('.wolke').forEach((w, i) => w.animate?.(
       [{ transform: 'translateX(-300px)' }, { transform: `translateX(${weite}px)` }],
@@ -216,6 +222,39 @@ export class Buehne {
     if (ort.startsWith('platz:')) return this.ort(`bei:${ort.split(':')[1]}`);
     if (ort.startsWith('extra:')) { const p = this.ort(ort); return { ...p, x: p.x - 70, y: p.y + 40 }; }
     return this.ort(ort);
+  }
+
+  // ---------- Schnittstelle: Ansicht
+
+  // Der Ausschnitt der Szene für den Bildschirm, wie er jetzt ist. Eine Kulisse mit zwei Ansichten rechnet
+  // ihn aus Breite und Höhe; dreht jemand das Gerät, stimmt er danach wieder.
+  ausschnitt(name = this.ansichtName) {
+    if (!this.kulisse?.ausschnitte) return null;
+    const r = this.szene.getBoundingClientRect?.() ?? { width: 1600, height: 900 };
+    const a = this.kulisse.ausschnitte(r.width || 1600, r.height || 900);
+    this.wurzel.style?.setProperty('--leiste', `${a.leiste}px`);
+    return a[name];
+  }
+
+  passeAn() {
+    this.vb = this.ausschnitt() ?? this.L.vb.split(' ').map(Number);
+    this.szene.setAttribute('viewBox', this.vb.join(' '));
+    this.szene.dataset.ansicht = this.ansichtName ?? '';
+  }
+
+  // Wechselt zwischen der weiten und der nahen Ansicht: eine Fahrt von 1,2 Sekunden, kein Schnitt.
+  async ansicht(name) {
+    const zu = this.ausschnitt(name);
+    if (!zu) throw new Error(`Die Station hat keine Ansicht: ${name}`);
+    const von = this.vb, ms = 1200 * takt.tempo, start = Date.now();
+    this.ansichtName = name;
+    this.szene.dataset.ansicht = name;
+    while (Date.now() - start < ms) {
+      const t = (Date.now() - start) / ms, w = t * t * (3 - 2 * t);
+      this.szene.setAttribute('viewBox', von.map((v, i) => v + (zu[i] - v) * w).join(' '));
+      await new Promise((r) => (globalThis.requestAnimationFrame ?? setTimeout)(r, 16));
+    }
+    this.passeAn();
   }
 
   // Was eine Figur trägt, geht mit ihr. i: das wievielte Ding.
@@ -372,6 +411,7 @@ export class Buehne {
       zu.dinge.push(ding);
       ding.style.visibility = 'hidden';
     }
+    if (this.kulisse.EBENE?.[art]) this.ebeneVon(art).append(ding);
     // Zurück in die Dose: Der Keks verschwindet darin.
     if (a === 'dose' && art === 'keks') {
       ding.remove();
@@ -433,6 +473,36 @@ export class Buehne {
     g.remove();
   }
 
+  // Ein Ding kommt aus einem Behälter hervor: Es erscheint am Ort (Rucksack, Korb, Dose) und liegt dann
+  // dort, bis jemand es legt oder nimmt. i wählt die Farbe, s die Größe. Liefert das Ding.
+  async hole(art, ort, { i = 0, s = 1 } = {}) {
+    const p = this.ort(ort), d = this.neuesDing(art, i, p.x, p.y, s);
+    this.ebeneVon(art).append(d);
+    await warte(150);
+    return d;
+  }
+
+  // Ein Ding verschwindet in einem Behälter, im Mülleimer oder im Mund: Es wandert zum Ort und ist weg.
+  async packe(ding, ort, { ms = 450 } = {}) {
+    this.gibFrei(ding);
+    this.e.dinge.append(ding);
+    const p = this.ort(ort);
+    await fliege(ding, p.x, p.y, ms, 40);
+    ding.remove();
+  }
+
+  // Ein Ding sieht ab jetzt anders aus: die Rolle wird zur Decke, das Tuch zum Knäuel, der Becher voll.
+  async wandle(ding, art, { i = 0 } = {}) {
+    ding.dataset.art = art;
+    ding.innerHTML = `<g>${dingBild(art, i)}</g>`;
+    if (!Object.values(this.traegt).some((l) => l.includes(ding))) this.ebeneVon(art).append(ding);
+    await warte(250);
+  }
+
+  ebeneVon(art) {
+    return this.e[this.kulisse.EBENE?.[art] ?? 'dinge'];
+  }
+
   // Daneben ist kein Fehler: Das Ding rutscht dorthin zurück, wo es vor dem letzten Legen war.
   async rutscheZurueck(ding) {
     const heim = ding.dataset.heim ? JSON.parse(ding.dataset.heim) : ortVon(ding);
@@ -461,84 +531,6 @@ export class Buehne {
     } catch {
       // abgebrochen
     }
-  }
-
-  // ---------- Schnittstelle: Sprechen
-
-  zeigeBlase(wer, text) {
-    this.blase.querySelector('.wer svg').innerHTML = `<g transform="scale(1.1)">${stempel(wer)}</g>`;
-    this.blase.querySelector('.txt').textContent = text;
-    this.blase.dataset.wer = wer;
-    this.blase.classList.add('an');
-  }
-
-  // Wer spricht, ist zu sehen: Schnabel oder Maul bewegt sich, und die Figur hüpft beim ersten Wort leicht.
-  async spricht(wer, text) {
-    const f = this.fig[wer];
-    f?.classList.add('spricht');
-    f?.firstElementChild?.animate?.([{ transform: 'translateY(0)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0)' }], { duration: 320 * takt.tempo });
-    await this.sprecher.sprich(wer, text);
-    f?.classList.remove('spricht');
-  }
-
-  // Die Eule spricht: Text in der Blase oben links und Sprachausgabe zugleich.
-  async sag(satz) {
-    this.gastBlase?.remove();
-    this.gastBlase = null;
-    this.zeigeBlase('eule', satz);
-    await this.spricht('eule', satz);
-  }
-
-  // Ein Gast spricht: eine Bildblase über seinem Kopf (links sein Stempel, rechts das Bild) und die
-  // Sprachausgabe in seiner Stimme. Ohne Ton steht der Satz zum Lesen in der Blase oben links.
-  // Die Bildblase bleibt, bis jemand anderes spricht oder stille() ruft.
-  async gastSagt(wer, satz, bild = '') {
-    this.gastBlase?.remove();
-    this.gastBlase = this.bildBlase(wer, bild, false);
-    if (!this.sprecher.hoerbar) this.zeigeBlase(wer, satz);
-    else this.blase.classList.remove('an');
-    await this.spricht(wer, satz);
-    await warte(500);
-  }
-
-  // Die Bildblase steht neben dem Kopf, so hoch, dass sie dem Nachbarn nicht das Gesicht verdeckt. Ganz
-  // rechts steht sie links von der Figur. spitze: wohin sie zeigt, in ihren eigenen Einheiten.
-  blasenOrt(wer) {
-    const { x, y, s } = ortVon(this.figur(wer)), bs = this.L.bs;
-    const links = x + 60 * s + 200 * bs > this.L.breite - 10;
-    const o = { x: links ? x - 60 * s - 200 * bs : x + 60 * s, y: y - 200 * s - 48 * bs, links, bs };
-    o.spitze = { x: (x + (links ? -24 : 24) * s - o.x) / bs, y: (y - KOPF_H[wer] * s + 6 - o.y) / bs };
-    return o;
-  }
-
-  bildBlase(wer, inhalt, denken) {
-    const o = this.blasenOrt(wer), { x: tx, y: ty } = o.spitze;
-    const [a, b] = o.links ? [186, 150] : [14, 50];
-    const spitze = `<path d="M${a} 30 L${tx} ${ty} L${b} 46Z" fill="#fff"/>`;
-    const fuss = o.links ? 190 : 10, auf = (t) => `cx="${fuss + (tx - fuss) * t}" cy="${50 + (ty - 50) * t}"`;
-    const wolke = `<circle ${auf(0.2)} r="10" fill="#fff"/><circle ${auf(0.62)} r="7" fill="#fff"/>`;
-    const g = svg('g', { class: 'bildblase', transform: `translate(${o.x} ${o.y}) scale(${o.bs})` },
-      `${denken ? wolke : spitze}<rect x="0" y="-48" width="200" height="96" rx="${denken ? 46 : 30}" fill="#fff"/><g transform="translate(40 0)">${stempel(wer)}</g><g transform="translate(130 0)">${inhalt}</g>`);
-    this.e.blasen.append(g);
-    return g;
-  }
-
-  // Die Figur denkt nach: Kopf geneigt, eine Denkblase mit drei hüpfenden Punkten.
-  async denkt(wer, ms = 2500) {
-    const f = this.figur(wer);
-    f.classList.add('denkt');
-    const g = this.bildBlase(wer, punkte3, true);
-    await warte(ms);
-    g.remove();
-    f.classList.remove('denkt');
-  }
-
-  // Niemand spricht mehr: Die Blasen gehen weg.
-  stille() {
-    this.blase.classList.remove('an');
-    this.gastBlase?.remove();
-    this.gastBlase = null;
-    this.sprecher.schweige();
   }
 
   // ---------- Schnittstelle: Zeigen
@@ -597,3 +589,5 @@ export class Buehne {
     return { ...this.ort(hat ? z.ort : z), wert: hat && 'wert' in z ? z.wert : hat ? z.ort : z };
   }
 }
+
+Object.assign(Buehne.prototype, Sprechen);

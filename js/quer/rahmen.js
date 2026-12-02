@@ -4,6 +4,7 @@ import { Buehne } from './buehne.js';
 import { Sprecher } from './sprechen.js';
 import { schalter, takt, zufallMit } from './werkzeug.js';
 import { wiese } from './kulissen/wiese.js';
+import { picknickstelle } from './kulissen/picknick.js';
 import { leererStand } from '../lernstand.js';
 import { ladeNeubau, speichereNeubau } from '../speicher.js';
 import { nachAlter } from '../einstufung.js';
@@ -13,6 +14,7 @@ import { neuerTag } from '../tageszustand.js';
 import { rollen, gebauteGewaender } from '../weltwahl.js';
 import { spieleVorhaben } from '../skript/ablauf.js';
 import { GEBAUT, skript, rahmenVon } from '../stationen/index.js';
+import picknick, { VORHABEN as PICKNICK, SKRIPT as PICKNICK_SKRIPT } from '../stationen/picknick/verlauf.js';
 
 export const ALTER = [3, 4, 5, 6];
 export const MINUTEN = [5, 10, 15, 20];
@@ -114,6 +116,7 @@ export class Rahmen {
   // Das Ruhebild hinter dem Start: die Wiese mit Eule und Spieler.
   ruhebild() {
     const b = this.buehne;
+    if (this.s.quer === 'picknick') return b.zeigeStation(picknickstelle());
     b.zeigeStation(wiese);
     b.setzeFigur('eule', 'eule');
     b.setzeFigur('dino', 'spieler');
@@ -173,6 +176,26 @@ export class Rahmen {
     this.laeuft = true;
     // Bis der ganze Tag gebaut ist (Paket Q5), spielt ?quer=<Vorhaben> einen einzelnen Besuch.
     if (GEBAUT.has(this.s.quer)) this.spieleEinzeln(this.s.quer).catch((fehler) => this.hinweis(fehler.message));
+    if (this.s.quer === 'picknick') this.spielePicknick().catch((fehler) => this.hinweis(fehler.message));
+  }
+
+  // Das Picknick nach dem freigegebenen Verlauf (Abschnitt 13), ein Besuch nach dem anderen. Höchstens ein
+  // Gast, in einem von vier Besuchen keiner. ?gaeste=0 und ?gaeste=1 legen es fest.
+  async spielePicknick() {
+    const stand = this.profil.stand;
+    for (this.besuche = 0; this.laeuft; this.besuche += 1) {
+      const tag = neuerTag(stand, Date.now(), this.zufall);
+      const allein = this.s.ohneGast || (!this.s.gaeste && this.zufall() < 0.25);
+      const gaeste = allein ? [] : [tag.gaeste[0] ?? 'hase'];
+      this.ergebnis = await spieleVorhaben({
+        inhalt, stand, tag, vorhaben: PICKNICK, rollen: { raum: 10, schritte: [] }, lauf: { anlass: 0, gaeste }, buehne: this.buehne, skript: PICKNICK_SKRIPT, rahmen: picknick,
+        sichere: () => this.sichere(), jetzt: () => Date.now(), zufall: this.zufall, streng: false,
+      });
+      this.buehne.stille();
+      if (!(await this.buehne.weiter({ ms: 600000, ruft: 4000 }))) break;
+      this.buehne.raeumeAntworten();
+    }
+    this.laeuft = false;
   }
 
   // Die Rollen eines Besuchs: wie im ganzen Spiel aus dem Lernstand. Mit ?stelle=P1.becher&frage=Z8·Pr

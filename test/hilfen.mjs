@@ -180,7 +180,7 @@ export function attrappeQuer(antworten = []) {
   };
   const tu = {
     zeigeStation(kulisse) {
-      Object.assign(b, { wo: {}, sitz: {}, dinge: [], vorrat: {}, offen: {}, station: kulisse?.id ?? kulisse?.LAYOUT?.id ?? null, blase: null, antwortfeld: null });
+      Object.assign(b, { wo: {}, sitz: {}, dinge: [], vorrat: {}, offen: {}, station: kulisse?.id ?? kulisse?.LAYOUT?.id ?? null, blase: null, antwortfeld: null, ansichtName: kulisse?.ausschnitte ? 'weit' : null });
     },
     setzeFigur(id, sitz, { draussen = false } = {}) {
       if (!FIG[id]) throw new Error(`Unbekannte Figur: ${id}`);
@@ -246,6 +246,18 @@ export function attrappeQuer(antworten = []) {
     decke(ort, zu = true) { b.zugedeckt[ort] = zu; },
     husche() {},
     zeigeBild(wer) { figur(wer); },
+    ansicht(name) {
+      if (name !== 'weit' && name !== 'nah') throw new Error(`Unbekannte Ansicht: ${name}`);
+      b.ansichtName = name;
+    },
+    hole(art, ort) { return neuesDing(art, ort); },
+    packe(ding, ort) {
+      ding.traeger = null;
+      ding.ort = null;
+      ding.wegIn = ort;
+      b.dinge = b.dinge.filter((d) => d !== ding);
+    },
+    wandle(ding, art) { ding.art = art; },
     oeffne(behaelter, auf = true) {
       if (!(behaelter in b.offen)) throw new Error(`Kein Behälter: ${behaelter}`);
       b.offen[behaelter] = auf;
