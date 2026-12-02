@@ -17,7 +17,7 @@ export const LAYOUT = {
   decke: [[410, 722], [1590, 722], [1625, 868], [375, 868]],
   baum: { x: 340, y: 600, s: 0.6 }, sonne: { x: 1580, y: 450, r: 36 }, schorle: { x: 352, y: 800 }, falter: { x: 1380, y: 480 },
   huegel: ['M-600 480 Q260 400 540 450 T1080 430 T2200 450 V600 H-600Z', 'M-600 520 Q330 470 700 510 T2200 500 V620 H-600Z'],
-  bs: 0.8, sch: 0.62, off: { teller: [0, 0], becher: [62, -6], loeffel: [-64, 2] },
+  bs: 0.8, sch: 0.62, off: { teller: [0, 0], becher: [62, -6], loeffel: [-64, 2], rechts: [64, 16] },
 };
 
 // Was im Vorrat steht: drei Tabletts, groß für Teller, mittel für Becher, klein für Löffel.

@@ -1,0 +1,82 @@
+// Alle Sätze der Picknickwiese (docs/neubau.md, Abschnitt 9). Der erste Satz jeder Liste ist der einfachste.
+// Den Namen des Spielers vor einer Bitte setzt der Ablauf selbst an. Platzhalter: js/skript/saetze.js.
+export default {
+  // ---------- Rahmen: Ankunft, Kekse, Aufräumen, Abschied
+  'wiese.hallo': ['Hallo, {name}.', 'Schön, dass du da bist, {name}.'],
+  'wiese.besuch': ['Wir bekommen Besuch.', 'Heute kommt Besuch.'],
+  'wiese.halloGast': ['Hallo, {ruf}.', 'Schön, dass du kommst, {ruf}.'],
+  'wiese.halloZurueck': ['Hallo.'],
+  'wiese.anlass': ['{anlass}'],
+  'wiese.gedeckt': ['Der Tisch ist schon gedeckt.', 'Ich habe den Tisch schon gedeckt.'],
+  'wiese.kekse': ['Jetzt gibt es Kekse.', 'Zeit für Kekse.', 'Wer hat Hunger? Es gibt Kekse.'],
+  'wiese.einerJeden': ['Für jeden einen Keks.', 'Jeder bekommt einen Keks.'],
+  'wiese.appetit': ['Guten Appetit.'],
+  'wiese.lecker': ['Das war lecker.'],
+  'wiese.spaeter': ['Das Geschirr räume ich später weg.', 'Aufräumen kann ich später.'],
+  'wiese.tschuess': ['Tschüss, {name}. Bis zum nächsten Mal.', 'Tschüss. Das war schön, {name}.'],
+  'wiese.danke': ['Danke.'],
+  'wiese.ichZaehle': ['Ich zähle mal.', 'Ich helfe dir.'],
+
+  // ---------- P1 Decken für alle: Teller holen
+  'P1.decken': ['Zuerst decken wir den Tisch.', 'Komm, wir decken den Tisch.', 'Lass uns den Tisch decken.'],
+  'P1.ichHole': ['Ich hole die {D}.'],
+  'P1.holen.Vo': ['Wie viele Teller brauchen wir?', 'Wie viele Teller soll ich holen?', 'Wie viele Teller muss ich tragen?'],
+  'P1.holen.Vo.noch': ['Wie viele Teller brauchen wir noch?', 'Wie viele Teller fehlen noch?'],
+  'P1.holen.An': ['Gib mir für jeden einen Teller.', 'Jeder braucht einen Teller. Gibst du sie mir?'],
+  'P1.holen.An.noch': ['Gib mir für jeden Gast einen Teller.', 'Die Gäste brauchen noch Teller. Gibst du sie mir?'],
+  'P1.vor': ['Einen für dich und einen für mich.'],
+  'P1.zahlDinge': ['{ND}.'],
+  'P1.ichNehme': ['Ich nehme {nD}.', 'Dann nehme ich {nD}.'],
+  'P1.wirSind': ['Wir sind {n}.'],
+  'P1.kein': ['Ich habe {keinD}.'],
+  'P1.duKein': ['{name}, du hast {keinD}.'],
+  'P1.uebrig': ['{EinD} ist übrig. Ich bringe ihn zurück.'],
+  'P1.uebrigN': ['{N} {D} sind übrig. Ich bringe sie zurück.'],
+  'P1.fehlen': ['Wie viele {D} fehlen noch?', 'Wie viele {D} muss ich noch holen?', 'Wie viele {D} brauche ich noch?'],
+  'P1.jederHat': ['Jeder hat {einenD}.', 'Jetzt hat jeder {einenD}.'],
+
+  // ---------- Teller zählen
+  'P1.fuerJeden': ['Zu jedem Teller gehört ein Becher.', 'Für jeden Teller brauchen wir einen Becher.'],
+  'P1.teller': ['Zähl die Teller. Tipp jeden einmal an.', 'Tipp jeden Teller einmal an. Ich zähle mit.'],
+  'P1.zahl': ['{N}.'],
+  'P1.schon': ['Den hatten wir schon.'],
+  'P1.nochmalZaehlen': ['Das zählen wir noch einmal.'],
+
+  // ---------- Becher
+  'P1.becher.An': ['Wie viele Becher brauchen wir?', 'Wie viele Becher soll ich holen?', 'Für jeden Teller ein Becher. Wie viele hole ich?'],
+  'P1.becher.An.noch': ['Wie viele Becher brauchen wir noch?', 'Wie viele Becher fehlen noch?'],
+  'P1.becher.Ma': ['Gib mir für jeden Teller einen Becher.', 'Zu jedem Teller gehört ein Becher. Gibst du sie mir?'],
+  'P1.becher.Ma.noch': ['Gib mir für jeden Gast einen Becher.', 'Die Gäste brauchen noch Becher. Gibst du sie mir?'],
+  'P1.becher.Pr': ['Ich nehme {nD}. Reicht das genau?', 'Ich glaube, wir brauchen {nD}. Stimmt das?'],
+  'P1.becher.PrGast': ['Stimmt das?', 'Hat {gast} recht?'],
+  'P1.nachzaehlen': ['Ich zähle nach.'],
+  'P1.nochEiner': ['Dann nehme ich noch einen.'],
+  'P1.zuViel': ['Dann ist einer zu viel.'],
+
+  // ---------- Noch jemand kommt
+  'P1.daKommt': ['Da kommt {gast}.', 'Schau, da kommt {gast}.'],
+  'P1.darfIch': ['Hallo. Darf ich mitessen?'],
+  'P1.setzDich': ['Ja, gern. Setz dich.'],
+  'P1.wirWaren': ['Wir waren {n}.'],
+  'P1.klingel': ['Wie viele sind wir jetzt?', 'Und jetzt? Wie viele sind wir?'],
+  'P1.keinerDazu': ['Dann hole ich keinen Teller dazu.'],
+  'P1.einerDazu': ['Dann hole ich einen Teller dazu.'],
+  'P1.nDazu': ['Dann hole ich {nD} dazu.'],
+  'P1.jetztSind': ['Jetzt sind wir {n}.'],
+  'P1.hier': ['Hier, {ruf}.'],
+
+  // ---------- Löffel
+  'P1.nochLoeffel': ['Jetzt fehlen noch die Löffel.', 'Nun noch die Löffel.'],
+  'P1.loeffelLinks': ['Der Löffel liegt links neben dem Teller.'],
+  'P1.deinerFehlt': ['Dein Löffel fehlt noch, {name}.'],
+  'P1.loeffel.Ma': ['Leg deinen Löffel links neben deinen Teller.', 'Dein Löffel kommt links neben den Teller. Legst du ihn hin?'],
+  'P1.loeffel.Er': ['Wo ist links neben deinem Teller? Tipp dorthin.', 'Zeig mir: Wo ist links neben deinem Teller?'],
+  'P1.loeffel.Pr': ['Dein Löffel liegt links. Stimmt das?', 'Ich sage: Dein Löffel liegt links. Passt das?'],
+  'P1.deinLoeffel': ['Dein Löffel kommt auch nach links.'],
+  'P1.andereSeite': ['Bei den anderen liegt er auf der anderen Seite.'],
+  'P1.linksIstHier': ['Hier ist links.'],
+  'P1.dasIstRechts': ['Das ist rechts. Ich lege ihn nach links.'],
+  'P1.ichSchaue': ['Ich schaue noch einmal.'],
+  'P1.liegtLinks': ['Der Löffel liegt links.'],
+  'P1.fertig': ['Jeder hat Teller, Becher und Löffel.'],
+};

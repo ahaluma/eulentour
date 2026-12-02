@@ -163,8 +163,15 @@ export class Eingabe {
   // Liefert { ding, ziel, ort } mit den Werten. ort: wo losgelassen wurde (dort beginnt das Ding dann).
   // Tippen: Gibt es nur ein Ding, genügt ein Tipp auf das Ziel. Gibt es nur ein Ziel, genügt ein Tipp auf
   // das Ding. Sonst erst das Ding, dann das Ziel.
-  async ziehe(dinge, ziele, { ms = WARTEZEIT_ZIEHEN } = {}) {
+  // weiter: Dazu steht der Knopf Weiter da. Tippt der Spieler ihn an, kommt { weiter: true }.
+  async ziehe(dinge, ziele, { ms = WARTEZEIT_ZIEHEN, weiter = false } = {}) {
     this.raeume();
+    if (weiter) {
+      this.knopf('kreis', weiterKnopf(), 'Weiter').addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.warter?.({ weiter: true });
+      }, { once: true });
+    }
     let gewaehlt = dinge.length === 1 ? dinge[0] : null;
     const fertig = (ding, ziel, ort = null) => this.warter?.({ ding: ding.wert, ziel: ziel.wert, ort });
     const zielFlaechen = ziele.map((z) => {
@@ -193,6 +200,7 @@ export class Eingabe {
     const wert = await this.warteAuf([], ms);
     for (const f of zielFlaechen) f.remove();
     this.ringe.innerHTML = '';
+    if (weiter) this.feld.innerHTML = '';
     return wert;
   }
 

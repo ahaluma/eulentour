@@ -8,6 +8,11 @@ import { leererStand } from '../lernstand.js';
 import { ladeNeubau, speichereNeubau } from '../speicher.js';
 import { nachAlter } from '../einstufung.js';
 import { inhalt } from '../../inhalt/index.js';
+import { schluessel } from '../lernstand.js';
+import { neuerTag } from '../tageszustand.js';
+import { rollen, gebauteGewaender } from '../weltwahl.js';
+import { spieleVorhaben } from '../skript/ablauf.js';
+import { GEBAUT, skript, rahmenVon } from '../stationen/index.js';
 
 export const ALTER = [3, 4, 5, 6];
 export const MINUTEN = [5, 10, 15, 20];
@@ -166,7 +171,44 @@ export class Rahmen {
     this.$('#start').hidden = true;
     this.sprecher.wecke();
     this.laeuft = true;
-    // Der Tag beginnt hier, sobald Ablauf und Skripte gebaut sind (Pakete Q2 bis Q5).
+    // Bis der ganze Tag gebaut ist (Paket Q5), spielt ?quer=<Vorhaben> einen einzelnen Besuch.
+    if (GEBAUT.has(this.s.quer)) this.spieleEinzeln(this.s.quer).catch((fehler) => this.hinweis(fehler.message));
+  }
+
+  // Die Rollen eines Besuchs: wie im ganzen Spiel aus dem Lernstand. Mit ?stelle=P1.becher&frage=Z8·Pr
+  // gehört genau dieser Schritt in dieser Variante dem Spieler, zum Ausprobieren jeder Stelle.
+  rollenFuer(vorhaben, stand, tag) {
+    const r = rollen(inhalt, stand, tag, vorhaben, { zufall: this.zufall, gebaut: GEBAUT });
+    const schritt = vorhaben.schritte.find((x) => x.id === this.s.stelle);
+    if (!schritt) return r;
+    const frage = schritt.fragen.includes(this.s.frage) ? this.s.frage : schritt.fragen[0];
+    const [id, perspektive] = frage.split('·'), f = inhalt.faehigkeit[id];
+    const eigen = {
+      id: schritt.id, wer: 'kind', frage, key: schluessel(id, f.zahlenraeume.includes(r.raum) ? r.raum : null), art: 'neu',
+      vormachen: false, fehlerDerEule: perspektive === 'Pr' && this.zufall() < 0.5,
+    };
+    return { ...r, schritte: [...r.schritte.filter((x) => x.id !== schritt.id).map((x) => ({ ...x, wer: 'eule' })), eigen] };
+  }
+
+  // Ein einzelner Besuch, danach Weiter für den nächsten. Jeder Besuch ist für sich ein neuer Tag.
+  async spieleEinzeln(id) {
+    const vorhaben = inhalt.vorhaben[id], stand = this.profil.stand;
+    for (this.besuche = 0; this.laeuft; this.besuche += 1) {
+      const tag = neuerTag(stand, Date.now(), this.zufall);
+      const r = this.rollenFuer(vorhaben, stand, tag);
+      // ?gaeste=2 zum Ausprobieren: so viele Gäste, und der Zahlenraum reicht dafür.
+      const mehr = this.s.gaeste ? ['hase', 'baer', 'igel', 'fuchs'].filter((g) => !tag.gaeste.includes(g)) : [];
+      const gaeste = this.s.gaeste ? [...tag.gaeste, ...mehr].slice(0, this.s.gaeste) : tag.gaeste;
+      const lauf = { anlass: Math.floor(this.zufall() * (vorhaben.anlass?.length ?? 1)), gaeste, raum: Math.max(r.raum, this.s.gaeste ? gaeste.length + 2 : 0) };
+      this.ergebnis = await spieleVorhaben({
+        inhalt, stand, tag, vorhaben, rollen: { ...r, raum: lauf.raum }, lauf, buehne: this.buehne, skript: skript(id), rahmen: rahmenVon(vorhaben.platz),
+        sichere: () => this.sichere(), jetzt: () => Date.now(), zufall: this.zufall, gebaut: gebauteGewaender(inhalt, GEBAUT), streng: false,
+      });
+      this.buehne.stille();
+      if (!(await this.buehne.weiter({ ms: 600000, ruft: 4000 }))) break;
+      this.buehne.raeumeAntworten();
+    }
+    this.laeuft = false;
   }
 
   // ---------- Eltern-Blick
@@ -191,7 +233,7 @@ export class Rahmen {
 export async function starte() {
   const r = new Rahmen();
   if ('serviceWorker' in navigator && !new URLSearchParams(location.search).has('ohnevorrat')) navigator.serviceWorker.register('sw.js').catch(() => {});
-  if (r.s.schnell || r.s.quer === 'buehne') globalThis.eulentour = r;
+  if (r.s.schnell || r.s.quer === 'buehne' || r.s.stelle) globalThis.eulentour = r;
   if (r.s.quer === 'buehne') {
     const { Schaukasten } = await import('./schaukasten.js');
     r.schau = new Schaukasten(r);
