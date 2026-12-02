@@ -118,6 +118,11 @@ test('K1: Jeder Schritt kann dem Spieler gehören; passende Antworten werden gew
     assert.ok(text(x.b).includes(`Mia, wo ist ${seite}?`));
     assert.equal(text(x.b).includes(`Dort ist ${seite}.`), !richtig, 'nur nach einer unpassenden Antwort zeigt die Eule die Seite');
     assert.deepEqual(x.r.ergebnisse.map((e) => [e.schritt, e.key, e.r]), [['K1.richtung', 'R3', richtig ? 1 : 0]]);
+    // Solange von links und rechts die Rede ist, stehen alle mit dem Rücken zum Spieler: Ihr Links ist sein Links.
+    const p = x.b.protokoll, um = p.findIndex((e) => e.m === 'dreheUm' && e.a[1] !== false), zurueck = p.findLastIndex((e) => e.m === 'dreheUm' && e.a[1] === false);
+    const satz = (t) => p.findIndex((e) => (e.m === 'sag' || e.m === 'gastSagt') && String(e.a.at(e.m === 'sag' ? 0 : 1)).includes(t));
+    assert.ok(um >= 0 && um < satz('geht es nach') && satz(`wo ist ${seite}`) < zurueck);
+    assert.ok(Object.keys(x.b.wo).every((w) => x.b.rueck[w] === false), JSON.stringify(x.b.rueck));
   }
 });
 

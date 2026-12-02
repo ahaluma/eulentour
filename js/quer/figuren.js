@@ -65,7 +65,30 @@ FIG.dino = () => `<g class="atmen">
     <circle cx="-34" cy="-132" r="7" fill="#f4b6c2" opacity=".6"/><circle cx="34" cy="-132" r="7" fill="#f4b6c2" opacity=".6"/></g>
     <ellipse cx="-26" cy="-4" rx="20" ry="10" fill="#4aa84d"/><ellipse cx="26" cy="-4" rx="20" ry="10" fill="#4aa84d"/></g>`;
 
+// Dieselben Figuren von hinten: Was über der Zeichnung liegt, deckt Gesicht und Bauch zu. So stehen sie, wenn
+// sie in dieselbe Richtung schauen wie der Spieler, zum Beispiel auf den Wegweiser. Dann ist ihr Links auch
+// sein Links.
+const feder = (x, y) => `<path d="M${x - 8} ${y} q8 8 16 0"/>`;
+export const RUECKEN = {
+  eule: () => `<ellipse cx="0" cy="-118" rx="92" ry="116" fill="#8a5a3c"/><path d="M-84 -170 Q-128 -110 -92 -40 Q-70 -90 -60 -150Z M84 -170 Q128 -110 92 -40 Q70 -90 60 -150Z" fill="#6e4429"/>
+    <path d="M-70 -206 L-58 -250 L-34 -214Z M70 -206 L58 -250 L34 -214Z" fill="#6e4429"/>
+    <g fill="none" stroke="#6e4429" stroke-width="4" stroke-linecap="round">${[[-28, -150], [4, -150], [-12, -122], [20, -122], [-28, -94], [4, -94], [-12, -66], [20, -66]].map(([x, y]) => feder(x, y)).join('')}</g>
+    <path d="M-22 -8 L0 14 L22 -8Z" fill="#6e4429"/>`,
+  hase: () => '<ellipse cx="0" cy="-54" rx="52" ry="56" fill="#d9d4cc"/><circle cx="0" cy="-130" r="44" fill="#d9d4cc"/><circle cx="0" cy="-22" r="15" fill="#f4f1ea"/>',
+  baer: () => '<ellipse cx="0" cy="-60" rx="62" ry="62" fill="#a86b3c"/><circle cx="0" cy="-140" r="50" fill="#a86b3c"/><circle cx="-38" cy="-180" r="17" fill="#a86b3c"/><circle cx="38" cy="-180" r="17" fill="#a86b3c"/><circle cx="0" cy="-20" r="12" fill="#8f5a31"/>',
+  igel: () => {
+    let st = '';
+    for (let i = 0; i < 9; i += 1) st += `M${-40 + (i % 5) * 20 + (i > 4 ? 10 : 0)} ${i > 4 ? -44 : -68} l5 -18 l5 18Z `;
+    return `<ellipse cx="0" cy="-48" rx="70" ry="50" fill="#6b4a32"/><path d="${st}" fill="#4f3523"/>`;
+  },
+  fuchs: () => '<ellipse cx="0" cy="-58" rx="52" ry="58" fill="#e9782f"/><circle cx="0" cy="-132" r="42" fill="#e9782f"/><path d="M-40 -150 L-34 -204 L-6 -168Z M40 -150 L34 -204 L6 -168Z" fill="#e9782f"/><path d="M-36 -164 L-33 -196 L-20 -176Z M36 -164 L33 -196 L20 -176Z" fill="#3b2416"/>',
+  dino: () => `<ellipse cx="0" cy="-58" rx="56" ry="60" fill="#5cbf5a"/><ellipse cx="0" cy="-146" rx="52" ry="46" fill="#5cbf5a"/>
+    <ellipse cx="-52" cy="-62" rx="12" ry="22" transform="rotate(18 -52 -62)" fill="#4aa84d"/><ellipse cx="52" cy="-62" rx="12" ry="22" transform="rotate(-18 52 -62)" fill="#4aa84d"/>
+    <g fill="#ff7a2f" stroke="#c9561a" stroke-width="3" stroke-linejoin="round"><path d="M-12 -150 L0 -176 L12 -150Z"/><path d="M-12 -112 L0 -138 L12 -112Z"/><path d="M-12 -74 L0 -100 L12 -74Z"/><path d="M-10 -40 L0 -62 L10 -40Z"/></g>`,
+};
+
 export const FIGUREN = Object.keys(FIG);
+if (FIGUREN.some((f) => !RUECKEN[f])) throw new Error('Jede Figur braucht auch eine Ansicht von hinten.');
 if (FIGUREN.some((f) => !STIMMEN[f])) throw new Error('Jede Figur braucht eine Stimme in js/stimmen.js.');
 
 // Wo der Kopf sitzt (für den Stempel) und wie hoch die Figur ist (für Blasen), in Einheiten der Zeichnung.

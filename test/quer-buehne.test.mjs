@@ -305,7 +305,7 @@ test('Keine Datei des Neubaus hat mehr als 600 Zeilen, und der Zufall kommt nie 
 
 test('Die Attrappe hat genau die Methoden der Bühne', () => {
   const a = attrappeQuer();
-  assert.equal(SCHNITTSTELLE.length, 35);
+  assert.equal(SCHNITTSTELLE.length, 36);
   for (const m of SCHNITTSTELLE) {
     assert.equal(typeof Buehne.prototype[m], 'function', `Bühne: ${m}`);
     assert.equal(typeof a[m], 'function', `Attrappe: ${m}`);

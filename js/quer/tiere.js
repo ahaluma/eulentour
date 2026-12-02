@@ -1,11 +1,22 @@
 // Dinge, die sich von selbst bewegen: Enten schwimmen und fliegen, ein Brett wird geschoben
 // (docs/teich-verlauf.md). Gehört zur Schnittstelle der Bühne.
-import { setze, ortVon, takt, warte } from './werkzeug.js';
+import { setze, ortVon, takt, warte, svg } from './werkzeug.js';
+import { RUECKEN } from './figuren.js';
 
 // Diese Tiere sind von der Seite gemalt, der Schnabel zeigt nach links.
 const SEITLICH = new Set(['ente', 'entenmama', 'kueken', 'enteflug']);
 
 export const Tiere = {
+  // Die Figur dreht sich um: Man sieht sie von hinten, sie schaut in dieselbe Richtung wie der Spieler.
+  // um = false: Sie dreht sich wieder zu uns.
+  async dreheUm(wer, um = true) {
+    const f = this.figur(wer), alt = f.querySelector('.ruecken');
+    if (!!alt === um) return;
+    if (alt) alt.remove();
+    else (f.querySelector('.atmen') ?? f).append(svg('g', { class: 'ruecken' }, RUECKEN[wer]()));
+    await warte(250);
+  },
+
   // Ein Tier dreht sich in die Richtung, in die es gleich schwimmt oder fliegt: Der Schnabel zeigt voran.
   wende(ding, zielX) {
     const bild = ding.firstElementChild, dx = zielX - ortVon(ding).x;

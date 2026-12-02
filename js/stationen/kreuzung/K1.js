@@ -131,6 +131,8 @@ async function weg(k, lage) {
   await b.schaue('eule', `schild:${ziel}`);
   await r.sagt('eule', 'weg.schild', w);
   await b.fliegeZu('eule', 'an:wegweiser');
+  // Alle drehen sich zum Wegweiser und schauen wie der Spieler auf die Schilder: Ihr Links ist jetzt sein Links.
+  for (const wer of kr.da) await b.dreheUm(wer);
   await b.leuchte(`schild:${ziel}`);
   await alleSchauen(r, kr, `schild:${ziel}`, 'eule');
   await r.sagt('eule', 'weg.zeigt', w);
@@ -154,6 +156,7 @@ async function weg(k, lage) {
     await zeigt();
     await dankt();
   }
+  for (const wer of kr.da) await b.dreheUm(wer, false);
   await b.fliegeZu('eule', 'reihe:0');
 }
 
