@@ -76,6 +76,11 @@ export default {
   't.loeffelRechts': ['Der Löffel liegt rechts neben dem Teller.'], 't.legstLoeffel': ['{name}, legst du die Löffel hin?'], 't.dasRechts': ['Das ist rechts.'],
   't.fertig': ['Die Löffel liegen.'], 't.alleRechts': ['{name}, liegen alle Löffel rechts?'], 't.dieserLinks': ['Dieser Löffel liegt links.'], 't.jetztRechts': ['Jetzt liegen alle rechts.'], 't.alleRechtsJa': ['Alle Löffel liegen rechts.'],
   't.eckig': ['Die Servietten sind eckig.'], 't.wasRund': ['{name}, was auf dem Tisch ist rund?'], 't.tellerRund': ['Der Teller ist rund.'],
+  // Eier aus zwei Kartons: Zerlegen.
+  'ze.nehme': ['Ich nehme {zahl} aus diesem Karton.'], 'ze.und': ['Und {zahl} aus dem anderen.'], 'ze.zurueck': ['Ich lege sie zurück.'],
+  'ze.anders': ['{name}, holst du {zahl} Eier anders aus den zwei Kartons?'], 'ze.sind': ['{Z} und {zahl} sind zusammen {summe}.'],
+  'ze.ausBeiden': ['Ich hole Eier aus beiden Kartons.'], 'ze.zusammen': ['{name}, wie viele Eier sind es zusammen?'], 'ze.anderen': ['{name}, wie viele nehmen wir aus dem anderen?'],
+  'ze.meint': ['{Z} und {zahl} sind {summe}.'], 'ze.zuViel': ['Eines ist zu viel. Ich lege es zurück.'],
   // Saft zum Essen: Inhalt vergleichen.
   'sa.durst': ['Ich habe Durst.'], 'sa.hier': ['Hier ist Saft.'], 'sa.mehr': ['{name}, in welchem Glas ist mehr Saft?'], 'sa.hoeher': ['Hier steht der Saft höher. Hier ist mehr.'],
   'sa.schuette': ['Ich schütte den Saft in das breite Glas.'], 'sa.wieHoch': ['{name}, wie hoch steht er dann?'], 'sa.tiefer': ['Der Saft steht jetzt tiefer. Das Glas ist breiter.'],

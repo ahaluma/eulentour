@@ -150,6 +150,36 @@ test('H3: Wer genau so viele Eier holt, wie das Rezept zeigt, braucht keine Hilf
 
 // ---------- H1 Essen
 
+test('H3 Zerlegen: Die Eier kommen aus zwei Kartons; am Ende liegen genau so viele da, wie das Rezept zeigt', async () => {
+  const { ZERLEGEN, zerlegenFuer } = await import('../js/stationen/zuhause/zerlegen.js');
+  assert.deepEqual(['Ma', 'Er', 'Vo', 'Pr'].map(zerlegenFuer), ZERLEGEN);
+  for (const wie of ZERLEGEN) for (let saat = 1; saat <= 10; saat += 1) {
+    let lagen = null;
+    const zieht = (m, a, lage) => {
+      lagen = lage;
+      if (m === 'ziehe' && a[1][0] === 'ablage') return saat % 4 === 2 && lage.t.ab.length >= 2 ? null : { ding: a[0][saat % 2 ? 0 : a[0].length - 1], ziel: 'ablage', ort: null };
+      return zufaellig(saat)(m, a, lage);
+    };
+    const gast = saat % 3 ? 'igel' : null;
+    const x = await besuch('H3', { saat, raum: saat % 5 === 0 ? 3 : 10, gast, kind: ['zerlegen'], antwort: saat % 6 === 1 ? stumm : zieht, lage: { zerlegen: wie, folgt: true } });
+    const hier = `${wie} ${saat}`, t = x.t;
+    assert.equal(x.r.ende, 'fertig', hier);
+    assert.ok(t.n >= 3 && t.n <= 6, hier);
+    // Genau n Eier wurden aufgeschlagen.
+    assert.equal(x.b.rufe('wandle').filter((a) => a[1] === 'eischale').length, t.n, hier);
+    assert.ok(x.txt.includes('Im Kühlschrank ist noch ein Karton.') && x.txt.includes('Jetzt haben wir genug.'), hier);
+    const frage = { machen: /^Mia, holst du \p{L}+ Eier anders aus den zwei Kartons\?$/u, erkennen: /^Mia, wie viele Eier sind es zusammen\?$/, vorhersagen: /^Mia, wie viele nehmen wir aus dem anderen\?$/, pruefen: /^Mia, stimmt das\?$/ }[wie];
+    assert.ok(x.txt.some((s) => frage.test(s)), hier);
+    // Was die Eule am Ende über die zwei Teile sagt, stimmt.
+    const wort = (w) => ['eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben'].indexOf(w.toLowerCase()) + 1;
+    for (const s of x.txt) { const m = /^(\p{L}+) und (\p{L}+) sind zusammen (\p{L}+)\.$/u.exec(s); if (m) assert.equal(wort(m[1]) + wort(m[2]), wort(m[3]), `${hier}: ${s}`); }
+    assert.ok(lagen || saat % 6 === 1);
+  }
+  // Ohne Vorgabe richtet sich die Fassung nach der geplanten Frage.
+  const x = await besuch('H3', { saat: 2, kind: ['zerlegen'], frage: { zerlegen: 'Z14·Vo' }, lage: { folgt: true } });
+  assert.equal(x.t.zerlegen, 'vorhersagen');
+});
+
 test('H1 läuft mit jeder Frage durch; am Ende ist gegessen, abgeräumt, und der Besuch ist gegangen', async () => {
   const gesehen = new Set();
   for (const tellerWie of TELLER) for (const loeffelWie of LOEFFEL) for (const kuchenWie of KUCHEN) for (let saat = 1; saat <= 9; saat += 1) {

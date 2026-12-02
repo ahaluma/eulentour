@@ -521,8 +521,8 @@ export default {
       raeume: [10], gaeste: [0, 4],
       anlass: ['Wir backen einen Kuchen. Das Rezept zeigt, wie viele Eier es braucht.', 'Heute wird gebacken. Der Eierkarton steht schon bereit.'],
       reihenfolgen: [
-        ['H3.holen', 'H3.noch', 'H3.schuessel', 'H3.reichen', 'H3.neu', 'H3.zweiter'],
-        ['H3.noch', 'H3.reichen', 'H3.holen', 'H3.schuessel', 'H3.neu', 'H3.zweiter'],
+        ['H3.holen', 'H3.noch', 'H3.schuessel', 'H3.reichen', 'H3.neu', 'H3.zweiter', 'H3.zerlegen'],
+        ['H3.noch', 'H3.zerlegen', 'H3.reichen', 'H3.holen', 'H3.schuessel', 'H3.neu', 'H3.zweiter'],
       ],
       eltern: {
         satz: 'Der Eierkarton mit zehn Plätzen zeigt große Zahlen auf einen Blick.',
@@ -535,6 +535,7 @@ export default {
         { id: 'H3.reichen', was: 'Reichen die Eier für das Rezept?', fragen: ['Z8·An'], baustein: 'verteilen', folge: 'H3.fehlen' },
         { id: 'H3.fehlen', was: 'Es reicht nicht. Wie viele fehlen?', fragen: ['Z15·An', 'Z19·An'], baustein: 'verteilen', nurFolge: true },
         { id: 'H3.neu', was: 'Ein neuer Karton kommt dazu.', fragen: ['Z16·An'], baustein: 'verteilen', kommen: true },
+        { id: 'H3.zerlegen', was: 'Die Eier kommen aus zwei Kartons: drei und zwei sind fünf.', fragen: ['Z14·Ma', 'Z14·Er', 'Z14·Vo', 'Z14·Pr'], baustein: 'verteilen' },
         { id: 'H3.zweiter', was: 'Zwei Kartons zusammen: Die Eule zählt alle Eier.', fragen: ['Z21·Ma'], baustein: 'verteilen', raeume: [20] },
       ],
       offen: [{ id: 'H3.aufschlagen', satz: 'Wer schlägt die Eier auf?' }],
