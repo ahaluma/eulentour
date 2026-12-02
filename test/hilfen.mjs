@@ -154,7 +154,7 @@ import { FIG } from '../js/quer/figuren.js';
 export function attrappeQuer(antworten = []) {
   const offen = [...antworten];
   const b = {
-    protokoll: [], gesprochen: [], wo: {}, sitz: {}, dinge: [], vorrat: {}, offen: {}, zugedeckt: {}, station: null, blase: null, antwortfeld: null,
+    protokoll: [], gesprochen: [], rueck: {}, wo: {}, sitz: {}, dinge: [], vorrat: {}, offen: {}, zugedeckt: {}, station: null, blase: null, antwortfeld: null,
     rufe: (m) => b.protokoll.filter((p) => p.m === m).map((p) => p.a),
     liegtAuf: (ort) => b.dinge.filter((d) => d.ort === ort && !d.traeger),
     restAntworten: () => offen.length,
@@ -199,6 +199,7 @@ export function attrappeQuer(antworten = []) {
       b.wo[wer] = ort;
     },
     schaue(wer) { figur(wer); },
+    dreheUm(wer, um = true) { figur(wer); b.rueck[wer] = um; },
     geste(wer, art) {
       figur(wer);
       if (!GESTEN.includes(art)) throw new Error(`Unbekannte Geste: ${art}`);

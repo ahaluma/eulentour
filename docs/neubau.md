@@ -757,6 +757,7 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N93 | „Anders verteilt“ in den Buchten und die dritte Fläche für „gleich viele“ aus dem Entwurf sind nicht gebaut: In den Buchten sind nie gleich viele, und ob die Menge gleich bleibt, fragen die Küken (5e) | Sonst gäbe es dieselbe Frage zweimal, und für die eine gibt es keinen Schritt im Inhalt (Paket Q6) |
 | N94 | Nach T2 bleibt das längste Brett als Brücke liegen. Beim nächsten Besuch liegen die Bretter wieder auf dem Stapel, und der Erste sagt: „Jemand hat die Bretter aufgeräumt.“ | Niemand geht ohne Grund zurück (Antwort der Person vom 2. Dezember) |
 | N95 | Am Teich stehen die Figuren oben am Ufer, das Wasser liegt unten vor ihnen. Enten, Küken und fliegende Enten drehen sich in die Richtung, in die sie schwimmen oder fliegen (`wende` in `js/quer/tiere.js`). | Wer über die Enten redet, muss sie sehen können. Keine Ente schwimmt rückwärts. |
+| N96 | Jede Figur hat eine Ansicht von hinten (`RUECKEN` in `js/quer/figuren.js`, `dreheUm` auf der Bühne). Am Wegweiser drehen sich alle zu den Schildern, solange von links und rechts die Rede ist. | Die Figuren schauen dann in dieselbe Richtung wie der Spieler: Ihr Links ist sein Links. Dass man ihre Gesichter so lange nicht sieht, ist in Ordnung. |
 
 ### Offene Punkte
 

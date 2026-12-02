@@ -18,7 +18,7 @@ export const GESTEN = Object.keys(GESTE);
 // Die Methoden, die ein Skript benutzen darf. Die Attrappe hat genau dieselben.
 export const SCHNITTSTELLE = [
   'zeigeStation', 'setzeFigur', 'stelleVorrat', 'raeumeAntworten',
-  'geheZu', 'fliegeZu', 'schaue', 'geste',
+  'geheZu', 'fliegeZu', 'schaue', 'geste', 'dreheUm',
   'nimm', 'trage', 'lege', 'rutscheZurueck', 'leuchte', 'oeffne', 'iss', 'decke', 'husche', 'zeigeBild',
   'ansicht', 'hole', 'packe', 'wandle', 'schiebe', 'pause',
   'sag', 'gastSagt', 'denkt', 'stille',
