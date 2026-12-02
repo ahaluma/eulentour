@@ -1,13 +1,13 @@
 # Teich: Verlauf der beiden Besuche
 
-Entwurf zum Lesen und Korrigieren · 2026-12-02
+Entwurf, Antworten vom 2. Dezember eingearbeitet · 2026-12-02
 
 ## 1. Worum es geht
 
 Am Teich gibt es zwei Vorhaben. An einem Besuch läuft immer nur eines.
 
 - **T1 Enten füttern:** ankommen, die Enten kommen ans Ufer, Brot bereitlegen, füttern, den Enten zuschauen, Tüte wegräumen, weitergehen.
-- **T2 Über den Graben:** ankommen, der Graben ist zu breit, Bretter ansehen, eines hinüberlegen, hinübergehen, Blumen ansehen, zurückgehen, Brett aufräumen, weitergehen.
+- **T2 Über den Graben:** ankommen, der Graben ist zu breit, Bretter ansehen, eines hinüberlegen, hinübergehen, Blumen ansehen und drüben weitergehen.
 
 Mathe kommt nur dort vor, wo sie am Teich wirklich vorkommt: Reicht das Brot? Wie viele Enten sind noch da? Welches Brett ist lang genug?
 
@@ -17,15 +17,17 @@ Es gelten alle Regeln des Gesprächs aus dem [Picknick-Verlauf](picknick-verlauf
 
 Die Eule, der Spieler als Figur und höchstens ein Gast. Die Enten sprechen nicht. Sie schwimmen, fressen, tauchen und fliegen.
 
-### Annahmen
+### Festlegungen (am 2. Dezember bestätigt)
 
 | Nr. | Annahme | Wenn sie nicht stimmt |
 | --- | --- | --- |
-| T-A1 | Gefüttert wird Brot in kleinen Stücken, wie es im Inhalt steht | Sonst heißt es überall „Körner“, am Ablauf ändert sich nichts |
-| T-A2 | Über den Graben kommt ein **Brett**, kein Stock. Über einen Stock kann kein Bär laufen | Sonst bleibt es beim Stock, und nur die Eule balanciert |
+| T-A1 | Gefüttert wird Brot in kleinen Stücken. Es heißt „Brotstück“ | |
+| T-A2 | Über den Graben kommt ein **Brett**, kein Stock. Über einen Stock kann kein Bär laufen | |
 | T-A3 | Die Zahl der Enten richtet sich nach dem Lernstand: zwei bis drei, drei bis fünf oder fünf bis zehn | |
 | T-A4 | Wer nicht selbst gefragt wird, sieht dieselben Ereignisse als Gespräch zwischen Eule und Gast | |
-| T-A5 | Nach T2 liegt das Brett wieder auf dem Stapel. So beginnt der nächste Besuch wie dieser | Sonst bleibt die Brücke liegen, und T2 käme nur einmal vor |
+| T-A5 | Der Graben liegt auf dem Weg, der vom Teich weiterführt. Nach T2 geht die Gruppe drüben weiter: zur nächsten Station oder nach Hause, wenn der Tag zu Ende ist. Niemand geht ohne Grund zurück | |
+| T-A6 | Das Brett bleibt als Brücke liegen. Kommt die Gruppe an einem anderen Tag wieder, liegen die Bretter wieder auf dem Stapel, und jemand sagt es: „Jemand hat die Bretter aufgeräumt.“ | Sonst käme T2 nur einmal vor |
+| T-A7 | Nach T1 geht die Gruppe den Weg zurück, den sie gekommen ist. Der Graben liegt nicht auf diesem Weg | |
 
 ### Die Dinge
 
@@ -33,7 +35,7 @@ Die Eule, der Spieler als Figur und höchstens ein Gast. Die Enten sprechen nich
 - **Der Steg:** Darauf stehen Eule, Spieler und Gast. Vorn liegt das Brotbrett.
 - **Das Brotbrett:** zehn Plätze in zwei Reihen zu fünf, wie ein Teller beim Picknick.
 - **Die Brottüte:** Die Eule trägt sie im Korb. Am Ufer steht ein Mülleimer.
-- **Der Graben (nur T2):** fließt rechts aus dem Teich. Am Ufer liegt ein Stapel mit drei oder vier Brettern verschiedener Länge. Auf der anderen Seite blühen Blumen.
+- **Der Graben (nur T2):** fließt rechts aus dem Teich. Am Ufer liegt ein Stapel mit drei oder vier Brettern verschiedener Länge. Auf der anderen Seite blühen Blumen, und der Weg führt dort weiter.
 
 ## 2. T1 Enten füttern
 
@@ -82,7 +84,7 @@ Die Enten sind am Steg angekommen und schwimmen ruhig nebeneinander. Die Frage g
 
 ### Teil 3: Brot bereitlegen
 
-Die Eule bricht Stücke ab und legt sie einzeln auf das Brotbrett. Es sind so viele wie Enten, eines weniger oder eines mehr. Das wechselt von Besuch zu Besuch.
+Die Eule bricht Stücke ab und legt die Brotstücke einzeln auf das Brotbrett. Es sind so viele wie Enten, eines weniger oder eines mehr. Das wechselt von Besuch zu Besuch.
 
 | Wer | Satz |
 | --- | --- |
@@ -222,12 +224,11 @@ Alle gehen nacheinander aus dem Bild. Der Gast bleibt bei der Gruppe.
 | 2 | Die Bretter nach der Länge legen | ja | 30 s |
 | 3 | Welches Brett reicht hinüber? | ja | 30 s |
 | 4 | Hinübergehen, Schritte zählen | ja | 30 s |
-| 5 | Blumen ansehen, zurückgehen, Brett aufräumen | nein | 25 s |
-| 6 | Weitergehen | nein | 10 s |
+| 5 | Blumen ansehen und drüben weitergehen | nein | 15 s |
 
 ### Teil 1: Ankommen am Graben
 
-Alle kommen am Ufer an. Der Weg endet am Graben. Drüben blühen Blumen.
+Alle kommen am Ufer an. Der Weg endet am Graben. Drüben blühen Blumen, und der Weg geht dort weiter. War die Gruppe schon einmal hier, sagt zuerst einer: „Jemand hat die Bretter aufgeräumt.“
 
 | Fassung | Wer | Satz |
 | --- | --- | --- |
@@ -280,19 +281,20 @@ Die Eule fliegt hinüber. Der Gast geht als Erster über das Brett. Jeder Schrit
 
 Ohne Gast geht der Spieler als Erster, und die Frage kommt danach.
 
-### Teil 5: Drüben und zurück
+### Teil 5: Drüben weitergehen
 
-| Wer | Satz |
-| --- | --- |
-| S | „Die Blumen riechen gut.“ |
-| G | „Hier ist es schön.“ |
-| E | „Wir gehen zurück. Das Brett räumen wir auf.“ |
+Alle sind drüben. Das Brett bleibt als Brücke liegen.
 
-Alle gehen einzeln zurück über das Brett, die Eule fliegt. Eule und Gast ziehen das Brett herüber und legen alle Bretter zurück auf den Stapel, das längste zuunterst.
+| Fassung | Wer | Satz |
+| --- | --- | --- |
+| A | S | „Die Blumen riechen gut.“ |
+| | G | „Hier ist es schön.“ |
+| | E | „Der Weg geht hier weiter. Kommt.“ |
+| B | G | „Jetzt sind wir alle drüben.“ |
+| | S | „Das Brett lassen wir liegen.“ |
+| | E | „Ja. Dann kommen auch andere hinüber.“ |
 
-### Teil 6: Weitergehen
-
-Wie in T1, Teil 7.
+Alle gehen nacheinander auf dem Weg aus dem Bild. Danach wählt die Gruppe wie immer das nächste Ziel, oder die Eule ist müde, und alle gehen nach Hause. Über den Graben zurück geht niemand.
 
 ## 4. Was das Kind dabei lernt
 
@@ -310,8 +312,10 @@ Wie in T1, Teil 7.
 
 Der Teich übernimmt dabei die Fragen, die das alte Picknick hatte und das neue nicht mehr stellt (Bauplan, offener Punkt 5): Vorhersagen und Prüfen beim Dazutun und Wegnehmen, das Zerlegen, die Vorhersage beim Vergleichen und der Unterschied zweier Mengen.
 
-## 5. Offene Fragen an dich
+## 5. Geklärte Fragen
 
-1. Stimmen die Annahmen T-A1 (Brot) und T-A2 (Brett statt Stock)?
-2. Sollen die Enten nach dem Fressen nach hinten schwimmen, damit man sieht, wer noch nichts hatte?
-3. Ist T2 mit Hin- und Rückweg so richtig, oder soll die Gruppe drüben weitergehen?
+| Frage | Antwort vom 2. Dezember |
+| --- | --- |
+| Brot oder Körner, Brett oder Stock? | Brotstücke und Brett |
+| Schwimmen die Enten nach dem Fressen nach hinten? | Ja |
+| Geht die Gruppe nach T2 zurück über den Graben? | Nein. Sie geht drüben weiter oder nach Hause. Zurück über den Graben nur, wenn er auf dem Weg zur nächsten Station liegt |
