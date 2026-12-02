@@ -25,11 +25,34 @@ const backform = (i) => `<ellipse cx="0" cy="20" rx="52" ry="7" fill="#0002"/>${
 const stuhl = '<g stroke="#8a6248" stroke-width="4" stroke-linejoin="round"><path d="M-34 0 V-78 Q-34 -90 -22 -90 H22 Q34 -90 34 -78 V0" fill="none" stroke-width="9" stroke-linecap="round"/><rect x="-30" y="-80" width="60" height="26" rx="8" fill="#d9a066"/><rect x="-30" y="-44" width="60" height="18" rx="6" fill="#d9a066"/></g>';
 
 // Die Haustür: 0 zu, 1 offen (man sieht nach draußen). Der Nullpunkt ist die Schwelle.
-const tuer = (i) => (i
+const flur = '<rect x="-52" y="-196" width="104" height="196" fill="#f3dfc0"/><rect x="-52" y="-34" width="104" height="34" fill="#cfa877"/>';
+const tuer = (i) => (i === 2 ? `${flur}<path d="M52 -196 L84 -184 V-8 L52 0Z" fill="#b5713c" stroke="#7d4a22" stroke-width="3" stroke-linejoin="round"/>` : i
   ? '<rect x="-52" y="-196" width="104" height="196" fill="#bfe6f5"/><path d="M-52 -40 Q0 -70 52 -40 V0 H-52Z" fill="#78c460"/><path d="M52 -196 L84 -184 V-8 L52 0Z" fill="#b5713c" stroke="#7d4a22" stroke-width="3" stroke-linejoin="round"/>'
   : '<rect x="-52" y="-196" width="104" height="196" rx="4" fill="#c98548" stroke="#7d4a22" stroke-width="3"/><rect x="-36" y="-180" width="72" height="70" rx="6" fill="none" stroke="#7d4a22" stroke-width="3"/><rect x="-36" y="-94" width="72" height="78" rx="6" fill="none" stroke="#7d4a22" stroke-width="3"/><circle cx="36" cy="-100" r="6" fill="#f2c230" stroke="#a9843c" stroke-width="2"/>');
 
+// Spielsachen: i = Sorte + 3 · Farbe. Sorten: 0 Auto, 1 Ball, 2 Kuscheltier.
+export const SORTEN = ['Auto', 'Ball', 'Kuscheltier'];
+const BUNT = ['#e23b36', '#3d8bd3', '#f2b23a'];
+const auto = (f) => `<ellipse cx="0" cy="15" rx="24" ry="4" fill="#0002"/><path d="M-24 8 V-2 Q-24 -6 -18 -6 H-12 L-6 -16 H10 L16 -6 H20 Q24 -6 24 -2 V8Z" fill="${f}" stroke="#2b1a10" stroke-opacity=".45" stroke-width="2.5" stroke-linejoin="round"/><path d="M-4 -12 H8 L11 -6 H-8Z" fill="#dff1fa"/><circle cx="-12" cy="9" r="6.5" fill="#3a4148"/><circle cx="12" cy="9" r="6.5" fill="#3a4148"/>`;
+const ballBild = (f, r = 15) => `<ellipse cx="0" cy="${r}" rx="${r}" ry="4" fill="#0002"/><circle r="${r}" fill="${f}" stroke="#2b1a10" stroke-opacity=".45" stroke-width="2.5"/><path d="M${-r} 0 Q0 ${-r * 0.7} ${r} 0" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>`;
+const tierchen = (f) => `<ellipse cx="0" cy="17" rx="16" ry="4" fill="#0002"/><circle cx="-10" cy="-14" r="6" fill="${f}"/><circle cx="10" cy="-14" r="6" fill="${f}"/><ellipse cx="0" cy="6" rx="14" ry="12" fill="${f}" stroke="#2b1a10" stroke-opacity=".4" stroke-width="2"/><circle cx="0" cy="-8" r="12" fill="${f}" stroke="#2b1a10" stroke-opacity=".4" stroke-width="2"/><circle cx="-4" cy="-10" r="2" fill="#2b1a10"/><circle cx="4" cy="-10" r="2" fill="#2b1a10"/><ellipse cx="0" cy="-4" rx="4" ry="3" fill="#fff"/>`;
+const TIERFARBE = ['#c9955c', '#b9a6d9', '#8fc9a0'];
+const spielzeug = (i) => [auto(BUNT[Math.floor(i / 3) % 3]), ballBild(BUNT[(Math.floor(i / 3) + 1) % 3]), tierchen(TIERFARBE[Math.floor(i / 3) % 3])][i % 3];
+// Die Kiste zeigt vorn, was hineingehört.
+const spielkiste = (i) => `<ellipse cx="0" cy="30" rx="52" ry="6" fill="#0002"/><path d="M-52 -26 H52 L46 30 H-46Z" fill="#f6e3c1" stroke="#a9743c" stroke-width="4" stroke-linejoin="round"/><path d="M-52 -26 H52" stroke="#a9743c" stroke-width="7" stroke-linecap="round"/><g transform="translate(0 4) scale(.8)">${[auto('#8e9ba8'), ballBild('#8e9ba8'), tierchen('#a9a9a9')][i % 3]}</g>`;
+// Klötze: i = Form + 3 · gedreht. Formen: 0 Kreis, 1 Dreieck, 2 Viereck.
+export const FORMEN = ['Kreis', 'Dreieck', 'Viereck'];
+const form = (i, f, rand) => [`<circle r="17" fill="${f}" stroke="${rand}" stroke-width="3"/>`, `<path d="M0 -18 L19 15 H-19Z" fill="${f}" stroke="${rand}" stroke-width="3" stroke-linejoin="round"/>`, `<rect x="-16" y="-16" width="32" height="32" rx="2" fill="${f}" stroke="${rand}" stroke-width="3"/>`][i % 3];
+const klotz = (i) => `<g transform="rotate(${i >= 3 ? [0, 180, 45][i % 3] : 0})">${form(i, ['#e23b36', '#f2b23a', '#3d8bd3'][i % 3], '#2b1a1066')}</g>`;
+const formenbox = () => `<ellipse cx="0" cy="34" rx="92" ry="7" fill="#0002"/><rect x="-90" y="-34" width="180" height="68" rx="10" fill="#7fc39a" stroke="#3f8a5c" stroke-width="4"/>${[0, 1, 2].map((j) => `<g transform="translate(${-54 + j * 54} -6)">${form(j, '#2f5f44', '#24493a')}</g>`).join('')}`;
+// Bücher: i von klein nach groß. Der Nullpunkt ist unten in der Mitte.
+export const BUECHER = 5;
+const buch = (i) => { const h = 26 + (i % BUECHER) * 8, f = ['#d9534f', '#3d8bd3', '#6fae4a', '#9b59d0', '#f2a23a'][i % BUECHER]; return `<rect x="-12" y="${-h}" width="24" height="${h}" rx="3" fill="${f}" stroke="#2b1a10" stroke-opacity=".45" stroke-width="2.5"/><path d="M-12 ${-h + 9} h24 M-12 -9 h24" stroke="#fff" stroke-width="2.5" opacity=".7"/>`; };
+
 export const BILD = {
+  spielzeug: (i = 0) => spielzeug(i), spielkiste: (i = 0) => spielkiste(i), klotz: (i = 0) => klotz(i), formenbox, buch: (i = 0) => buch(i),
+  spielball: () => ballBild('#f25f5c', 24),
+  teddy: () => `<g transform="scale(1.6)">${tierchen('#b98a5a')}</g>`,
   ei: () => ei,
   eischale: () => '<path d="M-10 4 L-6 -3 L-2 3 L2 -4 L6 3 L10 -2 Q10 12 0 12 Q-10 12 -10 4Z" fill="#fbf1dc" stroke="#c9a877" stroke-width="2.5" stroke-linejoin="round"/>',
   // Der Eierkarton mit zwei Reihen zu fünf Plätzen. Die Eier liegen als eigene Dinge darin.
@@ -61,6 +84,7 @@ export const BILD = {
 
 // Halbe Breite und Höhe, für Ringe und Tippflächen.
 export const MASS = {
+  spielzeug: [26, 22], spielkiste: [54, 34], klotz: [22, 22], formenbox: [92, 38], buch: [16, 50], spielball: [28, 28], teddy: [30, 34],
   ei: [15, 17], eischale: [14, 12], eikarton: [92, 44], rezept: [42, 54], schuessel: [54, 30], backform: [56, 34], kuchenstueck: [20, 16], topf: [58, 40],
   tellervoll: [50, 19], mundtuch: [18, 18], stuhl: [36, 48], tuer: [54, 100], strahl: [14, 26], ofenlicht: [42, 26],
 };

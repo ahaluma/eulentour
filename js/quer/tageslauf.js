@@ -15,6 +15,7 @@ import eiswagen, { SKRIPT as S2_SKRIPT } from '../stationen/spielplatz/S2.js';
 import wippe, { SKRIPT as S4_SKRIPT } from '../stationen/spielplatz/S4.js';
 import backen, { SKRIPT as H3_SKRIPT } from '../stationen/zuhause/H3.js';
 import essen, { SKRIPT as H1_SKRIPT } from '../stationen/zuhause/H1.js';
+import aufraeumen, { SKRIPT as H2_SKRIPT } from '../stationen/zuhause/H2.js';
 import { Wegweiser } from '../stationen/kreuzung/wegweiser.js';
 
 // Die Besuche am Teich nach ihrem Verlauf (docs/teich-verlauf.md).
@@ -23,10 +24,11 @@ export const TEICH = { T1: { rahmen: enten, skript: T1_SKRIPT }, T2: { rahmen: g
 export const BACH = { W1: { rahmen: bruecke, skript: W1_SKRIPT } };
 // Der Spielplatz (docs/spielplatz-verlauf.md): Je Besuch gibt es zwei bis drei Vorhaben nacheinander.
 export const SPIELPLATZ = { S1: { rahmen: rutsche, skript: S1_SKRIPT }, S2: { rahmen: eiswagen, skript: S2_SKRIPT }, S3: { rahmen: huepfen, skript: S3_SKRIPT }, S4: { rahmen: wippe, skript: S4_SKRIPT } };
-// Das Zuhause (docs/zuhause-verlauf.md): ein oder zwei Vorhaben je Besuch. Das Essen kommt immer zuletzt.
-export const ZUHAUSE = { H1: { rahmen: essen, skript: H1_SKRIPT }, H3: { rahmen: backen, skript: H3_SKRIPT } };
+// Das Zuhause (docs/zuhause-verlauf.md): ein oder zwei Vorhaben je Besuch. Erst wird aufgeräumt, dann gebacken,
+// und das Essen kommt immer zuletzt.
+export const ZUHAUSE = { H1: { rahmen: essen, skript: H1_SKRIPT }, H2: { rahmen: aufraeumen, skript: H2_SKRIPT }, H3: { rahmen: backen, skript: H3_SKRIPT } };
 export const JE_BESUCH = { spielplatz: [2, 3], zuhause: [1, 2] };
-export const ZULETZT = { zuhause: ['H1'] };
+export const ZULETZT = { zuhause: ['H3', 'H1'] };
 export const GEBAUT_TAG = new Set(['K1', PK.id, ...Object.keys(TEICH), ...Object.keys(BACH), ...Object.keys(SPIELPLATZ), ...Object.keys(ZUHAUSE)]);
 // An einem von vier Tagen kommt kein Gast mit.
 export const OHNE_GAST = 0.25;

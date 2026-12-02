@@ -19,11 +19,18 @@ export const KUECHE = { kuehl: 1.6, ofen: 3.8, becken: 6.2, schrank: 8.6, schran
 // Die zwei Eierkartons auf dem Tisch (ihre Mitte) und die Reihe der geholten Eier.
 export const BACKEN = { karton: [[6.3, 6.15], [9.7, 6.15]], ab: 5.0, schritt: 0.55, rezept: [3.6, 6.2], schuessel: [13.2, 6.35], form: [15.9, 6.4] };
 
-// Die Anordnung. gast und besuch: die Figuren auf den Plätzen 2 bis 4.
-export function anordnung(gast = null, besuch = []) {
-  const steh = (wer, i) => ({ x: TISCH.sitz[i] * Q, y: TISCH.am * Q, s: MASS(wer), t: { x: TISCH.sitz[i] * Q, y: TISCH.am * Q } });
+// Das Kinderzimmer: hinten Bett, Regal und Fenster, rechts die Tür zur Küche. Die Gruppe steht bei STEH;
+// vorn liegt der Teppich mit den Spielsachen. VERSTECKE: wo sich jemand verstecken kann, mit dem Lagewort.
+export const ZIMMER = { steh: [12.6, 13.8, 14.9], boden: 4.55, kisten: [4.0, 6.6, 9.2], regal: 7.2, buchSchritt: 0.7, loch: [12.1, 13.0, 13.9] };
+export const VERSTECKE = [{ wo: 'hinter dem Vorhang', x: 16.3, y: 4.3 }, { wo: 'in der Kiste', x: 18.3, y: 5.75 }, { wo: 'hinter dem Zelt', x: 11.0, y: 4.25 }, { wo: 'hinter dem Bett', x: 3.4, y: 3.75 }];
+export const BALL = { auf: [4.9, 2.75], unter: [3.4, 4.0], neben: [6.5, 4.25] }, TEDDY = { zwischen: [2.3, 2.6], neben: [4.3, 2.65], vor: [2.3, 3.2] };
+
+// Die Anordnung. gast und besuch: die Figuren auf den Plätzen 2 bis 4. form: 'kueche' oder 'zimmer'.
+export function anordnung(gast = null, besuch = [], form = 'kueche') {
+  const zimmer = form === 'zimmer', ort = (i) => (zimmer ? { x: ZIMMER.steh[i] * Q, y: ZIMMER.boden * Q } : { x: TISCH.sitz[i] * Q, y: TISCH.am * Q });
+  const steh = (wer, i) => ({ ...ort(i), s: MASS(wer), t: ort(i) });
   return {
-    id: 'zuhause', mass: MASS, q: Q, breite: BREITE * Q, hor: WAND * Q, bs: 0.5, vb: ausschnitte(1600, 720).nah.join(' '),
+    id: 'zuhause', form, mass: MASS, q: Q, breite: BREITE * Q, hor: WAND * Q, bs: 0.5, vb: ausschnitte(1600, 720).nah.join(' '),
     eule: steh('eule', 0), spieler: steh(SPIELER, 1), gaeste: [steh(gast, 2), ...besuch.map((w, i) => steh(w, 3 + i))],
     aus: -9 * Q, rechts: 29 * Q,
   };
@@ -40,6 +47,7 @@ const feld = (x, y, rx = 0.6, ry = 0.5) => ({ x: x * Q, y: y * Q, rx: rx * Q, ry
 //   'k:0:7'  ein Platz im ersten Karton   'karton:1'  der zweite Karton   'ab:3'  ein geholtes Ei   'ablage'  die ganze Reihe
 //   'rezept', 'schuessel', 'form'
 export function ort(o, b) {
+  if (b.L.form === 'zimmer') { const p = zimmerOrt(o); if (p) return p; }
   const T = TISCH, K = KUECHE, B = BACKEN, [a, x, y] = String(o).split(':'), i = Number(x);
   if (a === 'am') return feld(T.sitz[i], T.am, 0.6, 0.3);
   if (a === 'hinter') return feld(T.sitz[i], T.hinter, 0.6, 0.3);
@@ -72,6 +80,27 @@ export function ort(o, b) {
   if (a === 'rezept') return feld(...B.rezept, 0.7, 0.9);
   if (a === 'schuessel') return feld(...B.schuessel, 0.9, 0.5);
   if (a === 'form') return feld(...B.form, 0.95, 0.55);
+  return null;
+}
+
+// Im Kinderzimmer:
+//   'steh:1'  wo die Gruppe steht   'zeug:4'  ein Spielzeug auf dem Teppich   'box:1'  eine Kiste
+//   'klotz:2'  ein Klotz   'formenbox', 'loch:1'   'buch:3'  ein Buch am Boden   'regal:3'  sein Platz im Regal
+//   'ball', 'ball:unter', 'teddy', 'teddy:zwischen'   'versteck:2'  zum Antippen   'in:2'  wer dort steckt
+function zimmerOrt(o) {
+  const Z = ZIMMER, [a, x] = String(o).split(':'), i = Number(x);
+  if (a === 'steh') return feld(Z.steh[i], Z.boden, 0.6, 0.3);
+  if (a === 'zeug') return feld(3.2 + (i % 5) * 1.5 + (i >= 5 ? 0.7 : 0), i >= 5 ? 6.15 : 5.45, 0.45, 0.4);
+  if (a === 'box') return feld(Z.kisten[i], 7.0, 0.95, 0.6);
+  if (a === 'klotz') return feld(11.4 + i * 1.1, 5.6, 0.4, 0.4);
+  if (a === 'formenbox') return feld(13.0, 6.85, 1.55, 0.65);
+  if (a === 'loch') return feld(Z.loch[i], 6.75, 0.42, 0.5);
+  if (a === 'buch') return feld(6.9 + i * 0.8, 4.85, 0.3, 0.5);
+  if (a === 'regal') return feld(Z.regal + i * Z.buchSchritt, 2.6, 0.32, 0.6);
+  if (a === 'ball') return x ? feld(...BALL[x], 0.6, 0.5) : feld(16.0, 5.5, 0.5, 0.5);
+  if (a === 'teddy') return x ? feld(...TEDDY[x], 0.6, 0.55) : feld(16.3, 6.6, 0.5, 0.55);
+  if (a === 'versteck') { const v = VERSTECKE[i]; return feld(v.x, v.y - 1.3, 0.75, 1.5); }
+  if (a === 'in') return feld(VERSTECKE[i].x, VERSTECKE[i].y, 0.6, 0.3);
   return null;
 }
 
@@ -109,12 +138,62 @@ function tisch() {
   <path d="M${18.25 * Q} ${6.55 * Q} H${19.15 * Q} L${19.05 * Q} ${7.5 * Q} H${18.35 * Q}Z" fill="#6f7f8c" stroke="#4c5a66" stroke-width="3" stroke-linejoin="round"/><rect x="${18.2 * Q}" y="${6.55 * Q - 8}" width="${1.0 * Q}" height="10" rx="5" fill="#4c5a66"/>`;
 }
 
+// Die Deko im Kinderzimmer: eine Prinzessin und ein Einhorn als Bilder über dem Bett, ein Schweinchen und eine
+// Babypuppe im Regal. Alles eigene Figuren.
+function deko() {
+  const rahmen = (x, y, b, h, f) => `<rect x="${x * Q - b / 2}" y="${y * Q - h / 2}" width="${b}" height="${h}" rx="6" fill="${f}" stroke="#fff" stroke-width="7"/><rect x="${x * Q - b / 2 - 4}" y="${y * Q - h / 2 - 4}" width="${b + 8}" height="${h + 8}" rx="8" fill="none" stroke="#d9c7a4" stroke-width="2"/>`;
+  const prinzessin = `<g transform="translate(${2.3 * Q} ${1.2 * Q})"><path d="M-24 44 Q-20 4 0 0 Q20 4 24 44Z" fill="#f2a03a" stroke="#c47a1e" stroke-width="2.5" stroke-linejoin="round"/><path d="M-21 30 Q0 22 21 30" fill="none" stroke="#fde9a8" stroke-width="3"/>
+    <path d="M-16 -8 Q-22 -30 0 -32 Q22 -30 16 -8 Q14 6 8 8 H-8 Q-14 6 -16 -8Z" fill="#4a2c1a"/><circle cx="0" cy="-14" r="12" fill="#c98d62"/><path d="M-12 -18 Q0 -30 12 -18 Q4 -22 -12 -18Z" fill="#4a2c1a"/>
+    <circle cx="-4" cy="-14" r="1.6" fill="#2b1a10"/><circle cx="4" cy="-14" r="1.6" fill="#2b1a10"/><path d="M-4 -8 Q0 -5 4 -8" fill="none" stroke="#2b1a10" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M-10 -27 L-10 -38 L-5 -32 L0 -40 L5 -32 L10 -38 L10 -27Z" fill="#f2c230" stroke="#a9843c" stroke-width="1.5" stroke-linejoin="round"/><path d="M-9 4 Q0 12 9 4 L7 12 H-7Z" fill="#6fae4a"/></g>`;
+  const einhorn = `<g transform="translate(${4.5 * Q} ${1.25 * Q})"><path d="M-30 30 Q0 -6 30 30" fill="none" stroke="#f7a8c4" stroke-width="5"/><path d="M-24 30 Q0 2 24 30" fill="none" stroke="#fbe08a" stroke-width="5"/>
+    <path d="M-20 8 Q-22 -4 -8 -4 H8 Q14 -4 16 -14 L22 -24 Q32 -22 32 -10 Q32 -2 24 -2 Q22 10 16 12 V30 H10 V14 H-10 V30 H-16 V14 Q-20 12 -20 8Z" fill="#fff" stroke="#c9b8d8" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M22 -24 L27 -42 L29 -23Z" fill="#f2c230" stroke="#a9843c" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 -14 Q6 -18 8 -4 Q12 -8 16 -14Z M-20 6 Q-32 4 -30 20 Q-24 12 -20 12Z" fill="#b48be0"/><circle cx="25" cy="-13" r="1.8" fill="#2b1a10"/></g>`;
+  const schwein = `<g transform="translate(${7.5 * Q} ${1.55 * Q - 20})"><ellipse cx="0" cy="6" rx="19" ry="14" fill="#f4a6b8" stroke="#c97489" stroke-width="2.5"/><path d="M-14 -6 L-18 -16 L-6 -10Z M14 -6 L18 -16 L6 -10Z" fill="#f4a6b8" stroke="#c97489" stroke-width="2.5" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="8" rx="8" ry="6" fill="#f9c5d1" stroke="#c97489" stroke-width="2"/><circle cx="-3" cy="8" r="1.6" fill="#c97489"/><circle cx="3" cy="8" r="1.6" fill="#c97489"/><circle cx="-7" cy="-1" r="1.8" fill="#2b1a10"/><circle cx="7" cy="-1" r="1.8" fill="#2b1a10"/></g>`;
+  const puppe = `<g transform="translate(${9.4 * Q} ${1.55 * Q - 24})"><path d="M-13 24 Q-15 2 0 2 Q15 2 13 24Z" fill="#bfe3d0" stroke="#7fb89b" stroke-width="2.5" stroke-linejoin="round"/><circle cx="0" cy="-8" r="12" fill="#f3d2b3" stroke="#c9a27c" stroke-width="2"/>
+    <path d="M-12 -10 Q-12 -22 0 -22 Q12 -22 12 -10 Q6 -16 0 -16 Q-6 -16 -12 -10Z" fill="#fff" stroke="#c9c2b4" stroke-width="2" stroke-linejoin="round"/><circle cx="-4" cy="-7" r="1.6" fill="#2b1a10"/><circle cx="4" cy="-7" r="1.6" fill="#2b1a10"/><circle cx="0" cy="-2" r="2.6" fill="#f2c230" stroke="#a9843c" stroke-width="1.2"/></g>`;
+  return `${rahmen(2.3, 1.25, 84, 112, '#dff1e4')}${prinzessin}${rahmen(4.5, 1.25, 92, 92, '#e6ecfb')}${einhorn}${schwein}${puppe}`;
+}
+
+function zimmerwand() {
+  const K = KUECHE, w = WAND * Q;
+  let dielen = '', borde = '';
+  for (let y = WAND + 0.9; y < 9; y += 0.9) dielen += `M-6000 ${y * Q} H6000 `;
+  for (const y of [1.55, 2.6]) borde += `M${6.85 * Q} ${y * Q} H${10.35 * Q} `;
+  return `<rect x="-6000" y="-2000" width="12000" height="${2000 + w}" fill="#e6f1ea"/><rect x="-6000" y="${w}" width="12000" height="3000" fill="#dcb98a"/>
+  <path d="${dielen}" stroke="#c9a474" stroke-width="2"/><path d="M-6000 ${w} H6000" stroke="#c3d6c9" stroke-width="10"/>
+  ${kasten(6.8, 0.8, 10.4, WAND + 0.15, '#f1dcb6')}<path d="${borde}" stroke="${holzRand}" stroke-width="6"/>${deko()}
+  <rect x="${12.7 * Q}" y="${0.6 * Q}" width="${2.6 * Q}" height="${1.7 * Q}" rx="6" fill="#bfe6f5" stroke="#fff" stroke-width="8"/><path d="M${14.0 * Q} ${0.6 * Q} v${1.7 * Q} M${12.7 * Q} ${1.45 * Q} h${2.6 * Q}" stroke="#fff" stroke-width="5"/>
+  <path d="M${12.4 * Q} ${0.42 * Q} H${17.0 * Q}" stroke="${holzRand}" stroke-width="7" stroke-linecap="round"/>
+  <rect x="${(K.tuer - 1.0) * Q}" y="${WAND * Q - 206}" width="${2.0 * Q}" height="206" rx="6" fill="${holzRand}"/>
+  <ellipse cx="${9.8 * Q}" cy="${6.3 * Q}" rx="${7.6 * Q}" ry="${1.45 * Q}" fill="#b7d3e8" stroke="#8fb4d0" stroke-width="6"/><ellipse cx="${9.8 * Q}" cy="${6.3 * Q}" rx="${6.7 * Q}" ry="${1.1 * Q}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 12" opacity=".7"/>
+`;
+}
+
+// Was im Kinderzimmer vor den Figuren liegt: das Bett, der Vorhang und die große Kiste. Dahinter kann man sich verstecken.
+function zimmervorn() {
+  const v = VERSTECKE, vx = v[0].x * Q, kx = v[1].x * Q, ky = 6.3 * Q;
+  let falten = '';
+  for (let j = 1; j < 4; j += 1) falten += `M${vx - 34 + j * 17} ${0.5 * Q} V${4.02 * Q} `;
+  return `<rect x="${0.75 * Q}" y="${1.8 * Q}" width="16" height="${2.5 * Q}" rx="6" fill="${holz}" stroke="${holzRand}" stroke-width="3"/><rect x="${5.9 * Q}" y="${2.75 * Q}" width="14" height="${1.55 * Q}" rx="6" fill="${holz}" stroke="${holzRand}" stroke-width="3"/>
+  <rect x="${0.95 * Q}" y="${2.95 * Q}" width="${5.0 * Q}" height="${0.62 * Q}" rx="10" fill="#8fb8e0" stroke="#5f8fc0" stroke-width="3"/><path d="M${3.9 * Q} ${2.95 * Q} v${0.62 * Q}" stroke="#5f8fc0" stroke-width="3"/>
+  <rect x="${1.25 * Q}" y="${2.52 * Q}" width="${0.95 * Q}" height="${0.48 * Q}" rx="12" fill="#fff" stroke="#c9c2b4" stroke-width="3"/><rect x="${2.6 * Q}" y="${2.52 * Q}" width="${0.95 * Q}" height="${0.48 * Q}" rx="12" fill="#fff" stroke="#c9c2b4" stroke-width="3"/>
+  <rect x="${vx - 36}" y="${0.5 * Q}" width="72" height="${3.52 * Q}" rx="6" fill="#f2b6a0" stroke="#d98a70" stroke-width="3"/><path d="${falten}" stroke="#d98a70" stroke-width="2" opacity=".7"/>
+  <g transform="translate(${v[2].x * Q} ${4.62 * Q})"><path d="M-8 -168 L6 -150 M8 -168 L-6 -150" stroke="${holzRand}" stroke-width="5" stroke-linecap="round"/><path d="M0 -156 L50 0 H-50Z" fill="#f6d77a" stroke="#c9a23a" stroke-width="4" stroke-linejoin="round"/><path d="M0 -156 L-26 -76 M0 -156 L26 -76" stroke="#c9a23a" stroke-width="2" opacity=".6"/><path d="M-35 -44 H35 M-43 -22 H43" stroke="#e8794a" stroke-width="5" opacity=".8"/><path d="M0 -70 L20 0 H-20Z" fill="#8a5a2c"/></g>
+  <rect x="${kx - 50}" y="${ky - 44}" width="100" height="72" rx="8" fill="#c98548" stroke="#7d4a22" stroke-width="4"/><path d="M${kx - 50} ${ky - 22} h100" stroke="#7d4a22" stroke-width="3"/><rect x="${kx - 9}" y="${ky - 28}" width="18" height="14" rx="3" fill="#f2c230" stroke="#a9843c" stroke-width="2"/>`;
+}
+
 // Der Hintergrund als SVG-Text: { welt, sitze, vorn }.
-export function male() {
-  return { welt: wand(), sitze: '', vorn: tisch() };
+export function male(L) {
+  return L?.form === 'zimmer' ? { welt: zimmerwand(), sitze: '', vorn: zimmervorn() } : { welt: wand(), sitze: '', vorn: tisch() };
 }
 
 // Die Kulisse für einen Besuch. gast: die Figur des Gasts oder null. besuch: wer zum Essen kommt.
+// Die Kulisse für das Kinderzimmer.
+export function zimmerstelle(gast = null) {
+  return { id: 'zuhause', LAYOUT: anordnung(gast, [], 'zimmer'), male, ort, EBENE, kopfHoehe, ausschnitte };
+}
 export function kuechenstelle(gast = null, besuch = []) {
   return { id: 'zuhause', LAYOUT: anordnung(gast, besuch), male, ort, EBENE, kopfHoehe, ausschnitte };
 }
