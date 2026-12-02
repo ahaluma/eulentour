@@ -6,6 +6,7 @@ import { schalter, takt, zufallMit } from './werkzeug.js';
 import { wiese } from './kulissen/wiese.js';
 import { picknickstelle } from './kulissen/picknick.js';
 import { kreuzungsstelle } from './kulissen/kreuzung.js';
+import { teichstelle } from './kulissen/teich.js';
 import { leererStand } from '../lernstand.js';
 import { ladeNeubau, speichereNeubau } from '../speicher.js';
 import { nachAlter } from '../einstufung.js';
@@ -15,7 +16,7 @@ import { neuerTag } from '../tageszustand.js';
 import { rollen, gebauteGewaender } from '../weltwahl.js';
 import { spieleVorhaben } from '../skript/ablauf.js';
 import { GEBAUT, skript, rahmenVon } from '../stationen/index.js';
-import { spieleTagQuer } from './tageslauf.js';
+import { TEICH, spieleTagQuer } from './tageslauf.js';
 import picknick, { VORHABEN as PICKNICK, SKRIPT as PICKNICK_SKRIPT } from '../stationen/picknick/verlauf.js';
 
 export const ALTER = [3, 4, 5, 6];
@@ -119,6 +120,7 @@ export class Rahmen {
   ruhebild() {
     const b = this.buehne;
     if (this.s.quer === 'picknick') return b.zeigeStation(picknickstelle());
+    if (TEICH[this.s.quer]) return b.zeigeStation(teichstelle(null, this.s.quer === 'T2' ? 'graben' : 'teich'));
     if (!this.s.quer) return b.zeigeStation(kreuzungsstelle());
     b.zeigeStation(wiese);
     b.setzeFigur('eule', 'eule');
@@ -180,6 +182,7 @@ export class Rahmen {
     // Bis der ganze Tag gebaut ist (Paket Q5), spielt ?quer=<Vorhaben> einen einzelnen Besuch.
     if (GEBAUT.has(this.s.quer)) this.spieleEinzeln(this.s.quer).catch((fehler) => this.hinweis(fehler.message));
     if (this.s.quer === 'picknick') this.spielePicknick().catch((fehler) => this.hinweis(fehler.message));
+    if (TEICH[this.s.quer]) this.spieleVerlauf(this.s.quer, TEICH[this.s.quer]).catch((fehler) => this.hinweis(fehler.message));
     if (!this.s.quer) this.spieleTag().catch((fehler) => this.hinweis(fehler.message));
   }
 
@@ -235,10 +238,29 @@ export class Rahmen {
     this.laeuft = false;
   }
 
+  // Ein Besuch nach einem freigegebenen Verlauf allein, zum Ausprobieren: ?quer=T1, ?quer=T2. Mit
+  // ?stelle=T1.landen&frage=Z16·Vo gehört genau dieser Schritt in dieser Variante dem Spieler.
+  async spieleVerlauf(id, { rahmen, skript: sk }) {
+    const vorhaben = inhalt.vorhaben[id], stand = this.profil.stand;
+    for (this.besuche = 0; this.laeuft; this.besuche += 1) {
+      const tag = neuerTag(stand, Date.now(), this.zufall), gebaut = new Set([...GEBAUT, id]);
+      const gaeste = this.s.ohneGast || (!this.s.gaeste && this.zufall() < 0.25) ? [] : [tag.gaeste[0] ?? 'hase'];
+      const r = this.rollenFuer(vorhaben, stand, tag, gebaut);
+      this.ergebnis = await spieleVorhaben({
+        inhalt, stand, tag, vorhaben, rollen: r, lauf: { anlass: 0, gaeste }, buehne: this.buehne, skript: sk, rahmen,
+        sichere: () => this.sichere(), jetzt: () => Date.now(), zufall: this.zufall, gebaut: gebauteGewaender(inhalt, gebaut), streng: false,
+      });
+      this.buehne.stille();
+      if (!(await this.buehne.weiter({ ms: 600000, ruft: 4000 }))) break;
+      this.buehne.raeumeAntworten();
+    }
+    this.laeuft = false;
+  }
+
   // Die Rollen eines Besuchs: wie im ganzen Spiel aus dem Lernstand. Mit ?stelle=P1.becher&frage=Z8·Pr
   // gehört genau dieser Schritt in dieser Variante dem Spieler, zum Ausprobieren jeder Stelle.
-  rollenFuer(vorhaben, stand, tag) {
-    const r = rollen(inhalt, stand, tag, vorhaben, { zufall: this.zufall, gebaut: GEBAUT });
+  rollenFuer(vorhaben, stand, tag, gebaut = GEBAUT) {
+    const r = rollen(inhalt, stand, tag, vorhaben, { zufall: this.zufall, gebaut });
     const schritt = vorhaben.schritte.find((x) => x.id === this.s.stelle);
     if (!schritt) return r;
     stand.profil.eingestuft = true; // wer eine Stelle ausprobiert, überspringt den Vorspann der Einstufung

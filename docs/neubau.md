@@ -615,7 +615,7 @@ Grundlage ist Abschnitt 13 und das Dokument „Picknick: Verlauf des Besuchs“.
 
 | Paket | Station | Vorhaben | Neu an der Bühne |
 | --- | --- | --- | --- |
-| Q6 | Teich | T1, T2 | Kulisse Teich, Rahmen Teich |
+| Q6 | Teich | T1, T2 | Kulisse Teich, Rahmen Teich. Gebaut, siehe Abschnitt 15 |
 | Q7 | Bach | W1 | Kulisse Bach, Szene „über den Bach“ |
 | Q8 | Spielplatz | S1, S2 | Kulisse Spielplatz, Rahmen Spielplatz |
 | Q9 | Spielplatz und Wiese | S3, S4 | nichts Neues |
@@ -749,12 +749,19 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N85 | Die Einladung ins Baumhaus und „Zuhause bleiben oder noch einmal raus“ kommen erst mit Baumhaus und Zuhause (Q10, Q11). Bis dahin endet der Tag mit „Bis morgen“ | Beide Plätze sind noch nicht gebaut (Paket Q5) |
 | N86 | Nach „Bis morgen“ steht für Eltern ein Knopf „heute noch einmal spielen“. Er beginnt den Tag neu, der Lernstand bleibt | Für den Test mit einem Kind soll ein zweiter Durchgang am selben Tag möglich sein (Paket Q5) |
 | N87 | Nach dem Start ohne Wert hinter `?quer` beginnt der Tag an der Kreuzung. `?quer=picknick` zeigt weiter das Picknick allein | Löst N24 ab (Paket Q5) |
+| N88 | Jede weitere Station bekommt vor dem Bau einen eigenen Verlauf, den die Person freigibt, Station für Station. Der Teich folgt `docs/teich-verlauf.md` | Entschieden am 2. Dezember nach dem Test mit einem Kind (offener Punkt 3) |
+| N89 | Am Teich kommt die Gruppe von rechts und geht nach T1 nach rechts zurück. Der Graben liegt links, nach T2 geht sie dort weiter. Die Figuren stehen am Ufer, nicht auf einem Steg; eine Landzunge teilt die beiden Buchten | Der Teich liegt links der Kreuzung, und links und rechts sollen stimmen (Paket Q6) |
+| N90 | Enten, Küken, Brotstücke und Bretter sind Dinge der Bühne. Neu in der Schnittstelle: `schiebe` (ein Ding gleitet oder fliegt an einen Ort) und `pause`. Eine Kulisse kann eine Ebene `vorn` malen, die über Schwimmendem liegt (Schilf) | Tiere bewegen sich von selbst und verschwinden hinter etwas (Paket Q6) |
+| N91 | In T1 kommen je Besuch zwei oder drei Ereignisse auf dem Wasser: zuerst die, deren Schritt dem Spieler gehört, dann andere, möglichst nicht dieselben wie beim letzten Besuch. Der Spieler bekommt zwei bis drei Fragen; die Folgefrage nach fehlendem Brot zählt nicht mit | Verlauf Teil 5 und Gesprächsregel 6 (Paket Q6) |
+| N92 | Übt der Spieler das Dazutun, landen Enten, übt er das Wegnehmen, fliegen welche weg. Es bleiben immer mindestens zwei Enten, und es werden nie mehr, als sein Zahlenraum hat. `T1.landen` hat dazu die Varianten Z16·Vo, Z16·Pr und Z17·Pr bekommen | Der Teich übernimmt Fragen des alten Picknicks (offener Punkt 5) |
+| N93 | „Anders verteilt“ in den Buchten und die dritte Fläche für „gleich viele“ aus dem Entwurf sind nicht gebaut: In den Buchten sind nie gleich viele, und ob die Menge gleich bleibt, fragen die Küken (5e) | Sonst gäbe es dieselbe Frage zweimal, und für die eine gibt es keinen Schritt im Inhalt (Paket Q6) |
+| N94 | Nach T2 bleibt das längste Brett als Brücke liegen. Beim nächsten Besuch liegen die Bretter wieder auf dem Stapel, und der Erste sagt: „Jemand hat die Bretter aufgeräumt.“ | Niemand geht ohne Grund zurück (Antwort der Person vom 2. Dezember) |
 
 ### Offene Punkte
 
 1. **Test mit einem Kind nach Q5.** Davon hängt ab, ob Tempo, Wartezeiten und Länge der Teile ohne Mathe stimmen.
 2. **Stimmen auf dem echten Gerät.** Die Werte in Abschnitt 9 sind gesetzt, aber nicht auf dem Tablet der Familie gehört. Im Schaukasten von Q1 kann die Person sie anhören. Geändert wird dann nur die Tabelle `STIMMEN`.
-3. ★ **Die übrigen Stationen.** Teich, Bach, Spielplatz, Zuhause und Baumhaus sind noch nach dem alten Muster geplant. Mein Vorschlag: Jede bekommt vor dem Bau einen eigenen Verlauf wie das Picknick, den die Person freigibt.
+3. **Die übrigen Stationen.** Bach, Spielplatz, Zuhause und Baumhaus sind noch nach dem alten Muster geplant. **Entschieden am 2. Dezember:** Jede bekommt vor dem Bau einen eigenen Verlauf wie das Picknick, den die Person freigibt, Station für Station (N88). Der Teich ist so gebaut.
 4. ★ **P3, P5 und P6.** Diese drei Vorhaben der Wiese kommen im neuen Picknick nicht vor. Sie bleiben im Inhalt stehen, werden aber nicht gebaut, bis entschieden ist, ob sie in den Verlauf passen.
 5. **Fragen, die nur das alte Picknick hatte.** Der freigegebene Verlauf fragt nach Zählen, Vergleichen, Geben, „anders hingelegt“ und gerechtem Teilen. Diese Fragen aus dem Katalog kommen darin nicht vor: Z1 (Ma, Vo), Z5 (Pr), Z7 (Vo), Z8 (Ma, Vo), Z9 (Pr), Z12 (Er), Z14 (alle), Z15 (Pr), Z16 (Ma, Vo, Pr), Z17 (Ma, Pr), Z18 (Vo), Z19 (Ma, Vo, Pr), M1 (Pr), G3 (An). **Entschieden am 2. Dezember:** Die Stationen aus Q6 bis Q11 übernehmen sie, der Verlauf des Picknicks bleibt, wie er freigegeben ist. Bis dahin rechnet die Simulation der Welt mit dem alten Picknick (N69).
 
@@ -894,3 +901,25 @@ Die Eule kann gähnen (Geste `gaehnen`): Flügel vor dem Schnabel, danach bleibe
 Der Stand des Tages liegt wie bisher in `stand.tag` und wird nach jedem Vorhaben gespeichert. Nach dem Neuladen steht die Gruppe wieder am Wegweiser, ohne Morgengruß und ohne K1 zum zweiten Mal.
 
 ![Wegwahl](bilder/q5/4-wohin-gehen-wir.png)
+
+## 15. Der Teich (Paket Q6)
+
+![Füttern](bilder/q6/1-fuettern.png)
+
+Der Teich folgt dem freigegebenen [Verlauf](teich-verlauf.md). Er steht dort mit allen Sätzen; hier steht nur, wo was im Code liegt.
+
+| Datei | Inhalt |
+| --- | --- |
+| `js/quer/kulissen/teich.js` | Bild und Orte in zwei Formen: `teich` (T1) und `graben` (T2, gespiegelt) |
+| `js/quer/teichdinge.js` | Enten, Küken, Brotstück, Brotbrett, Tüte, Bretter, Fußspur |
+| `js/quer/tiere.js` | `schiebe` und `pause` für die Bühne |
+| `js/stationen/teich/saetze.js` | alle Sätze, wörtlich nach dem Verlauf |
+| `js/stationen/teich/szene.js` | Lage, Sprechen, Fragen, Zählen, Wertung |
+| `js/stationen/teich/enten.js` | Handgriffe an Enten und Brot |
+| `js/stationen/teich/T1.js` | T1: Ankommen, erste Frage, Brot, Füttern, Wegschwimmen, Weitergehen |
+| `js/stationen/teich/ereignisse.js` | T1, Teil 5: Landen, Schilf, Tauchen, Buchten, Küken, Schar |
+| `js/stationen/teich/T2.js` | T2: Graben, Bretter ordnen, Brett wählen, Hinübergehen, Weitergehen |
+
+Zum Ausprobieren: `?quer=T1` und `?quer=T2` spielen einen Besuch allein. Mit `&stelle=T1.zerlegen` gehört dieser Schritt dem Spieler, mit `&frage=Z16·Vo` in dieser Variante. Im ganzen Tag ist das Schild zum Teich nicht mehr grau; die Eule wünscht sich den Teich, wenn dort etwas zu lernen ist.
+
+![Über den Graben](bilder/q6/5-hinueber.png)

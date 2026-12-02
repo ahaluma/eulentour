@@ -2,7 +2,7 @@
 // des Spiels ab. Mit Netz kommt jede Datei frisch vom Server und der Vorrat wird
 // dabei erneuert. Ohne Netz, oder wenn das Netz zu lange braucht, kommt sie aus
 // dem Vorrat. Ein Test prüft, dass die Liste vollständig ist.
-const VORRAT = 'eulentour-12';
+const VORRAT = 'eulentour-13';
 const GEDULD = 3000; // so lange wartet das Spiel auf das Netz
 const DATEIEN = [
   './',
@@ -89,6 +89,7 @@ const DATEIEN = [
   'js/stationen/picknick/tisch.js', 'js/stationen/picknick/besuch.js', 'js/stationen/picknick/verlauf.js',
   'js/stationen/picknick/teile/bau.js', 'js/stationen/picknick/teile/ankommen.js', 'js/stationen/picknick/teile/auspacken.js', 'js/stationen/picknick/teile/essen.js', 'js/stationen/picknick/teile/aufraeumen.js',
   'js/quer/kulissen/kreuzung.js', 'js/quer/tageslauf.js', 'js/stationen/kreuzung/saetze.js', 'js/stationen/kreuzung/szenen.js', 'js/stationen/kreuzung/K1.js', 'js/stationen/kreuzung/wegweiser.js',
+  'js/quer/teichdinge.js', 'js/quer/tiere.js', 'js/quer/kulissen/teich.js', 'js/stationen/teich/saetze.js', 'js/stationen/teich/szene.js', 'js/stationen/teich/enten.js', 'js/stationen/teich/ereignisse.js', 'js/stationen/teich/T1.js', 'js/stationen/teich/T2.js',
   'js/stationen/picknick/gespraech.js', 'js/stationen/picknick/teile/fragen.js', 'js/stationen/picknick/teile/verteilen.js', 'js/stationen/picknick/teile/reden.js',
 ];
 

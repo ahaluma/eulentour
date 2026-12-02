@@ -1,6 +1,6 @@
 # Teich: Verlauf der beiden Besuche
 
-Entwurf, Antworten vom 2. Dezember eingearbeitet · 2026-12-02
+Freigegeben am 2. Dezember, gebaut mit Paket Q6 · 2026-12-02
 
 ## 1. Worum es geht
 
@@ -31,11 +31,11 @@ Die Eule, der Spieler als Figur und höchstens ein Gast. Die Enten sprechen nich
 
 ### Die Dinge
 
-- **Der Teich:** füllt die Mitte des Bildes. Links und rechts je eine Bucht, dazwischen ragt ein kurzer Steg ins Wasser. Am rechten Rand steht Schilf.
-- **Der Steg:** Darauf stehen Eule, Spieler und Gast. Vorn liegt das Brotbrett.
+- **Der Teich:** füllt das Bild rechts der Figuren. Eine kleine Landzunge mit Seerosen teilt ihn in eine linke und eine rechte Bucht. Am rechten Rand steht Schilf.
+- **Das Ufer:** Eule, Spieler und Gast stehen links am Ufer. Vor dem Wasser liegt das Brotbrett. Die Gruppe kommt von rechts, vom Wegweiser her, und geht dorthin zurück.
 - **Das Brotbrett:** zehn Plätze in zwei Reihen zu fünf, wie ein Teller beim Picknick.
 - **Die Brottüte:** Die Eule trägt sie im Korb. Am Ufer steht ein Mülleimer.
-- **Der Graben (nur T2):** fließt rechts aus dem Teich. Am Ufer liegt ein Stapel mit drei oder vier Brettern verschiedener Länge. Auf der anderen Seite blühen Blumen, und der Weg führt dort weiter.
+- **Der Graben (nur T2):** fließt aus dem Teich und liegt links, auf dem Weg, der vom Teich weiterführt. Am Ufer liegt ein Stapel mit drei Brettern verschiedener Länge. Auf der anderen Seite blühen Blumen, und der Weg führt dort weiter.
 
 ## 2. T1 Enten füttern
 
@@ -51,7 +51,7 @@ Die Eule, der Spieler als Figur und höchstens ein Gast. Die Enten sprechen nich
 
 ### Teil 1: Ankommen, die Enten kommen
 
-Die Eule fliegt von der Seite herein und landet auf dem Steg. Spieler und Gast laufen hinterher. Die Enten schwimmen weit hinten. Die Eule stellt den Korb ab und holt die Brottüte heraus. Die Enten sehen die Tüte und schwimmen eine nach der anderen zum Steg.
+Die Eule fliegt von rechts herein und landet am Ufer. Spieler und Gast laufen hinterher. Die Enten schwimmen weit hinten. Die Eule stellt den Korb ab und holt die Brottüte heraus. Die Enten sehen die Tüte und schwimmen eine nach der anderen ans Ufer.
 
 | Fassung | Wer | Satz |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ Ohne Gast sagt die Eule oder der Spieler den Satz des Gasts.
 
 ### Teil 2: Die erste Frage
 
-Die Enten sind am Steg angekommen und schwimmen ruhig nebeneinander. Die Frage geht mit Namen an den Spieler. Die Enten lassen sich beim Zählen antippen: Jede hebt kurz den Kopf.
+Die Enten sind am Ufer angekommen und schwimmen ruhig nebeneinander. Die Frage geht mit Namen an den Spieler. Die Enten lassen sich beim Zählen antippen: Jede hebt kurz den Kopf.
 
 | Fassung | Wer | Satz |
 | --- | --- | --- |
@@ -88,11 +88,11 @@ Die Eule bricht Stücke ab und legt die Brotstücke einzeln auf das Brotbrett. E
 
 | Wer | Satz |
 | --- | --- |
-| E | „Jede Ente soll ein Stück bekommen.“ (legt die Stücke hin) |
+| E | „Jede Ente soll ein Brotstück bekommen.“ (legt die Brotstücke hin) |
 | E oder G | „[Spielername], reicht das Brot für alle Enten?“ |
 
 - **Antwort:** Daumen. Niemand sagt, ob die Antwort passt. Das Füttern zeigt es.
-- **Danach:** S „Ich möchte sie füttern.“ E „Gern. Gib jeder Ente ein Stück.“
+- **Danach:** S „Ich möchte sie füttern.“ E „Gern. Gib jeder Ente ein Brotstück.“
 
 Gehört dieser Schritt heute nicht dem Spieler, fragt die Eule den Gast, und der Gast antwortet: „Ich glaube, das reicht.“
 
@@ -106,11 +106,11 @@ Danach gibt es drei Ausgänge:
 
 | Ausgang | Was man sieht | Was gesagt wird |
 | --- | --- | --- |
-| Es hat gereicht | Das Brett ist leer, alle Enten sind hinten | G „Jede Ente hat ein Stück bekommen.“ E „Das Brot hat genau gereicht.“ |
-| Es fehlt etwas | Das Brett ist leer, vorn warten noch eine oder zwei Enten | E „Die Ente hier hat noch nichts.“ „[Spielername], wie viele Stücke fehlen?“ (Zahlenkarten). Danach holt die Eule so viele Stücke aus der Tüte, und der Spieler füttert sie |
-| Es bleibt etwas übrig | Auf dem Brett liegt noch ein Stück, alle Enten sind hinten | S „Ein Stück ist noch da.“ E „Das heben wir auf.“ Sie legt es zurück in die Tüte |
+| Es hat gereicht | Das Brett ist leer, alle Enten sind hinten | G „Jede Ente hat ein Brotstück bekommen.“ E „Das Brot hat genau gereicht.“ |
+| Es fehlt etwas | Das Brett ist leer, vorn warten noch eine oder zwei Enten | E „Die Ente hier hat noch nichts.“ „[Spielername], wie viele Brotstücke fehlen?“ (Zahlenkarten). Danach holt die Eule so viele Brotstücke aus der Tüte, und der Spieler füttert sie. Diese Folgefrage zählt nicht zu den zwei bis drei Fragen des Besuchs |
+| Es bleibt etwas übrig | Auf dem Brett liegt noch ein Stück, alle Enten sind hinten | S „Ein Brotstück ist noch da.“ E „Das heben wir auf.“ Sie legt es zurück in die Tüte |
 
-Die Frage „Wie viele Stücke fehlen?“ kommt nur, wenn wirklich etwas fehlt.
+Die Frage „Wie viele Brotstücke fehlen?“ kommt nur, wenn wirklich etwas fehlt.
 
 ### Teil 5: Zuschauen
 
@@ -124,7 +124,7 @@ Eine oder zwei Enten fliegen von hinten heran und landen bei den anderen. Oder e
 
 | Wer | Satz |
 | --- | --- |
-| G | „Schaut, da landen noch zwei.“ / „Oh, eine fliegt weg.“ |
+| G | „Schaut, da landen noch zwei.“ / „Schaut, eine fliegt weg.“ |
 | E | „[Spielername], wie viele Enten sind es jetzt?“ |
 
 - **Antwort:** Zahlenkarten. **Passt sie:** E „Jetzt sind es sechs.“ **Sonst:** Die Eule zählt alle Enten nacheinander.
@@ -160,16 +160,15 @@ Die Enten verteilen sich: Einige schwimmen in die linke Bucht, die anderen in di
 
 | Fassung | Wer | Satz | Antwort |
 | --- | --- | --- | --- |
-| Wo sind mehr | E | „[Spielername], wo sind mehr Enten?“ | Bucht antippen. Sind es gleich viele, gibt es dafür eine dritte Fläche in der Mitte |
-| Zerlegen | E | „Fünf Enten. Drei sind hier.“ „[Spielername], wie viele sind dort?“ | Zahlenkarten. Die Enten der einen Bucht sind dabei hinter dem Steg verdeckt und kommen danach hervor |
-| Anders verteilt | G | (eine Ente schwimmt hinüber) „Jetzt sind es hier vier.“ E „[Spielername], sind es noch fünf Enten?“ | Daumen. Danach zählt die Eule alle |
-| Gerecht | E | „Ich habe noch vier Stücke.“ „[Spielername], gibst du jeder Bucht gleich viele?“ | Der Spieler zieht die Stücke in die Buchten. Danach zählen Eule und Gast je eine Bucht |
+| Wo sind mehr | E | „[Spielername], wo sind mehr Enten?“ | Bucht antippen. In den Buchten sind nie gleich viele |
+| Zerlegen | E | „Fünf Enten. Drei sind hier.“ „[Spielername], wie viele sind dort?“ | Zahlenkarten. Danach sagt die Eule: „Drei und zwei sind zusammen fünf.“ |
+| Gerecht | E | „Ich habe noch vier Stücke.“ „[Spielername], gibst du jeder Bucht gleich viele?“ | Der Spieler zieht die Brotstücke in die Buchten. Sind es gleich viele, sagt es der Gast. Sonst zählt die Eule beide Buchten. Dann fressen die Enten |
 
-Nach „Wo sind mehr“ zählt bei einer unpassenden oder keiner Antwort die Eule die eine Bucht und der Gast die andere.
+Nach „Wo sind mehr“ zählt die Eule bei einer unpassenden oder keiner Antwort beide Buchten. Ob die Menge gleich bleibt, wenn sie anders verteilt ist, fragt nur 5e.
 
 #### 5e Die Küken
 
-Eine Entenmutter schwimmt mit drei bis fünf Küken in einer Reihe vorbei.
+Die Enten schwimmen hinaus. Aus dem Schilf kommt eine Entenmutter mit drei bis fünf Küken in einer Reihe.
 
 | Wer | Satz |
 | --- | --- |
@@ -180,7 +179,7 @@ Eine Entenmutter schwimmt mit drei bis fünf Küken in einer Reihe vorbei.
 - **Antwort:** ein Küken antippen. **Passt sie:** Das Küken hüpft kurz. E „Das ist das dritte.“ **Sonst:** Die Eule zählt von der Mutter aus: „Das erste.“ „Das zweite.“ „Das dritte.“
 - **Danach, manchmal:** Die Küken schwimmen auseinander. G „Jetzt sind es mehr.“ E „[Spielername], stimmt das?“ (Daumen). Dann ruft die Mutter sie mit einer Kopfbewegung, sie reihen sich wieder ein, und die Eule zählt: „Vier Küken. Es sind gleich viele geblieben.“
 
-Am Ende schwimmt die Mutter mit den Küken aus dem Bild.
+Am Ende schwimmt die Mutter mit den Küken zurück ins Schilf. E „Sie schwimmen zurück ins Schilf.“ Die Küken kommen immer als letztes Ereignis.
 
 #### 5f Eine große Schar (nur für Kinder, die schon bis zwanzig zählen)
 
@@ -204,7 +203,7 @@ Viele Enten landen nacheinander, bis elf bis zwanzig auf dem Teich sind. Sie ord
 | | E | „Sie haben genug. Die Tüte ist leer.“ |
 | | G | „Bis zum nächsten Mal, Enten.“ |
 
-Die Enten schwimmen nacheinander nach hinten. Die Eule bringt die leere Tüte zum Mülleimer und nimmt den Korb. Liegt noch Brot in der Tüte, packt sie die Tüte in den Korb.
+Die Enten schwimmen nacheinander nach hinten. Das Brotbrett kommt in den Korb. Die Eule bringt die leere Tüte zum Mülleimer und nimmt den Korb. Liegt noch Brot in der Tüte, packt sie die Tüte in den Korb.
 
 ### Teil 7: Weitergehen
 
@@ -214,7 +213,7 @@ Die Enten schwimmen nacheinander nach hinten. Die Eule bringt die leere Tüte zu
 | B | G | „Das war schön. Wohin gehen wir jetzt?“ E „Zurück zum Wegweiser.“ |
 | C | S | „Ich komme bald wieder her.“ E „Dann gehen wir jetzt weiter.“ |
 
-Alle gehen nacheinander aus dem Bild. Der Gast bleibt bei der Gruppe.
+Alle gehen nacheinander nach rechts aus dem Bild, zurück zum Wegweiser. Der Gast bleibt bei der Gruppe.
 
 ## 3. T2 Über den Graben
 
@@ -249,7 +248,7 @@ Der Gast und die Eule tragen die Bretter einzeln vom Stapel auf die Wiese. Sie l
 | E | „So sehen wir nicht, welches das längste ist.“ |
 | E | „[Spielername], legst du sie der Länge nach hin?“ |
 
-- **Antwort:** Der Spieler zieht die Bretter auf drei oder vier Plätze nebeneinander, alle beginnen an derselben Linie.
+- **Antwort:** Der Spieler zieht die Bretter auf drei Plätze untereinander, alle beginnen an derselben Linie.
 - **Passt die Reihe:** G „Jetzt sieht man es gut.“ **Sonst oder ohne Antwort:** Die Eule legt sie um, eines nach dem anderen: „Das kurze zuerst.“ „Dann das hier.“ „Das längste zuletzt.“
 
 Gehört der Schritt nicht dem Spieler, ordnen Eule und Gast sie selbst.
@@ -262,14 +261,14 @@ Gehört der Schritt nicht dem Spieler, ordnen Eule und Gast sie selbst.
 | Vorhersage | G | (zeigt auf ein Brett) „Ich nehme das hier.“ E „[Spielername], reicht das?“ | Daumen |
 | Prüfen | G | „Das kurze reicht bestimmt.“ E „[Spielername], stimmt das?“ | Daumen |
 
-In jedem Fall wird das gewählte Brett wirklich ausprobiert: Eule und Gast tragen es zum Graben und schieben es hinüber.
+In jedem Fall wird das gewählte Brett wirklich ausprobiert: Die Eule trägt es zum Graben und schiebt es hinüber.
 
 - **Es reicht:** Das Brett liegt auf beiden Ufern. E „Es liegt auf beiden Seiten.“
-- **Es ist zu kurz:** Das Ende erreicht das andere Ufer nicht. G „Es ist zu kurz.“ Sie ziehen es zurück und legen es wieder hin. E „Wir nehmen ein längeres.“ Dann nehmen sie das längste.
+- **Es ist zu kurz:** Das Ende erreicht das andere Ufer nicht. G „Es ist zu kurz.“ Die Eule legt es zurück in seine Reihe. E „Wir nehmen ein längeres.“ Dann nimmt sie das längste.
 
 ### Teil 4: Hinübergehen
 
-Die Eule fliegt hinüber. Der Gast geht als Erster über das Brett. Jeder Schritt hinterlässt eine nasse Fußspur auf dem Brett.
+Die Eule fliegt hinüber. Der Gast geht als Erster über das Brett. Jeder Schritt hinterlässt eine nasse Fußspur auf dem Brett. Hase und Igel brauchen fünf Schritte, der Fuchs vier, der Bär drei.
 
 | Wer | Satz |
 | --- | --- |
@@ -294,7 +293,7 @@ Alle sind drüben. Das Brett bleibt als Brücke liegen.
 | | S | „Das Brett lassen wir liegen.“ |
 | | E | „Ja. Dann kommen auch andere hinüber.“ |
 
-Alle gehen nacheinander auf dem Weg aus dem Bild. Danach wählt die Gruppe wie immer das nächste Ziel, oder die Eule ist müde, und alle gehen nach Hause. Über den Graben zurück geht niemand.
+Alle gehen nacheinander nach links aus dem Bild. Danach wählt die Gruppe wie immer das nächste Ziel, oder die Eule ist müde, und alle gehen nach Hause. Über den Graben zurück geht niemand.
 
 ## 4. Was das Kind dabei lernt
 

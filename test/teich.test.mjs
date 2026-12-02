@@ -1,67 +1,236 @@
-// Die Fragen am Teich: Jede baut eine gültige Aufgabe im Zahlenraum.
+// Paket Q6 (docs/teich-verlauf.md): der Teich mit T1 „Enten füttern“ und T2 „Über den Graben“.
+// Gespielt wird auf der Attrappe, ohne Bild.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inhalt } from '../inhalt/index.js';
-import { KANN, erzeuge } from '../js/orte/teich.js';
+import * as L from '../js/lernstand.js';
+import { nachAlter } from '../js/einstufung.js';
+import { spieleVorhaben } from '../js/skript/ablauf.js';
+import { pruefeSatz } from '../js/skript/saetze.js';
+import saetze from '../js/stationen/teich/saetze.js';
+import { TEICH } from '../js/quer/tageslauf.js';
+import { EREIGNISSE } from '../js/stationen/teich/ereignisse.js';
+import { FRAGEN_MAX } from '../js/stationen/teich/szene.js';
+import { teichstelle, ort, WASSER, GRABEN } from '../js/quer/kulissen/teich.js';
+import { feldSeite, Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzung.js';
+import { MASS, BRETT_LAENGE } from '../js/quer/teichdinge.js';
+import { SCHNITTSTELLE } from '../js/quer/buehne.js';
+import { attrappeQuer } from './hilfen.mjs';
 
-function zufallsquelle(start) {
-  let a = start;
-  return () => {
-    a = (a * 1664525 + 1013904223) % 4294967296;
-    return a / 4294967296;
-  };
+const S = L.SPIELER;
+const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const text = (b) => b.gesprochen.map((g) => g.text);
+const ZAHL = ['', 'Eins', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn'];
+
+// Antworten. passend: Karten nach dem, was zu zählen ist; Füttern: jede Ente einmal.
+const zufaellig = (saat) => { const z = zufallMit(saat + 99); return (m, a) => {
+  if (m === 'karten' || m === 'tippe') return a[0][Math.floor(z() * a[0].length)];
+  if (m === 'daumen') return z() < 0.5;
+  if (m === 'ziehe') return { ding: a[0].at(-1), ziel: a[1][Math.floor(z() * a[1].length)], ort: null };
+  return true;
+}; };
+const stumm = () => null;
+
+// Ein Besuch. kind: die Schritte des Spielers (ohne Vorsilbe) oder 'alle'. frage: { Schritt: 'Z16·Vo' }.
+async function besuch(id, { saat = 1, kind = [], antwort = stumm, gast = 'hase', raum = 5, alter = 7, stand = null, frage = {}, mehr = null } = {}) {
+  stand ??= L.leererStand('Mia', { alter });
+  if (!stand.profil.eingestuft) nachAlter(inhalt, stand, alter);
+  const vorhaben = inhalt.vorhaben[id], b = attrappeQuer(Array.from({ length: 300 }, () => antwort));
+  const eigen = kind === 'alle' ? vorhaben.schritte.map((s) => s.id) : kind.map((x) => `${id}.${x}`);
+  const schritte = vorhaben.schritte.map((s) => {
+    const fr = frage[s.id.split('.')[1]] ?? s.fragen[0], [f, p] = fr.split('·'), fa = inhalt.faehigkeit[f];
+    return { id: s.id, wer: eigen.includes(s.id) ? 'kind' : 'eule', frage: fr, key: L.schluessel(f, fa.zahlenraeume.length ? raum : null), art: 'neu', perspektive: p };
+  });
+  const tag = { datum: '2026-12-02', gespielt: [], geuebt: {}, verlauf: [], gaeste: gast ? [gast] : [] };
+  let lage;
+  const { rahmen, skript } = TEICH[id];
+  const r = await spieleVorhaben({
+    inhalt, stand, tag, vorhaben, rollen: { raum, schritte }, lauf: { gaeste: tag.gaeste }, buehne: b, skript, streng: true,
+    rahmen: { ...rahmen, anfang: (l, be) => { lage = l; rahmen.anfang(l, be); if (mehr != null) l.t.mehr = mehr; } }, jetzt: () => 1000, zufall: zufallMit(saat),
+  });
+  return { r, b, lage, t: lage.t, stand, txt: text(b) };
 }
 
-test('Jede gebaute Frage gehört zum Teich und hat die Antwortform aus dem Inhalt', () => {
-  const imOrt = new Set(inhalt.ort.teich.handlungen.flatMap((h) => h.fragen));
-  for (const name of KANN) {
-    assert.ok(imOrt.has(name), `${name} steht nicht im Ort Teich`);
-    const [id] = name.split('·');
-    const raum = inhalt.faehigkeit[id].zahlenraeume[0] ?? null;
-    const q = erzeuge(name, { raum, zufall: zufallsquelle(1), kind: '' });
-    assert.equal(q.form, inhalt.frage[name].antwort, name);
+// ---------- Sätze und Darstellung
+
+test('Teich: Jeder Satz hält die Regeln; der Name steht nur in Fragen und Bitten', () => {
+  for (const [k, liste] of Object.entries(saetze)) for (const s of liste) {
+    assert.deepEqual(pruefeSatz(s), [], `${k}: ${s}`);
+    if (s.includes('{name}')) assert.match(s, /^\{name\}, .*\?$/u, k);
   }
 });
 
-test('Jede Frage ist für jeden Zahlenraum und viele Zufälle gültig', () => {
-  for (const name of KANN) {
-    const [id] = name.split('·');
-    const raeume = inhalt.faehigkeit[id].zahlenraeume.length ? inhalt.faehigkeit[id].zahlenraeume : [null];
-    for (const raum of raeume) {
-      for (let start = 1; start <= 300; start += 1) {
-        const q = erzeuge(name, { raum, zufall: zufallsquelle(start), kind: '', figurId: ['dino', 'katze', undefined][start % 3] });
-        const wo = `${name}@${raum} Zufall ${start}`;
-        assert.equal(typeof q.vor, 'function', wo);
-        assert.equal(typeof q.nach, 'function', wo);
-        assert.ok(q.kurz && !/undefined|NaN/.test(q.kurz), `${wo}: ${q.kurz}`);
-        if (q.form === 'A3') {
-          assert.ok(q.richtig >= 0 && q.richtig < 3, wo);
-          if (!q.karten) {
-            // Drei Bilder auf der Bühne statt drei Karten.
-            assert.equal(typeof q.waehle, 'function', wo);
-            continue;
-          }
-          assert.equal(q.karten.length, 3, wo);
-          const punkte = q.karten.map((k) => k.punkte).filter((p) => p != null);
-          assert.equal(new Set(punkte).size, punkte.length, `${wo}: doppelte Karte`);
-          for (const p of punkte) assert.ok(p >= 1 && p <= 10, `${wo}: Karte ${p}`);
-          for (const k of q.karten) assert.ok(k.punkte != null || k.paar || (typeof k.bild === 'string' && !/undefined|NaN/.test(k.bild)), `${wo}: Karte ohne Bild`);
-          for (const k of q.karten) if (k.paar) assert.ok(k.paar.every((x) => x >= 0 && x <= 10), `${wo}: Paar ${k.paar}`);
-          if (raum && punkte.length) assert.ok(punkte[q.richtig] <= raum, `${wo}: Ergebnis über dem Zahlenraum`);
-        } else if (q.form === 'JN') {
-          assert.equal(typeof q.richtig, 'boolean', wo);
-        } else if (q.form === 'A2') {
-          assert.ok((q.dinge ? [0, 1] : ['eule', 'kind']).includes(q.richtig), wo);
-        } else {
-          assert.equal(typeof q.tu, 'function', wo);
-          assert.equal(typeof q.zeige, 'function', wo);
-        }
+test('Teich: Enten, Buchten und Bretter liegen im Bild, und was man antippt oder trifft, ist groß genug', () => {
+  for (const form of ['teich', 'graben']) {
+    const k = teichstelle('hase', form), b = { L: k.LAYOUT }, px = feldSeite(800, 360) / Q;
+    const drin = (o) => { const p = ort(o, b); assert.ok(p, o); assert.ok(p.x - p.rx >= 0 && p.x + p.rx <= BREITE * Q && p.y + p.ry <= (HOEHE - LEISTE) * Q + 1 && p.y - p.ry >= 0, `${form} ${o}: ${JSON.stringify(p)}`); return p; };
+    if (form === 'teich') {
+      const imWasser = (o) => { const p = drin(o); assert.ok(p.x > WASSER.x * Q && p.x < (WASSER.x + WASSER.b) * Q && p.y > WASSER.y * Q && p.y < (WASSER.y + WASSER.h) * Q, o); };
+      for (let i = 0; i < 10; i += 1) for (const o of [`ente:vorn:${i}`, `ente:hinten:${i}`, `bucht:links:${i}`, `bucht:rechts:${i}`, `brotbrett:${i}`]) (o.startsWith('brot') ? drin : imWasser)(o);
+      for (let i = 0; i < 20; i += 1) { imWasser(`schar:${i}`); imWasser(`ente:weit:${i}`); }
+      for (let i = 0; i < 6; i += 1) imWasser(`kette:${i}`);
+      // Die beiden Buchten überdecken sich nicht.
+      const l = drin('bucht:links'), r = drin('bucht:rechts');
+      assert.ok(l.x + l.rx < r.x - r.rx);
+      for (const p of [l, r]) assert.ok(2 * p.rx * px >= 60 && 2 * p.ry * px >= 60);
+      // Enten und Küken sind groß genug zum Treffen.
+      for (const art of ['ente', 'kueken']) assert.ok(2 * MASS[art][0] * px >= 50 && 2 * MASS[art][1] * px >= 50, art);
+    } else {
+      // Der Graben liegt links, die Gruppe kommt von rechts. Nur das längste Brett reicht hinüber.
+      const g = [(BREITE - GRABEN.x - GRABEN.b) * Q, (BREITE - GRABEN.x) * Q];
+      assert.ok(k.LAYOUT.eule.x > g[1] && k.LAYOUT.spieler.x > g[1]);
+      for (const j of [0, 1, 2]) {
+        const p = drin(`ueber:${j}`);
+        assert.equal(p.x - p.rx <= g[0] - 10 && p.x + p.rx >= g[1] + 10, j === 2, `Brett ${j}`);
+        for (const i of [0, 1, 2]) drin(`lage:${i}:${j}`);
+        const z = drin(`reihe:${j}`);
+        assert.ok(2 * z.rx * px >= 60 && 2 * z.ry * px >= 50);
+        assert.ok(drin(`drueben:${j}`).x < g[0]);
       }
+      // Geordnet beginnen alle Bretter an derselben Linie.
+      assert.equal(new Set([0, 1, 2].map((j) => { const p = ort(`lage:${j}:${j}`, b); return p.x + p.rx; })).size, 1);
+      assert.ok(BRETT_LAENGE[0] < BRETT_LAENGE[1] && BRETT_LAENGE[1] < BRETT_LAENGE[2]);
     }
   }
+  assert.ok(SCHNITTSTELLE.includes('schiebe') && SCHNITTSTELLE.includes('pause'));
 });
 
-test('Der Teich ist vollständig: Jede Frage des Orts ist gebaut', () => {
-  const imOrt = inhalt.ort.teich.handlungen.flatMap((h) => h.fragen);
-  assert.deepEqual(imOrt.filter((f) => !KANN.includes(f)), []);
+// ---------- T1
+
+test('T1 läuft ohne Berührung und mit beliebigen Antworten durch und endet, wie es begann', async () => {
+  const kinder = ['alle', [], ['landen', 'mehr'], ['zerlegen', 'kueken', 'auseinander'], ['buchten', 'schar', 'tauchen'], ['schilf', 'brot']];
+  const gesehen = new Set();
+  for (let saat = 1; saat <= 90; saat += 1) {
+    const kind = kinder[saat % kinder.length], raum = [3, 5, 10][saat % 3];
+    const { r, b, t, txt } = await besuch('T1', { saat, kind, raum, gast: saat % 4 ? ['hase', 'baer', 'igel', 'fuchs'][saat % 4] : null, antwort: saat % 5 ? zufaellig(saat) : stumm });
+    assert.equal(r.ende, 'fertig', `Saat ${saat}`);
+    for (const e of t.ereignisse) gesehen.add(e);
+    // Am Ende schwimmen nur die Enten weit draußen, und alle sind nach rechts gegangen.
+    const rest = b.dinge.filter((d) => !(d.art === 'korb' && d.traeger === 'eule'));
+    assert.ok(rest.every((d) => d.art === 'ente' && String(d.ort).startsWith('ente:weit:')), JSON.stringify(rest.filter((d) => d.art !== 'ente')));
+    assert.equal(rest.length, t.enten.length);
+    for (const w of Object.keys(b.wo)) assert.equal(b.wo[w], 'rechts');
+    // Die erste Mathefrage geht mit Namen an den Spieler. Er wird zwei- bis dreimal gefragt, dazu höchstens
+    // die Folgefrage nach dem fehlenden Brot.
+    const fragen = txt.filter((x) => x.startsWith('Mia, '));
+    assert.match(fragen[0], /^Mia, wie viele (Enten sind da|sind es|Enten sind es)\?$/);
+    const folge = fragen.filter((x) => x === 'Mia, wie viele Brotstücke fehlen?').length;
+    assert.ok(folge <= 1 && fragen.length - folge >= 2 && fragen.length - folge <= FRAGEN_MAX, `Saat ${saat}: ${fragen.join(' | ')}`);
+    assert.ok(t.ereignisse.length >= 2 && t.ereignisse.length <= 3 && !(t.ereignisse.includes('kueken') && t.ereignisse.includes('schar')));
+    // Nie zwei Fragen direkt hintereinander, und der Name fällt nur in Fragen. Die Figur des Spielers beantwortet keine Mathefrage.
+    for (const [i, g] of b.gesprochen.entries()) {
+      if (g.text.includes('Mia')) assert.ok(g.figur !== S && /^Mia, .*\?$/u.test(g.text), g.text);
+      if (i && g.text.startsWith('Mia, ') && b.gesprochen[i - 1].text.startsWith('Mia, ')) assert.fail(`zwei Fragen hintereinander: ${g.text}`);
+      if (g.figur === S) assert.ok(!/sind es|sind da|sind wir|getaucht|im Schilf/.test(g.text) || g.text === 'Jetzt sind sie wieder oben.', g.text);
+    }
+    // Was die Eule am Ende zählt, stimmt mit dem Wasser überein.
+    for (const m of txt.join(' ').matchAll(/Jetzt sind es (\p{L}+)\./gu)) assert.ok(m[1] === 'mehr' || (ZAHL.map((z) => z.toLowerCase()).includes(m[1]) && m[1] !== 'eins'), m[0]);
+  }
+  assert.deepEqual([...gesehen].sort(), Object.keys(EREIGNISSE).sort());
+});
+
+test('T1: Das Füttern zeigt, ob das Brot reicht: genau, zu wenig oder eines übrig', async () => {
+  // Der Spieler gibt jeder Ente genau ein Stück, solange vorn noch eine wartet.
+  const jede = (m, a) => (m === 'ziehe' ? { ding: a[0].at(-1), ziel: a[1].find((e) => String(e.ort).startsWith('ente:vorn')) ?? a[1][0], ort: null } : m === 'karten' ? a[1].zaehlen?.length ?? a[0][0] : m === 'daumen' ? true : null);
+  let x = await besuch('T1', { kind: ['brot'], mehr: 0, antwort: jede });
+  assert.ok(x.txt.includes('Mia, reicht das Brot für alle Enten?') && x.txt.includes('Das Brot hat genau gereicht.') && !x.txt.includes('Die Ente hier hat noch nichts.'));
+  assert.ok(x.r.ergebnisse.some((e) => e.schritt === 'T1.brot' && e.r === 1));
+  // Eines zu wenig: Eine Ente wartet noch. Die Folgefrage kommt, die Eule holt Brot, und die Ente bekommt es.
+  x = await besuch('T1', { kind: ['brot'], mehr: -1, antwort: jede });
+  const t = x.txt;
+  assert.ok(t.indexOf('Die Ente hier hat noch nichts.') < t.indexOf('Mia, wie viele Brotstücke fehlen?') && t.includes('Ein Brotstück fehlt.') && t.includes('Ich hole noch Brot aus der Tüte.'));
+  assert.ok(!t.includes('Das Brot hat genau gereicht.'));
+  assert.deepEqual(x.r.ergebnisse.filter((e) => e.schritt === 'T1.brot').map((e) => e.r), [0]);
+  assert.ok(!t.slice(t.indexOf('Mia, wie viele Brotstücke fehlen?')).includes('Eins.'), 'nach der passenden Antwort zählt niemand nach');
+  assert.equal(x.t.satt.length, x.t.n, 'am Ende hat jede Ente gefressen');
+  // Eines zu viel: Es bleibt liegen, und die Eule hebt es auf. Die Tüte kommt dann in den Korb, nicht in den Müll.
+  x = await besuch('T1', { kind: ['brot'], mehr: 1, antwort: (m, a) => (m === 'ziehe' && !a[1].some((e) => String(e.ort).startsWith('ente:vorn')) ? { weiter: true } : jede(m, a)) });
+  assert.ok(x.txt.includes('Ein Brotstück ist noch da.') && x.txt.includes('Das heben wir auf.'));
+  assert.ok(!x.b.rufe('packe').some((a) => a[1] === 'muell') && x.b.rufe('packe').some((a) => a[0].art === 'tuete' && a[1] === 'korb'));
+  // Ohne Berührung hilft die Eule, und jede Ente bekommt etwas.
+  x = await besuch('T1', { mehr: 0 });
+  assert.ok(x.txt.includes('Ich helfe dir.') && x.t.satt.length === x.t.n);
+  // Gehört der Schritt nicht dem Spieler, fragt die Eule den Gast.
+  assert.ok(x.txt.includes('Reicht das Brot für alle Enten?') && x.txt.includes('Ich glaube, das reicht.') && !x.txt.includes('Mia, reicht das Brot für alle Enten?'));
+});
+
+test('T1: Jedes Ereignis fragt den Spieler passend und wertet nur, was im Inhalt beim Schritt steht', async () => {
+  const erlaubt = (id) => inhalt.vorhaben.T1.schritte.find((s) => s.id === id).fragen.map((f) => f.split('·')[0]);
+  const gefragt = {};
+  for (let saat = 1; saat <= 120; saat += 1) {
+    const schritt = ['landen', 'schilf', 'tauchen', 'mehr', 'zerlegen', 'buchten', 'kueken', 'auseinander', 'schar'][saat % 9];
+    const fr = schritt === 'landen' ? { landen: ['Z16·An', 'Z16·Vo', 'Z16·Pr', 'Z17·Pr'][Math.floor(saat / 9) % 4] } : {};
+    const { r, txt, t } = await besuch('T1', { saat, kind: [schritt], raum: 10, antwort: zufaellig(saat), frage: fr });
+    assert.equal(r.ende, 'fertig');
+    for (const e of r.ergebnisse) assert.ok(erlaubt(e.schritt).includes(e.key.split('@')[0]), `${e.schritt} wertet ${e.key}`);
+    const ereignis = Object.keys(EREIGNISSE).find((e) => EREIGNISSE[e].includes(`T1.${schritt}`));
+    assert.ok(t.ereignisse.includes(ereignis) || (ereignis === 'kueken' && t.ereignisse.includes('schar')), `${schritt}: ${t.ereignisse}`);
+    for (const f of txt.filter((x) => x.startsWith('Mia, '))) gefragt[f.replace(/das \p{L}+\?$/u, 'das x?')] = true;
+  }
+  for (const f of ['Mia, wie viele Enten sind es jetzt?', 'Mia, wie viele sind es dann?', 'Mia, stimmt das?', 'Mia, wie viele sind im Schilf?', 'Mia, wie viele sind getaucht?', 'Mia, wo sind mehr Enten?',
+    'Mia, wie viele sind dort?', 'Mia, gibst du jeder Bucht gleich viele?', 'Mia, welches Küken ist das x?', 'Mia, wie viele sind es?']) assert.ok(gefragt[f], f);
+});
+
+test('T1: Landen, Schilf und Buchten rechnen mit den Enten, die man sieht', async () => {
+  for (let saat = 1; saat <= 60; saat += 1) {
+    const { b, txt, t } = await besuch('T1', { saat, kind: ['landen', 'schilf', 'zerlegen'], raum: 10 });
+    const s = txt.join(' | ');
+    // Nach dem Landen oder Wegfliegen nennt die Eule die neue Zahl: Die Zahl davor war um eins oder zwei anders.
+    const landen = s.match(/(da landet noch eine|da landen noch zwei|eine fliegt weg|zwei fliegen weg|Gleich landet eine|Gleich landen zwei)/u);
+    if (landen) {
+      const d = /zwei/.test(landen[1]) ? 2 : 1, plus = /land/.test(landen[1]);
+      assert.equal(b.rufe('hole').filter((a) => a[0] === 'enteflug').length, plus ? d : 0);
+      assert.ok(plus ? t.n + d <= 10 : t.n - d >= 2);
+    }
+    // Schilf: gesehen und versteckt ergeben zusammen alle.
+    const sch = s.match(/(\p{L}+) Enten waren da\. (\p{L}+) sehe ich noch\./u), war = s.match(/(Eine war|(\p{L}+) waren) im Schilf\./u);
+    if (sch) assert.equal(ZAHL.indexOf(sch[1]), (sch[2] === 'Eine' ? 1 : ZAHL.indexOf(sch[2])) + (war[2] ? ZAHL.indexOf(war[2]) : 1));
+    // Zerlegen: Die beiden Teile ergeben zusammen alle, und sie sind nie gleich groß.
+    const zer = s.match(/(\p{L}+) und (\p{L}+) sind zusammen (\p{L}+)\./u);
+    if (zer) { const [a, c, m] = [ZAHL.indexOf(zer[1]), ZAHL.map((z) => z.toLowerCase()).indexOf(zer[2]), ZAHL.map((z) => z.toLowerCase()).indexOf(zer[3])]; assert.ok(a + c === m && a !== c, zer[0]); }
+  }
+});
+
+// ---------- T2
+
+test('T2 läuft ohne Berührung und mit beliebigen Antworten durch: Am Ende liegt das längste Brett über dem Graben', async () => {
+  for (let saat = 1; saat <= 60; saat += 1) {
+    const gast = saat % 4 ? ['hase', 'baer', 'igel', 'fuchs'][saat % 4] : null;
+    const { r, b, t, txt } = await besuch('T2', { saat, kind: saat % 3 ? 'alle' : [], gast, antwort: saat % 5 ? zufaellig(saat) : stumm, frage: { stock: ['G1·Ma', 'G1·Er', 'G1·Vo', 'G1·Pr'][saat % 4] } });
+    assert.equal(r.ende, 'fertig', `Saat ${saat}`);
+    const bretter = b.dinge.filter((d) => d.art === 'brett');
+    assert.deepEqual(bretter.map((d) => d.ort.replace(/^lage:\d/, 'lage')).sort(), ['lage:0', 'lage:1', 'ueber:2'], 'die beiden kurzen liegen auf der Wiese');
+    for (const w of Object.keys(b.wo)) assert.equal(b.wo[w], 'links', 'alle sind drüben weitergegangen');
+    assert.ok(txt.includes('Es liegt auf beiden Seiten.'));
+    // Ein zu kurzes Brett wird wirklich ausprobiert und wieder zurückgelegt.
+    if (txt.includes('Es ist zu kurz.')) assert.ok(txt.indexOf('Wir nehmen ein längeres.') > txt.indexOf('Es ist zu kurz.') && b.rufe('lege').some((a) => /^ueber:[01]$/.test(a[1])));
+    // So viele Spuren, wie der Erste Schritte braucht.
+    const n = b.dinge.filter((d) => d.art === 'spur').length;
+    assert.equal(n, { hase: 5, baer: 3, igel: 5, fuchs: 4 }[gast] ?? 4);
+    assert.ok(txt.includes(`${ZAHL[n]} Schritte waren es.`));
+    const fragen = txt.filter((x) => x.startsWith('Mia, '));
+    assert.ok(fragen.length >= 2 && fragen.length <= 3, fragen.join(' | '));
+    for (const g of b.gesprochen.filter((x) => x.text.includes('Mia'))) assert.ok(g.figur !== S && /^Mia, .*\?$/u.test(g.text), g.text);
+    for (const e of r.ergebnisse) assert.ok(['G1', 'G2', 'G5'].includes(e.key.split('@')[0]));
+  }
+});
+
+test('T2: Der Spieler ordnet die Bretter und wählt das längste; beim nächsten Besuch sind sie wieder aufgeräumt', async () => {
+  // Er legt jedes Brett in die Reihe mit seiner Nummer und tippt das längste an.
+  const kann = (m, a) => {
+    if (m === 'ziehe') { const d = a[0][0], j = BRETT_LAENGE.indexOf(BRETT_LAENGE[[0, 1, 2].find((i) => d.ort.startsWith('wirr') && true && a[1].includes(`reihe:${i}`) && i === d.nr - 1) ?? 0]); return { ding: d, ziel: `reihe:${d.nr - 1}`, ort: null, j }; }
+    if (m === 'tippe') return a[0].find((d) => d.nr === 3);
+    if (m === 'karten') return a[1].zaehlen.length;
+    return null;
+  };
+  const x = await besuch('T2', { kind: 'alle', antwort: kann, alter: 7 });
+  assert.ok(x.txt.includes('Mia, legst du sie der Länge nach hin?') && x.txt.includes('Jetzt sieht man es gut.') && !x.txt.includes('Das kurze zuerst.'));
+  assert.ok(x.txt.includes('Mia, welches Brett reicht hinüber?') && !x.txt.includes('Es ist zu kurz.'));
+  assert.deepEqual(x.r.ergebnisse.map((e) => [e.schritt, e.r]).filter(([s]) => s !== 'T2.schritte'), [['T2.ordnen', 1], ['T2.stock', 1]]);
+  assert.ok(!x.txt.includes('Jemand hat die Bretter aufgeräumt.'));
+  const wieder = await besuch('T2', { stand: x.stand, saat: 2 });
+  assert.equal(wieder.txt[0], 'Jemand hat die Bretter aufgeräumt.');
+  // Wählt er ein kurzes Brett, wird es ausprobiert.
+  const kurz = await besuch('T2', { kind: ['stock'], antwort: (m, a) => (m === 'tippe' ? a[0].find((d) => d.nr === 1) : null) });
+  assert.ok(kurz.txt.includes('Es ist zu kurz.') && kurz.r.ergebnisse.some((e) => e.schritt === 'T2.stock' && e.r === 0));
 });
