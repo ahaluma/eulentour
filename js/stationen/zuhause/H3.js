@@ -1,0 +1,301 @@
+// H3 „Kuchen backen“ nach dem freigegebenen Verlauf (docs/zuhause-verlauf.md): hereinkommen und Hände waschen,
+// Eier nach dem Rezept holen, aufschlagen und rühren, der Kuchen kommt in den Ofen und wieder heraus.
+//
+// Anlass: Heute wird gebacken. Anfangszustand: Alle warten vor der Tür; auf dem Tisch liegen Rezept, Eierkarton
+// und Schüssel. Endzustand: Der Kuchen steht auf dem Tisch, alles Backzeug ist weggeräumt. Folgt das Essen,
+// bleiben alle da. Sonst isst jeder ein Stück, und die Eule fragt, ob es noch einmal hinausgeht.
+import { kuechenstelle } from '../../quer/kulissen/zuhause.js';
+import { inhalt } from '../../../inhalt/index.js';
+import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
+import saetze from './saetze.js';
+import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, geh, kommHerein, wasche, schluss } from './szene.js';
+
+export const VORHABEN = inhalt.vorhaben.H3;
+export const SKRIPT = { id: 'H3', ersetzt: [], lagen: {}, saetze: {} };
+export const FASSUNGEN = { ankommen: 'AB' };
+// Wie die Eier auf den Tisch kommen, und was danach gefragt werden kann.
+export const HOLEN = ['holen', 'ziffer', 'ohne'];
+export const NOCH = ['noch', 'pruefen'];
+
+const am = (t) => (w) => `am:${t.da.indexOf(w)}`;
+const imKarton = (t, c = 0) => t.kartons[c].eier.filter(Boolean);
+
+// Ein Ei wandert aus dem Karton in die Reihe auf dem Tisch. ding: dieses Ei, sonst das letzte im Karton.
+async function hol(k, c = 0, ding = null, ms = 380) {
+  const t = k.lage.t, eier = t.kartons[c].eier, j = ding ? eier.indexOf(ding) : eier.findLastIndex(Boolean);
+  if (j < 0) return;
+  const d = eier[j];
+  eier[j] = null;
+  await k.b.schiebe(d, `ab:${t.ab.length}`, { ms, bogen: 30 });
+  t.ab.push(d);
+}
+// Das letzte geholte Ei kommt zurück in den ersten Karton.
+async function zurueck(k) {
+  const t = k.lage.t, eier = t.kartons[0].eier, j = eier.indexOf(null), d = t.ab.pop();
+  eier[j] = d;
+  await k.b.schiebe(d, `k:0:${j}`, { ms: 380, bogen: 30 });
+}
+// Die Eule holt einen vollen Karton aus dem Kühlschrank.
+async function neuerKarton(k) {
+  const { b } = k, t = k.lage.t;
+  await sagt(k, 'eule', 'b.neuerKarton');
+  await b.fliegeZu('eule', 'an:kuehl');
+  const ding = await b.hole('eikarton', 'kuehl');
+  await b.schiebe(ding, 'karton:1', { ms: 900, bogen: 40 });
+  t.kartons[1] = { ding, eier: Array(10).fill(null) };
+  for (let j = 0; j < 10; j += 1) t.kartons[1].eier[j] = await b.hole('ei', `k:1:${j}`);
+  await b.fliegeZu('eule', 'am:0');
+}
+
+// ---------- Teil 1: Hereinkommen, Hände waschen
+
+async function ankommen(k, lage) {
+  const t = lage.t;
+  await kommHerein(k, t.da, am(t));
+  await alleSchauen(k, 'rezept');
+  if (t.fassung.ankommen === 'A') {
+    await sagt(k, 'eule', 'b.an.A1');
+    await sagt(k, 'G', 'b.an.A2', {}, null);
+  } else {
+    await sagt(k, S, 'b.an.B1');
+    await sagt(k, 'G', 'b.an.B2', {}, S);
+    await sagt(k, 'eule', 'b.an.B3');
+  }
+  await sagt(k, 'eule', 'z.haende');
+  await wasche(k, t.da, am(t));
+  await schautAuf(k);
+}
+
+// ---------- Teil 2: Eier holen
+
+const sagNoch = (k, r, reihe) => (r === 1 ? sagt(k, 'eule', 'b.imKarton1') : reihe && r > 5 ? sagt(k, 'eule', 'b.reiheUnd', { rest: z(r - 5), zahl: z(r) }) : sagt(k, 'eule', 'b.imKarton', { zahl: z(r) }));
+
+// Der Spieler zieht die Eier einzeln aus dem Karton. Was fehlt oder zu viel ist, gleicht der Gast aus.
+async function spielerHolt(k, t) {
+  const { b } = k, n = t.n;
+  await sagt(k, 'eule', 'b.brauchen', { zahl: z(n) });
+  await b.schaue('eule', S);
+  await sagt(k, 'eule', 'b.holst');
+  t.gefragt += 1;
+  let getan = 0;
+  while (imKarton(t).length) {
+    const w = await b.ziehe(imKarton(t), ['ablage'], { ms: getan ? 5000 : 12000 });
+    if (w?.ziel !== 'ablage' || !imKarton(t).includes(w.ding)) break;
+    await hol(k, 0, w.ding, 200);
+    getan += 1;
+  }
+  await b.raeumeAntworten();
+  if (getan) { k.tag.ohneAntwort = 0; werteAntwort(k, zaehltFuer(k, 'H3.holen', n, ([f]) => f === 'Z5'), t.ab.length === n); } else k.tag.ohneAntwort = (k.tag.ohneAntwort ?? 0) + 1;
+  if (t.ab.length < n) { await sagt(k, 'G', 'b.zuWenig'); while (t.ab.length < n) await hol(k); }
+  if (t.ab.length > n) { await sagt(k, 'G', 'b.zuViel'); while (t.ab.length > n) await zurueck(k); }
+}
+
+// Im Karton sind zu wenige: Reichen die Eier? Wie viele fehlen? Ein neuer Karton kommt dazu.
+async function knapp(k, t) {
+  const n = t.n, K = t.K, d = n - K, hat = (x) => t.kind.has(`H3.${x}`);
+  await sagt(k, 'eule', 'b.brauchen', { zahl: z(n) });
+  await sagt(k, 'G', 'b.ichHole');
+  while (imKarton(t).length) await hol(k);
+  await zaehle(k, 'eule', t.ab, 'zahl');
+  await sagt(k, 'eule', 'b.braucht', { zahl: z(n), habe: z(K) });
+  const nein = () => sagt(k, 'eule', 'b.reichenNein');
+  if (hat('reichen')) await frage(k, { fragt: 'eule', satz: 'b.reichen', antwort: { art: 'daumen', richtig: false }, zaehlt: zaehltFuer(k, 'H3.reichen', n), passt: nein });
+  else await nein();
+  const fehlen = () => (d === 1 ? sagt(k, 'eule', 'b.fehlt1') : sagt(k, 'eule', 'b.fehlenSind', { zahl: z(d) }));
+  if (hat('fehlen') && t.gefragt < FRAGEN_MAX) await frage(k, { fragt: 'eule', satz: 'b.fehlen', antwort: { art: 'karten', karten: karten(k, d), richtig: d }, zaehlt: zaehltFuer(k, 'H3.fehlen', d), passt: fehlen, folge: hat('reichen') });
+  else await fehlen();
+  await neuerKarton(k);
+  await sagt(k, 'eule', d === 1 ? 'b.dazu1' : 'b.dazu', { Z: Z(K), zahl: z(d) });
+  for (let j = 0; j < d; j += 1) await hol(k, 1);
+  const sind = () => sagt(k, 'eule', 'b.zusammenSind', { zahl: z(n) });
+  if (hat('neu') && t.gefragt < FRAGEN_MAX) await frage(k, { fragt: 'eule', satz: 'b.zusammen', antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: [...t.ab] }, zaehlt: zaehltFuer(k, 'H3.neu', n), passt: sind });
+  else await sind();
+  await sagt(k, 'eule', 'b.genug');
+}
+
+// Zwei Kartons: Der Spieler tippt die Eier an, die Eule zählt. Was er auslässt, zählt die Eule weiter.
+async function zweiKartons(k, t) {
+  const { b } = k;
+  await neuerKarton(k);
+  const rest = [...imKarton(t, 0), ...imKarton(t, 1)], alle = rest.length;
+  await b.schaue('eule', S);
+  await sagt(k, 'eule', 'b.zaehlMit');
+  t.gefragt += 1;
+  let i = 0;
+  const nenne = async (d) => { rest.splice(rest.indexOf(d), 1); i += 1; await b.zeigeTipp(d, 200); await sagt(k, 'eule', 'zahl', { Z: Z(i) }); };
+  while (rest.length) {
+    const w = await b.tippe([...rest], { ms: i ? 5000 : 12000 });
+    if (!rest.includes(w)) break;
+    await nenne(w);
+  }
+  await b.raeumeAntworten();
+  if (i) { k.tag.ohneAntwort = 0; werteAntwort(k, zaehltFuer(k, 'H3.zweiter', alle), !rest.length); }
+  while (rest.length) await nenne(rest[0]);
+  await sagt(k, 'eule', 'b.alleSind', { zahl: z(alle) });
+}
+
+async function eier(k, lage) {
+  const t = lage.t, n = t.n;
+  await alleSchauen(k, 'rezept');
+  await sagt(k, 'eule', 'b.rezept');
+  if (t.knapp) { await knapp(k, t); await schautAuf(k); return; }
+  if (t.holen === 'holen') await spielerHolt(k, t);
+  else {
+    const braucht = () => sagt(k, 'eule', 'b.brauchen', { zahl: z(n) });
+    if (t.holen === 'ziffer') {
+      await sagt(k, 'G', 'b.welche', {}, null);
+      await frage(k, { fragt: 'eule', satz: 'b.wieViele', antwort: { art: 'karten', karten: karten(k, n), richtig: n }, zaehlt: zaehltFuer(k, 'H3.holen', n, ([f]) => f === 'Z20'), passt: braucht });
+    } else await braucht();
+    await sagt(k, 'G', 'b.ichHole');
+    while (t.ab.length < n) await hol(k);
+  }
+  await zaehle(k, 'eule', t.ab, 'zahl');
+  // Wie viele sind noch im Karton?
+  const r = imKarton(t).length, reihe = t.kartons[0].eier.slice(0, 5).every(Boolean);
+  if (t.noch && r && t.gefragt < FRAGEN_MAX) {
+    const zeig = async () => { await zaehle(k, 'eule', imKarton(t), 'zahl'); await sagNoch(k, r, reihe); };
+    if (t.noch === 'pruefen' && t.gast) {
+      const meint = k.zufall() < 0.5 ? r : r + (r > 1 && k.zufall() < 0.5 ? -1 : 1);
+      await sagt(k, t.gast, 'b.sindNoch', { zahl: z(meint) });
+      await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: meint === r }, zaehlt: zaehltFuer(k, 'H3.noch', r, ([, q]) => q === 'Pr'), passt: zeig });
+    } else {
+      await sagt(k, 'G', 'b.nichtVoll', {}, null);
+      await frage(k, { fragt: 'eule', satz: 'b.nochKarton', antwort: { art: 'karten', karten: karten(k, r), richtig: r, zaehlen: imKarton(t) }, zaehlt: zaehltFuer(k, 'H3.noch', r, ([, q]) => q === 'Er'), passt: () => sagNoch(k, r, reihe), zeige: zeig });
+    }
+  }
+  if (t.zweiter && t.gefragt < FRAGEN_MAX) await zweiKartons(k, t);
+  await schautAuf(k);
+}
+
+// ---------- Teil 3: Aufschlagen und rühren
+
+async function aufschlagen(k, lage) {
+  const { b } = k, t = lage.t;
+  // Wer die Eier aufschlägt, wählt der Spieler frei. Es gibt kein Richtig und kein Falsch.
+  await b.schaue('eule', S);
+  await sagt(k, 'eule', 'b.wer');
+  const wahl = await hoere(k, { art: 'tippen', ziele: [...t.da] });
+  await b.raeumeAntworten();
+  if (t.da.includes(wahl)) k.tag.ohneAntwort = 0;
+  const wer = t.da.includes(wahl) ? wahl : t.gast ?? S;
+  await sagt(k, wer, 'b.ich');
+  await alleSchauen(k, 'schuessel');
+  const alle = t.ab.length;
+  while (t.ab.length) {
+    const d = t.ab.shift();
+    await b.schiebe(d, 'schuessel', { ms: 320, bogen: 40 });
+    await b.wandle(d, 'eischale');
+    await b.wandle(t.schuessel, 'schuessel', { i: 1 });
+    await b.packe(d, 'muell', { ms: 320 });
+    const rest = t.ab.length;
+    if (alle - rest === 2 && rest && t.kind.has('H3.schuessel') && t.gefragt < FRAGEN_MAX) {
+      await sagt(k, 'G', 'b.zweiDrin');
+      await frage(k, { fragt: 'eule', satz: 'b.liegenNoch', antwort: { art: 'karten', karten: karten(k, rest), richtig: rest, zaehlen: [...t.ab] }, zaehlt: zaehltFuer(k, 'H3.schuessel', rest), passt: () => (rest === 1 ? sagt(k, 'eule', 'b.liegt1') : sagt(k, 'eule', 'b.liegen', { zahl: z(rest) })) });
+      await alleSchauen(k, 'schuessel');
+    }
+  }
+  await sagt(k, 'G', 'b.alleDrin');
+  if (t.gast) { await sagt(k, t.gast, 'b.ruehren1'); await b.geste(S, 'nicken'); await sagt(k, S, 'b.ruehren2'); }
+  await b.pause(600);
+  await b.wandle(t.schuessel, 'schuessel', { i: 2 });
+  await sagt(k, 'eule', 'b.ruehren3');
+  await schautAuf(k);
+}
+
+// ---------- Teil 4: In den Ofen und wieder heraus. Den Ofen fasst nur die Eule an.
+
+async function ofen(k, lage) {
+  const { b } = k, t = lage.t;
+  const form = await b.hole('backform', 'form');
+  await b.wandle(form, 'backform', { i: 1 });
+  await b.wandle(t.schuessel, 'schuessel', { i: 0 });
+  await b.trage('eule', form, 'an:ofen');
+  await b.packe(form, 'ofen', { ms: 300 });
+  const licht = await b.hole('ofenlicht', 'ofen');
+  await b.fliegeZu('eule', 'am:0');
+  await sagt(k, 'eule', 'b.ofen1');
+  await sagt(k, S, 'b.ofen2');
+  // Aufräumen: Rezept und Eier kommen weg, die Schüssel zum Waschbecken.
+  await b.packe(t.rezept, 'an:schrank', { ms: 300 });
+  for (const karton of t.kartons.filter(Boolean)) {
+    for (const d of karton.eier.filter(Boolean)) await b.packe(d, 'kuehl', { ms: 60 });
+    await b.packe(karton.ding, 'kuehl', { ms: 300 });
+  }
+  t.kartons = [];
+  await b.nimm(S, t.schuessel);
+  await b.geheZu(S, 'becken');
+  await b.packe(t.schuessel, 'spuele', { ms: 300 });
+  await b.geheZu(S, 'am:1');
+  Object.assign(t, { rezept: null, schuessel: null });
+  await b.wandle(licht, 'ofenlicht', { i: 1 });
+  await alleSchauen(k, 'ofen');
+  await sagt(k, 'G', 'b.ofen3', {}, S);
+  await sagt(k, 'eule', 'b.ofen4');
+  await b.fliegeZu('eule', 'an:ofen');
+  await b.packe(licht, 'ofen', { ms: 100 });
+  t.kuchen = await b.hole('backform', 'ofen', { i: 2 });
+  await b.trage('eule', t.kuchen, 'am:0');
+  await b.lege(t.kuchen, 'mitte');
+  t.gebacken = true;
+  await alleSchauen(k, 'mitte');
+}
+
+// ---------- Teil 5: Der Kuchen kühlt ab
+
+async function abkuehlen(k, lage) {
+  const { b } = k, t = lage.t;
+  if (t.folgt) { await sagt(k, 'eule', 'b.heissTisch'); await schautAuf(k); return; }
+  await sagt(k, 'eule', 'b.heissWarten');
+  await b.pause(900);
+  await sagt(k, 'eule', 'b.fuerJeden');
+  const stuecke = [];
+  for (const w of t.da) { const d = await b.hole('kuchenstueck', 'mitte'); await b.nimm(w, d); stuecke.push([w, d]); }
+  await Promise.all(t.da.map((w) => b.geste(w, 'kauen')));
+  for (const [w, d] of stuecke) await b.packe(d, w, { ms: 250 });
+  await sagt(k, S, 'b.gutGeworden');
+  await schautAuf(k);
+  await schluss(k);
+}
+
+export default {
+  platz: 'zuhause',
+  saetze,
+
+  anfang(lage, besuch) {
+    lage.gaeste = lage.gaeste.slice(0, 1);
+    const t = lage.t = neueLage(lage, besuch, FASSUNGEN), zufall = besuch.zufall, hat = (x) => t.kind.has(`H3.${x}`);
+    const zweiter = lage.zweiter ?? hat('zweiter'), eng = lage.knapp ?? ((hat('reichen') || hat('fehlen') || hat('neu')) && !zweiter);
+    // Das Rezept braucht n Eier, im Karton liegen K.
+    const n = eng ? 4 + Math.floor(zufall() * 3) : t.raum <= 5 ? 2 + Math.floor(zufall() * 3) : 3 + Math.floor(zufall() * 4);
+    const K = eng ? n - 1 - Math.floor(zufall() * Math.min(3, n - 2)) : Math.min(10, n + 1 + Math.floor(zufall() * 6));
+    const holen = t.kind.get('H3.holen')?.frage?.startsWith('Z20') ? 'ziffer' : 'holen', noch = t.kind.get('H3.noch');
+    Object.assign(t, {
+      n, K, knapp: eng, zweiter: zweiter && !eng, holen: lage.holen ?? holen, noch: lage.noch ?? (noch ? (noch.perspektive === 'Pr' ? 'pruefen' : 'noch') : null),
+      kartons: [], ab: [], rezept: null, schuessel: null, kuchen: null, gebacken: false,
+    });
+  },
+
+  async aufbau(b, lage) {
+    const t = lage.t;
+    await b.zeigeStation(kuechenstelle(t.gast));
+    t.tuer = await b.hole('tuer', 'tuerbild');
+    await b.setzeFigur('eule', 'eule', { draussen: 'rechts' });
+    await b.setzeFigur(S, 'spieler', { draussen: 'rechts' });
+    if (t.gast) await b.setzeFigur(t.gast, 0, { draussen: 'rechts' });
+    for (const i of [0, 1]) await b.hole("stuhl", `wand:${i}`, { i: 1 });
+    // Bis fünf zeigt die Karte gemalte Eier. Wer die Ziffer lesen soll, sieht nur die Ziffer.
+    t.rezept = await b.hole('rezept', 'rezept', { i: t.n <= 5 && t.holen !== 'ziffer' ? t.n : t.n + 20 });
+    t.kartons[0] = { ding: await b.hole('eikarton', 'karton:0'), eier: Array(10).fill(null) };
+    for (let j = 0; j < t.K; j += 1) t.kartons[0].eier[j] = await b.hole('ei', `k:0:${j}`);
+    t.schuessel = await b.hole('schuessel', 'schuessel');
+  },
+
+  teile: [teil('ankommen', ankommen), teil('eier', eier), teil('aufschlagen', aufschlagen), teil('ofen', ofen), teil('abkuehlen', abkuehlen)],
+
+  ende(lage) {
+    const t = lage.t;
+    if (!t.gebacken) throw new Error('Am Ende ist kein Kuchen gebacken.');
+    if (t.ab.length || t.kartons.length) throw new Error('Am Ende liegen noch Eier auf dem Tisch.');
+    if (!t.folgt && lage.bleibt == null) throw new Error('Am Ende fehlt die Frage, ob der Spieler zu Hause bleibt.');
+  },
+};

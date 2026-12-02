@@ -776,6 +776,11 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N110 | Am Eiswagen verkauft der Bär; ist er Spieler oder Gast, verkauft der Igel, sonst der Fuchs (`verkaeufer`). Der Verkäufer ist eine Nebenfigur und zählt nicht als Gast. | Entscheidung der Person am 2. Dezember. |
 | N111 | Die Wippe braucht einen Gast. Kommt der Spieler ohne Gast zu S4, lädt der Lauf einen dazu (`spieleVerlauf`); mehr als einer wird es nie. Die Wippe kippt nach der Reihe `GEWICHT`, die Eule setzt sich auf die leichte Seite. | Zu zweit wippen; höchstens ein Gast im Gespräch. |
 | N112 | Die Messlatte steht neben der Wippe und gehört zu S4, wie im Inhalt (`S4.messlatte`). Der Verlauf hatte sie an der Rutsche vorgeschlagen; dort hängt sie nur als Bild. Gemessen wird nur, wenn der Schritt für den Spieler dran ist. | Der Lernstand zählt den Schritt bei S4. |
+| N113 | Das Zuhause ist ein Ziel wie die anderen: Wer das Haus wählt, geht hin. Nur wenn dort heute nichts mehr zu tun ist, heißt das Haus weiter „heimgehen“ (`kindWaehlt`). | Verlauf Zuhause, freigegeben am 2. Dezember. |
+| N114 | Ob der Spieler zu Hause bleibt, fragt die Eule am Ende des letzten Vorhabens in der Küche (`schluss` in `js/stationen/zuhause/szene.js`): „Gehen wir noch einmal raus?“ Die Antwort steht in `lage.bleibt`; der Tag liest sie über `Wegweiser.daheim`. Bleibt er, endet der Tag zu Hause ohne Abschied an der Kreuzung. Ohne Antwort gehen alle hinaus. | So beendet ein Kind den Tag nie aus Versehen. |
+| N115 | Zu Hause gibt es ein oder zwei Vorhaben je Besuch (`JE_BESUCH.zuhause`). Das Essen kommt immer zuletzt (`ZULETZT`, `zuletzt` in `js/tag.js`): erst backen, dann den Kuchen essen. | Entscheidung der Person am 2. Dezember. |
+| N116 | Beim Essen kommen ein oder zwei Tiere als Besuch (`kinderFuer`). Sie grüßen, danken und verabschieden sich und reden sonst nicht mit. Im Zahlenraum bis 3 kommt kein Besuch. | Höchstens ein Gast im Gespräch; drei bis fünf Teller. |
+| N117 | Die Haustür ist rechts, weil das Zuhause links der Kreuzung liegt. Wer kommt, steht erst in der offenen Tür (`kommHerein`). Gebacken und gegessen wird am selben Tisch; die Figuren stehen oder sitzen dahinter. | Links und rechts bleiben im ganzen Spiel gleich. Wer über etwas spricht, sieht es. |
 
 ### Offene Punkte
 
@@ -1034,3 +1039,25 @@ Was bewusst anders ist als im Verlauf: Der Verkäufer trägt keine Schürze. Wie
 Zum Ausprobieren: `?quer=S2` und `?quer=S4`, mit `&gaeste=1&gast=hase`, mit `&stelle=S2.kugeln&frage=Z12·Vo` oder `&stelle=S4.messlatte` für einen bestimmten Schritt.
 
 ![Die Wippe, daneben Messlatte und Sandkasten](bilder/q8/4-wippe.png)
+
+## 20. Das Zuhause, Teil 1: die Küche (Paket Q10)
+
+![Eier holen nach dem Rezept](bilder/q10/1-backen.png)
+
+Gebaut nach dem freigegebenen [Verlauf](zuhause-verlauf.md): die Küche, H3 „Kuchen backen“ und H1 „Essen“. H2 „Kinderzimmer aufräumen“ mit dem Versteckspiel folgt in Teil 2.
+
+| Datei | Inhalt |
+| --- | --- |
+| `js/quer/kulissen/zuhause.js` | die Küche: Rückwand, Tür, Tisch mit fünf Plätzen, alle Orte |
+| `js/quer/hausdinge.js` | Ei, Eierkarton, Rezept, Schüssel, Backform, Kuchenstück, Topf, voller Teller, Serviette, Stuhl, Tür, Wasserstrahl, Ofenlicht |
+| `js/stationen/zuhause/saetze.js` | alle Sätze: `b.*` Backen, `t.*` Essen, `z.*` Kommen und Gehen |
+| `js/stationen/zuhause/szene.js` | Lage, Tür, Händewaschen und die Frage am Ende (`schluss`) |
+| `js/stationen/zuhause/H3.js` | Eier holen (`HOLEN`), wie viele noch im Karton sind (`NOCH`), zu wenige Eier, zwei Kartons, aufschlagen, Ofen |
+| `js/stationen/zuhause/H1.js` | Teller (`TELLER`), Stühle, Löffel (`LOEFFEL`), Servietten, Klingel, Essen (`ESSEN`), Kuchen teilen (`KUCHEN`), abräumen |
+| `js/quer/tageslauf.js`, `js/tag.js` | `ZUHAUSE`, `ZULETZT`, die Antwort auf „noch einmal raus?“ |
+
+Das Rezept zeigt bis fünf gemalte Eier, darüber nur die Ziffer. Reichen die Eier nicht, holt die Eule einen zweiten Karton aus dem Kühlschrank. Den Ofen fasst nur die Eule an. Was vom Verlauf abweicht, steht dort in Abschnitt 8.
+
+Zum Ausprobieren: `?quer=H3` und `?quer=H1`, mit `&gaeste=1&gast=hase`, mit `&stelle=H3.reichen`, `&stelle=H1.klingel` oder `&stelle=H1.kuchen&frage=Z12·Ma` für einen bestimmten Schritt.
+
+![Der Tisch ist gedeckt, der Besuch ist da](bilder/q10/2-essen.png)

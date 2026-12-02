@@ -6,8 +6,9 @@ import { BILD as PICKNICK, MASS as PICKNICK_MASS, SAFT } from './picknickdinge.j
 import { BILD as TEICH, MASS as TEICH_MASS } from './teichdinge.js';
 import { BILD as BACH, MASS as BACH_MASS } from './bachdinge.js';
 import { BILD as SPIELPLATZ, MASS as SPIELPLATZ_MASS } from './spielplatzdinge.js';
+import { BILD as HAUS, MASS as HAUS_MASS } from './hausdinge.js';
 
-const BILD = { ...PICKNICK, ...TEICH, ...BACH, ...SPIELPLATZ }, MASS = { ...PICKNICK_MASS, ...TEICH_MASS, ...BACH_MASS, ...SPIELPLATZ_MASS };
+const BILD = { ...PICKNICK, ...TEICH, ...BACH, ...SPIELPLATZ, ...HAUS }, MASS = { ...PICKNICK_MASS, ...TEICH_MASS, ...BACH_MASS, ...SPIELPLATZ_MASS, ...HAUS_MASS };
 
 export const FARBEN = {
   tinte: '#2b1a10', ring: '#ffd23f', keksgold: '#f2b23a', karte: '#fffaf0', kartenrand: '#e7d6b8',

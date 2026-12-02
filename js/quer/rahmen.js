@@ -9,6 +9,7 @@ import { kreuzungsstelle } from './kulissen/kreuzung.js';
 import { teichstelle } from './kulissen/teich.js';
 import { bachstelle } from './kulissen/bach.js';
 import { spielplatzstelle } from './kulissen/spielplatz.js';
+import { kuechenstelle } from './kulissen/zuhause.js';
 import { leererStand } from '../lernstand.js';
 import { SPIELER, TIERE, WAHL, besetze, andere } from '../besetzung.js';
 import { FIG } from './figuren.js';
@@ -21,7 +22,7 @@ import { neuerTag } from '../tageszustand.js';
 import { rollen, gebauteGewaender } from '../weltwahl.js';
 import { spieleVorhaben } from '../skript/ablauf.js';
 import { GEBAUT, skript, rahmenVon } from '../stationen/index.js';
-import { TEICH, BACH, SPIELPLATZ, spieleTagQuer } from './tageslauf.js';
+import { TEICH, BACH, SPIELPLATZ, ZUHAUSE, spieleTagQuer } from './tageslauf.js';
 import picknick, { VORHABEN as PICKNICK, SKRIPT as PICKNICK_SKRIPT } from '../stationen/picknick/verlauf.js';
 
 export const ALTER = [3, 4, 5, 6];
@@ -132,6 +133,7 @@ export class Rahmen {
     if (TEICH[this.s.quer]) return b.zeigeStation(teichstelle(null, this.s.quer === 'T2' ? 'graben' : 'teich'));
     if (BACH[this.s.quer]) return b.zeigeStation(bachstelle());
     if (SPIELPLATZ[this.s.quer]) return b.zeigeStation(spielplatzstelle(null, { form: { S2: 'eis', S3: 'huepfen', S4: 'wippe' }[this.s.quer] ?? 'rutsche' }));
+    if (ZUHAUSE[this.s.quer]) return b.zeigeStation(kuechenstelle());
     if (!this.s.quer) return b.zeigeStation(kreuzungsstelle());
     b.zeigeStation(wiese);
     b.setzeFigur('eule', 'eule');
@@ -195,7 +197,7 @@ export class Rahmen {
     // Bis der ganze Tag gebaut ist (Paket Q5), spielt ?quer=<Vorhaben> einen einzelnen Besuch.
     if (GEBAUT.has(this.s.quer)) this.spieleEinzeln(this.s.quer).catch((fehler) => this.hinweis(fehler.message));
     if (this.s.quer === 'picknick') this.spielePicknick().catch((fehler) => this.hinweis(fehler.message));
-    const verlauf = TEICH[this.s.quer] ?? BACH[this.s.quer] ?? SPIELPLATZ[this.s.quer];
+    const verlauf = TEICH[this.s.quer] ?? BACH[this.s.quer] ?? SPIELPLATZ[this.s.quer] ?? ZUHAUSE[this.s.quer];
     if (verlauf) this.spieleVerlauf(this.s.quer, verlauf).catch((fehler) => this.hinweis(fehler.message));
     if (!this.s.quer) this.spieleTag().catch((fehler) => this.hinweis(fehler.message));
   }

@@ -1,6 +1,6 @@
 # Zuhause: Verlauf der drei Besuche
 
-Entwurf vom 2026-12-02 · noch nicht freigegeben · offene Fragen in Abschnitt 7
+Freigegeben am 2026-12-02 · die Antworten stehen in Abschnitt 7 · gebaut ist Teil 1 (Küche), siehe Abschnitt 8
 
 ## 1. Worum es geht
 
@@ -324,9 +324,18 @@ Nach dem letzten Vorhaben stehen alle in der Küche, und die Eule fragt, ob der 
 
 `U1.korb` („Setz Krümel in den Korb“) entfällt mit der Maus Krümel.
 
-## 7. Fragen an dich
+## 7. Entschieden am 2. Dezember
 
-1. **Besuch beim Essen (H-A1):** Dürfen ein oder zwei weitere Tiere klingeln und mitessen, ohne am Gespräch teilzunehmen? So gibt es drei bis fünf Teller.
-2. **Verstecken statt Krümel (H-A5):** Ist es recht, dass sich der Gast im Kinderzimmer versteckt und die Maus Krümel wegfällt?
-3. **Ein oder zwei Vorhaben je Besuch (H-A2):** Erst backen und dann essen, oder erst aufräumen und dann essen. Einverstanden?
-4. **Zwei Pakete:** zuerst die Küche mit Backen und Essen, danach das Kinderzimmer mit Aufräumen und Verstecken. Einverstanden?
+1. Beim Essen kommen ein oder zwei weitere Tiere als Besuch. Sie klingeln, essen mit und reden nicht mit.
+2. Die Maus Krümel fällt weg. Im Kinderzimmer versteckt sich der Gast.
+3. Je Besuch gibt es ein oder zwei Vorhaben: erst backen und dann essen, oder erst aufräumen und dann essen.
+4. Das Zuhause kommt in zwei Paketen: zuerst die Küche mit Backen und Essen, danach das Kinderzimmer mit Aufräumen und Verstecken.
+
+## 8. Was beim Bau von Teil 1 anders wurde
+
+- Gebacken wird am großen Küchentisch, nicht an einer Arbeitsplatte neben dem Ofen. So liegt alles vor den Figuren, und der Tisch ist derselbe wie beim Essen.
+- Die Frage am Ende heißt „[Spielername], gehen wir noch einmal raus?“ und wird mit den Daumen beantwortet. Bei Nein bleibt der Spieler zu Hause, und der Tag endet dort. Ohne Antwort gehen alle hinaus.
+- Im Zahlenraum bis 3 sitzen nur Eule, Spieler und Gast am Tisch, und es klingelt nicht.
+- „Neben wem möchtest du sitzen?“ hat zwei Antworten: die Eule oder den Gast. Beide sitzen ohnehin neben dem Spieler.
+- Zu viele Teller kann der Spieler nicht hinstellen, nur zu wenige.
+- Es gibt keine Jacken an der Garderobe, keine Eieruhr und keine Handschuhe im Bild. Die Eule sagt, dass die Uhr klingelt.
