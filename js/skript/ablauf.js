@@ -21,10 +21,10 @@ export class Abbruch extends Error {
 export class Regelbruch extends Error {}
 
 // Welche Figur bei einem Aufruf der Bühne handelt, und welche Aufrufe man sieht, bevor jemand spricht.
-const HANDELT = { geheZu: 0, fliegeZu: 0, schaue: 0, geste: 0, nimm: 0, trage: 0, denkt: 0, gastSagt: 0, iss: 0 };
-const EULE_HANDELT = ['sag', 'zaehleLaut', 'zeigeTipp'];
+const HANDELT = { geheZu: 0, fliegeZu: 0, schaue: 0, geste: 0, nimm: 0, trage: 0, denkt: 0, gastSagt: 0, iss: 0, zeigeBild: 0 };
+const EULE_HANDELT = ['sag', 'zaehleLaut', 'zeigeTipp', 'decke'];
 const SPRICHT = ['sag', 'gastSagt', 'zaehleLaut'];
-const SICHTBAR = ['schaue', 'geste', 'geheZu', 'fliegeZu', 'nimm', 'trage', 'lege', 'rutscheZurueck', 'leuchte', 'oeffne', 'zeigeTipp', 'denkt', 'iss'];
+const SICHTBAR = ['schaue', 'geste', 'geheZu', 'fliegeZu', 'nimm', 'trage', 'lege', 'rutscheZurueck', 'leuchte', 'oeffne', 'zeigeTipp', 'denkt', 'iss', 'decke', 'husche', 'zeigeBild'];
 const EINGABE = ['karten', 'daumen', 'tippe', 'ziehe'];
 
 // Spielt ein Vorhaben. Eingaben:

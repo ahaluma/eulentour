@@ -3,7 +3,7 @@
 // Die Bühne kennt weder Lernstand noch Auswahl. Für Tests gibt es die Attrappe in test/hilfen.mjs.
 import { svg, setze, ortVon, fliege, laufe, hopse, warte, takt } from './werkzeug.js';
 import { FIG, KOPF_H, BREITE, stempel } from './figuren.js';
-import { dingBild, DING_MASS, KEKS_ORT, tablettOrt, tablettBild, doseBild, punkte3 } from './dinge.js';
+import { dingBild, DING_MASS, KEKS_ORT, tablettOrt, tablettBild, doseBild, punkte3, servietteBild, mausBild } from './dinge.js';
 import { Eingabe } from './eingabe.js';
 import { Sprecher } from './sprechen.js';
 import { zahl, gross } from '../sprache.js';
@@ -15,7 +15,7 @@ export const GESTEN = ['nicken', 'huepfen', 'stutzen', 'winken', 'kauen', 'denke
 export const SCHNITTSTELLE = [
   'zeigeStation', 'setzeFigur', 'stelleVorrat', 'raeumeAntworten',
   'geheZu', 'fliegeZu', 'schaue', 'geste',
-  'nimm', 'trage', 'lege', 'rutscheZurueck', 'leuchte', 'oeffne', 'iss',
+  'nimm', 'trage', 'lege', 'rutscheZurueck', 'leuchte', 'oeffne', 'iss', 'decke', 'husche', 'zeigeBild',
   'sag', 'gastSagt', 'denkt', 'stille',
   'zeigeTipp', 'zaehleLaut',
   'karten', 'daumen', 'weiter', 'tippe', 'ziehe',
@@ -48,7 +48,7 @@ export class Buehne {
   }
 
   leere() {
-    Object.assign(this, { L: null, kulisse: null, fig: {}, sitz: {}, traegt: {}, vorrat: {}, kekse: {}, uebrig: 0, behaelter: {}, gastBlase: null, aufTeller: {} });
+    Object.assign(this, { L: null, kulisse: null, fig: {}, sitz: {}, traegt: {}, vorrat: {}, uebrig: 0, behaelter: {}, gastBlase: null, aufTeller: {}, decken: {} });
   }
 
   // ---------- Orte
@@ -70,6 +70,7 @@ export class Buehne {
   //   'platz:hase:becher'  dort, wo ihr Becher steht (teller, becher, loeffel, keks, rechts)
   //   'bei:hase'       wo jemand steht, der ihr etwas bringt
   //   'vorrat:teller'  das Tablett               'an:vorrat:teller' wo man steht, um daraus zu nehmen
+  //   'extra:0'        ein Teller, der niemandem gehört ('extra:0:keks' der nächste freie Platz darauf)
   //   'dose', 'an:dose', 'mitte', 'uebrig', 'aus'
   ort(o) {
     if (o && typeof o === 'object') {
@@ -88,13 +89,14 @@ export class Buehne {
     if (a === 'platz' || a === 'bei') {
       const t = this.sitzOrt(this.sitz[b]).t;
       if (a === 'bei') return { x: t.x - 60, y: t.y + 84, rx: 40, ry: 20 };
-      if (c === 'keks') {
-        const [dx, dy] = KEKS_ORT[(this.kekse[b] ?? 0) % KEKS_ORT.length];
-        return { x: t.x + dx, y: t.y + dy, rx: 18, ry: 18 };
-      }
+      if (c === 'keks') return this.keksOrt(t, b);
       // 'rechts': rechts neben dem Teller, wo ein Löffel liegen kann, der dort nicht hingehört.
       const [dx, dy] = L.off[c ?? 'teller'], [rx, ry] = DING_MASS[c === 'rechts' ? 'loeffel' : c ?? 'teller'];
       return { x: t.x + dx, y: t.y + dy, rx, ry };
+    }
+    if (a === 'extra') {
+      const t = { x: L.extra[b][0], y: L.extra[b][1] };
+      return c === 'keks' ? this.keksOrt(t, `extra:${b}`) : { ...t, rx: 54, ry: 24 };
     }
     if (a === 'vorrat') {
       const k = this.tablett(b), s = L.vorrat.s;
@@ -110,6 +112,14 @@ export class Buehne {
     if (a === 'uebrig') return { x: L.uebrig.x + L.uebrig.dx * this.uebrig, y: L.uebrig.y, rx: 30, ry: 20 };
     if (a === 'aus') return { x: L.aus, y: L.eule.y, rx: 40, ry: 20 };
     throw new Error(`Unbekannter Ort: ${o}`);
+  }
+
+  // Der nächste freie Platz für einen Keks auf dem Teller bei t. haufen: 'hase' oder 'extra:0'.
+  keksOrt(t, haufen) {
+    const belegt = (this.aufTeller[haufen] ?? []).map((d) => Number(d.dataset.nr));
+    const nr = KEKS_ORT.findIndex((_, i) => !belegt.includes(i));
+    const [dx, dy] = KEKS_ORT[Math.max(0, nr)];
+    return { x: t.x + dx, y: t.y + dy, rx: 18, ry: 18, nr: Math.max(0, nr) };
   }
 
   figur(wer) {
@@ -204,6 +214,7 @@ export class Buehne {
     if (ort.startsWith('vorrat:')) return this.ort(`an:${ort}`);
     if (ort === 'dose') return this.ort('an:dose');
     if (ort.startsWith('platz:')) return this.ort(`bei:${ort.split(':')[1]}`);
+    if (ort.startsWith('extra:')) { const p = this.ort(ort); return { ...p, x: p.x - 70, y: p.y + 40 }; }
     return this.ort(ort);
   }
 
@@ -314,6 +325,10 @@ export class Buehne {
       const i = liste.indexOf(d);
       if (i >= 0) liste.splice(i, 1);
     }
+    for (const liste of Object.values(this.aufTeller)) {
+      const i = liste.indexOf(d);
+      if (i >= 0) liste.splice(i, 1);
+    }
     for (const v of Object.values(this.vorrat)) {
       const i = v.stapel.indexOf(d);
       if (i >= 0) {
@@ -330,12 +345,15 @@ export class Buehne {
     let ziel = ort;
     const art = ding.dataset.art, [a, b, c] = typeof ort === 'string' ? ort.split(':') : [];
     if (a === 'platz' && !c) ziel = `platz:${b}:${art}`;
-    const p = this.ort(ziel);
+    if (a === 'extra' && !c && art === 'keks') ziel = `extra:${b}:keks`;
     ding.dataset.heim = JSON.stringify(ortVon(ding));
     this.gibFrei(ding);
-    if (a === 'platz' && art === 'keks') {
-      this.kekse[b] = (this.kekse[b] ?? 0) + 1;
-      (this.aufTeller[b] ??= []).push(ding);
+    const p = this.ort(ziel);
+    let zu = null; // liegt dort eine Serviette, verschwindet der Keks darunter
+    if ((a === 'platz' || a === 'extra') && art === 'keks') {
+      ding.dataset.nr = p.nr;
+      (this.aufTeller[a === 'extra' ? `extra:${b}` : b] ??= []).push(ding);
+      zu = this.decken[a === 'extra' ? `extra:${b}` : b];
     }
     if (a === 'uebrig') this.uebrig += 1;
     let x = p.x, y = p.y, s = 1;
@@ -350,17 +368,69 @@ export class Buehne {
     ding.dataset.s = s;
     if (sofort) setze(ding, x, y, s);
     else await fliege(ding, x, y, von ? 220 : 600, von ? 6 : 80);
+    if (zu) {
+      zu.dinge.push(ding);
+      ding.style.visibility = 'hidden';
+    }
+    // Zurück in die Dose: Der Keks verschwindet darin.
+    if (a === 'dose' && art === 'keks') {
+      ding.remove();
+      this.vorrat.keks.n += 1;
+    }
   }
 
-  // Die Figur isst die Kekse auf ihrem Teller: Sie kaut, dann sind sie weg.
-  async iss(wer) {
+  // Die Figur isst Kekse von ihrem Teller: Sie kaut, dann sind sie weg. n: so viele, sonst alle.
+  async iss(wer, n = Infinity) {
     const f = this.figur(wer);
     f.classList.add('mampf');
     await warte(1600);
     f.classList.remove('mampf');
-    for (const d of this.aufTeller[wer] ?? []) d.remove();
-    this.aufTeller[wer] = [];
-    this.kekse[wer] = 0;
+    const liste = (this.aufTeller[wer] ??= []);
+    for (const d of liste.splice(Math.max(0, liste.length - n))) d.remove();
+  }
+
+  // Die Serviette deckt die Kekse auf einem Teller zu ('platz:hase', 'extra:0') oder gibt sie wieder frei.
+  // frei: So viele Kekse schauen vorn heraus.
+  async decke(ort, zu = true, { frei = 0 } = {}) {
+    const [a, b] = ort.split(':'), haufen = a === 'extra' ? `extra:${b}` : b, t = this.ort(ort);
+    const alt = this.decken[haufen];
+    if (alt) {
+      alt.el.remove();
+      for (const d of alt.dinge) d.style.visibility = '';
+      for (const [d, x, y] of alt.vorn) setze(d, x, y, 1);
+      delete this.decken[haufen];
+    }
+    if (!zu) return warte(300);
+    const dinge = [...(this.aufTeller[haufen] ?? [])], vorn = [];
+    dinge.forEach((d, i) => {
+      if (i >= dinge.length - frei) {
+        const p = ortVon(d);
+        vorn.push([d, p.x, p.y]);
+        setze(d, t.x + (vorn.length - (frei + 1) / 2) * 28, t.y + 26, 1);
+      } else d.style.visibility = 'hidden';
+    });
+    const el = svg('g', { class: 'serviette', transform: `translate(${t.x} ${t.y})` }, servietteBild);
+    this.e.dinge.append(el);
+    for (const [d] of vorn) this.e.dinge.append(d);
+    this.decken[haufen] = { el, dinge, vorn };
+    return warte(400);
+  }
+
+  // Die Maus Krümel huscht vorn an der Decke entlang und ist wieder weg.
+  async husche() {
+    const L = this.L, y = L.decke[2][1] + 30;
+    const el = svg('g', { class: 'maus' }, mausBild);
+    setze(el, L.decke[2][0] + 60, y, 1);
+    this.e.vorn.append(el);
+    await fliege(el, L.decke[3][0] - 160, y, 2200, 8);
+    el.remove();
+  }
+
+  // Eine Figur zeigt kurz ein Bild neben ihrem Kopf, zum Beispiel die Eule ein Würfelbild mit den Federn.
+  async zeigeBild(wer, bild, ms = 1500) {
+    const g = this.bildBlase(wer, bild, false);
+    await warte(ms);
+    g.remove();
   }
 
   // Daneben ist kein Fehler: Das Ding rutscht dorthin zurück, wo es vor dem letzten Legen war.
