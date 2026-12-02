@@ -100,7 +100,7 @@ export function ort(o, b) {
 // Schwimmendes liegt unter den Figuren und hinter dem Schilf, Flaches auf dem Boden.
 export const EBENE = { ente: 'faecher', entenmama: 'faecher', kueken: 'faecher', entetaucht: 'faecher', brotbrett: 'sitze', brett: 'sitze', spur: 'faecher' };
 
-function blumen(saat, frei, gross = 1, n = 80) {
+export function blumen(saat, frei, gross = 1, n = 80) {
   let s = saat, aus = '';
   const r = () => (s = (s * 16807) % 2147483647) / 2147483647, farben = ['#fff', '#ffd23f', '#ff8fb3', '#b48cff'];
   for (let i = 0; i < n; i += 1) {
@@ -110,7 +110,7 @@ function blumen(saat, frei, gross = 1, n = 80) {
   }
   return aus;
 }
-const himmel = (hor) => `<rect x="-6000" y="-6000" width="12000" height="${hor + 6000}" fill="url(#himmel)"/>
+export const himmel = (hor) => `<rect x="-6000" y="-6000" width="12000" height="${hor + 6000}" fill="url(#himmel)"/>
   <circle cx="${3 * Q}" cy="${hor - 0.6 * Q}" r="${Q}" fill="url(#sonne)"/><circle cx="${3 * Q}" cy="${hor - 0.6 * Q}" r="${Q * 0.45}" fill="#ffd23f"/>
   <g class="wolke"><g fill="#fff" transform="translate(0 ${hor - 2.4 * Q}) scale(.5)"><ellipse cx="200" cy="120" rx="80" ry="34"/><ellipse cx="250" cy="100" rx="60" ry="40"/><ellipse cx="150" cy="110" rx="50" ry="30"/></g></g>
   <path d="M-6000 ${hor + 10} Q-300 ${hor - 60} 300 ${hor - 14} T1500 ${hor - 26} T6000 ${hor} V${hor + 60} H-6000Z" fill="#a9d98f"/>

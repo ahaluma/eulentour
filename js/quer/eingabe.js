@@ -139,14 +139,17 @@ export class Eingabe {
   }
 
   // Ziele in der Szene antippen. ziele: [{ x, y, rx, ry, wert, rmax? }]. Liefert den Wert des Ziels.
-  async tippe(ziele, { ms = WARTEZEIT } = {}) {
+  // weiter: Dazu steht der Knopf Weiter da. Tippt der Spieler ihn an, kommt { weiter: true }.
+  async tippe(ziele, { ms = WARTEZEIT, weiter = false } = {}) {
     this.raeume();
+    if (weiter) this.knopf('kreis', weiterKnopf(), 'Weiter').addEventListener('click', (e) => { e.stopPropagation(); this.warter?.({ weiter: true }); }, { once: true });
     const knoepfe = ziele.map((z) => {
       this.ring(z);
       return [this.flaeche(z), z.wert];
     });
     const wert = await this.warteAuf(knoepfe, ms);
     this.ringe.innerHTML = '';
+    if (weiter) this.feld.innerHTML = '';
     return wert;
   }
 

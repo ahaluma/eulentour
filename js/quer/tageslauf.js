@@ -9,10 +9,13 @@ import picknick, { VORHABEN as PK, SKRIPT as PK_SKRIPT } from '../stationen/pick
 import kreuzung, { SKRIPT as K1_SKRIPT } from '../stationen/kreuzung/K1.js';
 import enten, { SKRIPT as T1_SKRIPT } from '../stationen/teich/T1.js';
 import graben, { SKRIPT as T2_SKRIPT } from '../stationen/teich/T2.js';
+import bruecke, { SKRIPT as W1_SKRIPT } from '../stationen/bach/W1.js';
 import { Wegweiser } from '../stationen/kreuzung/wegweiser.js';
 
 // Die Besuche am Teich nach ihrem Verlauf (docs/teich-verlauf.md).
 export const TEICH = { T1: { rahmen: enten, skript: T1_SKRIPT }, T2: { rahmen: graben, skript: T2_SKRIPT } };
+// Die Brücke über den Bach (docs/bach-verlauf.md). Auf dem Weg des Tages liegt sie erst, wenn es den Spielplatz gibt.
+export const BACH = { W1: { rahmen: bruecke, skript: W1_SKRIPT } };
 export const GEBAUT_TAG = new Set(['K1', PK.id, ...Object.keys(TEICH)]);
 // An einem von vier Tagen kommt kein Gast mit.
 export const OHNE_GAST = 0.25;
