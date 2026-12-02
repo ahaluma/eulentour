@@ -11,7 +11,7 @@ import { pruefeSatz, fuelle } from '../js/skript/saetze.js';
 import rahmen, { VORHABEN, SKRIPT } from '../js/stationen/picknick/verlauf.js';
 import saetze from '../js/stationen/picknick/saetze.js';
 import { FASSUNGEN, losePicknick, einigenErlaubt, ESSEN } from '../js/stationen/picknick/besuch.js';
-import { platzSeite, ausschnitte, anordnung, ort, picknickstelle, BREITE, HOEHE, LEISTE, Q } from '../js/quer/kulissen/picknick.js';
+import { platzSeite, ausschnitte, anordnung, ort, picknickstelle, waehleForm, FORMEN, LEISTE, Q } from '../js/quer/kulissen/picknick.js';
 import { dingBild, DING_MASS } from '../js/quer/dinge.js';
 import { schalter } from '../js/quer/werkzeug.js';
 import { SCHNITTSTELLE } from '../js/quer/buehne.js';
@@ -36,27 +36,58 @@ async function besuch({ stand = L.leererStand('Mia', { alter: 5 }), gaeste = ['h
 
 // ---------- Darstellung
 
-test('Ein Platz misst bei 800×360 mindestens 44 Pixel, bei 1280×720 mindestens 70, und alles passt auf den Bildschirm', () => {
+test('Ein Platz misst bei 800×360 mindestens 44 Pixel, bei 1280×720 mindestens 80, bei 1024×768 mindestens 78, und alles passt', () => {
   assert.ok(platzSeite(800, 360) >= 44, String(platzSeite(800, 360)));
-  assert.ok(platzSeite(1280, 720) >= 70, String(platzSeite(1280, 720)));
-  assert.ok(platzSeite(1024, 768) >= 56, String(platzSeite(1024, 768)));
+  assert.ok(platzSeite(1280, 720) >= 80, String(platzSeite(1280, 720)));
+  assert.ok(platzSeite(1024, 768) >= 78, String(platzSeite(1024, 768)));
+  // Flache Bildschirme bekommen die breite Form, höhere die hohe: immer die, in der ein Platz größer wird.
+  assert.equal(waehleForm(800, 360), 'breit');
+  assert.equal(waehleForm(844, 390), 'breit');
+  assert.equal(waehleForm(1280, 720), 'hoch');
+  assert.equal(waehleForm(1024, 768), 'hoch');
   for (const [b, h] of [[800, 360], [1280, 720], [1024, 768], [2400, 800], [640, 360]]) {
-    const k = platzSeite(b, h);
-    assert.ok(k * BREITE <= b + 1e-9 && k * HOEHE <= h + 1e-9, `${b}×${h}`);
-    assert.ok(Math.abs(k * BREITE - b) < 1e-9 || Math.abs(k * HOEHE - h) < 1e-9, 'der größte Wert, der passt');
+    const k = platzSeite(b, h), F = FORMEN[waehleForm(b, h)];
+    assert.ok(k * F.breite <= b + 1e-9 && k * F.hoehe <= h + 1e-9, `${b}×${h}`);
+    assert.ok(Math.abs(k * F.breite - b) < 1e-9 || Math.abs(k * F.hoehe - h) < 1e-9, 'der größte Wert, der passt');
+    for (const form of Object.keys(FORMEN)) assert.ok(platzSeite(b, h, form) <= k + 1e-9, 'keine andere Form wäre größer');
   }
 });
 
 test('Beide Ansichten füllen den Bildschirm; die nahe zeigt Teller, Tablett, Figuren und die Leiste, die weite mehr Wiese', () => {
   for (const [b, h] of [[800, 360], [1280, 720], [1024, 768]]) {
-    const { nah, weit, seite, leiste } = ausschnitte(b, h);
+    const { nah, weit, seite, leiste, form } = ausschnitte(b, h), F = FORMEN[form];
     for (const a of [nah, weit]) assert.ok(Math.abs(a[2] / a[3] - b / h) < 1e-9, 'Seitenverhältnis des Bildschirms');
     assert.equal(seite, platzSeite(b, h));
     assert.ok(Math.abs(leiste - LEISTE * seite) < 1e-9);
-    // Der Inhalt (0 bis BREITE, 0 bis HOEHE in Plätzen) liegt ganz im nahen Ausschnitt.
-    assert.ok(nah[0] <= 1e-9 && nah[0] + nah[2] >= BREITE * Q - 1e-9 && nah[1] <= 1e-9 && nah[1] + nah[3] >= HOEHE * Q - 1e-9);
+    // Der Inhalt (0 bis Breite, 0 bis Höhe der Form in Plätzen) liegt ganz im nahen Ausschnitt.
+    assert.ok(nah[0] <= 1e-9 && nah[0] + nah[2] >= F.breite * Q - 1e-9 && nah[1] <= 1e-9 && nah[1] + nah[3] >= F.hoehe * Q - 1e-9);
     assert.ok(weit[2] > nah[2] * 1.3 && weit[0] < nah[0] && weit[1] < nah[1] && weit[1] + weit[3] >= nah[1] + nah[3]);
   }
+});
+
+test('Anordnung hoch: Der Teller des Spielers liegt unter dem Tablett, nichts überdeckt sich, alles liegt im Bild', () => {
+  for (const gast of ['hase', null]) {
+    const b = { L: anordnung(gast, 'hoch'), sitz: { eule: 'eule', [S]: 'spieler', hase: 0 }, sitzOrt: (s) => (s === 'eule' ? b.L.eule : s === 'spieler' ? b.L.spieler : b.L.gaeste[s]) };
+    b.ort = (o) => ort(o, b);
+    const feld = (name) => { const p = ort(name, b); return [p.x - p.rx, p.y - p.ry, p.x + p.rx, p.y + p.ry]; };
+    const felder = ['teller:eule', ...(gast ? ['teller:hase'] : []), `teller:${S}`, 'tablett'].map(feld);
+    for (const [i, a] of felder.entries()) for (const c of felder.slice(i + 1)) assert.ok(a[2] <= c[0] || c[2] <= a[0] || a[3] <= c[1] || c[3] <= a[1], 'zwei Felder überdecken sich');
+    const spieler = feld(`teller:${S}`), tablett = feld('tablett');
+    assert.ok(spieler[0] === tablett[0] && spieler[1] >= tablett[3]);
+    const F = FORMEN.hoch;
+    for (const [x0, y0, x1, y1] of felder) assert.ok(x0 >= 0 && y0 >= 0 && x1 <= F.breite * Q && y1 <= (F.hoehe - LEISTE) * Q);
+    for (const wer of ['eule', ...(gast ? ['hase'] : []), S]) {
+      for (const art of ['becher', 'tuch', 'rucksack']) {
+        const p = ort(`${art}:${wer}`, b);
+        assert.ok(felder.every(([x0, y0, x1, y1]) => p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1), `${art}:${wer}`);
+        assert.ok(p.x > 0 && p.x < F.breite * Q && p.y > 0 && p.y < (F.hoehe - LEISTE) * Q, `${art}:${wer} im Bild`);
+      }
+    }
+  }
+  const k = picknickstelle('igel').fuer(1024, 768);
+  assert.equal(k.LAYOUT.form, 'hoch');
+  assert.equal(k.ARTEN.decke, 'deckehoch');
+  assert.equal(picknickstelle('igel').fuer(800, 360).LAYOUT.form, 'breit');
 });
 
 test('Anordnung nah: Tablett in der Mitte, links die Teller von Eule und Gast, rechts der des Spielers, nichts überdeckt sich', () => {
