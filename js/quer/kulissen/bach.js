@@ -30,7 +30,7 @@ const ABLAGE = { x: 4.95, schritt: 0.9 };
 export function anordnung(gast = null, { bretter = 8, latten = 8 } = {}) {
   const steh = (wer, feld) => ({ x: feld * Q, y: OBEN * Q, s: MASS(wer), t: { x: feld * Q, y: OBEN * Q } });
   return {
-    id: 'bach', q: Q, breite: BREITE * Q, hor: HOR * Q, bs: 0.5, vb: ausschnitte(1600, 720).nah.join(' '), bretter, latten,
+    id: 'bach', mass: MASS, q: Q, breite: BREITE * Q, hor: HOR * Q, bs: 0.5, vb: ausschnitte(1600, 720).nah.join(' '), bretter, latten,
     eule: steh('eule', 4.2), spieler: steh(SPIELER, UFER[0]), gaeste: [steh(gast, UFER[1])],
     aus: -9 * Q, rechts: 29 * Q,
   };

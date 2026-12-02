@@ -30,7 +30,7 @@ export function anordnung(gast = null, form = 'teich') {
   const y = (form === 'graben' ? BODEN : OBEN) * Q;
   const steh = (wer, feld) => { const x = form === 'graben' ? BREITE - feld : feld; return { x: x * Q, y, s: MASS(wer), t: { x: x * Q, y } }; };
   return {
-    id: 'teich', form, q: Q, boden: y, breite: BREITE * Q, hor: HOR * Q, bs: 0.5, vb: ausschnitte(1600, 720).nah.join(' '),
+    id: 'teich', mass: MASS, form, q: Q, boden: y, breite: BREITE * Q, hor: HOR * Q, bs: 0.5, vb: ausschnitte(1600, 720).nah.join(' '),
     eule: steh('eule', UFER[0]), spieler: steh(SPIELER, UFER[1]), gaeste: [steh(gast, UFER[2])],
     aus: -9 * Q, rechts: 29 * Q,
   };

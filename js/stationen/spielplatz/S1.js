@@ -1,0 +1,293 @@
+// S1 „Rutsche“ nach dem freigegebenen Verlauf (docs/spielplatz-verlauf.md): ankommen, hinten anstellen, warten
+// und vorrücken, rutschen, weitergehen.
+//
+// Anlass: Alle wollen rutschen. Anfangszustand: Drei oder vier Spielplatzkinder stehen in der Schlange, die
+// Gruppe wartet links außerhalb des Bildes. Endzustand: Gast und Spieler sind gerutscht und aus dem Bild
+// gegangen; wer noch wartet, steht weiter in der Schlange.
+import { spielplatzstelle, SCHLANGE_MAX } from '../../quer/kulissen/spielplatz.js';
+import { inhalt } from '../../../inhalt/index.js';
+import { dreiKarten } from '../picknick/gespraech.js';
+import saetze from './saetze.js';
+import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, FRAGEN_MAX, teil, neueLage, mische, kinderFuer, stelle, sagWeiter, geheWeg } from './szene.js';
+
+export const VORHABEN = inhalt.vorhaben.S1;
+export const SKRIPT = { id: 'S1', ersetzt: [], lagen: {}, saetze: {} };
+export const FASSUNGEN = { ankommen: 'AB', weiter: 'AB' };
+// Was beim Warten geschehen kann. Je Besuch zwei davon.
+export const EREIGNISSE = ['ruecken', 'kommen', 'gehen'];
+
+const platz = (t, i) => `${t.weit ? 'weit' : 'reihe'}:${i}`;
+const tippOrt = (t, i) => (t.weit ? `stelle:weit:${i}` : `stelle:${i}`);
+const istKind = (t, w) => w != null && w !== S && w !== t.gast;
+const karten = (k, n) => dreiKarten(n, k.zufall, { min: 1, max: Math.max(5, n + 2) });
+
+// Alle in der Schlange gehen zugleich auf ihren Platz. Eine Lücke (null) bleibt frei.
+const ruecke = (k) => Promise.all(k.lage.t.schlange.map((w, i) => (w ? k.b.geheZu(w, platz(k.lage.t, i)) : null)));
+
+// Wer vorn steht, klettert die Leiter hinauf und rutscht hinunter.
+async function rutscht(k, wer) {
+  const { b } = k, t = k.lage.t;
+  t.schlange = t.schlange.filter((x) => x !== wer);
+  for (let j = 0; j < 3; j += 1) await b.geheZu(wer, `leiter:${j}`);
+  await b.geheZu(wer, 'oben');
+  await b.gleite(wer, 'unten', { ms: 1100 });
+}
+
+// Das vorderste Spielplatzkind rutscht und läuft weiter zum Sandkasten. Dabei rücken alle einen Platz vor.
+async function naechster(k) {
+  const { b } = k, t = k.lage.t, kind = t.schlange[0];
+  await rutscht(k, kind);
+  t.fort.push(kind);
+  await Promise.all([b.geheZu(kind, 'rechts'), ruecke(k)]);
+}
+
+async function stelltSichAn(k, wer) {
+  const t = k.lage.t;
+  t.schlange.push(wer);
+  await k.b.geheZu(wer, platz(t, t.schlange.length - 1));
+}
+
+// ---------- Teil 1: Ankommen. Vorn rutscht gerade eines.
+
+async function ankommen(k, lage) {
+  const { b } = k, t = lage.t;
+  await b.fliegeZu('eule', 'an:rutsche');
+  await b.geheZu(S, 'weg:0');
+  if (t.gast) await b.geheZu(t.gast, 'weg:1');
+  await alleSchauen(k, 'leiter');
+  if (t.fassung.ankommen === 'A') {
+    await sagt(k, 'G', 'r.ankommen.A1', {}, S);
+    if (t.gast) await sagt(k, S, 'r.ankommen.A2');
+    await sagt(k, 'eule', 'r.ankommen.A3');
+  } else {
+    await sagt(k, S, 'r.ankommen.B1');
+    await sagt(k, 'eule', 'r.ankommen.B2');
+    await sagt(k, 'G', 'r.ankommen.B3', {}, null);
+  }
+  await sagt(k, t.schlange[0], 'r.dran');
+  await naechster(k);
+  await schautAuf(k);
+}
+
+// ---------- Teil 2: Anstellen
+
+// Wer steht vorne? Der Spieler tippt ein Kind an.
+async function werVorne(k, t) {
+  const vorn = t.schlange[0];
+  const zeig = async () => { await k.b.zeigeTipp(vorn, 600); await sagt(k, 'eule', 'r.vorneIst'); };
+  await frage(k, { fragt: 'eule', satz: 'r.vorne', antwort: { art: 'tippen', ziele: [...t.schlange], richtig: vorn }, zaehlt: zaehltFuer(k, 'S1.erster', 1, ([, q]) => q === 'Er'), passt: zeig });
+  if (t.gast) await stelltSichAn(k, t.gast);
+  await sagt(k, S, 'r.hinten');
+  await stelltSichAn(k, S);
+}
+
+// Der Gast stellt sich an und nennt seine Stelle, manchmal eine daneben. Die Eule zählt von der Leiter her nach.
+async function gastNennt(k, t) {
+  const { b } = k, G = t.gast;
+  await stelltSichAn(k, G);
+  const p = t.schlange.length, irrt = k.zufall() < 0.5, sagtN = irrt ? (p > 1 ? p - 1 : p + 1) : p;
+  await sagt(k, G, 'r.ichStelle', stelle(sagtN));
+  const nach = async () => {
+    await sagt(k, 'eule', 'r.zaehle');
+    await zaehle(k, 'eule', t.schlange.slice(0, p), 'zahl');
+    await b.schaue('eule', G);
+    await sagt(k, 'eule', 'r.duStelle', stelle(p));
+  };
+  await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: !irrt }, zaehlt: zaehltFuer(k, 'S1.erster', p, ([, q]) => q === 'Pr'), passt: nach });
+  await sagt(k, S, 'r.hinten');
+  await stelltSichAn(k, S);
+}
+
+// Ein Kind macht Platz und winkt. Der Spieler tippt die Stelle an, und seine Figur geht dorthin.
+async function stellDichAn(k, t) {
+  const { b } = k;
+  if (t.gast) await stelltSichAn(k, t.gast);
+  const n = t.schlange.length, z = n >= 2 ? 2 + Math.floor(k.zufall() * (n - 1)) : 1, winkt = t.schlange[z - 1];
+  t.schlange.splice(z - 1, 0, null);
+  await ruecke(k);
+  await b.geste(winkt, 'winken');
+  await sagt(k, winkt, 'r.komm');
+  const geht = async () => { t.schlange[z - 1] = S; await b.geheZu(S, platz(t, z - 1)); await sagt(k, 'eule', 'r.dasIst', stelle(z)); };
+  await frage(k, {
+    fragt: 'eule', satz: 'r.stell', mit: stelle(z), antwort: { art: 'tippen', ziele: t.schlange.map((_, i) => ({ ort: tippOrt(t, i), wert: i })), richtig: z - 1 },
+    zaehlt: zaehltFuer(k, 'S1.anstellen', z), passt: geht,
+    zeige: async () => {
+      await sagt(k, 'eule', 'r.zaehle');
+      await zaehle(k, 'eule', t.schlange.slice(0, z).map((w, i) => w ?? tippOrt(t, i)), 'zahl');
+      await geht();
+    },
+  });
+}
+
+async function anstellen(k, lage) {
+  const t = lage.t, erster = t.kind.get('S1.erster');
+  if (fragtSpieler(k, 'S1.anstellen')) await stellDichAn(k, t);
+  else if (erster?.perspektive === 'Pr' && t.gast) await gastNennt(k, t);
+  else if (erster) await werVorne(k, t);
+  else {
+    if (t.gast) await stelltSichAn(k, t.gast);
+    await sagt(k, S, 'r.hinten');
+    await stelltSichAn(k, S);
+  }
+  await schautAuf(k);
+}
+
+// ---------- Teil 3: Warten. Vorn rutscht eines nach dem anderen, und die Schlange ändert sich.
+
+const EREIGNIS = {
+  // Alle standen weit auseinander und rücken eng zusammen. Es sind noch gleich viele.
+  async ruecken(k, t) {
+    if (!t.weit) return;
+    const n = t.schlange.length, eigen = fragtSpieler(k, 'S1.ruecken');
+    await sagt(k, 'eule', 'r.eng');
+    t.weit = false;
+    await ruecke(k);
+    await sagt(k, 'G', 'r.weniger', {}, null);
+    const nach = async () => { await zaehle(k, 'eule', t.schlange, 'zahl'); await sagt(k, 'eule', 'r.immer', { zahl: z(n) }); };
+    if (eigen) await frage(k, { fragt: 'eule', satz: 'r.gleich', antwort: { art: 'daumen', richtig: true }, zaehlt: zaehltFuer(k, 'S1.ruecken', n), passt: nach });
+    else { await sagt(k, 'eule', 'r.zaehleNach'); await nach(); }
+  },
+
+  // Ein oder zwei Spielplatzkinder kommen und stellen sich hinten an.
+  async kommen(k, t) {
+    const vorher = t.schlange.length, dazu = t.spaeter.splice(0, Math.min(2, SCHLANGE_MAX - vorher));
+    if (!dazu.length) return;
+    const eigen = fragtSpieler(k, 'S1.kommen'), n = vorher + dazu.length;
+    await alleSchauen(k, 'hinten');
+    for (const w of dazu) await stelltSichAn(k, w);
+    await sagt(k, 'eule', `r.kommen${dazu.length}`, { Z: Z(vorher) });
+    const jetzt = () => sagt(k, 'eule', 'r.jetzt', { zahl: z(n) });
+    if (eigen) {
+      await frage(k, {
+        fragt: 'eule', satz: 'r.wieJetzt', antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: [...t.schlange] }, zaehlt: zaehltFuer(k, 'S1.kommen', n), passt: jetzt,
+        zeige: async () => { await sagt(k, 'eule', 'zahl', { Z: Z(vorher) }); await zaehle(k, 'eule', dazu, 'zahl', (i) => ({ Z: Z(vorher + i + 1) })); await jetzt(); },
+      });
+    } else await jetzt();
+  },
+
+  // Ein oder zwei Spielplatzkinder werden gerufen und laufen nach Hause. Die anderen rücken auf.
+  async gehen(k, t) {
+    const { b } = k, kinder = t.schlange.filter((w) => istKind(t, w));
+    if (!kinder.length) return;
+    const fort = mische(kinder, k.zufall).slice(0, Math.min(kinder.length, 1 + Math.floor(k.zufall() * 2))), eigen = fragtSpieler(k, 'S1.gehen');
+    for (const w of fort) { await b.geste(w, 'winken'); t.schlange = t.schlange.filter((x) => x !== w); t.fort.push(w); }
+    await Promise.all(fort.map((w) => b.geheZu(w, 'hinten')));
+    await ruecke(k);
+    const n = t.schlange.length;
+    await sagt(k, 'G', `r.gehen${fort.length}`);
+    const noch = () => sagt(k, 'eule', 'r.noch', { zahl: z(n) });
+    if (eigen) {
+      await frage(k, {
+        fragt: 'eule', satz: 'r.wieNoch', antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: [...t.schlange] }, zaehlt: zaehltFuer(k, 'S1.gehen', n), passt: noch,
+        zeige: async () => { await zaehle(k, 'eule', t.schlange, 'zahl'); await noch(); },
+      });
+    } else await noch();
+  },
+};
+
+// An welcher Stelle stehst du jetzt? Die Kinder lassen sich antippen.
+async function welcheStelle(k, t) {
+  const p = t.schlange.indexOf(S) + 1;
+  const bist = () => sagt(k, 'eule', 'r.duJetzt', stelle(p));
+  t.stelleGefragt = true;
+  await frage(k, {
+    fragt: 'eule', satz: 'r.wievielte', antwort: { art: 'karten', karten: karten(k, p), richtig: p, zaehlen: [...t.schlange] }, zaehlt: zaehltFuer(k, 'S1.erster', p, ([, q]) => q === 'Er'), passt: bist,
+    zeige: async () => { await sagt(k, 'eule', 'r.zaehle'); await zaehle(k, 'eule', t.schlange.slice(0, p), 'zahl'); await bist(); },
+  });
+}
+
+async function warten(k, lage) {
+  const t = lage.t, offen = [...t.ereignisse];
+  for (;;) {
+    if (offen.length) { await EREIGNIS[offen.shift()](k, t); await schautAuf(k); }
+    if (!istKind(t, t.schlange[0])) { if (offen.length) continue; break; }
+    await naechster(k);
+    if (!t.stelleGefragt && t.gefragt < Math.min(2, FRAGEN_MAX) && t.schlange.indexOf(S) > 0) await welcheStelle(k, t);
+  }
+}
+
+// ---------- Teil 4: Rutschen
+
+// Der Spieler tippt die Leiter an, dann die Bahn. Ohne ihn klettert und rutscht die Figur nach kurzer Zeit von selbst.
+async function spielerRutscht(k, t, selbst) {
+  const { b } = k;
+  t.schlange = t.schlange.filter((x) => x !== S);
+  if (selbst) { await b.tippe(['leiter'], { ms: 6000 }); await b.raeumeAntworten(); }
+  for (let j = 0; j < 3; j += 1) await b.geheZu(S, `leiter:${j}`);
+  await b.geheZu(S, 'oben');
+  if (selbst) { await b.tippe(['bahn'], { ms: 6000 }); await b.raeumeAntworten(); }
+  await b.gleite(S, 'unten', { ms: 1100 });
+  await Promise.all([b.geheZu(S, 'ab:1'), ruecke(k)]);
+  t.gerutscht += 1;
+}
+
+async function rutschen(k, lage) {
+  const { b } = k, t = lage.t, G = t.gast;
+  let nochmal = false;
+  while (t.schlange.includes(S) || (G && t.schlange.includes(G))) {
+    const vorn = t.schlange[0];
+    if (vorn === G) {
+      await sagt(k, G, 'r.ichDran');
+      await rutscht(k, G);
+      await Promise.all([b.geheZu(G, 'ab:0'), ruecke(k)]);
+    } else if (vorn === S) {
+      if (!nochmal) { await b.schaue('eule', S); await sagt(k, 'eule', 'r.duDran'); await sagt(k, S, 'r.klettere'); }
+      await spielerRutscht(k, t, !nochmal);
+      // Noch einmal? Dann stellt sich die Figur wieder hinten an und rutscht ein zweites Mal.
+      if (!nochmal && !(G && t.schlange.includes(G))) {
+        await b.schaue('eule', S);
+        await sagt(k, 'eule', 'r.nochmal');
+        const ja = (await b.daumen({ ms: 8000 })) === true;
+        await b.raeumeAntworten();
+        if (ja) {
+          nochmal = true;
+          await sagt(k, S, 'r.hintenNochmal');
+          await b.geheZu(S, 'vorbei');
+          await stelltSichAn(k, S);
+        }
+      }
+    } else await naechster(k);
+  }
+  await schautAuf(k);
+}
+
+// ---------- Teil 5: Weitergehen
+
+async function weiter(k, lage) {
+  await sagWeiter(k, { id: 'r', A: 'G', B: S });
+  await geheWeg(k, ['vorbei', 'heim']);
+}
+
+export default {
+  platz: 'spielplatz',
+  saetze,
+
+  anfang(lage, besuch) {
+    lage.gaeste = lage.gaeste.slice(0, 1);
+    const t = lage.t = neueLage(lage, besuch, FASSUNGEN), zufall = besuch.zufall;
+    // Was beim Warten geschieht: zuerst, wozu der Spieler heute gefragt wird, dann anderes. Zusammenrücken kommt zuerst.
+    const eigen = EREIGNISSE.filter((e) => t.kind.has(`S1.${e}`)), rest = mische(EREIGNISSE.filter((e) => !eigen.includes(e)), zufall);
+    t.ereignisse = lage.ereignisse ?? [...eigen, ...rest].slice(0, 2).sort((a, b) => EREIGNISSE.indexOf(a) - EREIGNISSE.indexOf(b));
+    // Stehen alle weit auseinander, passen weniger in die Reihe.
+    const weit = t.ereignisse.includes('ruecken'), n = t.raum <= 3 ? 2 : 3 + (!weit && zufall() < 0.5 ? 1 : 0), alle = kinderFuer(t.gast, n + 2, zufall);
+    Object.assign(t, { kinder: alle.slice(0, n), spaeter: alle.slice(n), schlange: alle.slice(0, n), fort: [], weit, gerutscht: 0, stelleGefragt: false });
+  },
+
+  async aufbau(b, lage) {
+    const t = lage.t, alle = [...t.kinder, ...t.spaeter];
+    await b.zeigeStation(spielplatzstelle(t.gast, { form: 'rutsche', kinder: alle, weit: t.weit }));
+    await b.setzeFigur('eule', 'eule', { draussen: 'links' });
+    await b.setzeFigur(S, 'spieler', { draussen: 'links' });
+    if (t.gast) await b.setzeFigur(t.gast, 0, { draussen: 'links' });
+    for (const [i, w] of alle.entries()) await b.setzeFigur(w, i + 1, { draussen: i >= t.kinder.length ? 'links' : false });
+  },
+
+  teile: [teil('ankommen', ankommen), teil('anstellen', anstellen), teil('warten', warten), teil('rutschen', rutschen), teil('weiter', weiter)],
+
+  ende(lage) {
+    const t = lage.t;
+    if (!t.gerutscht) throw new Error('Am Ende ist der Spieler nicht gerutscht.');
+    if (t.schlange.includes(S) || (t.gast && t.schlange.includes(t.gast)) || t.schlange.includes(null)) throw new Error('Am Ende steht noch jemand aus der Gruppe in der Schlange.');
+    if (t.da.length) throw new Error(`Am Ende sind noch an der Rutsche: ${t.da.join(', ')}`);
+  },
+};

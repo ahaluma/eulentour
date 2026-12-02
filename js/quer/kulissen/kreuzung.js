@@ -36,7 +36,7 @@ export function ausschnitte(breite, hoehe) {
 export function anordnung(gast = null) {
   const steh = (wer, x) => ({ x: x * Q, y: BODEN * Q, s: MASS(wer), t: { x: x * Q, y: BODEN * Q } });
   return {
-    id: 'kreuzung', q: Q, breite: BREITE * Q, hor: 2.1 * Q, bs: 0.5, vb: ausschnitte(1600, 720).nah.join(' '),
+    id: 'kreuzung', mass: MASS, q: Q, breite: BREITE * Q, hor: 2.1 * Q, bs: 0.5, vb: ausschnitte(1600, 720).nah.join(' '),
     eule: steh('eule', 3.3), spieler: steh(SPIELER, 5.9),
     gaeste: [{ ...steh(gast, 8.6), y: 5.55 * Q }, steh('baer', 11.2)],
     reihe: [3.3, 5.9, 8.6, 11.2], bank: { x: 8.6 * Q, y: 5.55 * Q },

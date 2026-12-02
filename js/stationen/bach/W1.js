@@ -200,8 +200,33 @@ async function ueberquere(k, lage) {
   await geheWeg(k, t);
 }
 
-// Was beide Rahmen gemeinsam haben. kaputt: Ein Teil der Brücke fehlt.
-function rahmen(kaputt) {
+// ---------- Der Rückweg vom Spielplatz: Alle kommen von rechts und gehen ohne Halt hinüber zur Wiese.
+
+async function zurueckUeber(k, lage) {
+  const { b } = k, t = lage.t;
+  await b.fliegeZu('eule', 'an:ende');
+  await b.geheZu(S, 'drueben');
+  await sagt(k, S, 'zurueck.1');
+  await sagt(k, 'eule', 'zurueck.2');
+  await b.fliegeZu('eule', 'an:gelaender');
+  // Der Gast geht ein Stück hinter dem Spieler.
+  const geht = async (w, warte) => {
+    if (warte) await b.pause(warte);
+    for (let i = 3; i >= 0; i -= 1) await b.geheZu(w, `abstieg:${i}`);
+    await b.geheZu(w, `boden:${t.n - 1}:auf`);
+    await b.geheZu(w, 'an:bruecke');
+    for (let i = 3; i >= 0; i -= 1) await b.geheZu(w, `stufe:${i}:auf:${t.stufen[i]}`);
+    for (const o of ['vor:treppe', 'um:kiste', 'links']) await b.geheZu(w, o);
+  };
+  await Promise.all(t.da.slice(1).map((w, i) => geht(w, i * 1600)));
+  await b.fliegeZu('eule', 'links');
+  t.hinueber = true;
+  t.da = [];
+}
+
+// Was alle Rahmen gemeinsam haben. kaputt: Ein Teil der Brücke fehlt. zurueck: Alle kommen von rechts.
+function rahmen(kaputt, zurueck = false) {
+  const draussen = zurueck ? 'rechts' : 'links';
   return {
     platz: 'bach',
     saetze,
@@ -219,9 +244,9 @@ function rahmen(kaputt) {
     async aufbau(b, lage) {
       const t = lage.t, g = t.gel;
       await b.zeigeStation(bachstelle(t.gast, { bretter: t.n, latten: g.N }));
-      await b.setzeFigur('eule', 'eule', { draussen: 'links' });
-      await b.setzeFigur(S, 'spieler', { draussen: 'links' });
-      if (t.gast) await b.setzeFigur(t.gast, 0, { draussen: 'links' });
+      await b.setzeFigur('eule', 'eule', { draussen });
+      await b.setzeFigur(S, 'spieler', { draussen });
+      if (t.gast) await b.setzeFigur(t.gast, 0, { draussen });
       t.kiste = await b.hole('kiste', 'kiste');
       for (let i = 0; i < t.n; i += 1) t.bretter.push(t.loch.includes(i) ? null : await b.hole('bohle', `boden:${i}`, { i: t.n === 16 ? 1 : 0 }));
       for (let i = 0; i < g.N; i += 1) t.latten.push(g.luecken.includes(i) ? null : await b.hole('latte', `latte:${i}`, { i: g.soll[i] }));
@@ -229,7 +254,7 @@ function rahmen(kaputt) {
       else for (let h = 0; h < 4; h += 1) t.pfosten.push(await b.hole('pfosten', `stufe:${h}:${h}`, { i: h }));
     },
 
-    teile: kaputt ? [teil('ankommen', ankommen), teil('kiste', kiste), teil('reparieren', reparieren), teil('hinueber', hinueber), teil('weiter', weiter)] : [teil('ueberqueren', ueberquere)],
+    teile: kaputt ? [teil('ankommen', ankommen), teil('kiste', kiste), teil('reparieren', reparieren), teil('hinueber', hinueber), teil('weiter', weiter)] : [teil('ueberqueren', zurueck ? zurueckUeber : ueberquere)],
 
     ende(lage) {
       const t = lage.t;
@@ -243,4 +268,5 @@ function rahmen(kaputt) {
 }
 
 export const heil = rahmen(false);
+export const zurueck = rahmen(false, true);
 export default rahmen(true);

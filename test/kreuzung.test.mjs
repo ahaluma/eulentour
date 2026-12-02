@@ -181,9 +181,9 @@ test('Ein ganzer Tag: Kreuzung, Wegwahl, Picknick, Teich, zurück, müde Eule, �
     assert.equal(new Set(d.gespielt).size, d.gespielt.length, 'kein Vorhaben läuft zweimal am Tag');
     for (const v of d.gespielt) besuche[v] = (besuche[v] ?? 0) + 1;
     assert.ok(d.gaeste.length <= 1);
-    // Der Spieler wählt zuerst. Zur Wahl stehen die Wiese, der Teich und das Haus.
+    // Der Spieler wählt zuerst. Zur Wahl stehen die Wiese, der Spielplatz, der Teich und das Haus.
     const wahl = b.rufe('tippe').find((a) => String(a[0][0]).startsWith('schild:'));
-    assert.deepEqual([...wahl[0]].sort(), ['schild:picknick', 'schild:teich', 'schild:zuhause']);
+    assert.deepEqual([...wahl[0]].sort(), ['schild:picknick', 'schild:spielplatz', 'schild:teich', 'schild:zuhause']);
     assert.ok(t.indexOf('Mia, wohin gehen wir?') < t.indexOf('Wir gehen zur Wiese.'));
     assert.equal(t.at(-1), 'Bis morgen.');
     assert.ok(t.includes('Da ist wieder der Wegweiser.') && t.includes('Morgen treffen wir uns wieder.'));
@@ -257,5 +257,5 @@ test('Der Tag im Neubau hat höchstens einen Gast aus den Figuren des Neubaus, u
   }
   assert.deepEqual([...gaeste].sort(), ['baer', 'frosch', 'fuchs', 'hase', 'igel', 'maus']); // der Dino klingt wie Katze und Eichhörnchen
   assert.ok(ohne > 25 && ohne < 80, String(ohne));
-  assert.deepEqual([...GEBAUT_TAG].sort(), ['K1', 'PK', 'T1', 'T2']);
+  assert.deepEqual([...GEBAUT_TAG].sort(), ['K1', 'PK', 'S1', 'S3', 'T1', 'T2', 'W1']);
 });
