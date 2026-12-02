@@ -773,6 +773,9 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N107 | Spielplatzkinder sind Nebenfiguren: Tiere, die heute weder Spieler noch Gast sind (`kinderFuer`). Sie stehen in der Schlange, rutschen, kommen und gehen und sagen höchstens einen kurzen Satz. S1 braucht deshalb keinen Gast mehr (`gaeste: [0, 4]`). | „An der Schlange kann jeder stehen.“ |
 | N108 | Der Weg zum Spielplatz führt im Tag immer über die Brücke (`ueber` in `spieleTag`). Ist sie kaputt, läuft W1; sonst gehen alle ohne Halt hinüber. Zurück kommen sie von rechts (`zurueck` in W1). Diese Gänge zählen nicht als Vorhaben. Die Eule wählt den Bach nicht als eigenes Ziel (`nurUnterwegs`), weil der Wegweiser kein Schild dafür hat. | Links und rechts bleiben im ganzen Spiel gleich. |
 | N109 | Die Bühne kennt `gleite`: Eine Figur rutscht oder springt an einen Ort, ohne zu laufen. Die Kulisse gibt mit `mass(wer)` an, wie groß eine Figur steht, auch wenn sie nicht auf ihrem Sitz angefangen hat. | Rutsche und Hüpfkästchen. |
+| N110 | Am Eiswagen verkauft der Bär; ist er Spieler oder Gast, verkauft der Igel, sonst der Fuchs (`verkaeufer`). Der Verkäufer ist eine Nebenfigur und zählt nicht als Gast. | Entscheidung der Person am 2. Dezember. |
+| N111 | Die Wippe braucht einen Gast. Kommt der Spieler ohne Gast zu S4, lädt der Lauf einen dazu (`spieleVerlauf`); mehr als einer wird es nie. Die Wippe kippt nach der Reihe `GEWICHT`, die Eule setzt sich auf die leichte Seite. | Zu zweit wippen; höchstens ein Gast im Gespräch. |
+| N112 | Die Messlatte steht neben der Wippe und gehört zu S4, wie im Inhalt (`S4.messlatte`). Der Verlauf hatte sie an der Rutsche vorgeschlagen; dort hängt sie nur als Bild. Gemessen wird nur, wenn der Schritt für den Spieler dran ist. | Der Lernstand zählt den Schritt bei S4. |
 
 ### Offene Punkte
 
@@ -991,7 +994,7 @@ Zum Ausprobieren: `?quer=T1&gast=baer` legt den Gast fest. Das Tier des Spielers
 
 ![Die Schlange an der Rutsche](bilder/q8/1-rutsche.png)
 
-Gebaut nach dem freigegebenen [Verlauf](spielplatz-verlauf.md): der Platz, S1 „Rutsche“ und S3 „Hüpfkästchen“, dazu der Weg über den Bach. S2 „Eiswagen“ und S4 „Wippe und Sandkasten“ mit der Messlatte folgen in Teil 2.
+Gebaut nach dem freigegebenen [Verlauf](spielplatz-verlauf.md): der Platz, S1 „Rutsche“ und S3 „Hüpfkästchen“, dazu der Weg über den Bach. S2 „Eiswagen“ und S4 „Wippe und Sandkasten“ mit der Messlatte stehen in Abschnitt 19.
 
 | Datei | Inhalt |
 | --- | --- |
@@ -1009,3 +1012,25 @@ Was bewusst anders ist als im Verlauf: Statt „der Erste“ und „der Vierte�
 Zum Ausprobieren: `?quer=S1` und `?quer=S3`, mit `&stelle=S1.kommen` oder `&stelle=S3.laub&frage=Z18·An` für eine bestimmte Frage, mit `&gast=maus` für den Gast.
 
 ![Das Hüpfkästchen mit Stein](bilder/q8/2-huepfkaestchen.png)
+
+## 19. Der Spielplatz, Teil 2 (Paket Q8)
+
+![Der Eiswagen mit dem Bären](bilder/q8/3-eiswagen.png)
+
+Gebaut nach dem freigegebenen [Verlauf](spielplatz-verlauf.md): S2 „Eiswagen“ und S4 „Wippe und Sandkasten“ mit der Messlatte. Damit sind alle vier Vorhaben des Spielplatzes im Tag, je Besuch zwei bis drei davon.
+
+| Datei | Inhalt |
+| --- | --- |
+| `js/quer/kulissen/spielplatz.js` | zwei weitere Formen (`eis`, `wippe`) mit ihren Orten |
+| `js/quer/spielplatzdinge.js` | Eis, Kugel, Sorte, Eiswagen, Tafel, Zettel, Serviette, Wippe, Eimer, Schaufel, Form, Sandkuchen, Sandburg, Sandberg |
+| `js/stationen/spielplatz/saetze.js` | `e.*` für den Eiswagen, `w.*` für Wippe, Messlatte und Sand |
+| `js/stationen/spielplatz/S2.js` | der Wagen kommt, Nummer ziehen und warten (`WARTEN`), bestellen (`BESTELLEN`), auf der Bank essen, der Wagen fährt weiter |
+| `js/stationen/spielplatz/S4.js` | wippen, messen, Sandkuchen backen (`SCHUETTEN`), frei bauen (`BAUTEN`), Kuchen verteilen |
+
+Am Eiswagen stehen zwei Spielplatzkinder vor der Gruppe. Die Tafel zählt hoch, während sie ihr Eis bekommen. Der Spieler wählt seine Sorte frei; das ist keine Rechenfrage. Auf der Wippe sitzt der Gast links, der Spieler rechts, und beide Sitze lassen sich antippen. Im Sand passt der kleine Eimer viermal in die Form, der große zweimal.
+
+Was bewusst anders ist als im Verlauf: Der Verkäufer trägt keine Schürze. Wie in Teil 1 heißt es „an vierter Stelle“ statt „der Vierte“. Die Messlatte steht bei der Wippe (N112).
+
+Zum Ausprobieren: `?quer=S2` und `?quer=S4`, mit `&gaeste=1&gast=hase`, mit `&stelle=S2.kugeln&frage=Z12·Vo` oder `&stelle=S4.messlatte` für einen bestimmten Schritt.
+
+![Die Wippe, daneben Messlatte und Sandkasten](bilder/q8/4-wippe.png)

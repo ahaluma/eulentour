@@ -1,6 +1,7 @@
 // Alle Sätze auf dem Spielplatz, nach docs/spielplatz-verlauf.md. Der Name des Spielers steht nur in Fragen und
 // Bitten an ihn. Platzhalter: {name} der Spieler, {Z} und {Y} Zahlen am Satzanfang, {zahl} mitten im Satz, {te} eine Ordnungszahl („dritte“),
-// {ter} „dritter“, {Wer} eine Figur („Der Hase“). r.* gehört zur Rutsche, h.* zum Hüpfkästchen.
+// {ter} „dritter“, {Wer} eine Figur („Der Hase“). r.* gehört zur Rutsche, h.* zum Hüpfkästchen,
+// e.* zum Eiswagen, w.* zu Wippe und Sandkasten. {Sorte} ist eine Eissorte.
 export default {
   'zahl': ['{Z}.'], 'stimmt': ['{name}, stimmt das?'],
 
@@ -52,4 +53,59 @@ export default {
   // ---------- Teil 4: Weitergehen
   'h.weiter.A1': ['Der Stein bleibt hier. Für die anderen.'], 'h.weiter.A2': ['Kommt, wir gehen weiter.'], 'h.weiter.A2Z': ['Kommt, wir gehen zurück zur Brücke.'],
   'h.weiter.B1': ['Meine Beine sind ganz müde.'], 'h.weiter.B2': ['Dann gehen wir langsam weiter.'], 'h.weiter.B2Z': ['Dann gehen wir langsam zurück zur Brücke.'],
+
+  // ---------- S2 Eiswagen, Teil 1: Der Eiswagen kommt
+  'e.ankommen.A1': ['Der Eiswagen ist da!'], 'e.ankommen.A2': ['Es ist so heiß heute.'], 'e.ankommen.A3': ['Dann holen wir uns ein Eis.'],
+  'e.ankommen.B1': ['Schaut, da kommt der Eiswagen.'], 'e.ankommen.B2': ['Ich möchte ein Eis.'], 'e.ankommen.B3': ['Wir gehen hin. Wir ziehen eine Nummer.'],
+
+  // ---------- Teil 2: Nummer ziehen und warten
+  'e.ruft': ['Die {Z}, bitte.'], 'e.danke': ['Danke schön.'],
+  'e.nummer': ['{name}, welche Nummer haben wir?'], 'e.nummerIst': ['Das ist die {Z}.'],
+  'e.sindWir': ['Das sind wir.'], 'e.dran': ['{name}, sind wir dran?'], 'e.wirHaben': ['Wir haben die {Z}. Dran ist die {Y}.'],
+  'e.stelle': ['{name}, an welcher Stelle stehst du in der Reihe?'], 'e.duStelle': ['Du stehst an {ter} Stelle.'], 'e.zaehle': ['Ich zähle von vorne.'],
+
+  // ---------- Teil 3: Bestellen
+  'e.gutenTag': ['Guten Tag. Was darf es sein?'], 'e.fuerJeden': ['Ein Eis für jeden, bitte.'],
+  'e.sorte': ['{name}, welche Sorte möchtest du?'], 'e.gern': ['{Sorte}, gern.'],
+  'e.reichen': ['{name}, reichen die Waffeln für alle?'], 'e.reichenJa': ['Jeder hat eine Waffel.'], 'e.uebrig': ['Eine Waffel bleibt übrig.'],
+  'e.fehlt': ['Eine Waffel fehlt noch.'], 'e.hole': ['Ich hole noch eine.'],
+  'e.habe': ['Ich habe noch {zahl} Kugeln {Sorte}.'], 'e.gleich': ['{name}, gibst du jedem gleich viele?'], 'e.fuerDich': ['Eine für dich.'],
+  'e.jederHat': ['Jetzt hat jeder {zahl}.'], 'e.jederEine': ['Jetzt hat jeder eine.'],
+  'e.fuer': ['{Z} Kugeln für {zahl}.'], 'e.wieViele': ['{name}, wie viele bekommt jeder?'],
+  'e.welche': ['Welche kommt jetzt?'], 'e.naechste': ['{name}, welche Kugel kommt als nächste?'], 'e.muster': ['{A}, {b}, {a}, {b}. Dann kommt {a}.'],
+  'e.schmecken': ['Lasst es euch schmecken.'],
+
+  // ---------- Teil 4: Auf der Bank
+  'e.kalt': ['Mein Eis ist kalt und süß.'], 'e.meins': ['Meins schmeckt nach {Sorte}.'],
+  'e.duMehr': ['Du hast mehr als ich.'], 'e.werMehr': ['{name}, wer hat mehr Kugeln?'], 'e.hierMehr': ['Hier sind es mehr Kugeln.'],
+
+  // ---------- Teil 5: Weitergehen
+  'e.weiter.A1': ['Das Eis war lecker.'], 'e.weiter.A2': ['Kommt, wir gehen weiter.'], 'e.weiter.A2Z': ['Kommt, wir gehen zurück zur Brücke.'],
+  'e.weiter.B1': ['Schaut, der Eiswagen fährt weiter.'], 'e.weiter.B2': ['Wir gehen auch weiter.'], 'e.weiter.B2Z': ['Wir gehen auch. Zurück über die Brücke.'],
+
+  // ---------- S4 Wippe und Sandkasten, Teil 1: Ankommen
+  'w.ankommen.A1': ['Die Wippe ist frei.'], 'w.ankommen.A2': ['Ich setze mich auf diese Seite.'],
+  'w.ankommen.B1': ['Wollen wir wippen?'], 'w.ankommen.B2': ['Ja. Ich nehme den anderen Sitz.'],
+
+  // ---------- Teil 2: Wippen
+  'w.welche': ['{name}, welche Seite geht hinunter?'], 'w.wer': ['{name}, wer ist schwerer?'], 'w.unten': ['Wer unten sitzt, ist schwerer.'],
+  'w.ichSchwerer': ['Ich bin schwerer als du.'], 'w.soNicht': ['So geht es nicht auf und ab.'], 'w.dazu': ['Ich setze mich dazu.'], 'w.jetzt': ['Jetzt wippt es.'],
+
+  // ---------- Die Messlatte
+  'w.gross': ['Bin ich groß genug für die große Rutsche?'], 'w.strich': ['{name}, reicht der Kopf bis an den Strich?'],
+  'w.reicht': ['Der Kopf reicht bis an den Strich.'], 'w.reichtNicht': ['Bis zum Strich fehlt noch ein Stück.'],
+
+  // ---------- Teil 3: Im Sand
+  'w.backen': ['Wir backen einen Sandkuchen.'], 'w.voll': ['Die Form muss voll werden.'],
+  'w.eimer': ['{name}, mit welchem Eimer geht es schneller?'], 'w.mal': ['{Z} Mal. Die Form ist voll.'],
+  'w.wieOft': ['{name}, wie oft muss der kleine Eimer schütten?'], 'w.jetztKlein': ['Jetzt nehme ich den kleinen Eimer.'],
+  'w.bauen': ['{name}, was möchtest du im Sand bauen?'], 'w.schoen': ['Das ist schön geworden.'],
+
+  // ---------- Teil 4: Kuchen verteilen
+  'w.jederGleich': ['Jetzt hat jeder gleich viele.'], 'w.duHast': ['Du hast {zahl}.'], 'w.ichHabe': ['Und du hast {zahl}.'], 'w.schiebe': ['Ich schiebe einen hinüber.'],
+  'w.fuerDich': ['Einer für dich. Einer für mich.'], 'w.nichtEssen': ['Die essen wir aber nur zum Spaß.'],
+
+  // ---------- Teil 5: Weitergehen
+  'w.weiter.A1': ['Ich habe Sand in den Schuhen.'], 'w.weiter.A2': ['Klopft euch ab. Dann gehen wir weiter.'], 'w.weiter.A2Z': ['Klopft euch ab. Dann gehen wir zurück.'],
+  'w.weiter.B1': ['Die Kuchen bleiben hier stehen.'], 'w.weiter.B2': ['Vielleicht freut sich jemand darüber. Kommt weiter.'], 'w.weiter.B2Z': ['Vielleicht freut sich jemand darüber. Zurück zur Brücke.'],
 };

@@ -2,7 +2,7 @@
 // des Spiels ab. Mit Netz kommt jede Datei frisch vom Server und der Vorrat wird
 // dabei erneuert. Ohne Netz, oder wenn das Netz zu lange braucht, kommt sie aus
 // dem Vorrat. Ein Test prüft, dass die Liste vollständig ist.
-const VORRAT = 'eulentour-18';
+const VORRAT = 'eulentour-19';
 const GEDULD = 3000; // so lange wartet das Spiel auf das Netz
 const DATEIEN = [
   './',
@@ -92,7 +92,7 @@ const DATEIEN = [
   'js/quer/kulissen/kreuzung.js', 'js/quer/tageslauf.js', 'js/stationen/kreuzung/saetze.js', 'js/stationen/kreuzung/szenen.js', 'js/stationen/kreuzung/K1.js', 'js/stationen/kreuzung/wegweiser.js',
   'js/quer/teichdinge.js', 'js/quer/tiere.js', 'js/quer/kulissen/teich.js', 'js/stationen/teich/saetze.js', 'js/stationen/teich/szene.js', 'js/stationen/teich/enten.js', 'js/stationen/teich/ereignisse.js', 'js/stationen/teich/T1.js', 'js/stationen/teich/T2.js',
   'js/quer/bachdinge.js', 'js/quer/kulissen/bach.js', 'js/stationen/bach/saetze.js', 'js/stationen/bach/szene.js', 'js/stationen/bach/boden.js', 'js/stationen/bach/gelaender.js', 'js/stationen/bach/treppe.js', 'js/stationen/bach/W1.js',
-  'js/quer/spielplatzdinge.js', 'js/quer/kulissen/spielplatz.js', 'js/stationen/spielplatz/saetze.js', 'js/stationen/spielplatz/szene.js', 'js/stationen/spielplatz/S1.js', 'js/stationen/spielplatz/S3.js',
+  'js/quer/spielplatzdinge.js', 'js/quer/kulissen/spielplatz.js', 'js/stationen/spielplatz/saetze.js', 'js/stationen/spielplatz/szene.js', 'js/stationen/spielplatz/S1.js', 'js/stationen/spielplatz/S3.js', 'js/stationen/spielplatz/S2.js', 'js/stationen/spielplatz/S4.js',
   'js/stationen/picknick/gespraech.js', 'js/stationen/picknick/teile/fragen.js', 'js/stationen/picknick/teile/verteilen.js', 'js/stationen/picknick/teile/reden.js',
 ];
 

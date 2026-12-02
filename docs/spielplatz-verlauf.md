@@ -324,7 +324,7 @@ Alle klopfen sich den Sand ab. Der Gast legt Eimer und Schaufel zurück in den S
 | S4 | `S4.eimer` | Mit verschieden großen Eimern messen |
 | S4 | `S4.kuchen` | Gerechtes Teilen prüfen |
 
-Die Messlatte steht im Inhalt bei S4. Ich würde sie an die Rutsche legen (S1), weil sie dort wirklich hängt.
+Die Messlatte steht im Inhalt bei S4. Ich würde sie an die Rutsche legen (S1), weil sie dort wirklich hängt. **Gebaut:** Sie steht neben der Wippe und wird bei S4 gemessen, damit der Schritt `S4.messlatte` dort zählt, wo der Inhalt ihn führt.
 
 ## 7. Entschieden am 2. Dezember
 

@@ -1,6 +1,6 @@
 // Ein ganzer Tag im Neubau (docs/neubau.md, Abschnitt 8 und Paket Q5): Die Regeln aus js/tag.js treiben ihn,
 // die Kreuzung und die gebauten Stationen geben ihm das Bild. Gebaut sind die Kreuzung mit K1, das
-// Picknick, der Teich, die Brücke über den Bach und vom Spielplatz Rutsche und Hüpfkästchen.
+// Picknick, der Teich, die Brücke über den Bach und der Spielplatz.
 import { beginneTag, angefangen, spieleTag } from '../tag.js';
 import { gaesteFuer, gaesteNeubau } from '../tageszustand.js';
 import { spieleVorhaben } from '../skript/ablauf.js';
@@ -11,6 +11,8 @@ import graben, { SKRIPT as T2_SKRIPT } from '../stationen/teich/T2.js';
 import bruecke, { heil, zurueck, SKRIPT as W1_SKRIPT } from '../stationen/bach/W1.js';
 import rutsche, { SKRIPT as S1_SKRIPT } from '../stationen/spielplatz/S1.js';
 import huepfen, { SKRIPT as S3_SKRIPT } from '../stationen/spielplatz/S3.js';
+import eiswagen, { SKRIPT as S2_SKRIPT } from '../stationen/spielplatz/S2.js';
+import wippe, { SKRIPT as S4_SKRIPT } from '../stationen/spielplatz/S4.js';
 import { Wegweiser } from '../stationen/kreuzung/wegweiser.js';
 
 // Die Besuche am Teich nach ihrem Verlauf (docs/teich-verlauf.md).
@@ -18,7 +20,7 @@ export const TEICH = { T1: { rahmen: enten, skript: T1_SKRIPT }, T2: { rahmen: g
 // Die Brücke über den Bach (docs/bach-verlauf.md). Sie liegt auf dem Weg zum Spielplatz, hin und zurück.
 export const BACH = { W1: { rahmen: bruecke, skript: W1_SKRIPT } };
 // Der Spielplatz (docs/spielplatz-verlauf.md): Je Besuch gibt es zwei bis drei Vorhaben nacheinander.
-export const SPIELPLATZ = { S1: { rahmen: rutsche, skript: S1_SKRIPT }, S3: { rahmen: huepfen, skript: S3_SKRIPT } };
+export const SPIELPLATZ = { S1: { rahmen: rutsche, skript: S1_SKRIPT }, S2: { rahmen: eiswagen, skript: S2_SKRIPT }, S3: { rahmen: huepfen, skript: S3_SKRIPT }, S4: { rahmen: wippe, skript: S4_SKRIPT } };
 export const JE_BESUCH = { spielplatz: [2, 3] };
 export const GEBAUT_TAG = new Set(['K1', PK.id, ...Object.keys(TEICH), ...Object.keys(BACH), ...Object.keys(SPIELPLATZ)]);
 // An einem von vier Tagen kommt kein Gast mit.

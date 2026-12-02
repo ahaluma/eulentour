@@ -11,10 +11,13 @@ import { besetze, WAHL } from '../js/besetzung.js';
 import saetze from '../js/stationen/spielplatz/saetze.js';
 import { EREIGNISSE } from '../js/stationen/spielplatz/S1.js';
 import { FRAGEN, ENDE, wuerfe } from '../js/stationen/spielplatz/S3.js';
+import { WARTEN, BESTELLEN, verkaeufer } from '../js/stationen/spielplatz/S2.js';
+import { BAUTEN, SCHUETTEN, grossGenug } from '../js/stationen/spielplatz/S4.js';
+import { schwerer, GROESSE } from '../js/besetzung.js';
 import { zurueck } from '../js/stationen/bach/W1.js';
 import { FRAGEN_MAX } from '../js/stationen/spielplatz/szene.js';
 import { SPIELPLATZ, BACH, GEBAUT_TAG, JE_BESUCH, spieleTagQuer, tagFuerNeubau } from '../js/quer/tageslauf.js';
-import { spielplatzstelle, ort, RUTSCHE, BAHN, SCHLANGE_MAX, WEIT_MAX } from '../js/quer/kulissen/spielplatz.js';
+import { spielplatzstelle, ort, RUTSCHE, BAHN, SCHLANGE_MAX, WEIT_MAX, WIPPE, EISWAGEN } from '../js/quer/kulissen/spielplatz.js';
 import { feldSeite, Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzung.js';
 import { MASS } from '../js/quer/spielplatzdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
@@ -28,6 +31,7 @@ const ZAHLWORT = /\b(eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\b/iu
 const zufaellig = (saat) => { const z = zufallMit(saat + 99); return (m, a) => {
   if (m === 'karten' || m === 'tippe') { const w = a[0][Math.floor(z() * a[0].length)]; return w && typeof w === 'object' && 'wert' in w ? w.wert : w; }
   if (m === 'daumen') return z() < 0.5;
+  if (m === 'ziehe') return z() < 0.2 ? null : { ding: a[0][Math.floor(z() * a[0].length)], ziel: a[1][Math.floor(z() * a[1].length)], ort: null };
   return true;
 }; };
 const stumm = () => null;
@@ -251,6 +255,110 @@ test('S3: Jede Frage passt zu dem, was man sieht', async () => {
   }
 });
 
+// ---------- S2 Eiswagen
+
+test('S2 und S4: Die Orte liegen im Bild, der Verkäufer steht hinter der Theke, der Strich zwischen Katze und Eichhörnchen', () => {
+  const drin = (b, o) => { const p = ort(o, b); assert.ok(p, o); assert.ok(p.x - p.rx >= 0 && p.x + p.rx <= BREITE * Q && p.y + p.ry <= (HOEHE - LEISTE) * Q + 1 && p.y - p.ry >= 0, `${o}: ${JSON.stringify(p)}`); return p; };
+  const e = { L: spielplatzstelle('hase', { form: 'eis' }).LAYOUT };
+  for (let i = 0; i < 5; i += 1) drin(e, `schlange:${i}`);
+  for (let i = 0; i < 6; i += 1) drin(e, `theke:${i}`);
+  for (let i = 0; i < 4; i += 1) drin(e, `halter:${i}`);
+  for (const o of ['sorte:0', 'sorte:2', 'tafel', 'rolle', 'bank:0', 'bank:2', 'muell', 'hinter', 'weg:0']) drin(e, o);
+  assert.ok(ort('hinter', e).y < EISWAGEN.y * Q && ort('hinter', e).x > ort('schlange:0', e).x, 'der Verkäufer steht hinter dem Wagen, die Schlange links davor');
+  assert.ok(ort('halter:3', e).x < ort('sorte:0', e).x, 'Waffeln und Sorten überdecken sich nicht');
+  const w = { L: spielplatzstelle('hase', { form: 'wippe' }).LAYOUT };
+  for (const s of [0, 1]) for (const o of [`ws:${s}:unten`, `ws:${s}:oben`, `ws:${s}:mitte`, `wd:${s}:oben`, `wt:${s}`, `sand:${s}`, `eimer:${s}`, `teil:${s}:3`]) drin(w, o);
+  for (let i = 0; i < 6; i += 1) drin(w, `rand:${i}`);
+  for (const o of ['latte', 'strich', 'an:latte', 'an:sand', 'form', 'ueber:form', 'haufen', 'bau', 'schaufel', 'wahl:0', 'wahl:2']) drin(w, o);
+  assert.ok(ort('ws:0:unten', w).y > ort('ws:0:mitte', w).y && ort('ws:0:mitte', w).y > ort('ws:0:oben', w).y);
+  assert.deepEqual(GROESSE.filter(grossGenug), ['baer', 'dino', 'fuchs', 'hase', 'katze']);
+  for (const form of ['eis', 'wippe']) { const k = spielplatzstelle(null, { form }); assert.ok(k.male(k.LAYOUT).welt.length > 1500); }
+});
+
+test('S2 läuft mit jeder Frage durch; am Ende ist alles Eis gegessen und der Wagen fort', async () => {
+  for (const warten of WARTEN) for (const bestellen of BESTELLEN) for (let saat = 1; saat <= 12; saat += 1) {
+    const gast = saat % 4 ? ['baer', 'igel', 'maus', 'katze'][saat % 4] : null;
+    const { r, b, t, txt } = await besuch('S2', { saat, kind: saat % 2 ? 'alle' : [], gast, antwort: saat % 5 === 1 ? stumm : zufaellig(saat), lage: { warten, bestellen, folgt: saat % 2 === 0 } });
+    const hier = `${warten} ${bestellen} ${saat}`;
+    assert.equal(r.ende, 'fertig', hier);
+    // Der Bär verkauft, wenn er nicht schon Gast ist; er steht nie zugleich in der Schlange.
+    assert.equal(t.V, gast === 'baer' ? 'igel' : 'baer');
+    assert.ok(!t.kinder.includes(t.V) && !t.kinder.includes(gast) && t.kinder.length === 2);
+    // Die Nummern laufen der Reihe nach, unsere ist die dritte.
+    const ruft = txt.filter((s) => /^Die \p{L}+, bitte\.$/u.test(s));
+    assert.equal(ruft.length, 3, hier);
+    assert.equal(t.nr, t.unsere);
+    // Jeder aus der Gruppe hatte gleich viele Kugeln, die Eule auch.
+    assert.equal(b.dinge.filter((d) => ['eis', 'kugel', 'serviette', 'zettel', 'tafel', 'sorte'].includes(d.art) && !t.kinder.includes(d.traeger)).length, 0, `${hier}: ${b.dinge.map((d) => d.art)}`);
+    assert.equal(b.rufe('packe').filter((a) => a[1] === 'muell').length, gast ? 3 : 2);
+    assert.equal(b.dinge.find((d) => d.art.startsWith('eiswagen')).ort, 'wagen:aus');
+    assert.equal(b.wo[t.V], 'hinter:aus');
+    assert.equal(b.wo[S], saat % 2 === 0 ? 'rechts' : 'links');
+    assert.ok(t.gefragt <= FRAGEN_MAX, hier);
+    for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
+    for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
+    if (warten === 'dran') assert.ok(txt.some((s) => /^Wir haben die \p{L}+\. Dran ist die \p{L}+\.$/u.test(s)), hier);
+    if (bestellen === 'waffel') assert.ok(txt.includes('Mia, reichen die Waffeln für alle?') && txt.some((s) => ['Jeder hat eine Waffel.', 'Eine Waffel bleibt übrig.', 'Eine Waffel fehlt noch.'].includes(s)), hier);
+    if (bestellen === 'verteilen' || bestellen === 'vorhersagen') assert.ok(txt.some((s) => /^Jetzt hat jeder (eine|zwei)\.$/.test(s)), hier);
+    if (bestellen === 'stapel') assert.ok(txt.includes('Mia, welche Kugel kommt als nächste?'), hier);
+  }
+  besetze('baer');
+  assert.equal(verkaeufer('igel'), 'fuchs');
+  assert.equal(verkaeufer(null), 'igel');
+  besetze('dino');
+});
+
+test('S2: Wer jedem zwei Kugeln gibt, verteilt gerecht; sonst verteilt der Verkäufer reihum', async () => {
+  // Gerecht: reihum auf die Waffeln.
+  let n = 0;
+  const gerecht = await besuch('S2', { saat: 3, kind: ['kugeln'], frage: { kugeln: 'Z12·Ma' }, lage: { warten: 'ohne', bestellen: 'verteilen' }, antwort: (m, a) => (m === 'ziehe' ? { ding: a[0][0], ziel: a[1][(n += 1) % a[1].length], ort: null } : null) });
+  assert.deepEqual(gerecht.t.esser.length, 3);
+  assert.equal(gerecht.txt.filter((s) => s === 'Eine für dich.').length, 0, 'der Verkäufer muss nicht nachhelfen');
+  assert.ok(gerecht.txt.includes('Jetzt hat jeder zwei.'));
+  // Alles auf eine Waffel: Der Verkäufer verteilt neu.
+  const schief = await besuch('S2', { saat: 3, kind: ['kugeln'], frage: { kugeln: 'Z12·Ma' }, lage: { warten: 'ohne', bestellen: 'verteilen' }, antwort: (m, a) => (m === 'ziehe' ? { ding: a[0][0], ziel: a[1][0], ort: null } : null) });
+  assert.equal(schief.txt.filter((s) => s === 'Eine für dich.').length, 3);
+  assert.ok(schief.txt.includes('Jetzt hat jeder zwei.'));
+});
+
+// ---------- S4 Wippe und Sandkasten
+
+test('S4 läuft mit jedem Paar durch: Die Wippe folgt dem Gewicht, die Messlatte der Größe', async () => {
+  let n = 0;
+  for (const ich of WAHL) for (const gast of WAHL.filter((x) => x !== ich)) {
+    besetze(ich);
+    n += 1;
+    const wippenFrage = ['Er', 'Vo', 'Pr'][n % 3], sandFrage = ['eimer', 'wieOft', 'ohne'][n % 3];
+    const { r, b, t, txt } = await besuch('S4', { saat: n, kind: n % 4 ? 'alle' : [], gast, antwort: n % 5 === 1 ? stumm : zufaellig(n), lage: { wippenFrage, sandFrage, folgt: n % 2 === 0 } });
+    const hier = `${ich} mit ${gast}`;
+    assert.equal(r.ende, 'fertig', hier);
+    // Unten sitzt, wer schwerer ist: der Gast links (1), der Spieler rechts (2).
+    const kippt = b.rufe('wandle').filter((a) => a[1] === 'wippe').map((a) => a[2].i);
+    assert.equal(kippt[0], 1, 'der Gast setzt sich zuerst, seine Seite geht hinunter');
+    assert.equal(kippt[1], schwerer(S, gast) ? 2 : 1, hier);
+    assert.equal(kippt.at(-1), 0, 'am Ende steht die Wippe waagrecht');
+    assert.ok(kippt.length >= 7, 'es wippt ein paar Mal auf und ab');
+    // Die Eule setzt sich auf die leichte Seite.
+    assert.ok(b.rufe('fliegeZu').some((a) => a[1] === `wd:${schwerer(S, gast) ? 0 : 1}:oben`), hier);
+    if (wippenFrage === 'Pr') assert.ok(txt.includes('Ich bin schwerer als du.') && txt.includes('Mia, stimmt das?'));
+    if (n % 4 && txt.includes('Mia, reicht der Kopf bis an den Strich?')) assert.ok(txt.includes(grossGenug(gast) ? 'Der Kopf reicht bis an den Strich.' : 'Bis zum Strich fehlt noch ein Stück.'), hier);
+    // Im Sand: Der kleine Eimer schüttet viermal, der große zweimal. Am Ende hat jeder gleich viele Kuchen.
+    if (sandFrage === 'wieOft') assert.ok(txt.includes('Zwei Mal. Die Form ist voll.') && txt.includes('Vier Mal. Die Form ist voll.'), hier);
+    assert.equal(b.dinge.filter((d) => d.art === 'sandkuchen' && String(d.ort).startsWith('teil:')).length, t.n);
+    assert.deepEqual(t.verteilt, [t.n / 2, t.n / 2]);
+    for (const [art, o] of [['form', 'form'], ['schaufel', 'schaufel']]) assert.equal(b.dinge.find((d) => d.art === art).ort, o);
+    assert.deepEqual(b.dinge.filter((d) => d.art === 'eimer').map((d) => d.ort), ['eimer:0', 'eimer:1']);
+    assert.equal(b.dinge.filter((d) => BAUTEN.includes(d.art) && d.ort === 'bau').length, 1);
+    assert.ok(t.gefragt <= FRAGEN_MAX + 1, `${hier}: ${t.gefragt}`);
+    for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
+    for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
+    assert.equal(b.wo[S], n % 2 === 0 ? 'rechts' : 'links');
+  }
+  besetze('dino');
+  assert.deepEqual(SCHUETTEN, [4, 2]);
+  await assert.rejects(besuch('S4', { gast: null }), /braucht es einen Gast/);
+});
+
 // ---------- Der Tag
 
 test('Der Rückweg über die Brücke: Alle kommen von rechts und gehen nach links hinaus', async () => {
@@ -267,11 +375,12 @@ test('Der Rückweg über die Brücke: Alle kommen von rechts und gehen nach link
   assert.deepEqual(text(b), ['Da ist wieder die Brücke.', 'Dahinter liegt die Wiese.']);
 });
 
-test('Ein Tag mit Spielplatz: über die Brücke hin, zwei Geräte nacheinander, über die Brücke zurück', async () => {
+test('Ein Tag mit Spielplatz: über die Brücke hin, zwei bis drei Geräte nacheinander, über die Brücke zurück', async () => {
   assert.deepEqual(JE_BESUCH.spielplatz, [2, 3]);
-  for (const v of ['S1', 'S3', 'W1']) assert.ok(GEBAUT_TAG.has(v));
+  for (const v of ['S1', 'S2', 'S3', 'S4', 'W1']) assert.ok(GEBAUT_TAG.has(v));
   let mitBruecke = 0, heil = 0;
-  for (let saat = 1; saat <= 24; saat += 1) {
+  const geraete = {};
+  for (let saat = 1; saat <= 40; saat += 1) {
     const ich = WAHL[saat % WAHL.length];
     besetze(ich);
     const stand = L.leererStand('Mia', { alter: 6, tier: ich }), z = zufallMit(saat + 7);
@@ -294,21 +403,24 @@ test('Ein Tag mit Spielplatz: über die Brücke hin, zwei Geräte nacheinander, 
     const ende = await spieleTagQuer({ inhalt, stand, buehne: b, minuten: 10, jetzt: () => (t += 500), zufall: zufallMit(saat) });
     assert.ok(['muede', 'heim'].includes(ende), `Saat ${saat}: ${ende}`);
     const d = stand.tag, txt = text(b);
-    if (!d.gespielt.includes('S1') && !d.gespielt.includes('S3')) continue;
-    // Beide Geräte am selben Besuch, direkt nacheinander.
-    const i = stationen.findIndex((s) => s.startsWith('spielplatz'));
-    assert.ok(d.gespielt.includes('S1') && d.gespielt.includes('S3'), `Saat ${saat}: ${d.gespielt}`);
-    assert.deepEqual(stationen.slice(i, i + 2).sort(), ['spielplatz:huepfen', 'spielplatz:rutsche']);
+    if (!d.gespielt.some((v) => v.startsWith('S'))) continue;
+    // Zwei oder drei der vier Geräte am selben Besuch, direkt nacheinander. Ohne Gast wirft S4 einen Fehler, der Tag wählt es dann nicht.
+    const i = stationen.findIndex((s) => s.startsWith('spielplatz')), dort = d.gespielt.filter((v) => v.startsWith('S'));
+    let n = 0;
+    while (stationen[i + n]?.startsWith('spielplatz')) n += 1;
+    assert.ok(n >= 2 && n <= 3 && new Set(stationen.slice(i, i + n)).size === n, `Saat ${saat}: ${stationen}`);
+    for (const v of dort) geraete[v] = (geraete[v] ?? 0) + 1;
     // Davor und danach liegt der Bach. Wurde die Brücke repariert, zählt W1 zum Tag, sonst nicht.
     assert.equal(stationen[i - 1], 'bach', `Saat ${saat}: ${stationen}`);
-    assert.equal(stationen[i + 2], 'bach', `Saat ${saat}: ${stationen}`);
+    assert.equal(stationen[i + n], 'bach', `Saat ${saat}: ${stationen}`);
     assert.ok(txt.includes('Da ist wieder die Brücke.'));
     if (d.gespielt.includes('W1')) mitBruecke += 1; else { heil += 1; assert.ok(txt.includes('Die Brücke ist noch heil.') || txt.includes('Kommt, über die Brücke.')); }
     // Nach dem ersten Gerät geht es weiter, nach dem zweiten zurück zur Brücke.
-    assert.ok(txt.some((s) => ['Kommt, wir gehen weiter.', 'Ja. Wir gehen weiter.', 'Dann gehen wir langsam weiter.'].includes(s)), `Saat ${saat}`);
-    assert.equal(txt.filter((s) => s.endsWith('zurück zur Brücke.')).length, d.besucht.filter((p) => p === 'spielplatz').length, `Saat ${saat}`);
+    assert.ok(txt.some((s) => /weiter\.$/.test(s) && s !== 'Schaut, der Eiswagen fährt weiter.'), `Saat ${saat}`);
+    assert.equal(txt.filter((s) => /(zurück zur Brücke|Zurück über die Brücke|Zurück zur Brücke|gehen wir zurück)\.$/.test(s)).length, d.besucht.filter((p) => p === 'spielplatz').length, `Saat ${saat}`);
   }
   besetze('dino');
   assert.ok(mitBruecke + heil >= 12, `${mitBruecke} + ${heil}`);
   assert.ok(mitBruecke >= 1 && heil >= 1, `repariert ${mitBruecke}, heil ${heil}`);
+  assert.deepEqual(Object.keys(geraete).sort(), ['S1', 'S2', 'S3', 'S4'], JSON.stringify(geraete));
 });
