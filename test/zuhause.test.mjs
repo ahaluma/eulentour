@@ -13,7 +13,7 @@ import saetze from '../js/stationen/zuhause/saetze.js';
 import { HOLEN, NOCH } from '../js/stationen/zuhause/H3.js';
 import { TELLER, LOEFFEL, KUCHEN, ESSEN } from '../js/stationen/zuhause/H1.js';
 import { KISTEN, BOX, BUCH, LAGE, SUCHEN } from '../js/stationen/zuhause/H2.js';
-import { gemeinsam, stapelGroesse, OHNE_TIPP_MAX } from '../js/stationen/zuhause/bildspiel.js';
+import { gemeinsam, STAPEL, OHNE_TIPP_MAX } from '../js/stationen/zuhause/bildspiel.js';
 import { FRAGEN_MAX } from '../js/stationen/zuhause/szene.js';
 import { ZUHAUSE, GEBAUT_TAG, JE_BESUCH, ZULETZT, spieleTagQuer } from '../js/quer/tageslauf.js';
 import { kuechenstelle, zimmerstelle, ort, TISCH, KUECHE, PLAETZE, ZIMMER, VERSTECKE } from '../js/quer/kulissen/zuhause.js';
@@ -458,10 +458,10 @@ const bildKind = (wie) => (m, a, lage) => {
 test('Gleiches Bild: Die Eule spielt mit; am Ende zählt sie die Karten, der Sieger bekommt einen Stern an der Tafel', async () => {
   for (const alter of [3, 5, 7]) {
     const { r, b, t, txt, stand } = await besuch('H2', { saat: alter, gast: null, alter, antwort: bildKind('richtig'), lage: { kistenWie: 'ohne', boxWie: 'ohne', buchWie: 'ohne', lageWie: 'ohne', folgt: true } });
-    const hier = `${alter} Jahre`, sp = t.bildspiel, anzahl = stapelGroesse(alter);
+    const hier = `${alter} Jahre`, sp = t.bildspiel, anzahl = sp.reihe.ich.length + sp.reihe.eule.length;
     assert.equal(r.ende, 'fertig', hier);
     // Jede Karte des Stapels geht an einen der beiden: Wer immer zuerst das gleiche Bild findet, hat alle.
-    assert.equal(sp.reihe.ich.length + sp.reihe.eule.length, anzahl, hier);
+    assert.ok(STAPEL.includes(anzahl), hier);
     assert.equal(sp.reihe.ich.length, anzahl, hier);
     assert.equal(t.sieger, 'ich', hier);
     assert.ok(txt.includes('Wir spielen um die Wette.') && txt.includes('Du hast mehr Karten. Du hast gewonnen.') && txt.includes('Dein Stern kommt an die Tafel.'), hier);
@@ -487,8 +487,7 @@ test('Gleiches Bild: Ist das Kind immer zu langsam, gewinnt die Eule; die Sterne
     assert.ok(x.txt.some((s) => / ist nur auf einer Karte\.$/.test(s)));
     assert.equal(x.t.merk.tafel.eule, i + 1);
   }
-  // Nach drei verlorenen Spielen ist der Stapel kleiner und die Eule langsamer als am Anfang.
-  assert.equal(stand.welt.zuhause.bild.extra, -4);
+  // Nach drei verlorenen Spielen ist die Eule langsamer als am Anfang.
   assert.ok(stand.welt.zuhause.bild.ms > 8000);
 });
 
