@@ -3,7 +3,7 @@
 // Klasse (klasse: 1, docs/faehigkeiten.md Abschnitt E) steht für sich, weil er nur über seine Vorstufen
 // freigeschaltet wird.
 import { schluessel, istGemeistert, istOffen, merktSelbst } from './lernstand.js';
-import { stufeZahl } from './schaetzung.js';
+import { stufeZahl, unsichereWoerter } from './schaetzung.js';
 
 export const BEREICH_NAME = { zahl: 'Zahlen und Mengen', muster: 'Muster', raum: 'Raum und Formen', groessen: 'Größen und Messen' };
 export const ERSTKLASSE_NAME = 'Stoff der ersten Klasse';
@@ -112,5 +112,9 @@ export function lernstandHtml(inhalt, stand, name) {
   const selbst = u.merktSelbst
     ? `<p class="leise">${u.merktSelbst === 1 ? 'Einmal' : `${u.merktSelbst}-mal`} hat ${name} selbst gemerkt, dass eine Antwort nicht stimmte, und sie verbessert.</p>`
     : '';
-  return `<div class="lernstand">${vorne}${u.bereiche.map(bereich).join('')}${erstklasse}${selbst}</div>`;
+  const woerter = unsichereWoerter(stand);
+  const begriffe = woerter.length
+    ? `<p class="leise">Diese Wörter versteht ${name} noch nicht ganz sicher: ${woerter.map((w) => `„${w}“`).join(', ')}. Im Alltag helfen sie beim Rechnen, etwa beim Tischdecken oder Aufräumen.</p>`
+    : '';
+  return `<div class="lernstand">${vorne}${u.bereiche.map(bereich).join('')}${erstklasse}${selbst}${begriffe}</div>`;
 }
