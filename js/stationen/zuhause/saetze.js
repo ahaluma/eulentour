@@ -73,6 +73,10 @@ export default {
   // Teil 3: Aufschlagen und rühren
   'b.wer': ['{name}, wer schlägt die Eier auf?'], 'b.ich': ['Ich schlage sie auf.'],
   'b.zweiDrin': ['Zwei sind schon drin.'], 'b.liegenNoch': ['{name}, wie viele Eier liegen noch da?'], 'b.liegen': ['Da liegen noch {zahl}.'], 'b.liegt1': ['Da liegt noch eins.'],
+  // Dazutun und Wegnehmen selbst machen (docs/plusminus-verlauf.md).
+  'b.hierSind': ['Hier sind {zahl} Eier.'], 'b.holstDazu': ['{name}, holst du Eier dazu, bis es {zahl} sind?'],
+  'b.legstBis': ['{name}, legst du Eier hinein, bis noch {zahl} liegen?'], 'b.legstBis1': ['{name}, legst du Eier hinein, bis noch eins liegt?'],
+  'b.ichLege': ['Ich lege noch welche hinein.'],
   'b.alleDrin': ['Alle Eier sind drin.'], 'b.ruehren1': ['Darf ich rühren?'], 'b.ruehren2': ['Ja. Ich halte die Schüssel fest.'], 'b.ruehren3': ['Der Teig ist schön glatt.'],
   // Teil 4: In den Ofen
   'b.ofen1': ['Der Kuchen muss jetzt backen. Das dauert eine Weile.'], 'b.ofen2': ['Wir räumen solange auf.'], 'b.ofen3': ['Es riecht schon gut.'], 'b.ofen4': ['Die Uhr klingelt. Der Kuchen ist fertig.'],
@@ -100,6 +104,7 @@ export default {
   'ze.nehme': ['Ich nehme {zahl} aus diesem Karton.'], 'ze.und': ['Und {zahl} aus dem anderen.'], 'ze.zurueck': ['Ich lege sie zurück.'],
   'ze.anders': ['{name}, holst du {zahl} Eier anders aus den zwei Kartons?'], 'ze.sind': ['{Z} und {zahl} sind zusammen {summe}.'],
   'ze.ausBeiden': ['Ich hole Eier aus beiden Kartons.'], 'ze.zusammen': ['{name}, wie viele Eier sind es zusammen?'], 'ze.anderen': ['{name}, wie viele nehmen wir aus dem anderen?'],
+  'ze.andersherum': ['Jetzt machen wir es andersherum.'], 'ze.dann': ['{name}, wie viele Eier sind es dann zusammen?'], 'ze.gleich': ['Wieder gleich viele. Egal, womit wir anfangen.'],
   'ze.meint': ['{Z} und {zahl} sind {summe}.'], 'ze.zuViel': ['Eines ist zu viel. Ich lege es zurück.'],
   // Saft zum Essen: Inhalt vergleichen.
   'sa.durst': ['Ich habe Durst.'], 'sa.hier': ['Hier ist Saft.'], 'sa.mehr': ['{name}, in welchem Glas ist mehr Saft?'], 'sa.hoeher': ['Hier steht der Saft höher. Hier ist mehr.'],

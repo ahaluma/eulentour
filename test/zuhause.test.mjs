@@ -37,9 +37,9 @@ const zufaellig = (saat) => { const z = zufallMit(saat + 99); return (m, a) => {
 const stumm = () => null;
 
 // Ein Besuch. kind: die Schritte des Spielers (ohne Vorsilbe) oder 'alle'. frage: { schritt: 'Z5·An' }.
-async function besuch(id, { saat = 1, kind = [], antwort = stumm, gast = 'hase', raum = 5, frage = {}, lage: fest = {} } = {}) {
-  const stand = L.leererStand('Mia', { alter: 6 });
-  nachAlter(inhalt, stand, 6);
+async function besuch(id, { saat = 1, kind = [], antwort = stumm, gast = 'hase', raum = 5, frage = {}, lage: fest = {}, alter = 6 } = {}) {
+  const stand = L.leererStand('Mia', { alter });
+  nachAlter(inhalt, stand, alter);
   let lage;
   const rahmen = ZUHAUSE[id].rahmen, vorhaben = inhalt.vorhaben[id], b = attrappeQuer(Array.from({ length: 300 }, () => (m, a) => antwort(m, a, lage)));
   // 'alle' meint die Schritte ohne den Stoff der ersten Klasse; den prüft test/erstklasse.test.mjs.
@@ -182,9 +182,29 @@ test('H3 Zerlegen: Die Eier kommen aus zwei Kartons; am Ende liegen genau so vie
     for (const s of x.txt) { const m = /^(\p{L}+) und (\p{L}+) sind zusammen (\p{L}+)\.$/u.exec(s); if (m) assert.equal(wort(m[1]) + wort(m[2]), wort(m[3]), `${hier}: ${s}`); }
     assert.ok(lagen || saat % 6 === 1);
   }
-  // Ohne Vorgabe richtet sich die Fassung nach der geplanten Frage.
-  const x = await besuch('H3', { saat: 2, kind: ['zerlegen'], frage: { zerlegen: 'Z14·Vo' }, lage: { folgt: true } });
-  assert.equal(x.t.zerlegen, 'vorhersagen');
+  // Ohne Vorgabe richtet sich die Fassung nach der geplanten Frage; Vorhersagen ist mal „der andere Teil“, mal „andersherum“.
+  const fassungen = new Set();
+  for (let saat = 1; saat <= 12; saat += 1) {
+    const x = await besuch('H3', { saat, kind: ['zerlegen'], frage: { zerlegen: 'Z14·Vo' }, lage: { folgt: true } });
+    fassungen.add(x.t.zerlegen);
+  }
+  assert.deepEqual([...fassungen].sort(), ['tauschen', 'vorhersagen']);
+  // Tauschen: erst a und c, dann c und a. Beide Male sind es gleich viele, und die Teile sind verschieden.
+  for (let saat = 1; saat <= 10; saat += 1) for (const wahl of ['richtig', 'falsch', null]) {
+    const x = await besuch('H3', { saat, raum: saat % 3 ? 10 : 5, kind: ['zerlegen'], alter: 7, antwort: (m, a, lage) => (m === 'karten' ? (wahl === 'richtig' ? lage.t.n : wahl ? lage.t.n + 1 : null) : null), lage: { zerlegen: 'tauschen', folgt: true } });
+    const t = x.t, hier = `${saat} ${wahl}`;
+    assert.equal(x.r.ende, 'fertig', hier);
+    const wort = (w) => ['eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben'].indexOf(w.toLowerCase()) + 1;
+    const teile = x.txt.map((s) => /^(\p{L}+) und (\p{L}+) sind zusammen (\p{L}+)\.$/u.exec(s)).filter(Boolean).map((m) => m.slice(1).map(wort));
+    assert.equal(teile.length, 2, hier);
+    assert.deepEqual(teile[1], [teile[0][1], teile[0][0], t.n], hier);
+    assert.notEqual(teile[0][0], teile[0][1], hier);
+    assert.ok(x.txt.includes('Mia, wie viele Eier sind es dann zusammen?') && x.txt.includes('Wieder gleich viele. Egal, womit wir anfangen.'), hier);
+    assert.equal(x.b.rufe('wandle').filter((a) => a[1] === 'eischale').length, t.n, hier);
+    const e = x.r.ergebnisse.filter((g) => g.schritt === 'H3.zerlegen').map((g) => [g.perspektive, g.r]);
+    if (wahl && e.length) assert.deepEqual(e, [['Vo', wahl === 'richtig' ? 1 : 0]], hier);
+    if (!wahl) assert.deepEqual(e, [], hier);
+  }
 });
 
 test('H3 Gewicht: Beim Aufräumen ist der Eierkarton schwerer als das Rezept; wer es behauptet, liegt manchmal falsch', async () => {
@@ -216,6 +236,47 @@ test('H3 Gewicht: Beim Aufräumen ist der Eierkarton schwerer als das Rezept; we
     assert.equal(txt[k + 1], 'Ich trage den Karton mit beiden Händen.');
     assert.ok(txt.indexOf('Die Uhr klingelt. Der Kuchen ist fertig.') > k);
   }
+});
+
+test('H3 Dazutun und Wegnehmen selbst machen: Eier dazuholen, bis es genug sind; Eier hineinlegen, bis noch wenige liegen', async () => {
+  // Dazuholen: Der Spieler zieht so viele aus dem neuen Karton, wie er mag. Am Ende liegen genau n Eier da.
+  let gewertet = 0;
+  for (let saat = 1; saat <= 12; saat += 1) for (const wieviel of [0, 1, 2, 9]) {
+    const zieht = (m, a, lage) => {
+      if (m !== 'ziehe') return zufaellig(saat)(m, a, lage);
+      const t = lage.t, schon = t.ab.length - t.K;
+      return a[1][0] === 'ablage' && schon < wieviel ? { ding: a[0][0], ziel: 'ablage', ort: null } : null;
+    };
+    const x = await besuch('H3', { saat, raum: 10, kind: ['neu'], frage: { neu: 'Z16·Ma' }, alter: 7, antwort: zieht, lage: { knapp: true, folgt: true } });
+    const t = x.t, d = t.n - t.K, hier = `${saat} ${wieviel}`;
+    assert.equal(x.r.ende, 'fertig', hier);
+    assert.ok(x.txt.includes(`Mia, holst du Eier dazu, bis es ${['', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs'][t.n]} sind?`), hier);
+    assert.equal(x.b.rufe('wandle').filter((a) => a[1] === 'eischale').length, t.n, hier);
+    const e = x.r.ergebnisse.filter((g) => g.schritt === 'H3.neu').map((g) => [g.perspektive, g.r]);
+    if (!wieviel) assert.deepEqual(e, [], hier); else if (e.length) { gewertet += 1; assert.deepEqual(e, [['Ma', wieviel === d ? 1 : 0]], hier); }
+  }
+  assert.ok(gewertet > 10);
+  // Hineinlegen: Was zu viel liegt, legt der Gast hinein; am Ende sind alle Eier aufgeschlagen.
+  for (let saat = 1; saat <= 12; saat += 1) for (const wieviel of [0, 1, 2, 3, 6]) {
+    let ziel = null;
+    const legt = (m, a, lage) => {
+      if (m !== 'ziehe' || a[1][0] !== 'schuessel') return zufaellig(saat)(m, a, lage);
+      ziel ??= lage.t.ab.length - wieviel;
+      return lage.t.ab.length > ziel ? { ding: a[0][0], ziel: 'schuessel', ort: null } : null;
+    };
+    const x = await besuch('H3', { saat, raum: 10, kind: ['schuessel'], frage: { schuessel: 'Z17·Ma' }, alter: 7, antwort: legt, lage: { holen: 'ohne', knapp: false, folgt: true } });
+    const t = x.t, hier = `${saat} ${wieviel}`;
+    assert.equal(x.r.ende, 'fertig', hier);
+    assert.equal(x.b.rufe('wandle').filter((a) => a[1] === 'eischale').length, t.n, hier);
+    const frage = x.txt.find((s) => /^Mia, legst du Eier hinein, bis noch (\p{L}+) (liegen|liegt)\?$/u.test(s));
+    if (t.n < 3) { assert.ok(!frage, hier); continue; }
+    assert.ok(frage, hier);
+    const m = ['eins', 'zwei', 'drei'].indexOf(/noch (\p{L}+)/u.exec(frage)[1]) + 1;
+    const e = x.r.ergebnisse.filter((g) => g.schritt === 'H3.schuessel').map((g) => [g.perspektive, g.r]);
+    if (!wieviel) assert.deepEqual(e, [], hier); else if (e.length) { gewertet += 1; assert.deepEqual(e, [['Ma', t.n - Math.min(wieviel, t.n) === m ? 1 : 0]], hier); }
+    assert.ok(!x.txt.includes('Mia, wie viele Eier liegen noch da?'), hier);
+  }
+  assert.ok(gewertet > 25);
 });
 
 test('H1 läuft mit jeder Frage durch; am Ende ist gegessen, abgeräumt, und der Besuch ist gegangen', async () => {

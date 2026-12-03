@@ -58,7 +58,7 @@ export default {
       schritte: [
         { id: 'K1.zaehlen', was: 'Der Bär fragt, wie viele sie heute sind.', fragen: ['Z6·Er'], baustein: 'verteilen' },
         { id: 'K1.kommt', was: 'Noch ein Gast kommt dazu.', fragen: ['Z9·Er', 'Z16·An'], baustein: 'verteilen', kommen: true },
-        { id: 'K1.geht', was: 'Ein Gast muss heim.', fragen: ['Z17·An'], baustein: 'verteilen', kommen: true },
+        { id: 'K1.geht', was: 'Ein Gast muss heim. Vorher: Wie viele sind wir dann? Wieder so viele wie vorher.', fragen: ['Z17·An', 'Z17·Vo'], baustein: 'verteilen', kommen: true },
         { id: 'K1.verzaehlt', was: 'Die Eule zählt die Freunde und verzählt sich vielleicht.', fragen: ['Z3·Pr', 'Z4·Pr'], baustein: 'verteilen' },
         { id: 'K1.richtung', was: 'Die Eule möchte nach rechts, das Kind zeigt den Weg.', fragen: ['R3·An'], baustein: 'verteilen' },
       ],
@@ -558,10 +558,10 @@ export default {
       schritte: [
         { id: 'H3.holen', was: 'So viele Eier holen, wie das Rezept zeigt.', fragen: ['Z5·An', 'Z20·An'], baustein: 'verteilen', noetig: true },
         { id: 'H3.noch', was: 'Wie viele sind noch im Karton?', fragen: ['Z6·Er', 'Z13·Pr'], baustein: 'verteilen' },
-        { id: 'H3.schuessel', was: 'Zwei kommen in die Schüssel. Wie viele bleiben?', fragen: ['Z17·An'], baustein: 'verteilen', kommen: true },
+        { id: 'H3.schuessel', was: 'Zwei kommen in die Schüssel. Wie viele bleiben? Oder: So viele hineinlegen, dass noch zwei liegen.', fragen: ['Z17·An', 'Z17·Ma'], baustein: 'verteilen', kommen: true },
         { id: 'H3.reichen', was: 'Reichen die Eier für das Rezept?', fragen: ['Z8·An'], baustein: 'verteilen', folge: 'H3.fehlen' },
         { id: 'H3.fehlen', was: 'Es reicht nicht. Wie viele fehlen?', fragen: ['Z15·An', 'Z19·An'], baustein: 'verteilen', nurFolge: true },
-        { id: 'H3.neu', was: 'Ein neuer Karton kommt dazu.', fragen: ['Z16·An'], baustein: 'verteilen', kommen: true },
+        { id: 'H3.neu', was: 'Ein neuer Karton kommt dazu. Wie viele sind es zusammen? Oder: So viele dazuholen, dass es genug sind.', fragen: ['Z16·An', 'Z16·Er', 'Z16·Ma'], baustein: 'verteilen', kommen: true },
         { id: 'H3.zerlegen', was: 'Die Eier kommen aus zwei Kartons: drei und zwei sind fünf.', fragen: ['Z14·Ma', 'Z14·Er', 'Z14·Vo', 'Z14·Pr'], baustein: 'verteilen', raeume: [3, 5, 10] },
         { id: 'H3.zweiter', was: 'Zwei Kartons zusammen: Die Eule zählt alle Eier.', fragen: ['Z21·Ma'], baustein: 'verteilen', raeume: [20] },
         { id: 'H3.schwer', was: 'Beim Aufräumen: Was ist schwerer zu tragen, der Eierkarton oder das Rezept?', fragen: ['G3·An', 'G3·Pr'], baustein: 'nebeneinander' },

@@ -111,12 +111,77 @@ async function knapp(k, t) {
   if (hat('fehlen') && t.gefragt < FRAGEN_MAX) await frage(k, { fragt: 'eule', satz: 'b.fehlen', antwort: { art: 'karten', karten: karten(k, d), richtig: d }, zaehlt: zaehltFuer(k, 'H3.fehlen', d), passt: fehlen, folge: hat('reichen') });
   else await fehlen();
   await neuerKarton(k);
+  const sind = () => sagt(k, 'eule', 'b.zusammenSind', { zahl: z(n) });
+  // Dazutun, Machen (Z16·Ma): Der Spieler holt so viele aus dem neuen Karton dazu, dass es n sind.
+  if (hat('neu') && t.kind.get('H3.neu').perspektive === 'Ma' && t.gefragt < FRAGEN_MAX) {
+    await dazuHolen(k, t);
+    await sind();
+    await sagt(k, 'eule', 'b.genug');
+    return;
+  }
   await sagt(k, 'eule', d === 1 ? 'b.dazu1' : 'b.dazu', { Z: Z(K), zahl: z(d) });
   for (let j = 0; j < d; j += 1) await hol(k, 1);
-  const sind = () => sagt(k, 'eule', 'b.zusammenSind', { zahl: z(n) });
-  if (hat('neu') && t.gefragt < FRAGEN_MAX) await frage(k, { fragt: 'eule', satz: 'b.zusammen', antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: [...t.ab] }, zaehlt: zaehltFuer(k, 'H3.neu', n), passt: sind });
+  if (hat('neu') && t.gefragt < FRAGEN_MAX) await frage(k, { fragt: 'eule', satz: 'b.zusammen', antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: [...t.ab] }, zaehlt: zaehltFuer(k, 'H3.neu', n, ([, q]) => q === (t.kind.get('H3.neu').perspektive ?? 'An')), passt: sind });
   else await sind();
   await sagt(k, 'eule', 'b.genug');
+}
+
+// Z16·Ma: K Eier liegen da. Der Spieler zieht aus dem neuen Karton so viele dazu, dass es n sind. Was fehlt oder
+// zu viel ist, gleicht der Gast aus.
+async function dazuHolen(k, t) {
+  const { b } = k, n = t.n;
+  await sagt(k, 'eule', 'b.hierSind', { zahl: z(t.ab.length) });
+  await b.schaue('eule', S);
+  await sagt(k, 'eule', 'b.holstDazu', { zahl: z(n) });
+  t.gefragt += 1;
+  let getan = 0;
+  while (imKarton(t, 1).length) {
+    const w = await b.ziehe(imKarton(t, 1), ['ablage'], { ms: getan ? 5000 : 12000 });
+    if (w?.ziel !== 'ablage' || !imKarton(t, 1).includes(w.ding)) break;
+    await hol(k, 1, w.ding, 200);
+    getan += 1;
+  }
+  await b.raeumeAntworten();
+  if (getan) { k.tag.ohneAntwort = 0; werteAntwort(k, zaehltFuer(k, 'H3.neu', n, ([, q]) => q === 'Ma'), t.ab.length === n); } else k.tag.ohneAntwort = (k.tag.ohneAntwort ?? 0) + 1;
+  if (t.ab.length < n) { await sagt(k, 'G', 'b.zuWenig'); while (t.ab.length < n) await hol(k, 1); }
+  if (t.ab.length > n) {
+    await sagt(k, 'G', 'b.zuViel');
+    const eier = t.kartons[1].eier;
+    while (t.ab.length > n) { const d = t.ab.pop(), j = eier.indexOf(null); eier[j] = d; await b.schiebe(d, `k:1:${j}`, { ms: 380, bogen: 30 }); }
+  }
+}
+
+// Z17·Ma beim Aufschlagen: Der Spieler legt so viele Eier in die Schüssel, dass noch m auf dem Tisch liegen.
+// Gibt zurück, ob die Szene gespielt hat.
+async function inDieSchuessel(k, t) {
+  const { b } = k, alle = t.ab.length, m = 1 + Math.floor(k.zufall() * Math.min(3, alle - 2));
+  if (alle < 3) return false;
+  await sagt(k, 'eule', 'b.hierSind', { zahl: z(alle) });
+  await b.schaue('eule', S);
+  await sagt(k, 'eule', m === 1 ? 'b.legstBis1' : 'b.legstBis', { zahl: z(m) });
+  t.gefragt += 1;
+  let getan = 0;
+  const rein = async (d) => {
+    t.ab.splice(t.ab.indexOf(d), 1);
+    await b.schiebe(d, 'schuessel', { ms: 260, bogen: 40 });
+    await b.wandle(d, 'eischale');
+    await b.wandle(t.schuessel, 'schuessel', { i: 1 });
+    await b.packe(d, 'muell', { ms: 260 });
+  };
+  while (t.ab.length) {
+    const w = await b.ziehe([...t.ab], ['schuessel'], { ms: getan ? 5000 : 12000 });
+    if (w?.ziel !== 'schuessel' || !t.ab.includes(w.ding)) break;
+    await rein(w.ding);
+    getan += 1;
+  }
+  await b.raeumeAntworten();
+  if (getan) { k.tag.ohneAntwort = 0; werteAntwort(k, zaehltFuer(k, 'H3.schuessel', alle, ([, q]) => q === 'Ma'), t.ab.length === m); } else k.tag.ohneAntwort = (k.tag.ohneAntwort ?? 0) + 1;
+  // Sind noch zu viele da, legt der Gast sie hinein. Sind es zu wenige, ist das nicht schlimm: Die Eule zählt, was liegt.
+  if (t.ab.length > m) { await sagt(k, 'G', 'b.ichLege'); while (t.ab.length > m) await rein(t.ab[0]); }
+  await zaehle(k, 'eule', t.ab, 'zahl');
+  await (t.ab.length === 1 ? sagt(k, 'eule', 'b.liegt1') : t.ab.length ? sagt(k, 'eule', 'b.liegen', { zahl: z(t.ab.length) }) : null);
+  await alleSchauen(k, 'schuessel');
+  return true;
 }
 
 // Zwei Kartons: Der Spieler tippt die Eier an, die Eule zählt. Was er auslässt, zählt die Eule weiter.
@@ -188,6 +253,7 @@ async function aufschlagen(k, lage) {
   await sagt(k, wer, 'b.ich');
   await alleSchauen(k, 'schuessel');
   const alle = t.ab.length;
+  const legt = t.kind.has('H3.schuessel') && t.kind.get('H3.schuessel').perspektive === 'Ma' && t.gefragt < FRAGEN_MAX && await inDieSchuessel(k, t);
   while (t.ab.length) {
     const d = t.ab.shift();
     await b.schiebe(d, 'schuessel', { ms: 320, bogen: 40 });
@@ -195,9 +261,9 @@ async function aufschlagen(k, lage) {
     await b.wandle(t.schuessel, 'schuessel', { i: 1 });
     await b.packe(d, 'muell', { ms: 320 });
     const rest = t.ab.length;
-    if (alle - rest === 2 && rest && t.kind.has('H3.schuessel') && t.gefragt < FRAGEN_MAX) {
+    if (!legt && alle - rest === 2 && rest && t.kind.has('H3.schuessel') && t.gefragt < FRAGEN_MAX) {
       await sagt(k, 'G', 'b.zweiDrin');
-      await frage(k, { fragt: 'eule', satz: 'b.liegenNoch', antwort: { art: 'karten', karten: karten(k, rest), richtig: rest, zaehlen: [...t.ab] }, zaehlt: zaehltFuer(k, 'H3.schuessel', rest), passt: () => (rest === 1 ? sagt(k, 'eule', 'b.liegt1') : sagt(k, 'eule', 'b.liegen', { zahl: z(rest) })) });
+      await frage(k, { fragt: 'eule', satz: 'b.liegenNoch', antwort: { art: 'karten', karten: karten(k, rest), richtig: rest, zaehlen: [...t.ab] }, zaehlt: zaehltFuer(k, 'H3.schuessel', rest, ([, q]) => q === 'An'), passt: () => (rest === 1 ? sagt(k, 'eule', 'b.liegt1') : sagt(k, 'eule', 'b.liegen', { zahl: z(rest) })) });
       await alleSchauen(k, 'schuessel');
     }
   }
@@ -389,11 +455,13 @@ export default {
     // Das Rezept braucht n Eier, im Karton liegen K.
     // Zerlegen: Die Eier kommen aus zwei Kartons. Das geht nicht zugleich mit „zu wenige“, „alle zählen“ oder der ersten Klasse.
     const zer = eng || zweiter || erste ? null : lage.zerlegen ?? (hat('zerlegen') ? zerlegenFuer(t.kind.get('H3.zerlegen').perspektive) : null);
+    // Vorhersagen hat zwei Fassungen: der andere Teil, oder dieselben zwei Teile andersherum (tauschen).
+    const zerW = zer === 'vorhersagen' && !lage.zerlegen && zufall() < 0.5 ? 'tauschen' : zer;
     const n = zer ? (t.raum <= 3 ? 3 : 4 + Math.floor(zufall() * (t.raum <= 5 ? 2 : 3))) : eng ? 4 + Math.floor(zufall() * 3) : t.raum <= 5 ? 2 + Math.floor(zufall() * 3) : 3 + Math.floor(zufall() * 4);
     const K = eng ? n - 1 - Math.floor(zufall() * Math.min(3, n - 2)) : erste ? Math.min(10, n + 3 + Math.floor(zufall() * 4)) : Math.min(10, n + 1 + Math.floor(zufall() * 6));
     const holen = t.kind.get('H3.holen')?.frage?.startsWith('Z20') ? 'ziffer' : 'holen', noch = t.kind.get('H3.noch');
     Object.assign(t, {
-      n, K, knapp: eng, zerlegen: zer, zweiter: zweiter && !eng, holen: lage.holen ?? holen, noch: lage.noch ?? (noch ? (noch.perspektive === 'Pr' ? 'pruefen' : 'noch') : null),
+      n, K, knapp: eng, zerlegen: zerW, zweiter: zweiter && !eng, holen: lage.holen ?? holen, noch: lage.noch ?? (noch ? (noch.perspektive === 'Pr' ? 'pruefen' : 'noch') : null),
       schwer: lage.schwer ?? (hat('schwer') ? (t.kind.get('H3.schwer').perspektive === 'Pr' ? 'pruefen' : 'tragen') : null),
       kartons: [], ab: [], rezept: null, schuessel: null, kuchen: null, gebacken: false,
     });

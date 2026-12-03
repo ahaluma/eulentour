@@ -56,12 +56,12 @@ test('Kreuzung: Jeder Satz hält die Regeln; der Name steht nur in Fragen und Bi
 // ---------- K1
 
 // Ein Besuch von K1. kind: die Schritte, die dem Spieler gehören. antwort: (m, a) => Wert oder null.
-async function k1({ gast = 'hase', kind = [], antwort = () => null, saat = 1, irrt = false, alter = 5 } = {}) {
+async function k1({ gast = 'hase', kind = [], antwort = () => null, saat = 1, irrt = false, alter = 5, frage = {} } = {}) {
   const stand = neuerStand(alter), b = attrappeQuer(Array.from({ length: 60 }, () => antwort));
   const vorhaben = inhalt.vorhaben.K1, tag = { datum: '2026-12-02', gespielt: [], geuebt: {}, verlauf: [], gaeste: gast ? [gast] : [] };
   const schritte = vorhaben.schritte.map((s) => {
-    const [id, p] = s.fragen[0].split('·'), f = inhalt.faehigkeit[id];
-    return { id: s.id, wer: kind.includes(s.id) ? 'kind' : 'eule', frage: s.fragen[0], key: L.schluessel(id, f.zahlenraeume.length ? 5 : null), art: 'neu', fehlerDerEule: irrt, perspektive: p };
+    const q = frage[s.id] ?? s.fragen[0], [id, p] = q.split('·'), f = inhalt.faehigkeit[id];
+    return { id: s.id, wer: kind.includes(s.id) ? 'kind' : 'eule', frage: q, key: L.schluessel(id, f.zahlenraeume.length ? 5 : null), art: 'neu', fehlerDerEule: irrt, perspektive: p };
   });
   let lage;
   const r = await spieleVorhaben({
@@ -123,6 +123,27 @@ test('K1: Jeder Schritt kann dem Spieler gehören; passende Antworten werden gew
     const satz = (t) => p.findIndex((e) => (e.m === 'sag' || e.m === 'gastSagt') && String(e.a.at(e.m === 'sag' ? 0 : 1)).includes(t));
     assert.ok(um >= 0 && um < satz('geht es nach') && satz(`wo ist ${seite}`) < zurueck);
     assert.ok(Object.keys(x.b.wo).every((w) => x.b.rueck[w] === false), JSON.stringify(x.b.rueck));
+  }
+});
+
+test('K1.geht Vorhersagen: Bevor einer geht, sagt der Spieler, wie viele es dann sind; danach sind es wieder so viele wie vorher', async () => {
+  for (let saat = 1; saat <= 12; saat += 1) {
+    const gast = saat % 3 ? 'hase' : null, n = gast ? 3 : 2;
+    for (const wahl of [n, n + 1, null]) {
+      const x = await k1({ gast, saat, kind: ['K1.geht'], alter: 7, frage: { 'K1.geht': 'Z17·Vo' }, antwort: (m) => (m === 'karten' ? wahl : null) });
+      const t = text(x.b), hier = `${saat} ${wahl}`;
+      assert.equal(x.r.ende, 'fertig', hier);
+      // Die Frage kommt, solange er noch da ist; die Karten zeigen die Zahl danach.
+      const frage = t.indexOf('Mia, wie viele sind wir dann?'), weg = x.b.protokoll.findLastIndex((e) => e.m === 'geheZu');
+      assert.ok(frage >= 0, hier);
+      assert.ok(x.b.rufe('karten')[0][0].includes(n), hier);
+      assert.ok(x.b.protokoll.findIndex((e) => (e.m === 'sag' || e.m === 'gastSagt') && String(e.a.at(e.m === 'sag' ? 0 : 1)).includes('wie viele sind wir dann')) < weg, hier);
+      assert.ok(t.includes('Einer ist gekommen, und einer ist gegangen.'), hier);
+      assert.ok(t.includes(`Jetzt sind wir wieder ${['zwei', 'drei'][n - 2]}. So viele wie vorher.`), hier);
+      assert.ok(!t.includes('Mia, wie viele sind wir noch?'), hier);
+      const e = x.r.ergebnisse.map((g) => [g.schritt, g.key.split('@')[0], g.perspektive, g.r]);
+      assert.deepEqual(e, wahl == null ? [] : [['K1.geht', 'Z17', 'Vo', wahl === n ? 1 : 0]], hier);
+    }
   }
 });
 
