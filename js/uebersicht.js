@@ -3,6 +3,7 @@
 // Klasse (klasse: 1, docs/faehigkeiten.md Abschnitt E) steht für sich, weil er nur über seine Vorstufen
 // freigeschaltet wird.
 import { schluessel, istGemeistert, istOffen, merktSelbst } from './lernstand.js';
+import { stufeZahl } from './schaetzung.js';
 
 export const BEREICH_NAME = { zahl: 'Zahlen und Mengen', muster: 'Muster', raum: 'Raum und Formen', groessen: 'Größen und Messen' };
 export const ERSTKLASSE_NAME = 'Stoff der ersten Klasse';
@@ -97,8 +98,10 @@ const kannSchon = (saetze) => (saetze.length ? `<details><summary>Kann schon (${
 export function lernstandHtml(inhalt, stand, name) {
   const u = uebersicht(inhalt, stand);
   const gespielt = Object.values(stand.stand).some((e) => Object.keys(e.perspektiven ?? {}).length);
+  // Die Stufe aus der Schätzung (js/schaetzung.js) als Satz, ohne Nummer. Erst, wenn schon gespielt wurde.
+  const stufe = gespielt ? stufeZahl(stand) : null;
   const bereich = (b) => {
-    const innen = liste('Übt gerade', b.uebt) + liste('Kommt als Nächstes', b.kommt.slice(0, 3)) + kannSchon(b.kann);
+    const innen = (b.bereich === 'zahl' && stufe ? `<p class="leise">${stufe.satz}</p>` : '') + liste('Übt gerade', b.uebt) + liste('Kommt als Nächstes', b.kommt.slice(0, 3)) + kannSchon(b.kann);
     return `<div class="bereich"><h4>${b.name}</h4>${innen || '<p class="leise">Hier ist alles geschafft.</p>'}</div>`;
   };
   const e = u.erstklasse;

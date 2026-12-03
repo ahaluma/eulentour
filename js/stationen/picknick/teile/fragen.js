@@ -43,8 +43,9 @@ export async function hoere(k, antwort, ms) {
 }
 
 // Trägt die Antwort in den Lernstand ein, wenn sie für eine Fähigkeit zählt.
-export function werteAntwort(k, w, richtig) {
-  if (w) k.werte({ id: w.schritt, key: w.key }, w.perspektive, richtig, richtig ? undefined : 'h');
+//   zeit  { ms, antwortart }: wie lange der Spieler brauchte (js/schaetzung.js)
+export function werteAntwort(k, w, richtig, zeit = {}) {
+  if (w) k.werte({ id: w.schritt, key: w.key }, w.perspektive, richtig, richtig ? undefined : 'h', false, zeit);
 }
 
 // Eine Frage. q:
@@ -64,11 +65,12 @@ export async function frage(k, q) {
     pk.gefragt += 1;
     await schauen(k, SPIELER);
   }
+  const start = k.jetzt();
   const wahl = await hoere(k, q.antwort, anSpieler ? undefined : GRUPPE_MS);
   if (wahl != null) {
     k.tag.ohneAntwort = 0;
     const richtig = wahl === q.antwort.richtig;
-    werteAntwort(k, q.wertung, richtig);
+    werteAntwort(k, q.wertung, richtig, { ms: k.jetzt() - start, antwortart: q.antwort.art });
     if (richtig) await q.passt(wahl);
     else await q.zeige(wahl, q.zaehlt ?? q.fragt);
     await b.raeumeAntworten();

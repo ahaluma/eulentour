@@ -349,3 +349,23 @@ test('der Ablauf braucht kein Bild: js/skript fasst weder DOM noch Bühne an und
     assert.ok(text.split('\n').length <= 600, `${datei} ist zu lang`);
   }
 });
+
+// ---------- Die mitlernende Schätzung (js/schaetzung.js)
+
+test('Schätzung: die Antwortzeit läuft ab dem Ende der Bitte, eine Wiederholung startet sie neu', async () => {
+  const { starteSchaetzung } = await import('../js/schaetzung.js');
+  const stand = L.leererStand('Mia', { alter: 5 });
+  starteSchaetzung(stand, 5, 0);
+  let uhr = 0;
+  const x = besuch({ antworten: [{ daneben: true }, () => { uhr += 2000; return 3; }], stand });
+  x.eingaben.jetzt = () => uhr;
+  const r = await x.spiele();
+  assert.equal(r.ergebnisse[0].r, 1);
+  assert.ok(stand.schaetzung.bereiche.zahl.staerke > 4.5);
+  assert.equal(stand.schaetzung.bereiche.zahl.n, 1);
+  assert.deepEqual(stand.schaetzung.sprache, { bitten: 1, nochmal: 1 });
+  // Ohne Schätzung (alter Stand) bleibt alles wie bisher.
+  const ohne = besuch({ antworten: [3] });
+  await ohne.spiele();
+  assert.equal(ohne.stand.schaetzung, undefined);
+});

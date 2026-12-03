@@ -5,6 +5,7 @@
 import { kandidaten, proben, erfolgsquote, QUOTE_HOCH, QUOTE_NIEDRIG } from './auswahl.js';
 import { RANG, schluessel, teile, istGemeistert, istOffen, istSicher, brauchtVormachen, gelungenIn, gewaenderNoetig } from './lernstand.js';
 import { ausgeschlossen, hoechstensGaeste } from './tageszustand.js';
+import { abstandZumZiel } from './schaetzung.js';
 
 export const MAX_SCHRITTE = 5;
 export const MAX_KIND = 3;
@@ -109,7 +110,10 @@ export function rollen(inhalt, stand, tag, vorhaben, ctx = {}) {
     const art = k.art === 'probe' && quote !== null && quote > QUOTE_HOCH ? -1 : ART_RANG[k.art];
     const perspektive = quote !== null && quote < QUOTE_NIEDRIG ? RANG[k.perspektive] : 0;
     const stufe = quote !== null && quote > QUOTE_HOCH ? -k.stufe : k.stufe;
-    return [-w, art, perspektive, stufe, hierGelungen(k), vermeide.includes(k.schritt) ? 1 : 0, zufall()];
+    // Mit Schätzung (js/schaetzung.js) zuerst die Aufgabe, deren Erfolgswahrscheinlichkeit am nächsten am Ziel
+    // liegt: während der Einordnung die Hälfte, danach etwa vier von fünf.
+    const ziel = abstandZumZiel(inhalt, stand, k.key);
+    return [-w, art, perspektive, ziel, stufe, hierGelungen(k), vermeide.includes(k.schritt) ? 1 : 0, zufall()];
   };
   const geordnet = sortiere(moeglich, rang);
 

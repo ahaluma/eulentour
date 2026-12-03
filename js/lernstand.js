@@ -184,14 +184,17 @@ export function schwelle(inhalt, id, perspektive) {
   return antwort === 'JN' || antwort === 'A2' ? { von: 5, braucht: 4 } : { von: 4, braucht: 3 };
 }
 
+// Für „sicher“ zählt eine richtige Antwort nur, wenn sie im Zeitrahmen kam (l: langsam, js/schaetzung.js).
+const zaehlt = (a) => a.r && !a.l;
+
 function genugRichtige(inhalt, e, id, perspektive) {
   const antworten = e?.perspektiven[perspektive] ?? [];
   const { von, braucht } = schwelle(inhalt, id, perspektive);
-  return antworten.slice(-von).filter((a) => a.r).length >= braucht;
+  return antworten.slice(-von).filter(zaehlt).length >= braucht;
 }
 
 function sitzungenMitRichtigen(e, perspektive) {
-  return new Set((e?.perspektiven[perspektive] ?? []).filter((a) => a.r).map((a) => a.s));
+  return new Set((e?.perspektiven[perspektive] ?? []).filter(zaehlt).map((a) => a.s));
 }
 
 // Sicher: genug Richtige, und nicht alle aus derselben Sitzung (E14).
@@ -262,13 +265,15 @@ export function erfuelltMeisterung(inhalt, stand, key, gebaut) {
 //   gebaut  Menge der gebauten Gewänder für die Regel „zwei Gewänder“ (D3)
 // Ohne gewand (alter Prototyp) bleibt das Feld weg; eine Antwort ohne g zählt überall als Gewand 'alt'.
 // So bleiben die gespeicherten Antworten des alten Prototyps genau wie bisher.
-export function werte(inhalt, stand, { key, perspektive, richtig, sitzung, jetzt, mitHilfe = false, probe = false, gewand, art, gebaut }) {
+//   langsam richtig, aber erst nach dem ganzen Zeitrahmen (js/schaetzung.js): zählt nicht für „sicher“
+export function werte(inhalt, stand, { key, perspektive, richtig, sitzung, jetzt, mitHilfe = false, probe = false, gewand, art, gebaut, langsam = false }) {
   // Hat die Eule den ersten Schritt vorgemacht, zählt die Antwort nicht (Konzept 12).
   if (mitHilfe) return { gewertet: false, ereignis: null };
   const e = eintrag(stand, key);
   const antwort = { r: richtig ? 1 : 0, s: sitzung };
   if (gewand) antwort.g = gewand;
   if (art && !richtig) antwort.a = art;
+  if (richtig && langsam) antwort.l = 1;
   // Die Gewänder mit Gelingen merkt sich der Eintrag eigens, weil von jeder Perspektive nur die
   // letzten Antworten bleiben.
   if (richtig && !(e.gelungen ??= []).includes(gewand ?? ALT)) e.gelungen.push(gewand ?? ALT);
