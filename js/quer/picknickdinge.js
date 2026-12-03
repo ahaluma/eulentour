@@ -30,7 +30,7 @@ export const BILD = {
   // Rechteckiger Teller mit zehn Plätzen, zwei Reihen zu fünf.
   teller10: () => feld(5, 2, '#b9ab95', '#fffdf8', '#d9cfbf'),
   // Tablett mit zwanzig Plätzen, vier Reihen zu fünf.
-  tablett20: () => feld(5, 4, '#a9743c', '#e9c58f', '#c79a5e'),
+  tablett20: () => feld(5, 4, '#2f7f78', '#cdeee6', '#5fb3a6'),
   traube: () => '<path d="M0 -12 q3 -6 8 -6" fill="none" stroke="#5a7a2a" stroke-width="2.4" stroke-linecap="round"/><circle r="12.5" fill="#7b4fb5"/><circle r="12.5" fill="none" stroke="#5a3690" stroke-width="2"/><circle cx="-4" cy="-4" r="3.6" fill="#fff" opacity=".55"/>',
   rucksack: (i = 0) => {
     const f = RUCKSACK[i % RUCKSACK.length];
