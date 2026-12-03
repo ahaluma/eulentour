@@ -1,19 +1,6 @@
 // Die Kreuzung in den Sprachgruppen „klein“ (unter 4) und „gross“ (ab 6), siehe js/sprachgruppe.js.
 // Bitten und Fragen an das Kind fehlen hier mit Absicht: Sie sind in allen Gruppen wörtlich gleich.
 export const KLEIN = {
-  'raetsel.ja': ['Ja, da ist {gast}.'],
-  'raetsel.mal': ['{Gast} grüßt mal so, mal so.'],
-  'raetsel.zuletzt': ['Das hat {er} gesagt.'],
-  'raetsel.eule': ['Vielleicht sagt {er} Kikeriki.', 'Vielleicht brummt {er} nur.'],
-  'raetsel.ich': ['Ich glaube: {wort}.'],
-  'raetsel.gewusst': ['Das hast du gewusst.'],
-  'raetsel.anders': ['Heute sagt {er} {wort}.'],
-  'raetsel.AB': ['Einmal {a}. Einmal {b}.'],
-  'raetsel.AAB': ['Zweimal {a}. Dann {b}.'],
-  'raetsel.ABB': ['Einmal {a}. Dann zweimal {b}.'],
-  'raetsel.ABC': ['{a}, {b}, {c}. Immer so.'],
-  'raetsel.von': ['{b} sagt sonst {B}.'],
-  'raetsel.naechstes': ['Dann kommt {naechstes}.'],
   'geht.kamGing': ['Einer kommt. Einer geht.'],
   'geht.wieVorher': ['Jetzt sind wir wieder {n}.'],
   'los.beiMir': ['Komm, wir spielen bei mir.'],
@@ -28,12 +15,6 @@ export const KLEIN = {
 };
 
 export const GROSS = {
-  'raetsel.mal': ['{Gast} grüßt nie lange gleich. Mal sehen, ob wir das Muster herausfinden.', '{Gast} hat ein Gruß-Muster. Mal sehen, ob wir es herausfinden.'],
-  'raetsel.eule': ['Vielleicht sagt {er} heute Kikeriki. Wie ein Hahn.', 'Vielleicht brummt {er} heute nur. Das wäre ein neues Muster.'],
-  'raetsel.gewusst': ['Das hast du vorhergesagt. Du hast das Muster durchschaut.'],
-  'raetsel.anders': ['Heute sagt {er} also {wort}. Das Muster ist knifflig.'],
-  'raetsel.ABC': ['Erst {a}, dann {b}, dann {c}. Danach fange ich wieder von vorn an.'],
-  'raetsel.naechstes': ['Dann sagt {er} beim nächsten Mal {naechstes}. Das passt zum Muster.'],
   'morgen.A1': ['Heute machen wir einen Ausflug. Ich habe schon eine Idee, wohin.'],
   'morgen.A2': ['Ich freue mich schon seit dem Aufwachen.'],
   'morgen.B1': ['Die Sonne scheint schon. Das Gras ist noch nass vom Tau.'],

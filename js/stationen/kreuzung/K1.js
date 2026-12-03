@@ -12,6 +12,7 @@ import { wertung, dreiKarten } from '../picknick/gespraech.js';
 import { SCHILDER } from '../../quer/kulissen/kreuzung.js';
 import saetze from './saetze.js';
 import { grussVon, gruessen } from '../../skript/gruss.js';
+import { spielVon, raetselHier, gruessRaetsel } from '../raetsel.js';
 import { neueLage, baue, kommtAn, morgen, zaehleUns, stelltSichDazu, alleSchauen, schautAuf, waehleFassung, gedaechtnis, werte, Z } from './szenen.js';
 
 export const SKRIPT = { id: 'K1', ersetzt: [], lagen: {}, saetze: {} };
@@ -22,8 +23,7 @@ const aus = (liste, zufall) => liste[Math.min(liste.length - 1, Math.floor(zufal
 
 // r für die Szenen: die Bühne des Besuchs, und sagt mit Schlüsseln aus saetze.js.
 const regie = (k) => ({ b: k.b, sagt: (wer, schluessel, mit, bild = '') => (wer === 'eule' ? k.b.sag(schluessel, mit) : k.b.gastSagt(wer, schluessel, bild, mit)) });
-// Was das Begrüßungs-Rätsel am Morgen braucht (raetsel.js).
-const spielVon = (k) => ({ inhalt: k.inhalt, stand: k.stand, datum: k.tag?.datum, jetzt: () => k.jetzt() });
+
 // Gehört der Schritt heute dem Spieler? Sonst macht ihn die Eule selbst.
 const fragtSpieler = (lage, id) => lage.kr.fragen.has(id);
 
@@ -88,12 +88,18 @@ async function kommt(k, lage) {
   await r.sagt(f === 'A' ? 'eule' : S, `kommt.${f}1`, werte(kr));
   await stelltSichDazu(r, kr, P);
   await b.geste(P, 'winken');
-  // Er grüßt, und alle grüßen zurück, jeder mit seinem Wort.
-  await r.sagt(P, grussVon(P), werte(kr));
+  // Er grüßt, und alle grüßen zurück, jeder mit seinem Wort. Ist heute das Begrüßungs-Rätsel dran, wird
+  // vorher geraten: wie er grüßt oder wie der Spieler ihn gleich grüßt.
+  const spiel = spielVon(k), um = raetselHier(spiel, P);
+  if (um === 'gast') await gruessRaetsel(r, { wer: P, spiel });
+  else await r.sagt(P, grussVon(P), werte(kr));
   if (f === 'A') await r.sagt(P, 'kommt.A2', werte(kr));
   await b.geste('eule', 'nicken');
   await r.sagt('eule', f === 'B' ? 'kommt.B3' : grussVon('eule'), werte(kr));
-  await gruessen((w, s) => r.sagt(w, s, werte(kr)), kr.da.filter((w) => w !== 'eule' && w !== P));
+  for (const w of kr.da.filter((x) => x !== 'eule' && x !== P)) {
+    if (w === S && um === 'selbst') await gruessRaetsel(r, { wer: S, gegenueber: P, spiel });
+    else await r.sagt(w, grussVon(w), werte(kr));
+  }
   await schautAuf(r, kr);
   const n = kr.da.length;
   if (fragtSpieler(lage, 'K1.kommt')) return frageWieViele(k, kr, { fragt: 'eule', satz: 'kommt.frage', schritt: 'K1.kommt', moeglich: [['Z9', 'Er'], ['Z16', 'An']] });

@@ -6,6 +6,7 @@ import { werte } from '../lernstand.js';
 import { rechneEin, rechneBegriff, erwartungFuer, hatSchaetzung, LANGSAM } from '../schaetzung.js';
 import { anrede } from '../sprache.js';
 import { ALLGEMEIN, satz } from './saetze.js';
+import RAETSEL from './raetsel-saetze.js';
 import { neuerBesuch } from './besetzung.js';
 import { spieleStelle } from './stelle.js';
 
@@ -47,7 +48,7 @@ export class Besuch {
     if (typeof zufall !== 'function') throw new Error('spieleVorhaben braucht zufall.');
     if (!stand?.profil?.name) throw new Error('spieleVorhaben braucht einen Lernstand mit Namen.');
     Object.assign(this, { inhalt, stand, tag, vorhaben, rollen, lauf, buehne, skript, rahmen, sichere, jetzt, zufall, streng, gebaut });
-    this.saetze = { ...ALLGEMEIN, ...(rahmen.saetze ?? {}), ...(skript.saetze ?? {}) };
+    this.saetze = { ...ALLGEMEIN, ...RAETSEL, ...(rahmen.saetze ?? {}), ...(skript.saetze ?? {}) };
     // Die Lage ist die einzige Wahrheit über die Szene. Rahmen und Skript füllen sie in anfang.
     this.lage = { lauf, raum: rollen.raum, spieler: stand.profil.name, gaeste: [...(lauf?.gaeste ?? [])], besuch: neuerBesuch() };
     this.ergebnisse = [];

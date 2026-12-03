@@ -9,6 +9,7 @@ import { inhalt } from '../../../inhalt/index.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
 import { grussVon, gruessen } from '../../skript/gruss.js';
+import { regieVon, spielVon, raetselHier, gruessRaetsel } from '../raetsel.js';
 import { saft, saftFuer } from './saft.js';
 import { uhr } from '../erstklasse-alltag.js';
 import { S, Z, z, aus, sagt, nickt, ichSage, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, geh, kommHerein, geheHinaus, wasche, schluss, kinderFuer, gleichzeitig, alleGehen } from './szene.js';
@@ -207,8 +208,12 @@ async function klingel(k, lage) {
     for (const w of t.besuch) await b.gleite(w, 'tuer', { ms: 1 });
     // Wer kommt, grüßt, und alle grüßen zurück: jeder mit seinem Wort.
     const sag = (w, s) => sagt(k, w, s);
-    await gruessen(sag, t.besuch);
-    await gruessen(sag, [S, 'eule']);
+    // Ist heute das Begrüßungs-Rätsel dran, wird vorher geraten: wie der erste Gast grüßt, oder wie der
+    // Spieler ihn gleich grüßt (../raetsel.js).
+    const spiel = spielVon(k), erster = t.besuch[0], um = raetselHier(spiel, erster);
+    for (const w of t.besuch) await (um === 'gast' && w === erster ? gruessRaetsel(regieVon(k), { wer: w, spiel }) : sag(w, grussVon(w)));
+    await (um === 'selbst' ? gruessRaetsel(regieVon(k), { wer: S, gegenueber: erster, spiel }) : sag(S, grussVon(S)));
+    await sag('eule', grussVon('eule'));
     await sagt(k, 'eule', t.besuch.length > 1 ? 't.kommt' : 't.komm');
     await gruessen(sag, [t.gast]);
     await b.geheZu(S, 'hinter:1');

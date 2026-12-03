@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { inhalt } from '../inhalt/index.js';
 import * as L from '../js/lernstand.js';
 import { nachAlter } from '../js/einstufung.js';
+import { merkeGruesse } from '../js/skript/gruss.js';
 import { spieleVorhaben } from '../js/skript/ablauf.js';
 import { pruefeSatz } from '../js/skript/saetze.js';
 import { besetze, WAHL } from '../js/besetzung.js';
@@ -41,9 +42,9 @@ const zufaellig = (saat) => { const z = zufallMit(saat + 99); return (m, a) => {
 const stumm = () => null;
 
 // Ein Besuch. kind: die Schritte des Spielers (ohne Vorsilbe) oder 'alle'. frage: { schritt: 'Z11·Pr' }.
-async function besuch(id, { saat = 1, kind = [], antwort = stumm, gast = 'hase', raum = 5, frage = {}, lage: fest = {}, rahmen = SPIELPLATZ[id].rahmen } = {}) {
-  const stand = mittel(L.leererStand('Mia', { alter: 6 }));
-  nachAlter(inhalt, stand, 6);
+async function besuch(id, { saat = 1, kind = [], antwort = stumm, gast = 'hase', raum = 5, frage = {}, lage: fest = {}, rahmen = SPIELPLATZ[id].rahmen, stand: vorher = null } = {}) {
+  const stand = vorher ?? mittel(L.leererStand('Mia', { alter: 6 }));
+  if (!vorher) nachAlter(inhalt, stand, 6);
   let lage;
   const vorhaben = inhalt.vorhaben[id], b = attrappeQuer(Array.from({ length: 300 }, () => (m, a) => antwort(m, a, lage)));
   // 'alle' meint die Schritte ohne den Stoff der ersten Klasse; den prüft test/erstklasse.test.mjs.
@@ -649,4 +650,21 @@ test('Ein Tag mit Spielplatz: über die Brücke hin, zwei bis drei Geräte nache
   assert.ok(mitBruecke + heil >= 12, `${mitBruecke} + ${heil}`);
   assert.ok(mitBruecke >= 1 && heil >= 1, `repariert ${mitBruecke}, heil ${heil}`);
   assert.deepEqual(Object.keys(geraete).sort(), ['S1', 'S2', 'S3', 'S4'], JSON.stringify(geraete));
+});
+
+// ---------- Das Begrüßungs-Rätsel (docs/gruss-raetsel.md): Es kann auch am Eiswagen kommen.
+test('S2: Ist heute das Rätsel dran, rät das Kind, wie der Verkäufer grüßt, oder wie es ihn selbst grüßt', async () => {
+  for (const [selbst, um] of [[0, 'selbst'], [2, 'gast']]) {
+    const stand = mittel(L.leererStand('Mia', { alter: 6 }));
+    nachAlter(inhalt, stand, 6);
+    merkeGruesse(stand, zufallMit(4));
+    stand.gruesse.raetsel = { tag: null, chancen: { tag: '2026-12-02', n: 5 }, selbst };
+    if (um === 'gast') delete stand.gruesse.tiere[stand.profil.figur];
+    const { r, b, t, txt } = await besuch('S2', { saat: 3, stand, antwort: (m, a) => (m === 'gesichter' ? a[0][0] : null) });
+    merkeGruesse(null);
+    assert.equal(r.ende, 'fertig');
+    assert.equal(b.rufe('gesichter').length, 1, txt.join('\n'));
+    assert.ok(txt.includes(um === 'selbst' ? 'Mia, wie grüßt du mich heute?' : `Ist das nicht ${figurName(t.V)}?`) || txt.includes(`Ist das da drüben nicht ${figurName(t.V)}?`), txt.join('\n'));
+    assert.equal(stand.gruesse.raetsel.tag, '2026-12-02');
+  }
 });
