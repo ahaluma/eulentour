@@ -3,6 +3,7 @@
 // das Bild und hat dafür dieselben Methoden wie js/wegweiser.js im alten Spiel.
 import { SPIELER } from '../../lernstand.js';
 import { satz, ALLGEMEIN } from '../../skript/saetze.js';
+import RAETSEL from '../../skript/raetsel-saetze.js';
 import { grussVon } from '../../skript/gruss.js';
 import saetze from './saetze.js';
 import { daumenBild } from '../../quer/dinge.js';
@@ -19,7 +20,7 @@ export class Wegweiser {
     this.r = {
       b: buehne,
       sagt: (wer, schluessel, mit = {}, bild = '') => {
-        const text = satz(schluessel, stand, zufall, { ...ALLGEMEIN, ...saetze }, { name: stand.profil.name, ...werte(this.kr), ...mit });
+        const text = satz(schluessel, stand, zufall, { ...ALLGEMEIN, ...RAETSEL, ...saetze }, { name: stand.profil.name, ...werte(this.kr), ...mit });
         return wer === 'eule' ? buehne.sag(text) : buehne.gastSagt(wer, text, bild);
       },
     };
@@ -46,7 +47,7 @@ export class Wegweiser {
     kr.gast = this.tag.gaeste[0] ?? null;
     await baue(this.b, kr, this.grau, { morgen: frueh });
     await kommtAn(r, kr);
-    if (frueh) await morgen(r, kr, gedaechtnis(this.stand), this.zufall, { inhalt: this.inhalt, stand: this.stand, datum: this.tag?.datum, jetzt: this.jetzt });
+    if (frueh) await morgen(r, kr, gedaechtnis(this.stand), this.zufall, { inhalt: this.inhalt, stand: this.stand, datum: this.tag?.datum, jetzt: this.jetzt, zufall: this.zufall });
     else {
       await this.b.schaue('eule', 'schild:picknick');
       await r.sagt('eule', 'zurueck.1');

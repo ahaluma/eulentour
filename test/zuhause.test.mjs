@@ -21,7 +21,7 @@ import { feldSeite, Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzun
 import { MASS, BUECHER, GLAS } from '../js/quer/hausdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
 import { ALLGEMEIN } from '../js/skript/saetze.js';
-import { grussVon } from '../js/skript/gruss.js';
+import { grussVon, merkeGruesse } from '../js/skript/gruss.js';
 import { attrappeQuer } from './hilfen.mjs';
 // Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
 const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
@@ -624,4 +624,23 @@ test('Ein Tag mit Zuhause: Wer das Haus wählt, geht hin; erst aufräumen oder b
   }
   assert.ok(geblieben >= 15 && zurueck >= 15 && beides >= 5, `${geblieben} ${zurueck} ${beides}`);
   assert.ok(paare.size >= 2, [...paare].join());
+});
+
+// ---------- Das Begrüßungs-Rätsel (docs/gruss-raetsel.md): Es kann auch kommen, wenn es an der Tür klingelt.
+test('H1: Klingelt Besuch und ist heute das Rätsel dran, rät das Kind zuerst seinen eigenen Gruß', async () => {
+  let gesehen = 0;
+  for (let saat = 1; saat <= 12; saat += 1) {
+    const stand = mittel(L.leererStand('Mia', { alter: 6 }));
+    nachAlter(inhalt, stand, 6);
+    merkeGruesse(stand, zufallMit(saat));
+    stand.gruesse.raetsel = { tag: null, chancen: { tag: '2026-12-02', n: 5 }, selbst: 0 };
+    const { r, b, txt } = await besuch('H1', { saat, stand, antwort: (m, a) => (m === 'gesichter' ? a[0][0] : null), lage: { folgt: true } });
+    merkeGruesse(null);
+    assert.equal(r.ende, 'fertig');
+    assert.ok(b.rufe('gesichter').length <= 1, 'höchstens einmal am Tag');
+    if (!b.rufe('gesichter').length) continue;
+    gesehen += 1;
+    assert.ok(txt.includes('Mia, wie grüßt du mich heute?'), txt.join('\n'));
+  }
+  assert.ok(gesehen > 0, 'wenigstens einmal klingelt Besuch');
 });

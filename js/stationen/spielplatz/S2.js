@@ -11,7 +11,8 @@ import { tier } from '../../besetzung.js';
 import { dreiKarten, wertungZaehlen } from '../picknick/gespraech.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
-import { gruessen } from '../../skript/gruss.js';
+import { gruessen, grussVon } from '../../skript/gruss.js';
+import { regieVon, spielVon, raetselHier, gruessRaetsel } from '../raetsel.js';
 import { zweiSeiten, hatZweiSeiten, rolle } from '../erstklasse.js';
 import { geld, glas } from '../erstklasse-alltag.js';
 import { figurName } from '../../sprache.js';
@@ -404,7 +405,14 @@ async function bestellen(k, lage) {
   await b.schaue(t.V, S);
   // Der Verkäufer grüßt, und alle grüßen zurück: jeder mit seinem Wort.
   const sag = (w, s) => sagt(k, w, s);
-  await gruessen(sag, [t.V, S, t.gast, 'eule']);
+  // Ist heute das Begrüßungs-Rätsel dran, wird vorher geraten: wie der Verkäufer grüßt, oder wie der Spieler
+  // ihn gleich grüßt (../raetsel.js).
+  const spiel = spielVon(k), um = raetselHier(spiel, t.V);
+  for (const w of [t.V, S, t.gast, 'eule'].filter(Boolean)) {
+    if (um === 'gast' && w === t.V) await gruessRaetsel(regieVon(k), { wer: w, spiel });
+    else if (um === 'selbst' && w === S) await gruessRaetsel(regieVon(k), { wer: S, gegenueber: t.V, spiel });
+    else await sag(w, grussVon(w));
+  }
   await sagt(k, t.V, 'e.gutenTag');
   await sagt(k, 'eule', 'e.jederSorte');
   // Jeder wählt seine Sorte selbst, der Reihe nach, wie sie anstehen. Der Spieler tippt seine an; es gibt kein

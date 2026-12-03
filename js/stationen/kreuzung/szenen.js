@@ -9,8 +9,7 @@ import { anrede, gross, zahl } from '../../sprache.js';
 import { kreuzungsstelle, SCHILDER } from '../../quer/kulissen/kreuzung.js';
 import { zugleich } from '../../skript/zugleich.js';
 import { grussVon } from '../../skript/gruss.js';
-import { raetselHeute } from '../../grussmuster.js';
-import { gruessRaetsel } from './raetsel.js';
+import { raetselHier, gruessRaetsel } from '../raetsel.js';
 
 export const FASSUNGEN = { morgen: 'ABC', gast: 'AB', kommt: 'AB' };
 export const neueLage = (gast = null) => ({ da: [], gast, wartet: false, p: null });
@@ -64,7 +63,7 @@ export async function stelltSichDazu(r, kr, wer) {
 }
 
 // Der Morgen: Begrüßung, und der Gast auf der Bank kommt dazu. spiel: Mit Lernstand und Inhalt
-// ({ inhalt, stand, datum, jetzt, zufall }) gibt es jeden zweiten Morgen das Begrüßungs-Rätsel (raetsel.js).
+// ({ inhalt, stand, datum, jetzt, zufall }) kann hier das Begrüßungs-Rätsel des Tages kommen (../raetsel.js).
 export async function morgen(r, kr, merk, zufall, spiel = null) {
   const { b, sagt } = r, S = SPIELER, G = kr.gast, w = () => werte(kr);
   const f = waehleFassung(merk, 'morgen', zufall);
@@ -76,8 +75,14 @@ export async function morgen(r, kr, merk, zufall, spiel = null) {
   await sagt(erster, `morgen.${f}1`, w());
   await sagt(zweiter, `morgen.${f}2`, w());
   if (!G || !kr.wartet) return;
-  if (spiel?.stand?.gruesse?.tiere?.[G] && raetselHeute(merk)) {
-    await gruessRaetsel(r, kr, { ...spiel, zufall });
+  const um = raetselHier(spiel && { ...spiel, zufall }, G);
+  // Der Spieler grüßt den Gast, oder er rät erst, wie er ihn heute grüßt.
+  const spielerGruesst = () => (um === 'selbst' ? gruessRaetsel(r, { wer: S, gegenueber: G, spiel: { ...spiel, zufall } }) : sagt(S, grussVon(S), w()));
+  if (um === 'gast') {
+    await gruessRaetsel(r, { wer: G, spiel: { ...spiel, zufall } });
+    await sagt('eule', 'gast.A2', w());
+    await b.schaue(S, G);
+    await sagt(S, grussVon(S), w());
     await stelltSichDazu(r, kr, G);
     await schautAuf(r, kr);
     return;
@@ -89,14 +94,14 @@ export async function morgen(r, kr, merk, zufall, spiel = null) {
     await sagt(G, 'gast.A1', w());
     await schauen(b, kr, G);
     await sagt('eule', 'gast.A2', w());
-    await sagt(S, grussVon(S), w());
+    await spielerGruesst();
   } else {
     await schauen(b, kr, G);
     await sagt('eule', 'gast.B1', w());
     await b.geste(G, 'winken');
     await sagt(G, grussVon(G), w());
     await sagt('eule', 'gast.B4', w());
-    await sagt(S, grussVon(S), w());
+    await spielerGruesst();
     await sagt(G, 'gast.B2', w());
     await b.geste(S, 'nicken');
     await sagt(S, 'gast.B3', w());

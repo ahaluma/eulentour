@@ -123,10 +123,62 @@ export function planeRaetsel(inhalt, stand, tier, zufall = Math.random) {
   return { verlauf, heute, danach, karten: mische(karten, zufall), muster: e.muster, faehigkeit, leicht, p };
 }
 
-// Wird das Rätsel an diesem Morgen gespielt? Jeden zweiten Morgen, beim ersten Mal gleich. merk: die
-// Kreuzung im Lernstand (stand.welt.kreuzung).
-export function raetselHeute(merk) {
-  const ja = !merk.raetsel;
-  merk.raetsel = ja;
-  return ja;
+// ---------- Wann und um wen
+
+// So oft muss das Kind sein eigenes Muster vorhersagen, bevor es um die anderen geht.
+export const SELBST_GELOEST = 2;
+// Die Chance an jeder Ankunft, solange das Rätsel heute noch nicht kam. Spätestens an der dritten kommt es.
+export const CHANCE = 0.4, SPAETESTENS = 3;
+
+// Ist an dieser Ankunft das Rätsel dran, und um wen geht es? Einmal am Tag, an irgendeiner Station, an der
+// jemand ankommt. Zuerst geht es um die Figur des Spielers, bis das Kind ihr Muster zweimal vorhergesagt hat;
+// danach meistens um den, der ankommt, und jedes vierte Mal noch einmal um den Spieler.
+//   kommt   wer gerade ankommt (oder null)
+//   ich     das Tier des Spielers, wenn er hier grüßt (sonst null)
+// Liefert 'gast', 'selbst' oder null. Gibt es hier niemanden, um den es gehen kann, zählt die Ankunft nicht.
+export function raetselAn(stand, datum, zufall, { kommt = null, ich = null } = {}) {
+  const g = stand?.gruesse;
+  if (!g?.tiere || !kommt || !datum) return null;
+  const r = (g.raetsel ??= { tag: null, chancen: { tag: null, n: 0 }, selbst: 0 });
+  if (r.tag === datum) return null;
+  const gast = Boolean(g.tiere[kommt]), selbst = Boolean(ich && g.tiere[ich]);
+  const um = (r.selbst ?? 0) < SELBST_GELOEST ? (selbst ? 'selbst' : null) : gast && (!selbst || zufall() >= 0.25) ? 'gast' : selbst ? 'selbst' : null;
+  if (!um) return null;
+  if (r.chancen.tag !== datum) r.chancen = { tag: datum, n: 0 };
+  r.chancen.n += 1;
+  if (r.chancen.n < SPAETESTENS && zufall() >= CHANCE) return null;
+  r.tag = datum;
+  return um;
+}
+
+// Das Kind hat sein eigenes Muster vorhergesagt.
+export function merkeSelbst(stand) {
+  stand.gruesse.raetsel.selbst = (stand.gruesse.raetsel.selbst ?? 0) + 1;
+}
+
+// ---------- Geknackt: ein neues Muster
+
+// So oft muss das Kind das Muster eines Tiers vorhersagen, dann ist sein Geheimnis geknackt, und das Tier
+// denkt sich ein neues aus. So wechseln die Muster mit der Zeit, auch das der Figur des Spielers.
+export const GEKNACKT_NEU = 2;
+
+// Ein neues Muster für das Tier: ein anderes als bisher, mit anderen geliehenen Wörtern. Es hat schon zwei
+// Runden lang so gegrüßt, damit es sofort wieder etwas zum Erinnern gibt. Abschied wie Gruß.
+export function neuesMuster(stand, tier, zufall) {
+  const e = stand.gruesse.tiere[tier], namen = Object.keys(MUSTER).filter((m) => m !== e.muster);
+  const m = aus(namen, zufall), laenge = MUSTER[m].folge.length, mit = [];
+  while (mit.length < new Set(MUSTER[m].folge).size - 1) mit.push(aus(WAHL.filter((x) => x !== tier && !mit.includes(x)), zufall));
+  const start = VORHER_RUNDEN * laenge;
+  stand.gruesse.tiere[tier] = { muster: m, mit, n: { gruss: start, tschuess: start }, geknackt: 0, frueher: [...(e.frueher ?? []), e.muster] };
+  return stand.gruesse.tiere[tier];
+}
+
+// Das Kind hat das Muster des Tiers vorhergesagt. Liefert true, wenn es damit geknackt ist und das Tier ab jetzt
+// ein neues hat.
+export function knacke(stand, tier, zufall) {
+  const e = stand.gruesse.tiere[tier];
+  e.geknackt = (e.geknackt ?? 0) + 1;
+  if (e.geknackt < GEKNACKT_NEU) return false;
+  neuesMuster(stand, tier, zufall);
+  return true;
 }

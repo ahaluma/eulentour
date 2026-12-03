@@ -6,12 +6,13 @@ import { inhalt } from '../inhalt/index.js';
 import * as L from '../js/lernstand.js';
 import { nachAlter } from '../js/einstufung.js';
 import { WAHL } from '../js/besetzung.js';
-import { MUSTER, verteileGruesse, wortVon, naechstesWort, sprich, zuletzt, planeRaetsel, raetselHeute } from '../js/grussmuster.js';
+import { MUSTER, verteileGruesse, wortVon, naechstesWort, sprich, zuletzt, planeRaetsel, raetselAn, knacke, GEKNACKT_NEU, SELBST_GELOEST } from '../js/grussmuster.js';
 import { merkeGruesse, grussVon } from '../js/skript/gruss.js';
 import { pruefeSatz } from '../js/skript/saetze.js';
 import { spieleVorhaben } from '../js/skript/ablauf.js';
 import kreuzung, { SKRIPT } from '../js/stationen/kreuzung/K1.js';
-import { wort } from '../js/stationen/kreuzung/raetsel.js';
+import { wort } from '../js/stationen/raetsel.js';
+import RAETSEL from '../js/skript/raetsel-saetze.js';
 import { attrappeQuer } from './hilfen.mjs';
 
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -90,9 +91,48 @@ test('Das Rätsel: zwei ganze Runden zum Erinnern, das heutige Wort ist immer zu
   assert.equal(planeRaetsel(inhalt, sechs, 'baer', zufallMit(1)).leicht, false);
 });
 
-test('Das Rätsel kommt jeden zweiten Morgen', () => {
-  const merk = {};
-  assert.deepEqual([1, 2, 3, 4].map(() => raetselHeute(merk)), [true, false, true, false]);
+test('Das Rätsel kommt einmal am Tag, irgendwo; zuerst geht es um den Spieler selbst', () => {
+  const stand = neuerStand();
+  verteileGruesse(stand, zufallMit(2));
+  const nie = () => 0.99, immer = () => 0;
+  assert.equal(raetselAn(stand, 'd1', immer, { kommt: null, ich: 'dino' }), null, 'ohne jemanden, der kommt, kein Rätsel');
+  // Bis das Kind sein eigenes Muster zweimal vorhergesagt hat, geht es um den Spieler; ohne ihn zählt die Ankunft nicht.
+  assert.equal(raetselAn(stand, 'd1', immer, { kommt: 'baer', ich: null }), null);
+  assert.equal(stand.gruesse.raetsel.chancen.n, 0);
+  // Die Chance ist zufällig, aber spätestens an der dritten Ankunft kommt es. Danach nicht mehr an diesem Tag.
+  assert.equal(raetselAn(stand, 'd1', nie, { kommt: 'baer', ich: 'dino' }), null);
+  assert.equal(raetselAn(stand, 'd1', nie, { kommt: 'hase', ich: 'dino' }), null);
+  assert.equal(raetselAn(stand, 'd1', nie, { kommt: 'igel', ich: 'dino' }), 'selbst');
+  assert.equal(raetselAn(stand, 'd1', immer, { kommt: 'igel', ich: 'dino' }), null);
+  assert.equal(raetselAn(stand, 'd2', immer, { kommt: 'baer', ich: 'dino' }), 'selbst');
+  // Hat das Kind sein Muster herausgefunden, geht es meistens um den, der kommt.
+  stand.gruesse.raetsel.selbst = SELBST_GELOEST;
+  assert.equal(raetselAn(stand, 'd3', () => 0.3, { kommt: 'baer', ich: 'dino' }), 'gast');
+  assert.equal(raetselAn(stand, 'd4', () => 0.1, { kommt: 'baer', ich: 'dino' }), 'selbst');
+});
+
+test('Ein geknacktes Muster wird durch ein neues ersetzt, auch beim Spieler', () => {
+  for (let saat = 1; saat <= 20; saat += 1) {
+    const stand = neuerStand(), z = zufallMit(saat);
+    verteileGruesse(stand, z);
+    const alt = stand.gruesse.tiere.baer;
+    for (let i = 1; i < GEKNACKT_NEU; i += 1) assert.equal(knacke(stand, 'baer', z), false);
+    assert.equal(knacke(stand, 'baer', z), true);
+    const neu = stand.gruesse.tiere.baer;
+    assert.notEqual(neu.muster, alt.muster);
+    assert.deepEqual(neu.frueher, [alt.muster]);
+    assert.ok(!neu.mit.includes('baer') && neu.mit.length === new Set(MUSTER[neu.muster].folge).size - 1);
+    assert.equal(neu.n.gruss, 2 * MUSTER[neu.muster].folge.length, 'es gibt gleich wieder etwas zum Erinnern');
+  }
+});
+
+test('Die Sätze des Rätsels halten die Regeln; der Name steht nur in Fragen', () => {
+  for (const [k, liste] of Object.entries(RAETSEL)) {
+    for (const s of liste) {
+      assert.deepEqual(pruefeSatz(s), [], `${k}: ${s}`);
+      if (s.includes('{name}')) assert.match(s, /^\{name\}, .*\?$/u, k);
+    }
+  }
 });
 
 test('„Ist das nicht der Bär?“ ist ein Ausruf, keine verneinte Frage; andere verneinte Fragen bleiben verboten', () => {
@@ -103,14 +143,22 @@ test('„Ist das nicht der Bär?“ ist ein Ausruf, keine verneinte Frage; ander
   assert.deepEqual(pruefeSatz('Hast du keinen Teller?'), ['verneinte Frage']);
 });
 
-// K1 am Morgen mit dem Rätsel. antwort: welche Karte der Spieler tippt (Index) oder null.
-async function morgenMitRaetsel({ antwort = 0, saat = 1, alter = 5, muster = 'AB', offen = true } = {}) {
+// K1 am Morgen mit dem Rätsel. antwort: 'heute' (die passende Karte), 'anders' oder null.
+//   um: 'gast' (der Bär auf der Bank) oder 'selbst' (der Spieler rät seinen eigenen Gruß)
+async function morgenMitRaetsel({ antwort = 'heute', saat = 1, alter = 5, muster = 'AB', offen = true, um = 'gast', geknackt = 0 } = {}) {
   const stand = neuerStand(alter);
   merkeGruesse(stand, zufallMit(saat));
-  Object.assign(stand.gruesse.tiere.baer, { muster, mit: muster === 'ABC' ? ['frosch', 'katze'] : ['frosch'] });
+  const ich = stand.profil.figur, wer = um === 'gast' ? 'baer' : ich;
+  Object.assign(stand.gruesse.tiere[wer], { muster, mit: muster === 'ABC' ? ['frosch', 'katze'] : ['frosch'], geknackt });
+  // Das Rätsel kommt heute gleich am Morgen. Um den Gast geht es erst, wenn das Kind sein Muster kennt;
+  // damit es sicher um den Bären geht, hat der Spieler in diesem Test kein Muster.
+  stand.gruesse.raetsel = { tag: null, chancen: { tag: '2026-12-02', n: 5 }, selbst: um === 'gast' ? 2 : 0 };
+  if (um === 'gast') delete stand.gruesse.tiere[ich];
   if (offen) for (const k of ['M1', 'M2']) L.eintrag(stand, k).gemeistert = true;
-  const heute = naechstesWort(stand.gruesse, 'baer');
-  const b = attrappeQuer(Array.from({ length: 60 }, () => (m, a) => (m === 'gesichter' && antwort != null ? a[0][antwort === 'heute' ? a[0].indexOf(heute) : a[0].findIndex((x) => x !== heute)] : null)));
+  // Was heute dran ist, steht erst fest, wenn gefragt wird: Vorher hat der Spieler vielleicht schon die Eule begrüßt.
+  let heute = naechstesWort(stand.gruesse, wer);
+  const tippt = (karten) => { heute = naechstesWort(stand.gruesse, wer); return karten[antwort === 'heute' ? karten.indexOf(heute) : karten.findIndex((x) => x !== heute)]; };
+  const b = attrappeQuer(Array.from({ length: 60 }, () => (m, a) => (m === 'gesichter' && antwort != null ? tippt(a[0]) : null)));
   const vorhaben = inhalt.vorhaben.K1, tag = { datum: '2026-12-02', gespielt: [], geuebt: {}, verlauf: [], gaeste: ['baer'] };
   const schritte = vorhaben.schritte.map((s) => {
     const q = s.fragen[0], [id, p] = q.split('·'), f = inhalt.faehigkeit[id];
@@ -118,12 +166,12 @@ async function morgenMitRaetsel({ antwort = 0, saat = 1, alter = 5, muster = 'AB
   });
   const r = await spieleVorhaben({ inhalt, stand, tag, vorhaben, rollen: { raum: 5, schritte }, lauf: { gaeste: ['baer'], grau: [] }, buehne: b, skript: SKRIPT, rahmen: kreuzung, jetzt: () => 1000, zufall: zufallMit(saat) });
   merkeGruesse(null);
-  return { r, b, stand, heute, text: b.gesprochen.map((g) => `${g.figur}: ${g.text}`) };
+  return { r, b, stand, heute, wer, text: b.gesprochen.map((g) => `${g.figur}: ${g.text}`) };
 }
 
 test('K1: Am Morgen erkennt jemand den Bären, alle raten, der Bär grüßt mit dem Wort, das dran ist', async () => {
   for (let saat = 1; saat <= 12; saat += 1) {
-    const { r, b, text, heute, stand } = await morgenMitRaetsel({ antwort: 'heute', saat, muster: ['AB', 'AAB', 'ABB', 'ABC'][saat % 4] });
+    const { r, b, text, heute, stand } = await morgenMitRaetsel({ saat, muster: ['AB', 'AAB', 'ABB', 'ABC'][saat % 4] });
     assert.equal(r.ende, 'fertig');
     const i = text.findIndex((t) => /Ist das .*nicht der Bär\?/u.test(t));
     assert.ok(i >= 0, text.join('\n'));
@@ -132,12 +180,11 @@ test('K1: Am Morgen erkennt jemand den Bären, alle raten, der Bär grüßt mit 
     const ich = text.findIndex((t, j) => j > i && t.startsWith('ich: ') && t.includes(wort(heute)));
     const baer = text.findIndex((t, j) => j > ich && t === `baer: ${wort(heute)}.`);
     assert.ok(ich > i && baer > ich, text.join('\n'));
-    assert.equal(b.rufe('gesichter').length, 1);
+    assert.equal(b.rufe('gesichter').length, 1, 'einmal am Tag: Bei K1.kommt kommt kein zweites');
     assert.equal(b.reihe, null, 'die Reihe ist wieder weg');
     assert.ok(text.some((t) => /vorhergesagt|Genau das hast du gesagt/u.test(t)));
     // Gewertet wird die Vorhersage (Vo) der passenden Fähigkeit.
-    const f = stand.gruesse.tiere.baer.muster === 'AB' ? 'M3' : 'M5';
-    if (f === 'M3') assert.equal(stand.stand.M3.perspektiven.Vo.at(-1).r, 1);
+    if (stand.gruesse.tiere.baer.muster === 'AB' && !stand.gruesse.tiere.baer.frueher) assert.equal(stand.stand.M3.perspektiven.Vo.at(-1).r, 1);
   }
 });
 
@@ -150,6 +197,29 @@ test('K1: Wer falsch rät oder nichts tippt, hört trotzdem, wie der Bär grüß
   assert.ok(still.text.includes('eule: Gleich hören wir es.'));
   assert.ok(still.text.some((t) => t === `baer: ${wort(still.heute)}.`));
   // Ist die Fähigkeit noch nicht dran, wird nichts gewertet.
-  const zu = await morgenMitRaetsel({ antwort: 'heute', offen: false });
+  const zu = await morgenMitRaetsel({ offen: false });
   assert.equal(zu.stand.stand.M3, undefined);
+});
+
+test('K1: Zuerst rät das Kind seinen eigenen Gruß: Der Bär fragt, die Figur des Spielers vermutet und grüßt', async () => {
+  const { r, text, heute, stand, b } = await morgenMitRaetsel({ um: 'selbst' });
+  assert.equal(r.ende, 'fertig');
+  const frage = text.indexOf('baer: Mia, wie grüßt du mich heute?');
+  const vermutet = text.indexOf(`ich: Ich glaube, ich sage ${wort(heute)}.`);
+  const gruesst = text.findIndex((t, j) => j > vermutet && t === `ich: ${wort(heute)}.`);
+  assert.ok(frage >= 0 && vermutet > frage && gruesst > vermutet, text.join('\n'));
+  assert.equal(stand.gruesse.raetsel.selbst, 1);
+  assert.equal(b.rufe('gesichter').length, 1);
+  // Daneben getippt: Der Gruß rutscht der Figur einfach so heraus.
+  const daneben = await morgenMitRaetsel({ um: 'selbst', antwort: 'anders' });
+  assert.ok(daneben.text.some((t) => /^ich: (Das ist mir einfach so herausgerutscht|Mein Mund wollte heute etwas anderes)\./u.test(t)), daneben.text.join('\n'));
+  assert.equal(daneben.stand.gruesse.raetsel.selbst, 0);
+});
+
+test('K1: Zum zweiten Mal vorhergesagt, ist das Geheimnis geknackt, und der Bär denkt sich ein neues Muster aus', async () => {
+  const { text, stand } = await morgenMitRaetsel({ geknackt: GEKNACKT_NEU - 1 });
+  assert.ok(text.some((t) => /^baer: (Mein Geheimnis ist geknackt|Jetzt kennt ihr mein Muster)\./u.test(t)), text.join('\n'));
+  assert.notEqual(stand.gruesse.tiere.baer.muster, 'AB');
+  assert.deepEqual(stand.gruesse.tiere.baer.frueher, ['AB']);
+  assert.ok(!text.some((t) => /beim nächsten Mal/u.test(t)), 'nach dem Knacken sagt die Eule nichts voraus');
 });

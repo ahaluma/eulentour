@@ -13,26 +13,6 @@ export default gruppiere({
   'gast.A1': ['Ich warte schon auf euch.'], 'gast.A2': ['Guten Morgen, {ruf}. Komm mit uns.'],
   'gast.B1': ['Da sitzt ja {ruf}.'], 'gast.B2': ['Darf ich mitkommen?'], 'gast.B3': ['Ja, gern.'], 'gast.B4': ['Guten Morgen, {ruf}.'],
 
-  // ---------- Das Begrüßungs-Rätsel (raetsel.js, docs/gruss-raetsel.md). {gast} der Gast auf der Bank,
-  // {er} sein Fürwort, {wort} ein Grußwort („Moin moin“), {a} {b} {c} die Wörter seines Musters,
-  // {B} und {Bdem} das Tier, dem das Wort {b} gehört, {naechstes} sein Wort beim nächsten Mal.
-  'raetsel.wer': ['Ist das nicht {gast}?', 'Ist das da auf der Bank nicht {gast}?'],
-  'raetsel.ja': ['Ja, da sitzt {gast}.', 'Stimmt, da sitzt {gast}.'],
-  'raetsel.mal': ['{Gast} grüßt mal so und mal so.', '{Gast} grüßt nicht jedes Mal gleich.'],
-  'raetsel.zuletzt': ['So hat {er} zuletzt gegrüßt.', 'Das hat {er} zuletzt gesagt.'],
-  'raetsel.eule': ['Vielleicht sagt {er} heute Kikeriki.', 'Vielleicht brummt {er} heute nur.', 'Vielleicht sagt {er} heute Gute Nacht.', 'Vielleicht singt {er} heute ein Lied.'],
-  'raetsel.frage': ['{name}, wie grüßt {gast} heute?'],
-  'raetsel.ich': ['Ich glaube, {er} sagt {wort}.', 'Bestimmt sagt {er} heute {wort}.'],
-  'raetsel.still': ['Gleich hören wir es.'],
-  'raetsel.gewusst': ['Das hast du vorhergesagt.', 'Genau das hast du gesagt.'],
-  'raetsel.anders': ['Heute sagt {er} also {wort}.', 'Heute ist also ein {wort}-Tag.'],
-  'raetsel.AB': ['Ich wechsle immer ab. Einmal {a}, einmal {b}.'],
-  'raetsel.AAB': ['Ich sage zweimal {a}. Dann einmal {b}.'],
-  'raetsel.ABB': ['Ich sage einmal {a}. Dann zweimal {b}.'],
-  'raetsel.ABC': ['Erst {a}, dann {b}, dann {c}. Und immer so weiter.'],
-  'raetsel.von': ['{b} sagt sonst {B}.', 'Das {b} habe ich mir bei {Bdem} abgeschaut.'],
-  'raetsel.naechstes': ['Dann sagt {er} beim nächsten Mal {naechstes}.', 'Beim nächsten Mal kommt bestimmt {naechstes}.'],
-
   // ---------- K1 „Wer kommt mit?“
   'zaehlen.frage': ['{name}, wie viele sind wir heute?'], 'zaehlen.heute': ['Heute sind wir {n}.'],
   'zaehlen.ich': ['Ich zähle uns.'], 'zaehlen.zahl': ['{Z}.'], 'zaehlen.sind': ['{Z} sind wir.'],
