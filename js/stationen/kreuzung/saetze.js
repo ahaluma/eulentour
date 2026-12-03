@@ -28,9 +28,11 @@ export default {
   // ---------- Der Weg: Wer wählt, und wohin es geht
   'wahl.frage': ['{name}, wohin gehen wir?'], 'wahl.nochmal': ['{name}, tippst du auf ein Schild?'],
   'los.picknick': ['Wir gehen zur Wiese.'], 'los.teich': ['Wir gehen zum Teich.'], 'los.spielplatz': ['Wir gehen zum Spielplatz.'],
-  'los.zuhause': ['Wir gehen nach Hause.'], 'los.komm': ['Ja, komm.'],
+  'los.zuhause': ['Wir spielen bei dir zu Hause.'], 'los.heim': ['Wir gehen nach Hause.'],
+  // Das Zuhause ist das Haus des Spielers: Wählt er es selbst, lädt seine Figur die anderen ein.
+  'los.beiMir': ['Komm, wir spielen bei mir zu Hause.'], 'los.beiMirAlle': ['Kommt, wir spielen bei mir zu Hause.'], 'los.beiDir': ['Gut. Wir spielen bei dir zu Hause.'], 'los.komm': ['Ja, komm.'],
   'wunsch.picknick': ['Ich möchte zur Wiese. Dort ist viel Platz.'], 'wunsch.teich': ['Ich möchte zum Teich. Die Enten warten bestimmt.'],
-  'wunsch.spielplatz': ['Ich möchte zum Spielplatz. Ich möchte rutschen.'], 'wunsch.zuhause': ['Ich möchte nach Hause. Ich habe Hunger.'],
+  'wunsch.spielplatz': ['Ich möchte zum Spielplatz. Ich möchte rutschen.'], 'wunsch.zuhause': ['Ich möchte bei dir zu Hause spielen.'],
   'wunsch.naechstes': ['Nächstes Mal bist du dran.'], 'wunsch.zwei': ['{name}, was möchtest du lieber?'],
   'zurueck.1': ['Da ist wieder der Wegweiser.'],
 

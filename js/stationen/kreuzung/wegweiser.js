@@ -77,18 +77,26 @@ export class Wegweiser {
       await b.raeumeAntworten();
       if (typeof w !== 'string') continue;
       const platz = w.split(':')[1];
-      await this.zeigeZiel(platz);
       // Solange zu Hause nichts zu tun ist, heißt das Haus „heimgehen“. Sonst gehen alle hin.
-      return platz === 'zuhause' && !wege.find((x) => x.platz === 'zuhause')?.gebaut ? 'heim' : platz;
+      const heimgehen = platz === 'zuhause' && !wege.find((x) => x.platz === 'zuhause')?.gebaut;
+      await this.zeigeZiel(platz, { kind: true, heimgehen });
+      return heimgehen ? 'heim' : platz;
     }
     return null;
   }
 
-  async zeigeZiel(platz) {
+  // kind: Der Spieler hat selbst gewählt. Das Zuhause ist sein Haus: Dann lädt seine Figur ein, und die Eule
+  // nimmt an. Wählt die Eule, sagt sie es selbst. heimgehen: Zu Hause wird nicht gespielt, der Tag endet.
+  async zeigeZiel(platz, { kind = false, heimgehen = false } = {}) {
     const { b, r, kr } = this;
     await b.leuchte(`schild:${platz}`);
     await alleSchauen(r, kr, `schild:${platz}`);
-    await r.sagt('eule', `los.${platz}`);
+    if (platz === 'zuhause' && heimgehen) await r.sagt('eule', 'los.heim');
+    else if (platz === 'zuhause' && kind) {
+      await alleSchauen(r, kr, S);
+      await r.sagt(S, kr.da.length > 2 ? 'los.beiMirAlle' : 'los.beiMir');
+      await r.sagt('eule', 'los.beiDir');
+    } else await r.sagt('eule', `los.${platz}`);
     await b.fliegeZu('eule', 'reihe:0');
     await schautAuf(r, kr);
   }
@@ -107,7 +115,7 @@ export class Wegweiser {
       await r.sagt('eule', 'wunsch.zwei');
       const w = await b.tippe([`schild:${ziel}`, `schild:${zweites}`], { ms: WAHL_MS });
       await b.raeumeAntworten();
-      if (typeof w === 'string') wahl = w.split(':')[1];
+      if (typeof w === 'string') { wahl = w.split(':')[1]; await this.zeigeZiel(wahl, { kind: true }); return wahl; }
     } else {
       await r.sagt('eule', `wunsch.${ziel}`);
       await r.sagt('eule', 'wunsch.naechstes');
