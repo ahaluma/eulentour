@@ -2,17 +2,15 @@
 // Eule und ein Kind, das mal schnell, mal langsam ist. Das Kind soll etwa sechs von zehn Spielen gewinnen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { KARTEN_MIN, KARTEN_MAX, EULE, stapelGroesse, eulenStart, naechsteZeit, eulenRunde } from '../js/stationen/zuhause/bildspiel.js';
+import { STAPEL, EULE, stapelGroesse, eulenStart, naechsteZeit, eulenRunde } from '../js/stationen/zuhause/bildspiel.js';
 
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
-test('Der Stapel hat 9 bis 17 Karten, immer ungerade, mehr mit dem Alter und nach einem Sieg', () => {
-  for (const alter of [2, 3, 4, 5, 6, 7, 9]) for (const extra of [-4, -2, 0, 2, 4]) {
-    const n = stapelGroesse(alter, extra);
-    assert.ok(n >= KARTEN_MIN && n <= KARTEN_MAX && n % 2 === 1, `${alter} ${extra}: ${n}`);
-  }
-  assert.deepEqual([3, 4, 5, 6, 7].map((a) => stapelGroesse(a)), [9, 11, 13, 15, 17]);
-  assert.ok(stapelGroesse(5, 2) > stapelGroesse(5) && stapelGroesse(5, -2) < stapelGroesse(5));
+test('Im Stapel liegen zufällig 5, 7 oder 9 Karten, jede Zahl kommt vor', () => {
+  const zufall = zufallMit(5), gesehen = new Set();
+  assert.deepEqual(STAPEL, [5, 7, 9]);
+  for (let i = 0; i < 200; i += 1) { const n = stapelGroesse(zufall); assert.ok(STAPEL.includes(n), String(n)); gesehen.add(n); }
+  assert.equal(gesehen.size, 3);
 });
 
 test('Die Eule wird schneller, wenn das Kind gewinnt, und langsamer, wenn sie gewinnt', () => {
@@ -28,7 +26,7 @@ test('Die Eule wird schneller, wenn das Kind gewinnt, und langsamer, wenn sie ge
 // 2,5 Sekunden. Gespielt wird wie im Spiel: Die Eule irrt sich manchmal, dann hat das Kind noch einmal Zeit.
 function spiele(zufall, alter, kindMs, start = eulenStart(alter)) {
   let ms = start, ich = 0, eule = 0;
-  const runden = stapelGroesse(alter) - 1;
+  const runden = stapelGroesse(zufall) - 1;
   for (let r = 0; r < runden; r += 1) {
     const vorsprung = ich - eule, e = eulenRunde(ms, zufall, vorsprung);
     const braucht = kindMs * Math.exp((zufall() + zufall() + zufall() - 1.5) * 0.7) + (zufall() < 0.2 ? 2500 : 0);

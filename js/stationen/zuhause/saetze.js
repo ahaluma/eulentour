@@ -43,6 +43,7 @@ export default gruppiere({
   'v.du': ['{name}, jetzt bist du dran. Versteck dich schnell!'], 'v.suche': ['Ich suche dich.'], 'v.nichtHier': ['Hier bist du nicht.'], 'v.duWarst': ['Gefunden. Du warst {wo}.'],
   // Teil 5: Gleiches Bild finden. {Was} ein Bild mit Artikel am Satzanfang („Der Ball“), {was} mitten im Satz.
   'k.dose': ['In der Dose sind unsere Bildkarten.', 'Wir spielen mit den Bildkarten.'], 'k.regel': ['Ein Bild ist auf beiden Karten.'],
+  'k.zelt': ['Wir spielen im Zelt.', 'Komm, wir kriechen ins Zelt.'],
   'k.wette': ['Wir spielen um die Wette.', 'Wir suchen beide gleichzeitig.'], 'k.wer': ['Wer es zuerst findet, bekommt die Karte.'], 'k.los': ['Achtung, fertig, los!'],
   'k.ruf': ['{Was}!'], 'k.nur': ['{Was} ist nur auf einer Karte.'], 'k.irrt': ['Ich habe mich geirrt. {Was} ist nur auf einer Karte.'],
   'k.duSchneller': ['Du warst schneller.', 'Die Karte ist für dich.', 'Gut gesehen.'], 'k.ichSchneller': ['Ich war schneller.', 'Die Karte ist für mich.'],

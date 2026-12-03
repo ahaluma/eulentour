@@ -1,5 +1,7 @@
-// „Gleiches Bild finden“ im Kinderzimmer (docs/zuhause-verlauf.md): Die Eule spielt mit. Ein Stapel mit 9 bis 17
-// Bildkarten liegt auf dem Teppich. Je zwei Karten liegen offen nebeneinander, genau ein Bild ist auf beiden. Wer es
+// „Gleiches Bild finden“ im Kinderzimmer (docs/zuhause-verlauf.md): Die Eule spielt mit. Eule und Spieler kriechen
+// ins Zelt, drinnen geht ein Licht an, und die Ansicht kommt so nah, dass nur das Spiel zu sehen ist. Im Stapel
+// liegen 5, 7 oder 9 Bildkarten; vorher weiß man nicht, wie viele. Je zwei Karten liegen offen nebeneinander, genau
+// ein Bild ist auf beiden. Wer es
 // zuerst findet, bekommt die ältere Karte; die neue rückt nach, und vom Stapel kommt die nächste. Die letzte Runde
 // bringt beide Karten. Am Ende zählt die Eule die Karten, und wer mehr hat, bekommt einen Stern an der Tafel.
 //
@@ -7,31 +9,30 @@
 // wird sie etwas schneller, nach jeder, die sie gewinnt, langsamer. Manchmal nennt sie ein falsches Bild. Wie schnell
 // sie zuletzt war, merkt sich das Spiel für den nächsten Besuch. Gewertet wird nichts.
 import { BILDCHEN } from '../../quer/hausdinge.js';
+import { KARTE_S, BILD_S } from '../../quer/kulissen/zuhause.js';
 import { S, sagt, alleSchauen, schautAuf, mische } from './szene.js';
 
-export const KARTEN_MIN = 9, KARTEN_MAX = 17;
+// So viele Karten können im Stapel liegen. Immer ungerade, damit es kein Unentschieden gibt.
+export const STAPEL = [5, 7, 9];
 // Wie lange die Eule zum Finden braucht (Millisekunden) und wie sie sich anpasst.
 export const EULE = { min: 1800, max: 20000, schneller: 0.86, langsamer: 1.15, ohneTipp: 1.4, irrt: 0.15 };
 // So viele Runden ohne einen einzigen Tipp, dann hört die Eule auf.
-export const OHNE_TIPP_MAX = 4;
+export const OHNE_TIPP_MAX = 3;
 
+const aus = (l, zufall) => l[Math.min(l.length - 1, Math.floor(zufall() * l.length))];
 const zwischen = (v, min, max) => Math.max(min, Math.min(max, v));
 export const bilderJeKarte = (alter) => (alter <= 4 ? 4 : 6);
 export const eulenStart = (alter) => (alter < 4 ? 12000 : alter < 5 ? 9500 : alter < 6 ? 8000 : 6500);
 
-// Was sich das Spiel merkt: wie schnell die Eule ist, wie groß der Stapel wird (extra: ±2 je Spiel) und die Sterne.
+// Was sich das Spiel merkt: wie schnell die Eule ist, wie oft gespielt wurde und die Sterne.
 export function bildGedaechtnis(merk, alter) {
-  merk.bild ??= { ms: eulenStart(alter), extra: 0, spiele: 0 };
+  merk.bild ??= { ms: eulenStart(alter), spiele: 0 };
   merk.tafel ??= { eule: 0, ich: 0 };
   return merk.bild;
 }
 
-// Wie viele Karten im Stapel liegen: nach dem Alter (3 Jahre 9, dann je Jahr zwei mehr) und dem letzten Spiel.
-// Immer ungerade, damit es kein Unentschieden gibt.
-export function stapelGroesse(alter, extra = 0) {
-  const basis = KARTEN_MIN + 2 * Math.max(0, Math.floor((alter ?? 5) - 3));
-  return zwischen(basis + extra, KARTEN_MIN, KARTEN_MAX);
-}
+// Wie viele Karten im Stapel liegen: zufällig 5, 7 oder 9.
+export const stapelGroesse = (zufall) => aus(STAPEL, zufall);
 
 // anzahl Karten mit je n Bildern. Je zwei Karten, die nacheinander kommen, haben genau ein Bild gemeinsam. Das
 // gemeinsame Bild wechselt von Runde zu Runde.
@@ -63,18 +64,16 @@ export function eulenRunde(ms, zufall, vorsprung = 0) {
   return { ms: Math.round(ms * (0.8 + 0.45 * zufall())), irrt: zufall() < irrt };
 }
 
-const aus = (l, zufall) => l[Math.min(l.length - 1, Math.floor(zufall() * l.length))];
-const KLEIN_S = (n) => (n > 4 ? 0.8 : 1);
-const MINI = 0.24;
+const MINI = 0.26;
 
 // Eine Karte kommt vom Stapel auf Platz c und zeigt ihre Bilder. Liefert { karte, dinge, bilder }.
 async function legeKarte(k, c, bilder) {
   const { b } = k, n = bilder.length;
-  const karte = await b.hole('bildkarte', 'stapel', { i: 1, s: 0.45 });
-  await b.schiebe(karte, `karte:${c}`, { ms: 400, bogen: 40, s: 1 });
+  const karte = await b.hole('kartenruecken', 'stapel', { s: 0.4 });
+  await b.schiebe(karte, `karte:${c}`, { ms: 400, bogen: 40, s: KARTE_S });
   await b.wandle(karte, 'bildkarte', { i: 0 });
   const dinge = [];
-  for (let j = 0; j < n; j += 1) dinge.push(await b.hole('bildchen', `bild:${c}:${n}:${j}`, { i: bilder[j], s: KLEIN_S(n) }));
+  for (let j = 0; j < n; j += 1) dinge.push(await b.hole('bildchen', `bild:${c}:${n}:${j}`, { i: bilder[j], s: BILD_S(n) }));
   return { karte, dinge, bilder };
 }
 
@@ -88,7 +87,7 @@ async function rueckeNach(k, kt) {
 async function gibKarte(k, sp, wer, kt) {
   const { b } = k, w = wer === 'eule' ? 0 : 1, c = sp.liegt.indexOf(kt);
   for (const d of kt.dinge) await b.packe(d, `karte:${c}`, { ms: 80 });
-  await b.wandle(kt.karte, 'bildkarte', { i: 1 });
+  await b.wandle(kt.karte, 'kartenruecken');
   await b.schiebe(kt.karte, `sieg:${w}:${sp.reihe[wer].length}`, { ms: 450, bogen: 50, s: MINI });
   sp.reihe[wer].push(kt.karte);
 }
@@ -98,7 +97,7 @@ async function kindSucht(k, sp, runde, ms) {
   const { b } = k;
   let rest = ms;
   for (let v = 0; v < 8 && rest > 0 && runde.falsch < 3; v += 1) {
-    const t0 = k.jetzt(), w = await b.tippe(runde.ziele, { ms: Math.max(rest, 800) });
+    const t0 = k.jetzt(), w = await b.tippe(runde.ziele, { ms: Math.max(rest, 800), leise: true });
     rest -= k.jetzt() - t0;
     if (w == null) break;
     if (!Number.isInteger(w)) continue;
@@ -143,6 +142,16 @@ async function runde(k, sp, [a, b2]) {
   sp.ms = naechsteZeit(sp.ms, { kind, tipp: r.tipp, vorsprung: vorsprung + (kind ? 1 : -1) });
   return wer;
 }
+// Die Karten kommen weg, das Licht geht aus, alle kriechen wieder aus dem Zelt.
+async function hinausAusDemZelt(k, sp) {
+  const { b } = k;
+  for (const d of [...sp.reihe.eule, ...sp.reihe.ich]) await b.packe(d, 'stapel', { ms: 150 });
+  await b.packe(sp.innen, 'zeltinnen', { ms: 1 });
+  await b.ansicht('weit');
+  await b.packe(sp.licht, 'zeltlicht', { ms: 1 });
+  await Promise.all([b.fliegeZu('eule', 'steh:0'), b.geheZu(S, 'steh:1')]);
+}
+
 // Der Stern kommt an die Tafel: Die Eule fliegt hin und malt ihn in die Spalte des Siegers.
 async function stern(k, wer) {
   const { b } = k, t = k.lage.t;
@@ -165,17 +174,19 @@ export const tafelWert = (t) => ({ eule: t.merk.tafel?.eule ?? 0, ich: t.merk.ta
 // Das ganze Spiel. Liefert den Sieger oder null, wenn das Kind nicht mitgespielt hat.
 export async function bildspiel(k, t) {
   const { b, zufall } = k, merk = bildGedaechtnis(t.merk, t.alter), n = bilderJeKarte(t.alter);
-  const anzahl = t.stapel ?? stapelGroesse(t.alter, merk.extra), folge = kartenFolge(zufall, n, anzahl);
-  const sp = { ms: merk.ms, reihe: { eule: [], ich: [] }, ohneTipp: 0, liegt: [], stapel: true };
+  const anzahl = t.stapel ?? stapelGroesse(zufall), folge = kartenFolge(zufall, n, anzahl);
+  const sp = { ms: merk.ms, reihe: { eule: [], ich: [] }, ohneTipp: 0, liegt: [], stapel: true, licht: null, innen: null };
   t.bildspiel = sp;
   await alleSchauen(k, 'dose');
   await sagt(k, 'eule', 'k.dose');
-  const stapel = await b.hole('kartenstapel', 'dose', { i: anzahl, s: 0.3 });
-  await b.schiebe(stapel, 'stapel', { ms: 450, bogen: 50, s: 0.45 });
-  await b.fliegeZu('eule', 'eulenplatz');
-  await b.ansicht('karten');
-  await b.schaue('eule', 'karte:0');
-  await b.schaue(S, 'karte:1');
+  // Ins Zelt: Eule und Spieler kriechen hinein, drinnen geht das Licht an, und die Ansicht kommt nah heran.
+  await sagt(k, 'eule', 'k.zelt');
+  await Promise.all([b.fliegeZu('eule', 'zelt:0'), b.geheZu(S, 'zelt:1')]);
+  sp.licht = await b.hole('zeltlicht', 'zeltlicht');
+  await b.pause(900);
+  await b.ansicht('zelt');
+  sp.innen = await b.hole('zeltinnen', 'zeltinnen');
+  const stapel = await b.hole('kartenstapel', 'stapel', { i: anzahl, s: 0.4 });
   sp.liegt = [await legeKarte(k, 0, folge[0])];
   await sagt(k, 'eule', 'k.regel');
   await sagt(k, 'eule', 'k.wette');
@@ -197,11 +208,9 @@ export async function bildspiel(k, t) {
   if (ende === 'still') {
     k.tag.ohneAntwort = (k.tag.ohneAntwort ?? 0) + 1;
     await sagt(k, 'eule', 'k.spaeter');
-    for (const kt of sp.liegt) { for (const d of kt.dinge) await b.packe(d, 'dose', { ms: 100 }); await b.packe(kt.karte, 'dose', { ms: 250 }); }
-    if (sp.stapel) await b.packe(stapel, 'dose', { ms: 250 });
-    for (const d of [...sp.reihe.eule, ...sp.reihe.ich]) await b.packe(d, 'dose', { ms: 150 });
-    await b.ansicht('weit');
-    await b.fliegeZu('eule', 'steh:0');
+    for (const kt of sp.liegt) { for (const d of kt.dinge) await b.packe(d, 'stapel', { ms: 100 }); await b.packe(kt.karte, 'stapel', { ms: 250 }); }
+    if (sp.stapel) await b.packe(stapel, 'stapel', { ms: 100 });
+    await hinausAusDemZelt(k, sp);
     return null;
   }
   // Punkte zählen: Die Eule zählt erst ihre Karten, dann die des Spielers.
@@ -211,11 +220,11 @@ export async function bildspiel(k, t) {
   await sagt(k, 'eule', 'k.deineSind');
   await b.zaehleLaut(sp.reihe.ich);
   const sieger = sp.reihe.ich.length > sp.reihe.eule.length ? 'ich' : 'eule';
-  if (sieger === 'ich') { await b.geste(S, 'huepfen'); await sagt(k, 'eule', 'k.duMehr'); } else { await sagt(k, 'eule', 'k.ichMehr'); await sagt(k, 'eule', 'k.naechstes'); }
+  if (sieger === 'ich') await sagt(k, 'eule', 'k.duMehr'); else { await sagt(k, 'eule', 'k.ichMehr'); await sagt(k, 'eule', 'k.naechstes'); }
   merk.spiele += 1;
-  merk.extra = zwischen(merk.extra + (sieger === 'ich' ? 2 : -2), -4, 4);
   await sagt(k, 'eule', 'k.weg');
-  for (const d of [...sp.reihe.eule, ...sp.reihe.ich]) await b.packe(d, 'dose', { ms: 150 });
+  await hinausAusDemZelt(k, sp);
+  if (sieger === 'ich') await b.geste(S, 'huepfen');
   await stern(k, sieger);
   await schautAuf(k);
   return sieger;

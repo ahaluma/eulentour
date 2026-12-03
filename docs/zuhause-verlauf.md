@@ -375,18 +375,18 @@ Runde Karten, auf jeder bis vier Jahre vier Bilder, ab fünf Jahren sechs. Zwöl
 
 ### Die Eule spielt mit
 
-Die Eule ist Mitspielerin, nicht Fragerin. Ein Stapel mit 9 bis 17 Karten liegt zwischen den beiden offenen Karten auf dem Teppich, die Ansicht kommt nah heran. Die Eule fliegt nach links hinter ihre Seite, der Spieler steht rechts.
+Die Eule ist Mitspielerin, nicht Fragerin. Gespielt wird im Zelt: Eule und Spieler kriechen hinein, drinnen geht eine Laterne an (das Zelt leuchtet von außen), und die Ansicht kommt so nah, dass nur das Spiel zu sehen ist. Drinnen liegt eine karierte Decke, darauf die beiden großen Karten und unten zwischen ihnen der Stapel. Karten und Bilder sind etwa doppelt so groß wie vorher auf dem Teppich, damit man sie leicht antippen kann. Beim Suchen stehen keine Ringe über den Bildern; Bilder und Karten pulsieren nur leicht. Danach kriechen alle wieder hinaus.
 
-- **Stapel:** nach dem Alter 9 (3 Jahre), 11, 13, 15, 17 (ab 7). Hat der Spieler das letzte Spiel gewonnen, zwei mehr, sonst zwei weniger, höchstens vier mehr oder weniger als nach dem Alter. Immer ungerade, darum gibt es kein Unentschieden.
-- **Runde:** Zwei Karten liegen offen, genau ein Bild ist auf beiden. Beide suchen gleichzeitig. Tippt der Spieler das gleiche Bild an, sagt seine Figur es („Die Sonne!“), und die Karte links gehört ihm. Ist die Zeit der Eule vorher um, zeigt sie auf beide Bilder und sagt es, und die Karte gehört ihr. Die gewonnene Karte dreht sich um und kommt klein in die Reihe des Siegers (sechs je Reihe). Die rechte Karte rückt nach links, vom Stapel kommt die nächste. Die letzte Runde bringt beide Karten.
+- **Stapel:** zufällig 5, 7 oder 9 Karten. Vorher weiß man nicht, wie viele. Immer ungerade, darum gibt es kein Unentschieden.
+- **Runde:** Zwei Karten liegen offen, genau ein Bild ist auf beiden. Beide suchen gleichzeitig. Tippt der Spieler das gleiche Bild an, sagt seine Figur es („Die Sonne!“), und die Karte links gehört ihm. Ist die Zeit der Eule vorher um, zeigt sie auf beide Bilder und sagt es, und die Karte gehört ihr. Die gewonnene Karte dreht sich um und kommt klein in die Reihe des Siegers: die Eule oben links, der Spieler oben rechts, zwei je Reihe. Die rechte Karte rückt nach links, vom Stapel kommt die nächste. Die letzte Runde bringt beide Karten.
 - **Falsches Bild:** Die Figur des Spielers sagt es, der Gast (sonst die Eule) sagt „Die Krone ist nur auf einer Karte.“ Weitergesucht wird mit der restlichen Zeit, mindestens 2,5 Sekunden. Nach drei falschen Bildern gehört die Runde der Eule.
 - **Die Eule irrt sich:** In etwa jeder siebten Runde nennt sie zuerst ein falsches Bild und sagt „Ich habe mich geirrt. Die Krone ist nur auf einer Karte.“ Der Spieler hat dann noch einmal Zeit (mindestens 4 Sekunden).
 - **Tempo der Eule:** Sie beginnt nach dem Alter (unter 4 Jahren 12 Sekunden, dann 9,5, 8 und ab 6 Jahren 6,5 Sekunden) und streut je Runde etwas. Gewinnt der Spieler eine Runde, wird sie 14 % schneller, gewinnt sie, 15 % langsamer, tippt der Spieler gar nicht, 40 % langsamer. Liegt der Spieler drei Karten vorn, wird sie etwas schneller, liegt sie vorn, langsamer, und sie irrt sich öfter. Ihr Tempo bleibt für den nächsten Besuch. So gewinnt der Spieler etwa sechs von zehn Spielen (in der Simulation, `test/bildspiel.test.mjs`, 59 bis 67 %, ob schnell oder langsam; Wunsch der Person am 3. Dezember). Die Wartezeit richtet sich außerdem wie überall nach dem Spielfluss des Kindes.
-- **Niemand tippt:** Nach vier Runden ganz ohne Tipp hört die Eule auf: „Wir spielen ein andermal weiter.“ Dann wird nicht gezählt und es gibt keinen Stern.
+- **Niemand tippt:** Nach drei Runden ganz ohne Tipp hört die Eule auf: „Wir spielen ein andermal weiter.“ Dann wird nicht gezählt und es gibt keinen Stern.
 
 | Wer | Satz | Was geschieht |
 | --- | --- | --- |
-| E | „In der Dose sind unsere Bildkarten.“ | Der Stapel kommt aus der Dose auf den Teppich |
+| E | „In der Dose sind unsere Bildkarten.“ „Wir spielen im Zelt.“ / „Komm, wir kriechen ins Zelt.“ | Eule und Spieler kriechen ins Zelt, das Licht geht an, die Ansicht kommt nah |
 | E | „Ein Bild ist auf beiden Karten.“ „Wir spielen um die Wette.“ „Wer es zuerst findet, bekommt die Karte.“ | Die erste Karte liegt offen |
 | E | „Achtung, fertig, los!“ | Die zweite Karte kommt dazu, die erste Runde beginnt |
 | S | „Die Sonne!“ E „Du warst schneller.“ / „Die Karte ist für dich.“ / „Gut gesehen.“ | Der Spieler war schneller |
