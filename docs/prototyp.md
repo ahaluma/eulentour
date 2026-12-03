@@ -13,6 +13,7 @@ python3 -m http.server 8000
 Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über GitHub Pages: in den Einstellungen des Repositorys unter „Pages“ den Zweig `main` wählen, dann ist das Spiel unter `https://ahaluma.github.io/eulentour/` erreichbar.
 
 - Beim ersten Öffnen legt ein Elternteil ein Kind an: Figur und Alter.
+- **Eltern spielen selbst:** Am Start und im Eltern-Blick steht „Für Eltern: selbst spielen“. Eltern bekommen einen eigenen Spielstand neben dem Kind; der Lernstand des Kindes bleibt unberührt. Es gibt kein Zeitlimit, die Eule wird nie müde, der Spieler wählt jeden Weg am Wegweiser selbst, und ist heute überall alles gespielt, beginnt es von vorn. Beim Heimgehen lädt die Eule immer ins Baumhaus ein, danach geht es mit „Noch eine Runde“ sofort weiter. Die Eule spricht wie mit Sechsjährigen (Sprachgruppe „gross“); die Stufe der Aufgaben (3 bis 6 Jahre) wählen die Eltern beim Anlegen.
 - **Pause überspringen:** Nach einer Sitzung schläft die Eule eine Stunde. Im Elternbereich gibt es dafür im Prototyp einen Knopf.
 - **Zeitlimit ausschalten:** Im Elternbereich gibt es unter „Einstellungen“ den Schalter „Zeitlimit“. Ist er aus, endet das Spiel nicht von selbst und es gibt keine Pause. Nach jeder Sitzungslänge zählt im Hintergrund eine neue Sitzung, damit das Meistern (zwei Sitzungen) weiter möglich ist. Der Schalter ist zum Ausprobieren gedacht; für Kinder bleibt er an.
 - **Figur und Alter ändern:** im Elternbereich neben jedem Kind. Der Lernstand bleibt dabei erhalten.

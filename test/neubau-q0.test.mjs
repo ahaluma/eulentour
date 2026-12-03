@@ -244,3 +244,17 @@ test('Alle Figuren sprechen mit derselben Stimme des Geräts: der ersten lokalen
   assert.equal(waehleGeraetestimme([]), null);
   assert.equal(waehleGeraetestimme(undefined), null);
 });
+
+test('Elternmodus: Der Stand der Eltern liegt getrennt neben dem Kind und bleibt beim Laden erhalten', () => {
+  const lager = lagerMit();
+  const daten = leerNeubau();
+  const kind = L.leererStand('Mia', { alter: 4 });
+  daten.profile.push({ stand: kind });
+  daten.eltern = { stand: L.leererStand('Papa', { alter: 6 }) };
+  speichereNeubau(daten, lager);
+  const wieder = ladeNeubau(lager);
+  assert.equal(wieder.eltern.stand.profil.name, 'Papa');
+  assert.deepEqual(wieder.profile.map((p) => p.stand.profil.name), ['Mia']);
+  assert.deepEqual(wieder.profile[0].stand, kind);
+  assert.equal(ladeNeubau(lagerMit({ [NAME_NEUBAU]: JSON.stringify({ ...daten, eltern: { stand: { kaputt: 1 } } }) })).eltern, null);
+});
