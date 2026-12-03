@@ -32,3 +32,26 @@ test('das Versteck unter dem Hochbett liegt hinter seinem Vorhang; Ball und Tedd
   assert.ok(TEDDY.zwischen[0] > H.kissen[0] && TEDDY.zwischen[0] < H.kissen[1] + 0.65);
   assert.ok(BALL.unter[1] > H.unter && BALL.unter[0] > H.vorhang[1]);
 });
+
+test('Gleiches Bild finden: genau ein Bild ist auf beiden Karten, alle Bilder liegen auf ihrer Karte', async () => {
+  const { bildkarten } = await import('../js/stationen/zuhause/H2.js');
+  const { BILDCHEN, MASS } = await import('../js/quer/hausdinge.js');
+  const { ort, zimmerstelle, KARTEN } = await import('../js/quer/kulissen/zuhause.js');
+  const { dingBild } = await import('../js/quer/dinge.js');
+  let a = 7;
+  const zufall = () => (a = (a * 16807) % 2147483647) / 2147483647;
+  for (const n of [4, 6]) for (let r = 0; r < 50; r += 1) {
+    const { gleich, karten } = bildkarten(zufall, n);
+    assert.equal(karten[0].length, n);
+    assert.equal(new Set([...karten[0], ...karten[1]]).size, 2 * n - 1);
+    assert.deepEqual(karten[0].filter((x) => karten[1].includes(x)), [gleich]);
+  }
+  for (let i = 0; i < BILDCHEN.length; i += 1) assert.match(dingBild('bildchen', i), /^</);
+  assert.match(BILDCHEN.join(' '), /^(D(er|ie|as) \p{Lu}\p{L}+ ?)+$/u);
+  const b = { L: zimmerstelle('hase').LAYOUT };
+  for (const n of [4, 6]) for (let c = 0; c < 2; c += 1) for (let j = 0; j < n; j += 1) {
+    const p = ort(`bild:${c}:${n}:${j}`, b), k = ort(`karte:${c}`, b);
+    assert.ok(Math.hypot(p.x - k.x, p.y - k.y) + MASS.bildchen[0] * (n > 4 ? 0.8 : 1) <= KARTEN.r * 60, `${n} ${c} ${j}`);
+  }
+  assert.ok(ort('dose', b));
+});

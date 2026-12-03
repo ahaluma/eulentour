@@ -321,6 +321,9 @@ test('H2 läuft mit jeder Frage durch; am Ende ist der Boden frei, die Bücher s
     assert.equal(da(b, 'teddy')[0].ort, 'teddy:zwischen', hier);
     assert.ok(txt.includes('Jetzt ist der Boden frei.') && txt.includes('Vom kleinsten zum größten.'), hier);
     assert.ok(t.gefragt <= FRAGEN_MAX + 2, `${hier}: ${t.gefragt}`);
+    // Gleiches Bild finden: ohne Gast immer; danach sind alle Karten wieder in der Dose.
+    if (!gast) assert.ok(t.karten && txt.includes('Ein Bild ist auf beiden Karten.'), hier);
+    if (t.karten) assert.equal(da(b, 'bildkarte').length + da(b, 'bildchen').length, 0, hier);
     // Verstecken gibt es nur mit Gast: Eule und Spieler drehen sich weg, der Gast sagt danach, wo er war.
     if (gast) {
       assert.ok(t.gespielt && txt.includes('Wir spielen Verstecken. Ich verstecke mich.'), hier);

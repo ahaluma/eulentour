@@ -365,3 +365,18 @@ Nach Fotos aus echten Kinderzimmern, aber nichts davon nachgebaut und ohne Marke
 | Rechts vorn | | Pool mit Palme | Parkplatz mit Sportauto, Abschleppwagen und Bus |
 
 Ball und Teddy liegen jetzt oben auf dem Hochbett (auf dem Bett, zwischen, neben und vor den Kissen), unter dem Bett liegt der Ball am Boden. Die Kisten zeigen weiter Autos, Bälle und Kuscheltiere.
+
+## Gleiches Bild finden (Dezember 2026)
+
+Nach dem Verstecken holt die Eule die Dose mit den Bildkarten aus dem Regal. Ohne Gast kommt das Spiel in jedem Besuch, mit Gast in etwa jedem dritten. Es wird nicht gewertet.
+
+Zwei runde Karten liegen auf dem Teppich, die Ansicht kommt nah heran. Auf jeder Karte sind bis vier Jahre vier Bilder, ab fünf Jahren sechs. Genau ein Bild ist auf beiden Karten, alle anderen gibt es nur einmal. Zwölf Bilder: Ball, Teddy, Auto, Stern, Krone, Herz, Sonne, Apfel, Fisch, Blume, Mond, Ente. Nur die allgemeine Idee „gleiches Bild auf zwei Karten“, kein bekanntes Spiel nachgebaut.
+
+| Wer | Satz | Antwort |
+| --- | --- | --- |
+| E | „In der Dose sind unsere Bildkarten.“ „Ein Bild ist auf beiden Karten.“ „[Spielername], welches Bild ist auf beiden Karten?“ | Der Spieler tippt ein Bild an |
+| E | richtig: „Ja! Der Ball ist auf beiden Karten.“ | Beide Bälle leuchten auf |
+| G | falsch: „Die Krone ist nur auf einer Karte.“ E „Schau, der Ball ist hier und hier.“ | Beide Bälle leuchten auf |
+| E | keine Antwort: „Schau, der Ball ist hier und hier.“ | |
+
+Zwei Runden mit neuen Bildern, dann: E „Die Karten kommen wieder in die Dose.“

@@ -28,6 +28,15 @@ export const BACKEN = { karton: [[6.3, 6.15], [9.7, 6.15]], ab: 5.0, schritt: 0.
 export const ZIMMER = { steh: [12.6, 13.8, 14.9], boden: 4.55, kisten: [4.0, 6.6, 9.2], regal: 7.2, buchSchritt: 0.7, loch: [12.1, 13.0, 13.9] };
 export const VERSTECKE = [{ wo: 'hinter dem Vorhang', x: 16.3, y: 4.3 }, { wo: 'in der Kiste', x: 18.3, y: 5.75 }, { wo: 'hinter dem Zelt', x: 11.0, y: 4.25 }, { wo: 'unter dem Hochbett', x: 1.85, y: 3.9 }];
 // Ball und Teddy: auf, unter und neben dem Hochbett; zwischen, neben und vor den Kissen oben auf dem Bett.
+// Die Bildkarten liegen zu zweit auf dem Teppich, die Bilder darauf in festen Plätzen: vier im Quadrat oder sechs
+// (fünf im Kreis und eines in der Mitte). Die Dose steht unten im Regal.
+export const KARTEN = { x: [7.7, 11.3], y: 5.9, r: 70 / 60, dose: [9.85, 3.5] };
+export function bildPlatz(n, j) {
+  if (n <= 4) return [[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]][j];
+  if (j === 0) return [0, 0];
+  const w = (Math.PI * 2 / (n - 1)) * (j - 1) - Math.PI / 2;
+  return [Math.cos(w) * 0.72, Math.sin(w) * 0.72];
+}
 export const BALL = { auf: [3.65, 1.58], unter: [3.35, 4.0], neben: [6.4, 4.25] }, TEDDY = { zwischen: [2.42, 1.5], neben: [1.15, 1.5], vor: [2.42, 2.0] };
 
 // Die Anordnung. gast und besuch: die Figuren auf den Plätzen 2 bis 4. form: 'kueche' oder 'zimmer'.
@@ -95,6 +104,7 @@ export function ort(o, b) {
 // Im Kinderzimmer:
 //   'steh:1'  wo die Gruppe steht   'zeug:4'  ein Spielzeug auf dem Teppich   'box:1'  eine Kiste
 //   'klotz:2'  ein Klotz   'formenbox', 'loch:1'   'buch:3'  ein Buch am Boden   'regal:3'  sein Platz im Regal
+//   'karte:1'  eine Bildkarte   'bild:1:6:2'  Karte 1 mit sechs Bildern, Platz 2   'dose'  die Kartendose im Regal
 //   'ball', 'ball:unter', 'teddy', 'teddy:zwischen'   'versteck:2'  zum Antippen   'in:2'  wer dort steckt   'bei:2'  wer dort nachschaut
 function zimmerOrt(o) {
   const Z = ZIMMER, [a, x] = String(o).split(':'), i = Number(x);
@@ -108,6 +118,9 @@ function zimmerOrt(o) {
   if (a === 'regal') return feld(Z.regal + i * Z.buchSchritt, 2.6, 0.32, 0.6);
   if (a === 'ball') return x ? feld(...BALL[x], 0.6, 0.5) : feld(16.0, 5.5, 0.5, 0.5);
   if (a === 'teddy') return x ? feld(...TEDDY[x], 0.6, 0.55) : feld(16.3, 6.6, 0.5, 0.55);
+  if (a === 'karte') return feld(KARTEN.x[i], KARTEN.y, KARTEN.r, KARTEN.r);
+  if (a === 'bild') { const [, c, n, j] = String(o).split(':').map(Number), [dx, dy] = bildPlatz(n, j); return feld(KARTEN.x[c] + dx, KARTEN.y + dy, 0.4, 0.4); }
+  if (a === 'dose') return feld(...KARTEN.dose, 0.4, 0.35);
   if (a === 'versteck') { const v = VERSTECKE[i]; return feld(v.x, v.y - 1.3, 0.75, 1.5); }
   if (a === 'in') return feld(VERSTECKE[i].x, VERSTECKE[i].y, 0.6, 0.3);
   // Wer sucht, steht neben dem Versteck und schaut nach.
@@ -183,7 +196,7 @@ export function male(L) {
 
 // Beim Sortieren kommt der Bereich nah heran, damit das Ziehen leichter fällt. x: die Mitte in Feldern,
 // oben: die obere Kante, f: wie stark vergrößert wird. Die Leiste unten bleibt frei.
-export const NAH = { kisten: { x: 6.4, oben: 9, f: 1.7 }, box: { x: 12.8, oben: 9, f: 2.1 }, buecher: { x: 8.5, oben: 1.4, f: 1.8 }, saft: { x: 9.4, oben: 9, f: 1.25 } };
+export const NAH = { kisten: { x: 6.4, oben: 9, f: 1.7 }, box: { x: 12.8, oben: 9, f: 2.1 }, buecher: { x: 8.5, oben: 1.4, f: 1.8 }, saft: { x: 9.4, oben: 9, f: 1.25 }, karten: { x: 9.5, oben: 9, f: 1.45 } };
 export function zimmerAusschnitte(breite, hoehe) {
   const a = ausschnitte(breite, hoehe), [x0, y0, b, h] = a.nah, zwischen = (v, min, max) => Math.max(min, Math.min(max, v));
   for (const [name, n] of Object.entries(NAH)) {

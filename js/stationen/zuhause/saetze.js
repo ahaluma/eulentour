@@ -38,6 +38,11 @@ export default {
   'v.woIst': ['Wo ist unser Gast?'], 'v.niemand': ['Hier ist niemand.'], 'v.wo': ['{name}, weißt du, wo unser Gast ist? Zeig es mir.'], 'v.gefunden': ['Du hast mich gefunden.'], 'v.hier': ['Hier bin ich.'], 'v.ichWar': ['Ich war {wo}.'],
   'v.glaube': ['Ich glaube, unser Gast ist {wo}.'], 'v.sehe': ['Ich sehe etwas {wo}.'], 'v.nachsehen': ['{name}, wo schauen wir nach?'],
   'v.du': ['{name}, jetzt bist du dran. Versteck dich schnell!'], 'v.suche': ['Ich suche dich.'], 'v.nichtHier': ['Hier bist du nicht.'], 'v.duWarst': ['Gefunden. Du warst {wo}.'],
+  // Teil 5: Gleiches Bild finden. {Was} ein Bild mit Artikel am Satzanfang („Der Ball“), {was} mitten im Satz.
+  'k.dose': ['In der Dose sind unsere Bildkarten.', 'Wir spielen mit den Bildkarten.'], 'k.regel': ['Ein Bild ist auf beiden Karten.'],
+  'k.such': ['{name}, welches Bild ist auf beiden Karten?'], 'k.nochmal': ['{name}, und welches Bild ist jetzt auf beiden Karten?'],
+  'k.ja': ['Ja! {Was} ist auf beiden Karten.'], 'k.nur': ['{Was} ist nur auf einer Karte.'], 'k.hier': ['Schau, {was} ist hier und hier.'],
+  'k.weg': ['Die Karten kommen wieder in die Dose.'],
   // Teil 5: Hinausgehen
   'a.ab.A1': ['Das Zimmer ist aufgeräumt.'], 'a.ab.A2': ['Jetzt habe ich Hunger.'],
   'a.ab.B1': ['So findet man alles wieder.'], 'a.ab.B2': ['Kommt, wir gehen in die Küche.'],

@@ -1,13 +1,13 @@
 // H2 „Kinderzimmer aufräumen“ nach dem freigegebenen Verlauf (docs/zuhause-verlauf.md): ins Zimmer gehen,
 // Spielsachen in die Kisten, Klötze in die Formenbox, Bücher ins Regal, Ball und Teddy an ihren Platz, danach
-// Verstecken spielen und hinausgehen.
+// Verstecken spielen, manchmal „Gleiches Bild finden“ mit den Bildkarten aus der Dose, und hinausgehen.
 //
 // Anlass: Im Kinderzimmer liegt alles herum. Anfangszustand: Alle warten vor der Zimmertür; Spielsachen,
 // Klötze, Bücher, Ball und Teddy liegen am Boden. Endzustand: Der Boden ist frei, die Bücher stehen der Größe
 // nach im Regal, der Ball liegt unter dem Bett, der Teddy sitzt zwischen den Kissen. Folgt die Küche, gehen
 // alle hinüber. Sonst fragt die Eule, ob es noch einmal hinausgeht.
 import { zimmerstelle, VERSTECKE } from '../../quer/kulissen/zuhause.js';
-import { BUECHER } from '../../quer/hausdinge.js';
+import { BUECHER, BILDCHEN } from '../../quer/hausdinge.js';
 import { inhalt } from '../../../inhalt/index.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import { wertung } from '../picknick/gespraech.js';
@@ -279,7 +279,56 @@ async function verstecken(k, lage_) {
   await schautAuf(k);
 }
 
-// ---------- Teil 5: Hinausgehen
+// ---------- Teil 5: Gleiches Bild finden
+
+// Zwei runde Bildkarten aus der Dose: Genau ein Bild ist auf beiden. Bis vier Jahre vier Bilder je Karte, danach
+// sechs. Die übrigen Bilder kommen auf keiner anderen Karte vor. Liefert je Karte die Bilder in ihren Plätzen.
+export function bildkarten(zufall, n) {
+  const alle = mische(BILDCHEN.map((_, i) => i), zufall), gleich = alle[0], rest = alle.slice(1);
+  const karte = (von) => mische([gleich, ...rest.slice(von, von + n - 1)], zufall);
+  return { gleich, karten: [karte(0), karte(n - 1)] };
+}
+
+// Zwei Runden, nicht gewertet. Der Spieler tippt auf das Bild, das auf beiden Karten ist. Danach kommen die Karten
+// wieder in die Dose.
+async function gleichesBild(k, lage_) {
+  const { b, zufall } = k, t = lage_.t;
+  if (!t.bildkarten) return;
+  const n = t.alter <= 4 ? 4 : 6, was = (i) => BILDCHEN[i], klein = (i) => BILDCHEN[i][0].toLowerCase() + BILDCHEN[i].slice(1);
+  await alleSchauen(k, 'dose');
+  await sagt(k, 'eule', 'k.dose');
+  const karten = [];
+  for (let c = 0; c < 2; c += 1) { const d = await b.hole('bildkarte', 'dose', { s: 0.3 }); karten.push(d); }
+  await b.ansicht('karten');
+  for (let c = 0; c < 2; c += 1) await b.schiebe(karten[c], `karte:${c}`, { ms: 450, bogen: 50, s: 1 });
+  for (let runde = 0; runde < 2; runde += 1) {
+    const { gleich, karten: bilder } = bildkarten(zufall, n), dinge = [], orte = [], ziele = [];
+    for (let c = 0; c < 2; c += 1) for (let j = 0; j < n; j += 1) {
+      const d = await b.hole('bildchen', `bild:${c}:${n}:${j}`, { i: bilder[c][j], s: n > 4 ? 0.8 : 1 });
+      dinge.push(d);
+      ziele.push({ ort: `bild:${c}:${n}:${j}`, wert: bilder[c][j] });
+      if (bilder[c][j] === gleich) orte.push(`bild:${c}:${n}:${j}`);
+    }
+    if (runde === 0) await sagt(k, 'eule', 'k.regel');
+    await b.schaue('eule', S);
+    await sagt(k, 'eule', runde ? 'k.nochmal' : 'k.such');
+    const wahl = await hoere(k, { art: 'tippen', ziele });
+    await b.raeumeAntworten();
+    const zeig = async () => { for (const o of orte) await b.zeigeTipp(o, 500); await sagt(k, 'eule', 'k.hier', { was: klein(gleich) }); };
+    if (Number.isInteger(wahl)) {
+      k.tag.ohneAntwort = 0;
+      if (wahl === gleich) { for (const o of orte) await b.zeigeTipp(o, 350); await sagt(k, 'eule', 'k.ja', { Was: was(gleich) }); } else { await sagt(k, 'G', 'k.nur', { Was: was(wahl) }); await zeig(); }
+    } else { k.tag.ohneAntwort = (k.tag.ohneAntwort ?? 0) + 1; await zeig(); }
+    for (const d of dinge) await b.packe(d, 'dose', { ms: 120 });
+  }
+  await sagt(k, 'eule', 'k.weg');
+  for (const d of karten) await b.packe(d, 'dose', { ms: 350 });
+  await b.ansicht('weit');
+  t.karten = true;
+  await schautAuf(k);
+}
+
+// ---------- Teil 6: Hinausgehen
 
 async function hinaus(k, lage_) {
   const t = lage_.t;
@@ -324,6 +373,8 @@ export default {
       flur: true, kistenWie: lage_.kistenWie ?? wie.kistenWie, boxWie: lage_.boxWie ?? wie.boxWie, buchWie: lage_.buchWie ?? wie.buchWie, lageWie: lage_.lageWie ?? wie.lageWie, suchen: lage_.suchen ?? suchen,
       folge: mische(['box', 'buecher', 'lage'], zufall), zuerstFrage: lage_.zuerstFrage ?? zufall() < 0.4, versteck: lage_.versteck ?? Math.floor(zufall() * VERSTECKE.length),
       zeug: [], kloetze: [], buecher: [], alle: [], regal: Array(BUECHER).fill(null), ball: null, teddy: null, weg: false, gespielt: false,
+      // Gleiches Bild finden: ohne Gast immer, mit Gast nach dem Verstecken in etwa jedem dritten Besuch.
+      alter: besuch.stand.profil?.alter ?? 5, bildkarten: lage_.bildkarten ?? (!t.gast || zufall() < 0.35), karten: false,
     });
   },
 
@@ -345,7 +396,7 @@ export default {
     t.teddy = await b.hole('teddy', 'teddy');
   },
 
-  teile: [teil('ankommen', ankommen), teil('aufraeumen', aufraeumen), teil('verstecken', verstecken), teil('geld', sparschwein), teil('glas', murmeln), teil('hinaus', hinaus)],
+  teile: [teil('ankommen', ankommen), teil('aufraeumen', aufraeumen), teil('verstecken', verstecken), teil('bildkarten', gleichesBild), teil('geld', sparschwein), teil('glas', murmeln), teil('hinaus', hinaus)],
 
   ende(lage_) {
     const t = lage_.t;
