@@ -21,9 +21,9 @@ import { attrappeQuer } from './hilfen.mjs';
 
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
-test('Zehn Figuren: die Eule und neun Tiere zur Wahl, jede vollständig', () => {
+test('Elf Figuren: die Eule und zehn zur Wahl (neun Tiere und das Smiley), jede vollständig', () => {
   assert.deepEqual([...FIGUREN].sort(), ['eule', ...WAHL].sort());
-  assert.equal(WAHL.length, 9);
+  assert.equal(WAHL.length, 10);
   assert.ok(!WAHL.includes('eule'), 'die Eule ist nicht wählbar');
   for (const f of FIGUREN) {
     for (const klasse of ['atmen', 'kopf', 'lid', 'mund']) assert.match(FIG[f](), new RegExp(`class="${klasse}`), `${f}: ${klasse}`);
@@ -38,8 +38,8 @@ test('Zehn Figuren: die Eule und neun Tiere zur Wahl, jede vollständig', () => 
 });
 
 test('Größe und Gewicht sind feste Reihen ohne Gleichstand', () => {
-  assert.deepEqual(GROESSE, ['baer', 'dino', 'fuchs', 'hase', 'katze', 'eichhoernchen', 'igel', 'frosch', 'maus']);
-  assert.deepEqual(GEWICHT, ['baer', 'dino', 'fuchs', 'katze', 'hase', 'igel', 'eichhoernchen', 'frosch', 'maus']);
+  assert.deepEqual(GROESSE, ['baer', 'dino', 'fuchs', 'hase', 'katze', 'eichhoernchen', 'igel', 'frosch', 'maus', 'smiley']);
+  assert.deepEqual(GEWICHT, ['baer', 'dino', 'fuchs', 'katze', 'hase', 'igel', 'eichhoernchen', 'frosch', 'maus', 'smiley']);
   assert.deepEqual([...GEWICHT].sort(), [...WAHL].sort());
   const hoehen = GROESSE.map((t) => TIERE[t].hoehe);
   for (let i = 1; i < hoehen.length; i += 1) assert.ok(hoehen[i] < hoehen[i - 1] - 10, `${GROESSE[i]} ist klar kleiner`);

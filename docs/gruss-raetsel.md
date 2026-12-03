@@ -19,7 +19,7 @@ Am Morgen sitzt der Gast des Tages auf der Bank an der Kreuzung. Jeden zweiten M
 
 ## Regeln
 
-- **Muster.** AB, AAB, ABB oder ABC. A ist das eigene Wort, B und C sind geliehen, nie das eigene und nie zweimal dasselbe. Die Muster werden beim ersten Spiel verteilt (`stand.gruesse`) und bleiben. Kinder unter 4 bekommen mehr AB-Muster (sechs von neun Tieren), ältere drei AB, zwei AAB, zwei ABB und zwei ABC.
+- **Muster.** AB, AAB, ABB oder ABC. A ist das eigene Wort, B und C sind geliehen, nie das eigene und nie zweimal dasselbe. Die Muster werden beim ersten Spiel verteilt (`stand.gruesse`) und bleiben. Kinder unter 4 bekommen mehr AB-Muster (sieben von zehn Figuren), ältere drei AB, drei AAB, zwei ABB und zwei ABC. Kommt eine neue Figur dazu (das Smiley), behalten alle anderen ihr Muster.
 - **Jedes Mal.** Jeder Gruß und jeder Abschied zählt weiter, überall im Spiel, auch für die Figur des Kindes. Gruß und Abschied zählen getrennt. Die Eule grüßt immer gleich: Sie ist der feste Punkt.
 - **Erinnerung.** Jedes Tier hat schon vor dem ersten Spiel zwei Runden lang gegrüßt. So gibt es von Anfang an etwas zum Erinnern.
 - **Schwierigkeit.** Aus der Schätzung des Bereichs Muster (ohne Schätzung aus dem Alter): Trifft das Kind dieses Muster wohl seltener als jedes zweite Mal, stehen nur zwei Gesichter zur Wahl, beide aus dem Muster. Sonst drei; bei AB ist eines dabei, das das Tier nie sagt.
