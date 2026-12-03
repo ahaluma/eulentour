@@ -2,6 +2,7 @@
 // Drehen im Hochformat (css/quer.css) und der Eltern-Blick als Seitenleiste.
 import { Buehne } from './buehne.js';
 import { Sprecher } from './sprechen.js';
+import { Wachhalter } from './wachbleiben.js';
 import { schalter, takt, zufallMit } from './werkzeug.js';
 import { wiese } from './kulissen/wiese.js';
 import { picknickstelle } from './kulissen/picknick.js';
@@ -60,6 +61,7 @@ export class Rahmen {
     this.daten = ladeNeubau(this.lager);
     this.baueSeite(dokument);
     this.sprecher = new Sprecher({ stumm: this.s.stumm, tempo: this.s.tempo });
+    this.wachhalter = new Wachhalter(dokument.defaultView?.navigator, dokument);
     this.buehne = new Buehne(this.$('#buehne'), { sprecher: this.sprecher, geduld: this.s.geduld });
     this.verdrahte();
   }
@@ -202,6 +204,7 @@ export class Rahmen {
     besetze(this.profil.stand.profil.figur);
     this.richteZimmer();
     this.sprecher.wecke();
+    this.wachhalter.wach();
     this.laeuft = true;
     // Bis der ganze Tag gebaut ist (Paket Q5), spielt ?quer=<Vorhaben> einen einzelnen Besuch.
     if (GEBAUT.has(this.s.quer)) this.spieleEinzeln(this.s.quer).catch((fehler) => this.hinweis(fehler.message));
@@ -230,6 +233,7 @@ export class Rahmen {
 
   // Der Tag ist zu Ende. Für Eltern steht klein darunter, wie es heute noch einmal losgeht.
   zeigeBisMorgen() {
+    this.wachhalter.frei();
     const start = this.$('#start');
     start.hidden = false;
     start.innerHTML = `<div class="tafel"><h1>Bis morgen</h1><p>Die Eule schläft jetzt. Morgen geht der Ausflug weiter.</p>
