@@ -25,7 +25,7 @@ export class Wegweiser {
         const alle = { ...ALLGEMEIN, ...RAETSEL, ...saetze }, anSpieler = anDich(alle[schluessel]);
         const name = anSpieler && (schluessel === 'wahl.nochmal' || (Boolean(this.kr.gast) && !this.angesprochen)) ? stand.profil.name : null;
         if (anSpieler) this.angesprochen = true;
-        const text = satz(schluessel, stand, zufall, alle, { name: stand.profil.name, ...werte(this.kr), ...mit, ...(name ? { du: name } : {}) });
+        const text = satz(schluessel, stand, zufall, alle, { name: stand.profil.name, mehrere: Boolean(this.kr.gast), ...werte(this.kr), ...mit, ...(name ? { du: name } : {}) });
         const marke = anSpieler ? { anSpieler } : undefined;
         return wer === 'eule' ? buehne.sag(text, marke) : buehne.gastSagt(wer, text, bild, marke);
       },

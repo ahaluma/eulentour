@@ -131,7 +131,7 @@ export class Besuch {
   formuliere(schluessel, werte = {}) {
     const { an, mitNamen, ...rest } = werte ?? {};
     const anSpieler = an === 'spieler' || (an !== 'gruppe' && anDich(this.saetze[schluessel]));
-    const mit = { name: this.lage.spieler, ...rest };
+    const mit = { name: this.lage.spieler, mehrere: this.anwesend().length >= 3, ...rest };
     if (anSpieler) {
       if (mitNamen || this.brauchtNamen()) {
         if (anDich(this.saetze[schluessel])) mit.du = this.lage.spieler;
@@ -152,8 +152,14 @@ export class Besuch {
 
   brauchtNamen() {
     if (this.angesprochen) return this.angesprochen !== 'spieler';
-    const l = this.lage;
-    return (l.pk?.da ?? l.t?.da ?? l.kr?.da ?? l.gaeste ?? []).some((w) => w !== 'eule' && w !== SPIELER);
+    return this.anwesend().some((w) => w !== 'eule' && w !== SPIELER);
+  }
+
+  // Wer gerade am Ort ist: Eule, Spieler und Gäste. Ab drei hört jeder Sprecher mindestens zwei zu.
+  anwesend() {
+    const l = this.lage, da = l.pk?.da ?? l.t?.da ?? l.kr?.da;
+    if (da?.length) return da;
+    return ['eule', SPIELER, ...(l.gaeste ?? [])];
   }
 
   bruch(text) {

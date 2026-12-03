@@ -55,7 +55,7 @@ export default gruppiere({
   'k.weg': ['Die Karten kommen wieder in die Dose.'], 'k.sternDu': ['Dein Stern kommt an die Tafel.'], 'k.sternIch': ['Mein Stern kommt an die Tafel.'],
   // Teil 5: Hinausgehen
   'a.ab.A1': ['Das Zimmer ist aufgeräumt.'], 'a.ab.A2': ['Jetzt habe ich Hunger.'],
-  'a.ab.B1': ['So findet man alles wieder.'], 'a.ab.B2': ['Kommt, wir gehen in die Küche.'],
+  'a.ab.B1': ['So findet man alles wieder.'], 'a.ab.B2': ['{Komm|Kommt}, wir gehen in die Küche.'],
 
   // ---------- H3 Kuchen backen, Teil 1
   'b.an.A1': ['Heute backen wir einen Kuchen.'], 'b.an.A2': ['Ich backe gern.'],
@@ -105,7 +105,7 @@ export default gruppiere({
   't.schrank': ['Die Teller stehen im Schrank.'], 't.holstTeller': ['{du}Holst du für jeden einen Teller?'],
   't.platzLeer': ['Hier fehlt noch ein Teller.'], 't.zuViel': ['Ein Teller ist übrig. Er kommt zurück.'], 't.jederTeller': ['Jeder Platz hat einen Teller.'],
   't.ichHoleTeller': ['Ich hole die Teller.'], 't.wieVieleTeller': ['{du}Wie viele Teller brauchen wir?'], 't.brauchenTeller': ['Wir brauchen {zahl} Teller.'],
-  't.fehltWas': ['Schaut einmal auf die Stühle.'], 't.stuehle': ['{du}Reichen die Stühle für alle?'], 't.ohneStuhl': ['Dieser Teller hat keinen Stuhl.'], 't.stuehleJa': ['Jeder Teller hat einen Stuhl.'],
+  't.fehltWas': ['{Schau|Schaut} einmal auf die Stühle.'], 't.stuehle': ['{du}Reichen die Stühle für alle?'], 't.ohneStuhl': ['Dieser Teller hat keinen Stuhl.'], 't.stuehleJa': ['Jeder Teller hat einen Stuhl.'],
   't.wieVieleStuehle': ['{du}Wie viele Stühle fehlen?'], 't.fehlenStuehle': ['Es fehlen {zahl} Stühle.'], 't.fehltStuhl': ['Es fehlt ein Stuhl.'], 't.holeStuehle': ['Ich hole sie von der Wand.'],
   't.loeffelRechts': ['Der Löffel liegt rechts neben dem Teller.'], 't.legstLoeffel': ['{du}Legst du die Löffel hin?'], 't.dasRechts': ['Das ist rechts.'],
   't.fertig': ['Die Löffel liegen.'], 't.alleRechts': ['{du}Liegen alle Löffel rechts?'], 't.dieserLinks': ['Dieser Löffel liegt links.'], 't.jetztRechts': ['Jetzt liegen alle rechts.'], 't.alleRechtsJa': ['Alle Löffel liegen rechts.'],

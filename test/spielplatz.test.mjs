@@ -698,9 +698,9 @@ test('Ein Tag mit Spielplatz: über die Brücke hin, zwei bis drei Geräte nache
     assert.equal(stationen[i - 1], 'bach', `Saat ${saat}: ${stationen}`);
     assert.equal(stationen[i + n], 'bach', `Saat ${saat}: ${stationen}`);
     assert.ok(txt.includes('Da ist wieder die Brücke.'));
-    if (d.gespielt.includes('W1')) mitBruecke += 1; else { heil += 1; assert.ok(txt.includes('Die Brücke ist noch heil.') || txt.includes('Kommt, über die Brücke.')); }
+    if (d.gespielt.includes('W1')) mitBruecke += 1; else { heil += 1; assert.ok(txt.includes('Die Brücke ist noch heil.') || txt.some((s) => /^Kommt?, über die Brücke\.$/.test(s))); }
     // Nach dem ersten Gerät geht es weiter, nach dem zweiten zurück zur Brücke.
-    assert.ok(txt.some((s) => /weiter\.$/.test(s) && s !== 'Schaut, der Eiswagen fährt weiter.'), `Saat ${saat}`);
+    assert.ok(txt.some((s) => /weiter\.$/.test(s) && !/^Schaut?, der Eiswagen fährt weiter\.$/.test(s)), `Saat ${saat}`);
     assert.equal(txt.filter((s) => /(zurück zur Brücke|Zurück über die Brücke|Zurück zur Brücke|gehen wir zurück)\.$/.test(s)).length, d.besucht.filter((p) => p === 'spielplatz').length, `Saat ${saat}`);
   }
   besetze('dino');

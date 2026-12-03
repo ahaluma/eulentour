@@ -16,7 +16,7 @@ export default gruppiere({
   // ---------- K1 „Wer kommt mit?“
   'zaehlen.frage': ['{du}Wie viele sind wir heute?'], 'zaehlen.heute': ['Heute sind wir {n}.'],
   'zaehlen.ich': ['Ich zähle uns.'], 'zaehlen.zahl': ['{Z}.'], 'zaehlen.sind': ['{Z} sind wir.'],
-  'kommt.A1': ['Schaut, da kommt {p}.'], 'kommt.A2': ['Schön, euch zu sehen.'],
+  'kommt.A1': ['{Schau|Schaut}, da kommt {p}.'], 'kommt.A2': ['Schön, euch zu sehen.'],
   'kommt.B1': ['Da kommt jemand.'], 'kommt.B3': ['Guten Morgen, {p}.'],
   'weg.ichLinks': ['Nach links.'], 'weg.ichRechts': ['Nach rechts.'],
   'kommt.frage': ['{du}Wie viele sind wir jetzt?'], 'kommt.jetzt': ['Jetzt sind wir {n}.'],

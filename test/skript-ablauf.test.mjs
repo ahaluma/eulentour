@@ -403,11 +403,12 @@ test('Anrede: Die Eule sagt „du“; den Namen nur nach einem Gast, beim ersten
   const neu = (gaeste) => {
     const x = besuch();
     const k = new Besuch({ ...x.eingaben, lauf: { gaeste, anlass: 0 } });
-    k.saetze = { ...k.saetze, 'x.wie': ['{du}Wie viele Teller brauchen wir?'], 'x.gib': ['Gib mir die Becher.'], 'x.da': ['Der Hase ist da.'] };
+    k.saetze = { ...k.saetze, 'x.wie': ['{du}Wie viele Teller brauchen wir?'], 'x.gib': ['Gib mir die Becher.'], 'x.da': ['Der Hase ist da.'], 'x.schau': ['{Schau|Schaut}, Enten.'] };
     return k;
   };
-  // Allein mit der Eule: nie der Name.
+  // Allein mit der Eule: nie der Name, und „Schau“ statt „Schaut“.
   let k = neu([]);
+  assert.equal(k.satz('x.schau'), 'Schau, Enten.');
   assert.equal(k.satz('x.wie'), 'Wie viele Teller brauchen wir?');
   assert.equal(k.satz('x.gib', { an: 'spieler' }), 'Gib mir die Becher.');
   // Wiederholt die Eule ihre Bitte, holt sie das Kind mit dem Namen zurück.
@@ -415,6 +416,7 @@ test('Anrede: Die Eule sagt „du“; den Namen nur nach einem Gast, beim ersten
   // Mit Gästen: Die erste Bitte an das Kind trägt den Namen, die nächste nicht mehr.
   k = neu(GAESTE);
   assert.equal(k.satz('x.da'), 'Der Hase ist da.');
+  assert.equal(k.satz('x.schau'), 'Schaut, Enten.');
   assert.equal(k.satz('x.wie'), 'Mia, wie viele Teller brauchen wir?');
   assert.equal(k.satz('x.wie'), 'Wie viele Teller brauchen wir?');
   // War eben ein Gast gefragt, fällt der Name wieder. Der Gast selbst wird immer beim Namen gerufen.

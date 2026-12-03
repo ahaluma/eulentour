@@ -615,7 +615,7 @@ test('Ein Tag mit Zuhause: Wer das Haus wählt, geht hin; erst aufräumen oder b
       paare.add(daheim.join('>'));
       assert.ok(['H2>H3', 'H2>H1', 'H3>H1'].includes(daheim.join('>')), hier);
       if (daheim[0] === 'H3') assert.ok(txt.includes('Er ist noch heiß. Wir decken solange den Tisch.'), hier);
-      if (daheim[0] === 'H2') assert.ok(txt.includes('Jetzt habe ich Hunger.') || txt.includes('Kommt, wir gehen in die Küche.'), hier);
+      if (daheim[0] === 'H2') assert.ok(txt.includes('Jetzt habe ich Hunger.') || txt.some((s) => /^Kommt?, wir gehen in die Küche\.$/.test(s)), hier);
     }
     assert.equal(txt.filter((s) => s === 'Mia, gehen wir noch einmal raus?').length >= 1, true, hier);
     if (bleibt) {

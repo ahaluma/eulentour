@@ -12,7 +12,7 @@ export default gruppiere({
   'zahl': ['{Z}.'], 'stimmt': ['{du}Stimmt das?'],
 
   // ---------- S1 Rutsche, Teil 1: Ankommen
-  'r.ankommen.A1': ['Schaut, da ist die Rutsche.'], 'r.ankommen.A2': ['Da warten schon welche.'], 'r.ankommen.A3': ['Dann stellen wir uns an.'],
+  'r.ankommen.A1': ['{Schau|Schaut}, da ist die Rutsche.'], 'r.ankommen.A2': ['Da warten schon welche.'], 'r.ankommen.A3': ['Dann stellen wir uns an.'],
   'r.ankommen.B1': ['Ich möchte rutschen.'], 'r.ankommen.B2': ['Alle wollen rutschen. Wir stellen uns hinten an.'], 'r.ankommen.B3': ['Ich komme mit.'],
   'r.dran': ['Ich bin dran.'],
 
@@ -42,13 +42,13 @@ export default gruppiere({
   'r.nochmal': ['{du}Möchtest du noch einmal rutschen?'], 'r.hintenNochmal': ['Dann stelle ich mich wieder hinten an.'],
 
   // ---------- Teil 5: Weitergehen. Z: Es war das letzte Gerät, alle gehen zurück zur Brücke.
-  'r.weiter.A1': ['Das war schnell.'], 'r.weiter.A2': ['Kommt, wir gehen weiter.'], 'r.weiter.A2Z': ['Kommt, wir gehen zurück zur Brücke.'],
+  'r.weiter.A1': ['Das war schnell.'], 'r.weiter.A2': ['{Komm|Kommt}, wir gehen weiter.'], 'r.weiter.A2Z': ['{Komm|Kommt}, wir gehen zurück zur Brücke.'],
   'r.weiter.B1': ['Jetzt sind die anderen dran.'], 'r.weiter.B2': ['Ja. Wir gehen weiter.'], 'r.weiter.B2Z': ['Ja. Wir gehen zurück zur Brücke.'],
 
   // ---------- S3 Froschteich, Teil 1: Ankommen. Pip ist ein kleiner Frosch und kennt die Zahlen noch nicht.
-  'f.ankommen.A1': ['Hört ihr das? Da quakt jemand.'], 'f.ankommen.A2': ['Da sitzt ein ganz kleiner Frosch.'],
+  'f.ankommen.A1': ['{Hörst du|Hört ihr} das? Da quakt jemand.'], 'f.ankommen.A2': ['Da sitzt ein ganz kleiner Frosch.'],
   'f.ankommen.A3': ['Er quakt ganz traurig. Ich glaube, er findet nicht nach Hause.'],
-  'f.ankommen.B1': ['Schaut, ein Teich mit Seerosen.'], 'f.ankommen.B2': ['Und da sitzt ein ganz kleiner Frosch.'],
+  'f.ankommen.B1': ['{Schau|Schaut}, ein Teich mit Seerosen.'], 'f.ankommen.B2': ['Und da sitzt ein ganz kleiner Frosch.'],
   'f.ankommen.B3': ['Er sieht traurig aus. Ich glaube, er findet nicht nach Hause.'],
 
   // ---------- Wie heißt das Froschbaby? Die Eule nennt es jedes Mal anders, nach einem Muster aus sieben Namen.
@@ -75,7 +75,7 @@ export default gruppiere({
   'f.helfen': ['Wir helfen dir, {baby}.', 'Wir zeigen dir den Weg, {baby}.'],
 
   // ---------- Teil 2: Pip über die Seerosen helfen
-  'f.huepfAuf': ['{baby}, hüpf auf die {Z}!'], 'f.fliege': ['Schaut, eine Fliege.', 'Da kommt eine Fliege.'],
+  'f.huepfAuf': ['{baby}, hüpf auf die {Z}!'], 'f.fliege': ['{Schau|Schaut}, eine Fliege.', 'Da kommt eine Fliege.'],
   'f.schnapp': ['Schnapp! {baby} hat die Fliege gefangen.', 'Schnapp! Die Fliege schmeckt {baby}.'],
   'f.wohin': ['{baby} weiß nicht, wohin.'], 'f.suche': ['{du}Wo ist die Seerose mit der {Z}?'], 'f.hier': ['Hier ist die {Z}.'], 'f.ichDa': ['Da ist die {Z}.'], 'f.ichAuf': ['Er hüpft auf die {Z}.'], 'f.ichLandet': ['Er landet auf der {Z}.'],
   'f.ichBrauche': ['Er braucht {zahl} Sprünge.'], 'f.ichBrauche1': ['Er braucht einen Sprung.'],
@@ -107,15 +107,15 @@ export default gruppiere({
   'f.dreiZweiEins': ['Drei, zwei, eins!'], 'f.platsch': ['Platsch! Weg sind sie.'],
 
   // ---------- Teil 4: Weitergehen
-  'f.weiter.A1': ['Tschüss, kleiner Frosch.'], 'f.weiter.A2': ['Kommt, wir gehen weiter.'], 'f.weiter.A2Z': ['Kommt, wir gehen zurück zur Brücke.'],
+  'f.weiter.A1': ['Tschüss, kleiner Frosch.'], 'f.weiter.A2': ['{Komm|Kommt}, wir gehen weiter.'], 'f.weiter.A2Z': ['{Komm|Kommt}, wir gehen zurück zur Brücke.'],
   'f.weiter.B1': ['Jetzt ist er wieder bei seiner Mama.'], 'f.weiter.B2': ['Ja. Wir gehen weiter.'], 'f.weiter.B2Z': ['Ja. Wir gehen zurück zur Brücke.'],
 
   // ---------- S2 Eiswagen, Teil 1: Der Eiswagen kommt
   'e.ankommen.A1': ['Der Eiswagen ist da!'], 'e.ankommen.A2': ['Es ist so heiß heute.'], 'e.ankommen.A3': ['Dann holen wir uns ein Eis.'],
-  'e.ankommen.B1': ['Schaut, da kommt der Eiswagen.'], 'e.ankommen.B2': ['Ich möchte ein Eis.'], 'e.ankommen.B3': ['Wir gehen hin und stellen uns an.'],
+  'e.ankommen.B1': ['{Schau|Schaut}, da kommt der Eiswagen.'], 'e.ankommen.B2': ['Ich möchte ein Eis.'], 'e.ankommen.B3': ['Wir gehen hin und stellen uns an.'],
 
   // ---------- Teil 2: Anstellen und warten. {ter}: „dritter“, {te}: „dritte“, {wer}: eine Figur („der Hase“).
-  'e.lang': ['Die Schlange ist aber lang. Wir stellen uns hinten an.'], 'e.nochWelche': ['Schaut, hinter uns kommen noch welche.'],
+  'e.lang': ['Die Schlange ist aber lang. Wir stellen uns hinten an.'], 'e.nochWelche': ['{Schau|Schaut}, hinter uns kommen noch welche.'],
   'e.bitte': ['Der Nächste, bitte.'], 'e.danke': ['Danke schön.'], 'e.wirDran': ['Jetzt sind wir dran.'],
   'e.erster': ['{du}Wer ist der Erste in der Schlange?'], 'e.zweiter': ['{du}Wer ist der Zweite in der Schlange?'],
   'e.letzter': ['{du}Wer ist der Letzte in der Schlange?'], 'e.werAn': ['{du}Wer steht an {ter} Stelle?'],
@@ -141,7 +141,7 @@ export default gruppiere({
   'e.stimmtNicht': ['In der Reihe stimmt etwas nicht.'], 'e.wo': ['{du}Welche Kugel ist vertauscht?'], 'e.vertan': ['Da habe ich mich vertan.'],
   'e.kernZwei': ['{a}, {b}, {c}, {a}, {b}, {c}.'], 'e.dannKommt': ['Dann kommt {Sorte}.'],
   'e.inDieLuecke': ['In die Lücke kommt {Sorte}.'], 'e.hierhin': ['Hierhin gehört {Sorte}.'],
-  'e.schmecken': ['Lasst es euch schmecken.'],
+  'e.schmecken': ['{Lass es dir|Lasst es euch} schmecken.'],
 
   // ---------- Teil 4: Auf der Bank
   'e.kalt': ['Mein Eis ist kalt und süß.'], 'e.meins': ['Meins schmeckt nach {Sorte}.'],
@@ -155,8 +155,8 @@ export default gruppiere({
   'e.duMehr': ['Du hast mehr als ich.'], 'e.werMehr': ['{du}Wer hat mehr Kugeln?'], 'e.hierMehr': ['Hier sind es mehr Kugeln.'],
 
   // ---------- Teil 5: Weitergehen
-  'e.weiter.A1': ['Das Eis war lecker.'], 'e.weiter.A2': ['Kommt, wir gehen weiter.'], 'e.weiter.A2Z': ['Kommt, wir gehen zurück zur Brücke.'],
-  'e.weiter.B1': ['Schaut, der Eiswagen fährt weiter.'], 'e.weiter.B2': ['Wir gehen auch weiter.'], 'e.weiter.B2Z': ['Wir gehen auch. Zurück über die Brücke.'],
+  'e.weiter.A1': ['Das Eis war lecker.'], 'e.weiter.A2': ['{Komm|Kommt}, wir gehen weiter.'], 'e.weiter.A2Z': ['{Komm|Kommt}, wir gehen zurück zur Brücke.'],
+  'e.weiter.B1': ['{Schau|Schaut}, der Eiswagen fährt weiter.'], 'e.weiter.B2': ['Wir gehen auch weiter.'], 'e.weiter.B2Z': ['Wir gehen auch. Zurück über die Brücke.'],
 
   // ---------- S4 Wippe und Sandkasten, Teil 1: Ankommen
   'w.ankommen.A1': ['Die Wippe ist frei.'], 'w.ankommen.A2': ['Ich setze mich auf diese Seite.'],
@@ -181,6 +181,6 @@ export default gruppiere({
   'w.fuerDich': ['Einer für dich. Einer für mich.'], 'w.nichtEssen': ['Die essen wir aber nur zum Spaß.'],
 
   // ---------- Teil 5: Weitergehen
-  'w.weiter.A1': ['Ich habe Sand in den Schuhen.'], 'w.weiter.A2': ['Klopft euch ab. Dann gehen wir weiter.'], 'w.weiter.A2Z': ['Klopft euch ab. Dann gehen wir zurück.'],
-  'w.weiter.B1': ['Die Kuchen bleiben hier stehen.'], 'w.weiter.B2': ['Vielleicht freut sich jemand darüber. Kommt weiter.'], 'w.weiter.B2Z': ['Vielleicht freut sich jemand darüber. Zurück zur Brücke.'],
+  'w.weiter.A1': ['Ich habe Sand in den Schuhen.'], 'w.weiter.A2': ['{Klopf dich|Klopft euch} ab. Dann gehen wir weiter.'], 'w.weiter.A2Z': ['{Klopf dich|Klopft euch} ab. Dann gehen wir zurück.'],
+  'w.weiter.B1': ['Die Kuchen bleiben hier stehen.'], 'w.weiter.B2': ['Vielleicht freut sich jemand darüber. {Komm|Kommt} weiter.'], 'w.weiter.B2Z': ['Vielleicht freut sich jemand darüber. Zurück zur Brücke.'],
 }, { klein: KLEIN, gross: GROSS, schule: SCHULE });

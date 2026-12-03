@@ -279,8 +279,8 @@ test('T1 Buchten, Vorhersagen (Z1): Die Enten kreisen über den Buchten; erst na
     const x = await besuch('T1', { saat, kind: ['mehr'], raum: [5, 10][saat % 2], frage: { mehr: 'Z1·Vo' }, antwort: (m, a) => (m === 'tippe' ? a[0][saat % 2] : null) });
     assert.equal(x.r.ende, 'fertig');
     const s = x.txt, q = s.indexOf('Mia, wo werden mehr Enten schwimmen?');
-    assert.ok(q > s.indexOf('Gleich landen sie in den Buchten.') && s.indexOf('Gleich landen sie in den Buchten.') > s.indexOf('Schaut, sie fliegen auf.'), s.join(' | '));
-    assert.ok(!s.includes('Mia, wo sind mehr Enten?') && s.slice(q).some((x) => x === 'Dort sind mehr.' || x === 'Hier werden mehr schwimmen.'));
+    assert.ok(q > s.indexOf('Gleich landen sie in den Buchten.') && s.indexOf('Gleich landen sie in den Buchten.') > s.findIndex((t) => /^Schaut?, sie fliegen auf\.$/.test(t)), s.join(' | '));
+    assert.ok(!s.includes('Mia, wo sind mehr Enten?') && s.slice(q).some((x) => x === 'In dieser Bucht sind mehr.' || x === 'Hier werden mehr schwimmen.'));
     // Vor der Frage ist noch keine Ente in einer Bucht gelandet; über der einen Bucht kreisen mindestens doppelt so viele.
     const vorher = x.b.rufe('schiebe').filter((a) => String(a[1]).startsWith('flug:'));
     const l = vorher.filter((a) => a[1].startsWith('flug:links')).length, r = vorher.length - l;

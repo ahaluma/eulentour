@@ -6,7 +6,7 @@ import { KLEIN, GROSS, SCHULE } from './saetze-alter.js';
 
 export default gruppiere({
   // ---------- Teil 1: Ankommen
-  'ankommen.A1': ['Schaut, die Brücke ist kaputt.'], 'ankommen.A2': ['Das Hochwasser war in der Nacht hier.'],
+  'ankommen.A1': ['{Schau|Schaut}, die Brücke ist kaputt.'], 'ankommen.A2': ['Das Hochwasser war in der Nacht hier.'],
   'ankommen.A3': ['So kommen wir nicht hinüber.'], 'ankommen.A4': ['Wir reparieren sie. Dort steht die Brückenkiste.'],
   'ankommen.B1': ['Da fehlt etwas an der Brücke.'], 'ankommen.B2': ['Das Wasser hat es mitgenommen.'],
   'ankommen.B3': ['Können wir das reparieren?'], 'ankommen.B4': ['Ja. In der Kiste ist alles, was wir brauchen.'],
@@ -70,12 +70,12 @@ export default gruppiere({
   'hin.wackelt': ['Die Brücke wackelt gar nicht mehr.'],
 
   // ---------- Teil 5: Weitergehen
-  'weiter.A1': ['Die Kiste bleibt hier. Für das nächste Mal.'], 'weiter.A2': ['Jetzt kommen alle wieder hinüber.'], 'weiter.A3': ['Kommt, wir gehen weiter.'],
+  'weiter.A1': ['Die Kiste bleibt hier. Für das nächste Mal.'], 'weiter.A2': ['Jetzt kommen alle wieder hinüber.'], 'weiter.A3': ['{Komm|Kommt}, wir gehen weiter.'],
   'weiter.B1': ['Das haben wir zusammen geschafft.'], 'weiter.B2': ['Ja. Die Brücke ist wieder heil.'], 'weiter.B3': ['Dann los.'],
 
   // ---------- Die Brücke ist heil
   'heil.A1': ['Die Brücke ist noch heil.'], 'heil.A2': ['Dann gehen wir gleich hinüber.'],
   // ---------- Der Rückweg vom Spielplatz
   'zurueck.1': ['Da ist wieder die Brücke.'], 'zurueck.2': ['Dahinter liegt die Wiese.'],
-  'heil.B1': ['Ich höre den Bach rauschen.'], 'heil.B2': ['Kommt, über die Brücke.'],
+  'heil.B1': ['Ich höre den Bach rauschen.'], 'heil.B2': ['{Komm|Kommt}, über die Brücke.'],
 }, { klein: KLEIN, gross: GROSS, schule: SCHULE });
