@@ -348,8 +348,7 @@ export class Rahmen {
       <h3>Was ${p.name} gerade lernt</h3>${lernstandHtml(inhalt, this.profil.stand, p.name)}
       <h3>Neu beginnen</h3><p class="leise">Ein neues Kind beginnt mit einem leeren Lernstand. Der bisherige wird gelöscht.</p><button class="klein" id="neuesKind">Neues Kind anlegen</button>
       <h3>Anderes Tier</h3><p class="leise">Das neue Tier gilt ab dem nächsten Besuch einer Station.</p>${tierwahl(p.figur)}
-      <h3>Geschlecht</h3><p class="leise">Ändert nur die Bilder und Farben im Kinderzimmer.</p><div class="wahl" data-art="geschlecht">${Object.entries(GESCHLECHT).map(([w, t]) => `<button type="button" data-wert="${w}" aria-pressed="${w === p.geschlecht}">${t}</button>`).join('')}</div>` : '<p>Noch kein Kind angelegt.</p>'}
-      <h3>Schaukasten</h3><p class="leise">Alle Figuren, Stimmen, Dinge und Knöpfe zum Ansehen und Anhören.</p><a href="?quer=buehne">Schaukasten öffnen</a>`;
+      <h3>Geschlecht</h3><p class="leise">Ändert nur die Bilder und Farben im Kinderzimmer.</p><div class="wahl" data-art="geschlecht">${Object.entries(GESCHLECHT).map(([w, t]) => `<button type="button" data-wert="${w}" aria-pressed="${w === p.geschlecht}">${t}</button>`).join('')}</div>` : '<p>Noch kein Kind angelegt.</p>'}`;
     e.querySelector('#elternZu').onclick = () => { e.hidden = true; };
     for (const k of e.querySelectorAll('.tiere button')) k.onclick = () => {
       this.waehleTier(k.dataset.wert);

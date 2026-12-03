@@ -818,6 +818,7 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N150 | Der Eltern-Blick zeigt wieder den Lernstand (`js/uebersicht.js`): je Bereich „Übt gerade“, „Kommt als Nächstes“ (höchstens drei) und aufklappbar „Kann schon“, in Alltagssprache, ohne Prozente oder Noten. Der Stoff der ersten Klasse (E1 bis E13) steht als eigener Abschnitt; solange nichts davon freigeschaltet ist, steht dort nur, dass er von selbst kommt. Darunter, wie oft das Kind einen Fehler selbst bemerkt hat. | Mit Q12 war die alte Übersicht weggefallen; seitdem kamen die erste Klasse und die geschlossenen Lücken dazu (UX-Leitfaden 11). |
 | N151 | Beim Verteilen am Picknick bedankt sich nur, wer das Stück von einem anderen bekommt. Legt der Spieler ein Stück auf den eigenen Teller, sagt seine Figur nichts. „Für mich, schön.“ heißt jetzt „Das nehme ich gern.“ | Wunsch der Person am 3. Dezember: Der alte Satz klang komisch, und niemand dankt sich selbst. |
 | N152 | Das Tablett am Picknick ist jetzt hell türkis mit dunklem Rand statt holzfarben. | Wunsch der Person am 3. Dezember: Kekse hatten fast die Farbe des Tabletts und waren schlecht zu sehen. |
+| N153 | Der Link „Schaukasten öffnen“ steht nicht mehr im Eltern-Blick. Die Prüfseite bleibt unter `?quer=buehne` erreichbar. | Entscheidung der Person am 3. Dezember: Eltern brauchen die Prüfseite nicht. |
 
 ### Offene Punkte
 
