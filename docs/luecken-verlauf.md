@@ -28,8 +28,9 @@ Die drei Fragen gibt es dort schon. Sie hängen aber noch am gestrichenen Vorhab
 
 Nach dem Tischdecken stellt die Eule zwei Gläser auf den Tisch und schenkt Saft ein. Je Besuch eine der drei Fassungen:
 
-- **Erkennen.** Zwei gleiche Gläser, verschieden voll. Gast: „Ich habe Durst.“ Eule: „Mia, in welchem Glas ist mehr Saft?“ Der Spieler tippt ein Glas an. Die Eule zeigt: „Hier steht der Saft höher. Hier ist mehr.“
-- **Vorhersagen.** Ein hohes schmales Glas ist voll, daneben steht ein breites leeres mit drei Strichen. Eule: „Ich schütte den Saft in das breite Glas.“ „Mia, wie hoch steht er dann?“ Der Spieler tippt einen Strich an. Die Eule schüttet um, man sieht es: „Der Saft steht jetzt tiefer.“
+- **Erkennen.** Zwei Gläser, verschieden voll. Gast: „Ich habe Durst.“ Eule: „Mia, in welchem Glas ist mehr Saft?“ Der Spieler tippt ein Glas an. Die Eule zeigt: „Hier steht der Saft höher. Hier ist mehr.“
+  Die Gläser sind durchsichtig, der Saft ist farbig (Orange, Kirsche oder Traube, je Besuch eine Sorte). Wie schwer es ist, folgt der Schätzung im Bereich Größen: Stufe 1 (unter 4,5) zwei gleiche Gläser. Stufe 2 (unter 5,5) verschieden breite Gläser, im breiteren steht der Saft gleich hoch oder höher. Stufe 3 steht der Saft im schmaleren Glas höher: mal ist trotzdem im breiten mehr („Das Glas ist viel breiter. Hier ist mehr.“), mal wirklich im schmalen. Richtig ist, wo mehr Saft drin ist: Die Gläser sind runde Zylinder, die Menge ist Stand mal Grundfläche. Der Unterschied ist immer mindestens das Anderthalbfache.
+- **Vorhersagen.** Ein hohes schmales Glas ist voll, daneben steht ein breites leeres mit drei Strichen. Eule: „Ich schütte den Saft in das breite Glas.“ „Mia, wie hoch steht er dann?“ Der Spieler tippt einen Strich an. Die Eule schüttet um, man sieht es: „Der Saft steht jetzt tiefer.“ Beim Umschütten bleibt die Menge gleich; der Stand im neuen Glas folgt aus seiner Grundfläche.
 - **Prüfen.** Die Eule schüttet aus einem von zwei gleich vollen Gläsern in das breite Glas. Gast: „Jetzt ist es weniger Saft.“ Eule: „Mia, stimmt das?“ Daumen. Die Eule schüttet zurück: „Es ist gleich viel. Das Glas ist nur breiter.“
 
 Danach trinken alle, und es geht mit dem Essen weiter.

@@ -10,7 +10,7 @@ import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
 import { grussVon, gruessen } from '../../skript/gruss.js';
 import { regieVon, spielVon, raetselHier, gruessRaetsel } from '../raetsel.js';
-import { saft, saftFuer } from './saft.js';
+import { saft, saftFuer, saftStufe } from './saft.js';
 import { uhr } from '../erstklasse-alltag.js';
 import { S, Z, z, aus, sagt, nickt, ichSage, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, geh, kommHerein, geheHinaus, wasche, schluss, kinderFuer, gleichzeitig, alleGehen } from './szene.js';
 
@@ -391,7 +391,7 @@ export default {
       loeffelWie: lage.loeffelWie ?? (hat('loeffel') ? (p('loeffel').perspektive === 'Ma' ? 'legen' : 'pruefen') : 'ohne'),
       rundFrage: lage.rundFrage ?? hat('servietten'), sitztFrage: lage.sitztFrage ?? hat('sitzt'), neben: zufall() < 0.4,
       kuchenWie: lage.kuchenWie ?? (hat('kuchen') ? (p('kuchen').perspektive === 'Ma' ? 'verteilen' : 'vorhersagen') : 'ohne'), je: lage.je ?? 1 + Math.floor(zufall() * 2),
-      saftWie: lage.saftWie ?? (hat('saft') ? saftFuer(p('saft').perspektive) : 'ohne'), glaeser: [], getrunken: false,
+      saftWie: lage.saftWie ?? (hat('saft') ? saftFuer(p('saft').perspektive) : 'ohne'), saftStufe: lage.saftStufe ?? saftStufe(besuch.stand), glaeser: [], getrunken: false,
       schrank: [], teller: [], stuehle: [], wand: [], loeffel: [], tuecher: [], sitzt: [], vorrat: [], stuecke: [], kuchen: null, topf: null, gegessen: false,
     });
     if (t.kuchenWie === 'verteilen') t.je = 2;

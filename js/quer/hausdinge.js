@@ -50,14 +50,32 @@ const formenbox = () => `<ellipse cx="0" cy="34" rx="92" ry="7" fill="#0002"/><r
 export const BUECHER = 5;
 const buch = (i) => { const h = 26 + (i % BUECHER) * 8, f = ['#d9534f', '#3d8bd3', '#6fae4a', '#9b59d0', '#f2a23a'][i % BUECHER]; return `<rect x="-12" y="${-h}" width="24" height="${h}" rx="3" fill="${f}" stroke="#2b1a10" stroke-opacity=".45" stroke-width="2.5"/><path d="M-12 ${-h + 9} h24 M-12 -9 h24" stroke="#fff" stroke-width="2.5" opacity=".7"/>`; };
 
-// Ein Glas: i = Form · 10 + Stand. Formen: 0 das gewöhnliche, 1 das hohe schmale, 2 das breite mit drei Strichen.
-// Stand 0 ist leer. In allen Formen ist bei gleichem Saft die Fläche gleich: Umschütten ändert nur die Höhe.
-export const GLAS = { b: [44, 34, 84], h: [84, 120, 120], stand: [[0, 30, 52, 76], [0, 104], [0, 37]], striche: [37, 72, 104] };
+// Ein Glas aus durchsichtigem Glas mit farbigem Saft. i = Striche · 100000 + Farbe · 10000 + Form · 1000 + Stand.
+// Formen: 0 das gewöhnliche, 1 das hohe schmale, 2 das breite, 3 das dicke niedrige. Stand ist die Höhe des
+// Saftes in Bildpunkten (0: leer). Die Gläser sind runde Zylinder: Wie viel Saft drin ist, hängt vom Stand und
+// vom Quadrat der inneren Breite ab (menge). Striche: das breite Glas zeigt drei Striche zum Antippen.
+export const GLAS = { b: [44, 34, 64, 76], h: [84, 120, 96, 70], wand: 3, striche: [24, 52, 80] };
+export const SAEFTE = [['#f7a21b', '#d97f06', '#ffc65a'], ['#e0344f', '#a8203a', '#f57a8c'], ['#8e44ad', '#5f2b78', '#b57fd0']];
+export const glasNr = ({ form, stand, farbe = 0, striche = false }) => (striche ? 100000 : 0) + farbe * 10000 + form * 1000 + Math.round(stand);
+const innen = (f) => GLAS.b[f] - 2 * GLAS.wand;
+// Die Menge Saft in Form f bei Stand st, und umgekehrt der Stand für eine Menge.
+export const menge = (f, st) => Math.PI * (innen(f) / 2) ** 2 * st;
+export const standFuer = (f, m) => m / (Math.PI * (innen(f) / 2) ** 2);
 const glas = (i) => {
-  const f = Math.floor(i / 10) % 3, b = GLAS.b[f], h = GLAS.h[f], st = GLAS.stand[f][i % 10] ?? 0, u = h / 2;
-  const saft = st ? `<rect x="${-b / 2 + 3}" y="${u - 3 - st}" width="${b - 6}" height="${st}" rx="3" fill="#f5a623"/><path d="M${-b / 2 + 3} ${u - 3 - st} h${b - 6}" stroke="#d98312" stroke-width="3"/>` : '';
-  const striche = f === 2 ? GLAS.striche.map((y) => `<path d="M${-b / 2 + 2} ${u - 3 - y} h16" stroke="#3d7fb8" stroke-width="4" stroke-linecap="round"/>`).join('') : '';
-  return `<ellipse cx="0" cy="${u}" rx="${b / 2 + 4}" ry="5" fill="#0002"/>${saft}<path d="M${-b / 2} ${-u} V${u - 6} Q${-b / 2} ${u} ${-b / 2 + 6} ${u} H${b / 2 - 6} Q${b / 2} ${u} ${b / 2} ${u - 6} V${-u}" fill="#dff1fb44" stroke="#4f86b3" stroke-width="4" stroke-linejoin="round"/>${striche}`;
+  const f = Math.floor(i / 1000) % 10, b = GLAS.b[f], h = GLAS.h[f], st = i % 1000, [farbe, dunkel, hell] = SAEFTE[Math.floor(i / 10000) % 10 % SAEFTE.length];
+  const u = h / 2, x0 = -b / 2, w = GLAS.wand, ry = Math.max(3, b / 9), oben = u - w - st;
+  // Hinten der Glasboden und die Rückwand, dann der Saft, davor das Glas mit Glanz.
+  const saft = st ? `<path d="M${x0 + w} ${oben} V${u - w - 4} Q${x0 + w} ${u - w} ${x0 + w + 4} ${u - w} H${b / 2 - w - 4} Q${b / 2 - w} ${u - w} ${b / 2 - w} ${u - w - 4} V${oben}Z" fill="${farbe}" fill-opacity=".9"/>
+    <ellipse cx="0" cy="${oben}" rx="${b / 2 - w}" ry="${ry * 0.8}" fill="${hell}" stroke="${dunkel}" stroke-width="2"/>
+    <path d="M${x0 + w + 4} ${oben + ry + 3} V${u - w - 6}" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>` : '';
+  const striche = Math.floor(i / 100000) ? GLAS.striche.map((y) => `<path d="M${x0 + 2} ${u - w - y} h16" stroke="#2f6f9f" stroke-width="4" stroke-linecap="round"/>`).join('') : '';
+  return `<ellipse cx="0" cy="${u}" rx="${b / 2 + 4}" ry="5" fill="#0002"/>
+    <path d="M${x0} ${-u} V${u - 6} Q${x0} ${u} ${x0 + 6} ${u} H${b / 2 - 6} Q${b / 2} ${u} ${b / 2} ${u - 6} V${-u}" fill="#e8f6fd" fill-opacity=".35"/>
+    <ellipse cx="0" cy="${u - w}" rx="${b / 2 - w}" ry="${ry * 0.8}" fill="#cfe9f7" fill-opacity=".5"/>${saft}
+    <path d="M${x0} ${-u} V${u - 6} Q${x0} ${u} ${x0 + 6} ${u} H${b / 2 - 6} Q${b / 2} ${u} ${b / 2} ${u - 6} V${-u}" fill="none" stroke="#7fb3d5" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="${-u}" rx="${b / 2}" ry="${ry}" fill="#e8f6fd" fill-opacity=".25" stroke="#7fb3d5" stroke-width="3"/>
+    <path d="M${b / 2 - 8} ${-u + ry + 6} V${u - 12}" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>
+    <path d="M${b / 2 - 15} ${-u + ry + 10} V${-u + ry + 30}" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>${striche}`;
 };
 
 // Die Bildkarten aus der Dose im Kinderzimmer: runde Karten, auf jeder ein paar Bilder; genau eines ist auf
@@ -107,7 +125,7 @@ const zeltinnen = () => {
 const bildkarte = '<ellipse cx="0" cy="66" rx="60" ry="8" fill="#0002"/><circle r="70" fill="#fffdf6" stroke="#8cc152" stroke-width="6"/><circle r="62" fill="none" stroke="#e3efd2" stroke-width="2"/>';
 
 export const BILD = {
-  glas: (i = 0) => glas(i),
+  saftglas: (i = 0) => glas(i),
   spielzeug: (i = 0) => spielzeug(i), spielkiste: (i = 0) => spielkiste(i), klotz: (i = 0) => klotz(i), formenbox, buch: (i = 0) => buch(i),
   spielball: () => ballBild('#f25f5c', 24),
   teddy: () => `<g transform="scale(1.6)">${tierchen('#b98a5a')}</g>`,
@@ -145,5 +163,5 @@ export const BILD = {
 export const MASS = {
   spielzeug: [26, 22], spielkiste: [54, 34], klotz: [22, 22], formenbox: [92, 38], buch: [16, 50], spielball: [28, 28], teddy: [30, 34], bildkarte: [70, 70], kartenruecken: [70, 70], bildchen: [24, 24], kartenstapel: [70, 74], zeltlicht: [50, 80], zeltinnen: [480, 300], tafel: [81, 57],
   ei: [15, 17], eischale: [14, 12], eikarton: [92, 44], rezept: [42, 54], schuessel: [54, 30], backform: [56, 34], kuchenstueck: [20, 16], topf: [58, 40],
-  glas: [44, 60], tellervoll: [50, 19], mundtuch: [18, 18], stuhl: [36, 48], tuer: [54, 100], strahl: [14, 26], ofenlicht: [42, 26],
+  saftglas: [40, 62], tellervoll: [50, 19], mundtuch: [18, 18], stuhl: [36, 48], tuer: [54, 100], strahl: [14, 26], ofenlicht: [42, 26],
 };

@@ -19,8 +19,8 @@ export const PLAETZE = TISCH.sitz.length;
 // Die Rückwand von links nach rechts.
 export const KUECHE = { kuehl: 1.6, ofen: 3.8, becken: 6.2, schrank: 8.6, schrankSchritt: 0.65, teller: 6, wand: [0.75, 1.95], tuer: 18.6, boden: 4.5 };
 // Die zwei Eierkartons auf dem Tisch (ihre Mitte) und die Reihe der geholten Eier.
-// Die Gläser stehen vorn auf dem Tisch, zwischen den Tellern: zwei gewöhnliche und rechts das breite.
-export const SAFT = { x: [8.2, 9.0, 11.4], boden: 7.4, giess: 4.9 };
+// Die Gläser stehen vorn auf dem Tisch, zwischen den Tellern: zwei nebeneinander und rechts das breite.
+export const SAFT = { x: [7.9, 9.4, 11.2], boden: 7.4, giess: 4.9 };
 export const BACKEN = { karton: [[6.3, 6.15], [9.7, 6.15]], ab: 5.0, schritt: 0.55, rezept: [3.6, 6.2], schuessel: [13.2, 6.35], form: [15.9, 6.4] };
 
 // Das Kinderzimmer (Einrichtung in kinderzimmer.js): hinten Hochbett, Regal und Fenster, rechts die Tür zur Küche. Die Gruppe steht bei STEH;
@@ -102,9 +102,13 @@ export function ort(o, b) {
   if (a === 'karton') return feld(...B.karton[i], 1.55, 0.75);
   if (a === 'ab') return feld(B.ab + i * B.schritt, 7.0, 0.26, 0.28);
   if (a === 'ablage') return feld(B.ab + 2.5, 7.0, 3.0, 0.4);
-  if (a === 'glas') return feld(SAFT.x[i], SAFT.boden - GLAS.h[Number(y)] / 2 / Q, 0.5, GLAS.h[Number(y)] / 2 / Q);
+  if (a === 'glas') return feld(SAFT.x[i], SAFT.boden - GLAS.h[Number(y)] / 2 / Q, Math.max(0.5, GLAS.b[Number(y)] / 2 / Q + 0.1), GLAS.h[Number(y)] / 2 / Q);
   if (a === 'giess') return feld(SAFT.x[i] - 0.5, SAFT.giess, 0.4, 1.0);
-  if (a === 'strich') { const g = [0, 54, 88, 120], u = g[i], o = g[i + 1]; return feld(SAFT.x[2], SAFT.boden - (u + o) / 2 / Q, 0.95, (o - u) / 2 / Q); }
+  if (a === 'strich') {
+    // Die Tippfläche eines Strichs reicht bis zur Mitte zwischen ihm und seinen Nachbarn.
+    const s = GLAS.striche, g = [0, ...s.slice(1).map((y, j) => (y + s[j]) / 2), GLAS.h[2]].map((y) => y + GLAS.wand), u = g[i], o = g[i + 1];
+    return feld(SAFT.x[2], SAFT.boden - (u + o) / 2 / Q, GLAS.b[2] / 2 / Q + 0.15, (o - u) / 2 / Q);
+  }
   if (a === 'rezept') return feld(...B.rezept, 0.7, 0.9);
   if (a === 'schuessel') return feld(...B.schuessel, 0.9, 0.5);
   if (a === 'form') return feld(...B.form, 0.95, 0.55);
