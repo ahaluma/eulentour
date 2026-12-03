@@ -61,6 +61,14 @@ export function naechsterGang(inhalt, stand, tag, ctx) {
   return { art: 'eule', ...w };
 }
 
+// Im Elternmodus (frei) wählt immer der Spieler. Ist heute überall alles gespielt, beginnt die Runde von vorn:
+// Die gespielten Vorhaben des Tages werden vergessen, damit es keine Grenze gibt.
+export function freiWeiter(inhalt, stand, tag, ctx) {
+  tag.amZug = 'kind';
+  const offen = () => kindWege(inhalt, stand, tag, ctx).some((w) => w.gebaut && waehleVorhaben(inhalt, stand, tag, w.platz, ctx));
+  if (!offen()) tag.gespielt = [];
+}
+
 // Spielt einen Tag. Eingaben:
 //   inhalt, stand, eule, sichere, zufall
 //   jetzt            () => Zeit in ms
@@ -76,6 +84,9 @@ export function naechsterGang(inhalt, stand, tag, ctx) {
 //   zuletzt          { platz: [Vorhaben] }: Folgt an diesem Platz noch eines, kommen diese erst danach, in dieser Reihenfolge
 //   ueber            (von, nach) => Wegstation oder null; ohne Angabe gelten die Querwege des Inhalts
 //   wahl             was die Auswahl zusätzlich wissen soll (ctx in js/weltwahl.js)
+//   frei             Eltern spielen selbst (Elternmodus): kein Zeitlimit, die Eule wird nie müde, der Spieler
+//                    wählt jeden Weg selbst, und ist überall alles gespielt, geht es von vorn los. Am Ende lädt
+//                    die Eule immer ins Baumhaus ein.
 // Liefert 'heim', 'baumhaus' (heim, und die Eule lädt ein), 'muede', 'weg' (das Kind hat die Szene
 // verlassen) oder 'pause' (lange Stille). Bei 'weg' und 'pause' bleibt der Tag offen und geht beim nächsten
 // Mal am Wegweiser weiter.
@@ -83,9 +94,9 @@ export async function spieleTag(eingaben) {
   const {
     inhalt, stand, eule: e, neueBuehne, einstellungen = {}, sichere = () => {}, jetzt = () => Date.now(), zufall = Math.random,
     gebaut, kind = '', figurId = null, ui, spiele, szenen, baue = null,
-    mehrere = {}, zuletzt = {}, ueber: ueberWeg = (a, b) => wegUeber(inhalt, a, b), wahl = {},
+    mehrere = {}, zuletzt = {}, ueber: ueberWeg = (a, b) => wegUeber(inhalt, a, b), wahl = {}, frei = false,
   } = eingaben;
-  const dauer = einstellungen.zeitlimit === false ? 0 : (einstellungen.minuten ?? 10) * 60000;
+  const dauer = frei || einstellungen.zeitlimit === false ? 0 : (einstellungen.minuten ?? 10) * 60000;
   const tag = beginneTag(stand, jetzt(), zufall);
   stand.welt ??= neueWelt();
   if (tag.beendet) return tag.muede ? 'muede' : 'heim';
@@ -159,7 +170,7 @@ export async function spieleTag(eingaben) {
     tag.muede = wie === 'muede';
     merkeWarten(inhalt, stand, tag, gewaender);
     sichere();
-    const eingeladen = wie === 'heim' && ladeEin((stand.profil.baumhaus ??= {}), zufall, tag.datum);
+    const eingeladen = wie === 'heim' && (ladeEin((stand.profil.baumhaus ??= {}), zufall, tag.datum) || frei);
     sichere();
     return eingeladen && (await ui.einladen(s, e)) ? 'baumhaus' : wie;
   };
@@ -184,6 +195,7 @@ export async function spieleTag(eingaben) {
   // 2. bis 8. Wege und Vorhaben im Wechsel, bis das Kind heimgeht oder die Eule müde wird.
   for (;;) {
     if (istMuede(tag, dauer)) return schluss('muede');
+    if (frei) freiWeiter(inhalt, stand, tag, ctx());
     const gang = naechsterGang(inhalt, stand, tag, ctx());
     if (gang.art === 'nichts') return schluss('muede');
     if (gang.art === 'zurueck') {

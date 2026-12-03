@@ -29,7 +29,7 @@ function neuesKind({ eingestuft = true } = {}) {
 
 // Eine Welt aus Attrappen. wahl(n, wege): was das Kind bei seiner n-ten Wahl antippt (Platz, 'heim' oder
 // null); dauer: so viele Minuten dauert jedes Vorhaben; ende(id, n): was ein Vorhaben meldet.
-function welt({ stand = neuesKind(), wahl = (n, wege) => wege.find((w) => w.gebaut)?.platz ?? 'heim', dauer = 3, ende = () => 'fertig', start = 1, minuten = 10, zeitlimit = true, uhr = { t: new Date(2027, 0, 4, 9).getTime() } } = {}) {
+function welt({ stand = neuesKind(), wahl = (n, wege) => wege.find((w) => w.gebaut)?.platz ?? 'heim', dauer = 3, ende = () => 'fertig', start = 1, minuten = 10, zeitlimit = true, frei = false, uhr = { t: new Date(2027, 0, 4, 9).getTime() } } = {}) {
   const log = [];
   let imVorhaben = false;
   let kindWahlen = 0;
@@ -67,7 +67,7 @@ function welt({ stand = neuesKind(), wahl = (n, wege) => wege.find((w) => w.geba
   const eule = { sag: async (satz) => log.push(`sagt ${satz}`) };
   const spieleEinmal = () => spieleTag({
     inhalt, stand, eule, neueBuehne: () => ({}), einstellungen: { minuten, zeitlimit }, jetzt: () => uhr.t, zufall: zufallsquelle(start),
-    gebaut: GEBAUT, ui, spiele, szenen: SZENEN,
+    gebaut: GEBAUT, ui, spiele, szenen: SZENEN, frei,
   });
   return { stand, log, uhr, spieleEinmal };
 }
@@ -159,4 +159,26 @@ test('Auf der Wiese ohne zweiten gebauten Ort geht der nächste Gang zur Kreuzun
   const gang = naechsterGang(inhalt, stand, tag, { gebaut: GEBAUT, zufall: zufallsquelle(1) });
   assert.equal(gang.art, 'kind');
   assert.deepEqual(gang.wege.filter((x) => x.gebaut).map((x) => x.platz), ['picknick']);
+});
+
+test('Elternmodus: Der Spieler wählt jeden Weg selbst, die Eule wird nie müde, und es geht ohne Grenze weiter', async () => {
+  for (let start = 1; start <= 10; start += 1) {
+    const w = welt({ start, frei: true, dauer: 20, wahl: (n, wege) => (n < 30 ? wege.find((x) => x.gebaut)?.platz ?? 'heim' : 'heim') });
+    const ende = await w.spieleEinmal();
+    assert.ok(!w.log.includes('eule'), 'die Eule wählt nie');
+    assert.ok(!w.log.includes('muede'));
+    assert.equal(wahlen(w.log).length, 31);
+    // Mehr Besuche, als es Vorhaben gibt: Ist alles gespielt, beginnt es von vorn.
+    assert.ok(w.log.filter((x) => x.startsWith('spiele')).length > GEBAUT.size);
+    assert.equal(ende, 'baumhaus');
+  }
+});
+
+test('Elternmodus: Beim Heimgehen lädt die Eule immer ins Baumhaus ein, auch mehrmals am Tag', async () => {
+  const stand = neuesKind();
+  for (let runde = 0; runde < 4; runde += 1) {
+    stand.tag = null;
+    const w = welt({ stand, frei: true, start: runde + 1, wahl: (n, wege) => (n < 2 ? wege.find((x) => x.gebaut).platz : 'heim') });
+    assert.equal(await w.spieleEinmal(), 'baumhaus');
+  }
 });

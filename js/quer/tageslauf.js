@@ -53,8 +53,8 @@ export function tagFuerNeubau(stand, jetzt, zufall) {
 
 // Spielt den Tag weiter, bis er endet oder unterbrochen wird. Lädt die Eule am Ende ins Baumhaus ein und der
 // Spieler kommt mit, gehört der Besuch dort noch dazu. Liefert 'heim', 'muede', 'weg' oder 'pause'
-// wie spieleTag. Bei 'weg' und 'pause' bleibt der Tag offen und geht beim nächsten Aufruf am Wegweiser weiter.
-export async function spieleTagQuer({ inhalt, stand, buehne, minuten = 10, sichere = () => {}, jetzt = () => Date.now(), zufall }) {
+// wie spieleTag. frei: Eltern spielen selbst (spieleTag in js/tag.js), ohne Zeitlimit und mit freier Wahl. Bei 'weg' und 'pause' bleibt der Tag offen und geht beim nächsten Aufruf am Wegweiser weiter.
+export async function spieleTagQuer({ inhalt, stand, buehne, minuten = 10, frei = false, sichere = () => {}, jetzt = () => Date.now(), zufall }) {
   const tag = tagFuerNeubau(stand, jetzt(), zufall);
   merkeGruesse(stand, zufall); // die Tiere wechseln ihre Grüße nach ihrem Muster (js/grussmuster.js)
   const weg = new Wegweiser({ buehne, stand, tag, zufall, morgen: !angefangen(tag), inhalt, jetzt });
@@ -106,7 +106,7 @@ export async function spieleTagQuer({ inhalt, stand, buehne, minuten = 10, siche
   const ende = await spieleTag({
     inhalt, stand, eule: { sag: () => weg.sagMorgen() }, neueBuehne: () => buehne, einstellungen: { minuten }, sichere, jetzt, zufall,
     gebaut: GEBAUT_TAG, ui: weg, spiele, szenen: Object.fromEntries([...GEBAUT_TAG].map((v) => [v, {}])), baue: null,
-    mehrere: JE_BESUCH, zuletzt: ZULETZT, ueber: (von, nach) => (nach === 'spielplatz' ? 'bach' : null), wahl: { nurUnterwegs: true },
+    mehrere: JE_BESUCH, zuletzt: ZULETZT, ueber: (von, nach) => (nach === 'spielplatz' ? 'bach' : null), wahl: { nurUnterwegs: true }, frei,
   });
   if (ende === 'weg' || ende === 'pause') await weg.pause();
   if (ende === 'heim' || ende === 'muede' || ende === 'baumhaus') await weg.gehHeim();

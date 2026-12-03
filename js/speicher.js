@@ -50,7 +50,7 @@ export function speichere(daten, lager = globalThis.localStorage) {
 export const NAME_NEUBAU = 'eulentour-v3';
 
 export function leerNeubau() {
-  return { version: VERSION_NEUBAU, profile: [], einstellungen: { ...leer().einstellungen } };
+  return { version: VERSION_NEUBAU, profile: [], eltern: null, einstellungen: { ...leer().einstellungen } };
 }
 
 // Lädt nur Stände der Version 3. Alles andere zählt wie „kein Stand“: Der Neubau beginnt leer.
@@ -61,6 +61,8 @@ export function ladeNeubau(lager = globalThis.localStorage) {
     return {
       ...leerNeubau(),
       profile: daten.profile.filter((p) => istNeubauStand(p?.stand)),
+      // Der Spielstand der Eltern (Elternmodus) liegt getrennt vom Kind und zählt nie für dessen Lernstand.
+      eltern: istNeubauStand(daten.eltern?.stand) ? daten.eltern : null,
       einstellungen: { ...leerNeubau().einstellungen, ...daten.einstellungen },
     };
   } catch {
