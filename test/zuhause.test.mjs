@@ -471,7 +471,7 @@ test('Gleiches Bild: Die Eule spielt mit; am Ende zählt sie die Karten, der Sie
     // Gezählt wird laut, erst die Karten der Eule, dann die des Spielers.
     assert.deepEqual(b.rufe('zaehleLaut').map((a) => a[0].length), [0, anzahl], hier);
     assert.deepEqual(stand.welt.zuhause.tafel, { eule: 0, ich: 1 }, hier);
-    assert.equal(da(b, 'bildkarte').length + da(b, 'bildchen').length + da(b, 'kartenstapel').length, 0, hier);
+    assert.equal(da(b, 'bildkarte').length + da(b, 'kartenruecken').length + da(b, 'bildchen').length + da(b, 'kartenstapel').length, 0, hier);
     assert.ok(b.rufe('hole').some((a) => a[0] === 'tafel'), hier);
   }
 });
@@ -499,7 +499,7 @@ test('Gleiches Bild: Tippt das Kind gar nicht, hört die Eule nach ein paar Rund
   assert.equal(t.bildspiel.reihe.eule.length, OHNE_TIPP_MAX);
   assert.ok(txt.includes('Wir spielen ein andermal weiter.') && !txt.includes('Jetzt zählen wir die Karten.'));
   assert.deepEqual(stand.welt.zuhause.tafel, { eule: 0, ich: 0 });
-  assert.equal(da(b, 'bildkarte').length + da(b, 'bildchen').length + da(b, 'kartenstapel').length, 0);
+  assert.equal(da(b, 'bildkarte').length + da(b, 'kartenruecken').length + da(b, 'bildchen').length + da(b, 'kartenstapel').length, 0);
 });
 
 test('H2: Wer richtig einräumt, braucht keine Hilfe; was falsch liegt, legt der Gast um; das Versteck findet, wer hintippt', async () => {

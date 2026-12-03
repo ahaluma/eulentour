@@ -70,7 +70,7 @@ const MINI = 0.24;
 // Eine Karte kommt vom Stapel auf Platz c und zeigt ihre Bilder. Liefert { karte, dinge, bilder }.
 async function legeKarte(k, c, bilder) {
   const { b } = k, n = bilder.length;
-  const karte = await b.hole('bildkarte', 'stapel', { i: 1, s: 0.45 });
+  const karte = await b.hole('kartenruecken', 'stapel', { s: 0.45 });
   await b.schiebe(karte, `karte:${c}`, { ms: 400, bogen: 40, s: 1 });
   await b.wandle(karte, 'bildkarte', { i: 0 });
   const dinge = [];
@@ -88,7 +88,7 @@ async function rueckeNach(k, kt) {
 async function gibKarte(k, sp, wer, kt) {
   const { b } = k, w = wer === 'eule' ? 0 : 1, c = sp.liegt.indexOf(kt);
   for (const d of kt.dinge) await b.packe(d, `karte:${c}`, { ms: 80 });
-  await b.wandle(kt.karte, 'bildkarte', { i: 1 });
+  await b.wandle(kt.karte, 'kartenruecken');
   await b.schiebe(kt.karte, `sieg:${w}:${sp.reihe[wer].length}`, { ms: 450, bogen: 50, s: MINI });
   sp.reihe[wer].push(kt.karte);
 }
@@ -98,7 +98,7 @@ async function kindSucht(k, sp, runde, ms) {
   const { b } = k;
   let rest = ms;
   for (let v = 0; v < 8 && rest > 0 && runde.falsch < 3; v += 1) {
-    const t0 = k.jetzt(), w = await b.tippe(runde.ziele, { ms: Math.max(rest, 800) });
+    const t0 = k.jetzt(), w = await b.tippe(runde.ziele, { ms: Math.max(rest, 800), leise: true });
     rest -= k.jetzt() - t0;
     if (w == null) break;
     if (!Number.isInteger(w)) continue;

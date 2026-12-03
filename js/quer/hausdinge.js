@@ -93,7 +93,7 @@ export const BILD = {
   spielzeug: (i = 0) => spielzeug(i), spielkiste: (i = 0) => spielkiste(i), klotz: (i = 0) => klotz(i), formenbox, buch: (i = 0) => buch(i),
   spielball: () => ballBild('#f25f5c', 24),
   teddy: () => `<g transform="scale(1.6)">${tierchen('#b98a5a')}</g>`,
-  bildkarte: (i = 0) => (i ? kartenRuecken : bildkarte), bildchen: (i = 0) => bildchen(i), kartenstapel: (i = 0) => kartenstapel(i), tafel: (i) => tafelBild(i ?? {}),
+  bildkarte: () => bildkarte, kartenruecken: () => kartenRuecken, bildchen: (i = 0) => bildchen(i), kartenstapel: (i = 0) => kartenstapel(i), tafel: (i) => tafelBild(i ?? {}),
   ei: () => ei,
   eischale: () => '<path d="M-10 4 L-6 -3 L-2 3 L2 -4 L6 3 L10 -2 Q10 12 0 12 Q-10 12 -10 4Z" fill="#fbf1dc" stroke="#c9a877" stroke-width="2.5" stroke-linejoin="round"/>',
   // Der Eierkarton mit zwei Reihen zu fünf Plätzen. Die Eier liegen als eigene Dinge darin.
@@ -125,7 +125,7 @@ export const BILD = {
 
 // Halbe Breite und Höhe, für Ringe und Tippflächen.
 export const MASS = {
-  spielzeug: [26, 22], spielkiste: [54, 34], klotz: [22, 22], formenbox: [92, 38], buch: [16, 50], spielball: [28, 28], teddy: [30, 34], bildkarte: [70, 70], bildchen: [24, 24], kartenstapel: [70, 74], tafel: [81, 57],
+  spielzeug: [26, 22], spielkiste: [54, 34], klotz: [22, 22], formenbox: [92, 38], buch: [16, 50], spielball: [28, 28], teddy: [30, 34], bildkarte: [70, 70], kartenruecken: [70, 70], bildchen: [24, 24], kartenstapel: [70, 74], tafel: [81, 57],
   ei: [15, 17], eischale: [14, 12], eikarton: [92, 44], rezept: [42, 54], schuessel: [54, 30], backform: [56, 34], kuchenstueck: [20, 16], topf: [58, 40],
   glas: [44, 60], tellervoll: [50, 19], mundtuch: [18, 18], stuhl: [36, 48], tuer: [54, 100], strahl: [14, 26], ofenlicht: [42, 26],
 };
