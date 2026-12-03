@@ -19,7 +19,10 @@ export const SKRIPT = { id: 'S2', ersetzt: [], lagen: {}, saetze: {} };
 export const FASSUNGEN = { ankommen: 'AB', weiter: 'AB' };
 // Was beim Warten und was beim Bestellen gefragt werden kann.
 export const WARTEN = ['nummer', 'dran', 'stelle', 'ohne'];
-export const BESTELLEN = ['waffel', 'verteilen', 'vorhersagen', 'stapel', 'ohne'];
+export const BESTELLEN = ['waffel', 'verteilen', 'vorhersagen', 'stapel', 'mehr', 'ohne'];
+// Unterschied: Der Spieler hat mehr Kugeln als der Gast (ohne Gast: als die Eule). Wie viele mehr?
+export const MEHR = ['erkennen', 'vorhersagen', 'pruefen', 'machen'];
+const MEHR_P = { erkennen: 'Er', vorhersagen: 'Vo', pruefen: 'Pr', machen: 'Ma' };
 
 // Wer das Eis verkauft: der Bär. Ist er heute Spieler oder Gast, der Igel, sonst der Fuchs.
 export const verkaeufer = (gast) => ['baer', 'igel', 'fuchs'].find((v) => v !== tier(S) && v !== gast);
@@ -182,6 +185,52 @@ const BESTELLE = {
     t.theke = reihe;
     await reihum(k, t, 1);
   },
+  // Der andere möchte weniger Kugeln als der Spieler. Die Waffeln stehen nebeneinander im Halter: Man sieht, was übersteht.
+  async mehr(k, t) {
+    const { b } = k, G = t.gast, iS = t.esser.indexOf(S), iO = t.esser.indexOf(G ?? 'eule'), mit = G ? 'G' : 'E', wie = t.mehrWie;
+    const [a, c] = [[2, 1], [3, 1], [3, 2]][Math.floor(k.zufall() * 3)], d = a - c, zaehlt = zaehltFuer(k, 'S2.mehr', a, ([, q]) => q === MEHR_P[wie]);
+    const fuelle = async () => { for (let j = 0; j < t.esser.length; j += 1) for (let x = 1; x <= (j === iO ? c : a); x += 1) await setze(k, t, j, x); };
+    const mehrSind = (n = d) => (n === 1 ? sagt(k, 'eule', 'e.eineMehr') : sagt(k, 'eule', 'e.nMehr', { zahl: z(n) }));
+    const zeig = async () => { await b.zeigeTipp(t.waffeln[iO], 500); await b.zeigeTipp(t.waffeln[iS], 500); await mehrSind(); };
+    await sagt(k, 'G', c === 1 ? 'e.nur1' : 'e.nurN', { zahl: z(c) });
+    await b.schaue(t.V, S);
+    await sagt(k, t.V, 'e.duBekommst', { zahl: z(a) });
+    if (wie === 'vorhersagen') {
+      await frage(k, { fragt: 'eule', satz: `e.bekommstMehr.${mit}`, antwort: { art: 'karten', karten: karten(k, d), richtig: d }, zaehlt, passt: async () => { await fuelle(); await zeig(); } });
+      return;
+    }
+    await fuelle();
+    if (wie === 'erkennen') await frage(k, { fragt: 'eule', satz: `e.hastMehr.${mit}`, antwort: { art: 'karten', karten: karten(k, d), richtig: d }, zaehlt, passt: zeig });
+    else if (wie === 'pruefen') {
+      const meint = k.zufall() < 0.5 ? d : 3 - d;
+      await sagt(k, G, meint === 1 ? 'e.eineMehr' : 'e.nMehr', { zahl: z(meint) });
+      await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: meint === d }, zaehlt, passt: zeig });
+    } else {
+      // Der Spieler legt Kugeln aus der Theke auf die andere Waffel, bis beide gleich viele haben.
+      const vorrat = [], ziel = `halter:${iO}`;
+      for (let j = 0; j < 2; j += 1) vorrat.push(await b.hole('kugel', `theke:${j}`, { i: t.sorte }));
+      await sagt(k, 'eule', 'e.sollGleich');
+      await b.zeigeTipp(t.waffeln[iO], 500);
+      await b.schaue('eule', S);
+      await sagt(k, 'eule', 'e.legstKugeln');
+      t.gefragt += 1;
+      let getan = 0;
+      while (vorrat.length && t.kugeln[iO] < 3) {
+        const w = await b.ziehe([...vorrat], [ziel], { ms: getan ? 5000 : 12000 });
+        if (w?.ziel !== ziel || !vorrat.includes(w.ding)) break;
+        vorrat.splice(vorrat.indexOf(w.ding), 1);
+        await b.packe(w.ding, ziel, { ms: 200 });
+        await setze(k, t, iO, t.kugeln[iO] + 1);
+        getan += 1;
+      }
+      await b.raeumeAntworten();
+      if (getan) { k.tag.ohneAntwort = 0; werteAntwort(k, zaehlt, t.kugeln[iO] === a); } else k.tag.ohneAntwort = (k.tag.ohneAntwort ?? 0) + 1;
+      await gleichzeitig(k, vorrat, (x) => b.packe(x, 'hinter', { ms: 200 }), 60);
+      if (t.kugeln[iO] > a) { await sagt(k, t.V, 'e.eineZuViel'); await setze(k, t, iO, a); }
+      if (t.kugeln[iO] < a) { await mehrSind(a - t.kugeln[iO]); await sagt(k, t.V, 'e.legeDazu'); while (t.kugeln[iO] < a) await setze(k, t, iO, t.kugeln[iO] + 1); }
+      await sagt(k, 'eule', 'e.jetztGleich');
+    }
+  },
   async ohne(k, t) {
     await reihum(k, t, 1);
   },
@@ -218,7 +267,7 @@ async function bank(k, lage) {
   await sagt(k, 'G', 'e.kalt');
   await sagt(k, S, 'e.meins', { Sorte: SORTEN[t.sorte] });
   // Der Gast hat schon eine Kugel gegessen: Wer hat mehr?
-  if (G && t.kugeln[iS] >= 2 && t.gefragt < FRAGEN_MAX) {
+  if (G && t.bestellen !== 'mehr' && t.kugeln[iS] >= 2 && t.gefragt < FRAGEN_MAX) {
     await b.geste(G, 'kauen');
     await setze(k, t, iG, t.kugeln[iG] - 1);
     await sagt(k, G, 'e.duMehr');
@@ -286,10 +335,11 @@ export default {
     const zettel = t.kind.get('S2.zettel')?.perspektive, kugeln = t.kind.get('S2.kugeln')?.perspektive;
     // Beim Warten und beim Bestellen je eine Frage: was dem Spieler heute gehört, sonst die Nummer und nichts.
     const warte = zettel === 'An' ? 'dran' : zettel ? 'nummer' : t.kind.has('S2.wievielte') ? 'stelle' : 'nummer';
-    const bestelle = kugeln === 'Ma' ? 'verteilen' : kugeln ? 'vorhersagen' : t.kind.has('S2.waffel') ? 'waffel' : t.kind.has('S2.stapel') ? 'stapel' : 'ohne';
+    const mehr = t.kind.get('S2.mehr')?.perspektive, mehrWie = lage.mehrWie ?? MEHR.find((w) => MEHR_P[w] === mehr) ?? 'erkennen';
+    const bestelle = mehr ? 'mehr' : kugeln === 'Ma' ? 'verteilen' : kugeln ? 'vorhersagen' : t.kind.has('S2.waffel') ? 'waffel' : t.kind.has('S2.stapel') ? 'stapel' : 'ohne';
     const nr = 1 + Math.floor(zufall() * 2);
     Object.assign(t, {
-      V, kinder: kinderFuer(t.gast, 3, zufall).filter((x) => x !== V).slice(0, 2), reihe: [], warten: lage.warten ?? warte, bestellen: lage.bestellen ?? bestelle,
+      V, kinder: kinderFuer(t.gast, 3, zufall).filter((x) => x !== V).slice(0, 2), reihe: [], warten: lage.warten ?? warte, bestellen: lage.bestellen ?? bestelle, mehrWie: mehrWie === 'pruefen' && !t.gast ? 'erkennen' : mehrWie,
       nr, unsere: nr + 2, sorte: Math.floor(zufall() * 3), esser: [...t.da.slice(1).reverse(), 'eule'], waffeln: [], kugeln: [], sorten: [], theke: [],
       wagen: null, tafel: null, zettel: null, gegessen: false, fort: false,
     });

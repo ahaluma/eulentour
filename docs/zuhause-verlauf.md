@@ -276,7 +276,7 @@ Nur mit Gast. Die Eule und der Spieler drehen sich zur Wand, der Gast versteckt 
 
 | Fassung | Wer | Satz | Antwort |
 | --- | --- | --- | --- |
-| Suchen | E | „Wir zählen bis drei. Eins. Zwei. Drei.“ „[Spielername], wo hat sich unser Gast versteckt?“ | Der Spieler tippt das Versteck an. Der Gast kommt heraus: „Du hast mich gefunden.“ Die Eule: „Er war hinter dem Vorhang.“ |
+| Suchen | E | „Wir zählen bis drei. Eins. Zwei. Drei.“ „Wo ist unser Gast?“ Die Eule schaut an einer anderen Stelle nach: „Hier ist niemand.“ „[Spielername], weißt du, wo unser Gast ist? Zeig es mir.“ | Der Spieler tippt das Versteck an. Der Gast kommt heraus: „Du hast mich gefunden.“ Die Eule: „Er war hinter dem Vorhang.“ |
 | Die Eule rät | E | „Ich glaube, er ist unter dem Bett.“ „[Spielername], stimmt das?“ | Daumen. Dann schaut die Eule nach, und der Gast kommt aus seinem Versteck |
 | Hinweis | E | „Ich sehe einen Schwanz neben dem Regal.“ „[Spielername], wo schauen wir nach?“ | Der Spieler tippt eine Stelle an |
 | ohne Frage | E | „Ich sehe ein Ohr hinter dem Vorhang.“ G „Gefunden.“ | |
@@ -320,7 +320,7 @@ Nach dem letzten Vorhaben stehen alle in der Küche, und die Eule fragt, ob der 
 | H2 | `H2.box` | Formen erkennen, gleich trotz Drehung |
 | H2 | `H2.buecher` | Nach Größe ordnen |
 | H2 | `H2.lage` | Lage: auf, unter, neben, zwischen |
-| H2 | `U1.wo`, `U1.gesehen`, `U1.stimmt` | Lage: hinter, unter, neben, in |
+| H2 | `H2.wo`, `H2.gesehen`, `H2.stimmt` | Lage beim Verstecken: hinter, unter, neben, in (früher `U1.*`) |
 
 `U1.korb` („Setz Krümel in den Korb“) entfällt mit der Maus Krümel.
 

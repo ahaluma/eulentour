@@ -81,6 +81,12 @@ export default {
 
   // ---------- Teil 4: Auf der Bank
   'e.kalt': ['Mein Eis ist kalt und süß.'], 'e.meins': ['Meins schmeckt nach {Sorte}.'],
+  // Unterschied: Wie viele Kugeln mehr?
+  'e.nur1': ['Ich möchte nur eine Kugel.'], 'e.nurN': ['Ich möchte nur {zahl} Kugeln.'], 'e.duBekommst': ['Du bekommst {zahl} Kugeln.'],
+  'e.hastMehr.G': ['{name}, wie viele Kugeln hast du mehr als unser Gast?'], 'e.hastMehr.E': ['{name}, wie viele Kugeln hast du mehr als ich?'],
+  'e.bekommstMehr.G': ['{name}, wie viele Kugeln bekommst du mehr als unser Gast?'], 'e.bekommstMehr.E': ['{name}, wie viele Kugeln bekommst du mehr als ich?'],
+  'e.eineMehr': ['Du hast eine Kugel mehr.'], 'e.nMehr': ['Du hast {zahl} Kugeln mehr.'], 'e.sollGleich': ['Beide Waffeln sollen gleich viele Kugeln haben.'],
+  'e.legstKugeln': ['{name}, legst du Kugeln auf diese Waffel?'], 'e.eineZuViel': ['Das ist eine zu viel. Ich nehme sie wieder.'], 'e.legeDazu': ['Ich lege sie dazu.'], 'e.jetztGleich': ['Jetzt sind es gleich viele.'],
   'e.duMehr': ['Du hast mehr als ich.'], 'e.werMehr': ['{name}, wer hat mehr Kugeln?'], 'e.hierMehr': ['Hier sind es mehr Kugeln.'],
 
   // ---------- Teil 5: Weitergehen

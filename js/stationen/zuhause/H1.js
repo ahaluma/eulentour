@@ -8,6 +8,7 @@ import { kuechenstelle, PLAETZE } from '../../quer/kulissen/zuhause.js';
 import { inhalt } from '../../../inhalt/index.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
+import { saft, saftFuer } from './saft.js';
 import { S, Z, z, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, geh, kommHerein, geheHinaus, wasche, schluss, kinderFuer, gleichzeitig, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.H1;
@@ -172,6 +173,7 @@ async function decken(k, lage) {
   await stuehle(k, t);
   await loeffel(k, t);
   await servietten(k, t);
+  await saft(k, t);
   await schautAuf(k);
 }
 
@@ -361,6 +363,7 @@ export default {
       loeffelWie: lage.loeffelWie ?? (hat('loeffel') ? (p('loeffel').perspektive === 'Ma' ? 'legen' : 'pruefen') : 'ohne'),
       rundFrage: lage.rundFrage ?? hat('servietten'), sitztFrage: lage.sitztFrage ?? hat('sitzt'), neben: zufall() < 0.4,
       kuchenWie: lage.kuchenWie ?? (hat('kuchen') ? (p('kuchen').perspektive === 'Ma' ? 'verteilen' : 'vorhersagen') : 'ohne'), je: lage.je ?? 1 + Math.floor(zufall() * 2),
+      saftWie: lage.saftWie ?? (hat('saft') ? saftFuer(p('saft').perspektive) : 'ohne'), glaeser: [], getrunken: false,
       schrank: [], teller: [], stuehle: [], wand: [], loeffel: [], tuecher: [], sitzt: [], vorrat: [], stuecke: [], kuchen: null, topf: null, gegessen: false,
     });
     if (t.kuchenWie === 'verteilen') t.je = 2;
@@ -388,7 +391,7 @@ export default {
   ende(lage) {
     const t = lage.t;
     if (!t.gegessen) throw new Error('Am Ende hat niemand gegessen.');
-    if (t.teller.length || t.loeffel.length || t.tuecher.length) throw new Error('Am Ende ist der Tisch nicht abgeräumt.');
+    if (t.teller.length || t.loeffel.length || t.tuecher.length || t.glaeser.length) throw new Error('Am Ende ist der Tisch nicht abgeräumt.');
     if (t.besuch.length) throw new Error('Am Ende ist der Besuch noch da.');
     if (!t.folgt && lage.bleibt == null) throw new Error('Am Ende fehlt die Frage, ob der Spieler zu Hause bleibt.');
   },
