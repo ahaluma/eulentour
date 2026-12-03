@@ -12,7 +12,7 @@ import { besetze } from '../js/besetzung.js';
 import saetze from '../js/stationen/zuhause/saetze.js';
 import { HOLEN, NOCH } from '../js/stationen/zuhause/H3.js';
 import { TELLER, LOEFFEL, KUCHEN, ESSEN } from '../js/stationen/zuhause/H1.js';
-import { KISTEN, BOX, BUCH, LAGE, SUCHEN } from '../js/stationen/zuhause/H2.js';
+import { KISTEN, BOX, BUCH, LAGE, SUCHEN, versuche } from '../js/stationen/zuhause/H2.js';
 import { gemeinsam, STAPEL, OHNE_TIPP_MAX } from '../js/stationen/zuhause/bildspiel.js';
 import { FRAGEN_MAX } from '../js/stationen/zuhause/szene.js';
 import { ZUHAUSE, GEBAUT_TAG, JE_BESUCH, ZULETZT, spieleTagQuer } from '../js/quer/tageslauf.js';
@@ -559,6 +559,14 @@ test('H2: Wer richtig einräumt, braucht keine Hilfe; was falsch liegt, legt der
     x = await besuch('H2', { saat: 6, kind: [schritt], antwort: (m) => (m === 'daumen' ? true : null), lage: { zuerstFrage: false, folgt: true } });
     assert.equal(x.t.suchen, wie, schritt);
   }
+  // Tippt der Spieler auf das Versteck, läuft seine Figur hin. Wer sich selbst versteckt, sagt nichts dazu.
+  x = await besuch('H2', { saat: 7, gast: 'igel', antwort: recht, lage: { suchen: 'suchen', zuerstFrage: false, folgt: true } });
+  assert.ok(x.b.rufe('geheZu').some((a) => a[0] === S && a[1] === `bei:${x.t.versteck}`));
+  assert.ok(!x.txt.includes('Ich verstecke mich hier.'));
+  // Tippt er daneben, läuft er dorthin, findet niemanden, und der Gast kommt aus dem richtigen Versteck.
+  x = await besuch('H2', { saat: 8, gast: 'igel', antwort: (m, a) => (m === 'tippe' ? 1 : null), lage: { suchen: 'hinweis', versteck: 0, zuerstFrage: false, folgt: true } });
+  assert.ok(x.b.rufe('geheZu').some((a) => a[0] === S && a[1] === 'bei:1'));
+  assert.ok(x.txt.includes('Hier bin ich.'));
   // Was zuerst aufgeräumt wird, wählt der Spieler: Tippt er ein Buch an, kommen die Bücher gleich nach den Kisten.
   x = await besuch('H2', { saat: 5, antwort: (m, a) => (m === 'tippe' && a[0].length === 5 ? a[0][2] : null), lage: { zuerstFrage: true, folgt: true } });
   assert.ok(x.txt.includes('Mia, was räumen wir zuerst auf?') && x.txt.includes('Damit fangen wir an.'));
@@ -662,4 +670,29 @@ test('H1: Klingelt Besuch und ist heute das Rätsel dran, rät das Kind zuerst s
     assert.ok(txt.includes('Mia, wie grüßt du mich heute?'), txt.join('\n'));
   }
   assert.ok(gesehen > 0, 'wenigstens einmal klingelt Besuch');
+});
+
+test('H2 Verstecken: Gesucht wird zwei- bis viermal, meist dreimal; wer sucht, läuft zu jedem Versteck', async () => {
+  // Die Verteilung: etwa ein Viertel zwei, die Hälfte drei, ein Viertel vier Versuche.
+  const zahl = { 2: 0, 3: 0, 4: 0 };
+  for (let i = 0; i < 1000; i += 1) zahl[versuche(() => (i + 0.5) / 1000)] += 1;
+  assert.deepEqual(zahl, { 2: 250, 3: 500, 4: 250 });
+  const bei = (liste, wer) => liste.filter((a) => a[0] === wer && /^bei:\d$/.test(a[1])).map((a) => a[1]);
+  const anzahl = { eule: new Set(), gast: new Set() };
+  for (let saat = 1; saat <= 40; saat += 1) {
+    // Die Eule sucht allein und findet beim letzten Versuch. Der Spieler versteckt sich danach im Versteck 2.
+    const x = await besuch('H2', { saat, gast: 'igel', antwort: (m, a) => (m === 'tippe' ? 2 : null), lage: { suchen: 'ohne', zuerstFrage: false, folgt: true } });
+    const eule = bei(x.b.rufe('fliegeZu'), 'eule'), gast = bei(x.b.rufe('geheZu'), 'igel');
+    assert.ok(eule.length >= 2 && eule.length <= 4, `${saat}: ${eule}`);
+    assert.equal(new Set(eule).size, eule.length, `${saat}: ${eule}`);
+    assert.equal(eule.at(-1), `bei:${x.t.versteck}`, `${saat}`);
+    assert.equal(x.txt.filter((s) => s === 'Hier ist niemand.').length, eule.length - 1, `${saat}`);
+    assert.ok(gast.length >= 2 && gast.length <= 4, `${saat}: ${gast}`);
+    assert.equal(new Set(gast).size, gast.length, `${saat}: ${gast}`);
+    assert.equal(gast.at(-1), 'bei:2', `${saat}`);
+    assert.equal(x.txt.filter((s) => s === 'Hier bist du nicht.').length, gast.length - 1, `${saat}`);
+    anzahl.eule.add(eule.length); anzahl.gast.add(gast.length);
+  }
+  assert.deepEqual([...anzahl.eule].sort(), [2, 3, 4]);
+  assert.deepEqual([...anzahl.gast].sort(), [2, 3, 4]);
 });
