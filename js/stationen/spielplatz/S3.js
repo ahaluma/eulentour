@@ -16,9 +16,10 @@ export const VORHABEN = inhalt.vorhaben.S3;
 export const SKRIPT = { id: 'S3', ersetzt: [], lagen: {}, saetze: {} };
 export const FASSUNGEN = { ankommen: 'AB', weiter: 'AB' };
 export const ENDE = 10;
-// Welche Frage zu welchem Schritt und welcher Perspektive gehört. S3.wuerfel entfällt mit dem Stein.
+// Welche Frage zu welchem Schritt und welchen Perspektiven gehört. S3.wuerfel entfällt mit dem Stein. Die Zahl
+// unter dem Stein lesen und als Karte finden zählt für Ziffern erkennen und anwenden (Z20).
 export const FRAGEN = {
-  lesen: ['S3.zahl', 'An'], spring: ['S3.zahl', 'Ma'], huepf: ['S3.huepfen', 'Ma'], pruefe: ['S3.huepfen', 'Pr'],
+  lesen: ['S3.zahl', 'An', 'Er'], spring: ['S3.zahl', 'Ma'], huepf: ['S3.huepfen', 'Ma'], pruefe: ['S3.huepfen', 'Pr'],
   werWeiter: ['S3.wer', 'Er'], wieViele: ['S3.wer', 'Vo'], fehlen: ['S3.wer', 'An'], laub: ['S3.laub', 'An'],
   zehnEr: ['S3.zehn', 'Er'], zehnPr: ['S3.zehn', 'Pr'],
 };
@@ -28,7 +29,7 @@ const reiheOrt = (n) => ({ x: (2.9 + (n - 10.5) * 1.55) * 60, y: 4.3 * 60 });
 // Diese Fragen gehören zu einem Wurf des Spielers.
 const BEIM_WURF = ['lesen', 'spring', 'huepf', 'wieViele'];
 
-const wertung = (k, art, n) => zaehltFuer(k, FRAGEN[art][0], n, ([, q]) => q === FRAGEN[art][1]);
+const wertung = (k, art, n) => zaehltFuer(k, FRAGEN[art][0], n, ([, q]) => FRAGEN[art].slice(1).includes(q));
 const karten = (k, n, max = ENDE) => dreiKarten(n, k.zufall, { min: 1, max: Math.max(max, n + 2, 3) });
 const felder = (n) => (n === 1 ? ['1', {}] : ['', { zahl: z(n) }]);
 
@@ -260,7 +261,7 @@ export default {
     let a, c;
     do { a = wuerfe(zufall); c = wuerfe(zufall); } while (summen(a).some((x, i) => x < ENDE && x === summen(c)[i]) || a.length === c.length);
     // Die Fragen an den Spieler: was ihm heute gehört, dann zwei, die immer gehen.
-    const eigen = Object.keys(FRAGEN).filter((f) => t.kind.get(FRAGEN[f][0])?.perspektive === FRAGEN[f][1] && (!['pruefe', 'zehnPr'].includes(f) || t.gast));
+    const eigen = Object.keys(FRAGEN).filter((f) => FRAGEN[f].slice(1).includes(t.kind.get(FRAGEN[f][0])?.perspektive) && (!['pruefe', 'zehnPr'].includes(f) || t.gast));
     const dazu = mische(['wieViele', 'lesen', 'werWeiter'], zufall).filter((f) => !eigen.includes(f));
     // Die lange Reihe am Ende braucht ihre eigenen Fragen; davor kommen dann entsprechend weniger.
     const spaeter = REIHE.filter((id) => t.kind.has(id)).length, platz = Math.max(2, Math.min(FRAGEN_MAX, eigen.length + spaeter)) - spaeter;

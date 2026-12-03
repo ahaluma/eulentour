@@ -324,18 +324,17 @@ export default {
     {
       id: 'S2', name: 'Eisstand', platz: 'spielplatz', gewand: 'S2', zwilling: [],
       raeume: [3, 5], gaeste: [0, 4],
-      anlass: ['Alle wollen ein Eis. Am Stand gibt es Nummernzettel.', 'Es ist so heiß. Wir holen uns ein Eis.'],
+      anlass: ['Alle wollen ein Eis. Vor dem Wagen steht eine lange Schlange.', 'Es ist so heiß. Wir holen uns ein Eis.'],
       reihenfolgen: [
-        ['S2.zettel', 'S2.wievielte', 'S2.waffel', 'S2.kugeln', 'S2.stapel', 'S2.muster', 'S2.mehr'],
-        ['S2.wievielte', 'S2.zettel', 'S2.mehr', 'S2.muster', 'S2.stapel', 'S2.waffel', 'S2.kugeln'],
+        ['S2.wievielte', 'S2.waffel', 'S2.kugeln', 'S2.stapel', 'S2.muster', 'S2.mehr'],
+        ['S2.wievielte', 'S2.mehr', 'S2.muster', 'S2.stapel', 'S2.waffel', 'S2.kugeln'],
       ],
       eltern: {
-        satz: 'Nummern lesen und gerecht verteilen: Beim Eisholen steckt viel Mathematik.',
-        vorschlag: 'Fragen Sie in der Warteschlange: „Welche Nummer haben wir? Sind wir gleich dran?“',
+        satz: 'Anstehen und gerecht verteilen: Beim Eisholen steckt viel Mathematik.',
+        vorschlag: 'Fragen Sie in der Warteschlange: „Wer ist der Erste? Wie viele stehen noch vor uns?“',
       },
       schritte: [
-        { id: 'S2.zettel', was: 'Wir haben die Vier. Sind wir dran?', fragen: ['Z20·Er', 'Z20·An'], baustein: 'verteilen' },
-        { id: 'S2.wievielte', was: 'Der Wievielte bin ich in der Schlange?', fragen: ['Z11·An'], baustein: 'reihe' },
+        { id: 'S2.wievielte', was: 'Eine lange Schlange: Wer ist der Erste, der Zweite, der Letzte? Wie viele stehen vor uns? Später: An welcher Stelle stehst du?', fragen: ['Z11·Er', 'Z11·An', 'Z11·Pr'], baustein: 'reihe' },
         { id: 'S2.waffel', was: 'Jeder bekommt eine Waffel.', fragen: ['Z5·An'], baustein: 'verteilen' },
         { id: 'S2.kugeln', was: 'Die Kugeln werden gerecht verteilt.', fragen: ['Z12·Ma', 'Z12·Vo'], baustein: 'verteilen' },
         { id: 'S2.mehr', was: 'Du hast drei Kugeln, der Gast eine. Wie viele hast du mehr?', fragen: ['Z19·Ma', 'Z19·Er', 'Z19·Vo', 'Z19·Pr'], baustein: 'nebeneinander' },
@@ -369,7 +368,7 @@ export default {
         { id: 'S3.huepfen', was: 'Hüpfen und weiterzählen.', fragen: ['Z10·Ma', 'Z10·Pr'], baustein: 'bahn' },
         { id: 'S3.wer', was: 'Wer ist weiter? Wo lande ich?', fragen: ['Z10·Er', 'Z10·Vo', 'Z10·An'], baustein: 'bahn' },
         { id: 'S3.laub', was: 'Laub deckt Felder zu.', fragen: ['Z18·An'], baustein: 'bahn', verdeckt: true },
-        { id: 'S3.zahl', was: 'Spring auf die Vier!', fragen: ['Z20·Ma', 'Z20·An'], baustein: 'bahn' },
+        { id: 'S3.zahl', was: 'Spring auf die Vier! Auf welcher Zahl liegt der Stein?', fragen: ['Z20·Ma', 'Z20·An', 'Z20·Er'], baustein: 'bahn' },
         { id: 'S3.zehn', was: 'Wie viele Felder fehlen noch bis zur Zehn?', fragen: ['E2·Er', 'E2·Pr'], baustein: 'bahn' },
         { id: 'S3.reihe', was: 'Die großen Kinder haben bis zwanzig weitergemalt.', fragen: ['E3·Er', 'E3·Vo', 'E3·An'], baustein: 'bahn' },
         { id: 'S3.rueckwaerts', was: 'Auf der langen Reihe rückwärts oder in Zweierschritten hüpfen.', fragen: ['E4·Ma', 'E4·Pr'], baustein: 'bahn' },

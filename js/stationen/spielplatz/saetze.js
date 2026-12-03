@@ -69,20 +69,26 @@ export default gruppiere({
 
   // ---------- S2 Eiswagen, Teil 1: Der Eiswagen kommt
   'e.ankommen.A1': ['Der Eiswagen ist da!'], 'e.ankommen.A2': ['Es ist so heiß heute.'], 'e.ankommen.A3': ['Dann holen wir uns ein Eis.'],
-  'e.ankommen.B1': ['Schaut, da kommt der Eiswagen.'], 'e.ankommen.B2': ['Ich möchte ein Eis.'], 'e.ankommen.B3': ['Wir gehen hin. Wir ziehen eine Nummer.'],
+  'e.ankommen.B1': ['Schaut, da kommt der Eiswagen.'], 'e.ankommen.B2': ['Ich möchte ein Eis.'], 'e.ankommen.B3': ['Wir gehen hin und stellen uns an.'],
 
-  // ---------- Teil 2: Nummer ziehen und warten
-  'e.ruft': ['Die {Z}, bitte.'], 'e.danke': ['Danke schön.'],
-  'e.nummer': ['{name}, welche Nummer haben wir?'], 'e.nummerIst': ['Das ist die {Z}.'],
-  'e.sindWir': ['Das sind wir.'], 'e.dran': ['{name}, sind wir dran?'], 'e.wirHaben': ['Wir haben die {Z}. Dran ist die {Y}.'],
-  'e.stelle': ['{name}, an welcher Stelle stehst du in der Reihe?'], 'e.duStelle': ['Du stehst an {ter} Stelle.'], 'e.zaehle': ['Ich zähle von vorne.'],
+  // ---------- Teil 2: Anstellen und warten. {ter}: „dritter“, {te}: „dritte“, {wer}: eine Figur („der Hase“).
+  'e.lang': ['Die Schlange ist aber lang. Wir stellen uns hinten an.'], 'e.nochWelche': ['Schaut, hinter uns kommen noch welche.'],
+  'e.bitte': ['Der Nächste, bitte.'], 'e.danke': ['Danke schön.'], 'e.wirDran': ['Jetzt sind wir dran.'],
+  'e.erster': ['{name}, wer ist der Erste in der Schlange?'], 'e.zweiter': ['{name}, wer ist der Zweite in der Schlange?'],
+  'e.letzter': ['{name}, wer ist der Letzte in der Schlange?'], 'e.werAn': ['{name}, wer steht an {ter} Stelle?'],
+  'e.stehtAn': ['An {ter} Stelle steht {wer}.'], 'e.hintenSteht': ['Ganz hinten steht {wer}.'],
+  'e.vorUns': ['{name}, wie viele stehen vor uns?'], 'e.vorUnsSind': ['Vor uns stehen {zahl}.'], 'e.vorUnsSind1': ['Vor uns steht nur einer.'],
+  'e.hinterUns': ['{name}, wie viele stehen hinter uns?'], 'e.hinterUnsSind': ['Hinter uns stehen {zahl}.'], 'e.hinterUnsSind1': ['Hinter uns steht nur einer.'],
+  'e.stelle': ['{name}, an welcher Stelle stehst du in der Schlange?'], 'e.stelleJetzt': ['{name}, an welcher Stelle stehst du jetzt?'],
+  'e.euleStelle': ['{name}, an welcher Stelle stehe ich?'],
+  'e.duStelle': ['Du stehst an {ter} Stelle.'], 'e.ichStelle': ['Ich stehe an {ter} Stelle.'], 'e.zaehle': ['Ich zähle von vorne.'],
 
   // ---------- Teil 3: Bestellen
-  'e.gutenTag': ['Was darf es sein?'], 'e.fuerJeden': ['Ein Eis für jeden, bitte.'],
+  'e.gutenTag': ['Was darf es sein?'], 'e.jederSorte': ['Jeder sucht sich seine Sorte aus.'], 'e.ichNehme': ['Ich nehme {Sorte}.'],
   'e.sorte': ['{name}, welche Sorte möchtest du?'], 'e.gern': ['{Sorte}, gern.'],
   'e.reichen': ['{name}, reichen die Waffeln für alle?'], 'e.reichenJa': ['Jeder hat eine Waffel.'], 'e.uebrig': ['Eine Waffel bleibt übrig.'],
   'e.fehlt': ['Eine Waffel fehlt noch.'], 'e.hole': ['Ich hole noch eine.'],
-  'e.habe': ['Ich habe noch {zahl} Kugeln {Sorte}.'], 'e.gleich': ['{name}, gibst du jedem gleich viele?'], 'e.fuerDich': ['Eine für dich.'],
+  'e.habe': ['Ich habe noch {zahl} Kugeln übrig.'], 'e.gleich': ['{name}, gibst du jedem gleich viele?'], 'e.fuerDich': ['Eine für dich.'],
   'e.jederHat': ['Jetzt hat jeder {zahl}.'], 'e.jederEine': ['Jetzt hat jeder eine.'],
   'e.fuer': ['{Z} Kugeln für {zahl}.'], 'e.wieViele': ['{name}, wie viele bekommt jeder?'],
   'e.welche': ['Welche kommt jetzt?'], 'e.naechste': ['{name}, welche Kugel kommt als nächste?'], 'e.muster': ['{A}, {b}, {a}, {b}. Dann kommt {a}.'],
