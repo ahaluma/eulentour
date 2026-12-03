@@ -43,29 +43,50 @@ export default gruppiere({
   'r.weiter.A1': ['Das war schnell.'], 'r.weiter.A2': ['Kommt, wir gehen weiter.'], 'r.weiter.A2Z': ['Kommt, wir gehen zurück zur Brücke.'],
   'r.weiter.B1': ['Jetzt sind die anderen dran.'], 'r.weiter.B2': ['Ja. Wir gehen weiter.'], 'r.weiter.B2Z': ['Ja. Wir gehen zurück zur Brücke.'],
 
-  // ---------- S3 Hüpfkästchen, Teil 1: Ankommen
-  'h.ankommen.A1': ['Da hat jemand ein Hüpfkästchen gemalt.'], 'h.ankommen.A2': ['Wir werfen den Stein. Dann hüpfen wir zu ihm.'], 'h.ankommen.A3': ['Ich fange vorne an.'],
-  'h.ankommen.B1': ['Schaut, ein Hüpfkästchen.'], 'h.ankommen.B2': ['Und hier liegt ein Stein.'], 'h.ankommen.B3': ['Wer wirft, hüpft bis zum Stein.'],
+  // ---------- S3 Froschteich, Teil 1: Ankommen. Pip ist ein kleiner Frosch und kennt die Zahlen noch nicht.
+  'f.ankommen.A1': ['Hört ihr das? Da quakt jemand.'], 'f.ankommen.A2': ['Da sitzt ein ganz kleiner Frosch. Das ist Pip.'],
+  'f.ankommen.A3': ['Pip sagt: Quak, ich finde nicht nach Hause.'],
+  'f.ankommen.B1': ['Schaut, ein Teich mit Seerosen.'], 'f.ankommen.B2': ['Und da sitzt ein ganz kleiner Frosch.'],
+  'f.ankommen.B3': ['Das ist Pip. Er findet nicht nach Hause.'],
+  'f.zuhause': ['Pip wohnt auf der großen Seerose. Da wartet seine Mama.'],
+  'f.zahlen': ['Auf jeder Seerose steht eine Zahl. Pips Zuhause ist die Zehn.'],
+  'f.klein': ['Aber Pip ist noch klein. Er kennt die Zahlen noch nicht.'],
+  'f.helfen': ['Wir helfen dir, Pip.', 'Wir zeigen dir den Weg, Pip.'],
 
-  // ---------- Teil 2: Stein werfen und hüpfen
-  'h.ichWerfe': ['Ich werfe zuerst.'],
-  'h.lesen': ['{name}, auf welcher Zahl liegt der Stein?'], 'h.liegt': ['Der Stein liegt auf der {Z}.'],
-  'h.wieViele': ['{name}, wie viele Felder sind es bis zum Stein?'], 'h.sind': ['Es sind {zahl} Felder.'], 'h.sind1': ['Es ist ein Feld.'],
-  'h.huepf': ['{name}, hüpfst du bis zum Stein?'],
-  'h.waren': ['Das waren {zahl} Felder.'], 'h.waren1': ['Das war ein Feld.'], 'h.nochmal': ['Ich hüpfe noch einmal.'],
-  'h.werWeiter': ['{name}, wer ist weiter?'], 'h.duWeiter': ['Du bist weiter.'], 'h.ichWeiter': ['Ich bin weiter.'], 'h.gastWeiter': ['{Wer} ist weiter.'],
-  'h.nichtWeit': ['Bis zur Zehn ist es nicht mehr weit.'], 'h.fehlen': ['{name}, wie viele Felder fehlen noch?'],
-  'h.fehlt': ['Es fehlen noch {zahl} Felder.'], 'h.mirFehlen': ['Bis zur Zehn fehlen mir noch {zahl} Felder.'], 'h.mirFehlt1': ['Bis zur Zehn fehlt mir noch ein Feld.'],
-  'h.bisZehn': ['{name}, wie viele Felder fehlen dir bis zur Zehn?'], 'h.fehlt1': ['Es fehlt noch ein Feld.'], 'h.zaehle': ['Ich zähle die Felder.'],
-  'h.wind': ['Der Wind bringt Laub.'], 'h.laub': ['Das Laub liegt auf einer Zahl.'], 'h.unter': ['{name}, welche Zahl liegt unter dem Blatt?'], 'h.unterIst': ['Unter dem Blatt steht die {Z}.'],
-  'h.spring': ['{name}, springst du auf die {Z}?'], 'h.hier': ['Hier steht die {Z}.'],
+  // ---------- Teil 2: Pip über die Seerosen helfen
+  'f.huepfAuf': ['Pip, hüpf auf die {Z}!'], 'f.fliege': ['Schaut, eine Fliege.', 'Da kommt eine Fliege.'],
+  'f.schnapp': ['Schnapp! Pip hat die Fliege gefangen.', 'Schnapp! Die Fliege schmeckt Pip.'],
+  'f.wohin': ['Pip weiß nicht, wohin.'], 'f.suche': ['{name}, wo ist die Seerose mit der {Z}?'], 'f.hier': ['Hier ist die {Z}.'],
+  'f.lesen': ['{name}, auf welcher Seerose sitzt Pip jetzt?'], 'f.sitzt': ['Pip sitzt auf der {Z}.'],
+  'f.zaehlenMit': ['Pip hüpft immer ein Blatt weiter. Wir zählen mit.'], 'f.weiterZ': ['{name}, wohin hüpft Pip jetzt?'], 'f.dann': ['Nach der {A} kommt die {b}.'],
+  'f.ichZaehle': ['Ich zähle mit, wie Pip hüpft.'], 'f.nochmalZaehlen': ['Ich zähle noch einmal.'],
+  'f.vorne': ['Vorne summen Fliegen. Pip will nach vorne.'], 'f.groesser': ['{name}, wo ist eine Zahl, die größer ist als {zahl}?'],
+  'f.istGroesser': ['Die {A} ist größer als die {b}.'],
+  'f.hinten': ['Hinten summen Fliegen. Pip will ein Stück zurück.'], 'f.kleiner': ['{name}, wo ist eine Zahl, die kleiner ist als {zahl}?'],
+  'f.istKleiner': ['Die {A} ist kleiner als die {b}.'],
+  'f.wind': ['Der Wind weht ein Blatt auf den Teich.'], 'f.laub': ['Das Blatt liegt auf einer Zahl.'],
+  'f.unter': ['{name}, welche Zahl ist unter dem Blatt?'], 'f.unterIst': ['Unter dem Blatt ist die {Z}.'],
+  'f.blaetterVor': ['Pip, hüpf {zahl} Blätter nach vorne!'], 'f.einVor': ['Pip, hüpf ein Blatt nach vorne!'],
+  'f.blaetterZurueck': ['Pip, hüpf {zahl} Blätter zurück!'], 'f.einZurueck': ['Pip, hüpf ein Blatt zurück!'],
+  'f.tippLanden': ['{name}, tippst du an, wo Pip landet?'], 'f.landet': ['{name}, wo landet Pip?'],
+  'f.soVieleSpruenge': ['{name}, hat Pip {zahl} Sprünge gemacht?'],
+  'f.genau': ['Pip hat {zahl} Sprünge gemacht.'], 'f.genau1': ['Pip hat einen Sprung gemacht.'],
+  'f.zuWeit': ['Pip ist einen zu weit gehüpft. Er hüpft zurück.'],
+  'f.fliegeSitzt': ['Die Fliege sitzt auf der {Z}.'], 'f.bisFliege': ['{name}, wie viele Sprünge braucht Pip bis zur Fliege?'],
+  'f.waren': ['Das waren {zahl} Sprünge.'], 'f.waren1': ['Das war ein Sprung.'],
+  'f.hintenFliege': ['Hinter Pip summt eine Fliege.'], 'f.glaube': ['Ich glaube, Pip landet auf der {Z}.'],
+  'f.muede': ['Pip ist schon ein bisschen müde.'], 'f.bisHause': ['{name}, wie viele Sprünge fehlen Pip noch bis nach Hause?'],
+  'f.fehlt': ['Es fehlen noch {zahl} Sprünge.'], 'f.fehlt1': ['Es fehlt noch ein Sprung.'],
+  'f.mirScheint': ['Pip fehlen noch {zahl} Sprünge bis nach Hause.'], 'f.mirScheint1': ['Pip fehlt noch ein Sprung bis nach Hause.'],
 
-  // ---------- Teil 3: Am Ende
-  'h.zehn': ['Ich bin auf der Zehn.'], 'h.gleich': ['Ich komme gleich nach.'], 'h.beide': ['Jetzt seid ihr beide am Ende.'], 'h.wirBeide': ['Jetzt sind wir beide am Ende.'],
+  // ---------- Teil 3: Nach Hause
+  'f.nachHause': ['Und jetzt hüpf nach Hause, Pip!'], 'f.daheim': ['Pip ist zu Hause. Seine Mama freut sich.'],
+  'f.danke': ['Pip sagt: Quak, danke schön!'], 'f.abtauchen': ['Pip und seine Mama springen jetzt ins Wasser.'],
+  'f.dreiZweiEins': ['Drei, zwei, eins!'], 'f.platsch': ['Platsch! Weg sind sie.'],
 
   // ---------- Teil 4: Weitergehen
-  'h.weiter.A1': ['Der Stein bleibt hier. Für die anderen.'], 'h.weiter.A2': ['Kommt, wir gehen weiter.'], 'h.weiter.A2Z': ['Kommt, wir gehen zurück zur Brücke.'],
-  'h.weiter.B1': ['Meine Beine sind ganz müde.'], 'h.weiter.B2': ['Dann gehen wir langsam weiter.'], 'h.weiter.B2Z': ['Dann gehen wir langsam zurück zur Brücke.'],
+  'f.weiter.A1': ['Tschüss, Pip.'], 'f.weiter.A2': ['Kommt, wir gehen weiter.'], 'f.weiter.A2Z': ['Kommt, wir gehen zurück zur Brücke.'],
+  'f.weiter.B1': ['Pip ist wieder bei seiner Mama.'], 'f.weiter.B2': ['Ja. Wir gehen weiter.'], 'f.weiter.B2Z': ['Ja. Wir gehen zurück zur Brücke.'],
 
   // ---------- S2 Eiswagen, Teil 1: Der Eiswagen kommt
   'e.ankommen.A1': ['Der Eiswagen ist da!'], 'e.ankommen.A2': ['Es ist so heiß heute.'], 'e.ankommen.A3': ['Dann holen wir uns ein Eis.'],

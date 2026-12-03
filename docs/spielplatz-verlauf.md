@@ -8,7 +8,7 @@ Der Spielplatz liegt rechts hinter dem Bach. Die Gruppe kommt über die Brücke 
 
 - **S1 Rutsche:** ankommen, hinten anstellen, warten und vorrücken, rutschen, weitergehen.
 - **S2 Eiswagen:** der Eiswagen kommt, Nummer ziehen, warten, Eis bestellen, auf der Bank essen, weitergehen.
-- **S3 Hüpfkästchen:** ankommen, würfeln, hüpfen, bis einer am Ende ist, weitergehen.
+- **S3 Froschteich:** ankommen, dem kleinen Frosch Pip über die nummerierten Seerosen nach Hause helfen, weitergehen. (Ersetzt am 3. Dezember das Hüpfkästchen.)
 - **S4 Wippe und Sandkasten:** wippen, im Sand Kuchen backen, Kuchen verteilen, Sand abklopfen, weitergehen.
 
 Mathe kommt nur dort vor, wo sie auf dem Spielplatz wirklich vorkommt: Der Wievielte bin ich? Wie weit komme ich mit einer Vier? Wer ist schwerer?
@@ -26,7 +26,7 @@ Die Eule, der Spieler als Figur und höchstens ein Gast. Die anderen sieben Tier
 | S-A1 | Auf dem Spielplatz sind schon andere: drei bis fünf der Tiere, die heute weder Spieler noch Gast sind. Sie stehen in der Schlange, rutschen, kommen und gehen. Sie sprechen nicht oder höchstens einen kurzen Satz über sich („Ich bin dran.“). Entschieden am 2. Dezember: In der Schlange kann jeder stehen | |
 | S-A2 | Das Eis verkauft eines der Tiere, mit Schürze: der Bär. Ist der Bär heute Spieler oder Gast, verkauft der Igel. Der Verkäufer spricht mit seiner eigenen Stimme | Sonst verkauft die Eule das Eis. Das wäre aber seltsam, sie ist mit uns gekommen |
 | S-A3 | Je Besuch gibt es **zwei bis drei** der vier Vorhaben, nacheinander. Welche, richtet sich nach dem Lernstand. Nach dem letzten geht die Gruppe zurück zur Brücke. Entschieden am 2. Dezember | |
-| S-A4 | Im Hüpfkästchen wirft man einen **Stein**, wie im echten Spiel: Wer dran ist, wirft ihn auf ein Feld vor sich, hüpft Feld für Feld dorthin und hebt ihn auf. Das Kästchen ist eine gerade Reihe mit den Feldern 1 bis 10. Entschieden am 2. Dezember | |
+| S-A4 | Im Hüpfkästchen wirft man einen **Stein**, wie im echten Spiel: Wer dran ist, wirft ihn auf ein Feld vor sich, hüpft Feld für Feld dorthin und hebt ihn auf. Das Kästchen ist eine gerade Reihe mit den Feldern 1 bis 10. Entschieden am 2. Dezember. Seit 3. Dezember ersetzt der Froschteich (Abschnitt 4) das Hüpfkästchen | |
 | S-A5 | Mit dem Spielplatz kommt der Bach in den Tag: Der Weg von der Wiese zum Spielplatz führt über die Brücke, hin und zurück | |
 | S-A6 | Niemand gewinnt oder verliert. Im Hüpfkästchen kommen beide ans Ende, einer früher, einer später | |
 | S-A7 | Das Eis kostet nichts. Der Eisverkäufer verschenkt es an alle Kinder auf dem Spielplatz. Geld ist ein eigenes Thema und kommt hier nicht vor | Sonst zahlt die Eule, ohne dass gezählt wird |
@@ -36,7 +36,7 @@ Die Eule, der Spieler als Figur und höchstens ein Gast. Die anderen sieben Tier
 - **Der Platz:** Links kommt der Weg von der Brücke herein. Hinten läuft ein Zaun. Die Figuren stehen oben links, das Gerät des Besuchs steht groß unten vor ihnen.
 - **Die Rutsche:** Leiter links, Rutschbahn nach rechts. An der Leiter hängt eine Messlatte mit einem roten Strich: So groß muss man sein.
 - **Der Eiswagen:** ein Fahrrad mit Kühlkasten und Sonnenschirm. Am Wagen hängen eine Rolle mit Nummernzetteln und eine Tafel, die zeigt, welche Nummer dran ist. In der Theke stehen die Kugeln in einer Reihe.
-- **Das Hüpfkästchen:** zehn Felder in einer geraden Reihe von links nach rechts, mit Kreide gemalt, die Ziffern 1 bis 10 darin. Daneben liegt ein flacher Stein.
+- **Der Froschteich:** ein kleiner Teich mit elf Seerosen in einer geraden Reihe, die Zahlen 0 bis 10 darauf. Auf der Null sitzt Pip, auf der großen Zehn mit Blüte seine Mama.
 - **Die Wippe:** ein Balken mit zwei Sitzen. Daneben der Sandkasten mit einem kleinen und einem großen Eimer, einer Schaufel und einer Kuchenform.
 - **Die Bank:** steht am Zaun. Dort wird Eis gegessen und gewartet.
 
@@ -178,67 +178,92 @@ Der Gast wirft die Servietten in den Mülleimer. Der Verkäufer klappt den Schir
 | B | G | „Schaut, der Eiswagen fährt weiter.“ |
 | | E | „Wir gehen auch. Zurück über die Brücke.“ |
 
-## 4. S3 Hüpfkästchen
+## 4. S3 Froschteich (ersetzt das Hüpfkästchen, 3. Dezember)
+
+Das Hüpfkästchen war zu gleichförmig. An seine Stelle tritt ein Zahlenstrahl, den Kinder sofort verstehen: ein Frosch, der von Seerose zu Seerose hüpft. Gespielt wird nur der Stoff bis zur ersten Klasse. Es gibt keine Rechenzeichen: „Hüpf drei Blätter nach vorne“ statt „plus drei“.
+
+### Die Geschichte
+
+Am Rand des Spielplatzes liegt ein kleiner Teich. Auf jeder Seerose steht eine Zahl, von null bis zehn. Die haben die Frösche selbst draufgemalt, damit keiner sich verirrt. Am Ufer sitzt **Pip**, ein ganz kleiner Frosch. Vor ein paar Tagen war er noch eine Kaulquappe. Er wohnt auf der großen Seerose mit der Zehn, dort wartet seine Mama und winkt. Aber Pip kennt die Zahlen noch nicht und findet nicht nach Hause.
+
+Darum antwortet das Kind: Es ist größer als Pip und kann ihm sagen, wohin er hüpfen soll. Die Eule versteht ein bisschen Froschisch und sagt, was Pip quakt. Unterwegs hat Pip Hunger. Fliegen setzen sich auf die Seerosen, und wenn Pip richtig landet, schnappt er sie mit der Zunge. Am Ende ist Pip zu Hause, bedankt sich, und mit „Drei, zwei, eins!“ springen er und seine Mama ins Wasser. Platsch.
+
+Pip ist nicht der Frosch aus der Gruppe der zehn Tiere: Er ist viel kleiner, spricht nicht selbst und hat einen eigenen Namen. So passt die Geschichte auch, wenn der Frosch heute Gast oder die Figur des Spielers ist.
 
 | Teil | Was geschieht | Mathe | Dauer etwa |
 | --- | --- | --- | --- |
-| 1 | Ankommen, das Spiel erklären | nein | 20 s |
-| 2 | Stein werfen und hüpfen, drei bis vier Runden | ja | 80 bis 100 s |
-| 3 | Ankommen am Ende | nein | 10 s |
+| 1 | Ankommen, Pip kennenlernen | nein | 25 s |
+| 2 | Pip über die Seerosen helfen, zwei bis drei Aufgaben | ja | 60 bis 90 s |
+| 3 | Pip ist zu Hause, die Frösche tauchen unter | nein (erste Klasse: Steine bis zwanzig) | 15 s |
 | 4 | Weitergehen | nein | 10 s |
 
 ### Teil 1: Ankommen
 
-Die Gruppe kommt von links. Die Bahn liegt unten vor ihnen. Der Stein liegt daneben.
+Die Gruppe kommt von links und bleibt oben am Ufer stehen. Die Eule setzt sich auf den Pfahl am Zaun.
 
 | Fassung | Wer | Satz |
 | --- | --- | --- |
-| A | G | „Da hat jemand ein Hüpfkästchen gemalt.“ |
-| | E | „Wir werfen den Stein. Dann hüpfen wir zu ihm.“ |
-| | S | „Ich fange vorne an.“ |
-| B | S | „Schaut, ein Hüpfkästchen.“ |
-| | G | „Und hier liegt ein Stein.“ |
-| | E | „Wer wirft, hüpft bis zum Stein.“ |
+| A | G | „Hört ihr das? Da quakt jemand.“ |
+| | E | „Da sitzt ein ganz kleiner Frosch. Das ist Pip.“ |
+| | E | „Pip sagt: Quak, ich finde nicht nach Hause.“ |
+| B | S | „Schaut, ein Teich mit Seerosen.“ |
+| | G | „Und da sitzt ein ganz kleiner Frosch.“ |
+| | E | „Das ist Pip. Er findet nicht nach Hause.“ |
+| beide | E | „Pip wohnt auf der großen Seerose. Da wartet seine Mama.“ „Auf jeder Seerose steht eine Zahl. Pips Zuhause ist die Zehn.“ „Aber Pip ist noch klein. Er kennt die Zahlen noch nicht.“ |
+| | S | „Wir helfen dir, Pip.“ |
 
-Spieler und Gast stellen sich links vor Feld 1. Die Eule sitzt oben auf dem Zaun, die Bahn vor sich. Ist kein Gast dabei, hüpft die Eule mit.
+### Teil 2: Pip über die Seerosen helfen
 
-### Teil 2: Stein werfen und hüpfen
+Pip hüpft immer genau ein Blatt weit, und die Eule nennt die Zahl, auf der er landet („Drei. Vier. Fünf.“) oder zählt die Sprünge („Eins. Zwei. Drei.“). Zwischen den Aufgaben ruft der Gast Pip auf eine Seerose („Pip, hüpf auf die Vier!“) oder eine Fliege lockt ihn dorthin. Je Besuch gibt es zwei bis drei Aufgaben an den Spieler.
 
-Gast und Spieler sind abwechselnd dran. Jede Runde: Der Stein liegt beim Werfer. Er wirft ihn ein bis vier Felder weit vor sich. Der Stein fliegt im Bogen und bleibt auf einem Feld liegen. Dann hüpft der Werfer Feld für Feld bis zum Stein, und die Eule zählt mit. Er hebt den Stein auf und schiebt ihn dem anderen zu. Ist der Spieler dran, tippt er den Stein an, und seine Figur wirft. Je Runde gibt es höchstens eine Frage, je Besuch höchstens drei.
+**Stufe 1, Vorschule (Zahlen und Orientierung bis zehn)**
 
-| Fassung | Was geschieht | Wer | Satz | Antwort |
+| Aufgabe | Was geschieht | Satz | Antwort | Fähigkeit |
 | --- | --- | --- | --- | --- |
-| Stein lesen | Der Stein liegt auf einem Feld | E | „[Spielername], auf welcher Zahl liegt der Stein?“ | Zahlenkarten. Sonst liest die Eule: „Der Stein liegt auf der Fünf.“ |
-| Wie viele Felder | Die Figur steht auf der Drei, der Stein liegt auf der Fünf | E | „[Spielername], wie viele Felder sind es bis zum Stein?“ | Zahlenkarten. Dann hüpft die Figur, und die Eule zählt mit: „Eins. Zwei.“ |
-| Hüpfen | Der Stein des Spielers liegt | E | „[Spielername], hüpfst du bis zum Stein?“ | Der Spieler tippt die Felder nacheinander an, die Figur hüpft und die Eule zählt mit. Ohne ihn hüpft die Figur nach kurzer Zeit von selbst |
-| Hüpfen prüfen | Der Gast ist bis zu seinem Stein gehüpft und nennt die Zahl seiner Sprünge, manchmal eine zu viel | G | „Das waren vier Felder.“ E „[Spielername], stimmt das?“ | Daumen. Dann geht der Gast zurück und hüpft noch einmal, die Eule zählt mit |
-| Wer ist weiter | Beide stehen auf verschiedenen Feldern | E | „[Spielername], wer ist weiter?“ | Der Spieler tippt eine Figur an |
-| Wie weit noch | Die Figur steht auf der Sieben | G | „Bis zur Zehn ist es nicht mehr weit.“ E „[Spielername], wie viele Felder fehlen noch?“ | Zahlenkarten. Sonst zählt die Eule die Felder bis zur Zehn |
-| Laub | Der Wind weht Blätter auf die Bahn. Eines deckt ein Feld zu | G | „Das Laub liegt auf einer Zahl.“ E „[Spielername], welche Zahl liegt unter dem Blatt?“ | Zahlenkarten. Dann weht das Blatt weiter |
-| Spring auf die Zahl | Die Eule ruft eine Zahl, statt dass der Stein fliegt | E | „[Spielername], springst du auf die Sechs?“ | Der Spieler tippt ein Feld an, die Figur springt dorthin. Sonst zeigt die Eule das Feld: „Hier steht die Sechs.“ |
+| Seerosen-Suche | Pip weiß nicht, wohin | „[Name], wo ist die Seerose mit der Sechs?“ | Der Spieler tippt eine Seerose an, Pip hüpft hin. Sonst zeigt die Eule: „Hier ist die Sechs.“ | Z20·Ma |
+| Zahl lesen | Eine Fliege lockt Pip ein Stück weiter, er schnappt sie | „[Name], auf welcher Seerose sitzt Pip jetzt?“ | Zahlenkarten | Z20·Er, Z20·An |
+| Größer | Pip sitzt auf der Fünf. Vorne summen Fliegen | „[Name], wo ist eine Zahl, die größer ist als fünf?“ | Jede größere Seerose passt, Pip hüpft hin und fängt dort eine Fliege | Z10·Er |
+| Kleiner | Pip sitzt auf der Sieben. Hinten summen Fliegen | „[Name], wo ist eine Zahl, die kleiner ist als sieben?“ | Jede kleinere Seerose passt, Pip hüpft zurück | Z10·An |
+| Zählen | Pip hüpft der Reihe nach, die Eule zählt und hält an | „[Name], wohin hüpft Pip jetzt?“ | Der Spieler tippt die nächste Seerose an | Z3·Ma |
+| Zählen prüfen | Der Gast zählt mit, wie Pip hüpft, und lässt manchmal eine Zahl aus | „[Name], stimmt das?“ | Daumen. Dann zählt die Eule noch einmal | Z3·Pr |
+| Laub | Der Wind weht ein Blatt auf eine Seerose vor Pip | „[Name], welche Zahl ist unter dem Blatt?“ | Zahlenkarten, dann treibt das Blatt fort | Z18·An |
 
-Wer nahe an der Zehn ist, wirft höchstens bis zur Zehn.
+**Stufe 2, erste Klasse (vorwärts und rückwärts bis zehn, Ergänzen)**
 
-### Teil 3: Am Ende
+| Aufgabe | Was geschieht | Satz | Antwort | Fähigkeit |
+| --- | --- | --- | --- | --- |
+| Sprung nach vorne | Pip sitzt auf der Drei. G: „Pip, hüpf vier Blätter nach vorne!“ | „[Name], wo landet Pip?“ | Zahlenkarten. Dann hüpft Pip, und die Eule zählt die Sprünge | Z10·Vo |
+| Landeplatz antippen | wie oben | „[Name], tippst du an, wo Pip landet?“ | Der Spieler tippt die Seerose an, die Eule zählt ab Pips Zahl weiter | Z10·Ma |
+| Sprung prüfen | Pip ist übermütig und hüpft manchmal einen zu weit | „[Name], hat Pip drei Sprünge gemacht?“ | Daumen. War es einer zu viel, hüpft Pip ein Blatt zurück | Z10·Pr |
+| Rückwärts | Pip sitzt auf der Neun, hinter ihm summt eine Fliege. G: „Pip, hüpf drei Blätter zurück!“ | „[Name], wo landet Pip?“ | Zahlenkarten. Dann hüpft Pip zurück und schnappt die Fliege | Z17·Vo, Z17·An |
+| Rückwärts prüfen | wie oben, der Gast vermutet: „Ich glaube, Pip landet auf der Fünf.“ | „[Name], stimmt das?“ | Daumen | Z17·Pr |
+| Bis zur Fliege | Pip sitzt auf der Vier, die Fliege auf der Sieben | „[Name], wie viele Sprünge braucht Pip bis zur Fliege?“ | Zahlenkarten. Dann hüpft Pip, die Eule zählt: „Das waren drei Sprünge.“ | Z15·An |
+| Bis nach Hause | Pip ist müde | „[Name], wie viele Sprünge fehlen Pip noch bis nach Hause?“ | Zahlenkarten. Sonst zählt die Eule die Seerosen bis zur Zehn | E2·Er |
+| Bis nach Hause prüfen | G: „Pip fehlen noch drei Sprünge bis nach Hause.“ | „[Name], stimmt das?“ | Daumen | E2·Pr |
 
-Der Erste steht auf der Zehn. Der andere bekommt noch seine Würfe, bis er auch dort ist.
+Welche Schritte dem Spieler gehören, wählt die Welt nach der mitlernenden Schätzung. Was dazukommt, wenn ihm heute keiner gehört, und wie weit Pip springt, richtet sich nach der **Stufe**: Liegt die Stärke im Bereich Zahl unter fünfeinhalb Jahren (ohne Schätzung: das Alter minus ein halbes Jahr), gilt Stufe 1, sonst Stufe 2. Im Zahlenraum fünf bleiben Zählen, Zurückhüpfen und Bis zur Fliege bei den Zahlen bis fünf. Die Bitten an das Kind sind in allen drei Sprachgruppen gleich; Ankommen und Erzählen haben eigene Fassungen für unter Vierjährige und für Sechsjährige.
+
+Nicht dabei, weil es über die erste Klasse hinausgeht: der Zehnerübergang, Sprünge im Zahlenraum bis hundert, Verdoppeln auf dem Zahlenstrahl, Einmaleins-Bögen, Minuszahlen unter Wasser und Rechenketten.
+
+### Teil 3: Nach Hause
 
 | Wer | Satz |
 | --- | --- |
-| G | „Ich bin auf der Zehn.“ |
-| S | „Ich komme gleich nach.“ |
-| E | „Jetzt seid ihr beide am Ende.“ |
+| G | „Und jetzt hüpf nach Hause, Pip!“ (Pip hüpft bis zur Zehn, die Eule nennt die Zahlen) |
+| E | „Pip ist zu Hause. Seine Mama freut sich.“ „Pip sagt: Quak, danke schön!“ |
+| E | (erste Klasse) „Schaut, am Ufer liegen Steine mit Zahlen.“ Die Steine von elf bis zwanzig: E3 und E4 wie bisher |
+| E | „Pip und seine Mama springen jetzt ins Wasser.“ |
+| G | „Drei, zwei, eins!“ |
+| E | „Platsch! Weg sind sie.“ |
 
 ### Teil 4: Weitergehen
 
-Der Spieler legt den Stein zurück neben die Bahn.
-
 | Fassung | Wer | Satz |
 | --- | --- | --- |
-| A | S | „Der Stein bleibt hier. Für die anderen.“ |
+| A | S | „Tschüss, Pip.“ |
 | | E | „Kommt, wir gehen weiter.“ |
-| B | G | „Meine Beine sind ganz müde.“ |
-| | E | „Dann gehen wir langsam weiter.“ |
+| B | G | „Pip ist wieder bei seiner Mama.“ |
+| | E | „Ja. Wir gehen weiter.“ |
 
 ## 5. S4 Wippe und Sandkasten
 

@@ -30,6 +30,14 @@ const wagen = (offen) => {
 const eimer = (b, h, f) => `<ellipse cx="0" cy="${h / 2}" rx="${b * 0.42}" ry="5" fill="#0002"/><path d="M${-b / 2} ${-h / 2} H${b / 2} L${b * 0.36} ${h / 2} H${-b * 0.36}Z" fill="${f}" stroke="#2b1a10" stroke-opacity=".4" stroke-width="3" stroke-linejoin="round"/><path d="M${-b / 2} ${-h / 2} Q0 ${-h * 1.1} ${b / 2} ${-h / 2}" fill="none" stroke="#5f6770" stroke-width="3"/>`;
 const sand = '#e3c88f', sandRand = '#b9975a';
 
+// Ein kleiner Frosch von vorn, k: so groß. zunge: Er schnappt nach einer Fliege.
+const frosch = (k, zunge) => `<g transform="scale(${k})"><ellipse cx="0" cy="-1" rx="17" ry="4" fill="#0002"/>
+    <ellipse cx="-12" cy="-6" rx="7" ry="6" fill="#5fae3a"/><ellipse cx="12" cy="-6" rx="7" ry="6" fill="#5fae3a"/>
+    <ellipse cx="0" cy="-14" rx="15" ry="12" fill="#8fd14f" stroke="#4f9a35" stroke-width="2"/><ellipse cx="0" cy="-11" rx="9" ry="7" fill="#e6f5b8"/>
+    <circle cx="-8" cy="-26" r="6" fill="#8fd14f" stroke="#4f9a35" stroke-width="2"/><circle cx="8" cy="-26" r="6" fill="#8fd14f" stroke="#4f9a35" stroke-width="2"/>
+    <circle cx="-8" cy="-27" r="3.5" fill="#fff"/><circle cx="8" cy="-27" r="3.5" fill="#fff"/><circle cx="-7.5" cy="-27" r="2" fill="#2b1a10"/><circle cx="8.5" cy="-27" r="2" fill="#2b1a10"/>
+    ${zunge ? '<path d="M0 -17 Q6 -34 10 -44" stroke="#e3647a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="10" cy="-45" r="3.5" fill="#e3647a"/><ellipse cx="0" cy="-17" rx="5" ry="3" fill="#7a2e3a"/>' : '<path d="M-6 -18 Q0 -14 6 -18" stroke="#3f7f25" stroke-width="2" fill="none" stroke-linecap="round"/>'}</g>`;
+
 export const BILD = {
   eis: (i = 0) => eisBild(i),
   // Eine einzelne Kugel, in der Theke oder auf dem Weg zur Waffel.
@@ -53,9 +61,12 @@ export const BILD = {
   sandkuchen: () => `<ellipse cx="0" cy="12" rx="24" ry="5" fill="#0002"/><path d="M-22 12 L-17 -10 H17 L22 12Z" fill="${sand}" stroke="${sandRand}" stroke-width="3" stroke-linejoin="round"/><path d="M-9 -10 V12 M9 -10 V12" stroke="${sandRand}" stroke-width="2" opacity=".6"/>`,
   sandburg: () => `<path d="M-26 16 V-6 H-14 V-18 h8 v6 h12 v-6 h8 V-6 H26 V16Z" fill="${sand}" stroke="${sandRand}" stroke-width="3" stroke-linejoin="round"/><path d="M0 -18 V-34 l12 5 l-12 5" fill="#f25f5c" stroke="#c94a48" stroke-width="2"/>`,
   sandberg: () => `<path d="M-30 16 Q-8 -34 0 -30 Q10 -34 30 16Z" fill="${sand}" stroke="${sandRand}" stroke-width="3" stroke-linejoin="round"/>`,
-  // Der flache Stein für das Hüpfkästchen.
-  stein: () => `<ellipse cx="0" cy="5" rx="17" ry="6" fill="#0002"/><path d="M-16 2 Q-17 -9 -4 -10 Q12 -12 16 -2 Q18 7 2 8 Q-14 9 -16 2Z" fill="#9aa3ad" stroke="#5f6770" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M-8 -4 Q0 -8 8 -5" fill="none" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round"/>`,
+  // Pip, der kleine Frosch am Teich (S3). i = 0 sitzt, 1 schnappt mit der Zunge. Der Nullpunkt liegt unter den Füßen.
+  pip: (i = 0) => frosch(2, i % 2 === 1),
+  // Pips Mama: größer, mit einer Blüte am Kopf.
+  froschmama: () => `${frosch(2.7, false)}<g transform="translate(24 -90) scale(1.8)"><path d="M0 0 L-7 -12 L-2 -6 L0 -15 L2 -6 L7 -12Z" fill="#ff9ec4" stroke="#d96b98" stroke-width="1.5" stroke-linejoin="round"/></g>`,
+  // Eine Fliege mit zwei Flügeln.
+  fliege: () => '<g><ellipse cx="-6" cy="-7" rx="8" ry="5" fill="#dff3ff" stroke="#8fb6cc" stroke-width="1.5" transform="rotate(-25 -6 -7)"/><ellipse cx="6" cy="-7" rx="8" ry="5" fill="#dff3ff" stroke="#8fb6cc" stroke-width="1.5" transform="rotate(25 6 -7)"/><ellipse cx="0" cy="0" rx="7" ry="9" fill="#3a3f45"/><circle cx="-3" cy="-6" r="2.5" fill="#c94a48"/><circle cx="3" cy="-6" r="2.5" fill="#c94a48"/></g>',
   // Ein Blatt, das der Wind bringt. i: die Farbe.
   blatt: (i = 0) => {
     const f = ['#e08a2c', '#c9502e', '#d9b02f'][i % 3];
@@ -66,6 +77,6 @@ export const BILD = {
 
 // Halbe Breite und Höhe, für Ringe und Tippflächen.
 export const MASS = {
-  stein: [24, 18], blatt: [32, 22], eis: [18, 34], kugel: [16, 16], sorte: [24, 24], eiswagen: [190, 130], eiswagenzu: [190, 130], tafel: [30, 28], zettel: [20, 24], serviette: [16, 14],
+  pip: [36, 60], froschmama: [48, 82], fliege: [12, 12], blatt: [32, 22], eis: [18, 34], kugel: [16, 16], sorte: [24, 24], eiswagen: [190, 130], eiswagenzu: [190, 130], tafel: [30, 28], zettel: [20, 24], serviette: [16, 14],
   wippe: [165, 40], eimer: [28, 28], schaufel: [18, 26], form: [32, 20], sandkuchen: [26, 18], sandburg: [30, 30], sandberg: [32, 28],
 };
