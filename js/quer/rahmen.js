@@ -18,6 +18,7 @@ import { gross } from '../sprache.js';
 import { ladeNeubau, speichereNeubau } from '../speicher.js';
 import { nachAlter } from '../einstufung.js';
 import { inhalt } from '../../inhalt/index.js';
+import { lernstandHtml } from '../uebersicht.js';
 import { schluessel } from '../lernstand.js';
 import { neuerTag } from '../tageszustand.js';
 import { rollen, gebauteGewaender } from '../weltwahl.js';
@@ -344,6 +345,7 @@ export class Rahmen {
     e.innerHTML = `<button class="papier zu" id="elternZu" aria-label="Schließen">${zeichen('<path d="M6 6l12 12M18 6L6 18"/>', 2.6)}</button>
       <h2>Eltern-Blick</h2><p class="leise">Das Kind sieht davon nichts.</p>
       ${p ? `<table><tr><th>Name</th><td>${p.name}</td></tr><tr><th>Alter</th><td>${p.alter} Jahre</td></tr><tr><th>Tier</th><td>${gross(TIERE[p.figur].name[0].split(' ')[1])}</td></tr><tr><th>Geschlecht</th><td>${GESCHLECHT[p.geschlecht] ?? 'nicht gewählt'}</td></tr><tr><th>Spielzeit</th><td>${this.daten.einstellungen.minuten} Minuten</td></tr></table>
+      <h3>Was ${p.name} gerade lernt</h3>${lernstandHtml(inhalt, this.profil.stand, p.name)}
       <h3>Neu beginnen</h3><p class="leise">Ein neues Kind beginnt mit einem leeren Lernstand. Der bisherige wird gelöscht.</p><button class="klein" id="neuesKind">Neues Kind anlegen</button>
       <h3>Anderes Tier</h3><p class="leise">Das neue Tier gilt ab dem nächsten Besuch einer Station.</p>${tierwahl(p.figur)}
       <h3>Geschlecht</h3><p class="leise">Ändert nur die Bilder und Farben im Kinderzimmer.</p><div class="wahl" data-art="geschlecht">${Object.entries(GESCHLECHT).map(([w, t]) => `<button type="button" data-wert="${w}" aria-pressed="${w === p.geschlecht}">${t}</button>`).join('')}</div>` : '<p>Noch kein Kind angelegt.</p>'}
