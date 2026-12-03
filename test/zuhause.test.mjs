@@ -501,6 +501,26 @@ test('Gleiches Bild: Tippt das Kind gar nicht, hört die Eule nach ein paar Rund
   assert.equal(da(b, 'bildkarte').length + da(b, 'kartenruecken').length + da(b, 'bildchen').length + da(b, 'kartenstapel').length, 0);
 });
 
+test('Gleiches Bild: Ist ein Gast da, verabschiedet er sich vor dem Spiel und geht; gespielt wird zu zweit', async () => {
+  for (const [saat, folgt] of [[31, false], [32, false], [33, true]]) {
+    const { r, b, t, txt } = await besuch('H2', { saat, gast: 'igel', alter: 5, antwort: bildKind('richtig'), lage: { kistenWie: 'ohne', boxWie: 'ohne', buchWie: 'ohne', lageWie: 'ohne', suchen: 'ohne', bildkarten: true, folgt } });
+    const hier = `${saat} ${folgt}`;
+    assert.equal(r.ende, 'fertig', hier);
+    assert.equal(t.ging, 'igel', hier);
+    // Erst wird Verstecken gespielt, dann geht der Gast, dann kriechen Eule und Spieler ins Zelt.
+    const heim = txt.findIndex((s) => s === 'Ich muss jetzt nach Hause.' || s === 'Ich gehe jetzt heim.');
+    assert.ok(heim > txt.indexOf('Wir spielen Verstecken. Ich verstecke mich.'), hier);
+    assert.ok(heim < txt.findIndex((s) => s === 'Wir spielen im Zelt.' || s === 'Komm, wir kriechen ins Zelt.'), hier);
+    // Er winkt, der Spieler winkt zurück, und er geht vor dem Spiel hinaus, nur einmal.
+    assert.ok(b.rufe('geste').some((a) => a[0] === 'igel' && a[1] === 'winken'), hier);
+    assert.equal(b.wo.igel, 'draussen', hier);
+    const sprichtNach = b.gesprochen.slice(b.gesprochen.findIndex((g) => g.text === 'Ich muss jetzt nach Hause.' || g.text === 'Ich gehe jetzt heim.') + 2);
+    assert.ok(!sprichtNach.some((g) => g.figur === 'igel'), hier);
+    assert.equal(t.bildspiel.reihe.ich.length + t.bildspiel.reihe.eule.length > 0, true, hier);
+    if (!folgt) assert.ok(!txt.includes('Dann gehe ich jetzt nach Hause.'), hier);
+  }
+});
+
 test('H2: Wer richtig einräumt, braucht keine Hilfe; was falsch liegt, legt der Gast um; das Versteck findet, wer hintippt', async () => {
   // Jedes Ding in seine Kiste, jeder Klotz in sein Loch, jedes Buch an seinen Platz, Ball und Teddy an ihren Ort.
   const recht = (m, a, lage) => {

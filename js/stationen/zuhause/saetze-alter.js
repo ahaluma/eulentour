@@ -9,6 +9,7 @@ export const KLEIN = {
   'a.vergleiche': ['Das ist kleiner. Es kommt nach links.'],
   'v.zaehlen': ['Augen zu. Wir zählen bis drei.'],
   'k.weg': ['Die Karten kommen in die Dose.'],
+  'k.gastHeim': ['Ich gehe jetzt nach Hause.'],
   'k.wer': ['Der Schnellere bekommt die Karte.'],
   'k.irrt': ['{Was} ist nur auf einer Karte.'],
   'k.zaehlen': ['Wir zählen die Karten.'],
@@ -43,6 +44,7 @@ export const KLEIN = {
 };
 
 export const GROSS = {
+  'k.gastHeim': ['Ich muss jetzt nach Hause. Ein andermal spielen wir wieder zusammen.'],
   'z.haende': ['Zuerst waschen wir uns die Hände. Draußen haben wir viel angefasst.'],
   'z.bisMorgen': ['Ich schlafe mich jetzt aus. Bis morgen, dann geht das Abenteuer weiter.'],
   'a.an.A1': ['Hier liegt alles auf dem Boden, als wäre ein Wirbelsturm durchgezogen.'],
