@@ -7,6 +7,7 @@ import { anzahl, stuecke, legeStueck, verteilung, einigenErlaubt, waehleFassung,
 import { naechstesGespraech, gegenueber, dreiKarten, wertung, wertungZaehlen, SCHRITT } from '../gespraech.js';
 import { teil } from './bau.js';
 import { frage, sagt, zaehle, hoere, werteAntwort, schauen, Z } from './fragen.js';
+import { zahlBild } from '../../../quer/dinge.js';
 
 const S = SPIELER;
 const n = (lage, wer) => anzahl(lage, wer);
@@ -47,7 +48,7 @@ async function g6a(k, lage, f) {
     antwort: { art: 'karten', karten: dreiKarten(x, k.zufall, { max: 12 }), richtig: x, zaehlen: stuecke(lage, wo) },
     wertung: wertungZaehlen(k, SCHRITT['6a'], x, { an: wo !== S }), wertungPr: wertungZaehlen(k, SCHRITT['6a'], x, { pr: true }),
     passt: () => bestaetige(k, zaehlt, wo), zeige: zaehltNach(k, wo),
-    gast: { sagt: (z) => sagt(k, G, '6a.zahl', { Z: Z(z) }), irrbar: nachbarn(x) },
+    gast: { sagt: (z) => sagt(k, G, '6a.zahl', { Z: Z(z) }, zahlBild(z)), irrbar: nachbarn(x) },
   });
 }
 
@@ -64,7 +65,7 @@ async function g6b(k, lage, f) {
     antwort: { art: 'karten', karten: dreiKarten(x, k.zufall), richtig: x, zaehlen: stuecke(lage, 'tablett') },
     wertung: wertungZaehlen(k, SCHRITT['6b'], x), wertungPr: wertungZaehlen(k, SCHRITT['6b'], x, { pr: true }),
     passt: () => bestaetige(k, fragt, 'tablett'), zeige: zaehltNach(k, 'tablett'),
-    gast: { sagt: (z) => (z === 1 ? sagt(k, G, '6a.zahl', { Z: Z(z) }) : sagt(k, G, '6b.gast', { n: z })), irrbar: nachbarn(x, 20) },
+    gast: { sagt: (z) => (z === 1 ? sagt(k, G, '6a.zahl', { Z: Z(z) }, zahlBild(z)) : sagt(k, G, '6b.gast', { n: z }, zahlBild(z))), irrbar: nachbarn(x, 20) },
   });
 }
 

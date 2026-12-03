@@ -357,7 +357,7 @@ Nach Fotos aus echten Kinderzimmern, aber nichts davon nachgebaut und ohne Marke
 
 | Wo | Für alle | Mädchen | Junge |
 | --- | --- | --- | --- |
-| Hochbett | Leiter, Kissen, Geländer, Vorhang darunter (Versteck) | oben ein Schloss mit zwei rosa Türmen, darunter ein Schminktisch mit Spiegel und Krone | oben ein Plüschdino, darunter eine Polizeistation mit Auto |
+| Hochbett | Leiter, Kissen, Geländer, Vorhang darunter (Versteck) | oben ein Prinzessinnenschloss (weiße Türme, rosa Dächer mit Goldrand, Balkone, Herztor), darunter ein Schminktisch mit Spiegel und Krone | oben eine Ritterburg aus grauem Stein (Zinnen, Fahnen, Fallgitter, Zugbrücke, Wappen), darunter eine Polizeistation mit Auto |
 | Wand | Weltkarte mit Eisbär und Elch, Kompass, zwei Heißluftballons, ein Adler | | |
 | Regal oben | | Krone, Frisierkopf, Perlenkette | Drehwürfel, Sammelkarten, Sportauto |
 | Regal unten | Hörbox, Kopfhörer, Telefon mit Wählscheibe, Dose mit Bildkarten | | |

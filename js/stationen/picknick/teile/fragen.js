@@ -6,10 +6,11 @@ import { gross, zahl } from '../../../sprache.js';
 import { werte, andere, stuecke } from '../besuch.js';
 import { GRUPPE_MS, GAST_IRRT } from '../gespraech.js';
 
-// Eine Figur sagt einen Satz aus js/stationen/picknick/saetze.js.
-export function sagt(k, wer, schluessel, mit = {}) {
+// Eine Figur sagt einen Satz aus js/stationen/picknick/saetze.js. bild: Der Satz eines Gasts beantwortet eine
+// Rechenfrage, die Blase zeigt die Antwort (js/quer/blasen.js).
+export function sagt(k, wer, schluessel, mit = {}, bild = '') {
   const w = werte(k.lage, mit);
-  return wer === 'eule' ? k.b.sag(schluessel, w) : k.b.gastSagt(wer, schluessel, '', w);
+  return wer === 'eule' ? k.b.sag(schluessel, w) : k.b.gastSagt(wer, schluessel, bild, w);
 }
 
 export const Z = (n) => gross(zahl(n) ?? String(n));
