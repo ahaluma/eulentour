@@ -5,7 +5,8 @@ import { merkeVorhaben } from '../tageszustand.js';
 import { werte } from '../lernstand.js';
 import { rechneEin, rechneBegriff, erwartungFuer, hatSchaetzung, LANGSAM } from '../schaetzung.js';
 import { anrede } from '../sprache.js';
-import { ALLGEMEIN, satz } from './saetze.js';
+import { ALLGEMEIN, satz, anDich } from './saetze.js';
+import { SPIELER } from '../besetzung.js';
 import RAETSEL from './raetsel-saetze.js';
 import { neuerBesuch } from './besetzung.js';
 import { spieleStelle } from './stelle.js';
@@ -59,20 +60,21 @@ export class Besuch {
   }
 
   // Die Bühne, wie ein Skript sie sieht: dieselben Methoden, aber sag und gastSagt nehmen einen Schlüssel
-  // statt eines fertigen Satzes, und jeder Aufruf wird gegen die Regeln 1 bis 3 geprüft.
+  // statt eines fertigen Satzes, und jeder Aufruf wird gegen die Regeln 1 bis 3 geprüft. Ist der Satz eine
+  // Bitte an den Spieler, bekommt die Bühne { anSpieler: true } als letztes Argument mit (N163).
   regie() {
     const besuch = this;
     const eigen = {
       // werte: Platzhalter, dazu an: 'spieler' oder eine Figur für die Anrede vorn.
       sag: async (schluessel, werte) => {
-        const text = besuch.satz(schluessel, werte);
-        await besuch.buehne.sag(text);
-        besuch.merkeBitte(text);
+        const { text, anSpieler } = besuch.formuliere(schluessel, werte);
+        await besuch.buehne.sag(text, anSpieler ? { anSpieler } : undefined);
+        if (anSpieler) besuch.merkeBitte(text);
       },
       gastSagt: async (wer, schluessel, bild, werte) => {
-        const text = schluessel == null ? '' : besuch.satz(schluessel, werte);
-        await besuch.buehne.gastSagt(wer, text, bild);
-        besuch.merkeBitte(text);
+        const { text, anSpieler } = schluessel == null ? { text: '' } : besuch.formuliere(schluessel, werte);
+        await besuch.buehne.gastSagt(wer, text, bild, anSpieler ? { anSpieler } : undefined);
+        if (anSpieler) besuch.merkeBitte(text);
       },
     };
     return new Proxy({}, {
@@ -96,10 +98,11 @@ export class Besuch {
   }
 
   // Die Uhr der Schätzung für Stationen, die selbst keine Zeit messen (js/schaetzung.js): Sie läuft ab dem Ende
-  // einer Bitte an den Spieler (ein Satz mit seinem Namen) bis zur letzten Eingabe vor der Wertung. Mehrere
-  // Eingaben zählen als Züge. Die Bitte selbst merkt sie sich für die Begriffe.
+  // einer Bitte an den Spieler bis zur letzten Eingabe vor der Wertung. Mehrere Eingaben zählen als Züge.
+  // Die Bitte selbst merkt sie sich für die Begriffe. Was eine Bitte an den Spieler ist, sagt formuliere():
+  // am Satz ({du}) oder am Aufruf (an: 'spieler'), nicht am Namen, denn der fällt nur noch selten (N163).
   merkeBitte(text) {
-    if (!text || !text.includes(this.lage.spieler)) return;
+    if (!text) return;
     this.uhr = { seit: this.jetzt(), bis: null, art: null, zuege: 0, text };
   }
 
@@ -117,10 +120,40 @@ export class Besuch {
     return { ms: u.bis - u.seit, antwortart, zuege: u.zuege };
   }
 
+  // Der fertige Satz und ob er eine Bitte an den Spieler ist (N163). Eine Bitte an den Spieler ist ein Satz mit
+  // {du} oder ein Aufruf mit an: 'spieler'. Die Eule sagt dabei „du“, wie Eltern und Erzieher es tun. Den
+  // Namen braucht sie nur, um Aufmerksamkeit zu holen:
+  //   - eben war jemand anderes gefragt (ein Gast oder die ganze Runde),
+  //   - Gäste sind da, und der Spieler war in diesem Besuch noch nicht dran,
+  //   - sie wiederholt ihre Bitte, weil der Spieler etwas anderes getan hat (werte.mitNamen).
+  // Einen Gast spricht sie immer mit Namen an (an: '<gast>'): Sonst wüsste niemand, wer gemeint ist.
+  // an: 'gruppe' ist eine Frage an alle, ohne Namen.
+  formuliere(schluessel, werte = {}) {
+    const { an, mitNamen, ...rest } = werte ?? {};
+    const anSpieler = an === 'spieler' || (an !== 'gruppe' && anDich(this.saetze[schluessel]));
+    const mit = { name: this.lage.spieler, ...rest };
+    if (anSpieler) {
+      if (mitNamen || this.brauchtNamen()) {
+        if (anDich(this.saetze[schluessel])) mit.du = this.lage.spieler;
+        else mit.anrede = this.lage.spieler;
+      }
+      this.angesprochen = 'spieler';
+    } else if (an === 'gruppe') this.angesprochen = 'gruppe';
+    else if (an) {
+      mit.anrede = anrede(an);
+      this.angesprochen = an;
+    }
+    return { text: satz(schluessel, this.stand, this.zufall, this.saetze, mit), anSpieler };
+  }
+
   satz(schluessel, werte = {}) {
-    const { an, ...rest } = werte ?? {};
-    const name = an === 'spieler' ? this.lage.spieler : an ? anrede(an) : null;
-    return satz(schluessel, this.stand, this.zufall, this.saetze, { name: this.lage.spieler, ...rest, ...(name ? { anrede: name } : {}) });
+    return this.formuliere(schluessel, werte).text;
+  }
+
+  brauchtNamen() {
+    if (this.angesprochen) return this.angesprochen !== 'spieler';
+    const l = this.lage;
+    return (l.pk?.da ?? l.t?.da ?? l.kr?.da ?? l.gaeste ?? []).some((w) => w !== 'eule' && w !== SPIELER);
   }
 
   bruch(text) {

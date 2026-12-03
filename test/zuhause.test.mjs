@@ -22,13 +22,13 @@ import { MASS, BUECHER, GLAS } from '../js/quer/hausdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
 import { ALLGEMEIN } from '../js/skript/saetze.js';
 import { grussVon, merkeGruesse } from '../js/skript/gruss.js';
-import { attrappeQuer } from './hilfen.mjs';
+import { attrappeQuer, lies } from './hilfen.mjs';
 // Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
 const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
 const S = L.SPIELER;
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-const text = (b) => b.gesprochen.map((g) => g.text);
+const text = (b) => b.gesprochen.map((g) => lies(g));
 const ZAHLWORT = /\b(eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\b/iu;
 
 const zufaellig = (saat) => { const z = zufallMit(saat + 99); return (m, a) => {
@@ -588,7 +588,7 @@ test('Ein Tag mit Zuhause: Wer das Haus wählt, geht hin; erst aufräumen oder b
     const kind = (m, a) => {
       if (m === 'tippe') { const w = a[0].includes('schild:zuhause') ? 'schild:zuhause' : a[0][Math.floor(z() * a[0].length)]; return w && typeof w === 'object' && 'wert' in w ? w.wert : w; }
       if (m === 'karten') return a[0][Math.floor(z() * a[0].length)];
-      if (m === 'daumen') { const s = b.gesprochen.at(-1).text; return s === 'Mia, gehen wir noch einmal raus?' ? !bleibt : s === 'Mia, spielst du mit mir im Baumhaus?' ? false : z() < 0.5; }
+      if (m === 'daumen') { const s = lies(b.gesprochen.at(-1)); return s === 'Mia, gehen wir noch einmal raus?' ? !bleibt : s === 'Mia, spielst du mit mir im Baumhaus?' ? false : z() < 0.5; }
       if (m === 'ziehe') return { ding: a[0].at(-1), ziel: a[1][Math.floor(z() * a[1].length)], ort: null };
       return true;
     };

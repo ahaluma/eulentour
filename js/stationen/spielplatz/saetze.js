@@ -9,7 +9,7 @@ import { KLEIN, GROSS, SCHULE } from './saetze-alter.js';
 
 export default gruppiere({
   ...ERSTE_KLASSE,
-  'zahl': ['{Z}.'], 'stimmt': ['{name}, stimmt das?'],
+  'zahl': ['{Z}.'], 'stimmt': ['{du}Stimmt das?'],
 
   // ---------- S1 Rutsche, Teil 1: Ankommen
   'r.ankommen.A1': ['Schaut, da ist die Rutsche.'], 'r.ankommen.A2': ['Da warten schon welche.'], 'r.ankommen.A3': ['Dann stellen wir uns an.'],
@@ -17,29 +17,29 @@ export default gruppiere({
   'r.dran': ['Ich bin dran.'],
 
   // ---------- Teil 2: Anstellen
-  'r.vorne': ['{name}, wer steht vorne in der Reihe?'], 'r.vorneIst': ['Vorne steht, wer an der Leiter ist.'], 'r.ichVorne': ['{Gast} steht vorne.'],
+  'r.vorne': ['{du}Wer steht vorne in der Reihe?'], 'r.vorneIst': ['Vorne steht, wer an der Leiter ist.'], 'r.ichVorne': ['{Gast} steht vorne.'],
   'r.ichStelle': ['Ich stehe an {ter} Stelle.'], 'r.zaehle': ['Ich zähle von der Leiter her.'], 'r.duStelle': ['Du stehst an {ter} Stelle.'],
-  'r.komm': ['Komm, hier ist Platz.'], 'r.stell': ['{name}, stellst du dich an die {te} Stelle?'], 'r.dasIst': ['Das ist die {te} Stelle.'],
+  'r.komm': ['Komm, hier ist Platz.'], 'r.stell': ['{du}Stellst du dich an die {te} Stelle?'], 'r.dasIst': ['Das ist die {te} Stelle.'],
   'r.hierStelle': ['Hier ist die {te} Stelle.'], 'r.ichHier': ['Hier ist mein Platz.'],
   'r.hinten': ['Ich stelle mich hinten an.'],
   // Lage in der Reihe (R2). {a}, {b} und {den}: Figuren im Wen-Fall, {gast} und {Gast} im Wer-Fall.
-  'r.zwischen': ['{name}, stellst du dich zwischen {a} und {b}?'], 'r.duZwischen': ['Jetzt stehst du zwischen {a} und {b}.'],
-  'r.vor': ['{name}, stellst du dich vor {den}?'], 'r.duVor': ['Jetzt stehst du vor {dem}.'],
-  'r.werVor': ['{name}, wer steht vor dir?'], 'r.werHinter': ['{name}, wer steht hinter dir?'],
+  'r.zwischen': ['{du}Stellst du dich zwischen {a} und {b}?'], 'r.duZwischen': ['Jetzt stehst du zwischen {a} und {b}.'],
+  'r.vor': ['{du}Stellst du dich vor {den}?'], 'r.duVor': ['Jetzt stehst du vor {dem}.'],
+  'r.werVor': ['{du}Wer steht vor dir?'], 'r.werHinter': ['{du}Wer steht hinter dir?'],
   'r.stehtVor': ['{Gast} steht vor dir.'], 'r.stehtHinter': ['{Gast} steht hinter dir.'],
   'r.vorMir': ['{Gast} steht vor mir.'], 'r.hinterMir': ['{Gast} steht hinter mir.'],
   'r.ichVor': ['Ich stehe vor dir.'], 'r.ichHinter': ['Ich stehe hinter dir.'],
 
   // ---------- Teil 3: Warten
-  'r.wievielte': ['{name}, an welcher Stelle stehst du jetzt?'], 'r.duJetzt': ['Du stehst jetzt an {ter} Stelle.'],
-  'r.eng': ['Rückt ruhig näher zusammen.'], 'r.weniger': ['Jetzt sind wir weniger.'], 'r.gleich': ['{name}, sind es noch gleich viele?'],
+  'r.wievielte': ['{du}An welcher Stelle stehst du jetzt?'], 'r.duJetzt': ['Du stehst jetzt an {ter} Stelle.'],
+  'r.eng': ['Rückt ruhig näher zusammen.'], 'r.weniger': ['Jetzt sind wir weniger.'], 'r.gleich': ['{du}Sind es noch gleich viele?'],
   'r.zaehleNach': ['Ich zähle nach.'], 'r.immer': ['Es sind immer noch {zahl}.'],
-  'r.kommen2': ['{Z} warten. Zwei kommen dazu.'], 'r.kommen1': ['{Z} warten. Eines kommt dazu.'], 'r.wieJetzt': ['{name}, wie viele warten jetzt?'], 'r.jetzt': ['Jetzt warten {zahl}.'],
-  'r.gehen2': ['Zwei gehen nach Hause.'], 'r.gehen1': ['Eines geht nach Hause.'], 'r.wieNoch': ['{name}, wie viele warten noch?'], 'r.noch': ['Jetzt warten noch {zahl}.'],
+  'r.kommen2': ['{Z} warten. Zwei kommen dazu.'], 'r.kommen1': ['{Z} warten. Eines kommt dazu.'], 'r.wieJetzt': ['{du}Wie viele warten jetzt?'], 'r.jetzt': ['Jetzt warten {zahl}.'],
+  'r.gehen2': ['Zwei gehen nach Hause.'], 'r.gehen1': ['Eines geht nach Hause.'], 'r.wieNoch': ['{du}Wie viele warten noch?'], 'r.noch': ['Jetzt warten noch {zahl}.'],
 
   // ---------- Teil 4: Rutschen
   'r.ichDran': ['Jetzt bin ich dran.'], 'r.duDran': ['Jetzt bist du an der Reihe.'], 'r.klettere': ['Ich klettere hinauf.'],
-  'r.nochmal': ['{name}, möchtest du noch einmal rutschen?'], 'r.hintenNochmal': ['Dann stelle ich mich wieder hinten an.'],
+  'r.nochmal': ['{du}Möchtest du noch einmal rutschen?'], 'r.hintenNochmal': ['Dann stelle ich mich wieder hinten an.'],
 
   // ---------- Teil 5: Weitergehen. Z: Es war das letzte Gerät, alle gehen zurück zur Brücke.
   'r.weiter.A1': ['Das war schnell.'], 'r.weiter.A2': ['Kommt, wir gehen weiter.'], 'r.weiter.A2Z': ['Kommt, wir gehen zurück zur Brücke.'],
@@ -62,7 +62,7 @@ export default gruppiere({
   'f.name.quak': ['Er kann noch nicht sprechen. Er sagt nur Quak.'],
   'f.name.mal': ['Ich nenne ihn jedes Mal anders.', 'Er bekommt von mir jedes Mal einen anderen Namen.'],
   'f.name.zuletzt': ['So hieß er zuletzt.', 'So habe ich ihn zuletzt genannt.'], 'f.name.einer': ['{wer}.'],
-  'f.name.frage': ['{name}, heißt er heute {kandidat}?'],
+  'f.name.frage': ['{du}Heißt er heute {kandidat}?'],
   'f.name.heute': ['Heute heißt er {baby}.'], 'f.name.gewusst': ['Das hast du dir gemerkt.', 'Genau so heißt er heute.'],
   'f.name.AB': ['Einmal {a}, einmal {b}. So nenne ich ihn.'], 'f.name.AAB': ['Zweimal {a}, dann einmal {b}. So nenne ich ihn.'],
   'f.name.ABB': ['Einmal {a}, dann zweimal {b}. So nenne ich ihn.'], 'f.name.ABC': ['Erst {a}, dann {b}, dann {c}. Und wieder von vorn.'],
@@ -77,27 +77,27 @@ export default gruppiere({
   // ---------- Teil 2: Pip über die Seerosen helfen
   'f.huepfAuf': ['{baby}, hüpf auf die {Z}!'], 'f.fliege': ['Schaut, eine Fliege.', 'Da kommt eine Fliege.'],
   'f.schnapp': ['Schnapp! {baby} hat die Fliege gefangen.', 'Schnapp! Die Fliege schmeckt {baby}.'],
-  'f.wohin': ['{baby} weiß nicht, wohin.'], 'f.suche': ['{name}, wo ist die Seerose mit der {Z}?'], 'f.hier': ['Hier ist die {Z}.'], 'f.ichDa': ['Da ist die {Z}.'], 'f.ichAuf': ['Er hüpft auf die {Z}.'], 'f.ichLandet': ['Er landet auf der {Z}.'],
+  'f.wohin': ['{baby} weiß nicht, wohin.'], 'f.suche': ['{du}Wo ist die Seerose mit der {Z}?'], 'f.hier': ['Hier ist die {Z}.'], 'f.ichDa': ['Da ist die {Z}.'], 'f.ichAuf': ['Er hüpft auf die {Z}.'], 'f.ichLandet': ['Er landet auf der {Z}.'],
   'f.ichBrauche': ['Er braucht {zahl} Sprünge.'], 'f.ichBrauche1': ['Er braucht einen Sprung.'],
-  'f.lesen': ['{name}, auf welcher Seerose sitzt {baby} jetzt?'], 'f.sitzt': ['Er sitzt jetzt auf der {Z}.'],
-  'f.zaehlenMit': ['{baby} hüpft immer ein Blatt weiter. Wir zählen mit.'], 'f.weiterZ': ['{name}, wohin hüpft {baby} jetzt?'], 'f.dann': ['Nach der {A} kommt die {b}.'],
+  'f.lesen': ['{du}Auf welcher Seerose sitzt {baby} jetzt?'], 'f.sitzt': ['Er sitzt jetzt auf der {Z}.'],
+  'f.zaehlenMit': ['{baby} hüpft immer ein Blatt weiter. Wir zählen mit.'], 'f.weiterZ': ['{du}Wohin hüpft {baby} jetzt?'], 'f.dann': ['Nach der {A} kommt die {b}.'],
   'f.ichZaehle': ['Ich zähle mit, wie {baby} hüpft.'], 'f.nochmalZaehlen': ['Ich zähle noch einmal.'],
-  'f.vorne': ['Vorne summen Fliegen. {baby} will nach vorne.'], 'f.groesser': ['{name}, wo ist eine Zahl, die größer ist als {zahl}?'],
+  'f.vorne': ['Vorne summen Fliegen. {baby} will nach vorne.'], 'f.groesser': ['{du}Wo ist eine Zahl, die größer ist als {zahl}?'],
   'f.istGroesser': ['Die {A} ist größer als die {b}.'],
-  'f.hinten': ['Hinten summen Fliegen. {baby} will ein Stück zurück.'], 'f.kleiner': ['{name}, wo ist eine Zahl, die kleiner ist als {zahl}?'],
+  'f.hinten': ['Hinten summen Fliegen. {baby} will ein Stück zurück.'], 'f.kleiner': ['{du}Wo ist eine Zahl, die kleiner ist als {zahl}?'],
   'f.istKleiner': ['Die {A} ist kleiner als die {b}.'],
   'f.wind': ['Der Wind weht ein Blatt auf den Teich.'], 'f.laub': ['Das Blatt liegt auf einer Zahl.'],
-  'f.unter': ['{name}, welche Zahl ist unter dem Blatt?'], 'f.unterIst': ['Unter dem Blatt ist die {Z}.'],
+  'f.unter': ['{du}Welche Zahl ist unter dem Blatt?'], 'f.unterIst': ['Unter dem Blatt ist die {Z}.'],
   'f.blaetterVor': ['{baby}, hüpf {zahl} Blätter nach vorne!'], 'f.einVor': ['{baby}, hüpf ein Blatt nach vorne!'],
   'f.blaetterZurueck': ['{baby}, hüpf {zahl} Blätter zurück!'], 'f.einZurueck': ['{baby}, hüpf ein Blatt zurück!'],
-  'f.tippLanden': ['{name}, tippst du an, wo {baby} landet?'], 'f.landet': ['{name}, wo landet {baby}?'],
-  'f.soVieleSpruenge': ['{name}, hat {baby} {zahl} Sprünge gemacht?'],
+  'f.tippLanden': ['{du}Tippst du an, wo {baby} landet?'], 'f.landet': ['{du}Wo landet {baby}?'],
+  'f.soVieleSpruenge': ['{du}Hat {baby} {zahl} Sprünge gemacht?'],
   'f.genau': ['{baby} hat {zahl} Sprünge gemacht.'], 'f.genau1': ['{baby} hat einen Sprung gemacht.'],
   'f.zuWeit': ['{baby} ist einen zu weit gehüpft. Er hüpft zurück.'],
-  'f.fliegeSitzt': ['Die Fliege sitzt auf der {Z}.'], 'f.bisFliege': ['{name}, wie viele Sprünge braucht {baby} bis zur Fliege?'],
+  'f.fliegeSitzt': ['Die Fliege sitzt auf der {Z}.'], 'f.bisFliege': ['{du}Wie viele Sprünge braucht {baby} bis zur Fliege?'],
   'f.waren': ['Das waren {zahl} Sprünge.'], 'f.waren1': ['Das war ein Sprung.'],
   'f.hintenFliege': ['Hinter {baby} summt eine Fliege.'], 'f.glaube': ['Ich glaube, {baby} landet auf der {Z}.'],
-  'f.muede': ['{baby} ist schon ein bisschen müde.'], 'f.bisHause': ['{name}, wie viele Sprünge fehlen {baby} noch bis nach Hause?'],
+  'f.muede': ['{baby} ist schon ein bisschen müde.'], 'f.bisHause': ['{du}Wie viele Sprünge fehlen {baby} noch bis nach Hause?'],
   'f.fehlt': ['Es fehlen noch {zahl} Sprünge.'], 'f.fehlt1': ['Es fehlt noch ein Sprung.'],
   'f.mirScheint': ['{baby} fehlen noch {zahl} Sprünge bis nach Hause.'], 'f.mirScheint1': ['{baby} fehlt noch ein Sprung bis nach Hause.'],
 
@@ -117,28 +117,28 @@ export default gruppiere({
   // ---------- Teil 2: Anstellen und warten. {ter}: „dritter“, {te}: „dritte“, {wer}: eine Figur („der Hase“).
   'e.lang': ['Die Schlange ist aber lang. Wir stellen uns hinten an.'], 'e.nochWelche': ['Schaut, hinter uns kommen noch welche.'],
   'e.bitte': ['Der Nächste, bitte.'], 'e.danke': ['Danke schön.'], 'e.wirDran': ['Jetzt sind wir dran.'],
-  'e.erster': ['{name}, wer ist der Erste in der Schlange?'], 'e.zweiter': ['{name}, wer ist der Zweite in der Schlange?'],
-  'e.letzter': ['{name}, wer ist der Letzte in der Schlange?'], 'e.werAn': ['{name}, wer steht an {ter} Stelle?'],
+  'e.erster': ['{du}Wer ist der Erste in der Schlange?'], 'e.zweiter': ['{du}Wer ist der Zweite in der Schlange?'],
+  'e.letzter': ['{du}Wer ist der Letzte in der Schlange?'], 'e.werAn': ['{du}Wer steht an {ter} Stelle?'],
   'e.stehtAn': ['An {ter} Stelle steht {wer}.'], 'e.hintenSteht': ['Ganz hinten steht {wer}.'], 'e.hintenIch': ['Ganz hinten stehe ich.'],
-  'e.vorUns': ['{name}, wie viele stehen vor uns?'], 'e.vorUnsSind': ['Vor uns stehen {zahl}.'], 'e.vorUnsSind1': ['Vor uns steht nur einer.'],
-  'e.hinterUns': ['{name}, wie viele stehen hinter uns?'], 'e.hinterUnsSind': ['Hinter uns stehen {zahl}.'], 'e.hinterUnsSind1': ['Hinter uns steht nur einer.'],
-  'e.stelle': ['{name}, an welcher Stelle stehst du in der Schlange?'], 'e.stelleJetzt': ['{name}, an welcher Stelle stehst du jetzt?'],
-  'e.euleStelle': ['{name}, an welcher Stelle stehe ich?'],
+  'e.vorUns': ['{du}Wie viele stehen vor uns?'], 'e.vorUnsSind': ['Vor uns stehen {zahl}.'], 'e.vorUnsSind1': ['Vor uns steht nur einer.'],
+  'e.hinterUns': ['{du}Wie viele stehen hinter uns?'], 'e.hinterUnsSind': ['Hinter uns stehen {zahl}.'], 'e.hinterUnsSind1': ['Hinter uns steht nur einer.'],
+  'e.stelle': ['{du}An welcher Stelle stehst du in der Schlange?'], 'e.stelleJetzt': ['{du}An welcher Stelle stehst du jetzt?'],
+  'e.euleStelle': ['{du}An welcher Stelle stehe ich?'],
   'e.duStelle': ['Du stehst an {ter} Stelle.'], 'e.ichStelle': ['Ich stehe an {ter} Stelle.'], 'e.zaehle': ['Ich zähle von vorne.'],
 
   // ---------- Teil 3: Bestellen
   'e.gutenTag': ['Was darf es sein?'], 'e.jederSorte': ['Jeder sucht sich seine Sorte aus.'], 'e.ichNehme': ['Ich nehme {Sorte}.'],
-  'e.sorte': ['{name}, welche Sorte möchtest du?'], 'e.gern': ['{Sorte}, gern.'],
-  'e.reichen': ['{name}, reichen die Waffeln für alle?'], 'e.reichenJa': ['Jeder hat eine Waffel.'], 'e.uebrig': ['Eine Waffel bleibt übrig.'],
+  'e.sorte': ['{du}Welche Sorte möchtest du?'], 'e.gern': ['{Sorte}, gern.'],
+  'e.reichen': ['{du}Reichen die Waffeln für alle?'], 'e.reichenJa': ['Jeder hat eine Waffel.'], 'e.uebrig': ['Eine Waffel bleibt übrig.'],
   'e.fehlt': ['Eine Waffel fehlt noch.'], 'e.hole': ['Ich hole noch eine.'],
-  'e.habe': ['Ich habe noch {zahl} Kugeln übrig.'], 'e.gleich': ['{name}, gibst du jedem gleich viele?'], 'e.fuerDich': ['Eine für dich.'],
+  'e.habe': ['Ich habe noch {zahl} Kugeln übrig.'], 'e.gleich': ['{du}Gibst du jedem gleich viele?'], 'e.fuerDich': ['Eine für dich.'],
   'e.jederHat': ['Jetzt hat jeder {zahl}.'], 'e.jederEine': ['Jetzt hat jeder eine.'],
-  'e.fuer': ['{Z} Kugeln für {zahl}.'], 'e.wieViele': ['{name}, wie viele bekommt jeder?'],
-  'e.welche': ['Welche kommt jetzt?'], 'e.naechste': ['{name}, welche Kugel kommt als nächste?'], 'e.muster': ['{A}, {b}, {a}, {b}. Dann kommt {a}.'],
+  'e.fuer': ['{Z} Kugeln für {zahl}.'], 'e.wieViele': ['{du}Wie viele bekommt jeder?'],
+  'e.welche': ['Welche kommt jetzt?'], 'e.naechste': ['{du}Welche Kugel kommt als nächste?'], 'e.muster': ['{A}, {b}, {a}, {b}. Dann kommt {a}.'],
   // Muster in der langen Reihe (M4, M5). {a}, {b}, {c}: die drei Kugeln des Musters, {Sorte} die gesuchte.
   'e.reihe': ['Ich lege die Kugeln schön in eine Reihe.'], 'e.luecke': ['Eine Kugel fehlt noch in meiner Reihe.'],
-  'e.legstDu': ['{name}, legst du die passende Kugel in die Lücke?'], 'e.passt': ['Danke. Jetzt ist die Reihe ganz.'],
-  'e.stimmtNicht': ['In der Reihe stimmt etwas nicht.'], 'e.wo': ['{name}, welche Kugel ist vertauscht?'], 'e.vertan': ['Da habe ich mich vertan.'],
+  'e.legstDu': ['{du}Legst du die passende Kugel in die Lücke?'], 'e.passt': ['Danke. Jetzt ist die Reihe ganz.'],
+  'e.stimmtNicht': ['In der Reihe stimmt etwas nicht.'], 'e.wo': ['{du}Welche Kugel ist vertauscht?'], 'e.vertan': ['Da habe ich mich vertan.'],
   'e.kernZwei': ['{a}, {b}, {c}, {a}, {b}, {c}.'], 'e.dannKommt': ['Dann kommt {Sorte}.'],
   'e.inDieLuecke': ['In die Lücke kommt {Sorte}.'], 'e.hierhin': ['Hierhin gehört {Sorte}.'],
   'e.schmecken': ['Lasst es euch schmecken.'],
@@ -147,12 +147,12 @@ export default gruppiere({
   'e.kalt': ['Mein Eis ist kalt und süß.'], 'e.meins': ['Meins schmeckt nach {Sorte}.'],
   // Unterschied: Wie viele Kugeln mehr?
   'e.nur1': ['Ich möchte nur eine Kugel.'], 'e.nurN': ['Ich möchte nur {zahl} Kugeln.'], 'e.duBekommst': ['Du bekommst {zahl} Kugeln.'],
-  'e.hastMehr.G': ['{name}, wie viele Kugeln hast du mehr als unser Gast?'], 'e.hastMehr.E': ['{name}, wie viele Kugeln hast du mehr als ich?'],
-  'e.bekommstMehr.G': ['{name}, wie viele Kugeln bekommst du mehr als unser Gast?'], 'e.bekommstMehr.E': ['{name}, wie viele Kugeln bekommst du mehr als ich?'],
+  'e.hastMehr.G': ['{du}Wie viele Kugeln hast du mehr als unser Gast?'], 'e.hastMehr.E': ['{du}Wie viele Kugeln hast du mehr als ich?'],
+  'e.bekommstMehr.G': ['{du}Wie viele Kugeln bekommst du mehr als unser Gast?'], 'e.bekommstMehr.E': ['{du}Wie viele Kugeln bekommst du mehr als ich?'],
   'e.eineMehr': ['Du hast eine Kugel mehr.'], 'e.nMehr': ['Du hast {zahl} Kugeln mehr.'],
   'e.ichEineMehr': ['Ich habe eine Kugel mehr.'], 'e.ichNMehr': ['Ich habe {n} Kugeln mehr.'], 'e.ichEineBekomme': ['Ich bekomme eine Kugel mehr.'], 'e.ichNBekomme': ['Ich bekomme {n} Kugeln mehr.'], 'e.sollGleich': ['Beide Waffeln sollen gleich viele Kugeln haben.'],
-  'e.legstKugeln': ['{name}, legst du Kugeln auf diese Waffel?'], 'e.eineZuViel': ['Das ist eine zu viel. Ich nehme sie wieder.'], 'e.legeDazu': ['Ich lege sie dazu.'], 'e.jetztGleich': ['Jetzt sind es gleich viele.'],
-  'e.duMehr': ['Du hast mehr als ich.'], 'e.werMehr': ['{name}, wer hat mehr Kugeln?'], 'e.hierMehr': ['Hier sind es mehr Kugeln.'],
+  'e.legstKugeln': ['{du}Legst du Kugeln auf diese Waffel?'], 'e.eineZuViel': ['Das ist eine zu viel. Ich nehme sie wieder.'], 'e.legeDazu': ['Ich lege sie dazu.'], 'e.jetztGleich': ['Jetzt sind es gleich viele.'],
+  'e.duMehr': ['Du hast mehr als ich.'], 'e.werMehr': ['{du}Wer hat mehr Kugeln?'], 'e.hierMehr': ['Hier sind es mehr Kugeln.'],
 
   // ---------- Teil 5: Weitergehen
   'e.weiter.A1': ['Das Eis war lecker.'], 'e.weiter.A2': ['Kommt, wir gehen weiter.'], 'e.weiter.A2Z': ['Kommt, wir gehen zurück zur Brücke.'],
@@ -163,18 +163,18 @@ export default gruppiere({
   'w.ankommen.B1': ['Wollen wir wippen?'], 'w.ankommen.B2': ['Ja. Ich nehme den anderen Sitz.'],
 
   // ---------- Teil 2: Wippen
-  'w.welche': ['{name}, welche Seite geht hinunter?'], 'w.wer': ['{name}, wer ist schwerer?'], 'w.unten': ['Wer unten sitzt, ist schwerer.'],
+  'w.welche': ['{du}Welche Seite geht hinunter?'], 'w.wer': ['{du}Wer ist schwerer?'], 'w.unten': ['Wer unten sitzt, ist schwerer.'],
   'w.ichSchwerer': ['Ich bin schwerer als du.'], 'w.ichBin': ['Ich bin schwerer.'], 'w.istSchwerer': ['{Gast} ist schwerer.'], 'w.soNicht': ['So geht es nicht auf und ab.'], 'w.dazu': ['Ich setze mich dazu.'], 'w.jetzt': ['Jetzt wippt es.'],
 
   // ---------- Die Messlatte
-  'w.gross': ['Bin ich groß genug für die große Rutsche?'], 'w.strich': ['{name}, reicht der Kopf bis an den Strich?'],
+  'w.gross': ['Bin ich groß genug für die große Rutsche?'], 'w.strich': ['{du}Reicht der Kopf bis an den Strich?'],
   'w.reicht': ['Der Kopf reicht bis an den Strich.'], 'w.reichtNicht': ['Bis zum Strich fehlt noch ein Stück.'],
 
   // ---------- Teil 3: Im Sand
   'w.backen': ['Wir backen einen Sandkuchen.'], 'w.voll': ['Die Form muss voll werden.'],
-  'w.eimer': ['{name}, mit welchem Eimer geht es schneller?'], 'w.mal': ['{Z} Mal. Die Form ist voll.'],
-  'w.wieOft': ['{name}, wie oft muss der kleine Eimer schütten?'], 'w.jetztKlein': ['Jetzt nehme ich den kleinen Eimer.'],
-  'w.bauen': ['{name}, was möchtest du im Sand bauen?'], 'w.schoen': ['Das ist schön geworden.'],
+  'w.eimer': ['{du}Mit welchem Eimer geht es schneller?'], 'w.mal': ['{Z} Mal. Die Form ist voll.'],
+  'w.wieOft': ['{du}Wie oft muss der kleine Eimer schütten?'], 'w.jetztKlein': ['Jetzt nehme ich den kleinen Eimer.'],
+  'w.bauen': ['{du}Was möchtest du im Sand bauen?'], 'w.schoen': ['Das ist schön geworden.'],
 
   // ---------- Teil 4: Kuchen verteilen
   'w.jederGleich': ['Jetzt hat jeder gleich viele.'], 'w.duHast': ['Du hast {zahl}.'], 'w.ichHabe': ['Und du hast {zahl}.'], 'w.schiebe': ['Ich schiebe einen hinüber.'],

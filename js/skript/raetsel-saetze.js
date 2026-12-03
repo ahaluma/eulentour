@@ -12,7 +12,7 @@ export default gruppiere({
   'raetsel.mal': ['{Gast} grüßt mal so und mal so.', '{Gast} grüßt nicht jedes Mal gleich.'],
   'raetsel.zuletzt': ['So hat {er} zuletzt gegrüßt.', 'Das hat {er} zuletzt gesagt.'],
   'raetsel.eule': ['Vielleicht sagt {er} heute Kikeriki.', 'Vielleicht brummt {er} heute nur.', 'Vielleicht sagt {er} heute Gute Nacht.', 'Vielleicht singt {er} heute ein Lied.'],
-  'raetsel.frage': ['{name}, wie grüßt {gast} heute?'],
+  'raetsel.frage': ['{du}Wie grüßt {gast} heute?'],
   'raetsel.ich': ['Ich glaube, {er} sagt {wort}.', 'Bestimmt sagt {er} heute {wort}.'],
   'raetsel.still': ['Gleich hören wir es.'],
   'raetsel.gewusst': ['Das hast du vorhergesagt.', 'Genau das hast du gesagt.'],
@@ -30,11 +30,11 @@ export default gruppiere({
   'raetsel.wiederRaten': ['Dann gibt es bald wieder etwas zu raten.', 'Das neue finden wir auch noch heraus.'],
 
   // ---------- Und du? Die Figur des Spielers rät ihren eigenen Gruß.
-  'raetsel.duAuch': ['{name}, wie grüßt du mich heute?'],
+  'raetsel.duAuch': ['{du}Wie grüßt du mich heute?'],
   'raetsel.duMal': ['Du grüßt auch mal so und mal so.', 'Auch du grüßt nicht jedes Mal gleich.'],
   'raetsel.duZuletzt': ['So hast du zuletzt gegrüßt.', 'Das hast du zuletzt gesagt.'],
   'raetsel.euleDu': ['Vielleicht sagst du heute Kikeriki.', 'Vielleicht brummst du heute nur.', 'Vielleicht singst du heute ein Lied.'],
-  'raetsel.frageDu': ['{name}, was sagst du heute?'],
+  'raetsel.frageDu': ['{du}Was sagst du heute?'],
   'raetsel.ichDu': ['Ich glaube, ich sage {wort}.', 'Heute sage ich bestimmt {wort}.'],
   'raetsel.rausgerutscht': ['Das ist mir einfach so herausgerutscht.', 'Mein Mund wollte heute etwas anderes.'],
   'raetsel.naechstesDu': ['Dann sagst du beim nächsten Mal {naechstes}.', 'Beim nächsten Mal kommt bei dir {naechstes}.'],

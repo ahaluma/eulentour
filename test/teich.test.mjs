@@ -15,13 +15,13 @@ import { teichstelle, ort, WASSER, GRABEN } from '../js/quer/kulissen/teich.js';
 import { feldSeite, Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzung.js';
 import { MASS, BRETT_LAENGE } from '../js/quer/teichdinge.js';
 import { SCHNITTSTELLE } from '../js/quer/buehne.js';
-import { attrappeQuer } from './hilfen.mjs';
+import { attrappeQuer, lies } from './hilfen.mjs';
 // Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
 const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
 const S = L.SPIELER;
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-const text = (b) => b.gesprochen.map((g) => g.text);
+const text = (b) => b.gesprochen.map((g) => lies(g));
 const ZAHL = ['', 'Eins', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn'];
 
 // Antworten. passend: Karten nach dem, was zu zählen ist; Füttern: jede Ente einmal.

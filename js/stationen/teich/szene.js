@@ -73,7 +73,7 @@ export function zaehltFuer(k, schritt, n, nur = null) {
 export async function frage(k, q) {
   const { b } = k, t = k.lage.t, fragt = q.fragt === 'G' ? gastOder(k) : q.fragt;
   await b.schaue(fragt, S);
-  await sagt(k, fragt, q.satz, q.mit);
+  await sagt(k, fragt, q.satz, { ...q.mit, an: 'spieler' });
   if (!q.folge) t.gefragt += 1; // eine Folgefrage zählt nicht zu den zwei bis drei Fragen des Besuchs
   await alleSchauen(k, S, fragt);
   const wahl = await hoere(k, q.antwort);

@@ -17,13 +17,13 @@ import { baumhausstelle, ort, BAUM, PLATZ } from '../js/quer/kulissen/baumhaus.j
 import { Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzung.js';
 import { MASS } from '../js/quer/baumhausdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
-import { attrappeQuer } from './hilfen.mjs';
+import { attrappeQuer, lies } from './hilfen.mjs';
 // Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
 const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
 const S = L.SPIELER;
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-const text = (b) => b.gesprochen.map((g) => g.text);
+const text = (b) => b.gesprochen.map((g) => lies(g));
 const ZAHLWORT = /\b(eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\b/iu;
 const LOB = /gewonnen|verloren|richtig|falsch|super|toll|prima|gut gemacht|leider/iu;
 
@@ -303,7 +303,7 @@ test('Ein Tag mit Baumhaus: Geht der Spieler heim, lädt die Eule ein; bei Ja wi
     const kind = (m, a) => {
       if (m === 'tippe') { const w = a[0].includes('schild:zuhause') ? 'schild:zuhause' : a[0][Math.floor(z() * a[0].length)]; return w && typeof w === 'object' && 'wert' in w ? w.wert : w; }
       if (m === 'karten') return a[0][Math.floor(z() * a[0].length)];
-      if (m === 'daumen') { const s = b.gesprochen.at(-1).text; return s === 'Mia, spielst du mit mir im Baumhaus?' ? will : s === 'Mia, gehen wir noch einmal raus?' ? !bleibt : z() < 0.5; }
+      if (m === 'daumen') { const s = lies(b.gesprochen.at(-1)); return s === 'Mia, spielst du mit mir im Baumhaus?' ? will : s === 'Mia, gehen wir noch einmal raus?' ? !bleibt : z() < 0.5; }
       if (m === 'ziehe') return { ding: a[0].at(-1), ziel: a[1][Math.floor(z() * a[1].length)], ort: null };
       return true;
     };
@@ -343,7 +343,7 @@ test('Ein Tag mit Baumhaus: Geht der Spieler heim, lädt die Eule ein; bei Ja wi
   nachAlter(inhalt, stand, 6);
   const folge = [];
   for (const tagNr of [2, 3]) {
-    const b = attrappeQuer(Array.from({ length: 4000 }, () => (m, a) => (m === 'tippe' ? (a[0].includes('schild:zuhause') ? 'schild:zuhause' : a[0][0]?.wert ?? a[0][0]) : m === 'karten' ? a[0][0] : m === 'daumen' ? (b.gesprochen.at(-1).text === 'Mia, gehen wir noch einmal raus?' ? false : true) : m === 'ziehe' ? null : true)));
+    const b = attrappeQuer(Array.from({ length: 4000 }, () => (m, a) => (m === 'tippe' ? (a[0].includes('schild:zuhause') ? 'schild:zuhause' : a[0][0]?.wert ?? a[0][0]) : m === 'karten' ? a[0][0] : m === 'daumen' ? (lies(b.gesprochen.at(-1)) === 'Mia, gehen wir noch einmal raus?' ? false : true) : m === 'ziehe' ? null : true)));
     let t = Date.parse(`2026-12-0${tagNr}T08:00:00Z`);
     await spieleTagQuer({ inhalt, stand, buehne: b, minuten: 10, jetzt: () => (t += 500), zufall: zufallMit(tagNr) });
     folge.push(...stand.tag.gespielt.filter((v) => v.startsWith('B')));

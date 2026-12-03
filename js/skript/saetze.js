@@ -30,7 +30,10 @@ const FASSUNG = { klein: new WeakMap(), gross: new WeakMap(), schule: new WeakMa
 // Wörter in geschweiften Klammern, die ein Satz braucht.
 export const platzhalter = (text) => new Set([...String(text).matchAll(/\{(\p{L}+)\}/gu)].map((m) => m[1]));
 // Eine Bitte oder Frage an jemanden: Sie bleibt in allen Gruppen wörtlich gleich.
-export const istBitte = (text) => /\?|\{name\}/u.test(text);
+export const istBitte = (text) => /\?|\{name\}|\{du\}/u.test(text);
+// {du} markiert eine Bitte an das Kind (N163). Dort darf die Anrede stehen: Meist fällt sie weg, und die Eule
+// sagt „du“. Den Namen setzt der Besuch nur ein, wenn er Aufmerksamkeit braucht (js/skript/ablauf.js).
+export const anDich = (l) => (Array.isArray(l) ? l : [l]).some((s) => String(s).includes('{du}'));
 
 export function gruppiere(basis, fassungen = {}) {
   for (const [gruppe, tabelle] of Object.entries(fassungen)) {
@@ -98,7 +101,9 @@ export const zahlwort = (n) => (Number.isInteger(n) && n >= 0 && n <= 12 ? zahl(
 
 export function fuelle(satz, werte = {}) {
   const e = ersatz(werte);
-  return satz.replace(/\{(\p{L}+)\}/gu, (_, k) => {
+  // {du}: ohne Namen nichts, mit Namen „Mia, “ und das nächste Wort klein (N26).
+  const text = satz.replace(/\{du\}\s*(\p{L}*)/gu, (_, w) => (werte.du ? `${werte.du}, ${NAMEN.has(w) ? w : w.charAt(0).toLowerCase() + w.slice(1)}` : w));
+  return text.replace(/\{(\p{L}+)\}/gu, (_, k) => {
     if (e[k] == null) throw new Error(`Für {${k}} fehlt der Wert im Satz: ${satz}`);
     return String(e[k]);
   });
@@ -126,7 +131,7 @@ export function satz(schluessel, stand, zufall, saetze, werte = {}) {
 
 // ---------- Prüfen eines Satzes (Regeln 2 bis 5)
 
-export const woerter = (text) => (String(text).replace(/\{\p{L}+\}/gu, 'x').match(/[\p{L}\p{N}]+/gu) ?? []).length;
+export const woerter = (text) => (String(text).replace(/\{du\}/gu, '').replace(/\{\p{L}+\}/gu, 'x').match(/[\p{L}\p{N}]+/gu) ?? []).length;
 export const teilsaetze = (text) => String(text).split(/[.!?…]+/).map((t) => t.trim()).filter(Boolean);
 
 const LOB = /(?<![\p{L}])(richtig|falsch|super|toll|prima|gut gemacht|leider)(?![\p{L}])/iu;
