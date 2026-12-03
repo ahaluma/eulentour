@@ -11,6 +11,7 @@ import { pruefeSatz } from '../js/skript/saetze.js';
 import { besetze, WAHL } from '../js/besetzung.js';
 import saetze from '../js/stationen/spielplatz/saetze.js';
 import { EREIGNISSE } from '../js/stationen/spielplatz/S1.js';
+import { NAMEN, MUSTER as NAMENS_MUSTER, planeName, merkeName, froschname, RUNDEN_VORHER } from '../js/froschname.js';
 import { FRAGEN, ENDE, STUFEN as STUFEN_F, ORDNUNG, BEREICH, stufeFuer as stufeFrosch } from '../js/stationen/spielplatz/S3.js';
 import { STUFEN, LANG, stufeFuer, BESTELLEN, MEHR, MUSTER, verkaeufer } from '../js/stationen/spielplatz/S2.js';
 import { SORTEN } from '../js/quer/spielplatzdinge.js';
@@ -263,6 +264,8 @@ const passend = (m, a, lage) => {
 };
 const ZAHLEN = ['Null', 'Eins', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn'];
 const zahlIn = (s) => ZAHLEN.findIndex((w) => new RegExp(`\\b${w}\\b`, 'i').test(s));
+// Das Froschbaby heißt in diesen Tests immer Pip, ohne Namens-Rätsel.
+const PIP = { name: { heute: 'Pip', vorher: null, raten: null, muster: 'AB', namen: ['Pip', 'Lilo'] } };
 const pipSpruenge = (b) => b.rufe('schiebe').filter((a) => a[0].art === 'pip').map((a) => Number(a[1].split(':')[1]));
 
 test('S3: Jede Aufgabe gehört zu einer Stufe und hat einen Bereich; die Stufe folgt der Schätzung', () => {
@@ -303,46 +306,100 @@ test('S3 läuft ohne Berührung und mit beliebigen Antworten durch; am Ende ist 
     for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
     // Keine Rechenzeichen und keine Rechenwörter: Sprünge nach vorne und zurück.
     for (const s of txt) assert.doesNotMatch(s, /[+−=]|\b(plus|minus|gleich)\b/iu, s);
-    assert.ok(txt.includes('Pip ist zu Hause. Seine Mama freut sich.'));
+    assert.ok(txt.includes(`${t.baby} ist zu Hause. Seine Mama freut sich.`));
     assert.equal(b.wo[S], saat % 2 === 0 ? 'rechts' : 'hinten');
   }
   assert.deepEqual([...gefragt].sort(), Object.keys(FRAGEN).sort(), 'jede Aufgabe kommt vor');
 });
 
+test('S3: Das Froschbaby heißt jedes Mal anders, nach einem Muster aus sieben Namen; zweimal vorhergesagt, und es gibt neue', () => {
+  const z = zufallMit(7), stand = L.leererStand('Mia', { alter: 5 });
+  assert.equal(NAMEN.length, 7);
+  // Das erste Muster ist AB. Gefragt wird erst, wenn das Kind es zweimal ganz gehört hat.
+  const e = froschname(stand, z);
+  assert.equal(e.muster, 'AB');
+  const gehoert = [];
+  for (let i = 0; i < 2 * RUNDEN_VORHER; i += 1) {
+    const plan = planeName(stand, z);
+    assert.equal(plan.raten, null, `Besuch ${i}`);
+    assert.equal(plan.vorher, gehoert.at(-1) ?? null);
+    gehoert.push(plan.heute);
+    merkeName(stand, { heute: plan.heute }, z);
+  }
+  assert.deepEqual(gehoert, [e.namen[0], e.namen[1], e.namen[0], e.namen[1]]);
+  // Jetzt fragt die Eule. Der Vorschlag ist ein Name aus dem Muster; die Reihe sind die letzten Namen.
+  let plan = planeName(stand, z);
+  assert.deepEqual(plan.raten.verlauf, gehoert);
+  assert.equal(plan.heute, e.namen[0]);
+  assert.ok(e.namen.includes(plan.raten.kandidat));
+  assert.equal(plan.raten.faehigkeit, 'M3');
+  assert.equal(merkeName(stand, { heute: plan.heute, richtig: true }, z), false);
+  plan = planeName(stand, z);
+  const alt = [...stand.welt.froschname.namen];
+  assert.equal(merkeName(stand, { heute: plan.heute, richtig: true }, z), true, 'zweimal gewusst: geknackt');
+  const neu = stand.welt.froschname;
+  assert.equal(neu.n, 0);
+  assert.ok(neu.namen.every((x) => NAMEN.includes(x) && !alt.includes(x)), `${alt} → ${neu.namen}`);
+  assert.equal(new Set(neu.namen).size, new Set(NAMENS_MUSTER[neu.muster].folge).size);
+  assert.equal(planeName(stand, z).vorher, plan.heute, 'der Name vom letzten Mal bleibt, auch mit neuem Muster');
+});
+
+test('S3: Die anderen zweifeln am Namen, das Baby quakt nur; kennt das Kind das Muster, fragt die Eule', async () => {
+  for (let saat = 1; saat <= 12; saat += 1) {
+    // Beim ersten Mal: Woher weiß die Eule, wie er heißt?
+    let { txt } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['suche'] } });
+    assert.ok(txt.includes('Woher weißt du, wie er heißt?') && txt.includes('Er kann noch nicht sprechen. Er sagt nur Quak.'));
+    // Danach: Heißt er wirklich so? Letztes Mal hieß er anders.
+    ({ txt } = await besuch('S3', { saat, lage: { name: { heute: 'Lilo', vorher: 'Pip', raten: null, muster: 'AB', namen: ['Pip', 'Lilo'] }, fragen: ['suche'] } }));
+    assert.ok(txt.includes('Heißt er wirklich Lilo? Letztes Mal hieß er Pip.'), txt.slice(0, 12).join(' | '));
+    assert.ok(txt.some((s) => s.includes('Lilo') && /Seerose|Zuhause|Mama|klein/.test(s)), 'der Name gilt im ganzen Besuch');
+    // Mit Muster: Die Eule liest die letzten Namen vor und fragt, ob er heute so heißt. Danach erklärt sie das Muster.
+    const kandidat = saat % 2 ? 'Pip' : 'Lilo';
+    const name = { heute: 'Pip', vorher: 'Lilo', muster: 'AB', namen: ['Pip', 'Lilo'], raten: { verlauf: ['Pip', 'Lilo', 'Pip', 'Lilo'], kandidat, faehigkeit: 'M3' } };
+    const r = await besuch('S3', { saat, lage: { name, fragen: ['suche'] }, antwort: passend });
+    const i = r.txt.indexOf(`Mia, heißt er heute ${kandidat}?`);
+    assert.ok(i > 0, r.txt.slice(0, 14).join(' | '));
+    assert.deepEqual(r.txt.slice(i - 4, i), ['Pip.', 'Lilo.', 'Pip.', 'Lilo.']);
+    assert.ok(r.txt.includes('Heute heißt er Pip.') && r.txt.includes('Einmal Pip, einmal Lilo. So nenne ich ihn.'));
+    assert.ok(r.txt.includes('Das hast du dir gemerkt.') || r.txt.includes('Genau so heißt er heute.'), 'passend geantwortet');
+    assert.ok(r.t.nameGefragt);
+  }
+});
+
 test('S3: Die Aufgaben der Stufe 1 passen zu dem, was man sieht', async () => {
   for (let saat = 1; saat <= 20; saat += 1) {
     // Wo ist die Seerose mit der Sechs? Wer sie antippt, auf den hüpft Pip zu.
-    let { b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['suche'] }, antwort: passend });
+    let { b, txt, t } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['suche'] }, antwort: passend });
     const ruf = txt.find((s) => s.startsWith('Mia, wo ist die Seerose mit der'));
     const nach = pipSpruenge(b), ziel = zahlIn(ruf);
     assert.ok(ziel > 0 && nach.includes(ziel), `${ruf} ${nach}`);
     assert.ok(!txt.some((s) => s.startsWith('Hier ist die')), 'wer richtig tippt, dem zeigt niemand das Blatt');
     // Ohne Antwort zeigt die Eule das Blatt.
-    ({ txt } = await besuch('S3', { saat, lage: { fragen: ['suche'] } }));
+    ({ txt } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['suche'] } }));
     assert.ok(txt.some((s) => s.startsWith('Hier ist die')));
     // Auf welcher Seerose sitzt Pip? Die Karten zeigen die Zahl, auf der er gelandet ist.
-    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['lesen'] } }));
-    const sitzt = zahlIn(txt.find((s) => s.startsWith('Pip sitzt auf der')));
+    ({ b, txt, t } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['lesen'] } }));
+    const sitzt = zahlIn(txt.find((s) => s.startsWith('Er sitzt jetzt auf der')));
     assert.ok(b.rufe('karten')[0][0].includes(sitzt));
     assert.equal(pipSpruenge(b)[sitzt - 1], sitzt);
     // Größer: Jede getippte Zahl über der von Pip passt, und Pip hüpft hin.
-    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['groesser'] }, antwort: zufaellig(saat) }));
+    ({ b, txt, t } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['groesser'] }, antwort: zufaellig(saat) }));
     const frage = txt.find((s) => s.startsWith('Mia, wo ist eine Zahl, die größer ist als'));
     assert.ok(frage, txt.join(' | '));
     assert.ok(b.rufe('tippe')[0][0].every((x) => x.wert < ENDE));
     // Kleiner: Pip hüpft zurück, auf eine kleinere Zahl.
-    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['kleiner'] }, antwort: passend }));
+    ({ b, txt, t } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['kleiner'] }, antwort: passend }));
     const vorher = zahlIn(txt.find((s) => s.startsWith('Mia, wo ist eine Zahl, die kleiner ist als')).replace('Mia, ', ''));
     assert.ok(txt.some((s) => /ist kleiner als/.test(s)));
     assert.ok(pipSpruenge(b).includes(vorher - 1));
     // Zählen: Die Eule zählt, hält an, und die nächste Seerose passt.
-    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['zaehlen'] }, antwort: passend }));
+    ({ b, txt, t } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['zaehlen'] }, antwort: passend }));
     assert.ok(txt.includes('Mia, wohin hüpft Pip jetzt?'));
     // Der Gast zählt und lässt manchmal eine Zahl aus; dann zählt die Eule noch einmal.
-    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['zaehlPr'] }, gast: 'igel' }));
+    ({ b, txt, t } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['zaehlPr'] }, gast: 'igel' }));
     assert.ok(txt.includes('Mia, stimmt das?'));
     // Laub: Das Blatt liegt auf einer Zahl, die Karten zeigen sie, und danach treibt es fort.
-    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['laub'] } }));
+    ({ b, txt, t } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['laub'] } }));
     const unter = zahlIn(txt.find((s) => s.startsWith('Unter dem Blatt ist die')));
     assert.ok(b.rufe('schiebe').some((a) => a[0].art === 'blatt' && a[1] === `zahl:${unter}`));
     assert.ok(b.rufe('karten')[0][0].includes(unter));
@@ -353,33 +410,33 @@ test('S3: Die Aufgaben der Stufe 2 passen zu dem, was man sieht', async () => {
   for (let saat = 1; saat <= 20; saat += 1) {
     // Nach vorne: Pip sitzt auf p und hüpft n Blätter. Die Karten zeigen p + n, die Eule zählt die Sprünge.
     // Passt die Karte, sagt die Figur des Spielers, wo Pip landet, und die Eule nickt nur.
-    let { b, txt } = await besuch('S3', { saat, lage: { fragen: ['vor'] }, antwort: passend });
+    let { b, txt } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['vor'] }, antwort: passend });
     const n = ZAHLEN.findIndex((w) => txt.some((s) => s === `Pip, hüpf ${w.toLowerCase()} Blätter nach vorne!`)) ;
     const landet = zahlIn(txt.find((s) => s.startsWith('Er landet auf der')));
-    assert.ok(!txt.some((s) => s.startsWith('Pip sitzt auf der')), 'die Eule wiederholt die Antwort nicht');
+    assert.ok(!txt.some((s) => s.startsWith('Er sitzt jetzt auf der')), 'die Eule wiederholt die Antwort nicht');
     const f = [0, ...pipSpruenge(b)], i = f.indexOf(landet);
     assert.ok(n >= 2 && i >= n && f[i - n] === landet - n, `${n} ${landet} ${f}`);
     assert.ok(b.rufe('karten')[0][0].includes(landet));
     // Tippen, wo Pip landet.
-    ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['huepf'] }, antwort: passend }));
+    ({ b, txt } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['huepf'] }, antwort: passend }));
     assert.ok(txt.includes('Mia, tippst du an, wo Pip landet?'));
     // Prüfen: Ist Pip einen zu weit gehüpft, hüpft er ein Blatt zurück.
-    ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['pruefe'] } }));
+    ({ b, txt } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['pruefe'] } }));
     const zuWeit = txt.includes('Pip ist einen zu weit gehüpft. Er hüpft zurück.'), g = pipSpruenge(b);
     assert.equal(g.some((x, j) => j && x < g[j - 1]), zuWeit);
     // Zurück: Pip landet hinter sich, auf der Zahl der Karten.
-    ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['zurueck'] }, antwort: passend }));
+    ({ b, txt } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['zurueck'] }, antwort: passend }));
     const zurueck = txt.find((s) => /^Pip, hüpf .* zurück!$/.test(s)), hinten = zahlIn(txt.filter((s) => s.startsWith('Er landet auf der')).at(-1));
     assert.ok(zurueck && b.rufe('karten')[0][0].includes(hinten), `${zurueck} ${hinten}`);
     // Bis zur Fliege: Die Karten zeigen die Zahl der Sprünge.
-    ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['fehlen'] }, antwort: passend }));
+    ({ b, txt } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['fehlen'] }, antwort: passend }));
     const fl = zahlIn(txt.find((s) => s.startsWith('Die Fliege sitzt auf der')));
     const waren = txt.find((s) => /^Er braucht (\p{L}+ Sprünge|einen Sprung)\.$/u.test(s));
     assert.ok(waren && txt.includes('Mia, wie viele Sprünge braucht Pip bis zur Fliege?'), waren);
     // Bis nach Hause: Es fehlen so viele Sprünge, wie bis zur Zehn übrig sind.
-    ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['zehnEr'] } }));
+    ({ b, txt } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['zehnEr'] } }));
     assert.ok(txt.includes('Mia, wie viele Sprünge fehlen Pip noch bis nach Hause?'));
-    ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['zehnPr'] }, gast: 'fuchs' }));
+    ({ b, txt } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['zehnPr'] }, gast: 'fuchs' }));
     assert.ok(txt.some((s) => /^Pip (fehlen|fehlt) noch/.test(s)) && txt.includes('Mia, stimmt das?'));
     assert.ok(fl > 0);
   }
