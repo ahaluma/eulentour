@@ -1,7 +1,7 @@
 // Die Bühne im Querformat (docs/neubau.md, Abschnitt 3 und 4): eine Szene, die den Bildschirm füllt, mit
 // Ebenen, Figuren, Dingen, Blasen und Eingabe. Skripte benutzen nur die Methoden unter „Schnittstelle“.
 // Die Bühne kennt weder Lernstand noch Auswahl. Für Tests gibt es die Attrappe in test/hilfen.mjs.
-import { svg, setze, ortVon, fliege, laufe, hopse, warte, takt } from './werkzeug.js';
+import { svg, setze, ortVon, fliege, laufe, hopse, warte, takt, dauer } from './werkzeug.js';
 import { FIG, KOPF_H, BREITE, MASSSTAB, stempel } from './figuren.js';
 import { dingBild, DING_MASS, KEKS_ORT, tablettOrt, tablettBild, doseBild, punkte3, servietteBild, mausBild } from './dinge.js';
 import { Eingabe } from './eingabe.js';
@@ -251,7 +251,7 @@ export class Buehne {
   async ansicht(name) {
     const zu = this.ausschnitt(name);
     if (!zu) throw new Error(`Die Station hat keine Ansicht: ${name}`);
-    const von = this.vb, ms = 1200 * takt.tempo, start = Date.now();
+    const von = this.vb, ms = dauer(1200), start = Date.now();
     this.ansichtName = name;
     this.szene.dataset.ansicht = name;
     while (Date.now() - start < ms) {
@@ -522,7 +522,7 @@ export class Buehne {
     b.offen = auf;
     const zu = 'translate(0px,0px) rotate(0deg)', offen = 'translate(-86px,40px) rotate(-14deg)';
     try {
-      await b.el.querySelector('.deckel').animate([{ transform: auf ? zu : offen }, { transform: auf ? offen : zu }], { duration: 600 * takt.tempo, fill: 'forwards', easing: 'ease-in-out' }).finished;
+      await b.el.querySelector('.deckel').animate([{ transform: auf ? zu : offen }, { transform: auf ? offen : zu }], { duration: dauer(600), fill: 'forwards', easing: 'ease-in-out' }).finished;
     } catch {
       // abgebrochen
     }

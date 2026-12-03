@@ -1,7 +1,7 @@
 // Eingabe des Spielers: Karten, Daumen, Weiter, Tippen und Ziehen (docs/neubau.md, Abschnitt 3 und 4).
 // Jede Eingabe liefert die Wahl, null nach der Wartezeit, { figur: id }, wenn der Spieler eine Figur antippt,
 // oder { daneben: true }, wenn er daneben tippt oder ein Ding neben dem Ziel loslässt.
-import { svg, setze, ortVon, fliege, takt } from './werkzeug.js';
+import { svg, setze, ortVon, fliege, takt, dauer } from './werkzeug.js';
 import { punkteBild, daumenKnopf, weiterKnopf } from './dinge.js';
 
 export const WARTEZEIT = 15000; // Karten, Daumen, Weiter, Tippen
@@ -66,14 +66,14 @@ export class Eingabe {
         this.warter = null;
         ok(wert);
       };
-      const uhr = setTimeout(() => ende(null), ms * (this.geduld ? 1 : takt.tempo === 1 ? 1 : 0.02));
+      const uhr = setTimeout(() => ende(null), ms * (this.geduld ? 1 : takt.tempo === 1 ? takt.warten : 0.02));
       this.warter = ende;
       for (const [el, wert] of knoepfe) {
         el.addEventListener('click', (e) => {
           e.stopPropagation();
           if (fertig) return;
           el.classList.add('gewaehlt');
-          setTimeout(() => ende(wert), 160 * takt.tempo);
+          setTimeout(() => ende(wert), dauer(160));
         }, { once: true });
       }
     });
@@ -121,7 +121,7 @@ export class Eingabe {
   async weiter({ ms = WARTEZEIT, ruft = null } = {}) {
     this.raeume();
     const b = this.knopf('kreis', weiterKnopf(), 'Weiter');
-    const uhr = ruft == null ? null : setTimeout(() => b.classList.add('ruft'), ruft * takt.tempo);
+    const uhr = ruft == null ? null : setTimeout(() => b.classList.add('ruft'), dauer(ruft));
     const wert = await this.wahl([[b, true]], ms);
     clearTimeout(uhr);
     return wert;
@@ -253,7 +253,7 @@ export class Eingabe {
         await fliege(d.el, heim.x, heim.y, 300, 10);
       } else if (geist) {
         try {
-          await geist.animate([{ transform: `translate(${p.x}px,${p.y - 30}px)` }, { transform: `translate(${d.x}px,${d.y - 16}px)` }], { duration: 300 * takt.tempo, easing: 'ease-in' }).finished;
+          await geist.animate([{ transform: `translate(${p.x}px,${p.y - 30}px)` }, { transform: `translate(${d.x}px,${d.y - 16}px)` }], { duration: dauer(300), easing: 'ease-in' }).finished;
         } catch {
           // abgebrochen
         }
