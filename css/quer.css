@@ -163,11 +163,16 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 .tipp{cursor:pointer}
 .zieh{cursor:grab;touch-action:none}
 .fig{cursor:pointer}
-.ring{fill:#FFD23F;fill-opacity:.12;stroke:var(--ring);stroke-width:6;animation:puls .9s ease-in-out infinite;pointer-events:none;transform-box:fill-box;transform-origin:center}
-.ring.gewaehlt{stroke:#f08a24;stroke-width:12}
-@keyframes puls{50%{stroke-width:10;stroke:#ff9f1c;fill-opacity:.35;transform:scale(1.14)}}
-/* Gleiches Bild finden: Die vielen Ringe störten die Sicht. Dort pulsieren nur die Bilder und die Karten leicht. */
-.ring.leise{fill:none;stroke:none;animation:none}
+/* Eine Regel für alles, was der Spieler bewegen oder antippen soll: nur leicht hervorheben, wie bei den Keksen.
+   Ein Ding, das schon daliegt, pulsiert selbst sanft (.lockt). Wo kein Ding ist (ein Platz, ein Vorrat), zeigt ein
+   dünner, ruhiger Ring die Stelle. Kein Blinken, keine kräftigen gelben Ringe. Gewählt: etwas größer, ohne Puls. */
+.ring{fill:none;stroke:#fff8dc;stroke-width:3;stroke-opacity:.6;animation:ruhig 2.4s ease-in-out infinite;pointer-events:none}
+.ring.gewaehlt{stroke:var(--ring);stroke-opacity:.9;stroke-width:4;animation:none}
+@keyframes ruhig{50%{stroke-opacity:.9}}
+.ding.lockt>g{animation:sanft 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.ding.lockt.gewaehlt>g{animation:none;transform:scale(1.08)}
+/* Gleiches Bild finden: Dort stehen gar keine Ringe, die Bilder und Karten pulsieren selbst. */
+.ring.leise{stroke:none;animation:none}
 #szene.leise .ding[data-art=bildchen]>g,#szene.leise .ding[data-art=bildkarte]>g{animation:sanft 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes sanft{50%{transform:scale(1.035)}}
 /* Im Zelt: Das Innere blendet weich ein, wenn die Ansicht schon nah ist. */
@@ -205,7 +210,7 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 .punkt{animation:huepf 1s infinite;transform-box:fill-box}
 .punkt:nth-child(2){animation-delay:.15s}.punkt:nth-child(3){animation-delay:.3s}
 @keyframes huepf{50%{transform:translateY(-6px)}}
-@media (prefers-reduced-motion:reduce){.falter,.atmen,.lid,.ring,#szene.leise .ding>g,.punkt,#antworten .kreis,#antworten .karte{animation:none}}
+@media (prefers-reduced-motion:reduce){.falter,.atmen,.lid,.ring,#szene.leise .ding>g,.ding.lockt>g,.punkt,#antworten .kreis,#antworten .karte{animation:none}}
 
 /* Schaukasten (?quer=buehne) */
 #schauKnopf{left:calc(var(--rand-l) + 68px);width:auto;min-width:92px;padding:0 12px;font:600 15px/1 Fredoka,ui-rounded,system-ui,sans-serif;color:var(--tinte)}

@@ -43,6 +43,7 @@ export class Eingabe {
     this.feld.innerHTML = '';
     this.feld.classList.remove('zeigt');
     this.ringe.innerHTML = '';
+    for (const d of this.szene.querySelectorAll?.('.lockt') ?? []) d.classList.remove('lockt', 'gewaehlt');
   }
 
   pxProEinheit() {
@@ -133,8 +134,13 @@ export class Eingabe {
     return wert;
   }
 
+  // Eine Regel für alles, was der Spieler bewegen oder antippen soll (css/quer.css): nur leicht hervorheben.
+  // Ein Ding, das schon in der Szene liegt, pulsiert selbst sanft. Wo kein Ding ist (ein Platz, ein Vorrat),
+  // zeigt ein dünner, ruhiger Ring die Stelle. Kein Blinken, keine kräftigen Ringe.
   ring(z, leise = false) {
-    this.ringe.append(svg('ellipse', { class: leise ? 'ring leise' : 'ring', cx: z.x, cy: z.y, rx: z.rx, ry: z.ry }));
+    const r = svg('ellipse', { class: leise ? 'ring leise' : 'ring', cx: z.x, cy: z.y, rx: z.rx, ry: z.ry });
+    this.ringe.append(r);
+    return r;
   }
 
   flaeche(z, klasse = 'tipp') {
@@ -148,7 +154,7 @@ export class Eingabe {
 
   // Ziele in der Szene antippen. ziele: [{ x, y, rx, ry, wert, rmax? }]. Liefert den Wert des Ziels.
   // weiter: Dazu steht der Knopf Weiter da. Tippt der Spieler ihn an, kommt { weiter: true }.
-  // leise: Statt der kräftigen Ringe pulsieren die Bilder und Karten nur leicht (Gleiches Bild finden).
+  // leise: Statt der Ringe pulsieren die Bilder und Karten selbst leicht (Gleiches Bild finden).
   async tippe(ziele, { ms = WARTEZEIT, weiter = false, leise = false } = {}) {
     this.raeume();
     if (weiter) this.knopf('kreis', weiterKnopf(), 'Weiter').addEventListener('click', (e) => { e.stopPropagation(); this.warter?.({ weiter: true }); }, { once: true });
@@ -206,22 +212,25 @@ export class Eingabe {
       });
       return f;
     });
+    // Liegt das Ding schon da, pulsiert es selbst leicht. Ein neues Ding aus einem Vorrat hat noch kein Bild:
+    // Dort zeigt der ruhige Ring die Stelle.
+    const marke = new Map(dinge.map((d) => [d, d.el ?? this.ring(d)]));
     for (const d of dinge) {
-      this.ring(d);
+      if (d.el) d.el.classList.add('lockt');
       const griff = this.flaeche(d, 'tipp zieh');
       griff.addEventListener('click', (e) => {
         e.stopPropagation();
         if (ziele.length === 1) fertig(d, ziele[0]);
         else {
           gewaehlt = d;
-          for (const r of this.ringe.querySelectorAll('.ring.gewaehlt')) r.classList.remove('gewaehlt');
-          this.ringe.querySelectorAll('.ring')[ziele.length + dinge.indexOf(d)]?.classList.add('gewaehlt');
+          for (const [x, m] of marke) m.classList.toggle('gewaehlt', x === d);
         }
       });
       griff.addEventListener('pointerdown', (e) => this.beginneZug(e, d, ziele, fertig));
     }
     const wert = await this.warteAuf([], ms);
     for (const f of zielFlaechen) f.remove();
+    for (const d of dinge) d.el?.classList.remove('lockt', 'gewaehlt');
     this.ringe.innerHTML = '';
     if (weiter) this.feld.innerHTML = '';
     return wert;
