@@ -9,6 +9,7 @@ import { inhalt } from '../../../inhalt/index.js';
 import { gross, figurName } from '../../sprache.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
+import { zahlenreihe, behauptung } from '../erstklasse.js';
 import { S, Z, z, sagt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, mische, sagWeiter, geheWeg, gleichzeitig, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S3;
@@ -19,7 +20,11 @@ export const ENDE = 10;
 export const FRAGEN = {
   lesen: ['S3.zahl', 'An'], spring: ['S3.zahl', 'Ma'], huepf: ['S3.huepfen', 'Ma'], pruefe: ['S3.huepfen', 'Pr'],
   werWeiter: ['S3.wer', 'Er'], wieViele: ['S3.wer', 'Vo'], fehlen: ['S3.wer', 'An'], laub: ['S3.laub', 'An'],
+  zehnEr: ['S3.zehn', 'Er'], zehnPr: ['S3.zehn', 'Pr'],
 };
+// Erste Klasse: Die lange Reihe bis zwanzig kommt am Ende, wenn beide auf der Zehn stehen.
+export const REIHE = ['S3.reihe', 'S3.rueckwaerts'];
+const reiheOrt = (n) => ({ x: (2.9 + (n - 10.5) * 1.55) * 60, y: 4.3 * 60 });
 // Diese Fragen gehören zu einem Wurf des Spielers.
 const BEIM_WURF = ['lesen', 'spring', 'huepf', 'wieViele'];
 
@@ -167,6 +172,9 @@ const DAZWISCHEN = {
     });
     return true;
   },
+  // Erste Klasse (E2): Wie viele Felder fehlen bis zur Zehn? Der Gast sagt es, und manchmal irrt er sich.
+  zehnEr: (k, t) => bisZehn(k, t, 'Er'),
+  zehnPr: (k, t) => bisZehn(k, t, 'Pr'),
   // Der Wind weht Blätter auf die Bahn. Eines deckt eine Zahl zu.
   async laub(k, t) {
     const { b } = k, frei = Array.from({ length: ENDE }, (_, i) => i + 1).filter((f) => f > Math.min(t.pos[S], t.pos[t.mit]) && f < ENDE);
@@ -189,6 +197,23 @@ const DAZWISCHEN = {
   },
 };
 
+async function bisZehn(k, t, p) {
+  const pos = t.pos[p === 'Pr' ? t.mit : S], n = ENDE - pos;
+  if (pos < 3 || n < 2 || (p === 'Pr' && t.mit === 'eule')) return false;
+  const zeig = async () => {
+    for (let f = pos + 1; f <= ENDE; f += 1) { await k.b.zeigeTipp(`zahl:${f}`, 350); await sagt(k, 'eule', 'zahl', { Z: Z(f - pos) }); }
+    await sagFelder(k, 'eule', 'h.fehlt', n);
+  };
+  if (p === 'Er') {
+    await frage(k, { fragt: 'eule', satz: 'h.bisZehn', antwort: { art: 'karten', karten: karten(k, n, 9), richtig: n }, zaehlt: wertung(k, 'zehnEr', n), passt: () => sagFelder(k, 'eule', 'h.fehlt', n), zeige: zeig });
+    return true;
+  }
+  const m = behauptung(n, k.zufall, { min: 1, max: 9 });
+  await sagt(k, t.mit, m === 1 ? 'h.mirFehlt1' : 'h.mirFehlen', { zahl: z(m) });
+  await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: m === n }, zaehlt: wertung(k, 'zehnPr', n), passt: m === n ? null : zeig, zeige: zeig });
+  return true;
+}
+
 async function spielen(k, lage) {
   const t = lage.t, offen = [...t.fragen];
   const nimm = (pruefe) => { const i = offen.findIndex(pruefe); return i >= 0 && t.gefragt < FRAGEN_MAX ? offen.splice(i, 1)[0] : null; };
@@ -198,7 +223,7 @@ async function spielen(k, lage) {
     await schautAuf(k);
     if (t.pos[S] >= ENDE && t.pos[t.mit] >= ENDE) break;
     // Zwischen den Runden höchstens eine Frage.
-    for (const a of ['laub', 'werWeiter', 'fehlen']) {
+    for (const a of ['zehnEr', 'zehnPr', 'laub', 'werWeiter', 'fehlen']) {
       if (!offen.includes(a) || t.gefragt >= FRAGEN_MAX) continue;
       if (await DAZWISCHEN[a](k, t)) { offen.splice(offen.indexOf(a), 1); await schautAuf(k); break; }
     }
@@ -211,6 +236,7 @@ async function amEnde(k, lage) {
   const t = lage.t;
   await k.b.schaue('eule', S);
   await sagt(k, 'eule', t.mit === 'eule' ? 'h.wirBeide' : 'h.beide');
+  await zahlenreihe(k, { e3: REIHE[0], e4: REIHE[1], art: 'zahlfeld', ort: reiheOrt, satz: 'ek.reihe.spielplatz', zurueck: t.mit === 'eule' ? `feld:${ENDE}:${t.spur.eule}` : 'sitz:eule' });
 }
 
 // ---------- Teil 4: Weitergehen. Der Stein kommt zurück neben die Bahn.
@@ -234,9 +260,11 @@ export default {
     let a, c;
     do { a = wuerfe(zufall); c = wuerfe(zufall); } while (summen(a).some((x, i) => x < ENDE && x === summen(c)[i]) || a.length === c.length);
     // Die Fragen an den Spieler: was ihm heute gehört, dann zwei, die immer gehen.
-    const eigen = Object.keys(FRAGEN).filter((f) => t.kind.get(FRAGEN[f][0])?.perspektive === FRAGEN[f][1] && (f !== 'pruefe' || t.gast));
+    const eigen = Object.keys(FRAGEN).filter((f) => t.kind.get(FRAGEN[f][0])?.perspektive === FRAGEN[f][1] && (!['pruefe', 'zehnPr'].includes(f) || t.gast));
     const dazu = mische(['wieViele', 'lesen', 'werWeiter'], zufall).filter((f) => !eigen.includes(f));
-    Object.assign(t, { mit, wurf: { [mit]: a, [S]: c }, pos: { [mit]: 0, [S]: 0 }, spur: { [mit]: 0, [S]: 1 }, fragen: lage.fragen ?? [...eigen, ...dazu].slice(0, Math.max(2, Math.min(FRAGEN_MAX, eigen.length))), stein: null, blaetter: [], erster: null, geworfen: false, zurueck: false });
+    // Die lange Reihe am Ende braucht ihre eigenen Fragen; davor kommen dann entsprechend weniger.
+    const spaeter = REIHE.filter((id) => t.kind.has(id)).length, platz = Math.max(2, Math.min(FRAGEN_MAX, eigen.length + spaeter)) - spaeter;
+    Object.assign(t, { mit, wurf: { [mit]: a, [S]: c }, pos: { [mit]: 0, [S]: 0 }, spur: { [mit]: 0, [S]: 1 }, fragen: lage.fragen ?? [...eigen, ...dazu].slice(0, platz), stein: null, blaetter: [], erster: null, geworfen: false, zurueck: false });
   },
 
   async aufbau(b, lage) {

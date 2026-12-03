@@ -237,7 +237,7 @@ export class Rahmen {
       const gaeste = allein ? [] : this.gast(tag);
       // Die Auswahl der Welt sagt, welche Schritte heute dran sind; Teil 6 zieht die passenden Gespräche vor.
       const gebaut = new Set([...GEBAUT, PICKNICK.id]);
-      const r = rollen(inhalt, stand, tag, PICKNICK, { zufall: this.zufall, gebaut });
+      const r = this.rollenFuer(PICKNICK, stand, tag, gebaut); // ?stelle=PK.zehner gilt auch hier
       this.ergebnis = await spieleVorhaben({
         inhalt, stand, tag, vorhaben: PICKNICK, rollen: { ...r, raum: 10 }, lauf: { anlass: 0, gaeste }, buehne: this.buehne, skript: PICKNICK_SKRIPT, rahmen: picknick,
         sichere: () => this.sichere(), jetzt: () => Date.now(), zufall: this.zufall, gebaut: gebauteGewaender(inhalt, gebaut), streng: false,

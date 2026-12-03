@@ -42,7 +42,9 @@ async function besuch(id, { saat = 1, kind = [], antwort = stumm, gast = 'hase',
   nachAlter(inhalt, stand, 6);
   let lage;
   const vorhaben = inhalt.vorhaben[id], b = attrappeQuer(Array.from({ length: 300 }, () => (m, a) => antwort(m, a, lage)));
-  const eigen = kind === 'alle' ? vorhaben.schritte.map((s) => s.id) : kind.map((x) => `${id}.${x}`);
+  // 'alle' meint die Schritte ohne den Stoff der ersten Klasse; den prüft test/erstklasse.test.mjs.
+  const erste = (s) => s.fragen.some((fr) => inhalt.faehigkeit[fr.split('·')[0]].klasse === 1);
+  const eigen = kind === 'alle' ? vorhaben.schritte.filter((s) => !erste(s)).map((s) => s.id) : kind.map((x) => `${id}.${x}`);
   const schritte = vorhaben.schritte.map((s, i) => {
     const fr = frage[s.id.split('.')[1]] ?? s.fragen[(saat + i) % s.fragen.length], [f, p] = fr.split('·'), fa = inhalt.faehigkeit[f];
     return { id: s.id, wer: eigen.includes(s.id) ? 'kind' : 'eule', frage: fr, key: L.schluessel(f, fa.zahlenraeume.length ? raum : null), art: 'neu', perspektive: p };
@@ -204,7 +206,8 @@ test('S3 läuft ohne Berührung und mit beliebigen Antworten durch; am Ende steh
     // Der Stein fliegt nur nach vorn, höchstens vier Felder weit, und liegt am Ende neben der Bahn.
     const wurf = b.rufe('schiebe').filter((a) => a[0].art === 'stein');
     assert.equal(wurf.at(-1)[1], 'stein:ab');
-    assert.deepEqual(b.dinge.map((d) => `${d.art}@${d.ort}`), ['stein@stein:ab'], 'kein Laub bleibt liegen');
+    // Die Kreidereihe der ersten Klasse (E3, E4) bleibt auf dem Boden.
+    assert.deepEqual(b.dinge.filter((d) => d.art !== 'zahlfeld').map((d) => `${d.art}@${d.ort}`), ['stein@stein:ab'], 'kein Laub bleibt liegen');
     // Niemand hüpft rückwärts: Jeder Sprung führt auf ein höheres Feld.
     for (const wer of [S, gast].filter(Boolean)) {
       const f = b.rufe('gleite').filter((a) => a[0] === wer).map((a) => Number(a[1].split(':')[1]));
@@ -218,7 +221,7 @@ test('S3 läuft ohne Berührung und mit beliebigen Antworten durch; am Ende steh
     assert.ok(txt.includes('Ich bin auf der Zehn.'));
     assert.equal(b.wo[S], saat % 2 === 0 ? 'rechts' : 'hinten');
   }
-  assert.deepEqual([...gefragt].sort(), Object.keys(FRAGEN).sort(), 'jede Frage kommt vor');
+  assert.deepEqual([...gefragt].sort(), Object.keys(FRAGEN).filter((f) => !f.startsWith('zehn')).sort(), 'jede Frage kommt vor');
 });
 
 test('S3: Jede Frage passt zu dem, was man sieht', async () => {

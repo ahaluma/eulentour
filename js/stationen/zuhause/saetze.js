@@ -2,7 +2,10 @@
 // ihn. Platzhalter: {name} der Spieler, {Z} eine Zahl am Satzanfang, {zahl}, {habe} und {rest} mitten im Satz,
 // {Essen} das Gericht, {wo} ein Ort mit Lagewort. a.* gehört zum Aufräumen, v.* zum Verstecken, b.* zum Backen,
 // t.* zum Essen am Tisch, z.* zu allen.
+import ERSTE_KLASSE from '../erstklasse-saetze.js';
+
 export default {
+  ...ERSTE_KLASSE,
   'zahl': ['{Z}.'], 'stimmt': ['{name}, stimmt das?'],
 
   // ---------- Hereinkommen und Gehen
@@ -50,6 +53,14 @@ export default {
   'b.reiheUnd': ['Eine volle Reihe und {rest}. Das sind {zahl}.'], 'b.imKarton': ['Im Karton sind noch {zahl} Eier.'], 'b.imKarton1': ['Im Karton ist noch ein Ei.'],
   'b.sindNoch': ['Es sind noch {zahl}.'],
   'b.neuerKarton': ['Im Kühlschrank ist noch ein Karton.'], 'b.zaehlMit': ['{name}, tippst du alle Eier an und zählst mit mir?'], 'b.alleSind': ['In beiden Kartons sind {zahl} Eier.'],
+  // Erste Klasse (E1, E2): Während der Kuchen backt.
+  'b.warten': ['Der Kuchen braucht noch. Wir schauen nach den Eiern.'],
+  'b.wieVieleLeer': ['{name}, wie viele Plätze im Karton sind leer?'], 'b.leerSind': ['{A} Eier und {b} leere Plätze. Das sind zehn.'],
+  'b.leerMeint': ['Im Karton sind noch {a} Plätze leer.'],
+  'b.nochEinKarton': ['Im Kühlschrank ist ein Karton mit {a} Eiern.'], 'b.passenNoch': ['{name}, wie viele Eier passen da noch hinein?'],
+  'b.vollerKarton': ['Ich hole einen vollen Karton für morgen.'], 'b.dannZusammen': ['{name}, wie viele Eier haben wir dann zusammen?'],
+  'b.zusammenEier': ['{name}, wie viele Eier sind es zusammen?'], 'b.dasSind': ['Das sind {a} Eier.'],
+  'b.zehnUnd': ['Zehn und {a} sind {b}.'],
   // Es reicht nicht
   'b.braucht': ['Das Rezept braucht {zahl}. Wir haben {habe}.'], 'b.reichen': ['{name}, reichen die Eier?'], 'b.reichenNein': ['Die Eier reichen noch nicht.'],
   'b.fehlen': ['{name}, wie viele Eier fehlen?'], 'b.fehlenSind': ['Es fehlen {zahl}.'], 'b.fehlt1': ['Es fehlt eins.'],
