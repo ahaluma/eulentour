@@ -95,6 +95,15 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 #eltern table{width:100%;border-collapse:collapse;font-size:14px}
 #eltern td,#eltern th{text-align:left;padding:4px 6px;border-bottom:1px solid #eee;vertical-align:top}
 #eltern .leise{color:#6b5a45;font-size:13px}
+/* Profil bearbeiten im Eltern-Blick: dieselben Felder wie beim Anlegen, nur schmaler. */
+#eltern .profil label,#eltern .profil .frage{display:block;font-weight:800;color:#6b5a45;margin:12px 0 4px;font-size:14px}
+#eltern .profil input{width:100%;font:600 20px/1.2 Fredoka,ui-rounded,system-ui,sans-serif;padding:8px 12px;border-radius:12px;border:3px solid var(--kartenrand);background:#fff;color:var(--tinte)}
+#eltern .profil input:focus{outline:none;border-color:var(--gold)}
+#eltern .profil .leise{margin:4px 0 0}
+#eltern .profil .wahl.tiere svg{height:36px}
+#eltern .profil .knoepfe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+#eltern .profil .knoepfe .gross,#eltern .profil .knoepfe .klein{margin:12px 0 0}
+#eltern #bearbeiten{margin:8px 0 0}
 #eltern .lernstand .bereich{margin:10px 0 0;padding:8px 10px;background:#fbf6ec;border-radius:10px}
 #eltern h4{font:700 15px/1.2 Fredoka,ui-rounded,system-ui,sans-serif;margin:0 0 4px}
 #eltern .lernstand .titel{font-weight:600;margin:6px 0 2px}
