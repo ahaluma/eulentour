@@ -142,7 +142,7 @@ export class Rahmen {
     if (this.s.quer === 'picknick') return b.zeigeStation(picknickstelle());
     if (TEICH[this.s.quer]) return b.zeigeStation(teichstelle(null, this.s.quer === 'T2' ? 'graben' : 'teich'));
     if (BACH[this.s.quer]) return b.zeigeStation(bachstelle());
-    if (SPIELPLATZ[this.s.quer]) return b.zeigeStation(spielplatzstelle(null, { form: { S2: 'eis', S3: 'huepfen', S4: 'wippe' }[this.s.quer] ?? 'rutsche' }));
+    if (SPIELPLATZ[this.s.quer]) return b.zeigeStation(spielplatzstelle(null, { form: { S2: 'eis', S3: 'frosch', S4: 'wippe' }[this.s.quer] ?? 'rutsche' }));
     if (ZUHAUSE[this.s.quer]) return b.zeigeStation(this.s.quer === 'H2' ? zimmerstelle() : kuechenstelle());
     if (BAUMHAUS[this.s.quer]) return b.zeigeStation(baumhausstelle());
     if (!this.s.quer) return b.zeigeStation(kreuzungsstelle());

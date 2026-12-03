@@ -8,6 +8,7 @@ export default gruppiere({
   'ek.zahl': ['{Z}.'],
   'ek.stimmt': ['{name}, stimmt das?'],
   // Die lange Reihe (E3, E4)
+  'ek.reihe.teich': ['Schaut, am Ufer liegen Steine mit Zahlen.', 'Am Ufer geht die Reihe weiter. Bis zwanzig.'],
   'ek.reihe.spielplatz': ['Schaut, die großen Kinder haben weitergemalt.', 'Hier geht die Reihe weiter. Bis zwanzig.'],
   'ek.reihe.graben': ['Schaut, hier liegen Steine mit Zahlen.', 'Jemand hat Zahlen auf die Steine gemalt.'],
   'ek.reihe.bis': ['Elf, zwölf, und so weiter bis zwanzig.'],
