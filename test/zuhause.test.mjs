@@ -126,7 +126,7 @@ test('H3 läuft mit jeder Frage durch; am Ende ist der Kuchen gebacken und das B
       assert.ok(txt.includes('Mia, gehen wir noch einmal raus?') && txt.includes('Für jeden ein Stück.'), hier);
       if (lage.bleibt) { geblieben += 1; assert.equal(txt.at(-1), 'Ich schlafe mich jetzt aus. Bis morgen.'); assert.notEqual(b.wo[S], 'draussen'); if (gast) assert.equal(b.wo[gast], 'draussen'); } else { gegangen += 1; assert.equal(txt.at(-1), 'Dann gehen wir wieder zur Kreuzung.'); for (const w of ['eule', S, ...(gast ? [gast] : [])]) assert.equal(b.wo[w], 'draussen', hier); }
     }
-    for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
+    for (const g of b.gesprochen.filter((x) => x.figur === S && !x.antwort)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
     for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
   }
   assert.ok(geblieben > 10 && gegangen > 10, `${geblieben} ${gegangen}`);
@@ -232,8 +232,9 @@ test('H3 Gewicht: Beim Aufräumen ist der Eierkarton schwerer als das Rezept; we
       assert.ok(['Der Eierkarton ist schwerer.', 'Das Rezept ist schwerer.'].includes(behauptung), behauptung);
       assert.equal(txt[ich + 2], 'Mia, stimmt das?');
     }
-    // Danach sagt die Eule, was schwerer ist, und der Karton wird getragen. Erst dann wird aufgeräumt.
-    const k = txt.indexOf('Der Eierkarton ist schwerer. Da sind Eier drin.');
+    // Danach sagt die Eule, was schwerer ist, und der Karton wird getragen. Erst dann wird aufgeräumt. Hat die
+    // Figur des Spielers schon richtig gesagt, was schwerer ist, sagt die Eule nur noch, warum.
+    const k = Math.max(txt.indexOf('Der Eierkarton ist schwerer. Da sind Eier drin.'), txt.indexOf('Da sind Eier drin.'));
     assert.ok(k > ich, hier);
     assert.equal(txt[k + 1], 'Ich trage den Karton mit beiden Händen.');
     assert.ok(txt.indexOf('Die Uhr klingelt. Der Kuchen ist fertig.') > k);
@@ -313,7 +314,7 @@ test('H1 läuft mit jeder Frage durch; am Ende ist gegessen, abgeräumt, und der
     if (saat % 6 === 0) { assert.ok(!txt.includes('Zuerst waschen wir uns die Hände.')); assert.equal(t.essen, 'Kuchen'); }
     assert.ok(lage.bleibt === true || lage.bleibt === false);
     assert.ok(t.gefragt <= FRAGEN_MAX + 1, `${hier}: ${t.gefragt}`);
-    for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
+    for (const g of b.gesprochen.filter((x) => x.figur === S && !x.antwort)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
     for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
     // Die Besucher reden nicht mit: höchstens Gruß, Dank und Abschied.
     for (const g of b.gesprochen.filter((x) => ![S, 'eule', gast].includes(x.figur))) assert.ok([...GRUSSWORT, 'Danke schön. Das schmeckt gut.', 'Danke für das Essen.', 'Das war schön bei euch.'].includes(g.text), g.text);
@@ -437,7 +438,7 @@ test('H2 läuft mit jeder Frage durch; am Ende ist der Boden frei, die Bücher s
       if (lage.bleibt) geblieben += 1; else gegangen += 1;
     }
     for (const e of Object.keys(stand.tag?.geuebt ?? {})) gesehen.add(e);
-    for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
+    for (const g of b.gesprochen.filter((x) => x.figur === S && !x.antwort)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
     for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*[?.!]$/u);
   }
   assert.ok(geblieben > 10 && gegangen > 10, `${geblieben} ${gegangen}`);
@@ -547,8 +548,9 @@ test('Ein Tag mit Zuhause: Wer das Haus wählt, geht hin; erst aufräumen oder b
       assert.equal(ende, 'heim', hier);
       assert.ok(d.beendet && !d.muede);
       assert.equal(b.station, 'zuhause');
-      // Nach dem Abschied lädt die Eule ins Baumhaus ein; hier sagt der Spieler Nein.
-      assert.deepEqual(txt.slice(-4), ['Ich schlafe mich jetzt aus. Bis morgen.', 'Warte. Ich habe noch ein Geheimnis.', 'Mia, spielst du mit mir im Baumhaus?', 'Dann ein anderes Mal. Bis morgen.'], hier);
+      // Nach dem Abschied lädt die Eule ins Baumhaus ein; hier sagt der Spieler Nein, mit der Stimme seiner Figur.
+      assert.deepEqual(txt.slice(-5), ['Ich schlafe mich jetzt aus. Bis morgen.', 'Warte. Ich habe noch ein Geheimnis.', 'Mia, spielst du mit mir im Baumhaus?', 'Nein.', 'Dann ein anderes Mal. Bis morgen.'], hier);
+      assert.equal(b.gesprochen.at(-2).figur, S, hier);
       assert.ok(!txt.includes('Dann schlafe ich mich aus.'));
       assert.equal(txt.filter((s) => s === 'Mia, gehen wir noch einmal raus?').length, 1);
     } else {

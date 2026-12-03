@@ -5,6 +5,10 @@ import { SPIELER } from '../../../lernstand.js';
 import { gross, zahl } from '../../../sprache.js';
 import { werte, andere, stuecke } from '../besuch.js';
 import { GRUPPE_MS, GAST_IRRT } from '../gespraech.js';
+import { sagtAntwort } from '../../../skript/antwort.js';
+import { zahlBild, daumenBild } from '../../../quer/dinge.js';
+
+const BILDER = { zahl: zahlBild, daumen: daumenBild };
 
 // Eine Figur sagt einen Satz aus js/stationen/picknick/saetze.js.
 export function sagt(k, wer, schluessel, mit = {}) {
@@ -28,7 +32,8 @@ export async function schauen(k, ziel, ausser = null) {
 }
 
 // Wartet auf die Antwort des Spielers. Tippt er daneben oder auf eine Figur, wartet das Spiel noch einmal.
-//   antwort  { art: 'karten', karten, zaehlen: [Stücke zum Antippen] } | { art: 'daumen' } | { art: 'tippen', ziele }
+// Kommt eine Antwort, sagt die Figur des Spielers sie (js/skript/antwort.js).
+//   antwort  { art: 'karten', karten, zaehlen: [Stücke zum Antippen] } | { art: 'daumen' } | { art: 'tippen', ziele }, dazu sagt
 // Liefert den Wert oder null, wenn nichts kam.
 export async function hoere(k, antwort, ms) {
   const { b } = k, o = ms ? { ms } : {};
@@ -37,7 +42,12 @@ export async function hoere(k, antwort, ms) {
     if (antwort.art === 'karten') w = await b.karten(antwort.karten, { ...o, zaehlen: antwort.zaehlen ?? [] });
     else if (antwort.art === 'daumen') w = await b.daumen(o);
     else w = await b.tippe(antwort.ziele, o);
-    if (w == null || !(w.daneben || w.figur)) return w ?? null;
+    if (w == null) return null;
+    if (!(w.daneben || w.figur)) {
+      await b.raeumeAntworten();
+      await sagtAntwort(b, antwort, w, BILDER);
+      return w;
+    }
   }
   return null;
 }

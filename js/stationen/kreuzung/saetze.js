@@ -18,6 +18,7 @@ export default gruppiere({
   'zaehlen.ich': ['Ich zähle uns.'], 'zaehlen.zahl': ['{Z}.'], 'zaehlen.sind': ['{Z} sind wir.'],
   'kommt.A1': ['Schaut, da kommt {p}.'], 'kommt.A2': ['Schön, euch zu sehen.'],
   'kommt.B1': ['Da kommt jemand.'], 'kommt.B3': ['Guten Morgen, {p}.'],
+  'weg.ichLinks': ['Nach links.'], 'weg.ichRechts': ['Nach rechts.'],
   'kommt.frage': ['{name}, wie viele sind wir jetzt?'], 'kommt.jetzt': ['Jetzt sind wir {n}.'],
   'verzaehlt.wir': ['Wir sind {n}.'], 'verzaehlt.frage': ['{name}, stimmt das?'],
   'verzaehlt.vergessen': ['Du hast dich selbst vergessen.'], 'verzaehlt.mich': ['Stimmt. Mich habe ich vergessen.'],

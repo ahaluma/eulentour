@@ -5,7 +5,7 @@ import { andere } from '../../besetzung.js';
 import { waehleFassung as waehle } from '../picknick/besuch.js';
 import { sagt, gleichzeitig, alleGehen } from '../teich/szene.js';
 
-export { S, Z, z, aus, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, gleichzeitig, alleGehen, FRAGEN_MAX, teil } from '../teich/szene.js';
+export { S, Z, z, aus, sagt, nickt, ichSage, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, gleichzeitig, alleGehen, FRAGEN_MAX, teil } from '../teich/szene.js';
 export { ORDNUNG } from '../bach/szene.js';
 import { ORDNUNG } from '../bach/szene.js';
 

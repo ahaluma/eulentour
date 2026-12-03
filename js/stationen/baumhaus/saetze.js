@@ -15,7 +15,7 @@ export default gruppiere({
   'r.jedes': ['Jedes Ding hat seine Kiste.'], 'r.raeumst': ['{name}, räumst du alles ein?'],
   'r.falsch.0': ['Das ist eine Kugel. Sie gehört hierhin.'], 'r.falsch.1': ['Das ist eine Karte. Sie gehört hierhin.'], 'r.falsch.2': ['Das ist eine Perle. Sie gehört hierhin.'],
   'r.wasGehoert': ['{name}, was gehört in diese Kiste?'], 'r.hinein.0': ['In diese Kiste kommen die Kugeln.'], 'r.hinein.1': ['In diese Kiste kommen die Karten.'], 'r.hinein.2': ['In diese Kiste kommen die Perlen.'],
-  'r.welche': ['{name}, in welche Kiste gehört das?'], 'r.zu.0': ['Die Kugel kommt zu den Kugeln.'], 'r.zu.1': ['Die Karte kommt zu den Karten.'], 'r.zu.2': ['Die Perle kommt zu den Perlen.'],
+  'r.welche': ['{name}, in welche Kiste gehört das?'], 'r.zu.0': ['Die Kugel kommt zu den Kugeln.'], 'r.ichKiste': ['Das kommt in diese Kiste.'], 'r.zu.1': ['Die Karte kommt zu den Karten.'], 'r.zu.2': ['Die Perle kommt zu den Perlen.'],
   'r.ohne1': ['Die Kugeln zu den Kugeln.'], 'r.ohne2': ['Die Karten zu den Karten.'], 'r.rest': ['Den Rest räumen wir zusammen ein.'],
   // Teil 3: Die Kisten an ihren Platz
   'r.regal': ['Die Kisten kommen ins Regal.'], 'r.unter': ['{name}, schiebst du die Kiste unter das Nest?'], 'r.unterIst': ['Das ist unter dem Nest.'],
