@@ -293,6 +293,29 @@ async function eierImKarton(k, t) {
   await schautAuf(k);
 }
 
+// ---------- Gewicht (G3): Der Karton mit den Eiern ist schwerer als das Rezept aus Papier.
+// Anwenden: Der Spieler tippt an, was schwerer zu tragen ist. Prüfen: Der Gast (sonst die Eule) sagt es, manchmal
+// verkehrt herum. Danach trägt der Gast (sonst der Spieler) den Karton mit beiden Händen zum Kühlschrank.
+export const SCHWER = ['tragen', 'pruefen'];
+
+async function schwerer(k, t) {
+  const { b } = k, karton = t.kartons[0]?.ding;
+  if (!t.schwer || !karton || !t.rezept || t.gefragt >= FRAGEN_MAX) return;
+  const traeger = t.gast ?? S;
+  await alleSchauen(k, karton);
+  await sagt(k, traeger, 'b.schwerTragen');
+  const zeig = async () => { await b.zeigeTipp(karton, 600); await sagt(k, 'eule', 'b.kartonSchwer'); };
+  const zaehlt = zaehltFuer(k, 'H3.schwer', 2, ([, q]) => q === (t.schwer === 'pruefen' ? 'Pr' : 'An'));
+  if (t.schwer === 'pruefen') {
+    const recht = k.zufall() < 0.5;
+    await sagt(k, gastOder(k), recht ? 'b.kartonIst' : 'b.rezeptIst');
+    await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: recht }, zaehlt, passt: zeig });
+  } else {
+    await frage(k, { fragt: 'eule', satz: 'b.wasSchwerer', antwort: { art: 'tippen', ziele: [t.rezept, karton], richtig: karton }, zaehlt, passt: zeig });
+  }
+  await sagt(k, traeger, 'b.ichTrage');
+}
+
 // ---------- Teil 4: In den Ofen und wieder heraus. Den Ofen fasst nur die Eule an.
 
 async function ofen(k, lage) {
@@ -309,6 +332,8 @@ async function ofen(k, lage) {
   await eierImKarton(k, t);
   // Erste Klasse (E11): die Küchenuhr, während der Kuchen bäckt.
   await uhr(k, { e11: 'H3.uhr', ort: { x: 6.3 * 60, y: 1.3 * 60 }, dauer: 'ek.uhr.kuchen' });
+  // Gewicht (G3): Beim Aufräumen fragt die Eule, was schwerer zu tragen ist, der Eierkarton oder das Rezept.
+  await schwerer(k, t);
   // Aufräumen: Rezept und Eier kommen weg, die Schüssel zum Waschbecken.
   await b.packe(t.rezept, 'an:schrank', { ms: 300 });
   for (const karton of t.kartons.filter(Boolean)) {
@@ -369,6 +394,7 @@ export default {
     const holen = t.kind.get('H3.holen')?.frage?.startsWith('Z20') ? 'ziffer' : 'holen', noch = t.kind.get('H3.noch');
     Object.assign(t, {
       n, K, knapp: eng, zerlegen: zer, zweiter: zweiter && !eng, holen: lage.holen ?? holen, noch: lage.noch ?? (noch ? (noch.perspektive === 'Pr' ? 'pruefen' : 'noch') : null),
+      schwer: lage.schwer ?? (hat('schwer') ? (t.kind.get('H3.schwer').perspektive === 'Pr' ? 'pruefen' : 'tragen') : null),
       kartons: [], ab: [], rezept: null, schuessel: null, kuchen: null, gebacken: false,
     });
   },

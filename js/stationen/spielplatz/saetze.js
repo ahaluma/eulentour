@@ -18,6 +18,12 @@ export default {
   'r.ichStelle': ['Ich stehe an {ter} Stelle.'], 'r.zaehle': ['Ich zähle von der Leiter her.'], 'r.duStelle': ['Du stehst an {ter} Stelle.'],
   'r.komm': ['Komm, hier ist Platz.'], 'r.stell': ['{name}, stellst du dich an die {te} Stelle?'], 'r.dasIst': ['Das ist die {te} Stelle.'],
   'r.hinten': ['Ich stelle mich hinten an.'],
+  // Lage in der Reihe (R2). {a}, {b} und {den}: Figuren im Wen-Fall, {gast} und {Gast} im Wer-Fall.
+  'r.zwischen': ['{name}, stellst du dich zwischen {a} und {b}?'], 'r.duZwischen': ['Jetzt stehst du zwischen {a} und {b}.'],
+  'r.vor': ['{name}, stellst du dich vor {den}?'], 'r.duVor': ['Jetzt stehst du vor {dem}.'],
+  'r.werVor': ['{name}, wer steht vor dir?'], 'r.werHinter': ['{name}, wer steht hinter dir?'],
+  'r.stehtVor': ['{Gast} steht vor dir.'], 'r.stehtHinter': ['{Gast} steht hinter dir.'],
+  'r.ichVor': ['Ich stehe vor dir.'], 'r.ichHinter': ['Ich stehe hinter dir.'],
 
   // ---------- Teil 3: Warten
   'r.wievielte': ['{name}, an welcher Stelle stehst du jetzt?'], 'r.duJetzt': ['Du stehst jetzt an {ter} Stelle.'],
@@ -77,6 +83,12 @@ export default {
   'e.jederHat': ['Jetzt hat jeder {zahl}.'], 'e.jederEine': ['Jetzt hat jeder eine.'],
   'e.fuer': ['{Z} Kugeln für {zahl}.'], 'e.wieViele': ['{name}, wie viele bekommt jeder?'],
   'e.welche': ['Welche kommt jetzt?'], 'e.naechste': ['{name}, welche Kugel kommt als nächste?'], 'e.muster': ['{A}, {b}, {a}, {b}. Dann kommt {a}.'],
+  // Muster in der langen Reihe (M4, M5). {a}, {b}, {c}: die drei Kugeln des Musters, {Sorte} die gesuchte.
+  'e.reihe': ['Ich lege die Kugeln schön in eine Reihe.'], 'e.luecke': ['Eine Kugel fehlt noch in meiner Reihe.'],
+  'e.legstDu': ['{name}, legst du die passende Kugel in die Lücke?'], 'e.passt': ['Danke. Jetzt ist die Reihe ganz.'],
+  'e.stimmtNicht': ['In der Reihe stimmt etwas nicht.'], 'e.wo': ['{name}, welche Kugel ist vertauscht?'], 'e.vertan': ['Da habe ich mich vertan.'],
+  'e.kernZwei': ['{a}, {b}, {c}, {a}, {b}, {c}.'], 'e.dannKommt': ['Dann kommt {Sorte}.'],
+  'e.inDieLuecke': ['In die Lücke kommt {Sorte}.'], 'e.hierhin': ['Hierhin gehört {Sorte}.'],
   'e.schmecken': ['Lasst es euch schmecken.'],
 
   // ---------- Teil 4: Auf der Bank

@@ -311,6 +311,7 @@ Nach dem letzten Vorhaben stehen alle in der Küche, und die Eule fragt, ob der 
 | H3 | `H3.schuessel` | Wegnehmen |
 | H3 | `H3.reichen`, `H3.fehlen` | Mengen vergleichen, fehlender Teil, Unterschied |
 | H3 | `H3.neu`, `H3.zweiter` | Dazutun, Zählen bis 20 |
+| H3 | `H3.schwer` | Gewicht: Was ist schwerer zu tragen? (docs/luecken-verlauf.md, Teil 3) |
 | H1 | `H1.teller` | Für jeden eins: Anzahl geben und vorhersagen |
 | H1 | `H1.stuehle`, `H1.fehlen` | Mengen vergleichen, Unterschied |
 | H1 | `H1.klingel`, `H1.sitzt` | Eins mehr, fehlender Teil |

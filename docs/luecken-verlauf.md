@@ -122,3 +122,56 @@ Gast: „Am Geländer stimmt etwas nicht.“ Eule: „Heute ist kein Plan in der
 ## Was offen bleibt
 
 Unterschied bis 10 kann ein Kind weiter nur über die Schnellprobe meistern: Bis 10 gibt es ihn nur als Anwenden am Teich. Davon hängt nichts ab. Einzelne Fragearten fehlen weiter bei Z8 (Ma, Vo), Z9 (Pr), Z12 (Er), Z16 (Ma, Er), Z17 (Ma), M1 (Pr) und G3 (An); die Fähigkeiten lassen sich trotzdem meistern.
+
+# Teil 3: Muster, Lage und Gewicht an weiteren Orten
+
+**Stand: 3. Dezember, von der Person beauftragt („3) und 4) umsetzen“ auf das Review `review-faehigkeiten-orte.md` im Projektordner) und gebaut.**
+
+## Was fehlte
+
+Das Spiel will eine Fähigkeit in zwei verschiedenen Gewändern gelungen sehen (E42). Einige Fähigkeiten gab es aber nur an einem Ort: die Muster M2, M4 bis M7 nur an der Brücke, Lage (R1, R2) nur im Kinderzimmer, Gewicht (G3) nur auf der Wippe. Wer selten über den Bach geht, sah kaum Muster. Jede bekommt jetzt mindestens einen zweiten Ort, und zwar dort, wo die Szene es schon trägt. Neue Aufbauten gibt es nicht: Die Schlange an der Rutsche, die Theke am Eiswagen und der Eierkarton in der Küche waren schon da.
+
+| Fähigkeit | Bisher | Neu | Wo |
+|---|---|---|---|
+| R2 Lage: vor, hinter, zwischen | Kinderzimmer | **Machen, Erkennen, Prüfen** | Rutsche, Schlange (`S1.lage`) |
+| M5 Längere Muster | Brücke | **Erkennen** | Eiswagen, lange Reihe Kugeln (`S2.muster`) |
+| M4 Lücke und Fehler finden | Brücke | **Machen, Erkennen** | Eiswagen, lange Reihe Kugeln (`S2.muster`) |
+| G3 Gewicht vergleichen | Wippe | **Anwenden, Prüfen** | Küche, Aufräumen beim Backen (`H3.schwer`) |
+
+G3 Anwenden kam vorher nirgends vor, jetzt in der Küche. Je Besuch kommt höchstens eine Fassung je Schritt. Niemand urteilt, und der Name steht nur in Fragen.
+
+## 1. Lage an der Rutsche (S1)
+
+**Machen, beim Anstellen.** Wie bisher macht ein Kind in der Schlange Platz und winkt: „Komm, hier ist Platz.“ Die Eule nennt diesmal keine Stelle, sondern die Nachbarn: „Mia, stellst du dich zwischen den Fuchs und den Igel?“ Steht vorn niemand, heißt es „vor den Igel“. Der Spieler tippt die Lücke an, seine Figur geht hin, und die Eule sagt: „Jetzt stehst du zwischen dem Fuchs und dem Igel.“ Tippt er daneben, zeigt die Eule die Lücke, und die Figur geht trotzdem dorthin.
+
+**Erkennen, beim Warten.** Der Spieler steht in der Schlange. „Mia, wer steht vor dir?“ oder, wenn jemand hinter ihm steht, „Mia, wer steht hinter dir?“ Der Spieler tippt eine Figur an. Danach zeigt die Eule auf die richtige: „Der Hase steht vor dir.“
+
+**Prüfen, beim Warten.** Wer direkt vor dem Spieler steht, sagt etwas über sich, manchmal verkehrt herum. Ist es der Gast, sagt er selbst „Ich stehe vor dir.“ oder „Ich stehe hinter dir.“ Ist es ein Spielplatzkind, sagt es die Eule: „Der Bär steht hinter dir.“ „Mia, stimmt das?“ Daumen. Danach zeigt die Eule auf ihn: „Der Bär steht vor dir.“
+
+Vorn ist immer bei der Leiter, wie schon bei „Wer steht vorne?“.
+
+## 2. Muster am Eiswagen (S2)
+
+Der Verkäufer legt beim Bestellen sieben Kugeln in eine lange Reihe vorn an die Theke, in einem Muster aus drei Stücken: zum Beispiel Erdbeere, Erdbeere, Vanille (AAB), Erdbeere, Vanille, Vanille (ABB) oder Erdbeere, Vanille, Schokolade (ABC). Er kündigt es an: „Ich lege die Kugeln schön in eine Reihe.“ Danach bekommt wie bisher jeder eine Kugel. Damit die Reihe Platz hat, sitzt das gemalte Eis am Wagen jetzt rechts am Kasten.
+
+- **Weiter (M5 Erkennen).** Sechs Kugeln liegen, der siebte Platz leuchtet. „Mia, welche Kugel kommt als nächste?“ Der Spieler tippt einen Becher an, und der Verkäufer legt die Kugel hin.
+- **Lücke (M4 Machen).** Auf dem vierten bis sechsten Platz fehlt eine. „Eine Kugel fehlt noch in meiner Reihe.“ Auf den drei Bechern liegt je eine Kugel bereit. „Mia, legst du die passende Kugel in die Lücke?“ Der Spieler zieht eine hinein. Passt sie: „Danke. Jetzt ist die Reihe ganz.“
+- **Vertauscht (M4 Erkennen).** Alle sieben liegen, eine ist vertauscht. Gast: „In der Reihe stimmt etwas nicht.“ „Mia, welche Kugel ist vertauscht?“ Der Spieler tippt eine Kugel an. Der Verkäufer zeigt sie: „Da habe ich mich vertan.“ Er nimmt sie weg und legt die richtige hin.
+
+Passt eine Antwort nicht, zeigt der Verkäufer die ersten sechs Kugeln und spricht das Muster zweimal: „Erdbeere, Erdbeere, Vanille, Erdbeere, Erdbeere, Vanille.“ Dann nennt er die richtige: „Dann kommt Erdbeere.“, „In die Lücke kommt Vanille.“ oder „Hierhin gehört Vanille.“ Im selben Besuch gibt es keine andere Frage beim Bestellen.
+
+## 3. Gewicht in der Küche (H3)
+
+Der Kuchen ist im Ofen, und alle räumen auf. Auf dem Tisch liegen noch das Rezept und der Eierkarton mit den übrigen Eiern. Der Gast (ohne Gast die Figur des Spielers): „Ich trage das Schwere.“
+
+- **Anwenden.** „Mia, was ist schwerer zu tragen?“ Der Spieler tippt das Rezept oder den Karton an.
+- **Prüfen.** Der Gast (ohne Gast die Eule) sagt: „Der Eierkarton ist schwerer.“ oder „Das Rezept ist schwerer.“ „Mia, stimmt das?“ Daumen.
+
+Danach zeigt die Eule auf den Karton: „Der Eierkarton ist schwerer. Da sind Eier drin.“ Der Gast: „Ich trage den Karton mit beiden Händen.“ Dann wird aufgeräumt wie bisher.
+
+## Was nicht in diesem Paket ist
+
+- **R1 (auf, unter, in, neben)** bleibt im Kinderzimmer. An der Rutsche geht es um die Reihe, und dort passen vor, hinter und zwischen.
+- **M2, M6 und M7** bleiben an der Brücke. Nachlegen nach Plan, anderes Material und der Musterkern brauchen einen Bauplan oder ein zweites Material, das es am Eiswagen nicht gibt.
+- **G3 Erkennen und Vorhersagen** bleiben auf der Wippe; in der Küche gibt es keine Waage.
+- **Formen zusammensetzen (R5)** gibt es weiter nur an der Brücke.

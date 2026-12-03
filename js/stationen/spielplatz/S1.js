@@ -7,6 +7,7 @@
 import { spielplatzstelle, SCHLANGE_MAX } from '../../quer/kulissen/spielplatz.js';
 import { inhalt } from '../../../inhalt/index.js';
 import { dreiKarten } from '../picknick/gespraech.js';
+import { figurName } from '../../sprache.js';
 import saetze from './saetze.js';
 import { falter, koerper } from '../erstklasse-raum.js';
 import { striche } from '../erstklasse-alltag.js';
@@ -99,7 +100,9 @@ async function gastNennt(k, t) {
 }
 
 // Ein Kind macht Platz und winkt. Der Spieler tippt die Stelle an, und seine Figur geht dorthin.
-async function stellDichAn(k, t) {
+// lage: Die Eule sagt nicht die Stelle, sondern zwischen wem (R2 Machen): „Stellst du dich zwischen den Fuchs
+// und den Igel?“ Steht vorn niemand, heißt es „vor den Igel“.
+async function stellDichAn(k, t, lage = false) {
   const { b } = k;
   if (t.gast) await stelltSichAn(k, t.gast);
   const n = t.schlange.length, z = n >= 2 ? 2 + Math.floor(k.zufall() * (n - 1)) : 1, winkt = t.schlange[z - 1];
@@ -107,9 +110,20 @@ async function stellDichAn(k, t) {
   await ruecke(k);
   await b.geste(winkt, 'winken');
   await sagt(k, winkt, 'r.komm');
-  const geht = async () => { t.schlange[z - 1] = S; await b.geheZu(S, platz(t, z - 1)); await sagt(k, 'eule', 'r.dasIst', stelle(z)); };
+  const vor = z >= 2 ? t.schlange[z - 2] : null, wen = (w) => figurName(w, 'wen');
+  const dort = () => (vor ? sagt(k, 'eule', 'r.duZwischen', { a: wen(vor), b: wen(winkt) }) : sagt(k, 'eule', 'r.duVor', { gast: winkt }));
+  const geht = async () => { t.schlange[z - 1] = S; await b.geheZu(S, platz(t, z - 1)); await (lage ? dort() : sagt(k, 'eule', 'r.dasIst', stelle(z))); };
+  const ziele = t.schlange.map((_, i) => ({ ort: tippOrt(t, i), wert: i }));
+  if (lage) {
+    await frage(k, {
+      fragt: 'eule', satz: vor ? 'r.zwischen' : 'r.vor', mit: vor ? { a: wen(vor), b: wen(winkt) } : { gast: winkt }, antwort: { art: 'tippen', ziele, richtig: z - 1 },
+      zaehlt: zaehltFuer(k, 'S1.lage', 2, ([, q]) => q === 'Ma'), passt: geht,
+      zeige: async () => { await b.zeigeTipp(tippOrt(t, z - 1), 600); await geht(); },
+    });
+    return;
+  }
   await frage(k, {
-    fragt: 'eule', satz: 'r.stell', mit: stelle(z), antwort: { art: 'tippen', ziele: t.schlange.map((_, i) => ({ ort: tippOrt(t, i), wert: i })), richtig: z - 1 },
+    fragt: 'eule', satz: 'r.stell', mit: stelle(z), antwort: { art: 'tippen', ziele, richtig: z - 1 },
     zaehlt: zaehltFuer(k, 'S1.anstellen', z), passt: geht,
     zeige: async () => {
       await sagt(k, 'eule', 'r.zaehle');
@@ -122,6 +136,7 @@ async function stellDichAn(k, t) {
 async function anstellen(k, lage) {
   const t = lage.t, erster = t.kind.get('S1.erster');
   if (fragtSpieler(k, 'S1.anstellen')) await stellDichAn(k, t);
+  else if (t.lageWie === 'Ma' && fragtSpieler(k, 'S1.lage')) await stellDichAn(k, t, true);
   else if (erster?.perspektive === 'Pr' && t.gast) await gastNennt(k, t);
   else if (erster) await werVorne(k, t);
   else {
@@ -185,6 +200,28 @@ const EREIGNIS = {
   },
 };
 
+// Lage in der Reihe (R2): Wer steht vor dir, wer hinter dir? Oder jemand sagt es, und der Spieler prüft.
+// Erkennen: Der Spieler tippt die Figur an. Prüfen: Der Gast (sonst die Eule über ein Kind) sagt, wo er steht.
+async function woInDerReihe(k, t) {
+  const { b } = k, i = t.schlange.indexOf(S), vorn = t.schlange[i - 1], hinten = t.schlange[i + 1] ?? null;
+  t.lageGefragt = true;
+  if (!vorn) return;
+  const zeig = async (w) => { await b.zeigeTipp(w, 600); await sagt(k, 'eule', w === vorn ? 'r.stehtVor' : 'r.stehtHinter', { gast: w }); };
+  if (t.lageWie === 'Er') {
+    const wer = hinten && k.zufall() < 0.5 ? hinten : vorn;
+    await frage(k, {
+      fragt: 'eule', satz: wer === vorn ? 'r.werVor' : 'r.werHinter', antwort: { art: 'tippen', ziele: t.schlange.filter((w) => w && w !== S), richtig: wer },
+      zaehlt: zaehltFuer(k, 'S1.lage', 2, ([, q]) => q === 'Er'), passt: () => zeig(wer),
+    });
+    return;
+  }
+  // Prüfen: Wer direkt vor dem Spieler steht, sagt „vor dir“ oder „hinter dir“. Ist es der Gast, sagt er es selbst.
+  const recht = k.zufall() < 0.5, satz = recht ? 'r.stehtVor' : 'r.stehtHinter';
+  if (vorn === t.gast) await sagt(k, t.gast, recht ? 'r.ichVor' : 'r.ichHinter');
+  else { await b.zeigeTipp(vorn, 500); await sagt(k, 'eule', satz, { gast: vorn }); }
+  await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: recht }, zaehlt: zaehltFuer(k, 'S1.lage', 2, ([, q]) => q === 'Pr'), passt: () => zeig(vorn) });
+}
+
 // An welcher Stelle stehst du jetzt? Die Kinder lassen sich antippen.
 async function welcheStelle(k, t) {
   const p = t.schlange.indexOf(S) + 1;
@@ -200,6 +237,7 @@ async function warten(k, lage) {
   const t = lage.t, offen = [...t.ereignisse];
   for (;;) {
     if (offen.length) { await EREIGNIS[offen.shift()](k, t); await schautAuf(k); }
+    if (!t.lageGefragt && (t.lageWie === 'Er' || t.lageWie === 'Pr') && fragtSpieler(k, 'S1.lage') && t.schlange.indexOf(S) > 0) { await woInDerReihe(k, t); await schautAuf(k); }
     if (!istKind(t, t.schlange[0])) { if (offen.length) continue; break; }
     await naechster(k);
     if (!t.stelleGefragt && t.gefragt < Math.min(2, FRAGEN_MAX) && t.schlange.indexOf(S) > 0) await welcheStelle(k, t);
@@ -280,7 +318,9 @@ export default {
     t.ereignisse = lage.ereignisse ?? [...eigen, ...rest].slice(0, 2).sort((a, b) => EREIGNISSE.indexOf(a) - EREIGNISSE.indexOf(b));
     // Stehen alle weit auseinander, passen weniger in die Reihe.
     const weit = t.ereignisse.includes('ruecken'), n = t.raum <= 3 ? 2 : 3 + (!weit && zufall() < 0.5 ? 1 : 0), alle = kinderFuer(t.gast, n + 2, zufall);
-    Object.assign(t, { kinder: alle.slice(0, n), spaeter: alle.slice(n), schlange: alle.slice(0, n), fort: [], weit, gerutscht: 0, stelleGefragt: false });
+    // Lage in der Reihe (R2): Machen beim Anstellen, Erkennen und Prüfen beim Warten.
+    const lageWie = lage.lageWie ?? t.kind.get('S1.lage')?.perspektive ?? null;
+    Object.assign(t, { kinder: alle.slice(0, n), spaeter: alle.slice(n), schlange: alle.slice(0, n), fort: [], weit, gerutscht: 0, stelleGefragt: false, lageWie, lageGefragt: false });
   },
 
   async aufbau(b, lage) {

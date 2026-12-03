@@ -187,6 +187,37 @@ test('H3 Zerlegen: Die Eier kommen aus zwei Kartons; am Ende liegen genau so vie
   assert.equal(x.t.zerlegen, 'vorhersagen');
 });
 
+test('H3 Gewicht: Beim Aufräumen ist der Eierkarton schwerer als das Rezept; wer es behauptet, liegt manchmal falsch', async () => {
+  for (const schwer of ['tragen', 'pruefen']) for (let saat = 1; saat <= 16; saat += 1) {
+    const gast = saat % 3 ? 'baer' : null, recht = saat % 2 === 1, hier = `${schwer} ${saat}`;
+    let ziele = null, sagte = null;
+    const { r, t, txt } = await besuch('H3', { saat, gast, kind: ['schwer'], frage: { schwer: schwer === 'pruefen' ? 'G3·Pr' : 'G3·An' }, antwort: (m, a, lage) => {
+      if (schwer === 'tragen' && m === 'tippe' && a[0].length === 2 && lage.t.rezept && a[0].includes(lage.t.rezept)) { ziele = a[0]; return recht ? a[0][1] : a[0][0]; }
+      if (schwer === 'pruefen' && m === 'daumen' && !sagte) { sagte = true; return true; }
+      return null;
+    } });
+    assert.equal(r.ende, 'fertig', hier);
+    assert.equal(t.schwer, schwer);
+    const ich = txt.indexOf('Ich trage das Schwere.');
+    assert.ok(ich > 0 && txt.at(-1) !== 'Ich trage das Schwere.', hier);
+    if (schwer === 'tragen') {
+      assert.ok(ziele && txt[ich + 1] === 'Mia, was ist schwerer zu tragen?', `${hier}: ${txt.slice(ich, ich + 3).join(' | ')}`);
+      // Getippt werden können das Rezept und der Karton; richtig ist der Karton.
+      assert.equal(ziele[0].art, 'rezept');
+      assert.equal(ziele[1].art, 'eikarton');
+    } else {
+      const behauptung = txt[ich + 1];
+      assert.ok(['Der Eierkarton ist schwerer.', 'Das Rezept ist schwerer.'].includes(behauptung), behauptung);
+      assert.equal(txt[ich + 2], 'Mia, stimmt das?');
+    }
+    // Danach sagt die Eule, was schwerer ist, und der Karton wird getragen. Erst dann wird aufgeräumt.
+    const k = txt.indexOf('Der Eierkarton ist schwerer. Da sind Eier drin.');
+    assert.ok(k > ich, hier);
+    assert.equal(txt[k + 1], 'Ich trage den Karton mit beiden Händen.');
+    assert.ok(txt.indexOf('Die Uhr klingelt. Der Kuchen ist fertig.') > k);
+  }
+});
+
 test('H1 läuft mit jeder Frage durch; am Ende ist gegessen, abgeräumt, und der Besuch ist gegangen', async () => {
   const gesehen = new Set();
   for (const tellerWie of TELLER) for (const loeffelWie of LOEFFEL) for (const kuchenWie of KUCHEN) for (let saat = 1; saat <= 9; saat += 1) {
