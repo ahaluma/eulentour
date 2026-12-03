@@ -3,6 +3,7 @@
 // Der Ablauf fasst kein DOM an. Er spricht nur mit der Bühne (js/quer/buehne.js oder der Attrappe).
 import { merkeVorhaben } from '../tageszustand.js';
 import { werte } from '../lernstand.js';
+import { rechneEin, LANGSAM } from '../schaetzung.js';
 import { anrede } from '../sprache.js';
 import { ALLGEMEIN, satz } from './saetze.js';
 import { neuerBesuch } from './besetzung.js';
@@ -193,11 +194,15 @@ export class Besuch {
   }
 
   // Trägt eine Antwort in den Lernstand und in die Ergebnisse ein.
-  werte(rolle, perspektive, richtig, art, folge = false) {
+  //   zeit  { ms, antwortart, zuege }: wie lange der Spieler für die erste Antwort brauchte (Schätzung)
+  werte(rolle, perspektive, richtig, art, folge = false, zeit = {}) {
     const { inhalt, stand, tag, vorhaben } = this;
+    const jetzt = this.jetzt();
+    const s = rechneEin(inhalt, stand, { key: rolle.key, richtig, art, ...zeit, jetzt });
     werte(inhalt, stand, {
-      key: rolle.key, perspektive, richtig, sitzung: tag.datum, jetzt: this.jetzt(),
+      key: rolle.key, perspektive, richtig, sitzung: tag.datum, jetzt,
       probe: rolle.art === 'probe', gewand: vorhaben.gewand, art, gebaut: this.gebaut,
+      langsam: Boolean(richtig && s && s.w <= LANGSAM),
     });
     this.ergebnisse.push({ schritt: rolle.id, key: rolle.key, perspektive, r: richtig ? 1 : 0, art, folge });
     this.sichere();
