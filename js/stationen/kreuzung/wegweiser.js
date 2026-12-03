@@ -5,6 +5,7 @@ import { SPIELER } from '../../lernstand.js';
 import { satz, ALLGEMEIN, anDich } from '../../skript/saetze.js';
 import RAETSEL from '../../skript/raetsel-saetze.js';
 import { grussVon } from '../../skript/gruss.js';
+import { neueRede, merkeRede, redner } from '../../skript/redeanteil.js';
 import saetze from './saetze.js';
 import { daumenBild } from '../../quer/dinge.js';
 import { neueLage, baue, kommtAn, morgen, gehtLos, alleSchauen, schautAuf, gedaechtnis, werte } from './szenen.js';
@@ -16,18 +17,21 @@ const S = SPIELER;
 export class Wegweiser {
   // tag: der Tag aus js/tag.js. morgen: Der Tag fängt gerade erst an.
   constructor({ buehne, stand, tag, zufall, morgen: frueh = false, inhalt = null, jetzt = () => Date.now() }) {
-    Object.assign(this, { b: buehne, stand, tag, zufall, frueh, inhalt, jetzt, grau: [], steht: false, daheim: false, kr: neueLage() });
+    Object.assign(this, { b: buehne, stand, tag, zufall, frueh, inhalt, jetzt, grau: [], steht: false, daheim: false, kr: neueLage(), rede: neueRede() });
     this.r = {
       b: buehne,
       // Wie im Besuch (js/skript/ablauf.js, N163): Eine Bitte an den Spieler trägt {du}. Den Namen sagt die
       // Eule nur, wenn sie zum zweiten Mal bittet, oder beim ersten Mal, wenn ein Gast dabeisteht.
-      sagt: (wer, schluessel, mit = {}, bild = '') => {
+      // Steht der Gast in der Reihe, sagt er manche Sätze der Eule (js/skript/redeanteil.js, N165).
+      sagt: async (wer, schluessel, mit = {}, bild = '') => {
+        if (wer === 'eule') wer = redner(this.rede, 'kreuzung', schluessel, this.kr.gast && this.kr.da.includes(this.kr.gast) ? [this.kr.gast] : []);
         const alle = { ...ALLGEMEIN, ...RAETSEL, ...saetze }, anSpieler = anDich(alle[schluessel]);
         const name = anSpieler && (schluessel === 'wahl.nochmal' || (Boolean(this.kr.gast) && !this.angesprochen)) ? stand.profil.name : null;
         if (anSpieler) this.angesprochen = true;
         const text = satz(schluessel, stand, zufall, alle, { name: stand.profil.name, mehrere: Boolean(this.kr.gast), ...werte(this.kr), ...mit, ...(name ? { du: name } : {}) });
         const marke = anSpieler ? { anSpieler } : undefined;
-        return wer === 'eule' ? buehne.sag(text, marke) : buehne.gastSagt(wer, text, bild, marke);
+        await (wer === 'eule' ? buehne.sag(text, marke) : buehne.gastSagt(wer, text, bild, marke));
+        if (wer !== S) merkeRede(this.rede, wer, text);
       },
     };
   }
@@ -56,7 +60,9 @@ export class Wegweiser {
     if (frueh) await morgen(r, kr, gedaechtnis(this.stand), this.zufall, { inhalt: this.inhalt, stand: this.stand, datum: this.tag?.datum, jetzt: this.jetzt, zufall: this.zufall });
     else {
       await this.b.schaue('eule', 'schild:picknick');
-      await r.sagt('eule', 'zurueck.1');
+      // Nur bei der ersten Rückkehr des Tages: Danach weiß jeder, wo er ist (N165).
+      if (!this.zurueck) await r.sagt('eule', 'zurueck.1');
+      this.zurueck = true;
       await schautAuf(r, kr);
     }
     this.steht = true;
