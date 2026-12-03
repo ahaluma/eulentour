@@ -94,7 +94,7 @@ E „Der Boden liegt voll. So können wir hier nicht spielen.“ S „Dann räum
 
 | Fassung | Wer | Satz | Antwort |
 | --- | --- | --- | --- |
-| Unter das Nest | E | „[Spielername], schiebst du die Kiste unter das Nest?“ | Der Spieler zieht die Kiste. Mögliche Plätze: auf dem Regal, unter dem Nest, neben der Luke. Sonst schiebt die Eule sie hin: „Das ist unter dem Nest.“ |
+| Unter das Nest | E | „[Spielername], schiebst du die Kiste unter das Nest?“ | Der Spieler zieht die Kiste. Mögliche Plätze: auf dem Regal, unter dem Nest, neben der Luke. Sonst schiebt die Eule sie hin: „Jetzt steht die Kiste unter dem Nest.“ |
 | Zwischen die Kisten | E | (zwei Kisten stehen schon im Regal) „[Spielername], stellst du die Kiste zwischen die beiden?“ | Der Spieler zieht die Kiste. Mögliche Plätze: zwischen den beiden, vor dem Regal, hinter dem Nest |
 | ohne Frage | E | „Die Kisten kommen ins Regal.“ | Eule und Spieler stellen sie hin |
 
@@ -159,7 +159,7 @@ Blau gehört dem Spieler, Rot der Eule, Gelb keinem. Der Spieler tippt auf den K
 
 | Wann | Wer | Satz |
 | --- | --- | --- |
-| Anfang | E | „Blau ist für dich. Rot ist für mich.“ „Wer zuerst fünf hat, gewinnt.“ |
+| Anfang | E | „Blau ist für dich. Rot ist für mich.“ „Wessen Dose zuerst fünf Kugeln hat, ist als Erstes fertig.“ |
 | | E | „[Spielername], drehst du am Knopf?“ |
 | Je Kugel | E | „Blau. Die ist für dich.“ / „Rot. Die ist für mich.“ / „Gelb. Die ist für keinen.“ |
 | Höchstens zweimal | E | „[Spielername], wie viele Kugeln brauchst du noch?“ Drei Zahlenkarten. Danach: „Zwei Plätze sind noch leer.“ |
@@ -221,7 +221,7 @@ Gewertet wird wie überall nur, was im Lernstand gerade offen oder gemeistert is
 ## 9. Entschieden am 2. Dezember
 
 1. **Wer ist dabei?** Nur der Spieler und die Eule. Die Spiele sind für zwei gedacht.
-2. **Gewinnen:** Nicht „Du hast gewonnen.“ Wenn der Spieler vorn liegt, sagt die Eule, was geschehen ist: „Du bist Erster geworden.“, „Du warst schneller da.“ Liegt die Eule vorn, freut sie sich leise und bleibt bodenständig: „Das war Zufall.“, „Ich hatte Glück.“, „Dieses Mal war ich schneller als du.“ Die Sätze in Abschnitt 6 und 7 gelten in diesem Sinn.
+2. **Gewinnen:** Nicht „Du hast gewonnen.“ Wenn der Spieler vorn liegt, sagt die Eule, was geschehen ist: „Deine Dose ist zuerst voll geworden.“, „Du warst schneller da.“ Liegt die Eule vorn, freut sie sich leise und bleibt bodenständig: „Das war Zufall.“, „Ich hatte Glück.“, „Dieses Mal war ich schneller als du.“ Die Sätze in Abschnitt 6 und 7 gelten in diesem Sinn.
 3. **Perlen:** Es heißt „Perlen verstecken“.
 4. **Zwei Besuche:** Ja, einmal erst aufräumen und dann spielen, einmal spielen und danach darüber reden.
 5. **Deko:** Was zu einem Eulenhaus passt, wählt Claude: eine Lichterkette, ein Bild vom Mond, ein Fernrohr am Fenster, Federn und Bücher im Regal.
@@ -235,4 +235,4 @@ Gewertet wird wie überall nur, was im Lernstand gerade offen oder gemeistert is
 - Hat der Spieler seine Perlen versteckt, tippt er nicht auf Weiter. Tippt er vier Sekunden lang keine Perle mehr an, dreht die Eule sich zurück.
 - Tippt der Spieler in einem Spiel 15 Sekunden lang nicht, zieht die Eule für ihn, damit das Spiel weitergeht.
 - Nach dem Memory liegen die Paare in zwei Reihen untereinander: „Oben liegen meine Paare. Unten liegen deine.“
-- Wer vorn liegt: „Deine Dose ist voll. Du bist Erster geworden.“, „Du warst schneller da.“, „Du hast mehr Paare gefunden.“ Liegt die Eule vorn: „Das war Zufall.“, „Ich hatte Glück.“, „Dieses Mal war ich schneller als du.“
+- Wer vorn liegt: „Deine Dose ist zuerst voll geworden.“, „Du warst schneller da.“, „Du hast mehr Paare gefunden.“ Liegt die Eule vorn: „Das war Zufall.“, „Ich hatte Glück.“, „Dieses Mal war ich schneller als du.“

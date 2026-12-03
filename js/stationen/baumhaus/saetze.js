@@ -13,13 +13,13 @@ export default gruppiere({
   // ---------- B1 Erst aufräumen. Teil 2: In die Kisten
   'r.voll': ['Der Boden liegt voll. So können wir hier nicht spielen.'], 'r.erst': ['Dann räumen wir erst auf.'],
   'r.jedes': ['Jedes Ding hat seine Kiste.'], 'r.raeumst': ['{du}Räumst du alles ein?'],
-  'r.falsch.0': ['Das ist eine Kugel. Sie gehört hierhin.'], 'r.falsch.1': ['Das ist eine Karte. Sie gehört hierhin.'], 'r.falsch.2': ['Das ist eine Perle. Sie gehört hierhin.'],
+  'r.falsch.0': ['Das ist eine Kugel. Sie gehört hierhin.', 'Halt, das ist doch eine Kugel. Die kommt hier hinein.'], 'r.falsch.1': ['Das ist eine Karte. Sie gehört hierhin.', 'Halt, das ist doch eine Karte. Die kommt hier hinein.'], 'r.falsch.2': ['Das ist eine Perle. Sie gehört hierhin.', 'Halt, das ist doch eine Perle. Die kommt hier hinein.'],
   'r.wasGehoert': ['{du}Was gehört in diese Kiste?'], 'r.hinein.0': ['In diese Kiste kommen die Kugeln.'], 'r.hinein.1': ['In diese Kiste kommen die Karten.'], 'r.hinein.2': ['In diese Kiste kommen die Perlen.'],
   'r.welche': ['{du}In welche Kiste gehört das?'], 'r.zu.0': ['Die Kugel kommt zu den Kugeln.'], 'r.ichKiste': ['Das kommt in diese Kiste.'], 'r.zu.1': ['Die Karte kommt zu den Karten.'], 'r.zu.2': ['Die Perle kommt zu den Perlen.'],
   'r.ohne1': ['Die Kugeln zu den Kugeln.'], 'r.ohne2': ['Die Karten zu den Karten.'], 'r.rest': ['Den Rest räumen wir zusammen ein.'],
   // Teil 3: Die Kisten an ihren Platz
-  'r.regal': ['Die Kisten kommen ins Regal.'], 'r.unter': ['{du}Schiebst du die Kiste unter das Nest?'], 'r.unterIst': ['Das ist unter dem Nest.'],
-  'r.zwischen': ['{du}Stellst du die Kiste zwischen die beiden?'], 'r.zwischenIst': ['Das ist zwischen den beiden Kisten.'],
+  'r.regal': ['Die Kisten kommen ins Regal.'], 'r.unter': ['{du}Schiebst du die Kiste unter das Nest?'], 'r.unterIst': ['Jetzt steht die Kiste unter dem Nest.'],
+  'r.zwischen': ['{du}Stellst du die Kiste zwischen die beiden?'], 'r.zwischenIst': ['Jetzt steht die Kiste zwischen den beiden anderen.'],
   // Teil 4: Eine Kugel fehlt
   'k.bahn': ['Wir prüfen, ob alle Kugeln da sind.'], 'k.alle': ['Jetzt sind alle Kugeln da.'], 'k.nichtVoll': ['Die Bahn ist noch nicht voll.'], 'k.fehlen': ['{du}Wie viele Kugeln fehlen?'],
   'k.leer1': ['Ein Platz ist leer.'], 'k.leer': ['{Z} Plätze sind leer.'], 'k.unterNest': ['Da liegt noch etwas unter dem Nest.'], 'k.voll': ['Jetzt ist die Bahn voll.'],
@@ -36,11 +36,11 @@ export default gruppiere({
   'ab.A1': ['Das war schön. Jetzt bin ich müde.'], 'ab.A2': ['Ich komme gern wieder.'], 'ab.A3': ['Schlaf gut. Bis morgen.'],
   'ab.B1': ['Es wird schon dunkel.'], 'ab.B2': ['Dann schlafen wir jetzt. Bis morgen.'],
   // ---------- Der Kugelautomat
-  'ku.an1': ['Blau ist für dich. Rot ist für mich.'], 'ku.an2': ['Wer zuerst {zahl} Kugeln hat, ist Erster.'], 'ku.dreh': ['{du}Drehst du am Knopf?'],
+  'ku.an1': ['Blau ist für dich. Rot ist für mich.'], 'ku.an2': ['Wessen Dose zuerst {zahl} Kugeln hat, ist als Erstes fertig.'], 'ku.dreh': ['{du}Drehst du am Knopf?'],
   'ku.blau': ['Blau. Die ist für dich.'], 'ku.rot': ['Rot. Die ist für mich.'], 'ku.gelb': ['Gelb. Die ist für keinen.'],
   'ku.noch': ['{du}Wie viele Kugeln brauchst du noch?'], 'ku.leer1': ['Ein Platz ist noch leer.'], 'ku.leer': ['{Z} Plätze sind noch leer.'],
   // Wer vorn liegt: Die Eule sagt, was geschehen ist. Liegt sie selbst vorn, freut sie sich leise.
-  'ku.kind': ['Deine Dose ist voll. Du bist Erster geworden.', 'Deine Dose ist voll. Du warst schneller da.'],
+  'ku.kind': ['Deine Dose ist zuerst voll geworden.', 'Deine Dose ist voll. Du warst schneller da.'],
   'ku.eule': ['Meine Dose ist voll. Das war Zufall.', 'Meine Dose ist voll. Ich hatte Glück.', 'Dieses Mal war ich schneller als du.'], 'ku.knapp': ['Das war knapp.'],
   // ---------- Memory. {deins} und {meins}: „ein Paar“, „zwei Paare“.
   'me.an': ['Wir suchen zwei gleiche Karten.'], 'me.fang': ['{du}Fängst du an?'], 'me.dein': ['Zwei gleiche. Das Paar gehört dir.'], 'me.mein': ['Zwei gleiche. Das Paar gehört mir.'],

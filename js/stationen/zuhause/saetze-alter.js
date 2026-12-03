@@ -2,7 +2,7 @@
 // Bitten und Fragen an das Kind fehlen hier mit Absicht: Sie sind in allen Gruppen wörtlich gleich.
 export const KLEIN = {
   'a.geordnet': ['Jetzt stimmt die Reihe.'], 'a.ballIst': ['Der Ball liegt unter dem Bett.'], 'a.teddyIst': ['Der Teddy sitzt zwischen den Kissen.'],
-  'a.falsch.0': ['Ein Auto. Es gehört hierhin.'], 'a.falsch.1': ['Ein Ball. Er gehört hierhin.'], 'a.falsch.2': ['Ein Kuscheltier. Es gehört hierhin.'],
+  'a.falsch.0': ['Ein Auto. Es gehört hierhin.', 'Das Auto kommt hier rein.'], 'a.falsch.1': ['Ein Ball. Er gehört hierhin.', 'Der Ball kommt hier rein.'], 'a.falsch.2': ['Ein Kuscheltier. Es gehört hierhin.', 'Das Kuscheltier kommt hier rein.'],
   'a.damit': ['Wir fangen damit an.'],
   'a.form.0': ['Das Loch ist rund. Der Klotz auch.'],
   'a.form.1': ['Drei Ecken. Das Dreieck passt.'],

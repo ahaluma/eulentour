@@ -72,7 +72,7 @@ test('Baumhaus: Jeder Satz hält die Regeln; der Name steht nur in Fragen; niema
     assert.doesNotMatch(s, LOB, k);
   }
   // Liegt der Spieler vorn, sagt die Eule, was geschehen ist. Liegt sie vorn, bleibt sie bescheiden.
-  assert.ok(saetze['ku.kind'].some((s) => s.includes('Erster geworden')) && saetze['ku.kind'].some((s) => s.includes('schneller da')));
+  assert.ok(saetze['ku.kind'].some((s) => s.includes('zuerst voll')) && saetze['ku.kind'].some((s) => s.includes('schneller da')));
   assert.ok(saetze['ku.eule'].some((s) => s.includes('Zufall')) && saetze['ku.eule'].some((s) => s.includes('Glück')));
 });
 
@@ -147,8 +147,8 @@ test('B1: Wer richtig einräumt, braucht keine Hilfe; die Kiste kommt unter das 
   let x = await besuch('B1', { saat: 2, kind: ['kisten', 'regal'], frage: { kisten: 'M1·Ma', regal: 'R1·Ma' }, antwort: recht, lage: { spiel: 'memory' } });
   assert.equal(x.t.kistenWie, 'selbst');
   assert.equal(x.t.regalWie, 'unter');
-  for (const s of ['Mia, räumst du alles ein?', 'Mia, schiebst du die Kiste unter das Nest?', 'Das ist unter dem Nest.', 'Heute nehmen wir die Karten.']) assert.ok(x.txt.includes(s), s);
-  assert.ok(!x.txt.some((s) => /gehört hierhin/.test(s)) && !x.txt.includes('Den Rest räumen wir zusammen ein.'));
+  for (const s of ['Mia, räumst du alles ein?', 'Mia, schiebst du die Kiste unter das Nest?', 'Jetzt steht die Kiste unter dem Nest.', 'Heute nehmen wir die Karten.']) assert.ok(x.txt.includes(s), s);
+  assert.ok(!x.txt.some((s) => /gehört hierhin|kommt hier (hin|r)ein/.test(s)) && !x.txt.includes('Den Rest räumen wir zusammen ein.'));
   assert.equal(x.b.rufe('packe').filter((a) => String(a[1]).startsWith('box:')).length, 9);
   // Unter dem Nest steht nie die Kiste des Spiels von heute.
   assert.equal(x.t.kisten.filter((d) => d.ort === 'platz:unter').length, 1);
@@ -156,9 +156,9 @@ test('B1: Wer richtig einräumt, braucht keine Hilfe; die Kiste kommt unter das 
   // Alles in die erste Kiste: Die Eule legt um, was nicht passt.
   const erste = (m, a) => (m === 'ziehe' ? { ding: a[0][0], ziel: a[1].at(-1), ort: null } : null);
   x = await besuch('B1', { saat: 3, kind: ['kisten', 'regal'], frage: { kisten: 'M1·Ma', regal: 'R2·Ma' }, antwort: erste, lage: { spiel: 'perlen' } });
-  assert.equal(x.txt.filter((s) => /gehört hierhin\.$/.test(s)).length, 6);
+  assert.equal(x.txt.filter((s) => /gehört hierhin\.$|kommt hier (hin|r)ein\.$/.test(s)).length, 6);
   assert.equal(x.t.regalWie, 'zwischen');
-  assert.ok(x.txt.includes('Mia, stellst du die Kiste zwischen die beiden?') && x.txt.includes('Das ist zwischen den beiden Kisten.'));
+  assert.ok(x.txt.includes('Mia, stellst du die Kiste zwischen die beiden?') && x.txt.includes('Jetzt steht die Kiste zwischen den beiden anderen.'));
   assert.equal(x.t.kisten[1].ort, 'fach:1');
   // Was gehört in diese Kiste? Der Spieler tippt ein Ding an.
   x = await besuch('B1', { saat: 4, kind: ['kisten'], frage: { kisten: 'M1·Er' }, antwort: (m, a, lage) => (m === 'tippe' ? a[0].find((d) => d.sorte === lage.t.zeigt) ?? null : null), lage: { spiel: 'memory' } });
@@ -168,7 +168,7 @@ test('B1: Wer richtig einräumt, braucht keine Hilfe; die Kiste kommt unter das 
 
 // ---------- Die Spiele
 
-test('Kugelautomat: Wer zuerst seine Dose voll hat, ist Erster; die Eule sagt es ohne „gewonnen“', async () => {
+test('Kugelautomat: Wer zuerst seine Dose voll hat, ist als Erstes fertig; die Eule sagt es ohne „gewonnen“', async () => {
   const enden = new Set();
   for (let saat = 1; saat <= 30; saat += 1) {
     const ziel = saat % 2 ? 5 : 10, x = await besuch('B1', { saat, antwort: (m, a) => (m === 'tippe' ? a[0][0] : m === 'karten' ? a[0][0] : null), lage: { spiel: 'kugeln', kistenWie: 'ohne', regalWie: 'ohne', fehlen: 0, ziel } });
@@ -177,12 +177,12 @@ test('Kugelautomat: Wer zuerst seine Dose voll hat, ist Erster; die Eule sagt es
     const blau = x.txt.filter((s) => s === 'Blau. Die ist für dich.').length, rot = x.txt.filter((s) => s === 'Rot. Die ist für mich.').length;
     assert.equal(Math.max(blau, rot), ziel, `Saat ${saat}`);
     assert.equal(x.t.ausgang, blau === ziel ? 'kind' : 'eule');
-    const ende = x.txt.find((s) => /Erster geworden|schneller da|Zufall|Glück|schneller als du/.test(s));
+    const ende = x.txt.find((s) => /zuerst voll|schneller da|Zufall|Glück|schneller als du/.test(s));
     assert.ok(ende, `Saat ${saat}`);
-    assert.equal(/Erster geworden|schneller da/.test(ende), blau === ziel);
+    assert.equal(/zuerst voll|schneller da/.test(ende), blau === ziel);
     enden.add(ende);
     assert.ok(x.txt.filter((s) => s === 'Mia, wie viele Kugeln brauchst du noch?').length <= 2);
-    assert.ok(x.txt.includes('Mia, drehst du am Knopf?') && x.txt.includes(`Wer zuerst ${ziel === 5 ? 'fünf' : 'zehn'} Kugeln hat, ist Erster.`));
+    assert.ok(x.txt.includes('Mia, drehst du am Knopf?') && x.txt.includes(`Wessen Dose zuerst ${ziel === 5 ? 'fünf' : 'zehn'} Kugeln hat, ist als Erstes fertig.`));
     // Wer leicht vorn lag, spielt beim nächsten Mal schwer.
     assert.equal(x.stand.profil.baumhaus.ziel, x.t.ausgang === 'kind' ? 10 : 5);
   }
