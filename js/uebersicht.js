@@ -61,6 +61,9 @@ export const IN_ALLTAGSSPRACHE = {
   E11: 'liest volle Stunden auf der Uhr',
   E12: 'führt und liest eine Strichliste',
   E13: 'weiß, was sicher, möglich oder unmöglich ist',
+  E14: 'sieht gleich große Gruppen und weiß, wie viele es zusammen sind',
+  E15: 'teilt eine Menge in gleich große Gruppen auf',
+  E16: 'weiß, ob beim Aufteilen etwas übrig bleibt',
 };
 
 const satz = (id, raum) => `${IN_ALLTAGSSPRACHE[id]}${raum ? ` (bis ${raum})` : ''}`;

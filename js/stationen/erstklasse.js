@@ -147,15 +147,23 @@ export function plaetze(seite, n, { paare = true } = {}) {
 // vor: Schlüssel des Satzes davor, nach: danach }. Spielt nur, wenn der Spieler heute E5 oder E6 hier hat.
 export async function zweiSeiten(k, z) {
   const p5 = rolle(k, z.e5);
-  if (!p5 && !rolle(k, z.e6)) return false;
+  if (!hatZweiSeiten(k, z)) return false;
   if (z.vor) await sagt(k, 'eule', z.vor);
   if (p5) await E5[p5](k, z);
   const p6 = rolle(k, z.e6);
   if (p6) await E6[p6](k, z);
+  // Gruppen, Aufteilen, Rest (E14 bis E16): jede nur, solange noch eine Frage frei ist.
+  for (const [e, szenen] of [[z.e14, E14], [z.e15, E15], [z.e16, E16]]) {
+    const p = e && rolle(k, e);
+    if (p) await szenen[p](k, z, e);
+  }
   if (z.nach) await sagt(k, 'G', z.nach);
   await schautAuf(k);
   return true;
 }
+
+// Spielt die Szene mit zwei Seiten heute? Ja, wenn der Spieler hier eine ihrer Fähigkeiten hat.
+export const hatZweiSeiten = (k, z) => [z.e5, z.e6, z.e14, z.e15, z.e16].some((e) => e && rolle(k, e));
 
 // Dinge kommen an ihre Plätze, alle zugleich. orte: Liste von Orten. Liefert die Dinge.
 async function kommen(k, z, orte) {
@@ -249,3 +257,159 @@ async function paareFrage(k, z, p, geordnet) {
   await frage(k, { fragt: 'eule', satz: 'ek.woAllein', antwort: { art: 'tippen', ziele: [seite(0), seite(1)], richtig: allein }, zaehlt: wertung(k, z.e6, p, n[allein]), passt: zeig });
   await gehen(k, z, dinge.flat());
 }
+
+// ---------- Gruppen, Aufteilen, Rest (E14 bis E16)
+// Gleich große Gruppen liegen nebeneinander zwischen den zwei Seiten. Kein „mal“ und kein „geteilt“: Die Eule
+// sagt „immer drei“, „Gruppen“ und „übrig“ und zählt in Schritten (zwei, vier, sechs).
+
+// Die Mitten von g Gruppen: zwei auf den Seiten, drei mit einer dazwischen. Rein.
+export function gruppenMitten(z, g) {
+  const [l, r] = z.seiten;
+  return Array.from({ length: g }, (_, i) => ({ x: l.x + ((r.x - l.x) * i) / (g - 1), y: l.y, dx: l.dx, dy: l.dy }));
+}
+// Plätze für g Gruppen zu m, dazu ein Rest rechts neben der letzten Seite. Rein.
+export function gruppenPlaetze(z, g, m, rest = 0) {
+  const r = z.seiten[1], orte = gruppenMitten(z, g).flatMap((mitte) => plaetze(mitte, m));
+  for (let i = 0; i < rest; i += 1) orte.push({ x: r.x + r.rx * 0.9, y: r.y + (i - (rest - 1) / 2) * r.dy });
+  return orte;
+}
+// Wie viele Gruppen zu wie vielen: zwei oder drei Gruppen zu zwei bis vier. Rein.
+export function gruppenZahl(zufall, { m = null } = {}) {
+  const g = 2 + Math.floor(zufall() * 2);
+  return { g, m: m ?? 2 + Math.floor(zufall() * 3) };
+}
+const durcheinander = (z, n) => plaetze({ x: (z.seiten[0].x + z.seiten[1].x) / 2, y: z.seiten[0].y, dx: z.seiten[0].dx, dy: z.seiten[0].dy }, n, { paare: false });
+const ordneGruppen = (k, z, dinge, g, m, rest = 0) => { const o = gruppenPlaetze(z, g, m, rest); return Promise.all(dinge.map((d, i) => k.b.schiebe(d, o[i], { ms: 800 }))); };
+// Die Eule tippt jede Gruppe an und zählt in Schritten: zwei, vier, sechs.
+async function zaehleGruppen(k, dinge, g, m) {
+  for (let i = 0; i < g; i += 1) { await k.b.zeigeTipp(dinge[i * m + m - 1], 300); await sagt(k, 'eule', 'ek.zahl', { Z: Z((i + 1) * m) }); }
+}
+// Die Eule tippt jede Gruppe an und zählt sie: eins, zwei, drei.
+async function zaehleGruppenAb(k, dinge, g, m) {
+  for (let i = 0; i < g; i += 1) { await k.b.zeigeTipp(dinge[i * m + m - 1], 300); await sagt(k, 'eule', 'ek.zahl', { Z: Z(i + 1) }); }
+}
+const gruppenSind = (k, g, m) => sagt(k, 'eule', 'ek.gr.sind', { A: Z(g), b: zw(m), c: zw(g * m) });
+
+const E14 = {
+  // Gleich große Gruppen liegen da: Wie viele sind es zusammen?
+  async Er(k, z, e) {
+    const { g, m } = gruppenZahl(k.zufall), n = g * m, dinge = await kommen(k, z, gruppenPlaetze(z, g, m));
+    await alleSchauen(k, dinge[0]);
+    await sagt(k, 'eule', 'ek.gr.immer', { a: zw(m) });
+    await frage(k, {
+      fragt: 'eule', satz: 'ek.zusammen', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 2, max: 20 }), richtig: n, zaehlen: dinge },
+      zaehlt: wertung(k, e, 'Er', n), passt: () => gruppenSind(k, g, m), zeige: async () => { await zaehleGruppen(k, dinge, g, m); await gruppenSind(k, g, m); },
+    });
+    await gehen(k, z, dinge);
+  },
+  // Die Gruppen kommen erst: Wie viele werden es zusammen sein?
+  async Vo(k, z, e) {
+    const { g, m } = gruppenZahl(k.zufall), n = g * m;
+    await sagt(k, 'eule', 'ek.gr.kommen', { a: zw(g) });
+    await sagt(k, 'eule', 'ek.gr.inJeder', { b: zw(m) });
+    await frage(k, { fragt: 'eule', satz: 'ek.gr.dann', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 2, max: 20 }), richtig: n }, zaehlt: wertung(k, e, 'Vo', n) });
+    const dinge = await kommen(k, z, gruppenPlaetze(z, g, m));
+    await alleSchauen(k, dinge[0]);
+    await zaehleGruppen(k, dinge, g, m);
+    await gruppenSind(k, g, m);
+    await gehen(k, z, dinge);
+  },
+  // Jemand sagt, wie viele es zusammen sind, und irrt sich manchmal.
+  async Pr(k, z, e) {
+    const { g, m } = gruppenZahl(k.zufall), n = g * m, behauptet = behauptung(n, k.zufall, { min: 2 });
+    const dinge = await kommen(k, z, gruppenPlaetze(z, g, m));
+    await alleSchauen(k, dinge[0]);
+    await sagt(k, 'eule', 'ek.gr.immer', { a: zw(m) });
+    await sagt(k, gastOder(k), 'ek.gr.meint', { a: zw(behauptet) });
+    const zeig = async () => { await zaehleGruppen(k, dinge, g, m); await gruppenSind(k, g, m); };
+    await frage(k, { fragt: 'eule', satz: 'ek.stimmt', antwort: { art: 'daumen', richtig: behauptet === n }, zaehlt: wertung(k, e, 'Pr', n), passt: behauptet === n ? null : zeig, zeige: zeig });
+    await gehen(k, z, dinge);
+  },
+};
+
+const E15 = {
+  // Schon in Gruppen geordnet: Wie viele Gruppen sind das?
+  async Er(k, z, e) {
+    const { g, m } = gruppenZahl(k.zufall), dinge = await kommen(k, z, gruppenPlaetze(z, g, m));
+    await alleSchauen(k, dinge[0]);
+    await sagt(k, 'eule', 'ek.gr.immer', { a: zw(m) });
+    const sind = () => sagt(k, 'eule', 'ek.au.gruppen', { a: zw(g) });
+    await frage(k, {
+      fragt: 'eule', satz: 'ek.au.sindGruppen', antwort: { art: 'karten', karten: dreiKarten(g, k.zufall, { min: 1, max: 6 }), richtig: g },
+      zaehlt: wertung(k, e, 'Er', g * m), passt: sind, zeige: async () => { await zaehleGruppenAb(k, dinge, g, m); await sind(); },
+    });
+    await gehen(k, z, dinge);
+  },
+  // Durcheinander: Wie viele Gruppen werden es? Danach ordnen sie sich.
+  async Vo(k, z, e) {
+    const { g, m } = gruppenZahl(k.zufall), n = g * m, dinge = await kommen(k, z, durcheinander(z, n));
+    await alleSchauen(k, dinge[0]);
+    await sagt(k, 'eule', 'ek.au.hier', { a: zw(n) });
+    await sagt(k, 'eule', 'ek.au.sollen', { b: zw(m) });
+    await frage(k, { fragt: 'eule', satz: 'ek.au.werden', antwort: { art: 'karten', karten: dreiKarten(g, k.zufall, { min: 1, max: 6 }), richtig: g }, zaehlt: wertung(k, e, 'Vo', n) });
+    await ordneGruppen(k, z, dinge, g, m);
+    await zaehleGruppenAb(k, dinge, g, m);
+    await sagt(k, 'eule', 'ek.au.gruppen', { a: zw(g) });
+    await gehen(k, z, dinge);
+  },
+  // Durcheinander, jemand sagt, wie viele Gruppen es werden.
+  async Pr(k, z, e) {
+    const { g, m } = gruppenZahl(k.zufall), n = g * m, behauptet = behauptung(g, k.zufall, { min: 1, max: 6 });
+    const dinge = await kommen(k, z, durcheinander(z, n));
+    await alleSchauen(k, dinge[0]);
+    await sagt(k, 'eule', 'ek.au.hier', { a: zw(n) });
+    await sagt(k, 'eule', 'ek.au.sollen', { b: zw(m) });
+    await sagt(k, gastOder(k), 'ek.au.meint', { a: zw(behauptet) });
+    const zeig = async () => { await ordneGruppen(k, z, dinge, g, m); await zaehleGruppenAb(k, dinge, g, m); await sagt(k, 'eule', 'ek.au.gruppen', { a: zw(g) }); };
+    await frage(k, { fragt: 'eule', satz: 'ek.stimmt', antwort: { art: 'daumen', richtig: behauptet === g }, zaehlt: wertung(k, e, 'Pr', n), passt: zeig, zeige: zeig });
+    await gehen(k, z, dinge);
+  },
+};
+
+// Immer drei sollen zusammen. g Gruppen und ein Rest r. Rein.
+export function restZahl(zufall, { ohne = false } = {}) {
+  const g = 2 + Math.floor(zufall() * 2), r = ohne ? Math.floor(zufall() * 3) : 1 + Math.floor(zufall() * 2);
+  return { g, m: 3, r, n: 3 * g + r };
+}
+const sagRest = (k, r) => (r === 0 ? sagt(k, 'eule', 'ek.re.keine') : r === 1 ? sagt(k, 'eule', 'ek.re.eine') : sagt(k, 'eule', 'ek.re.mehr', { A: Z(r) }));
+// Die Dinge ordnen sich zu dritt, der Rest bleibt abseits und wird gezeigt.
+async function zeigeRest(k, z, dinge, { g, m, r }, ordnen = true) {
+  if (ordnen) await ordneGruppen(k, z, dinge, g, m, r);
+  for (const d of dinge.slice(g * m)) await k.b.zeigeTipp(d, 500);
+  await sagRest(k, r);
+}
+
+const E16 = {
+  // Zu dritt geordnet, ein Rest liegt abseits: Wie viele bleiben übrig?
+  async Er(k, z, e) {
+    const x = restZahl(k.zufall), dinge = await kommen(k, z, gruppenPlaetze(z, x.g, x.m, x.r));
+    await alleSchauen(k, dinge[0]);
+    await sagt(k, 'eule', 'ek.gr.immer', { a: zw(3) });
+    await frage(k, {
+      fragt: 'eule', satz: 'ek.re.wieviele', antwort: { art: 'karten', karten: [1, 2, 3], richtig: x.r },
+      zaehlt: wertung(k, e, 'Er', x.n), passt: () => sagRest(k, x.r), zeige: () => zeigeRest(k, z, dinge, x, false),
+    });
+    await gehen(k, z, dinge);
+  },
+  // Durcheinander: Wie viele bleiben übrig, wenn immer drei zusammen sollen?
+  async Vo(k, z, e) {
+    const x = restZahl(k.zufall), dinge = await kommen(k, z, durcheinander(z, x.n));
+    await alleSchauen(k, dinge[0]);
+    await sagt(k, 'eule', 'ek.au.hier', { a: zw(x.n) });
+    await sagt(k, 'eule', 'ek.au.sollen', { b: zw(3) });
+    await frage(k, { fragt: 'eule', satz: 'ek.re.wieviele', antwort: { art: 'karten', karten: [1, 2, 3], richtig: x.r }, zaehlt: wertung(k, e, 'Vo', x.n) });
+    await zeigeRest(k, z, dinge, x);
+    await gehen(k, z, dinge);
+  },
+  // Durcheinander, jemand sagt, ob eine übrig bleibt oder keine.
+  async Pr(k, z, e) {
+    const x = restZahl(k.zufall, { ohne: true }), sagtKeine = k.zufall() < 0.5, richtig = sagtKeine ? x.r === 0 : x.r === 1;
+    const dinge = await kommen(k, z, durcheinander(z, x.n));
+    await alleSchauen(k, dinge[0]);
+    await sagt(k, 'eule', 'ek.au.sollen', { b: zw(3) });
+    await sagt(k, gastOder(k), sagtKeine ? 'ek.re.meintKeine' : 'ek.re.meintEine');
+    const zeig = () => zeigeRest(k, z, dinge, x);
+    await frage(k, { fragt: 'eule', satz: 'ek.stimmt', antwort: { art: 'daumen', richtig }, zaehlt: wertung(k, e, 'Pr', x.n), passt: zeig, zeige: zeig });
+    await gehen(k, z, dinge);
+  },
+};

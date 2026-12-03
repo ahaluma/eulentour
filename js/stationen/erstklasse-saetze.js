@@ -40,6 +40,15 @@ export default {
   'ek.beiGeht': ['Bei {a} hat jede eine Partnerin.'],
   'ek.beiAllein': ['Bei {a} bleibt eine allein.'],
   // Wo die Szenen mit zwei Seiten spielen
+  // Gruppen, Aufteilen, Rest (E14 bis E16). Kein „mal“ und kein „geteilt“: nur „immer“, „Gruppe“, „übrig“.
+  'ek.gr.immer': ['Immer {a} sind zusammen.'], 'ek.gr.sind': ['{A} Gruppen, immer {b}. Zusammen sind es {c}.'],
+  'ek.gr.kommen': ['Gleich kommen {a} Gruppen.'], 'ek.gr.inJeder': ['In jeder Gruppe sind {b}.'], 'ek.gr.dann': ['{name}, wie viele sind es dann zusammen?'],
+  'ek.gr.meint': ['Das sind zusammen {a}.'],
+  'ek.au.hier': ['Hier sind {a}.'], 'ek.au.sollen': ['Immer {b} sollen zusammen.'], 'ek.au.werden': ['{name}, wie viele Gruppen werden es?'],
+  'ek.au.sindGruppen': ['{name}, wie viele Gruppen sind das?'], 'ek.au.gruppen': ['Das sind {a} Gruppen.'], 'ek.au.meint': ['Das werden {a} Gruppen.'],
+  'ek.re.wieviele': ['{name}, wie viele bleiben übrig?'],
+  'ek.re.eine': ['Eine bleibt übrig.'], 'ek.re.mehr': ['{A} bleiben übrig.'], 'ek.re.keine': ['Keine bleibt übrig.'],
+  'ek.re.meintKeine': ['Da bleibt keine übrig.'], 'ek.re.meintEine': ['Da bleibt eine übrig.'],
   'ek.teich.vor': ['Schaut, da kommen noch mehr Enten.', 'Da landen noch mehr Enten.'],
   'ek.teich.nach': ['Jetzt fliegen sie weiter.'],
   'ek.eis.vor': ['Der Eismann hat noch Kugeln übrig.'],

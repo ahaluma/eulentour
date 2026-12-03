@@ -1,6 +1,6 @@
 # Plus und Minus ohne Zeichen
 
-**Stand: 3. Dezember 2026. Die Person hat den Vorschlag freigegeben („Ja“). Teil 1 und 2 sind gebaut, Teil 3 ist geplant.**
+**Stand: 3. Dezember 2026. Die Person hat den Vorschlag freigegeben („Ja“). Alle drei Teile sind gebaut.**
 
 ## Was schon da war
 
@@ -52,14 +52,29 @@ Schritt `H3.zerlegen`, zweite Fassung für **Zerlegen · Vorhersagen** (je zur H
 > Eule: „Ich nehme zwei aus diesem Karton.“ „Und drei aus dem anderen.“ „Mia, wie viele Eier sind es dann zusammen?“
 > Dann holt sie die Eier: „Zwei und drei sind zusammen fünf.“ „Wieder gleich viele. Egal, womit wir anfangen.“
 
-## Teil 3: Gruppen, Aufteilen und Rest (geplant)
+## Teil 3: Gruppen, Aufteilen und Rest (gebaut)
 
-Das sind neue Fähigkeiten der ersten Klasse, weil sie über den Kindergarten hinausgehen. Sie schalten sich wie E1 bis E13 nur über ihre Vorstufen frei.
+Drei neue Fähigkeiten der ersten Klasse, weil sie über den Kindergarten hinausgehen. Sie schalten sich wie E1 bis E13 nur über ihre Vorstufen frei. Sie spielen dort, wo schon Verdoppeln und Paare (E5, E6) spielen: am **Teich**, wenn noch eine Schar Enten landet, und am **Eiswagen**, wenn der Eismann Kugeln übrig hat. So bleibt es bei einer Szene mit Dingen auf zwei Seiten, und die Gruppen liegen zwischen den Seiten nebeneinander. Küche und Picknick aus dem ersten Vorschlag habe ich dafür nicht genommen, weil es dort keine Szene gibt, in der Dinge in Gruppen kommen und gehen.
 
-| Neu | Fähigkeit | Vorstufen | Wo |
+| Neu | Fähigkeit | Vorstufen | Schritte |
 |---|---|---|---|
-| E14 | **Gleich große Gruppen:** Jeder bekommt zwei (oder drei). Wie viele brauchen wir? | Z12, E4 | Küche beim Tischdecken (zwei Löffel je Platz), Teich (drei Brotstücke je Ente) |
-| E15 | **In Gruppen aufteilen:** Immer zwei in eine Waffel. Wie viele Waffeln werden voll? | Z12, E5 | Eiswagen (Kugeln), Picknick (Kekse in Tüten) |
-| E16 | **Rest beim Verteilen:** Sieben Kekse für drei. Bleibt etwas übrig? | Z12, E6 | Picknick, Eiswagen |
+| E14 | **Gleich große Gruppen** | E5 | `T1.gruppen`, `S2.gruppen` |
+| E15 | **In Gruppen aufteilen** | E14 | `T1.aufteilen`, `S2.aufteilen` |
+| E16 | **Rest beim Aufteilen** | E15, E6 | `T1.rest`, `S2.rest` |
 
-Die Sätze bleiben wie im Kern: „jeder“, „gleich viele“, „bleibt übrig“. Kein Mal- oder Geteiltzeichen, kein „mal“.
+Es gibt zwei oder drei Gruppen zu zwei bis vier, beim Rest immer zu dritt mit einem Rest von eins oder zwei (beim Prüfen auch keinem). Kein „mal“, kein „geteilt“.
+
+**E14 Gleich große Gruppen**
+- Erkennen: Gruppen liegen da. Eule: „Immer drei sind zusammen.“ „Mia, wie viele sind es zusammen?“ Dann: „Zwei Gruppen, immer drei. Zusammen sind es sechs.“ Passt es nicht, zählt sie in Schritten: „Drei. Sechs.“
+- Vorhersagen: „Gleich kommen drei Gruppen.“ „In jeder Gruppe sind zwei.“ „Mia, wie viele sind es dann zusammen?“ Dann kommen sie, und die Eule zählt in Schritten.
+- Prüfen: Der Gast sagt „Das sind zusammen sieben.“ „Mia, stimmt das?“
+
+**E15 In Gruppen aufteilen**
+- Erkennen: Schon geordnet. „Immer zwei sind zusammen.“ „Mia, wie viele Gruppen sind das?“ „Das sind vier Gruppen.“
+- Vorhersagen: Durcheinander. „Hier sind acht.“ „Immer zwei sollen zusammen.“ „Mia, wie viele Gruppen werden es?“ Dann ordnen sie sich, und die Eule zählt die Gruppen.
+- Prüfen: Der Gast sagt „Das werden drei Gruppen.“ „Mia, stimmt das?“ Dann ordnen sie sich.
+
+**E16 Rest beim Aufteilen**
+- Erkennen: Zu dritt geordnet, ein Rest liegt rechts daneben. „Mia, wie viele bleiben übrig?“
+- Vorhersagen: Durcheinander. „Hier sind acht.“ „Immer drei sollen zusammen.“ „Mia, wie viele bleiben übrig?“ Dann ordnen sie sich: „Zwei bleiben übrig.“
+- Prüfen: Der Gast sagt „Da bleibt keine übrig.“ oder „Da bleibt eine übrig.“ „Mia, stimmt das?“ Dann ordnen sie sich, und die Eule zeigt den Rest.

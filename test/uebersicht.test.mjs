@@ -56,5 +56,5 @@ test('Wer alles kann, sieht alles unter „kann“ und keine Prozente oder Noten
   const u = uebersicht(inhalt, stand);
   assert.doesNotMatch(JSON.stringify(u) + lernstandHtml(inhalt, stand, 'Mia'), /%|Note|Punkte/);
   assert.equal(alle(u).reduce((n, b) => n + b.kann.length, 0), Object.keys(inhalt.faehigkeit).length);
-  assert.equal(u.erstklasse.kann.length, 13);
+  assert.equal(u.erstklasse.kann.length, 16);
 });
