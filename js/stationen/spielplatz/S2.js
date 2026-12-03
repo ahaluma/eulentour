@@ -14,14 +14,18 @@ import saetze from './saetze.js';
 import { gruessen } from '../../skript/gruss.js';
 import { zweiSeiten, rolle } from '../erstklasse.js';
 import { geld, glas } from '../erstklasse-alltag.js';
-import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, kinderFuer, stelle, sagWeiter, geheWeg, gleichzeitig, alleGehen } from './szene.js';
+import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, kinderFuer, stelle, sagWeiter, geheWeg, gleichzeitig, alleGehen, mische } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S2;
 export const SKRIPT = { id: 'S2', ersetzt: [], lagen: {}, saetze: {} };
 export const FASSUNGEN = { ankommen: 'AB', weiter: 'AB' };
 // Was beim Warten und was beim Bestellen gefragt werden kann.
 export const WARTEN = ['nummer', 'dran', 'stelle', 'ohne'];
-export const BESTELLEN = ['waffel', 'verteilen', 'vorhersagen', 'stapel', 'mehr', 'ohne'];
+export const BESTELLEN = ['waffel', 'verteilen', 'vorhersagen', 'stapel', 'muster', 'mehr', 'ohne'];
+// Muster in der Theke (M4, M5): weiter, Lücke, vertauscht. Die Kerne sind länger als AB.
+export const MUSTER = ['weiter', 'luecke', 'falsch'];
+const MUSTER_P = { 'M5·Er': 'weiter', 'M4·Ma': 'luecke', 'M4·Er': 'falsch' };
+const KERNE = [[0, 0, 1], [0, 1, 1], [0, 1, 2]];
 // Unterschied: Der Spieler hat mehr Kugeln als der Gast (ohne Gast: als die Eule). Wie viele mehr?
 export const MEHR = ['erkennen', 'vorhersagen', 'pruefen', 'machen'];
 const MEHR_P = { erkennen: 'Er', vorhersagen: 'Vo', pruefen: 'Pr', machen: 'Ma' };
@@ -184,6 +188,71 @@ const BESTELLE = {
       fragt: 'eule', satz: 'e.naechste', antwort: { art: 'tippen', ziele: [t.sorten[a], t.sorten[c]], richtig: t.sorten[a] }, zaehlt: zaehltFuer(k, 'S2.stapel', 2), passt: legt,
       zeige: async () => { await sagt(k, 'eule', 'e.muster', { A: SORTEN[a], a: SORTEN[a], b: SORTEN[c] }); await legt(); },
     });
+    t.theke = reihe;
+    await reihum(k, t, 1);
+  },
+  // Der Verkäufer legt sieben Kugeln in einer langen Reihe vorn in die Theke, in einem Muster mit drei Stücken.
+  // weiter: Sechs liegen, welche kommt als siebte? luecke: Eine fehlt, der Spieler zieht die passende hinein.
+  // falsch: Eine ist vertauscht, der Spieler tippt sie an. Danach gibt es für jeden eine Kugel.
+  async muster(k, t) {
+    const { b } = k, V = t.V, wie = t.musterWie, farben = mische([0, 1, 2], k.zufall);
+    const kern = KERNE[Math.floor(k.zufall() * (wie === 'weiter' ? 3 : KERNE.length))].map((x) => farben[x]), N = 7;
+    const soll = Array.from({ length: N }, (_, j) => kern[j % 3]), reihe = [];
+    const stelle = wie === 'weiter' ? 6 : 3 + Math.floor(k.zufall() * 3), anders = [0, 1, 2].filter((x) => x !== soll[stelle]);
+    const falsch = wie === 'falsch' ? anders[Math.floor(k.zufall() * anders.length)] : null;
+    t.muster = { kern, soll, stelle, falsch };
+    const lege = async (j, sorte) => { reihe[j] = await b.hole('kugel', `muster:${j}`, { i: sorte, s: 0.9 }); };
+    await sagt(k, V, 'e.reihe');
+    for (let j = 0; j < N; j += 1) if (j !== stelle || wie === 'falsch') await lege(j, j === stelle ? falsch : soll[j]);
+    // So klingt das Muster: Der Verkäufer zeigt die ersten sechs Plätze und sagt den Kern zweimal, dann die gesuchte Kugel.
+    const sprich = async () => {
+      for (let j = 0; j < 6; j += 1) await b.zeigeTipp(`muster:${j}`, 220);
+      await sagt(k, V, 'e.kernZwei', { a: SORTEN[kern[0]], b: SORTEN[kern[1]], c: SORTEN[kern[2]] });
+      await sagt(k, V, { weiter: 'e.dannKommt', luecke: 'e.inDieLuecke', falsch: 'e.hierhin' }[wie], { Sorte: SORTEN[soll[stelle]] });
+    };
+    await alleSchauen(k, 'theke:3');
+    const zaehlt = zaehltFuer(k, 'S2.muster', 2, ([f, q]) => MUSTER_P[`${f}·${q}`] === wie);
+    if (wie === 'weiter') {
+      await b.zeigeTipp('muster:6', 600);
+      await frage(k, {
+        fragt: 'eule', satz: 'e.naechste', antwort: { art: 'tippen', ziele: [...t.sorten], richtig: t.sorten[soll[6]] }, zaehlt,
+        passt: () => lege(6, soll[6]), zeige: async () => { await sprich(); await lege(6, soll[6]); },
+      });
+    } else if (wie === 'falsch') {
+      await sagt(k, 'G', 'e.stimmtNicht', {}, null);
+      const zeig = async () => { await b.zeigeTipp(reihe[stelle], 600); await sagt(k, V, 'e.vertan'); };
+      await frage(k, { fragt: 'eule', satz: 'e.wo', antwort: { art: 'tippen', ziele: [...reihe], richtig: reihe[stelle] }, zaehlt, passt: zeig, zeige: async () => { await sprich(); await zeig(); } });
+      await b.packe(reihe[stelle], 'hinter', { ms: 250 });
+      await lege(stelle, soll[stelle]);
+    } else {
+      // Drei Kugeln liegen auf den Bechern bereit, eine von jeder Sorte. Der Spieler zieht eine in die Lücke.
+      await sagt(k, V, 'e.luecke');
+      const bereit = [];
+      for (let x = 0; x < 3; x += 1) bereit.push(await b.hole('kugel', `sorte:${x}`, { i: x }));
+      await b.zeigeTipp(`muster:${stelle}`, 600);
+      await b.schaue('eule', S);
+      await sagt(k, 'eule', 'e.legstDu');
+      t.gefragt += 1;
+      const w = await b.ziehe([...bereit], [`muster:${stelle}`], { ms: 12000 });
+      await b.raeumeAntworten();
+      const ding = w?.ziel === `muster:${stelle}` && bereit.includes(w.ding) ? w.ding : null;
+      if (ding) { k.tag.ohneAntwort = 0; werteAntwort(k, zaehlt, ding === bereit[soll[stelle]]); } else k.tag.ohneAntwort = (k.tag.ohneAntwort ?? 0) + 1;
+      if (ding === bereit[soll[stelle]]) {
+        await b.packe(ding, `muster:${stelle}`, { ms: 200 });
+        reihe[stelle] = ding;
+        bereit.splice(bereit.indexOf(ding), 1);
+        await sagt(k, V, 'e.passt');
+      } else {
+        // Passt sie nicht, legt der Verkäufer sie zurück, spricht das Muster und nimmt die richtige.
+        if (ding) { await b.packe(ding, `muster:${stelle}`, { ms: 200 }); await b.pause(400); await b.packe(ding, `sorte:${bereit.indexOf(ding)}`, { ms: 250 }); }
+        await sprich();
+        const recht = bereit[soll[stelle]];
+        await b.packe(recht, `muster:${stelle}`, { ms: 300 });
+        reihe[stelle] = recht;
+        bereit.splice(bereit.indexOf(recht), 1);
+      }
+      await gleichzeitig(k, bereit, (d) => b.packe(d, 'hinter', { ms: 200 }), 60);
+    }
     t.theke = reihe;
     await reihum(k, t, 1);
   },
@@ -351,10 +420,11 @@ export default {
     // Beim Warten und beim Bestellen je eine Frage: was dem Spieler heute gehört, sonst die Nummer und nichts.
     const warte = zettel === 'An' ? 'dran' : zettel ? 'nummer' : t.kind.has('S2.wievielte') ? 'stelle' : 'nummer';
     const mehr = t.kind.get('S2.mehr')?.perspektive, mehrWie = lage.mehrWie ?? MEHR.find((w) => MEHR_P[w] === mehr) ?? 'erkennen';
-    const bestelle = mehr ? 'mehr' : kugeln === 'Ma' ? 'verteilen' : kugeln ? 'vorhersagen' : t.kind.has('S2.waffel') ? 'waffel' : t.kind.has('S2.stapel') ? 'stapel' : 'ohne';
+    const muster = t.kind.get('S2.muster'), musterWie = lage.musterWie ?? (muster ? MUSTER_P[muster.frage] : null) ?? 'weiter';
+    const bestelle = mehr ? 'mehr' : kugeln === 'Ma' ? 'verteilen' : kugeln ? 'vorhersagen' : muster ? 'muster' : t.kind.has('S2.waffel') ? 'waffel' : t.kind.has('S2.stapel') ? 'stapel' : 'ohne';
     const nr = 1 + Math.floor(zufall() * 2);
     Object.assign(t, {
-      V, kinder: kinderFuer(t.gast, 3, zufall).filter((x) => x !== V).slice(0, 2), reihe: [], warten: lage.warten ?? warte, bestellen: lage.bestellen ?? bestelle, mehrWie: mehrWie === 'pruefen' && !t.gast ? 'erkennen' : mehrWie,
+      V, musterWie, kinder: kinderFuer(t.gast, 3, zufall).filter((x) => x !== V).slice(0, 2), reihe: [], warten: lage.warten ?? warte, bestellen: lage.bestellen ?? bestelle, mehrWie: mehrWie === 'pruefen' && !t.gast ? 'erkennen' : mehrWie,
       nr, unsere: nr + 2, sorte: Math.floor(zufall() * 3), esser: [...t.da.slice(1).reverse(), 'eule'], waffeln: [], kugeln: [], sorten: [], theke: [],
       wagen: null, tafel: null, zettel: null, gegessen: false, fort: false,
     });

@@ -93,7 +93,7 @@ export function ort(o, b) {
 // Am Eiswagen:
 //   'wagen', 'wagen:aus'  der Wagen, und rechts außerhalb   'hinter', 'hinter:aus'  der Verkäufer hinter der Theke
 //   'schlange:1'  ein Platz in der Reihe   'sorte:1'  ein Becher in der Theke   'halter:2'  eine Waffel im Halter
-//   'theke:3'  eine Kugel vorn an der Theke   'tafel', 'rolle'   'bank:1'  ein Platz auf der Bank   'muell'
+//   'theke:3'  eine Kugel vorn an der Theke   'muster:5'  eine Kugel in der langen Reihe   'tafel', 'rolle'   'bank:1'  ein Platz auf der Bank   'muell'
 function eisOrt(a, x, y, L) {
   const E = EISWAGEN, i = Number(x);
   if (a === 'wagen') return x === 'aus' ? { x: L.rechts, y: E.y * Q, rx: 190, ry: 130 } : { x: E.x * Q, y: E.y * Q, rx: 190, ry: 130 };
@@ -102,6 +102,8 @@ function eisOrt(a, x, y, L) {
   if (a === 'sorte') return feld(15.0 + i * 0.72, E.theke - 0.22, 0.4, 0.4);
   if (a === 'halter') return feld(12.75 + i * 0.52, E.theke - 0.5, 0.3, 0.55);
   if (a === 'theke') return feld(12.95 + i * 0.6, E.theke + 0.75, 0.28, 0.28);
+  // Eine lange Reihe Kugeln vorn an der Theke (Muster): sieben Plätze, enger als 'theke', links vom gemalten Eis.
+  if (a === 'muster') return feld(12.75 + i * 0.5, E.theke + 0.75, 0.25, 0.27);
   if (a === 'tafel') return feld(12.0, 4.35, 0.5, 0.45);
   if (a === 'rolle') return feld(12.35, 5.9, 0.35, 0.4);
   if (a === 'bank') return feld(E.bank[i], 3.75, 0.5, 0.3);

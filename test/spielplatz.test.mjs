@@ -11,9 +11,11 @@ import { besetze, WAHL } from '../js/besetzung.js';
 import saetze from '../js/stationen/spielplatz/saetze.js';
 import { EREIGNISSE } from '../js/stationen/spielplatz/S1.js';
 import { FRAGEN, ENDE, wuerfe } from '../js/stationen/spielplatz/S3.js';
-import { WARTEN, BESTELLEN, MEHR, verkaeufer } from '../js/stationen/spielplatz/S2.js';
+import { WARTEN, BESTELLEN, MEHR, MUSTER, verkaeufer } from '../js/stationen/spielplatz/S2.js';
+import { SORTEN } from '../js/quer/spielplatzdinge.js';
 import { BAUTEN, SCHUETTEN, grossGenug } from '../js/stationen/spielplatz/S4.js';
 import { schwerer, GROESSE } from '../js/besetzung.js';
+import { figurName, gross } from '../js/sprache.js';
 import { zurueck } from '../js/stationen/bach/W1.js';
 import { FRAGEN_MAX } from '../js/stationen/spielplatz/szene.js';
 import { SPIELPLATZ, BACH, GEBAUT_TAG, JE_BESUCH, spieleTagQuer, tagFuerNeubau } from '../js/quer/tageslauf.js';
@@ -173,6 +175,54 @@ test('S1: Zusammenrücken, Dazukommen und Heimgehen stimmen mit dem Bild überei
       assert.ok(s && txt.includes('Mia, wie viele warten noch?'), `Saat ${saat}`);
       assert.equal(b.rufe('geheZu').filter((a) => a[1] === 'hinten').length, s.startsWith('Zwei') ? 2 : 1);
     }
+  }
+});
+
+test('S1 Lage: zwischen wen sich der Spieler stellt, wer vor und hinter ihm steht, und was der Gast behauptet', async () => {
+  const wen = (w) => figurName(w, 'wen'), wer = (w) => gross(figurName(w));
+  for (let saat = 1; saat <= 24; saat += 1) {
+    const gast = saat % 3 ? ['hase', 'baer', 'fuchs'][saat % 3] : null, raum = saat % 2 ? 5 : 3;
+    // Machen: Ein Kind macht Platz. Die Eule nennt die beiden, zwischen denen die Lücke ist.
+    let nachbarn = null;
+    let { txt, b } = await besuch('S1', { saat, gast, raum, kind: ['lage'], frage: { lage: 'R2·Ma' }, lage: { ereignisse: [] }, antwort: (m, a, lage) => {
+      if (m !== 'tippe' || !a[0][0]?.ort?.startsWith('stelle:')) return null;
+      const s = lage.t.schlange, l = s.indexOf(null);
+      nachbarn = [s[l - 1] ?? null, s[l + 1]];
+      return saat % 4 === 0 ? a[0].find((z) => z.wert !== l)?.wert ?? l : l;
+    } });
+    assert.ok(nachbarn, `Saat ${saat}`);
+    const [vor, hinter] = nachbarn;
+    const bitte = vor ? `Mia, stellst du dich zwischen ${wen(vor)} und ${wen(hinter)}?` : `Mia, stellst du dich vor ${wen(hinter)}?`;
+    assert.ok(txt.includes(bitte), `${bitte} | ${txt.join(' | ')}`);
+    assert.ok(txt.includes(vor ? `Jetzt stehst du zwischen ${wen(vor)} und ${wen(hinter)}.` : `Jetzt stehst du vor ${figurName(hinter, 'wem')}.`));
+    assert.ok(!txt.some((x) => x.startsWith('Mia, stellst du dich an die')), 'keine Ordnungszahl');
+    // Erkennen: Wer steht vor dir, wer hinter dir? Die Eule zeigt danach auf den Richtigen.
+    let reihe = null;
+    ({ txt, b } = await besuch('S1', { saat, gast, raum, kind: ['lage'], frage: { lage: 'R2·Er' }, lage: { ereignisse: ['kommen'] }, antwort: (m, a, lage) => {
+      if (m !== 'tippe' || typeof a[0][0] !== 'string' || reihe) return null;
+      reihe = [...lage.t.schlange];
+      return a[0][saat % a[0].length];
+    } }));
+    const f = txt.findIndex((x) => x === 'Mia, wer steht vor dir?' || x === 'Mia, wer steht hinter dir?');
+    assert.ok(f >= 0 && reihe, `Saat ${saat}: ${txt.join(' | ')}`);
+    const i = reihe.indexOf(S), gemeint = txt[f].includes('vor') ? reihe[i - 1] : reihe[i + 1];
+    assert.ok(gemeint, `Saat ${saat}: niemand ${txt[f]}`);
+    assert.equal(txt[f + 1], `${wer(gemeint)} steht ${txt[f].includes('vor') ? 'vor' : 'hinter'} dir.`);
+    // Prüfen: Wer direkt vor dem Spieler steht, sagt (oder die Eule sagt), er stehe vor oder hinter ihm.
+    reihe = null;
+    let gesagt = null;
+    ({ txt } = await besuch('S1', { saat, gast, raum, kind: ['lage'], frage: { lage: 'R2·Pr' }, lage: { ereignisse: [] }, antwort: (m, a, lage) => {
+      if (m !== 'daumen' || reihe) return null;
+      reihe = [...lage.t.schlange];
+      return saat % 2 === 0;
+    } }));
+    const p = txt.indexOf('Mia, stimmt das?');
+    assert.ok(p > 0 && reihe, `Saat ${saat}: ${txt.join(' | ')}`);
+    gesagt = txt[p - 1];
+    const vorn = reihe[reihe.indexOf(S) - 1];
+    if (vorn === gast) assert.ok(['Ich stehe vor dir.', 'Ich stehe hinter dir.'].includes(gesagt), gesagt);
+    else assert.ok([`${wer(vorn)} steht vor dir.`, `${wer(vorn)} steht hinter dir.`].includes(gesagt), gesagt);
+    assert.equal(txt[p + 1], `${wer(vorn)} steht vor dir.`);
   }
 });
 
@@ -339,6 +389,39 @@ test('S2 Unterschied: Der Spieler hat mehr Kugeln; gefragt wird, wie viele mehr;
   // Die geplante Frage bestimmt die Fassung.
   const x = await besuch('S2', { saat: 2, kind: ['mehr'], frage: { mehr: 'Z19·Vo' }, gast: 'igel' });
   assert.equal(x.t.mehrWie, 'vorhersagen');
+});
+
+test('S2 Muster: welche Kugel als nächste kommt, welche in die Lücke gehört, welche vertauscht ist', async () => {
+  const FRAGE = { weiter: 'M5·Er', luecke: 'M4·Ma', falsch: 'M4·Er' };
+  for (const wie of MUSTER) for (let saat = 1; saat <= 16; saat += 1) {
+    const recht = saat % 2 === 1, gast = saat % 3 ? 'hase' : null, hier = `${wie} ${saat}`;
+    const { t, txt } = await besuch('S2', { saat, gast, kind: ['muster'], frage: { muster: FRAGE[wie] }, lage: { warten: 'nummer' }, antwort: (m, a, lage) => {
+      const mu = lage.t.muster;
+      if (!mu) return null;
+      if (wie === 'luecke' && m === 'ziehe') return recht ? { ding: a[0][mu.soll[mu.stelle]], ziel: a[1][0] } : saat % 4 === 2 ? null : { ding: a[0].find((_, x) => x !== mu.soll[mu.stelle]), ziel: a[1][0] };
+      if (wie === 'weiter' && m === 'tippe') return recht ? lage.t.sorten[mu.soll[6]] : lage.t.sorten[(mu.soll[6] + 1) % 3];
+      if (wie === 'falsch' && m === 'tippe' && a[0].length === 7) return recht ? a[0][mu.stelle] : a[0][(mu.stelle + 1) % 7];
+      return null;
+    } });
+    assert.equal(t.bestellen, 'muster', hier);
+    const { kern, soll, stelle, falsch } = t.muster;
+    // Das Muster hat drei Stücke, und die Reihe wiederholt es.
+    assert.equal(kern.length, 3);
+    assert.ok(new Set(kern).size >= 2, hier);
+    assert.deepEqual(soll, [0, 1, 2, 3, 4, 5, 6].map((j) => kern[j % 3]));
+    if (wie === 'weiter') assert.equal(stelle, 6); else assert.ok(stelle >= 3 && stelle <= 5, hier);
+    if (wie === 'falsch') assert.notEqual(falsch, soll[stelle]);
+    assert.ok(txt.includes({ weiter: 'Mia, welche Kugel kommt als nächste?', luecke: 'Mia, legst du die passende Kugel in die Lücke?', falsch: 'Mia, welche Kugel ist vertauscht?' }[wie]), `${hier}: ${txt.join(' | ')}`);
+    // Passt die Antwort, geht es weiter. Sonst spricht der Verkäufer das Muster und nennt die richtige Kugel.
+    const muster = `${SORTEN[kern[0]]}, ${SORTEN[kern[1]]}, ${SORTEN[kern[2]]}, ${SORTEN[kern[0]]}, ${SORTEN[kern[1]]}, ${SORTEN[kern[2]]}.`;
+    assert.equal(txt.includes(muster), !recht, hier);
+    const richtig = SORTEN[soll[stelle]];
+    if (!recht) assert.ok(txt.includes({ weiter: `Dann kommt ${richtig}.`, luecke: `In die Lücke kommt ${richtig}.`, falsch: `Hierhin gehört ${richtig}.` }[wie]), hier);
+    if (wie === 'luecke') assert.equal(txt.includes('Danke. Jetzt ist die Reihe ganz.'), recht, hier);
+    if (wie === 'falsch') assert.ok(txt.includes('Da habe ich mich vertan.'), hier);
+    // Danach bekommt jeder eine Kugel, und die Reihe kommt am Ende zurück in den Wagen.
+    assert.ok(txt.includes('Eine für dich.'), hier);
+  }
 });
 
 test('S2: Wer jedem zwei Kugeln gibt, verteilt gerecht; sonst verteilt der Verkäufer reihum', async () => {

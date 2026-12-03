@@ -76,6 +76,10 @@ export default {
   'b.alleDrin': ['Alle Eier sind drin.'], 'b.ruehren1': ['Darf ich rühren?'], 'b.ruehren2': ['Ja. Ich halte die Schüssel fest.'], 'b.ruehren3': ['Der Teig ist schön glatt.'],
   // Teil 4: In den Ofen
   'b.ofen1': ['Der Kuchen muss jetzt backen. Das dauert eine Weile.'], 'b.ofen2': ['Wir räumen solange auf.'], 'b.ofen3': ['Es riecht schon gut.'], 'b.ofen4': ['Die Uhr klingelt. Der Kuchen ist fertig.'],
+  // Gewicht beim Aufräumen: der Eierkarton oder das Rezept?
+  'b.schwerTragen': ['Ich trage das Schwere.'], 'b.wasSchwerer': ['{name}, was ist schwerer zu tragen?'],
+  'b.kartonIst': ['Der Eierkarton ist schwerer.'], 'b.rezeptIst': ['Das Rezept ist schwerer.'],
+  'b.kartonSchwer': ['Der Eierkarton ist schwerer. Da sind Eier drin.'], 'b.ichTrage': ['Ich trage den Karton mit beiden Händen.'],
   // Teil 5: Der Kuchen kühlt ab
   'b.heissTisch': ['Er ist noch heiß. Wir decken solange den Tisch.'], 'b.heissWarten': ['Er ist noch heiß. Wir warten kurz.'], 'b.fuerJeden': ['Für jeden ein Stück.'], 'b.gutGeworden': ['Der ist gut geworden.'],
 

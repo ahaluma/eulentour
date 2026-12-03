@@ -16,6 +16,7 @@ const eisBild = (i) => {
 };
 
 // Der Eiswagen: ein Fahrrad mit Kühlkasten, die Theke oben bei y = −96. offen: Der Schirm ist aufgespannt.
+// Das gemalte Eis sitzt rechts am Kasten, damit links Platz für eine lange Reihe Kugeln ist (S2.muster).
 const wagen = (offen) => {
   const schirm = offen
     ? '<path d="M0 -100 V-236" stroke="#8a6248" stroke-width="7"/><path d="M-150 -214 Q0 -300 150 -214Z" fill="#fff" stroke="#c94a48" stroke-width="4" stroke-linejoin="round"/><path d="M-150 -214 Q-100 -268 -50 -214 M-50 -214 Q0 -276 50 -214 M50 -214 Q100 -268 150 -214" fill="#f25f5c" opacity=".85"/>'
@@ -23,7 +24,7 @@ const wagen = (offen) => {
   return `<ellipse cx="10" cy="4" rx="170" ry="12" fill="#0002"/>${schirm}
     <g fill="none" stroke="#4c5a66" stroke-width="7"><circle cx="-92" cy="-26" r="26"/><circle cx="60" cy="-26" r="26"/><circle cx="172" cy="-26" r="26"/><path d="M118 -52 L172 -26 M118 -52 L150 -112 h26" stroke-linecap="round"/></g>
     <rect x="-128" y="-96" width="246" height="66" rx="10" fill="#bfe6f5" stroke="#3d8bd3" stroke-width="4"/><rect x="-136" y="-104" width="262" height="14" rx="6" fill="#fff" stroke="#3d8bd3" stroke-width="3"/>
-    <g transform="translate(-52 -62)">${waffel}${kugel(0, -16, 11)}</g>`;
+    <g transform="translate(98 -62)">${waffel}${kugel(0, -16, 11)}</g>`;
 };
 
 const eimer = (b, h, f) => `<ellipse cx="0" cy="${h / 2}" rx="${b * 0.42}" ry="5" fill="#0002"/><path d="M${-b / 2} ${-h / 2} H${b / 2} L${b * 0.36} ${h / 2} H${-b * 0.36}Z" fill="${f}" stroke="#2b1a10" stroke-opacity=".4" stroke-width="3" stroke-linejoin="round"/><path d="M${-b / 2} ${-h / 2} Q0 ${-h * 1.1} ${b / 2} ${-h / 2}" fill="none" stroke="#5f6770" stroke-width="3"/>`;

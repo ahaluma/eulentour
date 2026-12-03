@@ -314,10 +314,12 @@ Alle klopfen sich den Sand ab. Der Gast legt Eimer und Schaufel zurück in den S
 | S1 | `S1.erster`, `S1.anstellen` | Ordnungszahlen: der Erste, der Dritte |
 | S1 | `S1.ruecken` | Die Anzahl bleibt, auch wenn alle zusammenrücken |
 | S1 | `S1.kommen`, `S1.gehen` | Dazutun und Wegnehmen |
+| S1 | `S1.lage` | Lage: vor, hinter, zwischen (docs/luecken-verlauf.md, Teil 3) |
 | S1, S4 | `S4.messlatte` | Größen vergleichen |
 | S2 | `S2.zettel`, `S2.wievielte` | Ziffern lesen, Ordnungszahlen |
 | S2 | `S2.waffel`, `S2.kugeln` | Eins zu eins, gerecht verteilen |
 | S2 | `S2.stapel` | Muster fortsetzen |
+| S2 | `S2.muster` | Längere Muster fortsetzen, Lücke und Fehler finden (docs/luecken-verlauf.md, Teil 3) |
 | S3 | `S3.huepfen`, `S3.wer` | Weiterzählen, Zahlen vergleichen, vorhersagen (`S3.wuerfel` entfällt mit dem Stein) |
 | S3 | `S3.laub`, `S3.zahl` | Zahlenreihe, Ziffern lesen |
 | S4 | `S4.wippe` | Gewicht vergleichen |
