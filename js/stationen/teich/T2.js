@@ -10,6 +10,7 @@ import { werteAntwort } from '../picknick/teile/fragen.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
 import { zahlenreihe } from '../erstklasse.js';
+import { kaefer } from '../erstklasse-raum.js';
 import { S, Z, neueLage, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, alleGehen, teil } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.T2;
@@ -20,6 +21,8 @@ export const ORDNEN_MS = 15000;
 const SCHRITTE = { hase: 5, baer: 3, igel: 5, fuchs: 4 };
 const LANG = 2;
 // Erste Klasse: Drüben liegen Steine mit den Zahlen elf bis zwanzig, in zwei Reihen zu fünf.
+// Erste Klasse (E9): Ein Käfer krabbelt über drei mal drei Steine auf der Wiese jenseits des Grabens.
+const KAEFER = { e9: 'T2.kaefer', art: 'zahlstein', s: 1, feld: (c, r) => ({ x: (14.9 + 1.2 * c) * 60, y: (5.45 - 1.15 * r) * 60 }), weg: { x: 22 * 60, y: -1.5 * 60 }, vor: 'ek.weg.steine' };
 const steinOrt = (n) => ({ x: (1.0 + ((n - 11) % 5) * 1.15) * 60, y: (n <= 15 ? 3.2 : 4.3) * 60 });
 
 // ---------- Teil 1: Ankommen am Graben
@@ -182,6 +185,7 @@ async function drueben(k, lage) {
     await sagt(k, 'eule', 'drueben.B3');
   }
   await zahlenreihe(k, { e3: 'T2.zahlen', e4: 'T2.zweier', art: 'zahlstein', ort: steinOrt, satz: 'ek.reihe.graben', zurueck: 'drueben:2' });
+  await kaefer(k, KAEFER);
   await alleGehen(k, 'links');
   t.da = [];
   t.merk.graben = true;

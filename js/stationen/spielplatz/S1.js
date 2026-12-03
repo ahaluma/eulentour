@@ -8,6 +8,7 @@ import { spielplatzstelle, SCHLANGE_MAX } from '../../quer/kulissen/spielplatz.j
 import { inhalt } from '../../../inhalt/index.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
+import { falter, koerper } from '../erstklasse-raum.js';
 import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, FRAGEN_MAX, teil, neueLage, mische, kinderFuer, stelle, sagWeiter, geheWeg, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S1;
@@ -247,6 +248,18 @@ async function rutschen(k, lage) {
   await schautAuf(k);
 }
 
+// ---------- Erste Klasse (E7, E8): Schmetterlinge am Zaun, vergessene Spielsachen an der Rutsche.
+
+const P = (x, y) => ({ x: x * 60, y: y * 60 });
+const FALTER = {
+  e7: 'S1.falter', s: 1, orte: [P(5.4, 2.0), P(7.7, 2.0), P(10.1, 2.0)], mitte: P(7.7, 2.0),
+  lose: [P(5.4, 3.4), P(7.7, 3.4), P(10.1, 3.4)], kommt: P(-3, 0.5), weg: P(24, -1.5),
+};
+const ROLLEN = {
+  e8: 'S1.rollen', probe: 'rutsche', s: 1.3, orte: [P(12.3, 7.7), P(13.9, 7.7), P(15.5, 7.7)], weg: P(14, 10.5),
+  oben: P(12.4, 4.0), bahn: [P(14.0, 4.6), P(15.6, 5.7), P(16.6, 6.6), P(17.6, 7.0)], vor: 'ek.koerper.spielsachen',
+};
+
 // ---------- Teil 5: Weitergehen
 
 async function weiter(k, lage) {
@@ -278,7 +291,7 @@ export default {
     for (const [i, w] of alle.entries()) await b.setzeFigur(w, i + 1, { draussen: i >= t.kinder.length ? 'links' : false });
   },
 
-  teile: [teil('ankommen', ankommen), teil('anstellen', anstellen), teil('warten', warten), teil('rutschen', rutschen), teil('weiter', weiter)],
+  teile: [teil('ankommen', ankommen), teil('anstellen', anstellen), teil('warten', warten), teil('rutschen', rutschen), teil('falter', (k) => falter(k, FALTER)), teil('rollen', (k) => koerper(k, ROLLEN)), teil('weiter', weiter)],
 
   ende(lage) {
     const t = lage.t;

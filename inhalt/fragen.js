@@ -1171,5 +1171,68 @@ export default [
     "antwort": "JN",
     "satz": "„Die Eule sagt: Bei sieben hat jeder einen Partner. Stimmt das?“",
     "szene": "Eine Gruppe und eine Behauptung, ob es in Paaren aufgeht."
+  },
+  {
+    "faehigkeit": "E7",
+    "perspektive": "Er",
+    "antwort": "A3",
+    "satz": "„Bei welchem Schmetterling sind beide Flügel gleich?“",
+    "szene": "Drei Schmetterlinge. Nur bei einem ist die eine Seite das Spiegelbild der anderen."
+  },
+  {
+    "faehigkeit": "E7",
+    "perspektive": "Vo",
+    "antwort": "A3",
+    "satz": "„Hier fehlt ein Flügel. Welcher passt dazu?“",
+    "szene": "Ein Schmetterling mit einem Flügel und drei lose Flügel. Danach sieht man ihn ganz."
+  },
+  {
+    "faehigkeit": "E7",
+    "perspektive": "Pr",
+    "antwort": "JN",
+    "satz": "„Der Gast legt einen Flügel an. Sind jetzt beide Seiten gleich?“",
+    "szene": "Ein Schmetterling mit einem angelegten Flügel, der passt oder nicht."
+  },
+  {
+    "faehigkeit": "E8",
+    "perspektive": "Er",
+    "antwort": "A3",
+    "satz": "„Welches davon ist ein Würfel?“",
+    "szene": "Drei Körper: Kugel, Würfel, Zylinder oder Quader."
+  },
+  {
+    "faehigkeit": "E8",
+    "perspektive": "Vo",
+    "antwort": "A3",
+    "satz": "„Welches rollt die Rutsche hinunter?“",
+    "szene": "Drei Körper. Danach probiert man es aus: Rund rollt, eckig bleibt liegen."
+  },
+  {
+    "faehigkeit": "E8",
+    "perspektive": "Pr",
+    "antwort": "JN",
+    "satz": "„Der Gast sagt: Der Würfel rollt hinunter. Stimmt das?“",
+    "szene": "Ein Körper und eine Behauptung, ob er rollt oder stehen bleibt. Danach probiert man es aus."
+  },
+  {
+    "faehigkeit": "E9",
+    "perspektive": "Ma",
+    "antwort": "H",
+    "satz": "„Eins geradeaus. Wohin krabbelt der Käfer jetzt?“",
+    "szene": "Ein Käfer auf einem Feld aus drei mal drei Steinen. Das Kind tippt Schritt für Schritt."
+  },
+  {
+    "faehigkeit": "E9",
+    "perspektive": "Vo",
+    "antwort": "H",
+    "satz": "„Zwei geradeaus, dann eins nach rechts. Wo kommt der Käfer an?“",
+    "szene": "Die Eule sagt den Weg an. Das Kind tippt, wo er endet. Danach krabbelt der Käfer."
+  },
+  {
+    "faehigkeit": "E9",
+    "perspektive": "Pr",
+    "antwort": "JN",
+    "satz": "„Der Gast sagt: Er ist zweimal geradeaus und dann links. Stimmt das?“",
+    "szene": "Der Käfer krabbelt einen Weg, und jemand beschreibt ihn richtig oder falsch."
   }
 ];

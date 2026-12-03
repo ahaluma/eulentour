@@ -6,8 +6,8 @@ import { pruefe } from '../werkzeuge/pruefe-inhalt.mjs';
 test('Die Inhalte stimmen in sich', () => {
   const { fehler, zahlen } = pruefe(inhalt);
   assert.deepEqual(fehler, []);
-  assert.equal(zahlen.faehigkeiten, 45);
-  assert.equal(zahlen.fragen, 166);
+  assert.equal(zahlen.faehigkeiten, 48);
+  assert.equal(zahlen.fragen, 175);
   assert.equal(zahlen.orte, 7);
 });
 

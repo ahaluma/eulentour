@@ -44,12 +44,14 @@ test('Erste Klasse: Folgen, Plätze, Paare und Behauptungen', () => {
 
 // Je Station und Schritt jede Perspektive: Die Frage kommt, wird gewertet, und der Besuch endet wie immer.
 const FAELLE = {
+  S1: { 'S1.falter': ['E7·Er', 'E7·Vo', 'E7·Pr'], 'S1.rollen': ['E8·Er', 'E8·Vo', 'E8·Pr'] },
+  S4: { 'S4.turm': ['E8·Er', 'E8·Vo', 'E8·Pr'], 'S4.kaefer': ['E9·Ma', 'E9·Vo', 'E9·Pr'] },
   S3: { 'S3.zehn': ['E2·Er', 'E2·Pr'], 'S3.reihe': ['E3·Er', 'E3·Vo', 'E3·An'], 'S3.rueckwaerts': ['E4·Ma', 'E4·Pr'] },
-  T1: { 'T1.doppelt': ['E5·Er', 'E5·Vo', 'E5·Pr'], 'T1.paare': ['E6·Er', 'E6·Vo', 'E6·Pr'] },
+  T1: { 'T1.falter': ['E7·Er', 'E7·Vo', 'E7·Pr'], 'T1.doppelt': ['E5·Er', 'E5·Vo', 'E5·Pr'], 'T1.paare': ['E6·Er', 'E6·Vo', 'E6·Pr'] },
   S2: { 'S2.doppelt': ['E5·Er', 'E5·Vo', 'E5·Pr'], 'S2.paare': ['E6·Er', 'E6·Vo', 'E6·Pr'] },
   PK: { 'PK.zehner': ['E1·Er', 'E1·Pr'] },
   H3: { 'H3.zehner': ['E1·Er', 'E1·Vo', 'E1·Pr'], 'H3.zehn': ['E2·Er', 'E2·Vo', 'E2·Pr'] },
-  T2: { 'T2.zahlen': ['E3·Er', 'E3·Vo', 'E3·An'], 'T2.zweier': ['E4·Ma', 'E4·Pr'] },
+  T2: { 'T2.zahlen': ['E3·Er', 'E3·Vo', 'E3·An'], 'T2.zweier': ['E4·Ma', 'E4·Pr'], 'T2.kaefer': ['E9·Ma', 'E9·Vo', 'E9·Pr'] },
 };
 
 for (const [id, schritte] of Object.entries(FAELLE)) {
@@ -58,7 +60,7 @@ for (const [id, schritte] of Object.entries(FAELLE)) {
       test(`Erste Klasse: ${schritt} als ${fr}`, async () => {
         const [f, p] = fr.split('·');
         let gewertet = 0;
-        for (const saat of [1, 2, 3, 4, 5, 6]) for (const gast of ['hase', null]) {
+        for (const saat of [1, 2, 3, 4, 5, 6]) for (const gast of id === 'S4' ? ['hase', 'baer'] : ['hase', null]) { // Zum Wippen braucht es einen Gast.
           const { r } = await besuch(id, { [schritt]: fr }, { saat, gast });
           assert.equal(r.ende, 'fertig');
           // Gewertet wird nur, solange die Vorstufen gemeistert sind; eine falsche Antwort davor kann das ändern.

@@ -10,6 +10,7 @@ import { schwerer, tier, TIERE } from '../../besetzung.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import { hoere } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
+import { koerper, kaefer } from '../erstklasse-raum.js';
 import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, teil, neueLage, sagWeiter, geheWeg, gleichzeitig, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S4;
@@ -180,6 +181,15 @@ async function verteilen(k, lage) {
 
 // ---------- Teil 5: Sand abklopfen, weitergehen
 
+// ---------- Erste Klasse (E8, E9): ein Turm aus Klötzen im Sand, ein Käfer auf Trittsteinen.
+
+const P = (x, y) => ({ x: x * 60, y: y * 60 });
+const TURM = {
+  e8: 'S4.turm', probe: 'turm', s: 1, orte: [P(4.2, 4.8), P(5.6, 4.8), P(7.0, 4.8)], weg: P(24, 7),
+  basis: P(16.3, 6.75), oben: P(16.3, 6.0), runter: P(17.1, 7.1), vor: 'ek.koerper.kloetze',
+};
+const KAEFER = { e9: 'S4.kaefer', art: 'zahlstein', s: 1, feld: (c, r) => P(4.9 + 1.1 * c, 5.25 - 1.05 * r), weg: P(22, -1.5), vor: 'ek.weg.steine' };
+
 async function weiter(k, lage) {
   const t = lage.t;
   for (const w of t.da.slice(1)) await k.b.geste(w, 'huepfen');
@@ -215,7 +225,7 @@ export default {
     t.schaufel = await b.hole('schaufel', 'schaufel');
   },
 
-  teile: [teil('ankommen', ankommen), teil('wippen', wippen), teil('messen', messen), teil('sand', sand), teil('verteilen', verteilen), teil('weiter', weiter)],
+  teile: [teil('ankommen', ankommen), teil('wippen', wippen), teil('messen', messen), teil('sand', sand), teil('verteilen', verteilen), teil('turm', (k) => koerper(k, TURM)), teil('kaefer', (k) => kaefer(k, KAEFER)), teil('weiter', weiter)],
 
   ende(lage) {
     const t = lage.t;

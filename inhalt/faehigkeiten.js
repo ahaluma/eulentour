@@ -949,5 +949,63 @@ export default [
     "kern": false,
     "klasse": 1,
     "alter": 6
+  },
+  {
+    "id": "E7",
+    "name": "Symmetrie",
+    "bereich": "raum",
+    "stufe": 5,
+    "vorstufen": [
+      "R6",
+      "M2"
+    ],
+    "perspektiven": [
+      "Er",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6
+  },
+  {
+    "id": "E8",
+    "name": "Körper: Kugel, Würfel, Zylinder, Quader",
+    "bereich": "raum",
+    "stufe": 5,
+    "vorstufen": [
+      "R4"
+    ],
+    "perspektiven": [
+      "Er",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6
+  },
+  {
+    "id": "E9",
+    "name": "Wege beschreiben und folgen",
+    "bereich": "raum",
+    "stufe": 5,
+    "vorstufen": [
+      "R3"
+    ],
+    "perspektiven": [
+      "Ma",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6.5
   }
 ];
