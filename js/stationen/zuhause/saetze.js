@@ -43,9 +43,14 @@ export default gruppiere({
   'v.du': ['{name}, jetzt bist du dran. Versteck dich schnell!'], 'v.suche': ['Ich suche dich.'], 'v.nichtHier': ['Hier bist du nicht.'], 'v.duWarst': ['Gefunden. Du warst {wo}.'],
   // Teil 5: Gleiches Bild finden. {Was} ein Bild mit Artikel am Satzanfang („Der Ball“), {was} mitten im Satz.
   'k.dose': ['In der Dose sind unsere Bildkarten.', 'Wir spielen mit den Bildkarten.'], 'k.regel': ['Ein Bild ist auf beiden Karten.'],
-  'k.such': ['{name}, welches Bild ist auf beiden Karten?'], 'k.nochmal': ['{name}, und welches Bild ist jetzt auf beiden Karten?'],
-  'k.ja': ['Ja! {Was} ist auf beiden Karten.'], 'k.nur': ['{Was} ist nur auf einer Karte.'], 'k.hier': ['Schau, {was} ist hier und hier.'],
-  'k.weg': ['Die Karten kommen wieder in die Dose.'],
+  'k.wette': ['Wir spielen um die Wette.', 'Wir suchen beide gleichzeitig.'], 'k.wer': ['Wer es zuerst findet, bekommt die Karte.'], 'k.los': ['Achtung, fertig, los!'],
+  'k.ruf': ['{Was}!'], 'k.nur': ['{Was} ist nur auf einer Karte.'], 'k.irrt': ['Ich habe mich geirrt. {Was} ist nur auf einer Karte.'],
+  'k.duSchneller': ['Du warst schneller.', 'Die Karte ist für dich.', 'Gut gesehen.'], 'k.ichSchneller': ['Ich war schneller.', 'Die Karte ist für mich.'],
+  'k.spaeter': ['Wir spielen ein andermal weiter.'],
+  // Am Ende: Punkte zählen und der Stern an der Tafel.
+  'k.zaehlen': ['Jetzt zählen wir die Karten.'], 'k.meineSind': ['Das sind meine Karten.'], 'k.deineSind': ['Und das sind deine Karten.'],
+  'k.duMehr': ['Du hast mehr Karten. Du hast gewonnen.'], 'k.ichMehr': ['Ich habe mehr Karten. Diesmal habe ich gewonnen.'], 'k.naechstes': ['Nächstes Mal gewinnst du vielleicht.'],
+  'k.weg': ['Die Karten kommen wieder in die Dose.'], 'k.sternDu': ['Dein Stern kommt an die Tafel.'], 'k.sternIch': ['Mein Stern kommt an die Tafel.'],
   // Teil 5: Hinausgehen
   'a.ab.A1': ['Das Zimmer ist aufgeräumt.'], 'a.ab.A2': ['Jetzt habe ich Hunger.'],
   'a.ab.B1': ['So findet man alles wieder.'], 'a.ab.B2': ['Kommt, wir gehen in die Küche.'],

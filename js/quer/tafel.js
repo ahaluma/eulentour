@@ -1,0 +1,58 @@
+// Die Kreidetafel im Kinderzimmer (docs/zuhause-verlauf.md, „Gleiches Bild finden“) als SVG-Text. Der Nullpunkt
+// ist ihre Mitte, ein Feld ist 60 breit. Holzrahmen, dunkelgrüne Schieferfläche mit Kreidespuren, unten die Ablage mit
+// Kreide und Schwamm. Zwei Spalten: links die Eule, rechts der Spieler, je mit einem runden Bild wie ein Magnet.
+// Darunter je gewonnenem Spiel ein Stern aus gelber Kreide, in Reihen zu fünf. Ab 21 Sternen steht ein großer
+// Stern mit der Zahl. Diese Datei fasst das DOM nicht an.
+import { stempel } from './figuren.js';
+
+export const TAFEL_PX = { b: 162, h: 113 };
+const STERNE_MAX = 20;
+
+// Ein Stern aus Kreide: leicht schief, damit er von Hand gemalt aussieht.
+function kreidestern(x, y, r, dreh) {
+  let d = '';
+  for (let j = 0; j < 10; j += 1) {
+    const w = (Math.PI / 5) * j - Math.PI / 2, q = j % 2 ? r * 0.46 : r;
+    d += `${j ? 'L' : 'M'}${(Math.cos(w) * q).toFixed(1)} ${(Math.sin(w) * q).toFixed(1)} `;
+  }
+  return `<g transform="translate(${x} ${y}) rotate(${dreh})"><path d="${d}Z" fill="#f8de62" fill-opacity=".93" stroke="#fffbe0" stroke-width="1.2" stroke-linejoin="round" stroke-opacity=".9"/></g>`;
+}
+
+// Die Sterne einer Spalte mit der Mitte cx.
+function sterne(cx, n) {
+  if (n > STERNE_MAX) {
+    return `${kreidestern(cx - 16, 8, 13, -6)}<text x="${cx + 12}" y="16" font-family="Fredoka, Nunito, sans-serif" font-size="20" font-weight="600" fill="#f3f1ea" fill-opacity=".92" text-anchor="middle">${n}</text>`;
+  }
+  let s = '';
+  for (let j = 0; j < n; j += 1) {
+    const x = cx - 27 + (j % 5) * 13.5, y = -7 + Math.floor(j / 5) * 13.6;
+    s += kreidestern(x, y, 6.6, ((j * 37) % 23) - 11);
+  }
+  return s;
+}
+
+// werte: { eule, ich }: die Sterne. Das Bild rechts zeigt die Figur, die gerade spielt.
+export function tafelBild({ eule = 0, ich = 0 } = {}) {
+  const { b, h } = TAFEL_PX, x0 = -b / 2, y0 = -h / 2, r = 7;
+  const holz = '#a7743f', dunkel = '#6b4422', hell = '#c99a63';
+  const maserung = [-48, -20, 14, 40].map((x) => `M${x} ${y0 + 1.6} q8 1.2 16 0`).join(' ') + [-50, 6, 30].map((x) => `M${x} ${-y0 - 4.6} q10 1.4 20 0`).join(' ');
+  const flecken = [[-50, -18, 20, 9, 0.05], [24, 22, 28, 10, 0.06], [-14, 30, 18, 6, 0.04], [52, -30, 14, 8, 0.05]]
+    .map(([x, y, rx, ry, o]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity="${o}"/>`).join('');
+  const kopf = (cx, wer) => `<g transform="translate(${cx} -34) scale(0.46)"><circle r="31" fill="#d8dde0" stroke="#9aa3a8" stroke-width="3"/>${stempel(wer)}</g><circle cx="${cx + 10}" cy="-45" r="2.6" fill="#e2574c" stroke="#a8352c" stroke-width="1"/>`;
+  return `<rect x="${x0 + 4}" y="${y0 + 5}" width="${b}" height="${h}" rx="5" fill="#0003"/>
+  <rect x="${x0}" y="${y0}" width="${b}" height="${h}" rx="5" fill="${holz}" stroke="${dunkel}" stroke-width="2.5"/>
+  <path d="${maserung}" fill="none" stroke="${dunkel}" stroke-width="1" opacity=".45"/>
+  <path d="M${x0 + 2} ${y0 + 2} H${-x0 - 2}" stroke="${hell}" stroke-width="1.6" opacity=".8"/>
+  <rect x="${x0 + r}" y="${y0 + r}" width="${b - 2 * r}" height="${h - 2 * r - 4}" rx="2" fill="#2e4a3c" stroke="#1f3329" stroke-width="2"/>
+  <rect x="${x0 + r + 2}" y="${y0 + r + 2}" width="${b - 2 * r - 4}" height="${(h - 2 * r - 4) / 2}" rx="2" fill="#fff" opacity=".035"/>
+  ${flecken}
+  <path d="M-62 -6 q30 -12 54 -2" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".035"/>
+  <path d="M0.5 -46 q-1.2 22 0.4 44 q1 20 -0.6 40" fill="none" stroke="#f3f1ea" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>
+  <path d="M-68 -19.5 q34 1.4 68 -0.4 q34 -1 68 0.6" fill="none" stroke="#f3f1ea" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+  ${kopf(-37, 'eule')}${kopf(37, 'ich')}
+  ${sterne(-37, eule)}${sterne(37, ich)}
+  <rect x="${x0 + 3}" y="${-y0 - 7}" width="${b - 6}" height="7" rx="2" fill="${hell}" stroke="${dunkel}" stroke-width="1.5"/>
+  <rect x="-52" y="${-y0 - 10.5}" width="15" height="3.6" rx="1.6" fill="#f6f4ee" stroke="#cfcac0" stroke-width=".6"/>
+  <rect x="-33" y="${-y0 - 10.2}" width="11" height="3.4" rx="1.6" fill="#f6dc6a" stroke="#cfb54a" stroke-width=".6" transform="rotate(-4 -27 ${-y0 - 8.5})"/>
+  <rect x="34" y="${-y0 - 14}" width="24" height="7.5" rx="2" fill="#7d5a3c" stroke="#55391f" stroke-width="1"/><rect x="34" y="${-y0 - 8.6}" width="24" height="2.6" rx="1" fill="#e9e4da"/>`;
+}

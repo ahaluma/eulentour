@@ -13,6 +13,7 @@ import saetze from '../js/stationen/zuhause/saetze.js';
 import { HOLEN, NOCH } from '../js/stationen/zuhause/H3.js';
 import { TELLER, LOEFFEL, KUCHEN, ESSEN } from '../js/stationen/zuhause/H1.js';
 import { KISTEN, BOX, BUCH, LAGE, SUCHEN } from '../js/stationen/zuhause/H2.js';
+import { gemeinsam, stapelGroesse, OHNE_TIPP_MAX } from '../js/stationen/zuhause/bildspiel.js';
 import { FRAGEN_MAX } from '../js/stationen/zuhause/szene.js';
 import { ZUHAUSE, GEBAUT_TAG, JE_BESUCH, ZULETZT, spieleTagQuer } from '../js/quer/tageslauf.js';
 import { kuechenstelle, zimmerstelle, ort, TISCH, KUECHE, PLAETZE, ZIMMER, VERSTECKE } from '../js/quer/kulissen/zuhause.js';
@@ -39,9 +40,9 @@ const zufaellig = (saat) => { const z = zufallMit(saat + 99); return (m, a) => {
 const stumm = () => null;
 
 // Ein Besuch. kind: die Schritte des Spielers (ohne Vorsilbe) oder 'alle'. frage: { schritt: 'Z5·An' }.
-async function besuch(id, { saat = 1, kind = [], antwort = stumm, gast = 'hase', raum = 5, frage = {}, lage: fest = {}, alter = 6 } = {}) {
-  const stand = mittel(L.leererStand('Mia', { alter }));
-  nachAlter(inhalt, stand, alter);
+async function besuch(id, { saat = 1, kind = [], antwort = stumm, gast = 'hase', raum = 5, frage = {}, lage: fest = {}, alter = 6, stand: vorher = null } = {}) {
+  const stand = vorher ?? mittel(L.leererStand('Mia', { alter }));
+  if (!vorher) nachAlter(inhalt, stand, alter);
   let lage;
   const rahmen = ZUHAUSE[id].rahmen, vorhaben = inhalt.vorhaben[id], b = attrappeQuer(Array.from({ length: 300 }, () => (m, a) => antwort(m, a, lage)));
   // 'alle' meint die Schritte ohne den Stoff der ersten Klasse; den prüft test/erstklasse.test.mjs.
@@ -442,6 +443,62 @@ test('H2 läuft mit jeder Frage durch; am Ende ist der Boden frei, die Bücher s
   }
   assert.ok(geblieben > 10 && gegangen > 10, `${geblieben} ${gegangen}`);
   for (const v of VERSTECKE) assert.ok(gesehen.has(v.wo), v.wo);
+});
+
+// Gleiches Bild finden: Das Kind tippt immer das gleiche Bild an (oder ein falsches, oder gar nichts).
+const bildKind = (wie) => (m, a, lage) => {
+  const sp = lage?.t?.bildspiel;
+  if (m !== 'tippe' || !sp || sp.liegt.length < 2) return null;
+  const gleich = gemeinsam(sp.liegt[0].bilder, sp.liegt[1].bilder);
+  if (wie === 'richtig') return gleich;
+  return wie === 'falsch' ? a[0].find((z) => z.wert !== gleich).wert : null;
+};
+
+test('Gleiches Bild: Die Eule spielt mit; am Ende zählt sie die Karten, der Sieger bekommt einen Stern an der Tafel', async () => {
+  for (const alter of [3, 5, 7]) {
+    const { r, b, t, txt, stand } = await besuch('H2', { saat: alter, gast: null, alter, antwort: bildKind('richtig'), lage: { kistenWie: 'ohne', boxWie: 'ohne', buchWie: 'ohne', lageWie: 'ohne', folgt: true } });
+    const hier = `${alter} Jahre`, sp = t.bildspiel, anzahl = stapelGroesse(alter);
+    assert.equal(r.ende, 'fertig', hier);
+    // Jede Karte des Stapels geht an einen der beiden: Wer immer zuerst das gleiche Bild findet, hat alle.
+    assert.equal(sp.reihe.ich.length + sp.reihe.eule.length, anzahl, hier);
+    assert.equal(sp.reihe.ich.length, anzahl, hier);
+    assert.equal(t.sieger, 'ich', hier);
+    assert.ok(txt.includes('Wir spielen um die Wette.') && txt.includes('Du hast mehr Karten. Du hast gewonnen.') && txt.includes('Dein Stern kommt an die Tafel.'), hier);
+    // Die Figur des Spielers sagt das Bild, das sie gefunden hat; die Eule fragt nicht mehr.
+    assert.ok(b.gesprochen.some((g) => g.figur === S && /^(Der|Die|Das) \p{Lu}\p{L}+!$/u.test(g.text)), hier);
+    assert.ok(!txt.some((s) => s.includes('welches Bild ist auf beiden Karten')), hier);
+    // Gezählt wird laut, erst die Karten der Eule, dann die des Spielers.
+    assert.deepEqual(b.rufe('zaehleLaut').map((a) => a[0].length), [0, anzahl], hier);
+    assert.deepEqual(stand.welt.zuhause.tafel, { eule: 0, ich: 1 }, hier);
+    assert.equal(da(b, 'bildkarte').length + da(b, 'bildchen').length + da(b, 'kartenstapel').length, 0, hier);
+    assert.ok(b.rufe('hole').some((a) => a[0] === 'tafel'), hier);
+  }
+});
+
+test('Gleiches Bild: Ist das Kind immer zu langsam, gewinnt die Eule; die Sterne bleiben von Besuch zu Besuch', async () => {
+  let stand = null;
+  for (let i = 0; i < 3; i += 1) {
+    const x = await besuch('H2', { saat: 20 + i, gast: null, alter: 5, stand, antwort: bildKind('falsch'), lage: { kistenWie: 'ohne', boxWie: 'ohne', buchWie: 'ohne', lageWie: 'ohne', folgt: true } });
+    stand = x.stand;
+    assert.equal(x.t.sieger, 'eule');
+    assert.ok(x.txt.includes('Ich habe mehr Karten. Diesmal habe ich gewonnen.') && x.txt.includes('Mein Stern kommt an die Tafel.'));
+    // Das falsche Bild sagt die Figur des Spielers, und jemand sagt, dass es nur auf einer Karte ist.
+    assert.ok(x.txt.some((s) => / ist nur auf einer Karte\.$/.test(s)));
+    assert.equal(x.t.merk.tafel.eule, i + 1);
+  }
+  // Nach drei verlorenen Spielen ist der Stapel kleiner und die Eule langsamer als am Anfang.
+  assert.equal(stand.welt.zuhause.bild.extra, -4);
+  assert.ok(stand.welt.zuhause.bild.ms > 8000);
+});
+
+test('Gleiches Bild: Tippt das Kind gar nicht, hört die Eule nach ein paar Runden auf, ohne Stern', async () => {
+  const { r, t, txt, stand, b } = await besuch('H2', { saat: 3, gast: null, alter: 4, antwort: stumm, lage: { kistenWie: 'ohne', boxWie: 'ohne', buchWie: 'ohne', lageWie: 'ohne', folgt: true } });
+  assert.equal(r.ende, 'fertig');
+  assert.equal(t.sieger, null);
+  assert.equal(t.bildspiel.reihe.eule.length, OHNE_TIPP_MAX);
+  assert.ok(txt.includes('Wir spielen ein andermal weiter.') && !txt.includes('Jetzt zählen wir die Karten.'));
+  assert.deepEqual(stand.welt.zuhause.tafel, { eule: 0, ich: 0 });
+  assert.equal(da(b, 'bildkarte').length + da(b, 'bildchen').length + da(b, 'kartenstapel').length, 0);
 });
 
 test('H2: Wer richtig einräumt, braucht keine Hilfe; was falsch liegt, legt der Gast um; das Versteck findet, wer hintippt', async () => {

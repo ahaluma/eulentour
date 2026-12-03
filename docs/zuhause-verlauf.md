@@ -371,13 +371,32 @@ Ball und Teddy liegen jetzt oben auf dem Hochbett (auf dem Bett, zwischen, neben
 
 Nach dem Verstecken holt die Eule die Dose mit den Bildkarten aus dem Regal. Ohne Gast kommt das Spiel in jedem Besuch, mit Gast in etwa jedem dritten. Es wird nicht gewertet.
 
-Zwei runde Karten liegen auf dem Teppich, die Ansicht kommt nah heran. Auf jeder Karte sind bis vier Jahre vier Bilder, ab fünf Jahren sechs. Genau ein Bild ist auf beiden Karten, alle anderen gibt es nur einmal. Zwölf Bilder: Ball, Teddy, Auto, Stern, Krone, Herz, Sonne, Apfel, Fisch, Blume, Mond, Ente. Nur die allgemeine Idee „gleiches Bild auf zwei Karten“, kein bekanntes Spiel nachgebaut.
+Runde Karten, auf jeder bis vier Jahre vier Bilder, ab fünf Jahren sechs. Zwölf Bilder: Ball, Teddy, Auto, Stern, Krone, Herz, Sonne, Apfel, Fisch, Blume, Mond, Ente. Nur die allgemeine Idee „gleiches Bild auf zwei Karten“, kein bekanntes Spiel nachgebaut.
 
-| Wer | Satz | Antwort |
+### Die Eule spielt mit
+
+Die Eule ist Mitspielerin, nicht Fragerin. Ein Stapel mit 9 bis 17 Karten liegt zwischen den beiden offenen Karten auf dem Teppich, die Ansicht kommt nah heran. Die Eule fliegt nach links hinter ihre Seite, der Spieler steht rechts.
+
+- **Stapel:** nach dem Alter 9 (3 Jahre), 11, 13, 15, 17 (ab 7). Hat der Spieler das letzte Spiel gewonnen, zwei mehr, sonst zwei weniger, höchstens vier mehr oder weniger als nach dem Alter. Immer ungerade, darum gibt es kein Unentschieden.
+- **Runde:** Zwei Karten liegen offen, genau ein Bild ist auf beiden. Beide suchen gleichzeitig. Tippt der Spieler das gleiche Bild an, sagt seine Figur es („Die Sonne!“), und die Karte links gehört ihm. Ist die Zeit der Eule vorher um, zeigt sie auf beide Bilder und sagt es, und die Karte gehört ihr. Die gewonnene Karte dreht sich um und kommt klein in die Reihe des Siegers (sechs je Reihe). Die rechte Karte rückt nach links, vom Stapel kommt die nächste. Die letzte Runde bringt beide Karten.
+- **Falsches Bild:** Die Figur des Spielers sagt es, der Gast (sonst die Eule) sagt „Die Krone ist nur auf einer Karte.“ Weitergesucht wird mit der restlichen Zeit, mindestens 2,5 Sekunden. Nach drei falschen Bildern gehört die Runde der Eule.
+- **Die Eule irrt sich:** In etwa jeder siebten Runde nennt sie zuerst ein falsches Bild und sagt „Ich habe mich geirrt. Die Krone ist nur auf einer Karte.“ Der Spieler hat dann noch einmal Zeit (mindestens 4 Sekunden).
+- **Tempo der Eule:** Sie beginnt nach dem Alter (unter 4 Jahren 12 Sekunden, dann 9,5, 8 und ab 6 Jahren 6,5 Sekunden) und streut je Runde etwas. Gewinnt der Spieler eine Runde, wird sie 12 % schneller, gewinnt sie, 20 % langsamer, tippt der Spieler gar nicht, 40 % langsamer. Liegt der Spieler drei Karten vorn, wird sie etwas schneller, liegt sie vorn, langsamer, und sie irrt sich öfter. Ihr Tempo bleibt für den nächsten Besuch. So gewinnt der Spieler oft, aber nicht immer (in der Simulation, `test/bildspiel.test.mjs`, drei bis vier von fünf Spielen, ob schnell oder langsam). Die Wartezeit richtet sich außerdem wie überall nach dem Spielfluss des Kindes.
+- **Niemand tippt:** Nach vier Runden ganz ohne Tipp hört die Eule auf: „Wir spielen ein andermal weiter.“ Dann wird nicht gezählt und es gibt keinen Stern.
+
+| Wer | Satz | Was geschieht |
 | --- | --- | --- |
-| E | „In der Dose sind unsere Bildkarten.“ „Ein Bild ist auf beiden Karten.“ „[Spielername], welches Bild ist auf beiden Karten?“ | Der Spieler tippt ein Bild an |
-| E | richtig: „Ja! Der Ball ist auf beiden Karten.“ | Beide Bälle leuchten auf |
-| G | falsch: „Die Krone ist nur auf einer Karte.“ E „Schau, der Ball ist hier und hier.“ | Beide Bälle leuchten auf |
-| E | keine Antwort: „Schau, der Ball ist hier und hier.“ | |
+| E | „In der Dose sind unsere Bildkarten.“ | Der Stapel kommt aus der Dose auf den Teppich |
+| E | „Ein Bild ist auf beiden Karten.“ „Wir spielen um die Wette.“ „Wer es zuerst findet, bekommt die Karte.“ | Die erste Karte liegt offen |
+| E | „Achtung, fertig, los!“ | Die zweite Karte kommt dazu, die erste Runde beginnt |
+| S | „Die Sonne!“ E „Du warst schneller.“ / „Die Karte ist für dich.“ / „Gut gesehen.“ | Der Spieler war schneller |
+| E | „Die Sonne!“ „Ich war schneller.“ / „Die Karte ist für mich.“ | Die Eule war schneller |
+| E | „Jetzt zählen wir die Karten.“ „Das sind meine Karten.“ „Eins … zwei …“ „Und das sind deine Karten.“ „Eins … zwei …“ | Jede Karte hüpft bei ihrer Zahl |
+| E | „Du hast mehr Karten. Du hast gewonnen.“ (die Figur des Spielers hüpft) oder „Ich habe mehr Karten. Diesmal habe ich gewonnen.“ „Nächstes Mal gewinnst du vielleicht.“ | |
+| E | „Die Karten kommen wieder in die Dose.“ | |
+| E | „Dein Stern kommt an die Tafel.“ / „Mein Stern kommt an die Tafel.“ | Die Eule fliegt zur Tafel, der Stern erscheint, die Ansicht kommt nah an die Tafel |
 
-Zwei Runden mit neuen Bildern, dann: E „Die Karten kommen wieder in die Dose.“
+### Die Tafel
+
+An der Wand zwischen Regal und Fenster hängt eine Kreidetafel (das Fenster ist dafür etwas schmaler). Holzrahmen, dunkelgrüne Schieferfläche mit Wischspuren, unten eine Ablage mit weißer und gelber Kreide und einem Schwamm. Zwei Spalten mit einem Kreidestrich dazwischen: links die Eule, rechts der Spieler, oben je ein rundes Bild wie ein Magnet. Für jedes gewonnene Spiel steht in der Spalte des Siegers ein Stern aus gelber Kreide, in Reihen zu fünf, bis zwanzig. Ab 21 steht ein großer Stern mit der Zahl. Die Sterne gehören zum Profil des Kindes und bleiben auf dem Gerät (`stand.welt.zuhause.tafel`).
+
