@@ -2,7 +2,7 @@
 // des Spiels ab. Mit Netz kommt jede Datei frisch vom Server und der Vorrat wird
 // dabei erneuert. Ohne Netz, oder wenn das Netz zu lange braucht, kommt sie aus
 // dem Vorrat. Ein Test prüft, dass die Liste vollständig ist.
-const VORRAT = 'eulentour-25';
+const VORRAT = 'eulentour-26';
 const GEDULD = 3000; // so lange wartet das Spiel auf das Netz
 const DATEIEN = [
   './',
@@ -74,6 +74,7 @@ const DATEIEN = [
   'js/quer/hausdinge.js', 'js/quer/kulissen/zuhause.js', 'js/stationen/zuhause/saetze.js', 'js/stationen/zuhause/szene.js', 'js/stationen/zuhause/H3.js', 'js/stationen/zuhause/H1.js', 'js/stationen/zuhause/saft.js', 'js/stationen/zuhause/zerlegen.js', 'js/stationen/zuhause/H2.js',
   'js/quer/baumhausdinge.js', 'js/quer/kulissen/baumhaus.js', 'js/stationen/baumhaus/saetze.js', 'js/stationen/baumhaus/szene.js', 'js/stationen/baumhaus/spiele.js', 'js/stationen/baumhaus/B1.js', 'js/stationen/baumhaus/B2.js',
   'js/stationen/picknick/gespraech.js', 'js/stationen/picknick/teile/fragen.js', 'js/stationen/picknick/teile/verteilen.js', 'js/stationen/picknick/teile/reden.js',
+  'js/quer/erstklassedinge.js', 'js/stationen/erstklasse.js', 'js/stationen/erstklasse-saetze.js',
 ];
 
 self.addEventListener('install', (ev) => {

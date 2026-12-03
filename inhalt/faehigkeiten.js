@@ -2,6 +2,8 @@
 // Die id einer Fähigkeit ändert sich nie, weil der Lernstand daran hängt.
 // art: konzept | ablauf | blick (siehe E25). alter: Startwert für die Einstufung,
 // als Zahl oder je Zahlenraum.
+// klasse: 1 heißt Stoff der ersten Klasse für begabte Kinder (docs/faehigkeiten.md, Abschnitt E). Diese
+// Fähigkeiten kommen nur in der neuen Welt vor, nicht in den Orten des alten Prototyps.
 export default [
   {
     "id": "Z1",
@@ -831,5 +833,121 @@ export default [
     "art": "konzept",
     "kern": true,
     "alter": 5.5
+  },
+  {
+    "id": "E1",
+    "name": "Zehner bündeln",
+    "bereich": "zahl",
+    "stufe": 5,
+    "vorstufen": [
+      "Z21",
+      "Z13"
+    ],
+    "perspektiven": [
+      "Er",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6
+  },
+  {
+    "id": "E2",
+    "name": "Zehnerfreunde",
+    "bereich": "zahl",
+    "stufe": 5,
+    "vorstufen": [
+      "Z15@10"
+    ],
+    "perspektiven": [
+      "Er",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6
+  },
+  {
+    "id": "E3",
+    "name": "Zahlenreihe bis 20",
+    "bereich": "zahl",
+    "stufe": 5,
+    "vorstufen": [
+      "Z10",
+      "Z21"
+    ],
+    "perspektiven": [
+      "Er",
+      "Vo",
+      "An"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6
+  },
+  {
+    "id": "E4",
+    "name": "Rückwärts und in Zweierschritten zählen",
+    "bereich": "zahl",
+    "stufe": 5,
+    "vorstufen": [
+      "E3"
+    ],
+    "perspektiven": [
+      "Ma",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "ablauf",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6.5
+  },
+  {
+    "id": "E5",
+    "name": "Verdoppeln und Halbieren",
+    "bereich": "zahl",
+    "stufe": 5,
+    "vorstufen": [
+      "Z12",
+      "Z13"
+    ],
+    "perspektiven": [
+      "Er",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6
+  },
+  {
+    "id": "E6",
+    "name": "Gerade und ungerade",
+    "bereich": "zahl",
+    "stufe": 5,
+    "vorstufen": [
+      "Z12"
+    ],
+    "perspektiven": [
+      "Er",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6
   }
 ];

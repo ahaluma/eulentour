@@ -234,6 +234,9 @@ export default {
   'frage.C1': ['Das sind viele. {name}, wie viele sind es?'], 'frage.D1': ['{name}, zählst du für uns?'],
   'frage.gruppe': ['Wie viele {Essen} sind das?'],
   'frage.passtE': ['{Z}. Das reicht für uns alle.'], 'frage.passtG': ['{Z}! So viele.'],
+  // Erste Klasse (E1): zwei volle Reihen sind zehn.
+  'zehner.zwei': ['Schaut, die oberen zwei Reihen sind zehn.'], 'zehner.frage': ['{name}, wie viele sind es zusammen?'],
+  'zehner.sind': ['Zehn und {a} sind {b}.'], 'zehner.meint': ['Das sind {a}.'], 'zehner.glaube': ['Ich glaube, das sind {a}.'], 'zehner.reihen': ['Die oberen zwei Reihen sind zehn.'],
   'frage.mit': ['Ich zähle mit.'], 'frage.mal': ['Ich zähle mal.'], 'frage.sind': ['{Z} sind es.'],
   'zaehlen.zahl': ['{Z}.'],
   // Teil 5: Der Spieler verteilt.

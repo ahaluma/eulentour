@@ -1052,5 +1052,124 @@ export default [
     "antwort": "A3",
     "satz": "„Wie viele Schritte ist der Weg lang?“",
     "szene": "Andere Einheit (Fußspuren) und ein Weg."
+  },
+  {
+    "faehigkeit": "E1",
+    "perspektive": "Er",
+    "antwort": "A3",
+    "satz": "„Ein Karton ist voll, im anderen sind drei. Wie viele Eier sind es?“",
+    "szene": "Ein voller Zehner und lose Dinge daneben. Gezählt wird nicht, die Zehn ist auf einen Blick da."
+  },
+  {
+    "faehigkeit": "E1",
+    "perspektive": "Vo",
+    "antwort": "A3",
+    "satz": "„Gleich kommt ein voller Karton dazu. Wie viele sind es dann?“",
+    "szene": "Die Einer liegen sichtbar da, der volle Zehner kommt erst danach."
+  },
+  {
+    "faehigkeit": "E1",
+    "perspektive": "Pr",
+    "antwort": "JN",
+    "satz": "„Die Eule sagt: Zehn und drei sind zwölf. Stimmt das?“",
+    "szene": "Ein voller Zehner und Einer. Die Eule oder ein Gast nennt die Anzahl, manchmal um eins daneben."
+  },
+  {
+    "faehigkeit": "E2",
+    "perspektive": "Er",
+    "antwort": "A3",
+    "satz": "„Wie viele Plätze sind noch leer?“",
+    "szene": "Ein Zehnerfeld (Eierkarton, Bahn bis zehn), teilweise gefüllt. Die leeren Plätze sieht man."
+  },
+  {
+    "faehigkeit": "E2",
+    "perspektive": "Vo",
+    "antwort": "A3",
+    "satz": "„Im Karton sind sieben. Wie viele passen noch hinein?“",
+    "szene": "Der Karton ist zu. Bekannt ist nur, wie viele darin sind."
+  },
+  {
+    "faehigkeit": "E2",
+    "perspektive": "Pr",
+    "antwort": "JN",
+    "satz": "„Die Eule sagt: Es fehlen drei bis zehn. Stimmt das?“",
+    "szene": "Ein Zehnerfeld, teilweise gefüllt, und eine Behauptung."
+  },
+  {
+    "faehigkeit": "E3",
+    "perspektive": "Er",
+    "antwort": "A3",
+    "satz": "„Welche Zahl ist unter dem Blatt?“",
+    "szene": "Eine Reihe mit den Zahlen elf bis zwanzig, eine ist zugedeckt."
+  },
+  {
+    "faehigkeit": "E3",
+    "perspektive": "Vo",
+    "antwort": "A3",
+    "satz": "„Die Eule hüpft auf die Zahl direkt nach 15. Wo landet sie?“",
+    "szene": "Eine Reihe bis zwanzig. Das Kind tippt das Feld an, dann hüpft die Eule."
+  },
+  {
+    "faehigkeit": "E3",
+    "perspektive": "An",
+    "antwort": "A3",
+    "satz": "„Stell dich auf die Zahl zwischen 12 und 14.“",
+    "szene": "Eine Reihe bis zwanzig. Das Kind tippt das Feld an und hüpft hin."
+  },
+  {
+    "faehigkeit": "E4",
+    "perspektive": "Ma",
+    "antwort": "H",
+    "satz": "„Wir zählen rückwärts: zwanzig, neunzehn … Welche Zahl kommt jetzt?“",
+    "szene": "Eine Reihe bis zwanzig. Die Eule zählt rückwärts oder in Zweierschritten und stockt. Das Kind tippt die nächste Zahl."
+  },
+  {
+    "faehigkeit": "E4",
+    "perspektive": "Pr",
+    "antwort": "JN",
+    "satz": "„Hör gut zu: zwanzig, neunzehn, siebzehn. Hat die Eule richtig gezählt?“",
+    "szene": "Die Eule zählt rückwärts oder in Zweierschritten, manchmal mit einem Fehler."
+  },
+  {
+    "faehigkeit": "E5",
+    "perspektive": "Er",
+    "antwort": "A3",
+    "satz": "„Auf beiden Seiten sind vier. Wie viele sind es zusammen?“",
+    "szene": "Zwei gleich große Gruppen nebeneinander, oder eine Gruppe mit ihrem Spiegelbild."
+  },
+  {
+    "faehigkeit": "E5",
+    "perspektive": "Vo",
+    "antwort": "A3",
+    "satz": "„Acht Kugeln kommen gerecht in zwei Becher. Wie viele kommen in jeden?“",
+    "szene": "Eine Menge bis zwanzig, die gleich auf zwei verteilt wird. Danach sieht man es."
+  },
+  {
+    "faehigkeit": "E5",
+    "perspektive": "Pr",
+    "antwort": "JN",
+    "satz": "„Der Gast sagt: Vier und vier sind neun. Stimmt das?“",
+    "szene": "Zwei gleich große Gruppen und eine Behauptung über das Doppelte."
+  },
+  {
+    "faehigkeit": "E6",
+    "perspektive": "Er",
+    "antwort": "A2",
+    "satz": "„In welcher Gruppe hat jeder einen Partner?“",
+    "szene": "Zwei Gruppen, in Paaren aufgestellt. In einer bleibt einer allein."
+  },
+  {
+    "faehigkeit": "E6",
+    "perspektive": "Vo",
+    "antwort": "A2",
+    "satz": "„Gleich gehen alle zu zweit. Wo bleibt einer allein?“",
+    "szene": "Zwei Gruppen, noch durcheinander. Danach stellen sie sich in Paaren auf."
+  },
+  {
+    "faehigkeit": "E6",
+    "perspektive": "Pr",
+    "antwort": "JN",
+    "satz": "„Die Eule sagt: Bei sieben hat jeder einen Partner. Stimmt das?“",
+    "szene": "Eine Gruppe und eine Behauptung, ob es in Paaren aufgeht."
   }
 ];
