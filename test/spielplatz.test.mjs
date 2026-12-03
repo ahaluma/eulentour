@@ -131,7 +131,7 @@ test('S1 läuft ohne Berührung und mit beliebigen Antworten durch; am Ende sind
     assert.ok(gleitet.length >= 2 && gleitet.every((a) => a[1] === 'unten'));
     // Der Spieler wird höchstens dreimal gefragt, und seine Figur nennt nie eine Zahl.
     assert.ok(t.gefragt <= FRAGEN_MAX, `Saat ${saat}: ${t.gefragt}`);
-    for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
+    for (const g of b.gesprochen.filter((x) => x.figur === S && !x.antwort)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
     for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
   }
   assert.deepEqual([...gesehen].sort(), [...EREIGNISSE].sort());
@@ -144,7 +144,8 @@ test('S1: Wer vorne steht, an welcher Stelle, und die Lücke in der Reihe', asyn
   // Der Gast nennt seine Stelle; die Eule zählt von der Leiter her nach.
   ({ t, txt } = await besuch('S1', { saat: 4, kind: ['erster'], frage: { erster: 'Z11·Pr' }, antwort: (m) => (m === 'daumen' ? true : null) }));
   const i = txt.findIndex((s) => /^Ich stehe an \p{L}+ Stelle\.$/u.test(s));
-  assert.ok(i > 0 && txt[i + 1] === 'Mia, stimmt das?' && txt[i + 2] === 'Ich zähle von der Leiter her.', txt.slice(i, i + 4).join(' | '));
+  // Das Kind tippt Ja, die Figur des Spielers sagt es, dann zählt die Eule nach.
+  assert.ok(i > 0 && txt[i + 1] === 'Mia, stimmt das?' && txt[i + 2] === 'Ja.' && txt[i + 3] === 'Ich zähle von der Leiter her.', txt.slice(i, i + 4).join(' | '));
   assert.match(txt.slice(i).find((s) => s.startsWith('Du stehst an')), /^Du stehst an (zweiter|dritter|vierter|fünfter) Stelle\.$/);
   // Stell dich an die dritte Stelle: Der Spieler tippt die Lücke an, und seine Figur steht danach genau dort.
   for (let saat = 1; saat <= 20; saat += 1) {
@@ -157,9 +158,11 @@ test('S1: Wer vorne steht, an welcher Stelle, und die Lücke in der Reihe', asyn
     assert.ok(luecke >= 1, 'vor der Lücke steht jemand');
     assert.ok(txt.includes('Komm, hier ist Platz.'));
     assert.ok(b.rufe('geheZu').some((a) => a[0] === S && a[1].endsWith(`:${luecke}`)), `Saat ${saat}`);
-    const nach = txt[txt.findIndex((s) => s.startsWith('Mia, stellst du dich an die')) + 1];
+    // Erst sagt die Figur des Spielers, wo sie sich hinstellt.
+    const nach = txt[txt.findIndex((s) => s.startsWith('Mia, stellst du dich an die')) + 2];
     assert.equal(nach === 'Ich zähle von der Leiter her.', saat % 2 === 0, nach);
-    assert.match(txt.find((s) => s.startsWith('Das ist die')), /^Das ist die (zweite|dritte|vierte|fünfte) Stelle\.$/);
+    assert.match(txt.find((s) => s.startsWith('Hier ist die')), /^Hier ist die (erste|zweite|dritte|vierte|fünfte|sechste) Stelle\.$/);
+    if (saat % 2 === 0) assert.match(txt.find((s) => s.startsWith('Das ist die')), /^Das ist die (zweite|dritte|vierte|fünfte) Stelle\.$/);
   }
 });
 
@@ -201,7 +204,9 @@ test('S1 Lage: zwischen wen sich der Spieler stellt, wer vor und hinter ihm steh
     const [vor, hinter] = nachbarn;
     const bitte = vor ? `Mia, stellst du dich zwischen ${wen(vor)} und ${wen(hinter)}?` : `Mia, stellst du dich vor ${wen(hinter)}?`;
     assert.ok(txt.includes(bitte), `${bitte} | ${txt.join(' | ')}`);
-    assert.ok(txt.includes(vor ? `Jetzt stehst du zwischen ${wen(vor)} und ${wen(hinter)}.` : `Jetzt stehst du vor ${figurName(hinter, 'wem')}.`));
+    // Die Figur des Spielers sagt, wo sie steht. Bei der falschen Stelle sagt die Eule, wo sie hingehört.
+    assert.ok(txt.includes('Hier ist mein Platz.'), `Saat ${saat}`);
+    assert.equal(txt.includes(vor ? `Jetzt stehst du zwischen ${wen(vor)} und ${wen(hinter)}.` : `Jetzt stehst du vor ${figurName(hinter, 'wem')}.`), saat % 4 === 0, `Saat ${saat}`);
     assert.ok(!txt.some((x) => x.startsWith('Mia, stellst du dich an die')), 'keine Ordnungszahl');
     // Erkennen: Wer steht vor dir, wer hinter dir? Die Eule zeigt danach auf den Richtigen.
     let reihe = null;
@@ -214,7 +219,9 @@ test('S1 Lage: zwischen wen sich der Spieler stellt, wer vor und hinter ihm steh
     assert.ok(f >= 0 && reihe, `Saat ${saat}: ${txt.join(' | ')}`);
     const i = reihe.indexOf(S), gemeint = txt[f].includes('vor') ? reihe[i - 1] : reihe[i + 1];
     assert.ok(gemeint, `Saat ${saat}: niemand ${txt[f]}`);
-    assert.equal(txt[f + 1], `${wer(gemeint)} steht ${txt[f].includes('vor') ? 'vor' : 'hinter'} dir.`);
+    // Die Figur des Spielers nennt, wen das Kind angetippt hat. Lag es falsch, sagt die Eule, wer es ist.
+    assert.match(txt[f + 1], new RegExp(` steht ${txt[f].includes('vor') ? 'vor' : 'hinter'} mir\\.$`));
+    assert.equal(txt.includes(`${wer(gemeint)} steht ${txt[f].includes('vor') ? 'vor' : 'hinter'} dir.`), txt[f + 1] !== `${wer(gemeint)} steht ${txt[f].includes('vor') ? 'vor' : 'hinter'} mir.`, `Saat ${saat}`);
     // Prüfen: Wer direkt vor dem Spieler steht, sagt (oder die Eule sagt), er stehe vor oder hinter ihm.
     reihe = null;
     let gesagt = null;
@@ -229,7 +236,10 @@ test('S1 Lage: zwischen wen sich der Spieler stellt, wer vor und hinter ihm steh
     const vorn = reihe[reihe.indexOf(S) - 1];
     if (vorn === gast) assert.ok(['Ich stehe vor dir.', 'Ich stehe hinter dir.'].includes(gesagt), gesagt);
     else assert.ok([`${wer(vorn)} steht vor dir.`, `${wer(vorn)} steht hinter dir.`].includes(gesagt), gesagt);
-    assert.equal(txt[p + 1], `${wer(vorn)} steht vor dir.`);
+    // Die Figur des Spielers sagt Ja oder Nein. Nur wenn die Behauptung falsch war oder das Kind sich irrt, sagt die Eule, wie es ist.
+    assert.equal(txt[p + 1], saat % 2 === 0 ? 'Ja.' : 'Nein.');
+    const stimmt = gesagt.endsWith('vor dir.');
+    assert.equal(txt[p + 2] === `${wer(vorn)} steht vor dir.`, !(stimmt && saat % 2 === 0), `Saat ${saat}: ${txt.slice(p, p + 3).join(' | ')}`);
   }
 });
 
@@ -288,7 +298,7 @@ test('S3 läuft ohne Berührung und mit beliebigen Antworten durch; am Ende ist 
     assert.deepEqual(b.dinge.filter((d) => d.art !== 'zahlstein').map((d) => d.art), [], 'keine Fliege und kein Blatt bleibt');
     assert.ok(t.gefragt >= 2 && t.gefragt <= FRAGEN_MAX, `Saat ${saat}: ${t.gefragt} ${t.fragen}`);
     assert.deepEqual(t.gemacht, t.fragen, `Saat ${saat}: Jede geplante Aufgabe kommt dran`);
-    for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
+    for (const g of b.gesprochen.filter((x) => x.figur === S && !x.antwort)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
     for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
     // Keine Rechenzeichen und keine Rechenwörter: Sprünge nach vorne und zurück.
     for (const s of txt) assert.doesNotMatch(s, /[+−=]|\b(plus|minus|gleich)\b/iu, s);
@@ -341,9 +351,11 @@ test('S3: Die Aufgaben der Stufe 1 passen zu dem, was man sieht', async () => {
 test('S3: Die Aufgaben der Stufe 2 passen zu dem, was man sieht', async () => {
   for (let saat = 1; saat <= 20; saat += 1) {
     // Nach vorne: Pip sitzt auf p und hüpft n Blätter. Die Karten zeigen p + n, die Eule zählt die Sprünge.
+    // Passt die Karte, sagt die Figur des Spielers, wo Pip landet, und die Eule nickt nur.
     let { b, txt } = await besuch('S3', { saat, lage: { fragen: ['vor'] }, antwort: passend });
     const n = ZAHLEN.findIndex((w) => txt.some((s) => s === `Pip, hüpf ${w.toLowerCase()} Blätter nach vorne!`)) ;
-    const landet = zahlIn(txt.find((s) => s.startsWith('Pip sitzt auf der')));
+    const landet = zahlIn(txt.find((s) => s.startsWith('Er landet auf der')));
+    assert.ok(!txt.some((s) => s.startsWith('Pip sitzt auf der')), 'die Eule wiederholt die Antwort nicht');
     const f = [0, ...pipSpruenge(b)], i = f.indexOf(landet);
     assert.ok(n >= 2 && i >= n && f[i - n] === landet - n, `${n} ${landet} ${f}`);
     assert.ok(b.rufe('karten')[0][0].includes(landet));
@@ -356,12 +368,12 @@ test('S3: Die Aufgaben der Stufe 2 passen zu dem, was man sieht', async () => {
     assert.equal(g.some((x, j) => j && x < g[j - 1]), zuWeit);
     // Zurück: Pip landet hinter sich, auf der Zahl der Karten.
     ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['zurueck'] }, antwort: passend }));
-    const zurueck = txt.find((s) => /^Pip, hüpf .* zurück!$/.test(s)), hinten = zahlIn(txt.filter((s) => s.startsWith('Pip sitzt auf der')).at(-1));
+    const zurueck = txt.find((s) => /^Pip, hüpf .* zurück!$/.test(s)), hinten = zahlIn(txt.filter((s) => s.startsWith('Er landet auf der')).at(-1));
     assert.ok(zurueck && b.rufe('karten')[0][0].includes(hinten), `${zurueck} ${hinten}`);
     // Bis zur Fliege: Die Karten zeigen die Zahl der Sprünge.
     ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['fehlen'] }, antwort: passend }));
     const fl = zahlIn(txt.find((s) => s.startsWith('Die Fliege sitzt auf der')));
-    const waren = txt.find((s) => /^Das (waren|war) /.test(s));
+    const waren = txt.find((s) => /^Er braucht (\p{L}+ Sprünge|einen Sprung)\.$/u.test(s));
     assert.ok(waren && txt.includes('Mia, wie viele Sprünge braucht Pip bis zur Fliege?'), waren);
     // Bis nach Hause: Es fehlen so viele Sprünge, wie bis zur Zehn übrig sind.
     ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['zehnEr'] } }));
@@ -426,7 +438,7 @@ test('S2 läuft mit jeder Frage durch; am Ende ist alles Eis gegessen und der Wa
     assert.equal(b.wo[t.V], 'hinter:aus');
     assert.equal(b.wo[S], saat % 2 === 0 ? 'rechts' : 'links');
     assert.ok(t.gefragt <= FRAGEN_MAX, hier);
-    for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
+    for (const g of b.gesprochen.filter((x) => x.figur === S && !x.antwort)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
     for (const x of txt.filter((y) => y.includes('Mia'))) assert.match(x, /^Mia, .*\?$/u);
     if (bestellen === 'waffel') assert.ok(txt.includes('Mia, reichen die Waffeln für alle?') && txt.some((x) => ['Jeder hat eine Waffel.', 'Eine Waffel bleibt übrig.', 'Eine Waffel fehlt noch.'].includes(x)), hier);
     if (bestellen === 'verteilen' || bestellen === 'vorhersagen') assert.ok(txt.some((x) => /^Jetzt hat jeder (eine|zwei)\.$/.test(x)), hier);
@@ -477,7 +489,8 @@ test('S2 Unterschied: Der Spieler hat mehr Kugeln; gefragt wird, wie viele mehr;
     if (wie === 'vorhersagen') assert.ok(txt.includes(`Mia, wie viele Kugeln bekommst du mehr als ${als}?`), hier);
     if (wie === 'pruefen') assert.ok(txt.includes('Mia, stimmt das?'), hier);
     if (wie === 'machen') assert.ok(txt.includes('Mia, legst du Kugeln auf diese Waffel?') && txt.includes('Jetzt sind es gleich viele.'), hier);
-    else assert.ok(txt.includes(a - c === 1 ? 'Du hast eine Kugel mehr.' : 'Du hast zwei Kugeln mehr.'), hier);
+    // Passt die Antwort, hat die Figur des Spielers es schon gesagt, und die Eule nickt nur.
+    else assert.ok(txt.includes(a - c === 1 ? 'Du hast eine Kugel mehr.' : 'Du hast zwei Kugeln mehr.') || txt.includes(a - c === 1 ? `Ich ${wie === 'vorhersagen' ? 'bekomme' : 'habe'} eine Kugel mehr.` : `Ich ${wie === 'vorhersagen' ? 'bekomme' : 'habe'} zwei Kugeln mehr.`), hier);
     // Die Frage auf der Bank, wer mehr hat, entfällt dann.
     assert.ok(!txt.includes('Mia, wer hat mehr Kugeln?'), hier);
     assert.equal(x.b.dinge.filter((d) => ['eis', 'kugel'].includes(d.art) && !t.kinder.includes(d.traeger)).length, 0, hier);
@@ -554,7 +567,7 @@ test('S4 läuft mit jedem Paar durch: Die Wippe folgt dem Gewicht, die Messlatte
     // Die Eule setzt sich auf die leichte Seite.
     assert.ok(b.rufe('fliegeZu').some((a) => a[1] === `wd:${schwerer(S, gast) ? 0 : 1}:oben`), hier);
     if (wippenFrage === 'Pr') assert.ok(txt.includes('Ich bin schwerer als du.') && txt.includes('Mia, stimmt das?'));
-    if (n % 4 && txt.includes('Mia, reicht der Kopf bis an den Strich?')) assert.ok(txt.includes(grossGenug(gast) ? 'Der Kopf reicht bis an den Strich.' : 'Bis zum Strich fehlt noch ein Stück.'), hier);
+    if (n % 4 && txt.includes('Mia, reicht der Kopf bis an den Strich?')) assert.ok(!txt.includes(grossGenug(gast) ? 'Bis zum Strich fehlt noch ein Stück.' : 'Der Kopf reicht bis an den Strich.'), hier);
     // Im Sand: Der kleine Eimer schüttet viermal, der große zweimal. Am Ende hat jeder gleich viele Kuchen.
     if (sandFrage === 'wieOft') assert.ok(txt.includes('Zwei Mal. Die Form ist voll.') && txt.includes('Vier Mal. Die Form ist voll.'), hier);
     assert.equal(b.dinge.filter((d) => d.art === 'sandkuchen' && String(d.ort).startsWith('teil:')).length, t.n);
@@ -563,7 +576,7 @@ test('S4 läuft mit jedem Paar durch: Die Wippe folgt dem Gewicht, die Messlatte
     assert.deepEqual(b.dinge.filter((d) => d.art === 'eimer').map((d) => d.ort), ['eimer:0', 'eimer:1']);
     assert.equal(b.dinge.filter((d) => BAUTEN.includes(d.art) && d.ort === 'bau').length, 1);
     assert.ok(t.gefragt <= FRAGEN_MAX + 1, `${hier}: ${t.gefragt}`);
-    for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
+    for (const g of b.gesprochen.filter((x) => x.figur === S && !x.antwort)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
     for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
     assert.equal(b.wo[S], n % 2 === 0 ? 'rechts' : 'links');
   }

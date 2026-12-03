@@ -12,7 +12,7 @@ import { rolle, wertung, behauptung } from '../erstklasse.js';
 import { uhr } from '../erstklasse-alltag.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import { zerlegen, zerlegenFuer } from './zerlegen.js';
-import { S, Z, z, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, kommHerein, wasche, schluss, gleichzeitig, alleGehen } from './szene.js';
+import { S, Z, z, sagt, nickt, ichSage, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, kommHerein, wasche, schluss, gleichzeitig, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.H3;
 export const SKRIPT = { id: 'H3', ersetzt: [], lagen: {}, saetze: {} };
@@ -105,10 +105,10 @@ async function knapp(k, t) {
   await zaehle(k, 'eule', t.ab, 'zahl');
   await sagt(k, 'eule', 'b.braucht', { zahl: z(n), habe: z(K) });
   const nein = () => sagt(k, 'eule', 'b.reichenNein');
-  if (hat('reichen')) await frage(k, { fragt: 'eule', satz: 'b.reichen', antwort: { art: 'daumen', richtig: false }, zaehlt: zaehltFuer(k, 'H3.reichen', n), passt: nein });
+  if (hat('reichen')) await frage(k, { fragt: 'eule', satz: 'b.reichen', antwort: { art: 'daumen', richtig: false, sagt: (w) => [w ? 'antwort.ja' : 'b.reichenNein'] }, zaehlt: zaehltFuer(k, 'H3.reichen', n), passt: () => nickt(k), zeige: nein });
   else await nein();
   const fehlen = () => (d === 1 ? sagt(k, 'eule', 'b.fehlt1') : sagt(k, 'eule', 'b.fehlenSind', { zahl: z(d) }));
-  if (hat('fehlen') && t.gefragt < FRAGEN_MAX) await frage(k, { fragt: 'eule', satz: 'b.fehlen', antwort: { art: 'karten', karten: karten(k, d), richtig: d }, zaehlt: zaehltFuer(k, 'H3.fehlen', d), passt: fehlen, folge: hat('reichen') });
+  if (hat('fehlen') && t.gefragt < FRAGEN_MAX) await frage(k, { fragt: 'eule', satz: 'b.fehlen', antwort: { art: 'karten', karten: karten(k, d), richtig: d, sagt: ichSage('b.fehlenSind', 'b.fehlt1') }, zaehlt: zaehltFuer(k, 'H3.fehlen', d), passt: () => nickt(k), zeige: fehlen, folge: hat('reichen') });
   else await fehlen();
   await neuerKarton(k);
   const sind = () => sagt(k, 'eule', 'b.zusammenSind', { zahl: z(n) });
@@ -121,7 +121,7 @@ async function knapp(k, t) {
   }
   await sagt(k, 'eule', d === 1 ? 'b.dazu1' : 'b.dazu', { Z: Z(K), zahl: z(d) });
   for (let j = 0; j < d; j += 1) await hol(k, 1);
-  if (hat('neu') && t.gefragt < FRAGEN_MAX) await frage(k, { fragt: 'eule', satz: 'b.zusammen', antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: [...t.ab] }, zaehlt: zaehltFuer(k, 'H3.neu', n, ([, q]) => q === (t.kind.get('H3.neu').perspektive ?? 'An')), passt: sind });
+  if (hat('neu') && t.gefragt < FRAGEN_MAX) await frage(k, { fragt: 'eule', satz: 'b.zusammen', antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: [...t.ab], sagt: ichSage('b.zusammenSind') }, zaehlt: zaehltFuer(k, 'H3.neu', n, ([, q]) => q === (t.kind.get('H3.neu').perspektive ?? 'An')), passt: () => nickt(k), zeige: sind });
   else await sind();
   await sagt(k, 'eule', 'b.genug');
 }
@@ -216,7 +216,7 @@ async function eier(k, lage) {
     const braucht = () => sagt(k, 'eule', 'b.brauchen', { zahl: z(n) });
     if (t.holen === 'ziffer') {
       await sagt(k, 'G', 'b.welche', {}, null);
-      await frage(k, { fragt: 'eule', satz: 'b.wieViele', antwort: { art: 'karten', karten: karten(k, n), richtig: n }, zaehlt: zaehltFuer(k, 'H3.holen', n, ([f]) => f === 'Z20'), passt: braucht });
+      await frage(k, { fragt: 'eule', satz: 'b.wieViele', antwort: { art: 'karten', karten: karten(k, n), richtig: n, sagt: ichSage('b.brauchen') }, zaehlt: zaehltFuer(k, 'H3.holen', n, ([f]) => f === 'Z20'), passt: () => nickt(k), zeige: braucht });
     } else await braucht();
     await sagt(k, 'G', 'b.ichHole');
     while (t.ab.length < n) await hol(k);
@@ -232,7 +232,7 @@ async function eier(k, lage) {
       await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: meint === r }, zaehlt: zaehltFuer(k, 'H3.noch', r, ([, q]) => q === 'Pr'), passt: zeig });
     } else {
       await sagt(k, 'G', 'b.nichtVoll', {}, null);
-      await frage(k, { fragt: 'eule', satz: 'b.nochKarton', antwort: { art: 'karten', karten: karten(k, r), richtig: r, zaehlen: imKarton(t) }, zaehlt: zaehltFuer(k, 'H3.noch', r, ([, q]) => q === 'Er'), passt: () => sagNoch(k, r, reihe), zeige: zeig });
+      await frage(k, { fragt: 'eule', satz: 'b.nochKarton', antwort: { art: 'karten', karten: karten(k, r), richtig: r, zaehlen: imKarton(t), sagt: ichSage('b.imKarton', 'b.imKarton1') }, zaehlt: zaehltFuer(k, 'H3.noch', r, ([, q]) => q === 'Er'), passt: () => nickt(k), zeige: zeig });
     }
   }
   if (t.zweiter && t.gefragt < FRAGEN_MAX) await zweiKartons(k, t);
@@ -246,7 +246,7 @@ async function aufschlagen(k, lage) {
   // Wer die Eier aufschlägt, wählt der Spieler frei. Es gibt kein Richtig und kein Falsch.
   await b.schaue('eule', S);
   await sagt(k, 'eule', 'b.wer');
-  const wahl = await hoere(k, { art: 'tippen', ziele: [...t.da] });
+  const wahl = await hoere(k, { art: 'tippen', ziele: [...t.da], sagt: (w) => (w === S ? null : ['b.duSchlaegst', { gast: w }]) });
   await b.raeumeAntworten();
   if (t.da.includes(wahl)) k.tag.ohneAntwort = 0;
   const wer = t.da.includes(wahl) ? wahl : t.gast ?? S;
@@ -263,7 +263,7 @@ async function aufschlagen(k, lage) {
     const rest = t.ab.length;
     if (!legt && alle - rest === 2 && rest && t.kind.has('H3.schuessel') && t.gefragt < FRAGEN_MAX) {
       await sagt(k, 'G', 'b.zweiDrin');
-      await frage(k, { fragt: 'eule', satz: 'b.liegenNoch', antwort: { art: 'karten', karten: karten(k, rest), richtig: rest, zaehlen: [...t.ab] }, zaehlt: zaehltFuer(k, 'H3.schuessel', rest, ([, q]) => q === 'An'), passt: () => (rest === 1 ? sagt(k, 'eule', 'b.liegt1') : sagt(k, 'eule', 'b.liegen', { zahl: z(rest) })) });
+      await frage(k, { fragt: 'eule', satz: 'b.liegenNoch', antwort: { art: 'karten', karten: karten(k, rest), richtig: rest, zaehlen: [...t.ab], sagt: ichSage('b.liegen', 'b.liegt1') }, zaehlt: zaehltFuer(k, 'H3.schuessel', rest, ([, q]) => q === 'An'), passt: () => nickt(k), zeige: () => (rest === 1 ? sagt(k, 'eule', 'b.liegt1') : sagt(k, 'eule', 'b.liegen', { zahl: z(rest) })) });
       await alleSchauen(k, 'schuessel');
     }
   }
@@ -311,10 +311,10 @@ async function zehnerfreunde(k, t, p) {
     const m = behauptung(n, k.zufall, { min: 1, max: 9 });
     await sagt(k, gastOder(k), 'b.leerMeint', { a: z(m) });
     const zeig = async () => { await zaehleLeere(k, c); await leer(); };
-    await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: m === n }, zaehlt: wertung(k, 'H3.zehn', 'Pr', n), passt: m === n ? leer : zeig, zeige: zeig });
+    await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: m === n }, zaehlt: wertung(k, 'H3.zehn', 'Pr', n), passt: m === n ? () => nickt(k) : zeig, zeige: zeig });
     return;
   }
-  await frage(k, { fragt: 'eule', satz: 'b.wieVieleLeer', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 1, max: 9 }), richtig: n }, zaehlt: wertung(k, 'H3.zehn', 'Er', n), passt: leer, zeige: async () => { await zaehleLeere(k, c); await leer(); } });
+  await frage(k, { fragt: 'eule', satz: 'b.wieVieleLeer', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 1, max: 9 }), richtig: n, sagt: ichSage('b.ichLeer', 'b.ichLeer1') }, zaehlt: wertung(k, 'H3.zehn', 'Er', n), passt: () => nickt(k), zeige: async () => { await zaehleLeere(k, c); await leer(); } });
 }
 
 // E1: Ein voller Karton und Eier im anderen: Wie viele sind es? Zehn und noch ein paar, ohne alle zu zählen.
@@ -339,10 +339,10 @@ async function zehner(k, t, p) {
   if (p === 'Pr') {
     const m = behauptung(n, k.zufall, { min: 11 });
     await sagt(k, gastOder(k), 'b.dasSind', { a: z(m) });
-    await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: m === n }, zaehlt: wertung(k, 'H3.zehner', 'Pr', n), passt: m === n ? sind : zaehleWeiter, zeige: zaehleWeiter });
+    await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: m === n }, zaehlt: wertung(k, 'H3.zehner', 'Pr', n), passt: m === n ? () => nickt(k) : zaehleWeiter, zeige: zaehleWeiter });
     return;
   }
-  await frage(k, { fragt: 'eule', satz: 'b.zusammenEier', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 11, max: 20 }), richtig: n }, zaehlt: wertung(k, 'H3.zehner', 'Er', n), passt: sind, zeige: zaehleWeiter });
+  await frage(k, { fragt: 'eule', satz: 'b.zusammenEier', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 11, max: 20 }), richtig: n, sagt: (x) => ['b.dasSind', { a: z(x) }] }, zaehlt: wertung(k, 'H3.zehner', 'Er', n), passt: () => nickt(k), zeige: zaehleWeiter });
 }
 // Der volle Karton: Die Eule zeigt darauf und sagt zehn.
 async function b10(k) {
@@ -371,13 +371,15 @@ async function schwerer(k, t) {
   await alleSchauen(k, karton);
   await sagt(k, traeger, 'b.schwerTragen');
   const zeig = async () => { await b.zeigeTipp(karton, 600); await sagt(k, 'eule', 'b.kartonSchwer'); };
+  // Hat die Figur des Spielers schon gesagt, was schwerer ist, sagt die Eule nur noch, warum.
+  const warum = async () => { await b.zeigeTipp(karton, 600); await sagt(k, 'eule', 'b.eierDrin'); };
   const zaehlt = zaehltFuer(k, 'H3.schwer', 2, ([, q]) => q === (t.schwer === 'pruefen' ? 'Pr' : 'An'));
   if (t.schwer === 'pruefen') {
     const recht = k.zufall() < 0.5;
     await sagt(k, gastOder(k), recht ? 'b.kartonIst' : 'b.rezeptIst');
-    await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: recht }, zaehlt, passt: zeig });
+    await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: recht }, zaehlt, passt: recht ? warum : zeig, zeige: zeig });
   } else {
-    await frage(k, { fragt: 'eule', satz: 'b.wasSchwerer', antwort: { art: 'tippen', ziele: [t.rezept, karton], richtig: karton }, zaehlt, passt: zeig });
+    await frage(k, { fragt: 'eule', satz: 'b.wasSchwerer', antwort: { art: 'tippen', ziele: [t.rezept, karton], richtig: karton, sagt: (w) => [w === karton ? 'b.kartonIst' : 'b.rezeptIst'] }, zaehlt, passt: warum, zeige: zeig });
   }
   await sagt(k, traeger, 'b.ichTrage');
 }

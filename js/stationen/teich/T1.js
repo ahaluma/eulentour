@@ -6,13 +6,14 @@
 // draußen; alle warten rechts außerhalb des Bildes, die Eule mit dem Korb. Endzustand: Die Enten schwimmen
 // wieder draußen, das Brotbrett und die Tüte sind weg, niemand ist mehr da.
 import { teichstelle } from '../../quer/kulissen/teich.js';
+import { daumenBild } from '../../quer/dinge.js';
 import { inhalt } from '../../../inhalt/index.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
 import { zweiSeiten } from '../erstklasse.js';
 import { falter } from '../erstklasse-raum.js';
 import { striche } from '../erstklasse-alltag.js';
-import { S, Z, aus, neueLage, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, gleichzeitig, alleGehen, teil } from './szene.js';
+import { S, Z, aus, neueLage, sagt, nickt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, gleichzeitig, alleGehen, teil } from './szene.js';
 import { reihe, brote, legeBrot, fuettere, hungrig } from './enten.js';
 import { zuschauen, waehleEreignisse } from './ereignisse.js';
 
@@ -69,8 +70,8 @@ async function erste(k, lage) {
   if (f !== 'A') await sagt(k, fragt, `erste.${f}1`);
   await frage(k, {
     fragt, satz: f === 'A' ? 'erste.A1' : `erste.${f}2`, zaehlt: zaehltFuer(k, 'T1.wieviele', n),
-    antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { max: 10 }), richtig: n, zaehlen: [...t.enten] },
-    passt: () => (t.gast && k.zufall() < 0.5 ? sagt(k, t.gast, 'erste.passtG', { n }) : sagt(k, 'eule', 'erste.passtE', { Z: Z(n) })),
+    antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { max: 10 }), richtig: n, zaehlen: [...t.enten], sagt: ['erste.ich', 'erste.ich1'] },
+    passt: () => nickt(k, t.gast && k.zufall() < 0.5 ? t.gast : fragt),
     zeige: () => zaehleEnten(k),
   });
 }
@@ -108,7 +109,7 @@ async function brot(k, lage) {
     await b.schaue('eule', t.gast);
     await sagt(k, 'eule', 'brot.fragG');
     await b.denkt(t.gast, 900);
-    await sagt(k, t.gast, 'brot.glaube');
+    await sagt(k, t.gast, 'brot.glaube', {}, 'E', daumenBild(true));
   }
   await b.schaue(S, 'eule');
   await sagt(k, S, 'brot.moechte');
@@ -151,8 +152,8 @@ async function fuettern(k, lage) {
     const sagFehlt = () => sagt(k, 'eule', f === 1 ? 'fuettern.fehlt1' : 'fuettern.fehltN', { Z: Z(f) });
     await frage(k, {
       fragt: 'eule', satz: 'fuettern.fehlen', zaehlt: zaehltFuer(k, 'T1.fehlt', t.enten.length), folge: true,
-      antwort: { art: 'karten', karten: dreiKarten(f, k.zufall, { max: Math.max(5, f + 2) }), richtig: f, zaehlen: [...fehlt] },
-      passt: sagFehlt, zeige: async () => { await zaehle(k, 'eule', fehlt); await sagFehlt(); },
+      antwort: { art: 'karten', karten: dreiKarten(f, k.zufall, { max: Math.max(5, f + 2) }), richtig: f, zaehlen: [...fehlt], sagt: ['fuettern.fehltN', 'fuettern.fehlt1'] },
+      passt: () => nickt(k), zeige: async () => { await zaehle(k, 'eule', fehlt); await sagFehlt(); },
     });
     await sagt(k, 'eule', 'fuettern.hole');
     t.geholt = true;

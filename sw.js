@@ -56,6 +56,7 @@ const DATEIEN = [
   'js/quer/werkzeug.js',
   'js/quer/wachbleiben.js',
   'js/quer/kulissen/picknick.js', 'js/quer/kulissen/wiese.js', 'js/quer/picknickdinge.js',
+  'js/skript/antwort.js',
   'js/skript/ablauf.js',
   'js/skript/besetzung.js',
   'js/skript/pruefer.js',

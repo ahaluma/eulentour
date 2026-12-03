@@ -23,13 +23,13 @@ export default gruppiere({
   'sort.gut': ['Jetzt liegt {F} bei {F}.'], 'sort.zu': ['Die {fe} zu den {fen}.'],
 
   // ---------- Teil 3a: Der Boden
-  'boden.fehlen': ['{name}, wie viele Bretter fehlen?'], 'boden.fehlenN': ['{Z} Bretter fehlen.'], 'boden.zaehle': ['Ich zähle die Plätze.'],
+  'boden.fehlen': ['{name}, wie viele Bretter fehlen?'], 'boden.fehlenN': ['{Z} Bretter fehlen.'], 'boden.fehlt1': ['Ein Brett fehlt.'], 'boden.zaehle': ['Ich zähle die Plätze.'],
   'zahl': ['{Z}.'],
   'boden.breit': ['Ein Brett ist so breit.'], 'boden.passen': ['{name}, wie viele passen in das Loch?'], 'boden.passenN': ['{Z} Bretter passen hinein.'],
   'boden.glaube': ['Ich glaube, {n} Bretter fehlen.'], 'stimmt': ['{name}, stimmt das?'],
   'boden.nehme': ['Ich nehme das hier.'], 'boden.reicht': ['{name}, reicht das über die Balken?'],
   'boden.reichtJa': ['Es reicht über beide Balken.'], 'boden.zuKurz': ['Es ist zu kurz.'], 'boden.langes': ['Ich nehme ein langes.'],
-  'boden.schon': ['{Z} Bretter liegen schon.'], 'boden.nochHier': ['{Z} Bretter liegen noch hier.'], 'boden.zusammen': ['{name}, wie viele sind es zusammen?'],
+  'boden.schon': ['{Z} Bretter liegen schon.'], 'boden.nochHier': ['{Z} Bretter liegen noch hier.'], 'boden.zusammen': ['{name}, wie viele sind es zusammen?'], 'boden.ichZusammen': ['Es sind {zahl} Bretter.'],
   'boden.zaehleWeiter': ['Ich lege sie dazu und zähle weiter. {Z}.'], 'boden.gleich': ['Ich zähle gleich weiter.'], 'boden.dazu': ['{name}, legst du die anderen dazu?'], 'boden.zusammenN': ['Zusammen sind es {zahl} Bretter.'],
   'boden.lege': ['{name}, legst du die Bretter hinein?'], 'boden.legeG': ['Ich lege die Bretter hinein.'], 'boden.ganz': ['Jetzt ist der Boden wieder ganz.'],
 
@@ -52,7 +52,7 @@ export default gruppiere({
   'gel.probiere': ['Ich probiere es aus.'], 'gel.zusammen': ['Die zwei sind zusammen so lang.'],
   'gel.punkte': ['Jede Latte hat Punkte.'], 'gel.nach': ['{name}, welche Latte kommt nach der {Z}?'], 'gel.nachIst': ['Nach der {Z} kommt die {Y}.'],
   'gel.wiePlan': ['Jetzt sieht es aus wie auf dem Plan.'], 'gel.ganz': ['Das Geländer ist wieder ganz.'],
-  'gel.wackelt': ['Da wackelt eine.'], 'gel.wievielte': ['{name}, die wievielte ist das?'], 'gel.te': ['Die {te}.'], 'gel.locker': ['Die {te} war locker.'],
+  'gel.wackelt': ['Da wackelt eine.'], 'gel.wievielte': ['{name}, die wievielte ist das?'], 'gel.te': ['Die {te}.'], 'gel.locker': ['Die {te} war locker.'], 'gel.ichTe': ['Die {te} wackelt.'],
 
   // ---------- Teil 3c: Die Treppe
   'treppe.klein': ['Die Treppe geht von klein nach groß.'], 'treppe.stell': ['{name}, stellst du die Pfosten der Höhe nach hin?'],
@@ -64,6 +64,7 @@ export default gruppiere({
   // ---------- Teil 4: Ausprobieren und hinübergehen
   'hin.haelt': ['Sie hält.'],
   'hin.ich': ['Ich stehe auf dem {ten} Brett.'], 'hin.du': ['{name}, auf welchem stehst du?'], 'hin.duBist': ['Du stehst auf dem {ten} Brett.'],
+  'hin.ichGehe': ['Ich gehe auf das {te} Brett.'],
   'hin.zaehle': ['Ich zähle die Bretter.'], 'hin.geh': ['{name}, gehst du auf das {te} Brett?'], 'hin.dasIst': ['Das ist das {te} Brett.'],
   'hin.lang': ['{Z} Bretter.'], 'hin.nach': ['Ich zähle beim Gehen nach.'], 'hin.sind': ['{Z} Bretter sind es.'],
   'hin.wackelt': ['Die Brücke wackelt gar nicht mehr.'],

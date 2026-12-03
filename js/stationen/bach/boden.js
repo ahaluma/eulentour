@@ -3,7 +3,7 @@
 // die Bretter aus der Kiste und reicht sie an. Diese Datei fasst kein DOM an.
 import { werteAntwort } from '../picknick/teile/fragen.js';
 import { dreiKarten } from '../picknick/gespraech.js';
-import { S, Z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, rolle, eulelegt } from './szene.js';
+import { S, Z, sagt, nickt, ichSage, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, rolle, eulelegt } from './szene.js';
 
 // Das Loch: zwei bis vier Bretter nebeneinander in der Mitte. Die ersten und letzten beiden bleiben heil.
 export function plane(t, zufall) {
@@ -63,10 +63,10 @@ async function messen(k) {
   if (p === 'Pr' && t.gast) {
     const n = k.zufall() < 0.5 ? m : m + (k.zufall() < 0.5 ? -1 : 1);
     await sagt(k, t.gast, 'boden.glaube', { n });
-    await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: n === m }, zaehlt: zaehlt(['Pr']), passt: () => (n === m ? fehlen() : zaehleVor()), zeige: zaehleVor });
+    await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: n === m }, zaehlt: zaehlt(['Pr']), passt: () => (n === m ? nickt(k) : zaehleVor()), zeige: zaehleVor });
     return;
   }
-  await frage(k, { fragt: 'eule', satz: 'boden.fehlen', antwort: karten, zaehlt: zaehlt(['Er']), passt: fehlen, zeige: zaehleVor });
+  await frage(k, { fragt: 'eule', satz: 'boden.fehlen', antwort: { ...karten, sagt: ['boden.fehlenN', 'boden.fehlt1'] }, zaehlt: zaehlt(['Er']), passt: () => nickt(k), zeige: zaehleVor });
 }
 
 // Reicht das Brett über die Balken? Der Gast hält eines hoch, die Eule legt es auf: Es reicht, oder es fällt
@@ -124,7 +124,7 @@ async function zaehleWeiter(k) {
   await sagt(k, 'eule', 'boden.schon', { Z: Z(von) });
   if (t.bo.weiter === 'Vo') {
     await sagt(k, 'eule', 'boden.nochHier', { Z: Z(m) });
-    await frage(k, { fragt: 'eule', satz: 'boden.zusammen', antwort: { art: 'karten', karten: dreiKarten(t.n, k.zufall, { min: 1, max: 10 }), richtig: t.n }, zaehlt });
+    await frage(k, { fragt: 'eule', satz: 'boden.zusammen', antwort: { art: 'karten', karten: dreiKarten(t.n, k.zufall, { min: 1, max: 10 }), richtig: t.n, sagt: ichSage('boden.ichZusammen') }, zaehlt });
     await sagt(k, 'eule', 'boden.zaehleWeiter', { Z: Z(von) });
   } else {
     await sagt(k, 'eule', 'boden.gleich');

@@ -1,8 +1,8 @@
 // Die Einrichtung des Kinderzimmers (docs/zuhause-verlauf.md, H2). Diese Datei malt nur und fasst das DOM nicht an.
 //
 // Links steht ein Hochbett mit Leiter. Unter dem Bett hängt ein Vorhang, dahinter kann man sich verstecken; daneben
-// steht beim Mädchen ein Schminktisch, beim Jungen eine Polizeistation. Oben auf dem Bett steht ein Schloss oder
-// liegt ein Plüschdino. Über dem Bett klebt eine Weltkarte mit Tieren an der Wand, dazu Kompass, Ballons und ein
+// steht beim Mädchen ein Schminktisch, beim Jungen eine Polizeistation. Oben auf dem Bett steht ein Prinzessinnenschloss
+// oder eine Ritterburg. Über dem Bett klebt eine Weltkarte mit Tieren an der Wand, dazu Kompass, Ballons und ein
 // Adler. Im Regal: oben Krone, Frisierkopf und Perlenkette oder Drehwürfel, Sammelkarten und ein Sportauto; in
 // der Mitte die Bücher; unten für alle eine Hörbox, Kopfhörer, ein Telefon und die Dose mit den Bildkarten. Auf
 // dem Regal sitzt ein Plüschkänguru mit Baby im Beutel. Links vorn ein Puppenhaus oder ein Flughafen, davor eine
@@ -88,11 +88,27 @@ function schminktisch() {
     <path d="M-36 -62 l8 -3 M-26 -63 l7 2" stroke="#8cc152" stroke-width="3" stroke-linecap="round"/><path d="M24 -63 l9 -2" stroke="#5fb0e0" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="-64" r="3" fill="#f2c230"/>`);
 }
 
-// Oben auf dem Hochbett, hinter dem Geländer: ein Prinzessinnenschloss mit zwei rosa Türmen.
+// Oben auf dem Hochbett, hinter dem Geländer: ein Prinzessinnenschloss. Zwei weiße Türme mit Balkon, darauf ein
+// rosa Dach, das unten weit ausschwingt, mit goldenem Rand, darüber eine schmale Spitze mit Fahne. Unten eine rosa
+// Mauer mit weißem Geländer, ein Tor mit Herz und eine geschwungene Treppe.
 function schloss() {
-  const turm = (x, h) => `<rect x="${x - 13}" y="${-h}" width="26" height="${h}" fill="#fff8f0" stroke="#d9a7bd" stroke-width="2"/><path d="M${x - 17} ${-h} L${x} ${-h - 30} L${x + 17} ${-h}Z" fill="#f08cb4" stroke="#c45a88" stroke-width="2" ${linie}/>
-    <path d="M${x} ${-h - 30} v-10" stroke="#a9843c" stroke-width="2"/><path d="M${x} ${-h - 40} l10 3 l-10 3Z" fill="#f2c230"/><rect x="${x - 5}" y="${-h + 10}" width="10" height="13" rx="5" fill="#b48be0"/>`;
-  return at(4.65, 1.8, `<rect x="-34" y="-46" width="68" height="46" fill="#fde7f0" stroke="#d9a7bd" stroke-width="2"/><path d="M-34 -46 v-6 h8 v6 h8 v-6 h8 v6 h8 v-6 h8 v6 h8 v-6 h8 v6 h10 v-6" fill="none" stroke="#d9a7bd" stroke-width="2"/>${turm(-30, 66)}${turm(30, 56)}`);
+  const turm = (x, h, herz) => {
+    const o = -h;
+    const fenster = herz
+      ? `<path d="M${x} ${o + 46} c-7 -5 -7 -12 -2 -12 c1 0 2 1 2 2 c0 -1 1 -2 2 -2 c5 0 5 7 -2 12Z" fill="#e0457f"/>`
+      : `<path d="M${x - 5} ${o + 46} v-8 a5 5 0 0 1 10 0 v8Z" fill="#b48be0" stroke="#8a64b8" stroke-width="1.2"/>`;
+    return `<rect x="${x - 14}" y="${o}" width="28" height="${h - 30}" fill="#fff8ee" stroke="#e2c9ad" stroke-width="2"/>${fenster}
+    <rect x="${x - 19}" y="${o + 14}" width="38" height="5" rx="2" fill="#f4a6c4" stroke="#d27a9e" stroke-width="1.5"/><path d="M${x - 15} ${o + 19} v6 M${x - 8} ${o + 19} v6 M${x} ${o + 19} v6 M${x + 8} ${o + 19} v6 M${x + 15} ${o + 19} v6 M${x - 17} ${o + 25} H${x + 17}" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    <path d="M${x - 25} ${o + 2} Q${x - 14} ${o - 6} ${x - 9} ${o - 20} H${x + 9} Q${x + 14} ${o - 6} ${x + 25} ${o + 2} Q${x} ${o - 3} ${x - 25} ${o + 2}Z" fill="#ee7fae" stroke="#c45a88" stroke-width="2" ${linie}/>
+    <path d="M${x - 25} ${o + 2} Q${x} ${o - 3} ${x + 25} ${o + 2}" fill="none" stroke="#f2c230" stroke-width="3" stroke-linecap="round"/>
+    <path d="M${x - 9} ${o - 20} L${x} ${o - 36} L${x + 9} ${o - 20}Z" fill="#f6a8c8" stroke="#c45a88" stroke-width="2" ${linie}/><path d="M${x - 10} ${o - 20} H${x + 10}" stroke="#f2c230" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M${x} ${o - 36} v-8" stroke="#a9843c" stroke-width="2"/><circle cx="${x}" cy="${o - 36}" r="2.4" fill="#f2c230"/><path d="M${x} ${o - 44} l11 3 l-11 3Z" fill="#f08cb4"/>`;
+  };
+  const mauer = `<rect x="-54" y="-30" width="108" height="30" fill="#f8cfe0" stroke="#d98aaa" stroke-width="2"/>
+    <path d="M-54 -30 H54" stroke="#fff" stroke-width="4"/><path d="M-50 -30 v-7 M-42 -30 v-7 M-34 -30 v-7 M34 -30 v-7 M42 -30 v-7 M50 -30 v-7 M-52 -37 H-30 M30 -37 H52" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M-10 0 V-14 a10 10 0 0 1 20 0 V0Z" fill="#c76a98" stroke="#a24a78" stroke-width="2"/><path d="M0 -15 c-5 -3.5 -5 -8 -1.5 -8 c.8 0 1.5 .7 1.5 1.4 c0 -.7 .7 -1.4 1.5 -1.4 c3.5 0 3.5 4.5 -1.5 8Z" fill="#f6d2e2"/>
+    <path d="M22 0 Q26 -12 40 -14 Q50 -15 54 -22" fill="none" stroke="#f4a6c4" stroke-width="7" stroke-linecap="round"/><path d="M26 -4 h4 M30 -9 h4 M36 -12 h4 M44 -14 h4" stroke="#fff" stroke-width="1.5"/>`;
+  return at(4.6, 1.82, `${turm(-32, 74, false)}${turm(32, 68, true)}${mauer}`, 0.9);
 }
 
 // Das Puppenhaus, aufgeklappt: oben Schlafzimmer und Bad, unten die Küche.
@@ -137,11 +153,31 @@ function polizei() {
     <g transform="translate(-6 2)"><path d="M-18 -2 V-9 Q-18 -12 -13 -12 L-8 -18 H6 L11 -12 Q16 -12 16 -8 V-2Z" fill="#fff" stroke="#5f6770" stroke-width="2" ${linie}/><path d="M-18 -7 H16" stroke="#3f78b5" stroke-width="3"/><rect x="-3" y="-22" width="6" height="4" rx="1" fill="#3f78b5"/><circle cx="-10" cy="-1" r="4" fill="#3a4148"/><circle cx="9" cy="-1" r="4" fill="#3a4148"/></g>`);
 }
 
-// Oben auf dem Hochbett: ein großer Plüschdino, der über das Geländer schaut.
-function dino() {
-  return at(4.65, 1.8, `<path d="M-46 -10 Q-60 -14 -66 -24 Q-50 -18 -38 -24Z" fill="#6fbf6a" stroke="#3f8a3c" stroke-width="2" ${linie}/><ellipse cx="-14" cy="-20" rx="30" ry="20" fill="#6fbf6a" stroke="#3f8a3c" stroke-width="2.5"/>
-    <path d="M6 -30 Q12 -60 28 -62 Q44 -62 44 -50 Q44 -40 30 -40 Q22 -40 20 -26Z" fill="#6fbf6a" stroke="#3f8a3c" stroke-width="2.5" ${linie}/>
-    <path d="M-36 -34 l5 -10 l5 9 M-24 -39 l5 -10 l5 9 M-12 -40 l5 -10 l5 9 M2 -38 l5 -10 l5 9" fill="#f2c230" stroke="#a9843c" stroke-width="1.5" ${linie}/><circle cx="32" cy="-53" r="3" fill="#2b1a10"/><circle cx="33" cy="-54" r="1" fill="#fff"/><path d="M30 -44 Q37 -42 42 -46" fill="none" stroke="#3f8a3c" stroke-width="2" stroke-linecap="round"/>`);
+// Oben auf dem Hochbett, hinter dem Geländer: eine Ritterburg aus grauem Stein. Zwei eckige Türme mit Zinnen und
+// Fahnen, dazwischen die Mauer mit Tor, Fallgitter und heruntergelassener Zugbrücke, daneben ein Wappenschild.
+function ritterburg() {
+  const stein = '#bdb7ac', fuge = '#8d867a';
+  const zinnen = (x0, x1, y) => {
+    let d = `M${x0} ${y}`;
+    for (let x = x0; x + 8 <= x1 + 0.5; x += 8) d += ` v-6 h4 v6 h4`;
+    return `<path d="${d} H${x1} V${y}Z" fill="${stein}" stroke="${fuge}" stroke-width="2" ${linie}/>`;
+  };
+  const steine = (x0, x1, y0, y1) => {
+    let d = '';
+    for (let y = y0 + 9, i = 0; y < y1; y += 9, i += 1) {
+      d += `M${x0 + 2} ${y} H${x1 - 2} `;
+      for (let x = x0 + (i % 2 ? 6 : 12); x < x1 - 3; x += 12) d += `M${x} ${y} v-9 `;
+    }
+    return `<path d="${d}" stroke="${fuge}" stroke-width="1" opacity=".55"/>`;
+  };
+  const turm = (x, h, farbe) => `<rect x="${x - 15}" y="${-h}" width="30" height="${h}" fill="${stein}" stroke="${fuge}" stroke-width="2"/>${steine(x - 15, x + 15, -h, 0)}${zinnen(x - 17, x + 17, -h)}
+    <rect x="${x - 17}" y="${-h}" width="34" height="5" fill="${stein}" stroke="${fuge}" stroke-width="2"/><path d="M${x - 3} ${-h + 28} v-10 a3 3 0 0 1 6 0 v10Z" fill="#3a3f47"/>
+    <path d="M${x} ${-h - 6} v-22" stroke="#6d4524" stroke-width="2.2"/><path d="M${x} ${-h - 28} h15 l-4 5 l4 5 h-15Z" fill="${farbe}" stroke="#4a2c14" stroke-width="1"/>`;
+  const mauer = `<rect x="-36" y="-44" width="72" height="44" fill="${stein}" stroke="${fuge}" stroke-width="2"/>${steine(-36, 36, -44, 0)}${zinnen(-36, 36, -44)}
+    <path d="M-13 0 V-18 a13 13 0 0 1 26 0 V0Z" fill="#3a3f47"/><path d="M-13 -6 V-18 a13 13 0 0 1 26 0 V-6" fill="none" stroke="#7d5a3a" stroke-width="2"/><path d="M-8 -28 V-8 M-3 -31 V-8 M3 -31 V-8 M8 -28 V-8 M-12 -22 H12 M-13 -14 H13" stroke="#8e9ba8" stroke-width="1.6"/>
+    <path d="M-15 0 L-19 8 H19 L15 0Z" fill="#9b6a3e" stroke="#6d4524" stroke-width="2" ${linie}/><path d="M-12 -20 L-17 2 M12 -20 L17 2" stroke="#5f6770" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+    <path d="M18 -38 h14 v9 q0 9 -7 12 q-7 -3 -7 -12Z" fill="#3f78b5" stroke="#2b5a8c" stroke-width="1.5"/><path d="M25 -38 v21 M18 -30 h14" stroke="#f2c230" stroke-width="2.2"/>`;
+  return at(4.6, 1.82, `${turm(-36, 78, '#e2574c')}${turm(36, 70, '#3f78b5')}${mauer}`, 0.9);
 }
 
 // Links vorn: ein Flughafen auf einer grauen Platte, mit Landebahn, Tower und einem großen Flugzeug.
@@ -168,7 +204,7 @@ function parkplatz() {
 export function hinten() {
   const gemein = `${weltkarte()}${kompass()}${ballon(6.38, 0.75, '#f2a03a', '#e2574c')}${ballon(12.2, 1.55, '#9fd3f0', '#f2c230')}${adler(6.38, 1.9)}${aufRegal()}${regalUnten()}`;
   return `${gemein}<g class="deko-maedchen">${regalMaedchen()}${schloss()}${schminktisch()}${puppenhaus()}</g>
-  <g class="deko-junge">${regalJunge()}${dino()}${polizei()}${flughafen()}</g>`;
+  <g class="deko-junge">${regalJunge()}${ritterburg()}${polizei()}${flughafen()}</g>`;
 }
 
 // Die Bausteine: eine grüne Platte mit zwei Türmen aus bunten Steinen.
