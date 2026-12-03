@@ -212,7 +212,7 @@ async function weg(k, lage) {
 // ---------- Erste Klasse (E5, E6): Noch eine Schar landet in zwei Gruppen. Nur wenn der Spieler das heute hat.
 
 const SCHAR = {
-  e5: 'T1.doppelt', e6: 'T1.paare', art: 'ente', s: 0.5, max: 5, bogen: 120,
+  e5: 'T1.doppelt', e6: 'T1.paare', e14: 'T1.gruppen', e15: 'T1.aufteilen', e16: 'T1.rest', art: 'ente', s: 0.5, max: 5, bogen: 120,
   seiten: [5.0, 14.0].map((x) => ({ x: x * 60, y: 5.3 * 60, dx: 1.45 * 60, dy: 0.72 * 60, rx: 3.8 * 60, ry: 1.2 * 60 })),
   kommt: (i) => ({ x: (i % 2 ? 24 : -4) * 60, y: -1.5 * 60 }), geht: (i) => ({ x: (14 + i * 0.4) * 60, y: -3 * 60 }),
   vor: 'ek.teich.vor', nach: 'ek.teich.nach',

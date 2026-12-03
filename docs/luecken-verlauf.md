@@ -121,7 +121,7 @@ Gast: „Am Geländer stimmt etwas nicht.“ Eule: „Heute ist kein Plan in der
 
 ## Was offen bleibt
 
-Unterschied bis 10 kann ein Kind weiter nur über die Schnellprobe meistern: Bis 10 gibt es ihn nur als Anwenden am Teich. Davon hängt nichts ab. Einzelne Fragearten fehlen weiter bei Z8 (Ma, Vo), Z9 (Pr), Z12 (Er), Z16 (Ma, Er), Z17 (Ma), M1 (Pr) und G3 (An); die Fähigkeiten lassen sich trotzdem meistern.
+Unterschied bis 10 kann ein Kind weiter nur über die Schnellprobe meistern: Bis 10 gibt es ihn nur als Anwenden am Teich. Davon hängt nichts ab. Einzelne Fragearten fehlen weiter bei Z8 (Ma, Vo), Z9 (Pr), Z12 (Er), M1 (Pr) und G3 (An); die Fähigkeiten lassen sich trotzdem meistern. Dazutun (Ma, Er) und Wegnehmen (Ma, Vo) kamen am 3. Dezember dazu (docs/plusminus-verlauf.md).
 
 # Teil 3: Muster, Lage und Gewicht an weiteren Orten
 

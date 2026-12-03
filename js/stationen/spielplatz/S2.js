@@ -12,7 +12,7 @@ import { dreiKarten } from '../picknick/gespraech.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
 import { gruessen } from '../../skript/gruss.js';
-import { zweiSeiten, rolle } from '../erstklasse.js';
+import { zweiSeiten, hatZweiSeiten, rolle } from '../erstklasse.js';
 import { geld, glas } from '../erstklasse-alltag.js';
 import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, kinderFuer, stelle, sagWeiter, geheWeg, gleichzeitig, alleGehen, mische } from './szene.js';
 
@@ -369,14 +369,14 @@ async function bank(k, lage) {
 
 const TELLER = [{ x: 3.8 * 60, y: 5.1 * 60 }, { x: 7.8 * 60, y: 5.1 * 60 }];
 const UEBRIG = {
-  e5: 'S2.doppelt', e6: 'S2.paare', art: 'kugel', s: 1, max: 5,
+  e5: 'S2.doppelt', e6: 'S2.paare', e14: 'S2.gruppen', e15: 'S2.aufteilen', e16: 'S2.rest', art: 'kugel', s: 1, max: 5,
   seiten: TELLER.map((p) => ({ ...p, y: p.y - 6, dx: 0.56 * 60, dy: 0.45 * 60, rx: 1.5 * 60, ry: 0.8 * 60 })),
   kommt: () => ({ x: 12.4 * 60, y: 4.9 * 60 }), geht: () => ({ x: 12.4 * 60, y: 4.9 * 60 }), bogen: 50,
   vor: 'ek.eis.vor', nach: 'ek.eis.nach',
 };
 
 async function uebrig(k, lage) {
-  if (!rolle(k, UEBRIG.e5) && !rolle(k, UEBRIG.e6)) return;
+  if (!hatZweiSeiten(k, UEBRIG)) return;
   const { b } = k, t = lage.t, teller = [];
   for (const p of TELLER) teller.push(await b.hole('teller', p, { s: 1.7 }));
   await zweiSeiten(k, UEBRIG);

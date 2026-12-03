@@ -24,6 +24,9 @@ export default {
   'weg.dort': ['Dort ist {seite}.'], 'weg.danke': ['Danke. Jetzt weiß ich es.'],
   'geht.1': ['Ich muss jetzt weiter.'], 'geht.2': ['Tschüss, {p}.'],
   'geht.frage': ['{name}, wie viele sind wir noch?'], 'geht.noch': ['Jetzt sind wir wieder {n}.'],
+  // Vorhersagen und Umkehrung: Einer kam dazu, einer geht wieder. Dann sind es so viele wie vorher.
+  'geht.gleich': ['{p} geht gleich weiter.'], 'geht.dann': ['{name}, wie viele sind wir dann?'], 'geht.sehen': ['Wir schauen gleich nach.'],
+  'geht.kamGing': ['Einer ist gekommen, und einer ist gegangen.'], 'geht.wieVorher': ['Jetzt sind wir wieder {n}. So viele wie vorher.'],
 
   // ---------- Der Weg: Wer wählt, und wohin es geht
   'wahl.frage': ['{name}, wohin gehen wir?'], 'wahl.nochmal': ['{name}, tippst du auf ein Schild?'],

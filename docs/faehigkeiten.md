@@ -149,6 +149,16 @@ Links und rechts gelten so, wie das Kind auf den Bildschirm schaut: Der Käfer s
 | E12 | Strichliste: zählen und ablesen, je fünf gebündelt | Z8 bis 10, Z13 | Er, Vo, Pr | T1 (für jede Ente ein Strich), S1 (für jedes Rutschen ein Strich) |
 | E13 | Sicher, möglich, unmöglich: Kugeln in einem Glas | M1 | Er, Vo, Pr | S2 (Kaugummikugeln), H2 (Murmeln) |
 
+### Teil 4: Gruppen, Aufteilen, Rest (gebaut)
+
+Vorstufen von Mal und Geteilt, ohne diese Wörter: Die Eule sagt „immer drei“, „Gruppen“ und „übrig“ und zählt in Schritten. Sätze und Szenen: docs/plusminus-verlauf.md.
+
+| Id | Fähigkeit | Vorstufen | Perspektiven | Wo |
+|---|---|---|---|---|
+| E14 | Gleich große Gruppen: zwei oder drei Gruppen zu zwei bis vier. Wie viele sind es zusammen? | E5 | Er, Vo, Pr | T1 (Enten schwimmen in Gruppen), S2 (Kugeln auf den Tellern) |
+| E15 | In Gruppen aufteilen: Immer zwei (drei, vier) sollen zusammen. Wie viele Gruppen werden es? | E14 | Er, Vo, Pr | T1, S2 |
+| E16 | Rest beim Aufteilen: Immer drei sollen zusammen. Wie viele bleiben übrig? | E15, E6 | Er, Vo, Pr | T1, S2 |
+
 ## Übersicht der Vorstufen (Kern)
 
 ```
@@ -208,5 +218,5 @@ Diese Wörter benutzt die Eule immer gleich (E5). Jedes Wort ist an die Fähigke
 
 - 21 Fähigkeiten in Zahl und Menge, davon 19 im Kern und 2 als Erweiterung. Mit den Zahlenräumen sind es im Kern rund 40 Lernschritte.
 - 7 Fähigkeiten in Mustern, 6 in Raum und Form, davon eine als Erweiterung, 5 in Größen und Messen.
-- 13 Fähigkeiten der ersten Klasse (E1 bis E13), außerhalb des Kerns.
+- 16 Fähigkeiten der ersten Klasse (E1 bis E16), außerhalb des Kerns.
 - Kernkonzepte, die nach E20 in mindestens zwei Orten vorkommen müssen: alle Fähigkeiten aus Zahl und Menge.

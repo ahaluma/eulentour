@@ -1086,5 +1086,63 @@ export default [
     "kern": false,
     "klasse": 1,
     "alter": 6.5
+  },
+  {
+    "id": "E14",
+    "name": "Gleich große Gruppen",
+    "bereich": "zahl",
+    "stufe": 5,
+    "vorstufen": [
+      "E5"
+    ],
+    "perspektiven": [
+      "Er",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6
+  },
+  {
+    "id": "E15",
+    "name": "In Gruppen aufteilen",
+    "bereich": "zahl",
+    "stufe": 5,
+    "vorstufen": [
+      "E14"
+    ],
+    "perspektiven": [
+      "Er",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6
+  },
+  {
+    "id": "E16",
+    "name": "Rest beim Aufteilen",
+    "bereich": "zahl",
+    "stufe": 5,
+    "vorstufen": [
+      "E15",
+      "E6"
+    ],
+    "perspektiven": [
+      "Er",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6
   }
 ];

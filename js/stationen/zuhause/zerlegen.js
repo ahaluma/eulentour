@@ -6,7 +6,9 @@ import { werteAntwort } from '../picknick/teile/fragen.js';
 import { S, Z, z, sagt, zaehle, zaehltFuer, frage, karten } from './szene.js';
 
 export const ZERLEGEN = ['machen', 'erkennen', 'vorhersagen', 'pruefen'];
-const PERSPEKTIVE = { machen: 'Ma', erkennen: 'Er', vorhersagen: 'Vo', pruefen: 'Pr' };
+// tauschen: eine zweite Fassung für Vorhersagen. Erst drei und zwei, dann andersherum zwei und drei: Wie viele
+// sind es dann? Es sind wieder gleich viele (Tauschaufgabe ohne Zeichen, docs/plusminus-verlauf.md).
+const PERSPEKTIVE = { machen: 'Ma', erkennen: 'Er', vorhersagen: 'Vo', pruefen: 'Pr', tauschen: 'Vo' };
 export const zerlegenFuer = (perspektive) => ZERLEGEN.find((w) => PERSPEKTIVE[w] === perspektive) ?? 'machen';
 
 const imKarton = (t, c) => t.kartons[c].eier.filter(Boolean);
@@ -40,7 +42,10 @@ export async function zerlegen(k, t, neuerKarton) {
   await neuerKarton(k);
   await sagt(k, 'eule', 'b.brauchen', { zahl: z(n) });
   // a aus dem ersten Karton, c aus dem zweiten.
-  const a = 1 + Math.floor(k.zufall() * (n - 1)), c = n - a;
+  let a = 1 + Math.floor(k.zufall() * (n - 1));
+  // Beim Tauschen müssen die zwei Teile verschieden sein, sonst sieht man nichts.
+  if (wie === 'tauschen' && a * 2 === n) a -= 1;
+  const c = n - a;
   if (wie === 'machen') {
     // Die Eule zeigt eine Art und legt die Eier zurück. Der Spieler holt sie anders.
     const a0 = n - 1;
@@ -81,6 +86,24 @@ export async function zerlegen(k, t, neuerKarton) {
       fragt: 'eule', satz: 'ze.anderen', antwort: { art: 'karten', karten: karten(k, c), richtig: c }, zaehlt,
       passt: async () => { for (let i = 0; i < c; i += 1) await hol(k, 1); await sind(k, a, c, n); },
     });
+  } else if (wie === 'tauschen') {
+    // Erst a aus dem ersten und c aus dem zweiten Karton. Dann andersherum: c und a. Wie viele sind es dann?
+    await sagt(k, 'G', 'ze.ausBeiden');
+    for (let i = 0; i < a; i += 1) await hol(k, 0);
+    for (let i = 0; i < c; i += 1) await hol(k, 1);
+    await sind(k, a, c, n);
+    await sagt(k, 'eule', 'ze.andersherum');
+    while (t.ab.length) await zurueck(k);
+    await sagt(k, 'eule', 'ze.nehme', { zahl: z(c) });
+    await sagt(k, 'eule', 'ze.und', { zahl: z(a) });
+    const zeig = async () => {
+      for (let i = 0; i < c; i += 1) await hol(k, 0);
+      for (let i = 0; i < a; i += 1) await hol(k, 1);
+      await zaehle(k, 'eule', t.ab, 'zahl');
+      await sind(k, c, a, n);
+    };
+    await frage(k, { fragt: 'eule', satz: 'ze.dann', antwort: { art: 'karten', karten: karten(k, n), richtig: n }, zaehlt, passt: async () => { for (let i = 0; i < c; i += 1) await hol(k, 0); for (let i = 0; i < a; i += 1) await hol(k, 1); await sind(k, c, a, n); }, zeige: zeig });
+    await sagt(k, 'eule', 'ze.gleich');
   } else {
     // Der Gast holt die Eier und sagt, wie viele es sind. Manchmal ist eines zu viel.
     const mehr = k.zufall() < 0.6 ? 1 : 0;

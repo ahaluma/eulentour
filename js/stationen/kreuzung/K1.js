@@ -163,10 +163,23 @@ async function weg(k, lage) {
 }
 
 // K1.geht: Er geht weiter. Jetzt ist einer weniger da.
+// Vorhersagen (Z17·Vo): Bevor er geht, fragt die Eule, wie viele sie dann sind. Danach sagt sie, dass einer
+// kam und einer ging und es wieder so viele sind wie vorher (Umkehrung, docs/plusminus-verlauf.md).
 async function geht(k, lage) {
   const r = regie(k), { b } = k, kr = lage.kr, P = kr.p, seite = SCHILDER[lage.ziel].zeigt;
+  const vorher = fragtSpieler(lage, 'K1.geht') && lage.gehtWie === 'Vo';
   await b.geste(P, 'winken');
   await r.sagt(P, 'geht.1', werte(kr));
+  if (vorher) {
+    const n = kr.da.length - 1;
+    await b.schaue('eule', P);
+    await r.sagt('eule', 'geht.gleich', werte(kr));
+    await frage(k, kr, {
+      fragt: 'eule', satz: 'geht.dann', zaehlt: wertung(k, 'K1.geht', [['Z17', 'Vo']], n),
+      antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { max: 6 }), richtig: n },
+      passt: () => b.geste('eule', 'nicken'), zeige: () => r.sagt('eule', 'geht.sehen', werte(kr)),
+    });
+  }
   await r.sagt(P, grussVon(P, 'tschuess'), werte(kr));
   await b.geste('eule', 'winken');
   await r.sagt('eule', 'geht.2', werte(kr));
@@ -177,6 +190,15 @@ async function geht(k, lage) {
   await schautAuf(r, kr);
   const n = kr.da.length, w = werte(kr, { n });
   kr.p = null;
+  if (vorher) {
+    // Die Eule zählt nach, dann die Umkehrung in Worten: einer kam, einer ging.
+    await b.schaue('eule', S);
+    await r.sagt('eule', 'zaehlen.ich', w);
+    await zaehleUns(r, kr, 'eule');
+    await r.sagt('eule', 'geht.kamGing', w);
+    await r.sagt('eule', 'geht.wieVorher', w);
+    return b.geste(S, 'nicken');
+  }
   if (fragtSpieler(lage, 'K1.geht')) return frageWieViele(k, kr, { fragt: 'eule', satz: 'geht.frage', schritt: 'K1.geht', moeglich: [['Z17', 'An']], danach: 'geht.noch' });
   await b.schaue('eule', S);
   await r.sagt('eule', 'geht.noch', w);
@@ -198,6 +220,7 @@ export default {
     lage.kr.fragen = new Set(kind.length ? kind : ['K1.kommt']);
     lage.vorbei = aus(andere().filter((f) => f !== gast), zufall); // jedes Tier außer dem Spieler und dem Gast
     lage.ziel = aus(Object.keys(ZIELE), zufall);
+    lage.gehtWie = besuch.rollen.schritte.find((s) => s.id === 'K1.geht')?.perspektive ?? 'An';
     lage.eulirrt = besuch.rollen.schritte.find((s) => s.id === 'K1.verzaehlt')?.fehlerDerEule ?? zufall() < 0.5;
   },
 

@@ -1318,5 +1318,68 @@ export default [
     "antwort": "JN",
     "satz": "„Der Gast sagt: Gleich kommt sicher eine gelbe. Stimmt das?“",
     "szene": "Ein Glas, nur gelb oder gemischt, und eine Behauptung."
+  },
+  {
+    "faehigkeit": "E14",
+    "perspektive": "Er",
+    "antwort": "A3",
+    "satz": "„Immer drei sind zusammen. Wie viele sind es zusammen?“",
+    "szene": "Zwei oder drei gleich große Gruppen, deutlich getrennt."
+  },
+  {
+    "faehigkeit": "E14",
+    "perspektive": "Vo",
+    "antwort": "A3",
+    "satz": "„Gleich kommen drei Gruppen. In jeder Gruppe sind zwei. Wie viele sind es dann zusammen?“",
+    "szene": "Die Gruppen sind noch nicht da; danach kommen sie, und die Eule zählt in Schritten."
+  },
+  {
+    "faehigkeit": "E14",
+    "perspektive": "Pr",
+    "antwort": "JN",
+    "satz": "„Der Gast sagt: Das sind zusammen sieben. Stimmt das?“",
+    "szene": "Gleich große Gruppen und eine Behauptung über die Gesamtzahl."
+  },
+  {
+    "faehigkeit": "E15",
+    "perspektive": "Er",
+    "antwort": "A3",
+    "satz": "„Immer drei sind zusammen. Wie viele Gruppen sind das?“",
+    "szene": "Eine Menge, schon in gleich große Gruppen geordnet."
+  },
+  {
+    "faehigkeit": "E15",
+    "perspektive": "Vo",
+    "antwort": "A3",
+    "satz": "„Hier sind acht. Immer zwei sollen zusammen. Wie viele Gruppen werden es?“",
+    "szene": "Eine Menge durcheinander; danach ordnet sie sich in Gruppen."
+  },
+  {
+    "faehigkeit": "E15",
+    "perspektive": "Pr",
+    "antwort": "JN",
+    "satz": "„Der Gast sagt: Das werden drei Gruppen. Stimmt das?“",
+    "szene": "Eine Menge durcheinander und eine Behauptung über die Zahl der Gruppen."
+  },
+  {
+    "faehigkeit": "E16",
+    "perspektive": "Er",
+    "antwort": "A3",
+    "satz": "„Immer drei sind zusammen. Wie viele bleiben übrig?“",
+    "szene": "Gruppen zu dritt und ein Rest von eins oder zwei, abseits."
+  },
+  {
+    "faehigkeit": "E16",
+    "perspektive": "Vo",
+    "antwort": "A3",
+    "satz": "„Hier sind acht. Immer drei sollen zusammen. Wie viele bleiben übrig?“",
+    "szene": "Eine Menge durcheinander mit einem Rest von eins oder zwei; danach ordnet sie sich zu dritt."
+  },
+  {
+    "faehigkeit": "E16",
+    "perspektive": "Pr",
+    "antwort": "JN",
+    "satz": "„Der Gast sagt: Da bleibt keine übrig. Stimmt das?“",
+    "szene": "Eine Menge durcheinander und eine Behauptung über den Rest."
   }
 ];
