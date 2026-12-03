@@ -400,6 +400,7 @@ test('H2: Wer richtig einräumt, braucht keine Hilfe; was falsch liegt, legt der
 // ---------- Der Tag
 
 test('Ein Tag mit Zuhause: Wer das Haus wählt, geht hin; erst aufräumen oder backen, dann essen; wer bleibt, beendet den Tag zu Hause', async () => {
+  const geladen = new Set();
   assert.deepEqual(JE_BESUCH.zuhause, [1, 2]);
   assert.deepEqual(ZULETZT.zuhause, ['H3', 'H1']);
   for (const v of ['H1', 'H2', 'H3']) assert.ok(GEBAUT_TAG.has(v));
@@ -428,7 +429,11 @@ test('Ein Tag mit Zuhause: Wer das Haus wählt, geht hin; erst aufräumen oder b
     for (let j = ab; j >= 0 && d.gespielt[j]?.startsWith('H'); j += 1) daheim.push(d.gespielt[j]);
     assert.ok(daheim.length >= 1 && daheim.length <= 2, hier);
     assert.equal(d.besucht[1], 'zuhause', hier);
-    assert.ok(txt.includes('Wir gehen nach Hause.'), hier);
+    // Das Zuhause ist das Haus des Spielers: Seine Figur lädt ein, die Eule nimmt an.
+    const laedt = b.gesprochen.find((x) => /^Kommt?, wir spielen bei mir zu Hause\.$/.test(x.text));
+    if (laedt) assert.ok(laedt.figur === S && txt[txt.indexOf(laedt.text) + 1] === 'Gut. Wir spielen bei dir zu Hause.', hier);
+    else assert.ok(txt.includes('Ich möchte bei dir zu Hause spielen.') && txt.includes('Wir spielen bei dir zu Hause.'), hier);
+    geladen.add(Boolean(laedt));
     // Gibt es beides, wird erst gebacken und dann der Kuchen gegessen.
     // Gibt es zwei, wird erst aufgeräumt, dann gebacken, und gegessen wird zuletzt.
     if (daheim.length === 2) {
