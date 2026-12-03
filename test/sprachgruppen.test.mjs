@@ -1,4 +1,4 @@
-// Drei Sprachgruppen nach dem Alter (js/sprachgruppe.js, docs/sprachgruppen.md): unter 4, 4 bis 5, ab 6.
+// Vier Sprachgruppen nach dem Alter (js/sprachgruppe.js, docs/sprachgruppen.md): unter 4, 4, 5, ab 6.
 // Die Bitten an das Kind sind in allen Gruppen gleich, nur das Gespräch drumherum ändert sich.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,7 +35,7 @@ function maengel(text, gruppe) {
 }
 
 test('Die Gruppe kommt nur aus dem Alter', () => {
-  assert.deepEqual([2, 3, 3.9, 4, 5, 5.9, 6, 7].map(sprachgruppe), ['klein', 'klein', 'klein', 'mittel', 'mittel', 'mittel', 'gross', 'gross']);
+  assert.deepEqual([2, 3, 3.9, 4, 5, 5.9, 6, 7].map(sprachgruppe), ['klein', 'klein', 'klein', 'mittel', 'gross', 'gross', 'schule', 'schule']);
   assert.equal(sprachgruppe(null), 'mittel');
   assert.equal(gruppeVon(L.leererStand('Mia', { alter: 3 })), 'klein');
   assert.equal(gruppeVon(L.leererStand('Mia')), 'mittel');
@@ -45,7 +45,7 @@ test('Jede Fassung hält die Regeln ihrer Gruppe', () => {
   const fehler = [];
   for (const [ort, saetze] of Object.entries(ORTE)) {
     for (const [k, l] of Object.entries(saetze)) {
-      for (const gruppe of ['klein', 'gross']) {
+      for (const gruppe of ['klein', 'gross', 'schule']) {
         const f = fassung(l, gruppe);
         if (f === l) continue;
         for (const s of f) { const m = maengel(s, gruppe); if (m.length) fehler.push(`${ort} ${gruppe} ${k}: „${s}“ – ${m.join(', ')}`); }
@@ -53,6 +53,19 @@ test('Jede Fassung hält die Regeln ihrer Gruppe', () => {
     }
   }
   assert.deepEqual(fehler, []);
+});
+
+test('Jeder Satz mit Fassung für 5-Jährige hat auch eine eigene für 6-Jährige', () => {
+  const fehlt = [];
+  for (const [ort, saetze] of Object.entries(ORTE)) {
+    for (const [k, l] of Object.entries(saetze)) {
+      const g = fassung(l, 'gross');
+      if (g === l) continue;
+      const s = fassung(l, 'schule');
+      if (s === g || JSON.stringify(s) === JSON.stringify(g)) fehlt.push(`${ort} ${k}`);
+    }
+  }
+  assert.deepEqual(fehlt, []);
 });
 
 test('Für Kinder unter 4 hält jeder Satz außer den Bitten die Regeln der kleinen Gruppe', () => {
@@ -71,7 +84,7 @@ test('Bitten bleiben in allen Gruppen wörtlich gleich', () => {
   for (const [ort, saetze] of Object.entries(ORTE)) {
     for (const [k, l] of Object.entries(saetze)) {
       if (!l.some(istBitte) && !istPicknickBitte(k)) continue;
-      for (const gruppe of ['klein', 'gross']) assert.equal(fassung(l, gruppe), l, `${ort} ${k} hat eine Fassung ${gruppe}`);
+      for (const gruppe of ['klein', 'gross', 'schule']) assert.equal(fassung(l, gruppe), l, `${ort} ${k} hat eine Fassung ${gruppe}`);
     }
   }
   assert.throws(() => gruppiere({ 'x.frage': ['Wie viele sind es?'] }, { klein: { 'x.frage': ['Wie viele?'] } }), /Bitte/);
@@ -82,7 +95,9 @@ test('Die Satzwahl nimmt die Fassung der Gruppe, mit Anrede immer die gemeinsame
   const saetze = gruppiere({ 'p.da': ['Da liegt noch etwas unter dem Nest.'] }, { klein: { 'p.da': ['Da liegt was.'] }, gross: { 'p.da': ['Unter dem Nest liegt noch etwas, schau genau hin.'] } });
   const nimm = (alter, werte) => satz('p.da', L.leererStand('Mia', { alter }), () => 0, saetze, werte);
   assert.equal(nimm(3), 'Da liegt was.');
-  assert.equal(nimm(5), 'Da liegt noch etwas unter dem Nest.');
+  assert.equal(nimm(4), 'Da liegt noch etwas unter dem Nest.');
+  assert.equal(nimm(5), 'Unter dem Nest liegt noch etwas, schau genau hin.');
+  // Ab 6 ohne eigene Fassung: die von „gross“.
   assert.equal(nimm(6), 'Unter dem Nest liegt noch etwas, schau genau hin.');
   assert.equal(nimm(3, { anrede: 'Mia' }), 'Mia, da liegt noch etwas unter dem Nest.');
   assert.equal(waehleSatz('r.voll', L.leererStand('Mia', { alter: 3 }), () => 0, baumhaus), fassung(baumhaus['r.voll'], 'klein')[0]);
@@ -99,6 +114,7 @@ test('Die kleine Gruppe hört alle Stimmen langsamer, die große etwas schneller
   assert.equal(await tempo('mittel'), eule);
   assert.ok(await tempo('klein') < eule);
   assert.ok(await tempo('gross') > eule);
+  assert.ok(await tempo('schule') > await tempo('gross'));
 });
 
 // Ganze Tage für ein Kind unter 4 und eines ab 6: Der Tag läuft durch, kein Platzhalter bleibt offen, und die
@@ -116,15 +132,15 @@ function tageskind(ziel, saat) {
   };
 }
 
-test('Ganze Tage unter 4 und ab 6 laufen durch und sprechen die Fassung ihrer Gruppe', async () => {
+test('Ganze Tage mit 3, 5 und 6 Jahren laufen durch und sprechen die Fassung ihrer Gruppe', async () => {
   const { inhalt } = await import('../inhalt/index.js');
   const { nachAlter } = await import('../js/einstufung.js');
   const { spieleTagQuer } = await import('../js/quer/tageslauf.js');
   const { attrappeQuer } = await import('./hilfen.mjs');
   const alle = (gruppe) => new Set(Object.values(ORTE).flatMap((s) => Object.values(s).flatMap((l) => (fassung(l, gruppe) === l ? [] : fassung(l, gruppe)))));
-  const eigen = { klein: alle('klein'), gross: alle('gross') };
-  const gehoert = { klein: 0, gross: 0 };
-  for (const [alter, gruppe] of [[3, 'klein'], [6, 'gross']]) {
+  const eigen = { klein: alle('klein'), gross: alle('gross'), schule: alle('schule') };
+  const gehoert = { klein: 0, gross: 0, schule: 0 };
+  for (const [alter, gruppe] of [[3, 'klein'], [5, 'gross'], [6, 'schule']]) {
     for (const [i, ziel] of ['picknick', 'teich', 'spielplatz', 'zuhause', 'bach'].entries()) {
       const saat = 21 + i, stand = L.leererStand('Mia', { alter });
       nachAlter(inhalt, stand, alter);
@@ -139,5 +155,5 @@ test('Ganze Tage unter 4 und ab 6 laufen durch und sprechen die Fassung ihrer Gr
       }
     }
   }
-  assert.ok(gehoert.klein >= 10 && gehoert.gross >= 10, JSON.stringify(gehoert));
+  assert.ok(gehoert.klein >= 10 && gehoert.gross >= 10 && gehoert.schule >= 10, JSON.stringify(gehoert));
 });

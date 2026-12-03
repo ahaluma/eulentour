@@ -2,7 +2,7 @@
 // ihn. Platzhalter: {name} der Spieler, {n} und {Z} Zahlen, {f} eine Farbe („rot“), {F} dieselbe groß,
 // {fe} „rote“, {fen} „roten“, {kopf} ein Kopf („rund“), {te} eine Ordnungszahl („dritte“), {ten} „dritten“.
 import { gruppiere } from '../../skript/saetze.js';
-import { KLEIN, GROSS } from './saetze-alter.js';
+import { KLEIN, GROSS, SCHULE } from './saetze-alter.js';
 
 export default gruppiere({
   // ---------- Teil 1: Ankommen
@@ -78,4 +78,4 @@ export default gruppiere({
   // ---------- Der Rückweg vom Spielplatz
   'zurueck.1': ['Da ist wieder die Brücke.'], 'zurueck.2': ['Dahinter liegt die Wiese.'],
   'heil.B1': ['Ich höre den Bach rauschen.'], 'heil.B2': ['Kommt, über die Brücke.'],
-}, { klein: KLEIN, gross: GROSS });
+}, { klein: KLEIN, gross: GROSS, schule: SCHULE });

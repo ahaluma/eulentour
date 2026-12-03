@@ -31,3 +31,15 @@ export const GROSS = {
   'ek.glas.kann': ['Eine {a} kann herauskommen, denn im Glas ist mindestens eine.'],
   'ek.glas.keine': ['Eine {a} kommt nie heraus. Im Glas ist ja keine.'],
 };
+
+// Ab 6 Jahren: wie eine Sachgeschichte. Begründen, kleine Fakten, Fachwörter mit Erklärung, trockener Humor.
+// Fehlt hier ein Satz, gilt die Fassung von GROSS.
+export const SCHULE = {
+  'ek.reihe.bis': ['Elf, zwölf, und so weiter bis zwanzig. Nach der Zehn ist jede Zahl zehn und noch etwas.'],
+  'ek.zweier': ['Jetzt hüpfen wir auf jedes zweite Feld. In Zweierschritten ist man doppelt so schnell.'],
+  'ek.gr.sind': ['{A} Gruppen, immer {b}. Zusammen sind es {c}. In Gruppen zählt man schneller als einzeln.'],
+  'ek.weg.kaefer': ['Ein Käfer will über die Steine krabbeln. Wir merken uns seinen Weg, Schritt für Schritt.'],
+  'ek.glas.ziehe': ['Ich ziehe gleich eine Kugel, ohne hinzuschauen. Was kommt, ist Zufall.'],
+  'ek.glas.kann': ['Eine {a} kann herauskommen, weil im Glas mindestens eine ist.'],
+  'ek.glas.keine': ['Eine {a} kommt nie heraus. Was nicht im Glas ist, kann man nicht ziehen.'],
+};

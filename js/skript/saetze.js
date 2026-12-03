@@ -25,7 +25,7 @@ export const SAETZE_MAX = 2;
 // kleine und die große Gruppe dazu, je Schlüssel eine eigene Liste. Gemerkt wird die Liste der mittleren
 // Gruppe selbst (nicht ihr Schlüssel): So findet die Fassung auch dann zu ihr, wenn eine Station die Sätze
 // mit anderen zusammenlegt ({ ...ALLGEMEIN, ...saetze }).
-const FASSUNG = { klein: new WeakMap(), gross: new WeakMap() };
+const FASSUNG = { klein: new WeakMap(), gross: new WeakMap(), schule: new WeakMap() };
 
 // Wörter in geschweiften Klammern, die ein Satz braucht.
 export const platzhalter = (text) => new Set([...String(text).matchAll(/\{(\p{L}+)\}/gu)].map((m) => m[1]));
@@ -51,7 +51,8 @@ export function gruppiere(basis, fassungen = {}) {
 }
 
 // Die Fassung einer Liste für eine Gruppe, sonst die Liste selbst.
-export const fassung = (l, gruppe) => FASSUNG[gruppe]?.get(l) ?? l;
+// Ab 6 gilt die Fassung „schule“, wo es keine gibt, die von „gross“.
+export const fassung = (l, gruppe) => FASSUNG[gruppe]?.get(l) ?? (gruppe === 'schule' ? FASSUNG.gross.get(l) : null) ?? l;
 
 // Die Liste zu einem Schlüssel in der Fassung der Gruppe. Fehlt er, ist das ein Fehler im Skript.
 export function liste(saetze, schluessel, gruppe = 'mittel') {

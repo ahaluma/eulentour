@@ -5,7 +5,7 @@
 import ERSTE_KLASSE from '../erstklasse-saetze.js';
 
 import { gruppiere } from '../../skript/saetze.js';
-import { KLEIN, GROSS } from './saetze-alter.js';
+import { KLEIN, GROSS, SCHULE } from './saetze-alter.js';
 
 export default gruppiere({
   ...ERSTE_KLASSE,
@@ -164,4 +164,4 @@ export default gruppiere({
   // ---------- Teil 5: Weitergehen
   'w.weiter.A1': ['Ich habe Sand in den Schuhen.'], 'w.weiter.A2': ['Klopft euch ab. Dann gehen wir weiter.'], 'w.weiter.A2Z': ['Klopft euch ab. Dann gehen wir zurück.'],
   'w.weiter.B1': ['Die Kuchen bleiben hier stehen.'], 'w.weiter.B2': ['Vielleicht freut sich jemand darüber. Kommt weiter.'], 'w.weiter.B2Z': ['Vielleicht freut sich jemand darüber. Zurück zur Brücke.'],
-}, { klein: KLEIN, gross: GROSS });
+}, { klein: KLEIN, gross: GROSS, schule: SCHULE });

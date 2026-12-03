@@ -261,10 +261,10 @@ export class Rahmen {
   }
 
   // Ein eigener Stand für die Eltern, getrennt vom Kind (daten.eltern). alter stuft nur die Aufgaben ein;
-  // die Sprache ist immer die der Sechsjährigen.
+  // die Sprache ist immer die ab sechs Jahren.
   legeElternAn(name, alter = 6, tier = 'dino', heute = new Date()) {
     const stand = leererStand(name, { alter, tier, angelegt: heute.toISOString().slice(0, 10) });
-    stand.profil.sprache = 'gross';
+    stand.profil.sprache = 'schule';
     stand.profil.eltern = true;
     nachAlter(inhalt, stand, alter);
     starteSchaetzung(stand, alter, heute.getTime());
@@ -277,7 +277,7 @@ export class Rahmen {
   spieleAlsEltern() {
     this.elternSpielen = true;
     const stand = this.daten.eltern.stand;
-    stand.profil.sprache = 'gross';
+    stand.profil.sprache = 'schule';
     if (stand.tag?.beendet) stand.tag = null;
     this.sichere();
     this.beginne();

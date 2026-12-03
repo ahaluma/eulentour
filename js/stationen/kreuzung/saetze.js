@@ -2,7 +2,7 @@
 // steht nur in Fragen und Bitten an ihn. Platzhalter: {name} der Spieler, {ruf} der Gast des Tages, {p} wer
 // vorbeikommt, {n} und {Z} eine Zahl, {zum} und {Zum} das Ziel („zum Teich“), {seite} links oder rechts.
 import { gruppiere } from '../../skript/saetze.js';
-import { KLEIN, GROSS } from './saetze-alter.js';
+import { KLEIN, GROSS, SCHULE } from './saetze-alter.js';
 
 export default gruppiere({
   // ---------- Der Morgen: Eule und Spieler kommen an
@@ -51,4 +51,4 @@ export default gruppiere({
   'bh.warte': ['Warte. Ich habe noch ein Geheimnis.'], 'bh.frage': ['{name}, spielst du mit mir im Baumhaus?'],
   'bh.ja': ['Komm mit. Es ist hinter dem Haus.'], 'bh.nein': ['Dann ein anderes Mal. Bis morgen.'],
   'pause.1': ['Ich ruhe mich kurz aus.'],
-}, { klein: KLEIN, gross: GROSS });
+}, { klein: KLEIN, gross: GROSS, schule: SCHULE });

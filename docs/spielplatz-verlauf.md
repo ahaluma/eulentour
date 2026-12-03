@@ -242,7 +242,7 @@ Pip hüpft immer genau ein Blatt weit, und die Eule nennt die Zahl, auf der er l
 | Bis nach Hause | Pip ist müde | „[Name], wie viele Sprünge fehlen Pip noch bis nach Hause?“ | Zahlenkarten. Sonst zählt die Eule die Seerosen bis zur Zehn | E2·Er |
 | Bis nach Hause prüfen | G: „Pip fehlen noch drei Sprünge bis nach Hause.“ | „[Name], stimmt das?“ | Daumen | E2·Pr |
 
-Welche Schritte dem Spieler gehören, wählt die Welt nach der mitlernenden Schätzung. Was dazukommt, wenn ihm heute keiner gehört, und wie weit Pip springt, richtet sich nach der **Stufe**: Liegt die Stärke im Bereich Zahl unter fünfeinhalb Jahren (ohne Schätzung: das Alter minus ein halbes Jahr), gilt Stufe 1, sonst Stufe 2. Im Zahlenraum fünf bleiben Zählen, Zurückhüpfen und Bis zur Fliege bei den Zahlen bis fünf. Die Bitten an das Kind sind in allen drei Sprachgruppen gleich; Ankommen und Erzählen haben eigene Fassungen für unter Vierjährige und für Sechsjährige.
+Welche Schritte dem Spieler gehören, wählt die Welt nach der mitlernenden Schätzung. Was dazukommt, wenn ihm heute keiner gehört, und wie weit Pip springt, richtet sich nach der **Stufe**: Liegt die Stärke im Bereich Zahl unter fünfeinhalb Jahren (ohne Schätzung: das Alter minus ein halbes Jahr), gilt Stufe 1, sonst Stufe 2. Im Zahlenraum fünf bleiben Zählen, Zurückhüpfen und Bis zur Fliege bei den Zahlen bis fünf. Die Bitten an das Kind sind in allen vier Sprachgruppen gleich; Ankommen und Erzählen haben eigene Fassungen für unter Vierjährige, für Fünfjährige und ab sechs.
 
 Nicht dabei, weil es über die erste Klasse hinausgeht: der Zehnerübergang, Sprünge im Zahlenraum bis hundert, Verdoppeln auf dem Zahlenstrahl, Einmaleins-Bögen, Minuszahlen unter Wasser und Rechenketten.
 
