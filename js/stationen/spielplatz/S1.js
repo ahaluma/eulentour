@@ -11,7 +11,7 @@ import { figurName } from '../../sprache.js';
 import saetze from './saetze.js';
 import { falter, koerper } from '../erstklasse-raum.js';
 import { striche } from '../erstklasse-alltag.js';
-import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, FRAGEN_MAX, teil, neueLage, mische, kinderFuer, stelle, sagWeiter, geheWeg, alleGehen } from './szene.js';
+import { S, Z, z, sagt, nickt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, FRAGEN_MAX, teil, neueLage, mische, kinderFuer, stelle, sagWeiter, geheWeg, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S1;
 export const SKRIPT = { id: 'S1', ersetzt: [], lagen: {}, saetze: {} };
@@ -76,7 +76,7 @@ async function ankommen(k, lage) {
 async function werVorne(k, t) {
   const vorn = t.schlange[0];
   const zeig = async () => { await k.b.zeigeTipp(vorn, 600); await sagt(k, 'eule', 'r.vorneIst'); };
-  await frage(k, { fragt: 'eule', satz: 'r.vorne', antwort: { art: 'tippen', ziele: [...t.schlange], richtig: vorn }, zaehlt: zaehltFuer(k, 'S1.erster', 1, ([, q]) => q === 'Er'), passt: zeig });
+  await frage(k, { fragt: 'eule', satz: 'r.vorne', antwort: { art: 'tippen', ziele: [...t.schlange], richtig: vorn, sagt: (w) => ['r.ichVorne', { gast: w }] }, zaehlt: zaehltFuer(k, 'S1.erster', 1, ([, q]) => q === 'Er'), passt: zeig });
   if (t.gast) await stelltSichAn(k, t.gast);
   await sagt(k, S, 'r.hinten');
   await stelltSichAn(k, S);
@@ -112,19 +112,20 @@ async function stellDichAn(k, t, lage = false) {
   await sagt(k, winkt, 'r.komm');
   const vor = z >= 2 ? t.schlange[z - 2] : null, wen = (w) => figurName(w, 'wen');
   const dort = () => (vor ? sagt(k, 'eule', 'r.duZwischen', { a: wen(vor), b: wen(winkt) }) : sagt(k, 'eule', 'r.duVor', { gast: winkt }));
-  const geht = async () => { t.schlange[z - 1] = S; await b.geheZu(S, platz(t, z - 1)); await (lage ? dort() : sagt(k, 'eule', 'r.dasIst', stelle(z))); };
+  // Passt die Antwort, hat die Figur des Spielers schon gesagt, wohin sie geht: Die Eule nickt nur.
+  const geht = async (gesagt = false) => { t.schlange[z - 1] = S; await b.geheZu(S, platz(t, z - 1)); await (gesagt ? nickt(k) : lage ? dort() : sagt(k, 'eule', 'r.dasIst', stelle(z))); };
   const ziele = t.schlange.map((_, i) => ({ ort: tippOrt(t, i), wert: i }));
   if (lage) {
     await frage(k, {
-      fragt: 'eule', satz: vor ? 'r.zwischen' : 'r.vor', mit: vor ? { a: wen(vor), b: wen(winkt) } : { gast: winkt }, antwort: { art: 'tippen', ziele, richtig: z - 1 },
-      zaehlt: zaehltFuer(k, 'S1.lage', 2, ([, q]) => q === 'Ma'), passt: geht,
+      fragt: 'eule', satz: vor ? 'r.zwischen' : 'r.vor', mit: vor ? { a: wen(vor), b: wen(winkt) } : { gast: winkt }, antwort: { art: 'tippen', ziele, richtig: z - 1, sagt: 'r.ichHier' },
+      zaehlt: zaehltFuer(k, 'S1.lage', 2, ([, q]) => q === 'Ma'), passt: () => geht(true),
       zeige: async () => { await b.zeigeTipp(tippOrt(t, z - 1), 600); await geht(); },
     });
     return;
   }
   await frage(k, {
-    fragt: 'eule', satz: 'r.stell', mit: stelle(z), antwort: { art: 'tippen', ziele, richtig: z - 1 },
-    zaehlt: zaehltFuer(k, 'S1.anstellen', z), passt: geht,
+    fragt: 'eule', satz: 'r.stell', mit: stelle(z), antwort: { art: 'tippen', ziele, richtig: z - 1, sagt: (w) => (Number.isInteger(w) ? ['r.hierStelle', stelle(w + 1)] : null) },
+    zaehlt: zaehltFuer(k, 'S1.anstellen', z), passt: () => geht(true),
     zeige: async () => {
       await sagt(k, 'eule', 'r.zaehle');
       await zaehle(k, 'eule', t.schlange.slice(0, z).map((w, i) => w ?? tippOrt(t, i)), 'zahl');
@@ -174,7 +175,7 @@ const EREIGNIS = {
     const jetzt = () => sagt(k, 'eule', 'r.jetzt', { zahl: z(n) });
     if (eigen) {
       await frage(k, {
-        fragt: 'eule', satz: 'r.wieJetzt', antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: [...t.schlange] }, zaehlt: zaehltFuer(k, 'S1.kommen', n), passt: jetzt,
+        fragt: 'eule', satz: 'r.wieJetzt', antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: [...t.schlange], sagt: (w) => ['r.jetzt', { zahl: z(w) }] }, zaehlt: zaehltFuer(k, 'S1.kommen', n), passt: () => nickt(k),
         zeige: async () => { await sagt(k, 'eule', 'zahl', { Z: Z(vorher) }); await zaehle(k, 'eule', dazu, 'zahl', (i) => ({ Z: Z(vorher + i + 1) })); await jetzt(); },
       });
     } else await jetzt();
@@ -193,7 +194,7 @@ const EREIGNIS = {
     const noch = () => sagt(k, 'eule', 'r.noch', { zahl: z(n) });
     if (eigen) {
       await frage(k, {
-        fragt: 'eule', satz: 'r.wieNoch', antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: [...t.schlange] }, zaehlt: zaehltFuer(k, 'S1.gehen', n), passt: noch,
+        fragt: 'eule', satz: 'r.wieNoch', antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: [...t.schlange], sagt: (w) => ['r.noch', { zahl: z(w) }] }, zaehlt: zaehltFuer(k, 'S1.gehen', n), passt: () => nickt(k),
         zeige: async () => { await zaehle(k, 'eule', t.schlange, 'zahl'); await noch(); },
       });
     } else await noch();
@@ -210,8 +211,8 @@ async function woInDerReihe(k, t) {
   if (t.lageWie === 'Er') {
     const wer = hinten && k.zufall() < 0.5 ? hinten : vorn;
     await frage(k, {
-      fragt: 'eule', satz: wer === vorn ? 'r.werVor' : 'r.werHinter', antwort: { art: 'tippen', ziele: t.schlange.filter((w) => w && w !== S), richtig: wer },
-      zaehlt: zaehltFuer(k, 'S1.lage', 2, ([, q]) => q === 'Er'), passt: () => zeig(wer),
+      fragt: 'eule', satz: wer === vorn ? 'r.werVor' : 'r.werHinter', antwort: { art: 'tippen', ziele: t.schlange.filter((w) => w && w !== S), richtig: wer, sagt: (w) => [wer === vorn ? 'r.vorMir' : 'r.hinterMir', { gast: w }] },
+      zaehlt: zaehltFuer(k, 'S1.lage', 2, ([, q]) => q === 'Er'), passt: async () => { await b.zeigeTipp(wer, 600); await nickt(k); }, zeige: () => zeig(wer),
     });
     return;
   }
@@ -219,7 +220,7 @@ async function woInDerReihe(k, t) {
   const recht = k.zufall() < 0.5, satz = recht ? 'r.stehtVor' : 'r.stehtHinter';
   if (vorn === t.gast) await sagt(k, t.gast, recht ? 'r.ichVor' : 'r.ichHinter');
   else { await b.zeigeTipp(vorn, 500); await sagt(k, 'eule', satz, { gast: vorn }); }
-  await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: recht }, zaehlt: zaehltFuer(k, 'S1.lage', 2, ([, q]) => q === 'Pr'), passt: () => zeig(vorn) });
+  await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: recht }, zaehlt: zaehltFuer(k, 'S1.lage', 2, ([, q]) => q === 'Pr'), passt: async () => { if (!recht) return zeig(vorn); await b.zeigeTipp(vorn, 600); await nickt(k); }, zeige: () => zeig(vorn) });
 }
 
 // An welcher Stelle stehst du jetzt? Die Kinder lassen sich antippen.
@@ -228,7 +229,7 @@ async function welcheStelle(k, t) {
   const bist = () => sagt(k, 'eule', 'r.duJetzt', stelle(p));
   t.stelleGefragt = true;
   await frage(k, {
-    fragt: 'eule', satz: 'r.wievielte', antwort: { art: 'karten', karten: karten(k, p), richtig: p, zaehlen: [...t.schlange] }, zaehlt: zaehltFuer(k, 'S1.erster', p, ([, q]) => q === 'Er'), passt: bist,
+    fragt: 'eule', satz: 'r.wievielte', antwort: { art: 'karten', karten: karten(k, p), richtig: p, zaehlen: [...t.schlange], sagt: (w) => ['r.ichStelle', stelle(w)] }, zaehlt: zaehltFuer(k, 'S1.erster', p, ([, q]) => q === 'Er'), passt: () => nickt(k),
     zeige: async () => { await sagt(k, 'eule', 'r.zaehle'); await zaehle(k, 'eule', t.schlange.slice(0, p), 'zahl'); await bist(); },
   });
 }

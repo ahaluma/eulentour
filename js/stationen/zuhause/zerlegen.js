@@ -3,7 +3,7 @@
 // es zusammen), vorhersagen (wie viele aus dem anderen Karton) oder prüfen (stimmt, was der Gast sagt).
 // Am Ende liegen genau n Eier in der Reihe auf dem Tisch.
 import { werteAntwort } from '../picknick/teile/fragen.js';
-import { S, Z, z, sagt, zaehle, zaehltFuer, frage, karten } from './szene.js';
+import { S, Z, z, sagt, ichSage, zaehle, zaehltFuer, frage, karten } from './szene.js';
 
 export const ZERLEGEN = ['machen', 'erkennen', 'vorhersagen', 'pruefen'];
 // tauschen: eine zweite Fassung für Vorhersagen. Erst drei und zwei, dann andersherum zwei und drei: Wie viele
@@ -77,7 +77,7 @@ export async function zerlegen(k, t, neuerKarton) {
     for (let i = 0; i < a; i += 1) await hol(k, 0);
     for (let i = 0; i < c; i += 1) await hol(k, 1);
     const zeig = async () => { await zaehle(k, 'eule', t.ab, 'zahl'); await sind(k, a, c, n); };
-    await frage(k, { fragt: 'eule', satz: 'ze.zusammen', antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: [...t.ab] }, zaehlt, passt: () => sind(k, a, c, n), zeige: zeig });
+    await frage(k, { fragt: 'eule', satz: 'ze.zusammen', antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: [...t.ab], sagt: ichSage('b.zusammenSind') }, zaehlt, passt: () => sind(k, a, c, n), zeige: zeig });
   } else if (wie === 'vorhersagen') {
     // Ein Teil liegt da. Der andere entsteht erst nach der Antwort.
     await sagt(k, 'eule', 'ze.nehme', { zahl: z(a) });
@@ -102,7 +102,7 @@ export async function zerlegen(k, t, neuerKarton) {
       await zaehle(k, 'eule', t.ab, 'zahl');
       await sind(k, c, a, n);
     };
-    await frage(k, { fragt: 'eule', satz: 'ze.dann', antwort: { art: 'karten', karten: karten(k, n), richtig: n }, zaehlt, passt: async () => { for (let i = 0; i < c; i += 1) await hol(k, 0); for (let i = 0; i < a; i += 1) await hol(k, 1); await sind(k, c, a, n); }, zeige: zeig });
+    await frage(k, { fragt: 'eule', satz: 'ze.dann', antwort: { art: 'karten', karten: karten(k, n), richtig: n, sagt: ichSage('b.zusammenSind') }, zaehlt, passt: async () => { for (let i = 0; i < c; i += 1) await hol(k, 0); for (let i = 0; i < a; i += 1) await hol(k, 1); await sind(k, c, a, n); }, zeige: zeig });
     await sagt(k, 'eule', 'ze.gleich');
   } else {
     // Der Gast holt die Eier und sagt, wie viele es sind. Manchmal ist eines zu viel.

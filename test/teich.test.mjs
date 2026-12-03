@@ -121,14 +121,14 @@ test('T1 läuft ohne Berührung und mit beliebigen Antworten durch und endet, wi
     const folge = fragen.filter((x) => x === 'Mia, wie viele Brotstücke fehlen?').length;
     assert.ok(folge <= 1 && fragen.length - folge >= 2 && fragen.length - folge <= FRAGEN_MAX, `Saat ${saat}: ${fragen.join(' | ')}`);
     assert.ok(t.ereignisse.length >= 2 && t.ereignisse.length <= 3 && !(t.ereignisse.includes('kueken') && t.ereignisse.includes('schar')));
-    // Nie zwei Fragen direkt hintereinander, und der Name fällt nur in Fragen. Die Figur des Spielers beantwortet keine Mathefrage.
+    // Nie zwei Fragen direkt hintereinander, und der Name fällt nur in Fragen. Die Figur des Spielers rechnet nicht von sich aus; sie sagt nur, was das Kind antippt.
     for (const [i, g] of b.gesprochen.entries()) {
       if (g.text.includes('Mia')) assert.ok(g.figur !== S && /^Mia, .*\?$/u.test(g.text), g.text);
       if (i && g.text.startsWith('Mia, ') && b.gesprochen[i - 1].text.startsWith('Mia, ')) assert.fail(`zwei Fragen hintereinander: ${g.text}`);
-      if (g.figur === S) assert.ok(!/sind es|sind da|sind wir|getaucht|im Schilf/.test(g.text) || g.text === 'Jetzt sind sie wieder oben.', g.text);
+      if (g.figur === S && !g.antwort) assert.ok(!/sind es|sind da|sind wir|getaucht|im Schilf/.test(g.text) || g.text === 'Jetzt sind sie wieder oben.', g.text);
     }
     // Was die Eule am Ende zählt, stimmt mit dem Wasser überein.
-    for (const m of txt.join(' ').matchAll(/Jetzt sind es (\p{L}+)\./gu)) assert.ok(m[1] === 'mehr' || (ZAHL.map((z) => z.toLowerCase()).includes(m[1]) && m[1] !== 'eins'), m[0]);
+    for (const m of b.gesprochen.filter((g) => !g.antwort).map((g) => g.text).join(' ').matchAll(/Jetzt sind es (\p{L}+)\./gu)) assert.ok(m[1] === 'mehr' || (ZAHL.map((z) => z.toLowerCase()).includes(m[1]) && m[1] !== 'eins'), m[0]);
   }
   assert.deepEqual([...gesehen].sort(), Object.keys(EREIGNISSE).sort());
 });
@@ -280,7 +280,7 @@ test('T1 Buchten, Vorhersagen (Z1): Die Enten kreisen über den Buchten; erst na
     assert.equal(x.r.ende, 'fertig');
     const s = x.txt, q = s.indexOf('Mia, wo werden mehr Enten schwimmen?');
     assert.ok(q > s.indexOf('Gleich landen sie in den Buchten.') && s.indexOf('Gleich landen sie in den Buchten.') > s.indexOf('Schaut, sie fliegen auf.'), s.join(' | '));
-    assert.ok(!s.includes('Mia, wo sind mehr Enten?') && s.slice(q).includes('Dort sind mehr.'));
+    assert.ok(!s.includes('Mia, wo sind mehr Enten?') && s.slice(q).some((x) => x === 'Dort sind mehr.' || x === 'Hier werden mehr schwimmen.'));
     // Vor der Frage ist noch keine Ente in einer Bucht gelandet; über der einen Bucht kreisen mindestens doppelt so viele.
     const vorher = x.b.rufe('schiebe').filter((a) => String(a[1]).startsWith('flug:'));
     const l = vorher.filter((a) => a[1].startsWith('flug:links')).length, r = vorher.length - l;

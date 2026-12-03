@@ -123,7 +123,7 @@ test('W1 läuft mit jedem kaputten Teil ohne Berührung und mit beliebigen Antwo
     // Der Spieler wird höchstens dreimal gefragt, und seine Figur nennt nie eine Zahl.
     assert.ok(t.gefragt <= FRAGEN_MAX, `${teil} ${saat}: ${t.gefragt}`);
     assert.ok(txt.filter((s) => s.startsWith('Mia, ')).length >= 1, `${teil} ${saat}`);
-    for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, /\b(eins|zwei|drei|vier|fünf|sechs|sieben|acht)\b/iu, g.text);
+    for (const g of b.gesprochen.filter((x) => x.figur === S && !x.antwort)) assert.doesNotMatch(g.text, /\b(eins|zwei|drei|vier|fünf|sechs|sieben|acht)\b/iu, g.text);
   }
   assert.deepEqual([...fassungen].sort(), [...FASSUNGEN].sort());
 });
@@ -235,7 +235,7 @@ test('W1 Hinübergehen: das eigene Brett, ein Brett ansteuern und die lange Brü
     const er = await besuch({ teil: 'treppe', saat, kind: ['bretter'], frage: { bretter: 'Z10·Er' } });
     assert.ok(er.txt.some((s) => /^Ich stehe auf dem \p{L}+ Brett\.$/u.test(s)) && er.txt.includes('Mia, auf welchem stehst du?') && er.txt.includes('Ich zähle die Bretter.'));
     const an = await besuch({ teil: 'treppe', saat, kind: ['bretter'], frage: { bretter: 'Z10·An' }, antwort: zufaellig(saat) });
-    assert.ok(an.txt.some((s) => /^Mia, gehst du auf das \p{L}+ Brett\?$/u.test(s)) && an.txt.some((s) => /^Das ist das \p{L}+ Brett\.$/u.test(s)));
+    assert.ok(an.txt.some((s) => /^Mia, gehst du auf das \p{L}+ Brett\?$/u.test(s)) && an.txt.some((s) => /^(Das ist das|Ich gehe auf das) \p{L}+ Brett\.$/u.test(s)));
     const lang = await besuch({ teil: 'boden', saat, kind: ['lang'], raum: 20, antwort: (me, a, l) => (me === 'daumen' ? true : klug(me, a, l)) });
     assert.equal(lang.t.n, 16);
     assert.ok(lang.txt.includes('Sechzehn Bretter sind es.'));

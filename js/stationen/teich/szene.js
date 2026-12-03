@@ -28,12 +28,19 @@ export function neueLage(lage, besuch, fassungen) {
 
 // Eine Figur sagt einen Satz aus saetze.js. wer: 'eule', der Spieler, der Gast oder ein Kürzel E, S, G.
 // Ohne Gast sagt die Eule den Satz des Gasts, es sei denn, ohne nennt jemand anderen (null: Der Satz entfällt).
-export function sagt(k, wer, schluessel, mit = {}, ohne = 'E') {
+// bild: Der Satz beantwortet eine Rechenfrage, die Blase zeigt die Antwort (js/quer/blasen.js).
+export function sagt(k, wer, schluessel, mit = {}, ohne = 'E', bild = '') {
   const t = k.lage.t, f = (w) => (w === 'E' ? 'eule' : w === 'S' ? S : w === 'G' ? t.gast : w);
   const figur = f(wer) ?? f(ohne);
   if (!figur) return null;
-  return figur === 'eule' ? k.b.sag(schluessel, mit) : k.b.gastSagt(figur, schluessel, '', mit);
+  return figur === 'eule' ? k.b.sag(schluessel, mit) : k.b.gastSagt(figur, schluessel, bild, mit);
 }
+// Wer gefragt hat, nickt: Die Figur des Spielers hat die Antwort schon gesagt, niemand wiederholt sie.
+export const nickt = (k, wer = 'eule') => k.b.geste(wer, 'nicken');
+// Der Satz, mit dem die Figur des Spielers eine Zahl sagt: viele für zwei und mehr, eins für genau eins
+// (ohne eigenen Satz nur die Zahl: „Eins.“).
+// Platzhalter {zahl}, {Z} und {n} stehen für die gewählte Zahl (antwort.sagt in js/stationen/picknick/teile/fragen.js).
+export const ichSage = (viele, eins = 'antwort.zahl') => (x) => [x === 1 ? eins : viele, { zahl: z(x), Z: Z(x), n: x }];
 // Wer einen Satz des Gasts sagt: der Gast, sonst die Eule oder wen ohne nennt.
 export const gastOder = (k, ohne = 'eule') => k.lage.t.gast ?? ohne;
 

@@ -11,7 +11,7 @@ import saetze from './saetze.js';
 import { grussVon, gruessen } from '../../skript/gruss.js';
 import { saft, saftFuer } from './saft.js';
 import { uhr } from '../erstklasse-alltag.js';
-import { S, Z, z, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, geh, kommHerein, geheHinaus, wasche, schluss, kinderFuer, gleichzeitig, alleGehen } from './szene.js';
+import { S, Z, z, aus, sagt, nickt, ichSage, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, geh, kommHerein, geheHinaus, wasche, schluss, kinderFuer, gleichzeitig, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.H1;
 export const SKRIPT = { id: 'H1', ersetzt: [], lagen: {}, saetze: {} };
@@ -95,7 +95,7 @@ async function teller(k, t) {
     if (fehlt.length) { await b.zeigeTipp(`teller:${fehlt[0]}`, 500); await sagt(k, 'eule', 't.platzLeer'); }
   } else {
     await sagt(k, 'G', 't.ichHoleTeller');
-    if (t.tellerWie === 'vorhersagen') await frage(k, { fragt: 'eule', satz: 't.wieVieleTeller', antwort: { art: 'karten', karten: karten(k, n), richtig: n }, zaehlt: zaehltFuer(k, 'H1.teller', n, ([f]) => f === 'Z6'), passt: () => sagt(k, 'eule', 't.brauchenTeller', { zahl: z(n) }) });
+    if (t.tellerWie === 'vorhersagen') await frage(k, { fragt: 'eule', satz: 't.wieVieleTeller', antwort: { art: 'karten', karten: karten(k, n), richtig: n, sagt: ichSage('t.brauchenTeller') }, zaehlt: zaehltFuer(k, 'H1.teller', n, ([f]) => f === 'Z6'), passt: () => nickt(k), zeige: () => sagt(k, 'eule', 't.brauchenTeller', { zahl: z(n) }) });
   }
   for (const j of freie(t, n)) await stelle(k, j);
   await sagt(k, 'eule', 't.jederTeller');
@@ -108,11 +108,12 @@ async function stuehle(k, t) {
   await sagt(k, 'G', 't.fehltWas');
   await frage(k, {
     fragt: 'eule', satz: 't.stuehle', antwort: { art: 'daumen', richtig: d === 0 }, zaehlt: zaehltFuer(k, 'H1.stuehle', n, ([f]) => f === 'Z8'),
-    passt: async () => { if (d) { await b.zeigeTipp(`teller:${n - d}`, 500); await sagt(k, 'eule', 't.ohneStuhl'); } else await sagt(k, 'eule', 't.stuehleJa'); },
+    passt: async () => { if (d) { await b.zeigeTipp(`teller:${n - d}`, 500); await sagt(k, 'eule', 't.ohneStuhl'); } else await nickt(k); },
+    zeige: async () => { if (d) { await b.zeigeTipp(`teller:${n - d}`, 500); await sagt(k, 'eule', 't.ohneStuhl'); } else await sagt(k, 'eule', 't.stuehleJa'); },
   });
   if (!d) return;
   const fehlen = () => (d === 1 ? sagt(k, 'eule', 't.fehltStuhl') : sagt(k, 'eule', 't.fehlenStuehle', { zahl: z(d) }));
-  await frage(k, { fragt: 'eule', satz: 't.wieVieleStuehle', antwort: { art: 'karten', karten: karten(k, d), richtig: d }, zaehlt: zaehltFuer(k, 'H1.fehlen', d), passt: fehlen, folge: true });
+  await frage(k, { fragt: 'eule', satz: 't.wieVieleStuehle', antwort: { art: 'karten', karten: karten(k, d), richtig: d, sagt: ichSage('t.fehlenStuehle', 't.fehltStuhl') }, zaehlt: zaehltFuer(k, 'H1.fehlen', d), passt: () => nickt(k), zeige: fehlen, folge: true });
   await sagt(k, 'G', 't.holeStuehle');
   for (let j = n - d; j < n; j += 1) await stuhlDazu(k, j);
 }
@@ -149,6 +150,13 @@ async function loeffel(k, t) {
   await frage(k, {
     fragt: 'eule', satz: 't.alleRechts', antwort: { art: 'daumen', richtig: falsch < 0 }, zaehlt: zaehltFuer(k, 'H1.loeffel', 2, ([, q]) => q !== 'Ma'),
     passt: async () => {
+      if (falsch < 0) { await nickt(k); return; }
+      await b.zeigeTipp(t.loeffel[falsch], 500);
+      await sagt(k, 'eule', 't.dieserLinks');
+      await b.schiebe(t.loeffel[falsch], `rechts:${falsch}`, { ms: 400 });
+      await sagt(k, 'eule', 't.jetztRechts');
+    },
+    zeige: async () => {
       if (falsch < 0) { await sagt(k, 'eule', 't.alleRechtsJa'); return; }
       await b.zeigeTipp(t.loeffel[falsch], 500);
       await sagt(k, 'eule', 't.dieserLinks');
@@ -211,7 +219,7 @@ async function klingel(k, lage) {
     if (t.mehr) {
       await sagt(k, 'G', 't.nochJemand');
       const jetzt = () => sagt(k, 'eule', 't.jetztTeller', { zahl: z(t.P) });
-      if (t.kind.has('H1.klingel') && t.gefragt < FRAGEN_MAX) await frage(k, { fragt: 'eule', satz: 't.tellerJetzt', antwort: { art: 'karten', karten: karten(k, t.P), richtig: t.P }, zaehlt: zaehltFuer(k, 'H1.klingel', t.P), passt: jetzt });
+      if (t.kind.has('H1.klingel') && t.gefragt < FRAGEN_MAX) await frage(k, { fragt: 'eule', satz: 't.tellerJetzt', antwort: { art: 'karten', karten: karten(k, t.P), richtig: t.P, sagt: ichSage('t.jetztTeller') }, zaehlt: zaehltFuer(k, 'H1.klingel', t.P), passt: () => nickt(k), zeige: jetzt });
       else await jetzt();
       await deckeNach(k, t);
     }
@@ -222,13 +230,13 @@ async function klingel(k, lage) {
     await setzt(k, t.gast);
     const noch = t.P - 2;
     await sagt(k, 'eule', 't.sitzen', { Z: Z(2) });
-    await frage(k, { fragt: 'eule', satz: 't.kommenNoch', antwort: { art: 'karten', karten: karten(k, noch), richtig: noch, zaehlen: t.stuehle.filter(Boolean) }, zaehlt: zaehltFuer(k, 'H1.sitzt', noch), passt: () => (noch === 1 ? sagt(k, 'eule', 't.kommtNoch1') : sagt(k, 'eule', 't.kommenNochSind', { zahl: z(noch) })) });
+    await frage(k, { fragt: 'eule', satz: 't.kommenNoch', antwort: { art: 'karten', karten: karten(k, noch), richtig: noch, zaehlen: t.stuehle.filter(Boolean), sagt: ichSage('t.kommenNochSind', 't.kommtNoch1') }, zaehlt: zaehltFuer(k, 'H1.sitzt', noch), passt: () => nickt(k), zeige: () => (noch === 1 ? sagt(k, 'eule', 't.kommtNoch1') : sagt(k, 'eule', 't.kommenNochSind', { zahl: z(noch) })) });
   } else {
     // Neben wem der Spieler sitzen möchte, ist frei. Eule und Gast sitzen beide neben ihm.
     if (t.neben) {
       await b.schaue('eule', S);
       await sagt(k, 'eule', 't.neben');
-      const wahl = await hoere(k, { art: 'tippen', ziele: ['eule', t.gast] });
+      const wahl = await hoere(k, { art: 'tippen', ziele: ['eule', t.gast], sagt: (w) => (w === 'eule' || w === t.gast ? ['t.ichNeben', { gast: w }] : null) });
       await b.raeumeAntworten();
       if (wahl === 'eule' || wahl === t.gast) k.tag.ohneAntwort = 0;
       await sagt(k, wahl === 'eule' ? 'eule' : t.gast, 't.zuMir');

@@ -18,7 +18,8 @@ export default gruppiere({
   'erste.A1': ['{name}, wie viele Enten sind da?'],
   'erste.B1': ['So viele Enten.'], 'erste.B2': ['{name}, wie viele sind es?'],
   'erste.C1': ['Ich muss wissen, wie viel Brot wir brauchen.'], 'erste.C2': ['{name}, wie viele Enten sind es?'],
-  'erste.passtE': ['{Z} Enten.'], 'erste.passtG': ['Ja, {n} Enten.'],
+  // Die Figur des Spielers sagt die Antwort, die das Kind antippt (js/stationen/picknick/teile/fragen.js).
+  'erste.ich': ['{Z} Enten sind da.'], 'erste.ich1': ['Eine Ente ist da.'],
   'zaehlen.ich': ['Ich zähle sie.'], 'zaehlen.zahl': ['{Z}.'], 'zaehlen.sind': ['{Z} Enten sind da.'],
 
   // ---------- Teil 3: Brot bereitlegen
@@ -42,6 +43,7 @@ export default gruppiere({
   'landen.minus1': ['Schaut, eine fliegt weg.'], 'landen.minus2': ['Schaut, zwei fliegen weg.'],
   'landen.frage': ['{name}, wie viele Enten sind es jetzt?'], 'landen.jetzt': ['Jetzt sind es {n}.'],
   'landen.gleich1': ['Gleich landet eine.'], 'landen.gleich2': ['Gleich landen zwei.'], 'landen.dann': ['{name}, wie viele sind es dann?'],
+  'landen.ichDann': ['Dann sind es {n}.'],
   'landen.stimmt': ['{name}, stimmt das?'], 'landen.ja': ['Ja, {n} Enten.'],
   // 5b Schilf
   'schilf.wohin': ['Wo schwimmen die denn hin?'], 'schilf.waren': ['{Z} Enten waren da. {B} sehe ich noch.'],
@@ -49,10 +51,10 @@ export default gruppiere({
   'schilf.kommen': ['Schaut, sie kommen wieder heraus.'], 'schilf.war1': ['Eine war im Schilf.'], 'schilf.warN': ['{Z} waren im Schilf.'],
   // 5c Tauchen
   'tauchen.kruemel': ['Sie tauchen nach den Krümeln.'], 'tauchen.frage': ['{name}, wie viele sind getaucht?'],
-  'tauchen.sind': ['{Z} sind getaucht.'], 'tauchen.nochmal': ['Schau, sie tauchen noch einmal.'], 'tauchen.wieder': ['Jetzt sind sie wieder oben.'],
+  'tauchen.sind': ['{Z} sind getaucht.'], 'tauchen.ich1': ['Eine ist getaucht.'], 'tauchen.nochmal': ['Schau, sie tauchen noch einmal.'], 'tauchen.wieder': ['Jetzt sind sie wieder oben.'],
   // 5d Zwei Buchten
   'buchten.schaut': ['Die einen schwimmen hierhin, die anderen dorthin.'],
-  'buchten.mehr': ['{name}, wo sind mehr Enten?'], 'buchten.dortMehr': ['Dort sind mehr.'], 'buchten.hier': ['Hier sind {a}.'], 'buchten.dort': ['Dort sind {b}.'],
+  'buchten.mehr': ['{name}, wo sind mehr Enten?'], 'buchten.dortMehr': ['Dort sind mehr.'], 'buchten.ichMehr': ['Hier sind mehr.'], 'buchten.ichWerden': ['Hier werden mehr schwimmen.'], 'buchten.hier': ['Hier sind {a}.'], 'buchten.dort': ['Dort sind {b}.'],
   'buchten.auf': ['Schaut, sie fliegen auf.'], 'buchten.gleichLanden': ['Gleich landen sie in den Buchten.'], 'buchten.werden': ['{name}, wo werden mehr Enten schwimmen?'],
   'buchten.hier1': ['Hier ist eine.'], 'buchten.dort1': ['Dort ist eine.'],
   'buchten.zerlege': ['{Z} Enten. {A} sind hier.'], 'buchten.zerlege1': ['{Z} Enten. Eine ist hier.'], 'buchten.wieDort': ['{name}, wie viele sind dort?'],

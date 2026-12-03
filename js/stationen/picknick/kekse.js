@@ -157,7 +157,7 @@ export function geben(ziele, soll, mehr = {}) {
   };
 }
 
-// Zählen: Der Spieler tippt jeden Keks einmal an, die Eule sagt die Zahl dazu. ab: Von dort wird weitergezählt.
+// Zählen: Der Spieler tippt jeden Keks einmal an, seine Figur sagt die Zahl dazu. ab: Von dort wird weitergezählt.
 export function zaehlen(wo, mehr = {}) {
   return {
     art: 'zaehlen', antwortart: 'tippen', wo, ab: 0,
@@ -198,7 +198,7 @@ export function keksStelle(def) {
         return b.sag('kekse.schon');
       }
       lage.gezaehlt.push(wahl);
-      return b.sag('kekse.zahl', { n: f.ab + lage.gezaehlt.length });
+      return b.gastSagt(SPIELER, 'kekse.zahl', '', { n: f.ab + lage.gezaehlt.length });
     },
     // Passend: Die Eule tut, was die Sache zeigt. Hat sie sich geirrt, zählt sie nach.
     a: async (b, lage, f, wahl) => {

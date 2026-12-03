@@ -2,14 +2,16 @@
 // stand.tag gilt für einen Kalendertag, stand.welt bleibt über Tage (angelegt in js/lernstand.js).
 import { tagVon, neueWelt, istOffen, VERSION_NEUBAU } from './lernstand.js';
 import { WAHL } from './besetzung.js';
-import { STIMMEN, klingtAnders } from './stimmen.js';
+import { STIMMEN, klingtAnders, klingtAndersAlsKind, TONHOEHE_SPIELER } from './stimmen.js';
 import { GAESTE } from './geschichte.js';
 
 export const FIGUREN = Object.keys(GAESTE);
 // Der Neubau (docs/tierprofile.md): neun Tiere und das Smiley. Eines ist der Spieler, die anderen kommen als Gast.
 export const FIGUREN_NEUBAU = WAHL;
 // Wer mit dem Spieler mitkommen kann: jedes andere Tier, dessen Stimme sich in der Tonhöhe klar von seiner abhebt.
-export const gaesteNeubau = (spieler) => WAHL.filter((t) => t !== spieler && (!STIMMEN[spieler] || klingtAnders(t, spieler)));
+// Steht im Profil Junge oder Mädchen, spricht die Figur mit dieser Tonhöhe (js/stimmen.js), dann gilt der Abstand dazu.
+export const gaesteNeubau = (spieler, geschlecht = null) => WAHL.filter((t) => t !== spieler
+  && (TONHOEHE_SPIELER[geschlecht] ? klingtAndersAlsKind(t, geschlecht) : !STIMMEN[spieler] || klingtAnders(t, spieler)));
 export const MAX_GAESTE = 4;
 const KIND_WAHLEN = 10;
 
@@ -32,7 +34,7 @@ export function gaesteFuer(raum, figurId, zufall = Math.random, figuren = FIGURE
 // Ein neuer Tag beginnt an der Kreuzung. raum: der Zahlenraum, in dem das Kind gerade lernt; er
 // bestimmt, wie viele Gäste kommen. Das Kind wählt den ersten Weg (Konzept 5).
 export function neuerTag(stand, jetzt, zufall = Math.random, raum = 5) {
-  const figuren = stand.version === VERSION_NEUBAU ? gaesteNeubau(stand.profil?.figur) : FIGUREN;
+  const figuren = stand.version === VERSION_NEUBAU ? gaesteNeubau(stand.profil?.figur, stand.profil?.geschlecht) : FIGUREN;
   const gaeste = gaesteFuer(raum, stand.profil?.figur, zufall, figuren);
   stand.welt ??= neueWelt();
   stand.tag = {

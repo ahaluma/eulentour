@@ -1,5 +1,7 @@
-// Sprechen auf der Bühne (docs/neubau.md, Abschnitte 3 und 13.2): Wer spricht, hat eine leere Sprechblase
-// vor sich. Dazu die Bildblase der Gäste, die Denkblase und die Blase oben links für den Lauf ohne Ton.
+// Sprechen auf der Bühne (docs/neubau.md, Abschnitte 3 und 13.2, N157): Eine Sprechblase gibt es nur, wenn
+// jemand eine Rechenfrage beantwortet. Dann steht die Antwort darin (Bildblase: Zahl als Punktbild oder Ziffer,
+// Daumen, Ding). Sonst spricht die Figur ohne Blase. Dazu die Denkblase und die Blase oben links für den Lauf
+// ohne Ton.
 // Diese Methoden gehören zur Bühne (js/quer/buehne.js hängt sie an) und benutzen ihr this.
 import { svg, ortVon, warte, dauer } from './werkzeug.js';
 import { KOPF_H, stempel } from './figuren.js';
@@ -22,29 +24,14 @@ export const Sprechen = {
     f?.classList.remove('spricht');
   },
 
-  // Die leere Sprechblase vor der Figur, die gerade spricht: über ihrem Kopf, nie über Teller oder Tablett.
-  // In der weiten Ansicht ist sie größer gezeichnet, damit man sie auch dort sieht.
-  leereBlase(wer) {
-    const f = this.fig[wer];
-    if (!f) return null;
-    const { x, y, s } = ortVon(f), hoch = (this.kulisse.kopfHoehe?.(wer) ?? KOPF_H[wer]) * s;
-    const g = (this.L.q ? this.L.q / 100 : 1) * (this.ansichtName === 'weit' ? 1.35 : 1);
-    const el = svg('g', { class: 'sprechblase', transform: `translate(${x} ${y - hoch - 4 * g}) scale(${g})` },
-      '<path d="M-10 -14 L0 2 L12 -14Z" fill="#fff"/><rect x="-45" y="-70" width="90" height="58" rx="26" fill="#fff"/><rect x="-45" y="-70" width="90" height="58" rx="26" fill="none" stroke="#2b1a10" stroke-opacity=".18" stroke-width="3"/>');
-    this.e.blasen.append(el);
-    return el;
-  },
-
-  // Jemand spricht: leere Sprechblase vor ihm, Sprachausgabe in seiner Stimme. Nur ohne Ton (?stumm) steht
-  // der Satz zum Lesen in der Blase oben links.
+  // Jemand spricht, ohne eine Frage zu beantworten: keine Blase, nur die Sprachausgabe in seiner Stimme. Nur
+  // ohne Ton (?stumm) steht der Satz zum Lesen in der Blase oben links.
   async redet(wer, satz) {
     this.gastBlase?.remove();
     this.gastBlase = null;
-    const leer = this.leereBlase(wer);
     if (this.sprecher.stumm) this.zeigeBlase(wer, satz);
     else this.blase.classList.remove('an');
     await this.spricht(wer, satz);
-    leer?.remove();
   },
 
   // Die Eule spricht.
@@ -52,8 +39,9 @@ export const Sprechen = {
     return this.redet('eule', satz);
   },
 
-  // Eine andere Figur spricht, auch die des Spielers. bild: Dann zeigt eine Bildblase neben dem Kopf ihre
-  // Antwort (links ihr Stempel, rechts das Bild) und bleibt, bis jemand anderes spricht oder stille() ruft.
+  // Eine andere Figur spricht, auch die des Spielers. bild: Der Satz beantwortet eine Rechenfrage. Dann zeigt
+  // eine Bildblase neben dem Kopf die Antwort (links ihr Stempel, rechts das Bild) und bleibt, bis jemand anderes
+  // spricht oder stille() ruft. Ohne bild gibt es keine Blase.
   async gastSagt(wer, satz, bild = '') {
     if (!bild) {
       await this.redet(wer, satz);

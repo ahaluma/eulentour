@@ -8,6 +8,8 @@ import { gruppeVon } from '../sprachgruppe.js';
 
 export const ALLGEMEIN = {
   'allgemein.jetztDu': ['Jetzt du.', 'Jetzt bist du dran.'],
+  // Die Figur des Spielers sagt, was das Kind angetippt hat (js/stationen/picknick/teile/fragen.js).
+  'antwort.zahl': ['{Z}.'], 'antwort.ja': ['Ja.'], 'antwort.nein': ['Nein.'],
   // Jede Figur grüßt mit ihrem eigenen Wort (js/skript/gruss.js).
   'gruss.eule': ['Hallo.'], 'gruss.baer': ['Servus.'], 'gruss.dino': ['Hallo zusammen.'], 'gruss.fuchs': ['Moin.'], 'gruss.hase': ['Guten Tag.'],
   'gruss.katze': ['Grüezi.'], 'gruss.eichhoernchen': ['Grüß euch.'], 'gruss.igel': ['Grüß Gott.'], 'gruss.frosch': ['Moin moin.'], 'gruss.maus': ['Hallöchen.'], 'gruss.smiley': ['Huhu.'],
