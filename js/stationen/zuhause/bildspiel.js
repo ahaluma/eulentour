@@ -3,7 +3,7 @@
 // zuerst findet, bekommt die ältere Karte; die neue rückt nach, und vom Stapel kommt die nächste. Die letzte Runde
 // bringt beide Karten. Am Ende zählt die Eule die Karten, und wer mehr hat, bekommt einen Stern an der Tafel.
 //
-// Die Eule ist so schnell, dass das Kind oft gewinnt, aber nicht immer: Nach jeder Runde, die das Kind gewinnt,
+// Die Eule ist so schnell, dass das Kind etwa sechs von zehn Spielen gewinnt: Nach jeder Runde, die das Kind gewinnt,
 // wird sie etwas schneller, nach jeder, die sie gewinnt, langsamer. Manchmal nennt sie ein falsches Bild. Wie schnell
 // sie zuletzt war, merkt sich das Spiel für den nächsten Besuch. Gewertet wird nichts.
 import { BILDCHEN } from '../../quer/hausdinge.js';
@@ -11,7 +11,7 @@ import { S, sagt, alleSchauen, schautAuf, mische } from './szene.js';
 
 export const KARTEN_MIN = 9, KARTEN_MAX = 17;
 // Wie lange die Eule zum Finden braucht (Millisekunden) und wie sie sich anpasst.
-export const EULE = { min: 1800, max: 20000, schneller: 0.88, langsamer: 1.2, ohneTipp: 1.4, irrt: 0.15 };
+export const EULE = { min: 1800, max: 20000, schneller: 0.86, langsamer: 1.15, ohneTipp: 1.4, irrt: 0.15 };
 // So viele Runden ohne einen einzigen Tipp, dann hört die Eule auf.
 export const OHNE_TIPP_MAX = 4;
 

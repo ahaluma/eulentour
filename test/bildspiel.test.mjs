@@ -1,5 +1,5 @@
 // „Gleiches Bild finden“ mit der Eule als Mitspielerin (js/stationen/zuhause/bildspiel.js): Stapelgröße, Tempo der
-// Eule und ein Kind, das mal schnell, mal langsam ist. Das Kind soll oft gewinnen, aber nicht immer.
+// Eule und ein Kind, das mal schnell, mal langsam ist. Das Kind soll etwa sechs von zehn Spielen gewinnen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { KARTEN_MIN, KARTEN_MAX, EULE, stapelGroesse, eulenStart, naechsteZeit, eulenRunde } from '../js/stationen/zuhause/bildspiel.js';
@@ -40,7 +40,7 @@ function spiele(zufall, alter, kindMs, start = eulenStart(alter)) {
   return { ich, eule, ms };
 }
 
-test('Das Kind gewinnt oft, aber nicht immer, ob es schnell oder langsam ist', () => {
+test('Das Kind gewinnt etwa sechs von zehn Spielen, ob es schnell oder langsam ist', () => {
   const zufall = zufallMit(11);
   for (const [alter, kindMs] of [[3, 6000], [3, 12000], [4, 5000], [4, 10000], [5, 3500], [5, 8000], [6, 2500], [6, 6000], [7, 3000]]) {
     let siege = 0, ms = eulenStart(alter);
@@ -51,6 +51,6 @@ test('Das Kind gewinnt oft, aber nicht immer, ob es schnell oder langsam ist', (
       ms = s.ms; // wie im Spiel: Die Eule beginnt das nächste Spiel mit dem Tempo vom letzten
     }
     const anteil = siege / spiele_;
-    assert.ok(anteil >= 0.6 && anteil <= 0.9, `${alter} Jahre, ${kindMs} ms: ${anteil}`);
+    assert.ok(anteil >= 0.5 && anteil <= 0.72, `${alter} Jahre, ${kindMs} ms: ${anteil}`);
   }
 });
