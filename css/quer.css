@@ -170,6 +170,8 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 .ring.leise{fill:none;stroke:none;animation:none}
 #szene.leise .ding[data-art=bildchen]>g,#szene.leise .ding[data-art=bildkarte]>g{animation:sanft 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes sanft{50%{transform:scale(1.035)}}
+/* Im Zelt: Das Innere blendet weich ein, wenn die Ansicht schon nah ist. */
+.ding[data-art=zeltinnen]{animation:blasauf .7s ease-out}
 .leuchten{fill:var(--ring);opacity:.55;animation:leucht .9s ease-in-out;pointer-events:none}
 @keyframes leucht{0%,100%{opacity:0}40%{opacity:.6}}
 .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blinz 5s infinite}

@@ -183,9 +183,10 @@ export async function bildspiel(k, t) {
   await sagt(k, 'eule', 'k.zelt');
   await Promise.all([b.fliegeZu('eule', 'zelt:0'), b.geheZu(S, 'zelt:1')]);
   sp.licht = await b.hole('zeltlicht', 'zeltlicht');
+  await b.pause(900);
+  await b.ansicht('zelt');
   sp.innen = await b.hole('zeltinnen', 'zeltinnen');
   const stapel = await b.hole('kartenstapel', 'stapel', { i: anzahl, s: 0.4 });
-  await b.ansicht('zelt');
   sp.liegt = [await legeKarte(k, 0, folge[0])];
   await sagt(k, 'eule', 'k.regel');
   await sagt(k, 'eule', 'k.wette');
