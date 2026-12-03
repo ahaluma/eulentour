@@ -103,7 +103,7 @@ Das geheime Baumhaus sieht anders aus als alle Orte, damit das Kind sofort merkt
 | Zeichen | Aussehen | Wo |
 |---|---|---|
 | **Du bist dran** | Der Boden unter der eigenen Figur leuchtet gelb, die Figur hebt den Kopf, dazu ein kurzer, immer gleicher Ton. | bei der Figur |
-| **Das ist gemeint** | Ein gelber Schein um das Ding, der ruhig pulsiert, etwa einmal pro Sekunde. | am Ding |
+| **Das ist gemeint** | Nur leicht hervorgehoben, für alles gleich: Ein Ding, das das Kind bewegen oder antippen soll, pulsiert selbst sanft (etwa 3 % größer, alle 2,4 Sekunden). Wo noch kein Ding liegt (ein Platz, ein Teller, ein Vorrat), zeigt ein dünner, hell-cremefarbener Ring die Stelle und wird langsam etwas deutlicher und wieder blasser. Kein Blinken, keine kräftigen gelben Ringe. Ein angetipptes Ding wird etwas größer und hört auf zu pulsieren, ein gewählter Ring wird gelb. Bis 3.12.2026 stand um jedes Ding ein kräftiger gelber Ring, der jede Sekunde pulsierte. | am Ding |
 | **Fertig** | Ein runder blauer Weiter-Knopf mit weißem Pfeil, im selben Stil wie die Daumen (gefüllter Kreis, heller Rand, weißes Zeichen). Er leuchtet und der Pfeil stupst nach rechts, sobald das Kind gehandelt hat und innehält. Bis 30.11.2026 war es eine Klingel, bis 1.12.2026 ein gelber Knopf oben rechts. | oben in der Mitte, am Platz der Daumen. Zeigt eine Karte dabei nur etwas (Hüpfkästchen: der Würfel), rückt die Karte nach links. |
 | **Ja oder Nein** | Daumen hoch in Grün, Daumen runter in Grau. Die Richtung zeigt den Unterschied, nicht nur die Farbe. | oben in der Mitte |
 | **Karte** | Gefaltete Karte mit rotem Punkt. | oben links |
