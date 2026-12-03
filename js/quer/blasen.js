@@ -1,7 +1,7 @@
 // Sprechen auf der Bühne (docs/neubau.md, Abschnitte 3 und 13.2): Wer spricht, hat eine leere Sprechblase
 // vor sich. Dazu die Bildblase der Gäste, die Denkblase und die Blase oben links für den Lauf ohne Ton.
 // Diese Methoden gehören zur Bühne (js/quer/buehne.js hängt sie an) und benutzen ihr this.
-import { svg, ortVon, warte, takt } from './werkzeug.js';
+import { svg, ortVon, warte, dauer } from './werkzeug.js';
 import { KOPF_H, stempel } from './figuren.js';
 import { punkte3 } from './dinge.js';
 
@@ -17,7 +17,7 @@ export const Sprechen = {
   async spricht(wer, text) {
     const f = this.fig[wer];
     f?.classList.add('spricht');
-    f?.firstElementChild?.animate?.([{ transform: 'translateY(0)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0)' }], { duration: 320 * takt.tempo });
+    f?.firstElementChild?.animate?.([{ transform: 'translateY(0)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0)' }], { duration: dauer(320) });
     await this.sprecher.sprich(wer, text);
     f?.classList.remove('spricht');
   },

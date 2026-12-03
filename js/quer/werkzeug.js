@@ -30,9 +30,12 @@ export function zufallMit(saat) {
   return () => (a = (a * 16807) % 2147483647) / 2147483647;
 }
 
-// Der Takt der Bühne. tempo 1 ist echte Zeit, 0.03 der schnelle Lauf.
-export const takt = { tempo: 1 };
-export const warte = (ms) => new Promise((r) => setTimeout(r, ms * takt.tempo));
+// Der Takt der Bühne. tempo 1 ist echte Zeit, 0.03 der schnelle Lauf. pausen und warten kommen aus dem
+// Spielfluss des Kindes (js/schaetzung.js): pausen streckt oder kürzt Bewegungen und Pausen, warten die Zeit,
+// bis die Eule nachhakt. Die Sprache bleibt davon unberührt.
+export const takt = { tempo: 1, pausen: 1, warten: 1 };
+export const dauer = (ms) => ms * takt.tempo * takt.pausen;
+export const warte = (ms) => new Promise((r) => setTimeout(r, dauer(ms)));
 
 // Ein Element steht an x, y mit Größe s. Die Werte bleiben am Element, damit jede Bewegung dort beginnt.
 export function setze(el, x, y, s = Number(el.dataset.s) || 1) {
@@ -61,7 +64,7 @@ export async function fliege(el, x, y, ms = 700, bogen = 120) {
   await spiele(el, [
     { transform: `translate(${x0}px,${y0}px) scale(${s})` },
     { transform: `translate(${mx}px,${my}px) scale(${s})`, offset: 0.5 },
-    { transform: `translate(${x}px,${y}px) scale(${s})` }], { duration: ms * takt.tempo, easing: 'ease-in-out' });
+    { transform: `translate(${x}px,${y}px) scale(${s})` }], { duration: dauer(ms), easing: 'ease-in-out' });
 }
 
 // Laufen: kleine Hüpfer statt Gleiten.
@@ -73,10 +76,10 @@ export async function laufe(el, x, y, ms = 1500) {
     bilder.push({ transform: `translate(${x0 + (x - x0) * t}px,${y0 + (y - y0) * t - (i % 2 ? 16 : 0)}px) scale(${s})` });
   }
   setze(el, x, y, s);
-  await spiele(el, bilder, { duration: ms * takt.tempo });
+  await spiele(el, bilder, { duration: dauer(ms) });
 }
 
 // Ein kurzer Hüpfer am Platz.
 export function hopse(el) {
-  el?.firstElementChild?.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 450 * takt.tempo });
+  el?.firstElementChild?.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: dauer(450) });
 }

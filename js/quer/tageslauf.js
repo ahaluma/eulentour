@@ -4,6 +4,8 @@
 import { beginneTag, angefangen, spieleTag } from '../tag.js';
 import { gaesteFuer, gaesteNeubau, merkeLauf } from '../tageszustand.js';
 import { spieleVorhaben } from '../skript/ablauf.js';
+import { spielfluss, FLUSS } from '../schaetzung.js';
+import { takt } from './werkzeug.js';
 import picknick, { VORHABEN as PK, SKRIPT as PK_SKRIPT } from '../stationen/picknick/verlauf.js';
 import kreuzung, { SKRIPT as K1_SKRIPT } from '../stationen/kreuzung/K1.js';
 import enten, { SKRIPT as T1_SKRIPT } from '../stationen/teich/T1.js';
@@ -57,7 +59,11 @@ export async function spieleTagQuer({ inhalt, stand, buehne, minuten = 10, siche
   const gemeinsam = { inhalt, stand, buehne, sichere, jetzt, zufall, streng: false };
   // drueben: Die Gruppe ist auf dem Spielplatz. letztes: was zuletzt gespielt wurde.
   let drueben = false, letztes = null;
+  // Der Spielfluss (ruhig, normal, zügig) gilt je Vorhaben, damit er nie mitten in einem Gespräch wechselt.
+  const passeFlussAn = () => Object.assign(takt, FLUSS[spielfluss(stand)]);
+  passeFlussAn();
   const spiele = async (o) => {
+    passeFlussAn();
     if (o.vorhaben.id === PK.id) {
       letztes = PK.id;
       let lage = null;

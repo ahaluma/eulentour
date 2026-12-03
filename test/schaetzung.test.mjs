@@ -132,3 +132,29 @@ test('Elternbereich: die Stufe Zahl steht als Satz, sobald gespielt wurde', asyn
   L.werte(inhalt, s, { key: 'Z1', perspektive: 'Ma', richtig: true, sitzung: 'a', jetzt: 0 });
   assert.ok(lernstandHtml(inhalt, s, 'Mia').includes('Zählt und vergleicht Mengen bis zehn.'));
 });
+
+test('Spielfluss: zügig bei schnellem eigenem Tempo und meist richtig, ruhig bei langsam oder vorschnell', () => {
+  const s = neu(5);
+  assert.equal(S.spielfluss(s), 'normal'); // noch zu wenige Antworten
+  s.schaetzung.bereiche.raum.staerke = 6;
+  for (let i = 0; i < 8; i += 1) ein(s, 'R1', true, { ms: 1800, antwortart: 'tippen' });
+  assert.equal(s.schaetzung.tempo.ms, 1800);
+  assert.equal(S.spielfluss(s), 'zuegig');
+  // Drei schnelle Fehler: eher vorschnell als sicher.
+  for (let i = 0; i < 3; i += 1) ein(s, 'R2', false, { ms: 400, antwortart: 'tippen' });
+  assert.equal(S.spielfluss(s), 'ruhig');
+  const langsam = neu(4);
+  langsam.schaetzung.bereiche.raum.staerke = 6;
+  for (let i = 0; i < 8; i += 1) ein(langsam, 'R1', true, { ms: 5000, antwortart: 'tippen' });
+  assert.equal(S.spielfluss(langsam), 'ruhig');
+  assert.equal(S.spielfluss(L.leererStand('Ben')), 'normal');
+});
+
+test('Spielfluss: Pausen und Warten je Stufe, die Sprache bleibt gleich', async () => {
+  const { takt, dauer } = await import('../js/quer/werkzeug.js');
+  const vorher = { ...takt };
+  Object.assign(takt, { tempo: 1 }, S.FLUSS.zuegig);
+  assert.equal(dauer(1000), 800);
+  assert.equal(takt.warten, 0.7);
+  Object.assign(takt, vorher);
+});

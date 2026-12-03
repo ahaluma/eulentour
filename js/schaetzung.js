@@ -118,6 +118,7 @@ export function rechneEin(inhalt, stand, { key, richtig, art, ms, antwortart, zu
   e.n += 1;
   e.zuletzt = Number.isFinite(jetzt) ? jetzt : e.zuletzt;
   if (richtig && Number.isFinite(ms)) merkeTempo(stand, ms, antwortart, zuege, p);
+  merkeLetzte(stand, { richtig, ms, antwortart, zuege });
   passeAnnahmenAn(inhalt, stand, bereich);
   return { bereich, vorher, nachher: e.staerke, w, p };
 }
@@ -198,4 +199,39 @@ export function stufeZahl(stand) {
   if (!hatSchaetzung(stand)) return null;
   const s = stand.schaetzung.bereiche.zahl.staerke;
   return STUFEN_ZAHL.find((x) => s < x.bis);
+}
+
+// ---------- Spielfluss (ruhig, normal, zügig)
+
+// Ein Kind, das zügig und meist richtig antwortet, bekommt kürzere Pausen und Wartezeiten. Wer langsam
+// antwortet, bekommt mehr Zeit. Wer oft schnell, aber falsch tippt, ist eher vorschnell als sicher: Für ihn
+// wird das Spiel nicht schneller, sondern ruhiger. Die Sprache der Figuren bleibt immer gleich schnell.
+export const LETZTE = 10;
+export const FLUSS_AB = 5;              // so viele Antworten braucht es, bevor sich der Fluss ändert
+export const ZUEGIG_BIS_MS = 2500;      // eigenes Tempo (je Zug) bis hier: zügig
+export const RUHIG_AB_MS = 4500;        // ab hier: ruhig
+export const VORSCHNELL = 3;            // so viele schnelle Fehler unter den letzten zehn: ruhig
+export const FLUSS = {
+  ruhig: { pausen: 1.2, warten: 1.3 },
+  normal: { pausen: 1, warten: 1 },
+  zuegig: { pausen: 0.8, warten: 0.7 },
+};
+
+function merkeLetzte(stand, { richtig, ms, antwortart, zuege }) {
+  const faktor = antwortart === 'ziehenBisWeiter' ? Math.max(1, zuege ?? 1) : (ZEIT_FAKTOR[antwortart] ?? 1);
+  const liste = (stand.schaetzung.letzte ??= []);
+  liste.push({ r: richtig ? 1 : 0, ms: Number.isFinite(ms) ? Math.round(ms / faktor) : null });
+  if (liste.length > LETZTE) liste.splice(0, liste.length - LETZTE);
+}
+
+export function spielfluss(stand) {
+  const sch = stand?.schaetzung;
+  const letzte = sch?.letzte ?? [];
+  if (!sch || letzte.length < FLUSS_AB || (sch.tempo?.proben?.length ?? 0) < 5) return 'normal';
+  const tempo = sch.tempo.ms;
+  const quote = letzte.filter((a) => a.r).length / letzte.length;
+  const vorschnell = letzte.filter((a) => !a.r && a.ms != null && a.ms < tempo / 2).length;
+  if (vorschnell >= VORSCHNELL || tempo >= RUHIG_AB_MS) return 'ruhig';
+  if (tempo <= ZUEGIG_BIS_MS && quote >= 0.7) return 'zuegig';
+  return 'normal';
 }
