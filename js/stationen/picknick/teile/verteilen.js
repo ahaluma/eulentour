@@ -28,8 +28,8 @@ async function ersteFrage(k, lage) {
     fragt, satz: anGruppe ? 'frage.gruppe' : `frage.${f}1`, an: anGruppe ? 'gruppe' : 'spieler', zaehlt: 'eule',
     antwort: { art: 'karten', karten: dreiKarten(n, k.zufall), richtig: n, zaehlen: dinge },
     wertung: wertungZaehlen(k, 'PK.menge', n),
-    // Passt die Zahl, bestätigt die Eule oder der Gast.
-    passt: () => (pk.gast && k.zufall() < 0.5 ? sagt(k, pk.gast, 'frage.passtG', { Z: Z(n) }) : sagt(k, 'eule', 'frage.passtE', { Z: Z(n) })),
+    // Passt die Zahl, freut sich die Eule oder der Gast. Die Zahl selbst hat die Figur des Spielers gesagt.
+    passt: () => (pk.gast && k.zufall() < 0.5 ? sagt(k, pk.gast, 'frage.passtG') : sagt(k, 'eule', 'frage.passtE')),
     zeige,
   });
   pk.klein = pk.merk.klein = !r.richtig;
@@ -56,12 +56,12 @@ async function zehnerFrage(k, lage, p) {
     // Ohne Gast stellt die Eule die Behauptung selbst auf.
     const m = behauptung(n, k.zufall, { min: 11 });
     await sagt(k, pk.gast ?? 'eule', pk.gast ? 'zehner.meint' : 'zehner.glaube', { a: w(m) });
-    await frage(k, { fragt: 'eule', satz: 'irrt.stimmt', antwort: { art: 'daumen', richtig: m === n }, wertung: wertung(k, ZEHNER, [['E1', 'Pr']], n), passt: m === n ? sind : zeige, zeige });
+    await frage(k, { fragt: 'eule', satz: 'irrt.stimmt', antwort: { art: 'daumen', richtig: m === n }, wertung: wertung(k, ZEHNER, [['E1', 'Pr']], n), passt: m === n ? () => k.b.geste('eule', 'nicken') : zeige, zeige });
     return;
   }
   await frage(k, {
     fragt: 'eule', satz: 'zehner.frage', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 11, max: 20 }), richtig: n },
-    wertung: wertung(k, ZEHNER, [['E1', 'Er']], n), passt: sind, zeige,
+    wertung: wertung(k, ZEHNER, [['E1', 'Er']], n), passt: () => k.b.geste('eule', 'nicken'), zeige,
   });
 }
 

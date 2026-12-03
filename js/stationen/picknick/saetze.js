@@ -236,7 +236,7 @@ export default gruppiere({
   'frage.A1': ['{name}, wie viele {Essen} sind das?'], 'frage.B1': ['{name}, wie viele liegen auf dem Tablett?'],
   'frage.C1': ['Das sind viele. {name}, wie viele sind es?'], 'frage.D1': ['{name}, zählst du für uns?'],
   'frage.gruppe': ['Wie viele {Essen} sind das?'],
-  'frage.passtE': ['{Z}. Das reicht für uns alle.'], 'frage.passtG': ['{Z}! So viele.'],
+  'frage.passtE': ['Das reicht für uns alle.'], 'frage.passtG': ['So viele!'],
   // Erste Klasse (E1): zwei volle Reihen sind zehn.
   'zehner.zwei': ['Schaut, die oberen zwei Reihen sind zehn.'], 'zehner.frage': ['{name}, wie viele sind es zusammen?'],
   'zehner.sind': ['Zehn und {a} sind {b}.'], 'zehner.meint': ['Das sind {a}.'], 'zehner.glaube': ['Ich glaube, das sind {a}.'], 'zehner.reihen': ['Die oberen zwei Reihen sind zehn.'],
@@ -251,7 +251,10 @@ export default gruppiere({
   // Teil 6: das Gespräch über die Verteilung.
   '6a.A1': ['{name}, wie viele hast du?'], '6a.B1': ['{name}, wie viele liegen auf deinem Teller?'], '6a.C1': ['{name}, wie viele habe ich?'],
   '6a.D1': ['{ruf}, wie viele hast du?'], '6a.D2': ['Ich habe {n}.'], '6a.E1': ['Wie viele habe ich bekommen?'],
-  '6a.reihen': ['{Z}. {O} oben, {u} unten.'], '6a.zahl': ['{Z}.'], '6a.nach': ['Ich zähle nach.'],
+  '6a.reihen': ['{O} oben, {u} unten.'],
+  // Was die Figur des Spielers sagt, wenn das Kind eine Zahlenkarte antippt (js/stationen/picknick/teile/fragen.js).
+  '6a.ichHabe': ['Ich habe {n}.'], '6a.aufMeinem': ['Auf meinem Teller liegen {n}.'], '6a.duHast': ['Du hast {n}.'], '6d.dannHabe': ['Dann habe ich {n}.'],
+  '6c.ichMehr': ['Ich habe mehr.'], '6c.erMehr': ['{ruf} hat mehr.'], '6c.ichMeisten': ['Ich habe die meisten.'], '6c.erMeisten': ['{ruf} hat die meisten.'], '6c.euleMeisten': ['Die Eule hat die meisten.'], '6a.zahl': ['{Z}.'], '6a.nach': ['Ich zähle nach.'],
   '6b.A1': ['{name}, wie viele liegen noch auf dem Tablett?'], '6b.B1': ['Ist noch etwas da? {name}, wie viele?'],
   '6b.C1': ['Wie viele sind noch übrig?'], '6b.D1': ['Auf dem Tablett liegt noch etwas.'], '6b.D2': ['{name}, wie viele sind es?'],
   '6b.gast': ['Auf dem Tablett liegen noch {n}.'],

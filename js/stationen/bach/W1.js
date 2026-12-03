@@ -8,7 +8,7 @@ import { bachstelle } from '../../quer/kulissen/bach.js';
 import { inhalt } from '../../../inhalt/index.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
-import { S, Z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, teil, neueLage, waehleTeil, rolle, steigeHinauf, steigeHinab, ordnung, gleichzeitig, alleGehen } from './szene.js';
+import { S, Z, sagt, nickt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, teil, neueLage, waehleTeil, rolle, steigeHinauf, steigeHinab, ordnung, gleichzeitig, alleGehen } from './szene.js';
 import * as boden from './boden.js';
 import * as gelaender from './gelaender.js';
 import * as treppe from './treppe.js';
@@ -76,8 +76,8 @@ async function welchesBrett(k, t) {
   await b.geheZu(S, `boden:${p - 1}:auf`);
   const bist = () => sagt(k, 'eule', 'hin.duBist', ordnung(p));
   await frage(k, {
-    fragt: 'eule', satz: 'hin.du', antwort: { art: 'karten', karten: dreiKarten(p, k.zufall, { min: 1, max: 8 }), richtig: p, zaehlen: t.bretter.slice(0, 8) },
-    zaehlt: zaehltFuer(k, 'W1.bretter', p, ([, q]) => q === 'Er'), passt: bist,
+    fragt: 'eule', satz: 'hin.du', antwort: { art: 'karten', karten: dreiKarten(p, k.zufall, { min: 1, max: 8 }), richtig: p, zaehlen: t.bretter.slice(0, 8), sagt: (w) => ['hin.ich', ordnung(w)] },
+    zaehlt: zaehltFuer(k, 'W1.bretter', p, ([, q]) => q === 'Er'), passt: () => nickt(k),
     zeige: async () => { await sagt(k, 'eule', 'hin.zaehle'); await zaehle(k, 'eule', t.bretter.slice(0, p), 'zahl'); await bist(); },
   });
 }
@@ -86,9 +86,9 @@ async function welchesBrett(k, t) {
 async function gehAuf(k, t) {
   const { b } = k, ziel = 3 + Math.floor(k.zufall() * 5);
   await steigeHinauf(k, S);
-  const geht = async () => { await b.geheZu(S, `boden:${ziel - 1}:auf`); await sagt(k, 'eule', 'hin.dasIst', ordnung(ziel)); };
+  const geht = async () => { await b.geheZu(S, `boden:${ziel - 1}:auf`); await nickt(k); };
   await frage(k, {
-    fragt: 'eule', satz: 'hin.geh', mit: ordnung(ziel), antwort: { art: 'tippen', ziele: t.bretter.slice(0, 8), richtig: t.bretter[ziel - 1] },
+    fragt: 'eule', satz: 'hin.geh', mit: ordnung(ziel), antwort: { art: 'tippen', ziele: t.bretter.slice(0, 8), richtig: t.bretter[ziel - 1], sagt: (w) => ['hin.ichGehe', ordnung(t.bretter.indexOf(w) + 1)] },
     zaehlt: zaehltFuer(k, 'W1.bretter', ziel, ([, q]) => q === 'An'), passt: geht,
     zeige: async (wahl) => {
       if (wahl) await b.geheZu(S, `boden:${t.bretter.indexOf(wahl)}:auf`);

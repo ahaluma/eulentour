@@ -26,6 +26,7 @@ Die Herleitung, in dieser Reihenfolge:
 
 Dazu das [Review vom 30.11.2026](docs/review-2026-11-30.md) vor dem ersten Code und das [Review von Konzept und Leitfäden gegen das Spiel](docs/review-produkt.md).
 - [Review: Versteht ein dreijähriges Kind das Spiel?](docs/review-dreijaehrige.md)
+- [Wechselnde Grüße und das Begrüßungs-Rätsel](docs/gruss-raetsel.md): „Ist das nicht der Bär?“
 
 ## Aufbau
 

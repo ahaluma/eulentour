@@ -2,7 +2,7 @@
 // zur Lage passt (js/stationen/picknick/gespraech.js). Kein Stück kommt dazu oder geht verloren: Nach jeder
 // Antwort ergeben Teller und Tablett zusammen die Anfangsmenge.
 import { SPIELER } from '../../../lernstand.js';
-import { zahl } from '../../../sprache.js';
+import { zahl, anrede } from '../../../sprache.js';
 import { anzahl, stuecke, legeStueck, verteilung, einigenErlaubt, waehleFassung, merkeVerteilung, wieViele } from '../besuch.js';
 import { naechstesGespraech, gegenueber, dreiKarten, wertung, wertungZaehlen, SCHRITT } from '../gespraech.js';
 import { teil } from './bau.js';
@@ -16,13 +16,16 @@ const nachbarn = (x, max = 10) => [x - 1, x + 1].filter((y) => y >= 1 && y <= ma
 
 // ---------- 6a Wie viele hast du?
 
-// Jemand bestätigt, was man sieht: „Vier. Zwei oben, zwei unten.“
+// Jemand bestätigt, was man sieht. Die Zahl hat die Figur des Spielers schon gesagt, darum wiederholt sie
+// niemand: Liegen die Stücke in zwei Reihen, sagt er „Zwei oben, zwei unten.“, sonst nickt er.
 async function bestaetige(k, wer, wo) {
   const plaetze = k.lage.pk.auf[wo], oben = plaetze.slice(0, 5).filter(Boolean).length, unten = plaetze.slice(5).filter(Boolean).length;
-  const alle = oben + unten;
-  if (wo !== 'tablett' && oben && unten) await sagt(k, wer, '6a.reihen', { Z: Z(alle), O: Z(oben), u: zahl(unten) });
-  else await sagt(k, wer, '6a.zahl', { Z: Z(alle) });
+  if (wo !== 'tablett' && oben && unten) await sagt(k, wer, '6a.reihen', { O: Z(oben), u: zahl(unten) });
+  else await k.b.geste(wer, 'nicken');
 }
+
+// Was die Figur des Spielers sagt, wenn sie sagt, wie viele bei jemandem liegen: „Auf meinem Teller liegen vier.“
+const ichSage = (viele) => [viele, 'antwort.zahl'];
 
 // Wer nachzählt, tippt jedes Stück an und zählt laut. Nach einer unpassenden Antwort sagt er es vorher an.
 const zaehltNach = (k, wo) => async (wahl, wer) => {
@@ -45,7 +48,7 @@ async function g6a(k, lage, f) {
   const zaehlt = wo === S ? fragt : wo;
   return frage(k, {
     fragt, satz: `6a.${f}1`, an: f === 'E' ? 'gruppe' : 'spieler', zaehlt,
-    antwort: { art: 'karten', karten: dreiKarten(x, k.zufall, { max: 12 }), richtig: x, zaehlen: stuecke(lage, wo) },
+    antwort: { art: 'karten', karten: dreiKarten(x, k.zufall, { max: 12 }), richtig: x, zaehlen: stuecke(lage, wo), sagt: ichSage({ A: '6a.ichHabe', B: '6a.aufMeinem' }[f] ?? '6a.duHast') },
     wertung: wertungZaehlen(k, SCHRITT['6a'], x, { an: wo !== S }), wertungPr: wertungZaehlen(k, SCHRITT['6a'], x, { pr: true }),
     passt: () => bestaetige(k, zaehlt, wo), zeige: zaehltNach(k, wo),
     gast: { sagt: (z) => sagt(k, G, '6a.zahl', { Z: Z(z) }, zahlBild(z)), irrbar: nachbarn(x) },
@@ -62,7 +65,7 @@ async function g6b(k, lage, f) {
   }
   return frage(k, {
     fragt, satz: f === 'D' ? '6b.D2' : `6b.${f}1`, an: f === 'C' ? 'gruppe' : 'spieler', zaehlt: fragt,
-    antwort: { art: 'karten', karten: dreiKarten(x, k.zufall), richtig: x, zaehlen: stuecke(lage, 'tablett') },
+    antwort: { art: 'karten', karten: dreiKarten(x, k.zufall), richtig: x, zaehlen: stuecke(lage, 'tablett'), sagt: ichSage('6b.gast') },
     wertung: wertungZaehlen(k, SCHRITT['6b'], x), wertungPr: wertungZaehlen(k, SCHRITT['6b'], x, { pr: true }),
     passt: () => bestaetige(k, fragt, 'tablett'), zeige: zaehltNach(k, 'tablett'),
     gast: { sagt: (z) => (z === 1 ? sagt(k, G, '6a.zahl', { Z: Z(z) }, zahlBild(z)) : sagt(k, G, '6b.gast', { n: z }, zahlBild(z))), irrbar: nachbarn(x, 20) },
@@ -117,10 +120,12 @@ async function g6c(k, lage, f) {
     return vergleiche(k, G, 'eule');
   }
   if (f === 'A' || f === 'B') {
+    // Die Figur des Spielers sagt, wen das Kind antippt: „Ich habe mehr.“ „Hase hat die meisten.“
+    const sagtMehr = (w) => { const wer = String(w).split(':')[1], art = f === 'A' ? 'Mehr' : 'Meisten'; return wer === S ? [`6c.ich${art}`] : wer === 'eule' ? [`6c.eule${art}`] : [`6c.er${art}`, { ruf: anrede(wer) }]; };
     const ziele = (f === 'A' ? [S, G] : da).map(teller), paar = f === 'A' ? [S, G] : [meist, meist === S ? wenigst : S];
     const richtig = teller(f === 'A' ? (v.n[S] > v.n[G] ? S : G) : meist);
     return frage(k, {
-      fragt: f === 'A' ? 'eule' : G, satz: `6c.${f}1`, an: 'spieler', antwort: { art: 'tippen', ziele, richtig },
+      fragt: f === 'A' ? 'eule' : G, satz: `6c.${f}1`, an: 'spieler', antwort: { art: 'tippen', ziele, richtig, sagt: sagtMehr },
       wertung: wertungMehr(k, lage, ...paar, 'Er'), passt: () => vergleiche(k, ...paar), zeige: () => vergleiche(k, ...paar),
     });
   }
@@ -174,7 +179,7 @@ async function g6d(k, lage, f) {
     if (pk.gefragt >= 1 && pk.gefragt < 3 && k.zufall() < 0.5) {
       const dann = n(lage, S) + 1;
       return frage(k, {
-        fragt: X, satz: '6d.wenn', an: 'spieler', zaehlt: X, antwort: { art: 'karten', karten: dreiKarten(dann, k.zufall, { max: 12 }), richtig: dann },
+        fragt: X, satz: '6d.wenn', an: 'spieler', zaehlt: X, antwort: { art: 'karten', karten: dreiKarten(dann, k.zufall, { max: 12 }), richtig: dann, sagt: ichSage('6d.dannHabe') },
         wertung: wertung(k, SCHRITT['6d'], [['Z9', 'Vo']], dann),
         passt: async () => { await gib(k, lage, X, S); await bestaetige(k, X, S); },
         zeige: async (wahl, wer) => { await gib(k, lage, X, S); await zaehltNach(k, S)(wahl, wer); },
@@ -221,7 +226,7 @@ async function g6d(k, lage, f) {
   if (vonTeller && pk.gefragt < 3 && n(lage, S) >= 1) {
     const x = n(lage, S);
     return frage(k, {
-      fragt: 'eule', satz: '6d.jetzt', an: 'spieler', antwort: { art: 'karten', karten: dreiKarten(x, k.zufall, { max: 12 }), richtig: x, zaehlen: stuecke(lage, S) },
+      fragt: 'eule', satz: '6d.jetzt', an: 'spieler', antwort: { art: 'karten', karten: dreiKarten(x, k.zufall, { max: 12 }), richtig: x, zaehlen: stuecke(lage, S), sagt: ichSage('6a.ichHabe') },
       wertung: wertung(k, SCHRITT['6d'], [[vonTeller === 1 ? 'Z9' : 'Z17', 'Er']], x + vonTeller),
       passt: () => bestaetige(k, 'eule', S), zeige: zaehltNach(k, S),
     });

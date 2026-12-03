@@ -11,7 +11,7 @@ import { dreiKarten } from '../picknick/gespraech.js';
 import { hoere } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
 import { koerper, kaefer } from '../erstklasse-raum.js';
-import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, teil, neueLage, sagWeiter, geheWeg, gleichzeitig, alleGehen } from './szene.js';
+import { S, Z, z, sagt, nickt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, teil, neueLage, sagWeiter, geheWeg, gleichzeitig, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S4;
 export const SKRIPT = { id: 'S4', ersetzt: [], lagen: {}, saetze: {} };
@@ -58,7 +58,7 @@ async function wippen(k, lage) {
   t.sitzt.push([S, 1]);
   await kippe(k, t.schwer);
   if (wie === 'Vo') await zeig();
-  if (wie === 'Er') await frage(k, { fragt: 'eule', satz: 'w.wer', antwort: { art: 'tippen', ziele: [G, S], richtig: t.schwer === 0 ? G : S }, zaehlt: r('Er'), passt: zeig });
+  if (wie === 'Er') await frage(k, { fragt: 'eule', satz: 'w.wer', antwort: { art: 'tippen', ziele: [G, S], richtig: t.schwer === 0 ? G : S, sagt: (x) => (x === S ? ['w.ichBin'] : ['w.istSchwerer', { gast: x }]) }, zaehlt: r('Er'), passt: zeig });
   if (wie === 'Pr') {
     await sagt(k, G, 'w.ichSchwerer');
     await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: t.schwer === 0 }, zaehlt: r('Pr'), passt: zeig });
@@ -89,7 +89,7 @@ async function messen(k, lage) {
   await b.geheZu(G, 'latte');
   await sagt(k, G, 'w.gross');
   await alleSchauen(k, 'strich', G);
-  await frage(k, { fragt: 'eule', satz: 'w.strich', antwort: { art: 'daumen', richtig: reicht }, zaehlt: zaehltFuer(k, 'S4.messlatte', 2), passt: async () => { await b.zeigeTipp('strich', 700); await sagt(k, 'eule', reicht ? 'w.reicht' : 'w.reichtNicht'); } });
+  await frage(k, { fragt: 'eule', satz: 'w.strich', antwort: { art: 'daumen', richtig: reicht }, zaehlt: zaehltFuer(k, 'S4.messlatte', 2), passt: async () => { await b.zeigeTipp('strich', 700); await nickt(k); }, zeige: async () => { await b.zeigeTipp('strich', 700); await sagt(k, 'eule', reicht ? 'w.reicht' : 'w.reichtNicht'); } });
   await schautAuf(k);
 }
 

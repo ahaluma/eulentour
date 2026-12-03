@@ -82,7 +82,9 @@ export function kleineWelt(aendere = () => {}) {
 // jeden Aufruf ins Protokoll und liefert Antworten aus einer Liste. Dazu führt sie ein kleines Modell der
 // Szene, damit Tests die Lage prüfen können:
 //   protokoll    [{ m: 'geheZu', a: ['hase', 'sitz:hase'] }, …]
-//   gesprochen   [{ figur, text, pitch, rate }]   welche Figur mit welchen Werten gesprochen hat
+//   gesprochen   [{ figur, text, pitch, rate, antwort }]   welche Figur mit welchen Werten gesprochen hat.
+//                antwort: Die Figur des Spielers sagt, was das Kind gerade angetippt hat (Karte, Daumen, Tippen).
+//                Davor hat niemand sonst gesprochen.
 //   wo           { hase: 'sitz:hase', eule: 'vorrat:teller' }   wo jede Figur steht
 //   dinge        [{ art, nr, ort, traeger }]      ort: wo es liegt; traeger: wer es gerade hält
 //   vorrat       { teller: 3 }
@@ -96,7 +98,7 @@ import { FIG } from '../js/quer/figuren.js';
 export function attrappeQuer(antworten = []) {
   const offen = [...antworten];
   const b = {
-    protokoll: [], gesprochen: [], rueck: {}, wo: {}, sitz: {}, dinge: [], vorrat: {}, offen: {}, zugedeckt: {}, station: null, blase: null, antwortfeld: null,
+    protokoll: [], gesprochen: [], rueck: {}, wo: {}, sitz: {}, dinge: [], vorrat: {}, offen: {}, zugedeckt: {}, station: null, blase: null, antwortfeld: null, reihe: null,
     rufe: (m) => b.protokoll.filter((p) => p.m === m).map((p) => p.a),
     liegtAuf: (ort) => b.dinge.filter((d) => d.ort === ort && !d.traeger),
     restAntworten: () => offen.length,
@@ -104,15 +106,18 @@ export function attrappeQuer(antworten = []) {
   const figur = (wer) => {
     if (!(wer in b.wo)) throw new Error(`Die Figur ist nicht auf der Bühne: ${wer}`);
   };
+  let geantwortet = false;
   const sprich = (wer, satz) => {
     figur(wer);
-    b.gesprochen.push({ figur: wer, text: fuerOhr(satz), ...stimmeVon(wer) });
+    b.gesprochen.push({ figur: wer, text: fuerOhr(satz), ...stimmeVon(wer), ...(geantwortet && wer === 'ich' ? { antwort: true } : {}) });
+    geantwortet = false;
   };
   const frage = (m, a) => {
     b.antwortfeld = m;
     if (!offen.length) return null;
-    const w = offen.shift();
-    return typeof w === 'function' ? w(m, a) : w;
+    const x = offen.shift(), w = typeof x === 'function' ? x(m, a) : x;
+    geantwortet = ['karten', 'daumen', 'tippe'].includes(m) && w != null && !w.daneben && !w.figur;
+    return w;
   };
   let nr = 0;
   const neuesDing = (art, ort) => {
@@ -223,6 +228,10 @@ export function attrappeQuer(antworten = []) {
     weiter: (o) => frage('weiter', [o]),
     tippe: (ziele, o) => frage('tippe', [ziele, o]),
     ziehe: (dinge, ziele, o) => frage('ziehe', [dinge, ziele, o]),
+    gesichter: (tiere, o) => frage('gesichter', [tiere, o]),
+    zeigeReihe(tiere) { b.reihe = [...tiere, null]; },
+    fuelleReihe(wer) { if (b.reihe) b.reihe[b.reihe.length - 1] = wer; },
+    raeumeReihe() { b.reihe = null; },
   };
   for (const m of SCHNITTSTELLE) {
     if (!tu[m]) throw new Error(`Der Attrappe fehlt die Methode ${m}`);

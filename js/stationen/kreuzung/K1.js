@@ -21,7 +21,9 @@ export const ZIELE = { zuhause: ['nach Hause', 'Nach Hause'], teich: ['zum Teich
 const aus = (liste, zufall) => liste[Math.min(liste.length - 1, Math.floor(zufall() * liste.length))];
 
 // r für die Szenen: die Bühne des Besuchs, und sagt mit Schlüsseln aus saetze.js.
-const regie = (k) => ({ b: k.b, sagt: (wer, schluessel, mit) => (wer === 'eule' ? k.b.sag(schluessel, mit) : k.b.gastSagt(wer, schluessel, '', mit)) });
+const regie = (k) => ({ b: k.b, sagt: (wer, schluessel, mit, bild = '') => (wer === 'eule' ? k.b.sag(schluessel, mit) : k.b.gastSagt(wer, schluessel, bild, mit)) });
+// Was das Begrüßungs-Rätsel am Morgen braucht (raetsel.js).
+const spielVon = (k) => ({ inhalt: k.inhalt, stand: k.stand, datum: k.tag?.datum, jetzt: () => k.jetzt() });
 // Gehört der Schritt heute dem Spieler? Sonst macht ihn die Eule selbst.
 const fragtSpieler = (lage, id) => lage.kr.fragen.has(id);
 
@@ -47,8 +49,9 @@ function frageWieViele(k, kr, { fragt, satz, schritt, moeglich, danach = 'zaehle
   const r = regie(k), n = kr.da.length;
   return frage(k, kr, {
     fragt, satz, zaehlt: wertung(k, schritt, moeglich, n),
-    antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { max: 6 }), richtig: n, zaehlen: [...kr.da] },
-    passt: () => r.sagt(fragt, danach, werte(kr, { Z: Z(n), n })),
+    // Die Figur des Spielers sagt „Vier sind wir.“, wer gefragt hat, nickt.
+    antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { max: 6 }), richtig: n, zaehlen: [...kr.da], sagt: [danach, 'antwort.zahl'] },
+    passt: () => k.b.geste(fragt, 'nicken'),
     zeige: async () => {
       await r.sagt(fragt, 'zaehlen.ich', werte(kr));
       await zaehleUns(r, kr, fragt);
@@ -62,7 +65,7 @@ function frageWieViele(k, kr, { fragt, satz, schritt, moeglich, danach = 'zaehle
 async function ankommen(k, lage) {
   const r = regie(k), kr = lage.kr;
   await kommtAn(r, kr);
-  await morgen(r, kr, gedaechtnis(k.stand), k.zufall);
+  await morgen(r, kr, gedaechtnis(k.stand), k.zufall, spielVon(k));
 }
 
 // K1.zaehlen: Der Gast fragt, wie viele sie heute sind.
@@ -150,7 +153,7 @@ async function weg(k, lage) {
   if (fragtSpieler(lage, 'K1.richtung')) {
     await frage(k, kr, {
       fragt: P, satz: 'weg.frage', mit: w, zaehlt: wertung(k, 'K1.richtung', [['R3', 'An']], 1),
-      antwort: { art: 'tippen', ziele: ['weg:links', 'weg:rechts'], richtig: `weg:${seite}` },
+      antwort: { art: 'tippen', ziele: ['weg:links', 'weg:rechts'], richtig: `weg:${seite}`, sagt: (x) => [x === 'weg:links' ? 'weg.ichLinks' : 'weg.ichRechts'] },
       passt: async () => { await b.leuchte(`weg:${seite}`); await dankt(); },
       zeige: async () => { await zeigt(); await dankt(); },
     });

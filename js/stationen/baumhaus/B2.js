@@ -8,7 +8,7 @@ import { inhalt } from '../../../inhalt/index.js';
 import { naechstesSpiel, ketteLaenge } from '../../baumhaus.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
-import { S, Z, z, sagt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, baue, hinauf, holeKiste, raeumeWeg, abschied, SPIELE } from './szene.js';
+import { S, Z, z, sagt, nickt, ichSage, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, baue, hinauf, holeKiste, raeumeWeg, abschied, SPIELE } from './szene.js';
 import { SPIEL, reste } from './spiele.js';
 
 export const VORHABEN = inhalt.vorhaben.B2;
@@ -21,7 +21,7 @@ async function wahl(k, lage) {
   await alleSchauen(k, 'fach:1');
   await b.schaue('eule', S);
   await sagt(k, 'eule', 'w.welches');
-  const w = t.fest ? null : await hoere(k, { art: 'tippen', ziele: [0, 1, 2].map((j) => ({ ort: `fach:${j}`, wert: j })) });
+  const w = t.fest ? null : await hoere(k, { art: 'tippen', ziele: [0, 1, 2].map((j) => ({ ort: `fach:${j}`, wert: j })), sagt: (j) => (Number.isInteger(j) ? [`w.ich.${j}`] : null) });
   await b.raeumeAntworten();
   const gewaehlt = Number.isInteger(w) && SPIELE[w];
   if (gewaehlt) k.tag.ohneAntwort = 0;
@@ -51,11 +51,12 @@ async function nachMemory(k, t) {
   for (const [wer, liste] of [['eule', eule], ['kind', kind]]) for (const [j, d] of liste.entries()) await b.schiebe(d, `reihe:${wer}:${j}`, { ms: 220 });
   if (!um) return;
   const sag = () => sagt(k, 'eule', mehr === 'kind' ? 'd.du' : 'd.ich');
-  if (t.kind.has('B2.paare')) await frage(k, { fragt: 'eule', satz: 'd.wer', antwort: { art: 'tippen', ziele: ['eule', 'kind'].map((w) => ({ ort: `reihe:${w}`, wert: w })), richtig: mehr }, zaehlt: zaehltFuer(k, 'B2.paare', lang), passt: sag });
+  if (t.kind.has('B2.paare')) await frage(k, { fragt: 'eule', satz: 'd.wer', antwort: { art: 'tippen', ziele: ['eule', 'kind'].map((w) => ({ ort: `reihe:${w}`, wert: w })), richtig: mehr, sagt: (w) => (w === 'kind' || w === 'eule' ? [w === 'kind' ? 'd.ich' : 'd.du'] : null) }, zaehlt: zaehltFuer(k, 'B2.paare', lang), passt: () => nickt(k), zeige: sag });
   else await sag();
   if (!t.kind.has('B2.mehr') || t.gefragt >= FRAGEN_MAX) return;
   const zeig = async () => { for (const d of (mehr === 'kind' ? kind : eule).slice(lang - um)) await b.zeigeTipp(d, 350); await sagt(k, 'eule', um === 1 ? 'd.mehr1' : 'd.mehr', { Z: Z(um) }); };
-  await frage(k, { fragt: 'eule', satz: 'd.wieviele', antwort: { art: 'karten', karten: karten(k, um), richtig: um }, zaehlt: zaehltFuer(k, 'B2.mehr', lang), passt: zeig });
+  const sieh = async () => { for (const d of (mehr === 'kind' ? kind : eule).slice(lang - um)) await b.zeigeTipp(d, 350); await nickt(k); };
+  await frage(k, { fragt: 'eule', satz: 'd.wieviele', antwort: { art: 'karten', karten: karten(k, um), richtig: um, sagt: ichSage('d.mehr', 'd.mehr1') }, zaehlt: zaehltFuer(k, 'B2.mehr', lang), passt: sieh, zeige: zeig });
 }
 
 // Nach dem Kugelautomaten kommen die Kugeln zurück in die Kugelbahn: Der Spieler legt eine genannte Anzahl
@@ -90,7 +91,8 @@ async function nachKugeln(k, t) {
   const leer = N - drin.length;
   if (t.gefragt >= FRAGEN_MAX) return;
   const zeig = async () => { for (let j = drin.length; j < N; j += 1) await b.zeigeTipp(platz(j), 300); await sagt(k, 'eule', leer === 1 ? 'k.leer1' : 'k.leer', { Z: Z(leer) }); };
-  await frage(k, { fragt: 'eule', satz: 'd.fehlen', antwort: { art: 'karten', karten: karten(k, leer), richtig: leer }, zaehlt: zaehltFuer(k, 'B2.fehlt', N), passt: zeig });
+  const sieh = async () => { for (let j = drin.length; j < N; j += 1) await b.zeigeTipp(platz(j), 300); await nickt(k); };
+  await frage(k, { fragt: 'eule', satz: 'd.fehlen', antwort: { art: 'karten', karten: karten(k, leer), richtig: leer, sagt: ichSage('k.leer', 'k.leer1') }, zaehlt: zaehltFuer(k, 'B2.fehlt', N), passt: sieh, zeige: zeig });
 }
 
 async function danach(k, lage) {

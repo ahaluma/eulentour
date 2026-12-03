@@ -8,6 +8,8 @@ import { gruppeVon } from '../sprachgruppe.js';
 
 export const ALLGEMEIN = {
   'allgemein.jetztDu': ['Jetzt du.', 'Jetzt bist du dran.'],
+  // Die Figur des Spielers sagt, was das Kind angetippt hat (js/stationen/picknick/teile/fragen.js).
+  'antwort.zahl': ['{Z}.'], 'antwort.ja': ['Ja.'], 'antwort.nein': ['Nein.'],
   // Jede Figur grüßt mit ihrem eigenen Wort (js/skript/gruss.js).
   'gruss.eule': ['Hallo.'], 'gruss.baer': ['Servus.'], 'gruss.dino': ['Hallo zusammen.'], 'gruss.fuchs': ['Moin.'], 'gruss.hase': ['Guten Tag.'],
   'gruss.katze': ['Grüezi.'], 'gruss.eichhoernchen': ['Grüß euch.'], 'gruss.igel': ['Grüß Gott.'], 'gruss.frosch': ['Moin moin.'], 'gruss.maus': ['Hallöchen.'],
@@ -127,6 +129,8 @@ export const woerter = (text) => (String(text).replace(/\{\p{L}+\}/gu, 'x').matc
 export const teilsaetze = (text) => String(text).split(/[.!?…]+/).map((t) => t.trim()).filter(Boolean);
 
 const LOB = /(?<![\p{L}])(richtig|falsch|super|toll|prima|gut gemacht|leider)(?![\p{L}])/iu;
+// „Ist das nicht der Bär?“ fragt niemanden etwas: Eine Figur erkennt jemanden (Begrüßungs-Rätsel).
+const ERKENNEN = /^Ist das( da[^?]*)? nicht \{\p{L}+\}\?$|^Ist das( da[^?]*)? nicht (der|die|das) \p{L}+\?$/u;
 const VERNEINT = /(?<![\p{L}])(nicht|kein|keine|keinen|keinem|keiner|nie)(?![\p{L}])[^.!?]*\?/iu;
 
 // Die Mängel eines Satzes als Liste von Wörtern. Leer heißt: Der Satz hält alle Regeln.
@@ -138,7 +142,7 @@ export function pruefeSatz(text) {
   const laute = findeLaute(text);
   if (laute.length) maengel.push(`Laut: ${laute.join(', ')}`);
   if (LOB.test(text)) maengel.push('Lob als Urteil');
-  if (VERNEINT.test(text)) maengel.push('verneinte Frage');
+  if (VERNEINT.test(text) && !ERKENNEN.test(text)) maengel.push('verneinte Frage');
   if (/,\s*oder\s*\?/iu.test(text)) maengel.push('„oder?“ am Ende');
   return maengel;
 }

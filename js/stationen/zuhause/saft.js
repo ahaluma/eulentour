@@ -38,14 +38,14 @@ export async function saft(k, t) {
     const a = await stelleHin(k, 0, links ? viel : wenig, 0), c = await stelleHin(k, 0, links ? wenig : viel, 1), voll = links ? a : c;
     await sagt(k, 'eule', 'sa.hier');
     const zeig = async () => { await b.zeigeTipp(voll.ding, 600); await sagt(k, 'eule', 'sa.hoeher'); };
-    await frage(k, { fragt: 'eule', satz: 'sa.mehr', antwort: { art: 'tippen', ziele: [a.ding, c.ding], richtig: voll.ding }, zaehlt, passt: zeig });
+    await frage(k, { fragt: 'eule', satz: 'sa.mehr', antwort: { art: 'tippen', ziele: [a.ding, c.ding], richtig: voll.ding, sagt: 'sa.ichMehr' }, zaehlt, passt: zeig });
   } else if (wie === 'vorhersagen') {
     // Das hohe schmale Glas ist voll, das breite leer. Wie hoch steht der Saft nach dem Umschütten?
     const hoch = await stelleHin(k, 1, 1, 0), breit = await stelleHin(k, 2, 0, 2);
     await sagt(k, 'eule', 'sa.hier');
     await sagt(k, 'eule', 'sa.schuette');
     await frage(k, {
-      fragt: 'eule', satz: 'sa.wieHoch', antwort: { art: 'tippen', ziele: [0, 1, 2].map((j) => ({ ort: `strich:${j}`, wert: j })), richtig: 0 }, zaehlt,
+      fragt: 'eule', satz: 'sa.wieHoch', antwort: { art: 'tippen', ziele: [0, 1, 2].map((j) => ({ ort: `strich:${j}`, wert: j })), richtig: 0, sagt: 'sa.ichBis' }, zaehlt,
       passt: async () => { await schuette(k, hoch, breit, 1); await b.zeigeTipp('strich:0', 600); await sagt(k, 'eule', 'sa.tiefer'); },
     });
   } else {

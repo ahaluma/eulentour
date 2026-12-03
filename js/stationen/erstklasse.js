@@ -2,7 +2,7 @@
 // Station nur dann spielt, wenn die Auswahl der Welt dem Spieler den Schritt gibt. Sonst läuft die Station wie
 // immer. Es gibt keine Rechenzeichen und keine geschriebenen Aufgaben: Alles ist Handlung, und die Eule
 // sagt Zahlen nur als Wörter. k ist der Besuch aus js/skript/ablauf.js. Diese Datei fasst kein DOM an.
-import { Z, sagt, alleSchauen, schautAuf, zaehltFuer, frage, fragtSpieler, gastOder } from './teich/szene.js';
+import { Z, sagt, nickt, alleSchauen, schautAuf, zaehltFuer, frage, fragtSpieler, gastOder } from './teich/szene.js';
 import { dreiKarten } from './picknick/gespraech.js';
 
 // Die Perspektive, in der der Spieler heute bei diesem Schritt gefragt wird, oder null.
@@ -71,8 +71,8 @@ const E3 = {
     await sagt(k, 'G', 'ek.blatt');
     const weg = async () => { await b.packe(blatt, { x: p.x + 260, y: p.y - 300 }, { ms: 900 }); await sagt(k, 'eule', 'ek.unterIst', { Z: Z(m) }); };
     await frage(k, {
-      fragt: 'eule', satz: 'ek.unterBlatt', antwort: { art: 'karten', karten: dreiKarten(m, k.zufall, { min: 11, max: 20 }), richtig: m },
-      zaehlt: wertung(k, r.e3, 'Er', m), passt: weg,
+      fragt: 'eule', satz: 'ek.unterBlatt', antwort: { art: 'karten', karten: dreiKarten(m, k.zufall, { min: 11, max: 20 }), richtig: m, sagt: (x) => ['ek.unterIst', { Z: Z(x) }] },
+      zaehlt: wertung(k, r.e3, 'Er', m), passt: async () => { await b.packe(blatt, { x: p.x + 260, y: p.y - 300 }, { ms: 900 }); await nickt(k); },
       zeige: async () => { await weg(); await b.zeigeTipp(t.reihe.get(m - 1), 400); await sagt(k, 'eule', 'ek.nach', zahlen(m - 1, m)); },
     });
   },
@@ -110,8 +110,8 @@ const E4 = {
     await sagt(k, 'eule', art === 'rueck' ? 'ek.rueckwaerts' : 'ek.zweier');
     await sagFolge(k, gesagt);
     await frage(k, {
-      fragt: 'eule', satz: 'ek.weiterZaehlen', antwort: { art: 'tippen', ziele: felder(k.lage.t), richtig: weiter },
-      zaehlt: wertung(k, r.e4, 'Ma', weiter), passt: () => sagFolge(k, [weiter]),
+      fragt: 'eule', satz: 'ek.weiterZaehlen', antwort: { art: 'tippen', ziele: felder(k.lage.t), richtig: weiter, sagt: (x) => ['ek.zahl', { Z: Z(x) }] },
+      zaehlt: wertung(k, r.e4, 'Ma', weiter), passt: () => nickt(k),
       zeige: async () => { await sagt(k, 'eule', 'ek.nochmal'); await sagFolge(k, [...gesagt, weiter]); },
     });
   },
@@ -335,8 +335,8 @@ const E15 = {
     await sagt(k, 'eule', 'ek.gr.immer', { a: zw(m) });
     const sind = () => sagt(k, 'eule', 'ek.au.gruppen', { a: zw(g) });
     await frage(k, {
-      fragt: 'eule', satz: 'ek.au.sindGruppen', antwort: { art: 'karten', karten: dreiKarten(g, k.zufall, { min: 1, max: 6 }), richtig: g },
-      zaehlt: wertung(k, e, 'Er', g * m), passt: sind, zeige: async () => { await zaehleGruppenAb(k, dinge, g, m); await sind(); },
+      fragt: 'eule', satz: 'ek.au.sindGruppen', antwort: { art: 'karten', karten: dreiKarten(g, k.zufall, { min: 1, max: 6 }), richtig: g, sagt: (x) => (x === 1 ? ['antwort.zahl'] : ['ek.au.gruppen', { a: zw(x) }]) },
+      zaehlt: wertung(k, e, 'Er', g * m), passt: () => nickt(k), zeige: async () => { await zaehleGruppenAb(k, dinge, g, m); await sind(); },
     });
     await gehen(k, z, dinge);
   },
@@ -386,8 +386,8 @@ const E16 = {
     await alleSchauen(k, dinge[0]);
     await sagt(k, 'eule', 'ek.gr.immer', { a: zw(3) });
     await frage(k, {
-      fragt: 'eule', satz: 'ek.re.wieviele', antwort: { art: 'karten', karten: [1, 2, 3], richtig: x.r },
-      zaehlt: wertung(k, e, 'Er', x.n), passt: () => sagRest(k, x.r), zeige: () => zeigeRest(k, z, dinge, x, false),
+      fragt: 'eule', satz: 'ek.re.wieviele', antwort: { art: 'karten', karten: [1, 2, 3], richtig: x.r, sagt: (y) => (y === 1 ? ['ek.re.eine'] : ['ek.re.mehr', { A: Z(y) }]) },
+      zaehlt: wertung(k, e, 'Er', x.n), passt: () => nickt(k), zeige: () => zeigeRest(k, z, dinge, x, false),
     });
     await gehen(k, z, dinge);
   },
