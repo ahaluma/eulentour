@@ -205,7 +205,7 @@ Nach den beiden unteren Zeilen merkt sich das Spiel für diesen Besuch: **nur kl
 
 Das Kind zieht Stücke einzeln vom Tablett auf die Teller, in beliebiger Reihenfolge und beliebig viele. Das ist frei, es gibt keine falsche Verteilung.
 
-- Beim ersten Stück bedankt sich, wer es bekommt: „Danke.“, „Für mich, schön.“, „Der sieht lecker aus.“
+- Beim ersten Stück bedankt sich, wer es von einem anderen bekommt: „Danke.“, „Das nehme ich gern.“, „Der sieht lecker aus.“ Wer sich selbst ein Stück auf den Teller legt, bedankt sich nicht.
 - Ist ein Teller voll (zehn Stück), rutscht das Stück zurück aufs Tablett. Der Besitzer sagt: „Mein Teller ist voll.“
 - Fertig ist das Kind, wenn das Tablett leer ist oder wenn es auf den blauen Weiter-Knopf tippt. Der Knopf erscheint, sobald jeder mindestens ein Stück hat.
 - Tut das Kind 15 Sekunden nichts, sagt die Eule: „Ich helfe dir.“ Sie legt reihum je ein Stück auf jeden Teller, bis das Kind weitermacht oder das Tablett fast leer ist.

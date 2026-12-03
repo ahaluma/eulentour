@@ -1,6 +1,6 @@
 // Teil 4 und Teil 5 des Verlaufs: die erste Frage („Wie viele sind das?“) und das freie Verteilen. Der Spieler
 // zieht Stücke einzeln vom Tablett auf die Teller. Es gibt keine falsche Verteilung.
-import { istGemeistert } from '../../../lernstand.js';
+import { istGemeistert, SPIELER as S } from '../../../lernstand.js';
 import { anzahl, stuecke, legeStueck } from '../besuch.js';
 import { dreiKarten, wertungZaehlen, wertung } from '../gespraech.js';
 import { behauptung } from '../../erstklasse.js';
@@ -73,14 +73,15 @@ async function ersteOderZehner(k, lage) {
 
 export const erste = teil('erste', [{ gespraech: ersteOderZehner }]);
 
-// Teil 5. Der Spieler verteilt. Wer sein erstes Stück bekommt, bedankt sich. Auf einen vollen Teller passt
+// Teil 5. Der Spieler verteilt. Wer sein erstes Stück von einem anderen bekommt, bedankt sich; wer es sich
+// selbst hinlegt, nicht. Auf einen vollen Teller passt
 // nichts mehr: Das Stück rutscht zurück. Fertig ist er, wenn das Tablett leer ist oder mit Weiter, sobald
 // jeder mindestens ein Stück hat. Tut er lange nichts, hilft die Eule und legt reihum je ein Stück hin.
 async function verteile(k, lage) {
   const { b } = k, pk = lage.pk, bedankt = new Set();
-  const lege = async (d, wer) => {
+  const lege = async (d, wer, gibt = S) => {
     await legeStueck(b, lage, d, wer);
-    if (bedankt.has(wer)) return;
+    if (bedankt.has(wer) || wer === gibt) return;
     bedankt.add(wer);
     // „Der sieht lecker aus“ passt nur zum Keks.
     const moeglich = DANK.filter((s) => pk.essen === 'keks' || s !== 'dank.C1');
@@ -100,7 +101,7 @@ async function verteile(k, lage) {
       if (hilft && (da.length < pk.da.length || !frei.length)) break;
       if (!hilft) await sagt(k, 'eule', 'helfe.A1');
       hilft = true;
-      for (const wer of frei) if (anzahl(lage, 'tablett')) await lege(stuecke(lage, 'tablett').at(-1), wer);
+      for (const wer of frei) if (anzahl(lage, 'tablett')) await lege(stuecke(lage, 'tablett').at(-1), wer, 'eule');
       continue;
     }
     const wer = String(w.ziel).split(':')[1];

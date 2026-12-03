@@ -243,7 +243,7 @@ export default {
   'verteilen.A1': ['Ich liebe {Essen}.'], 'verteilen.A2': ['{name}, verteilen musst du.'], 'verteilen.A3': ['Das mache ich gerne.'],
   'verteilen.B1': ['Wer verteilt heute?'], 'verteilen.B2': ['{name}, teilst du heute aus?'], 'verteilen.B3': ['Ja, gerne.'],
   'verteilen.C1': ['Ich habe sie mitgebracht.'], 'verteilen.C2': ['{name}, dann verteilst du.'], 'verteilen.C3': ['Gut, ich fange an.'],
-  'dank.A1': ['Danke.'], 'dank.B1': ['Für mich, schön.'], 'dank.C1': ['Der sieht lecker aus.'],
+  'dank.A1': ['Danke.'], 'dank.B1': ['Das nehme ich gern.'], 'dank.C1': ['Der sieht lecker aus.'],
   'voll.A1': ['Mein Teller ist voll.'], 'helfe.A1': ['Ich helfe dir.'],
   // Teil 6: das Gespräch über die Verteilung.
   '6a.A1': ['{name}, wie viele hast du?'], '6a.B1': ['{name}, wie viele liegen auf deinem Teller?'], '6a.C1': ['{name}, wie viele habe ich?'],
