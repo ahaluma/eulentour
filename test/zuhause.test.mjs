@@ -283,7 +283,7 @@ test('H1: Wer jedem zwei Stücke gibt, verteilt gerecht; wer die Löffel links h
 
 // ---------- H2 Kinderzimmer aufräumen
 
-test('Kinderzimmer: Alles liegt im Bild; die Verstecke liegen hinter Vorhang, Kiste, Zelt und Bett', () => {
+test('Kinderzimmer: Alles liegt im Bild; die Verstecke liegen hinter Vorhang und Zelt, in der Kiste und unter dem Hochbett', () => {
   const k = zimmerstelle('hase'), b = { L: k.LAYOUT };
   const drin = (o) => { const p = ort(o, b); assert.ok(p, o); assert.ok(p.x - p.rx >= 0 && p.x + p.rx <= BREITE * Q && p.y + p.ry <= (HOEHE - LEISTE) * Q + 1 && p.y - p.ry >= 0, `${o}: ${JSON.stringify(p)}`); return p; };
   for (let i = 0; i < 9; i += 1) drin(`zeug:${i}`);
