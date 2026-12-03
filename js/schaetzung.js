@@ -46,7 +46,7 @@ export function starteSchaetzung(stand, alter, jetzt = 0) {
   return stand.schaetzung;
 }
 
-function tempoStart(alter) {
+export function tempoStart(alter) {
   const j = Math.max(3, Math.min(6, Math.floor(alter)));
   return TEMPO_START_MS[j];
 }

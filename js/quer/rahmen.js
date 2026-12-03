@@ -29,6 +29,7 @@ import { GEBAUT, skript, rahmenVon } from '../stationen/index.js';
 import { TEICH, BACH, SPIELPLATZ, ZUHAUSE, BAUMHAUS, spieleTagQuer } from './tageslauf.js';
 import picknick, { VORHABEN as PICKNICK, SKRIPT as PICKNICK_SKRIPT } from '../stationen/picknick/verlauf.js';
 import { gruppeVon } from '../sprachgruppe.js';
+import { aendereAlter } from '../profil.js';
 
 export const ALTER = [3, 4, 5, 6];
 export const MINUTEN = [5, 10, 15, 20];
@@ -347,31 +348,76 @@ export class Rahmen {
     this.sichere();
   }
 
-  zeigeEltern() {
+  // Das Profil ändern (Eltern-Blick, „Profil bearbeiten“). Nur was sich ändert, wird angefasst. Das Alter
+  // rückt Sprache und Startwerte nach (js/profil.js); was das Kind selbst gezeigt hat, bleibt.
+  aendereProfil({ name, alter, minuten, geschlecht, tier } = {}) {
+    const stand = this.profil?.stand;
+    if (!stand) return null;
+    const p = stand.profil, sauber = sauberName(name ?? p.name);
+    if (sauber) p.name = sauber;
+    if (ALTER.includes(alter) && alter !== p.alter) aendereAlter(inhalt, stand, alter);
+    if (MINUTEN.includes(minuten)) this.daten.einstellungen.minuten = minuten;
+    if (GESCHLECHT[geschlecht]) p.geschlecht = geschlecht;
+    if (tier) this.waehleTier(tier);
+    this.sprecher.gruppe = gruppeVon(stand);
+    this.richteZimmer();
+    this.sichere();
+    return p;
+  }
+
+  zeigeEltern(bearbeiten = false) {
     const e = this.$('#eltern'), p = this.profil?.stand.profil;
     e.hidden = false;
-    e.innerHTML = `<button class="papier zu" id="elternZu" aria-label="Schließen">${zeichen('<path d="M6 6l12 12M18 6L6 18"/>', 2.6)}</button>
-      <h2>Eltern-Blick</h2><p class="leise">Das Kind sieht davon nichts.</p>
+    const kopf = `<button class="papier zu" id="elternZu" aria-label="Schließen">${zeichen('<path d="M6 6l12 12M18 6L6 18"/>', 2.6)}</button>
+      <h2>Eltern-Blick</h2><p class="leise">Das Kind sieht davon nichts.</p>`;
+    if (p && bearbeiten) return this.zeigeProfilForm(e, kopf, p);
+    e.innerHTML = `${kopf}
       ${p ? `<table><tr><th>Name</th><td>${p.name}</td></tr><tr><th>Alter</th><td>${p.alter} Jahre</td></tr><tr><th>Tier</th><td>${gross(TIERE[p.figur].name[0].split(' ')[1])}</td></tr><tr><th>Geschlecht</th><td>${GESCHLECHT[p.geschlecht] ?? 'nicht gewählt'}</td></tr><tr><th>Spielzeit</th><td>${this.daten.einstellungen.minuten} Minuten</td></tr></table>
+      <button class="klein" id="bearbeiten">Profil bearbeiten</button>
       <h3>Was ${p.name} gerade lernt</h3>${lernstandHtml(inhalt, this.profil.stand, p.name)}
-      <h3>Neu beginnen</h3><p class="leise">Ein neues Kind beginnt mit einem leeren Lernstand. Der bisherige wird gelöscht.</p><button class="klein" id="neuesKind">Neues Kind anlegen</button>
-      <h3>Anderes Tier</h3><p class="leise">Das neue Tier gilt ab dem nächsten Besuch einer Station.</p>${tierwahl(p.figur)}
-      <h3>Geschlecht</h3><p class="leise">Ändert nur die Bilder und Farben im Kinderzimmer.</p><div class="wahl" data-art="geschlecht">${Object.entries(GESCHLECHT).map(([w, t]) => `<button type="button" data-wert="${w}" aria-pressed="${w === p.geschlecht}">${t}</button>`).join('')}</div>` : '<p>Noch kein Kind angelegt.</p>'}`;
+      <h3>Neu beginnen</h3><p class="leise">Ein neues Kind beginnt mit einem leeren Lernstand. Der bisherige wird gelöscht.</p><button class="klein" id="neuesKind">Neues Kind anlegen</button>` : '<p>Noch kein Kind angelegt.</p>'}`;
     e.querySelector('#elternZu').onclick = () => { e.hidden = true; };
-    for (const k of e.querySelectorAll('.tiere button')) k.onclick = () => {
-      this.waehleTier(k.dataset.wert);
-      this.zeigeEltern();
-    };
-    for (const k of e.querySelectorAll('.wahl[data-art=geschlecht] button')) k.onclick = () => {
-      this.profil.stand.profil.geschlecht = k.dataset.wert;
-      this.sichere();
-      this.richteZimmer();
-      this.zeigeEltern();
-    };
+    const bearb = e.querySelector('#bearbeiten');
+    if (bearb) bearb.onclick = () => this.zeigeEltern(true);
     const neu = e.querySelector('#neuesKind');
     if (neu) neu.onclick = () => {
       e.hidden = true;
       this.zeigeStart(true);
+    };
+  }
+
+  // Das Formular „Profil bearbeiten“: dieselben Felder wie beim Anlegen. Gespeichert wird erst mit Speichern.
+  zeigeProfilForm(e, kopf, p) {
+    const wahl = { alter: p.alter, minuten: this.daten.einstellungen.minuten, tier: p.figur, geschlecht: p.geschlecht ?? null };
+    const knoepfe = (art, werte, text) => `<div class="wahl" data-art="${art}">${werte.map((w) => `<button type="button" data-wert="${w}" aria-pressed="${w === wahl[art]}">${text(w)}</button>`).join('')}</div>`;
+    e.innerHTML = `${kopf}<form class="profil" autocomplete="off"><h3>Profil bearbeiten</h3>
+      <label for="profilName">Name des Kindes</label><input id="profilName" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false">
+      <span class="frage">Alter</span>${knoepfe('alter', ALTER, (w) => w)}
+      <p class="leise" id="alterHinweis" hidden>Die Eule spricht dann passend zum Alter. Was ${p.name} schon gezeigt hat, bleibt; nur wo es noch kaum gespielt hat, beginnen die Aufgaben auf der neuen Stufe.</p>
+      <span class="frage">Spielzeit in Minuten</span>${knoepfe('minuten', MINUTEN, (w) => w)}
+      <span class="frage">Das Kind ist ein</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT), (w) => GESCHLECHT[w])}
+      <p class="leise">Das Geschlecht ändert nur die Bilder und Farben im Kinderzimmer.</p>
+      <span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}
+      <p class="leise">Das neue Tier gilt ab dem nächsten Besuch einer Station.</p>
+      <div class="knoepfe"><button class="klein" type="button" id="abbrechen">Abbrechen</button><button class="gross" id="speichern">Speichern</button></div></form>`;
+    const feld = e.querySelector('#profilName'), speichern = e.querySelector('#speichern'), hinweis = e.querySelector('#alterHinweis');
+    feld.value = p.name;
+    feld.oninput = () => { speichern.disabled = !sauberName(feld.value); };
+    for (const k of e.querySelectorAll('.wahl button')) {
+      k.onclick = () => {
+        const art = k.parentElement.dataset.art;
+        wahl[art] = art === 'tier' || art === 'geschlecht' ? k.dataset.wert : Number(k.dataset.wert);
+        for (const g of k.parentElement.children) g.setAttribute('aria-pressed', String(g === k));
+        hinweis.hidden = wahl.alter === p.alter;
+      };
+    }
+    e.querySelector('#elternZu').onclick = () => { e.hidden = true; };
+    e.querySelector('#abbrechen').onclick = () => this.zeigeEltern();
+    e.querySelector('form').onsubmit = (ev) => {
+      ev.preventDefault();
+      if (!sauberName(feld.value)) return;
+      this.aendereProfil({ name: feld.value, ...wahl });
+      this.zeigeEltern();
     };
   }
 }

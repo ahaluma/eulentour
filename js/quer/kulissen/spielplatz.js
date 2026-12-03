@@ -25,7 +25,7 @@ export const SCHLANGE_MAX = 6, WEIT_MAX = 5;
 // wartet. Die Gruppe steht oben am Ufer, die Eule sitzt auf dem Pfahl bei SITZ.
 export const TEICH = { ab: 1.5, breit: 1.7, n: 10, y: 6.45, rx: 0.76, ry: 0.4, wasser: [0.7, 5.05, 19.3, 7.62], sitz: { x: 10.3, y: 2.6 }, ufer: [1.1, 2.7] };
 // Der Eiswagen steht bei WAGEN, seine Theke liegt auf THEKE. Der Verkäufer steht dahinter, die Schlange links davor.
-export const EISWAGEN = { x: 14.6, y: 7.2, theke: 5.47, hinter: { x: 15.7, y: 6.45 }, schlange: 11.0, schritt: 1.55, bank: [6.6, 8.2, 9.8], muell: 11.7 };
+export const EISWAGEN = { x: 14.6, y: 7.2, theke: 5.47, hinter: { x: 15.7, y: 6.45 }, schlange: 11.0, schritt: 1.25, bank: [6.6, 8.2, 9.8], muell: 11.7 };
 // Die Wippe steht bei x; die Sitze sind ARM Felder vom Bock entfernt. Die Messlatte hat ihren Strich zwischen
 // Katze und Eichhörnchen (docs/tierprofile.md): 177 von 250.
 export const WIPPE = { x: 6.0, y: 7.2, arm: 2.3, hoch: 0.85, kipp: 0.37, latte: 10.6, boden: 7.1, strich: 177 };

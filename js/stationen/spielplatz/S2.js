@@ -1,5 +1,5 @@
-// S2 „Eiswagen“ nach dem freigegebenen Verlauf (docs/spielplatz-verlauf.md): Der Eiswagen kommt, Nummer ziehen
-// und warten, bestellen, auf der Bank essen, weitergehen.
+// S2 „Eiswagen“ nach dem freigegebenen Verlauf (docs/spielplatz-verlauf.md): Der Eiswagen kommt, anstellen und
+// warten, bestellen, auf der Bank essen, weitergehen.
 //
 // Anlass: Es ist heiß, der Eiswagen kommt. Anfangszustand: Die Gruppe wartet links außerhalb des Bildes, der
 // Wagen rechts. Endzustand: Alle haben ihr Eis gegessen, die Servietten sind im Mülleimer, der Wagen ist
@@ -8,19 +8,37 @@ import { spielplatzstelle, EISWAGEN } from '../../quer/kulissen/spielplatz.js';
 import { SORTEN, eis } from '../../quer/spielplatzdinge.js';
 import { inhalt } from '../../../inhalt/index.js';
 import { tier } from '../../besetzung.js';
-import { dreiKarten } from '../picknick/gespraech.js';
+import { dreiKarten, wertungZaehlen } from '../picknick/gespraech.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
 import { gruessen } from '../../skript/gruss.js';
 import { zweiSeiten, hatZweiSeiten, rolle } from '../erstklasse.js';
 import { geld, glas } from '../erstklasse-alltag.js';
+import { figurName } from '../../sprache.js';
 import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, kinderFuer, stelle, sagWeiter, geheWeg, gleichzeitig, alleGehen, mische } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S2;
 export const SKRIPT = { id: 'S2', ersetzt: [], lagen: {}, saetze: {} };
 export const FASSUNGEN = { ankommen: 'AB', weiter: 'AB' };
-// Was beim Warten und was beim Bestellen gefragt werden kann.
-export const WARTEN = ['nummer', 'dran', 'stelle', 'ohne'];
+// Was beim Warten in der Schlange gefragt werden kann, nach Stufe. Stufe 1 ist der Anfang: der Erste, der Zweite,
+// der Letzte, wie viele vor uns. Die Stufe folgt der mitlernenden Schätzung im Bereich Zahl (js/schaetzung.js).
+export const STUFEN = {
+  1: ['erster', 'zweiter', 'letzter', 'vorUns'],
+  2: ['stelle', 'euleStelle', 'werAn', 'hinterUns', 'letzter', 'vorUns'],
+  3: ['stelle', 'werAn', 'pruefen', 'euleStelle', 'hinterUns'],
+};
+export const WARTEN = [...new Set(Object.values(STUFEN).flat())];
+// Welche Frage zu welcher Perspektive von S2.wievielte gehört. vorUns und hinterUns sind Zählen.
+const WARTEN_P = { erster: 'Er', zweiter: 'Er', werAn: 'Er', letzter: 'An', stelle: 'An', euleStelle: 'An', pruefen: 'Pr' };
+// Die Stufe aus der Stärke im Bereich Zahl; ohne Schätzung aus dem Alter. Ordnungszahlen (Z11) liegen bei fünf Jahren.
+export function stufeFuer(stand) {
+  const s = stand?.schaetzung?.bereiche?.zahl?.staerke ?? (Number.isFinite(stand?.profil?.alter) ? stand.profil.alter - 0.5 : 4);
+  return s < 5.25 ? 1 : s < 6 ? 2 : 3;
+}
+// So viele stehen vor und hinter uns, je Stufe: [wenigstens, höchstens]. Die ganze Schlange hat höchstens LANG Plätze.
+const VORNE = { 1: [3, 4], 2: [3, 5], 3: [4, 5] }, HINTEN = [2, 3];
+export const LANG = 9;
+// Was beim Bestellen gefragt werden kann.
 export const BESTELLEN = ['waffel', 'verteilen', 'vorhersagen', 'stapel', 'muster', 'mehr', 'ohne'];
 // Muster in der Theke (M4, M5): weiter, Lücke, vertauscht. Die Kerne sind länger als AB.
 export const MUSTER = ['weiter', 'luecke', 'falsch'];
@@ -47,7 +65,6 @@ async function ankommen(k, lage) {
   // Der Verkäufer fährt von rechts herein, hält an und spannt den Schirm auf.
   await Promise.all([b.schiebe(t.wagen, 'wagen', { ms: 2400 }), b.gleite(t.V, 'hinter', { ms: 2400 })]);
   await b.wandle(t.wagen, 'eiswagen');
-  t.tafel = await b.hole('tafel', 'tafel', { i: t.nr });
   for (let i = 0; i < 3; i += 1) t.sorten.push(await b.hole('sorte', `sorte:${i}`, { i }));
   await alleSchauen(k, 'wagen');
   if (t.fassung.ankommen === 'A') {
@@ -59,65 +76,134 @@ async function ankommen(k, lage) {
     await sagt(k, 'G', 'e.ankommen.B2', {}, null);
     await sagt(k, 'eule', 'e.ankommen.B3');
   }
-  // Zwei Spielplatzkinder laufen sofort hin.
-  t.reihe = [...t.kinder];
+  // Vor uns laufen schon Spielplatzkinder hin.
+  t.reihe = [...t.vorne];
   await ruecke(k);
   await schautAuf(k);
 }
 
-// ---------- Teil 2: Nummer ziehen und warten
+// ---------- Teil 2: Anstellen und warten
 
-// Der Verkäufer ruft die nächste Nummer. Das Kind vorn bekommt sein Eis und geht, alle rücken vor.
+// Der Verkäufer ruft den Nächsten. Wer vorn steht, bekommt sein Eis und geht, alle rücken vor.
 async function bediene(k, t) {
   const { b } = k, kind = t.reihe.shift();
+  await sagt(k, t.V, 'e.bitte');
   const d = await b.hole('eis', 'halter:1', { i: eis(Math.floor(k.zufall() * 3), 1) });
   await b.nimm(kind, d);
   await sagt(k, kind, 'e.danke');
-  t.nr += 1;
-  await Promise.all([b.geheZu(kind, 'hinten'), ruecke(k), b.wandle(t.tafel, 'tafel', { i: t.nr })]);
+  await Promise.all([b.geheZu(kind, 'hinten'), ruecke(k)]);
+}
+
+// Wer an der Stelle p steht, mit seinem Namen: „An dritter Stelle steht der Hase.“ Spieler und Eule sagen es anders.
+const stehtAn = (k, t, p) => {
+  const w = t.reihe[p - 1];
+  if (w === S) return sagt(k, 'eule', 'e.duStelle', stelle(p));
+  if (w === 'eule') return sagt(k, 'eule', 'e.ichStelle', stelle(p));
+  return sagt(k, 'eule', 'e.stehtAn', { ...stelle(p), wer: figurName(w) });
+};
+// Die Eule zählt von vorne bis zur Stelle p, dann sagt sie, wer dort steht.
+const zaehleBis = async (k, t, p) => { await sagt(k, 'eule', 'e.zaehle'); await zaehle(k, 'eule', t.reihe.slice(0, p), 'zahl'); await stehtAn(k, t, p); };
+const vorn = (t) => t.reihe.findIndex((w) => t.gruppe.includes(w));
+const hinten = (t) => t.reihe.length - 1 - t.reihe.findLastIndex((w) => t.gruppe.includes(w));
+const wer = (k, t, p, perspektive = 'Er') => zaehltFuer(k, 'S2.wievielte', p, ([, q]) => q === perspektive);
+
+// Die Fragen in der Schlange. Jede liest die Schlange so, wie sie gerade steht. Gibt false zurück, wenn sie gerade
+// nicht passt. Stufe 1: der Erste, der Zweite, der Letzte, wie viele vor uns. Ab Stufe 2 und 3 kommen dazu,
+// an welcher Stelle jemand steht, wer an einer Stelle steht, wie viele hinter uns, und ob der Gast richtig zählt.
+const IN_DER_SCHLANGE = {
+  erster: (k, t) => werStehtAn(k, t, 1, 'e.erster'),
+  zweiter: (k, t) => werStehtAn(k, t, 2, 'e.zweiter'),
+  async werAn(k, t) {
+    const frei = t.reihe.map((_, i) => i + 1).filter((p) => p >= 3);
+    return werStehtAn(k, t, frei[Math.floor(k.zufall() * frei.length)], 'e.werAn');
+  },
+  async letzter(k, t) {
+    const p = t.reihe.length, w = t.reihe[p - 1];
+    if (t.gruppe.includes(w)) return false;
+    const zeig = async () => { await k.b.zeigeTipp(w, 600); await sagt(k, 'eule', 'e.hintenSteht', { wer: figurName(w) }); };
+    await frage(k, { fragt: 'eule', satz: 'e.letzter', antwort: { art: 'tippen', ziele: [...t.reihe], richtig: w }, zaehlt: wer(k, t, p, 'An'), passt: zeig });
+    return true;
+  },
+  vorUns: (k, t) => wieViele(k, t, vorn(t), 'e.vorUns', t.reihe.slice(0, vorn(t)), 'e.vorUnsSind'),
+  hinterUns: (k, t) => wieViele(k, t, hinten(t), 'e.hinterUns', t.reihe.slice(t.reihe.length - hinten(t)), 'e.hinterUnsSind'),
+  stelle: (k, t) => welcheStelle(k, t, S, t.bedient ? 'e.stelleJetzt' : 'e.stelle'),
+  euleStelle: (k, t) => welcheStelle(k, t, 'eule', 'e.euleStelle'),
+  // Der Gast nennt seine Stelle, manchmal eine daneben. Ohne Gast sagt es die Eule von sich.
+  async pruefen(k, t) {
+    const w = t.gast ?? 'eule', p = t.reihe.indexOf(w) + 1, irrt = k.zufall() < 0.5, sagtN = irrt ? (p > 1 && k.zufall() < 0.5 ? p - 1 : p + 1) : p;
+    await sagt(k, w, 'e.ichStelle', stelle(sagtN));
+    await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: !irrt }, zaehlt: wer(k, t, p, 'Pr'), passt: irrt ? () => zaehleBis(k, t, p) : null, zeige: () => zaehleBis(k, t, p) });
+    return true;
+  },
+};
+
+// Wer steht an der Stelle p? Der Spieler tippt eine Figur in der Schlange an.
+async function werStehtAn(k, t, p, satz) {
+  if (!p || p > t.reihe.length) return false;
+  const w = t.reihe[p - 1];
+  await frage(k, {
+    fragt: 'eule', satz, mit: stelle(p), antwort: { art: 'tippen', ziele: [...t.reihe], richtig: w }, zaehlt: wer(k, t, p),
+    passt: async () => { await k.b.zeigeTipp(w, 600); await stehtAn(k, t, p); }, zeige: () => zaehleBis(k, t, p),
+  });
+  return true;
+}
+
+// Wie viele stehen vor uns, wie viele hinter uns? Zahlenkarten, die Wartenden lassen sich antippen.
+async function wieViele(k, t, n, satz, dinge, sagN) {
+  if (n < 1) return false;
+  const sag = () => sagt(k, 'eule', n === 1 ? `${sagN}1` : sagN, { zahl: z(n) });
+  await frage(k, {
+    fragt: 'eule', satz, antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: dinge }, zaehlt: wertungZaehlen(k, 'S2.wievielte', n), passt: sag,
+    zeige: async () => { await zaehle(k, 'eule', dinge, 'zahl'); await sag(); },
+  });
+  return true;
+}
+
+// An welcher Stelle steht der Spieler, an welcher die Eule? Zahlenkarten.
+async function welcheStelle(k, t, w, satz) {
+  const p = t.reihe.indexOf(w) + 1;
+  if (p < 2) return false;
+  await frage(k, {
+    fragt: 'eule', satz, antwort: { art: 'karten', karten: karten(k, p), richtig: p, zaehlen: t.reihe.filter((x) => x !== w) }, zaehlt: wer(k, t, p, 'An'),
+    passt: () => stehtAn(k, t, p), zeige: () => zaehleBis(k, t, p),
+  });
+  return true;
 }
 
 async function warten(k, lage) {
-  const { b } = k, t = lage.t, wie = t.warten;
-  // Alle stellen sich an. Die Eule zieht einen Zettel von der Rolle und gibt ihn dem Spieler.
-  t.reihe.push(...t.da.slice(1).reverse(), 'eule');
+  const { b } = k, t = lage.t;
+  // Die Gruppe stellt sich hinten an, Eule und Spieler direkt hintereinander.
+  await sagt(k, 'eule', 'e.lang');
+  t.reihe.push(...t.gruppe);
   await ruecke(k);
-  await b.fliegeZu('eule', 'rolle');
-  t.zettel = await b.hole('zettel', 'rolle', { i: t.unsere });
-  await b.trage('eule', t.zettel, platz(t.reihe.indexOf('eule')));
-  await b.nimm(S, t.zettel);
-  if (wie === 'nummer') {
-    await frage(k, { fragt: 'eule', satz: 'e.nummer', antwort: { art: 'karten', karten: karten(k, t.unsere), richtig: t.unsere }, zaehlt: zaehltFuer(k, 'S2.zettel', t.unsere, ([, q]) => q === 'Er'), passt: async () => { await b.zeigeTipp(t.zettel, 500); await sagt(k, 'eule', 'e.nummerIst', { Z: Z(t.unsere) }); } });
-  }
-  await sagt(k, t.V, 'e.ruft', { Z: Z(t.nr) });
+  // Hinter uns kommen noch welche.
+  await sagt(k, 'G', 'e.nochWelche', {}, 'eule');
+  t.reihe.push(...t.hinten);
+  await gleichzeitig(k, t.hinten, (w) => b.geheZu(w, platz(t.reihe.indexOf(w))), 300);
+  await schautAuf(k);
+  // Fragen beim Warten: eine, solange alle stehen, eine, nachdem der Erste sein Eis hat. Dann rückt die Schlange vor.
+  const offen = [...t.fragen];
+  const stell = async () => {
+    while (offen.length && t.gefragt < FRAGEN_MAX) if (await IN_DER_SCHLANGE[offen.shift()](k, t)) { await schautAuf(k); return; }
+  };
+  await stell();
   await bediene(k, t);
-  if (wie === 'stelle') {
-    const p = t.reihe.indexOf(S) + 1, bist = () => sagt(k, 'eule', 'e.duStelle', stelle(p));
-    await frage(k, {
-      fragt: 'eule', satz: 'e.stelle', antwort: { art: 'karten', karten: karten(k, p), richtig: p, zaehlen: t.reihe.filter((w) => w !== S) }, zaehlt: zaehltFuer(k, 'S2.wievielte', p), passt: bist,
-      zeige: async () => { await sagt(k, 'eule', 'e.zaehle'); await zaehle(k, 'eule', t.reihe.slice(0, p), 'zahl'); await bist(); },
-    });
-  }
-  await sagt(k, t.V, 'e.ruft', { Z: Z(t.nr) });
-  if (wie === 'dran') {
-    // Der Gast meint, das seien wir. Die Eule hält den Zettel neben die Tafel.
-    await sagt(k, 'G', 'e.sindWir', {}, null);
-    await frage(k, { fragt: 'eule', satz: 'e.dran', antwort: { art: 'daumen', richtig: false }, zaehlt: zaehltFuer(k, 'S2.zettel', t.unsere, ([, q]) => q === 'An'), passt: async () => { await b.zeigeTipp(t.zettel, 500); await b.zeigeTipp(t.tafel, 500); await sagt(k, 'eule', 'e.wirHaben', { Z: Z(t.unsere), Y: Z(t.nr) }); } });
-  }
-  await bediene(k, t);
-  await sagt(k, t.V, 'e.ruft', { Z: Z(t.nr) });
-  await sagt(k, S, 'e.sindWir');
-  await b.packe(t.zettel, 'rolle');
-  t.zettel = null;
+  t.bedient = true;
+  await stell();
+  while (!t.gruppe.includes(t.reihe[0])) await bediene(k, t);
+  await sagt(k, S, 'e.wirDran');
   await schautAuf(k);
 }
 
 // ---------- Teil 3: Bestellen
 
+// Die Sorte der Waffel j: die ihres Essers. Eine Waffel zu viel hat die des Spielers.
+const sorteVon = (t, j) => t.wahl[t.esser[j]] ?? t.sorte;
+
 // So viele Kugeln hat jede Waffel jetzt: Das Bild folgt der Zahl.
 async function setze(k, t, j, kugeln) {
   t.kugeln[j] = kugeln;
-  await k.b.wandle(t.waffeln[j], 'eis', { i: eis(t.sorte, kugeln) });
+  await k.b.wandle(t.waffeln[j], 'eis', { i: eis(sorteVon(t, j), kugeln) });
 }
 
 // Der Verkäufer gibt reihum eine Kugel auf jede Waffel, bis jede so viele hat wie die vollste oder wie ziel.
@@ -136,15 +222,15 @@ const BESTELLE = {
     const { b } = k, n = t.waffeln.length, da = () => sagt(k, 'eule', n > P ? 'e.uebrig' : n < P ? 'e.fehlt' : 'e.reichenJa');
     await frage(k, { fragt: 'eule', satz: 'e.reichen', antwort: { art: 'daumen', richtig: n >= P }, zaehlt: zaehltFuer(k, 'S2.waffel', P), passt: da });
     if (n > P) await b.packe(t.waffeln.pop(), 'hinter');
-    if (n < P) { await sagt(k, t.V, 'e.hole'); t.waffeln.push(await b.hole('eis', `halter:${n}`, { i: eis(t.sorte, 0) })); }
+    if (n < P) { await sagt(k, t.V, 'e.hole'); t.waffeln.push(await b.hole('eis', `halter:${n}`, { i: eis(sorteVon(t, n), 0) })); }
     t.kugeln = t.waffeln.map(() => 0);
     await reihum(k, t, 1);
   },
   // Der Spieler zieht die Kugeln einzeln auf die Waffeln. Was er liegen lässt, verteilt der Verkäufer reihum.
   async verteilen(k, t, P) {
     const { b } = k, K = 2 * P, vorrat = [], ziele = t.waffeln.map((_, j) => `halter:${j}`);
-    for (let j = 0; j < K; j += 1) vorrat.push(await b.hole('kugel', `theke:${j}`, { i: t.sorte }));
-    await sagt(k, t.V, 'e.habe', { zahl: z(K), Sorte: SORTEN[t.sorte] });
+    for (let j = 0; j < K; j += 1) vorrat.push(await b.hole('kugel', `theke:${j}`, { i: sorteVon(t, j % P) }));
+    await sagt(k, t.V, 'e.habe', { zahl: z(K) });
     await b.schaue('eule', S);
     await sagt(k, 'eule', 'e.gleich');
     t.gefragt += 1;
@@ -279,7 +365,7 @@ const BESTELLE = {
     } else {
       // Der Spieler legt Kugeln aus der Theke auf die andere Waffel, bis beide gleich viele haben.
       const vorrat = [], ziel = `halter:${iO}`;
-      for (let j = 0; j < 2; j += 1) vorrat.push(await b.hole('kugel', `theke:${j}`, { i: t.sorte }));
+      for (let j = 0; j < 2; j += 1) vorrat.push(await b.hole('kugel', `theke:${j}`, { i: sorteVon(t, iO) }));
       await sagt(k, 'eule', 'e.sollGleich');
       await b.zeigeTipp(t.waffeln[iO], 500);
       await b.schaue('eule', S);
@@ -314,16 +400,26 @@ async function bestellen(k, lage) {
   const sag = (w, s) => sagt(k, w, s);
   await gruessen(sag, [t.V, S, t.gast, 'eule']);
   await sagt(k, t.V, 'e.gutenTag');
-  await sagt(k, 'eule', 'e.fuerJeden');
-  // Die Sorte wählt der Spieler frei. Es gibt kein Richtig und kein Falsch.
-  await sagt(k, t.V, 'e.sorte');
-  const wahl = await hoere(k, { art: 'tippen', ziele: t.sorten });
-  await b.raeumeAntworten();
-  if (t.sorten.includes(wahl)) { t.sorte = t.sorten.indexOf(wahl); k.tag.ohneAntwort = 0; }
-  await sagt(k, t.V, 'e.gern', { Sorte: SORTEN[t.sorte] });
+  await sagt(k, 'eule', 'e.jederSorte');
+  // Jeder wählt seine Sorte selbst, der Reihe nach, wie sie anstehen. Der Spieler tippt seine an; es gibt kein
+  // Richtig und kein Falsch. Eule und Gast sagen ihre.
+  for (const w of t.gruppe) {
+    if (w === S) {
+      await b.schaue(t.V, S);
+      await sagt(k, t.V, 'e.sorte');
+      const wahl = await hoere(k, { art: 'tippen', ziele: t.sorten });
+      await b.raeumeAntworten();
+      if (t.sorten.includes(wahl)) { t.sorte = t.sorten.indexOf(wahl); k.tag.ohneAntwort = 0; }
+      t.wahl[S] = t.sorte;
+      await sagt(k, t.V, 'e.gern', { Sorte: SORTEN[t.sorte] });
+    } else {
+      await b.zeigeTipp(t.sorten[t.wahl[w]], 400);
+      await sagt(k, w, 'e.ichNehme', { Sorte: SORTEN[t.wahl[w]] });
+    }
+  }
   // Die Waffeln kommen in den Halter.
   const n = t.bestellen === 'waffel' ? P + [-1, 0, 1][Math.floor(k.zufall() * 3)] : P;
-  for (let j = 0; j < n; j += 1) t.waffeln.push(await b.hole('eis', `halter:${j}`, { i: eis(t.sorte, 0) }));
+  for (let j = 0; j < n; j += 1) t.waffeln.push(await b.hole('eis', `halter:${j}`, { i: eis(sorteVon(t, j), 0) }));
   t.kugeln = t.waffeln.map(() => 0);
   await BESTELLE[t.bestellen](k, t, P);
   // Jeder bekommt sein Eis in die Hand.
@@ -337,7 +433,10 @@ async function bestellen(k, lage) {
 
 async function bank(k, lage) {
   const { b } = k, t = lage.t, G = t.gast, iS = t.esser.indexOf(S), iG = t.esser.indexOf(G);
-  await alleGehen(k, (w, i) => `bank:${i}`);
+  // Wir gehen zur Bank. Wer hinter uns stand, rückt vor und bekommt sein Eis.
+  t.reihe = t.reihe.filter((w) => !t.gruppe.includes(w));
+  await Promise.all([alleGehen(k, (w, i) => `bank:${i}`), ruecke(k)]);
+  while (t.reihe.length) await bediene(k, t);
   await sagt(k, 'G', 'e.kalt');
   await sagt(k, S, 'e.meins', { Sorte: SORTEN[t.sorte] });
   // Der Gast hat schon eine Kugel gegessen: Wer hat mehr?
@@ -398,8 +497,8 @@ async function weiter(k, lage) {
   // Der Verkäufer verabschiedet sich, und alle verabschieden ihn.
   await b.geste(t.V, 'winken');
   await gruessen((w, s) => sagt(k, w, s), [t.V, S, t.gast, 'eule'], 'tschuess');
-  await gleichzeitig(k, [t.tafel, ...t.sorten, ...t.theke], (d) => b.packe(d, 'wagen', { ms: 150 }), 60);
-  Object.assign(t, { tafel: null, sorten: [], theke: [] });
+  await gleichzeitig(k, [...t.sorten, ...t.theke], (d) => b.packe(d, 'wagen', { ms: 150 }), 60);
+  Object.assign(t, { sorten: [], theke: [] });
   await b.wandle(t.wagen, 'eiswagenzu');
   const faehrt = Promise.all([b.schiebe(t.wagen, 'wagen:aus', { ms: 2600 }), b.gleite(t.V, 'hinter:aus', { ms: 2600 })]);
   await alleSchauen(k, 'wagen');
@@ -416,23 +515,39 @@ export default {
   anfang(lage, besuch) {
     lage.gaeste = lage.gaeste.slice(0, 1);
     const t = lage.t = neueLage(lage, besuch, FASSUNGEN), zufall = besuch.zufall, V = verkaeufer(t.gast);
-    const zettel = t.kind.get('S2.zettel')?.perspektive, kugeln = t.kind.get('S2.kugeln')?.perspektive;
-    // Beim Warten und beim Bestellen je eine Frage: was dem Spieler heute gehört, sonst die Nummer und nichts.
-    const warte = zettel === 'An' ? 'dran' : zettel ? 'nummer' : t.kind.has('S2.wievielte') ? 'stelle' : 'nummer';
+    const kugeln = t.kind.get('S2.kugeln')?.perspektive, stufe = lage.stufe ?? stufeFuer(besuch.stand);
     const mehr = t.kind.get('S2.mehr')?.perspektive, mehrWie = lage.mehrWie ?? MEHR.find((w) => MEHR_P[w] === mehr) ?? 'erkennen';
     const muster = t.kind.get('S2.muster'), musterWie = lage.musterWie ?? (muster ? MUSTER_P[muster.frage] : null) ?? 'weiter';
     const bestelle = mehr ? 'mehr' : kugeln === 'Ma' ? 'verteilen' : kugeln ? 'vorhersagen' : muster ? 'muster' : t.kind.has('S2.waffel') ? 'waffel' : t.kind.has('S2.stapel') ? 'stapel' : 'ohne';
-    const nr = 1 + Math.floor(zufall() * 2);
+    const bestellen = lage.bestellen ?? bestelle;
+    // Unsere Gruppe in der Schlange: Eule und Spieler direkt hintereinander, mal die Eule vorn, mal der Spieler.
+    // Der Gast steht vor oder hinter den beiden.
+    const zwei = zufall() < 0.5 ? ['eule', S] : [S, 'eule'], gruppe = !t.gast ? zwei : zufall() < 0.5 ? [t.gast, ...zwei] : [...zwei, t.gast];
+    const von = ([a, c]) => a + Math.floor(zufall() * (c - a + 1));
+    let h = von(HINTEN), v = Math.min(von(VORNE[stufe]), LANG - gruppe.length - h);
+    const kinder = kinderFuer(t.gast, v + h + 1, zufall).filter((x) => x !== V).slice(0, v + h);
+    // Sind heute weniger Kinder da, wird es hinten kürzer, aber einer steht immer hinter uns.
+    if (kinder.length < v + h) { h = Math.max(1, kinder.length - v); v = kinder.length - h; }
+    // Die Fragen beim Warten: was dem Spieler heute gehört, zuerst, dann gemischt aus seiner Stufe. Zwei, wenn
+    // S2.wievielte heute ihm gehört oder beim Bestellen nichts gefragt wird, sonst eine.
+    const pool = mische(STUFEN[stufe], zufall), p = t.kind.get('S2.wievielte')?.perspektive;
+    const eigen = p ? pool.filter((f) => WARTEN_P[f] === p) : [];
+    const zahl = t.kind.has('S2.wievielte') || bestellen === 'ohne' ? 2 : 1;
+    const fragen = lage.fragen ?? [...eigen, ...pool.filter((f) => !eigen.includes(f))];
+    // Gast und Eule wählen ihre Sorte selbst.
+    const wahl = { eule: Math.floor(zufall() * 3), ...(t.gast ? { [t.gast]: Math.floor(zufall() * 3) } : {}) };
     Object.assign(t, {
-      V, musterWie, kinder: kinderFuer(t.gast, 3, zufall).filter((x) => x !== V).slice(0, 2), reihe: [], warten: lage.warten ?? warte, bestellen: lage.bestellen ?? bestelle, mehrWie: mehrWie === 'pruefen' && !t.gast ? 'erkennen' : mehrWie,
-      nr, unsere: nr + 2, sorte: Math.floor(zufall() * 3), esser: [...t.da.slice(1).reverse(), 'eule'], waffeln: [], kugeln: [], sorten: [], theke: [],
-      wagen: null, tafel: null, zettel: null, gegessen: false, fort: false,
+      V, stufe, musterWie, kinder, vorne: kinder.slice(0, v), hinten: kinder.slice(v), gruppe, reihe: [], bedient: false,
+      fragen: fragen.slice(0, Math.max(zahl, lage.fragen?.length ?? 0)), bestellen, mehrWie: mehrWie === 'pruefen' && !t.gast ? 'erkennen' : mehrWie,
+      sorte: Math.floor(zufall() * 3), wahl, esser: [...t.da.slice(1).reverse(), 'eule'], waffeln: [], kugeln: [], sorten: [], theke: [],
+      wagen: null, gegessen: false, fort: false,
     });
   },
 
   async aufbau(b, lage) {
     const t = lage.t, E = EISWAGEN, alle = [...t.kinder, t.V];
-    await b.zeigeStation(spielplatzstelle(t.gast, { form: 'eis', kinder: alle, orte: [[E.schlange, 7.0], [E.schlange - E.schritt, 7.0], [E.hinter.x, E.hinter.y]] }));
+    const orte = [...t.kinder.map((_, i) => [E.schlange - i * E.schritt, 7.0]), [E.hinter.x, E.hinter.y]];
+    await b.zeigeStation(spielplatzstelle(t.gast, { form: 'eis', kinder: alle, orte }));
     await b.setzeFigur('eule', 'eule', { draussen: 'links' });
     await b.setzeFigur(S, 'spieler', { draussen: 'links' });
     if (t.gast) await b.setzeFigur(t.gast, 0, { draussen: 'links' });

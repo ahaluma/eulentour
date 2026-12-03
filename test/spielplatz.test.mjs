@@ -10,8 +10,8 @@ import { pruefeSatz } from '../js/skript/saetze.js';
 import { besetze, WAHL } from '../js/besetzung.js';
 import saetze from '../js/stationen/spielplatz/saetze.js';
 import { EREIGNISSE } from '../js/stationen/spielplatz/S1.js';
-import { FRAGEN, ENDE, STUFEN, ORDNUNG, BEREICH, stufeFuer } from '../js/stationen/spielplatz/S3.js';
-import { WARTEN, BESTELLEN, MEHR, MUSTER, verkaeufer } from '../js/stationen/spielplatz/S2.js';
+import { FRAGEN, ENDE, STUFEN as STUFEN_F, ORDNUNG, BEREICH, stufeFuer as stufeFrosch } from '../js/stationen/spielplatz/S3.js';
+import { STUFEN, LANG, stufeFuer, BESTELLEN, MEHR, MUSTER, verkaeufer } from '../js/stationen/spielplatz/S2.js';
 import { SORTEN } from '../js/quer/spielplatzdinge.js';
 import { BAUTEN, SCHUETTEN, grossGenug } from '../js/stationen/spielplatz/S4.js';
 import { schwerer, GROESSE } from '../js/besetzung.js';
@@ -255,17 +255,17 @@ const zahlIn = (s) => ZAHLEN.findIndex((w) => new RegExp(`\\b${w}\\b`, 'i').test
 const pipSpruenge = (b) => b.rufe('schiebe').filter((a) => a[0].art === 'pip').map((a) => Number(a[1].split(':')[1]));
 
 test('S3: Jede Aufgabe gehört zu einer Stufe und hat einen Bereich; die Stufe folgt der Schätzung', () => {
-  assert.deepEqual([...STUFEN[1], ...STUFEN[2]].sort(), Object.keys(FRAGEN).sort());
+  assert.deepEqual([...STUFEN_F[1], ...STUFEN_F[2]].sort(), Object.keys(FRAGEN).sort());
   assert.deepEqual([...ORDNUNG].sort(), Object.keys(FRAGEN).sort());
   for (const art of ORDNUNG) assert.ok(BEREICH[art][0] <= BEREICH[art][1] && BEREICH[art][1] < ENDE, art);
   // Jede Perspektive eines Schritts gehört zu genau einer Aufgabe.
   const v = inhalt.vorhaben.S3, paare = Object.values(FRAGEN).flatMap(([s, ...p]) => p.map((q) => `${s}·${q}`));
   assert.equal(new Set(paare).size, paare.length);
   for (const [s, ...p] of Object.values(FRAGEN)) for (const q of p) assert.ok(v.schritte.find((x) => x.id === s).fragen.some((f) => f.endsWith(`·${q}`)), `${s} ${q}`);
-  assert.equal(stufeFuer({ profil: { alter: 4 } }), 1);
-  assert.equal(stufeFuer({ profil: { alter: 6.5 } }), 2);
-  assert.equal(stufeFuer({ profil: { alter: 6.5 }, schaetzung: { bereiche: { zahl: { staerke: 4.8 } } } }), 1, 'die Schätzung geht vor dem Alter');
-  assert.equal(stufeFuer({ profil: { alter: 4.5 }, schaetzung: { bereiche: { zahl: { staerke: 5.9 } } } }), 2);
+  assert.equal(stufeFrosch({ profil: { alter: 4 } }), 1);
+  assert.equal(stufeFrosch({ profil: { alter: 6.5 } }), 2);
+  assert.equal(stufeFrosch({ profil: { alter: 6.5 }, schaetzung: { bereiche: { zahl: { staerke: 4.8 } } } }), 1, 'die Schätzung geht vor dem Alter');
+  assert.equal(stufeFrosch({ profil: { alter: 4.5 }, schaetzung: { bereiche: { zahl: { staerke: 5.9 } } } }), 2);
 });
 
 test('S3 läuft ohne Berührung und mit beliebigen Antworten durch; am Ende ist Pip zu Hause und taucht unter', async () => {
@@ -377,7 +377,7 @@ test('S3: Die Aufgaben der Stufe 2 passen zu dem, was man sieht', async () => {
 test('S2 und S4: Die Orte liegen im Bild, der Verkäufer steht hinter der Theke, der Strich zwischen Katze und Eichhörnchen', () => {
   const drin = (b, o) => { const p = ort(o, b); assert.ok(p, o); assert.ok(p.x - p.rx >= 0 && p.x + p.rx <= BREITE * Q && p.y + p.ry <= (HOEHE - LEISTE) * Q + 1 && p.y - p.ry >= 0, `${o}: ${JSON.stringify(p)}`); return p; };
   const e = { L: spielplatzstelle('hase', { form: 'eis' }).LAYOUT };
-  for (let i = 0; i < 5; i += 1) drin(e, `schlange:${i}`);
+  for (let i = 0; i < LANG; i += 1) drin(e, `schlange:${i}`);
   for (let i = 0; i < 6; i += 1) drin(e, `theke:${i}`);
   for (let i = 0; i < 4; i += 1) drin(e, `halter:${i}`);
   for (const o of ['sorte:0', 'sorte:2', 'tafel', 'rolle', 'bank:0', 'bank:2', 'muell', 'hinter', 'weg:0']) drin(e, o);
@@ -392,20 +392,34 @@ test('S2 und S4: Die Orte liegen im Bild, der Verkäufer steht hinter der Theke,
   for (const form of ['eis', 'wippe']) { const k = spielplatzstelle(null, { form }); assert.ok(k.male(k.LAYOUT).welt.length > 1500); }
 });
 
+const SCHLANGE_SATZ = {
+  erster: 'Mia, wer ist der Erste in der Schlange?', zweiter: 'Mia, wer ist der Zweite in der Schlange?', letzter: 'Mia, wer ist der Letzte in der Schlange?',
+  vorUns: 'Mia, wie viele stehen vor uns?', hinterUns: 'Mia, wie viele stehen hinter uns?', euleStelle: 'Mia, an welcher Stelle stehe ich?', pruefen: 'Mia, stimmt das?',
+};
+
 test('S2 läuft mit jeder Frage durch; am Ende ist alles Eis gegessen und der Wagen fort', async () => {
-  for (const warten of WARTEN) for (const bestellen of BESTELLEN) for (let saat = 1; saat <= 12; saat += 1) {
+  for (const stufe of [1, 2, 3]) for (const warten of STUFEN[stufe]) for (const bestellen of BESTELLEN) for (let saat = 1; saat <= 4; saat += 1) {
     const gast = saat % 4 ? ['baer', 'igel', 'maus', 'katze'][saat % 4] : null;
-    const { r, b, t, txt } = await besuch('S2', { saat, kind: saat % 2 ? 'alle' : [], gast, antwort: saat % 5 === 1 ? stumm : zufaellig(saat), lage: { warten, bestellen, folgt: saat % 2 === 0 } });
-    const hier = `${warten} ${bestellen} ${saat}`;
+    const { r, b, t, txt } = await besuch('S2', { saat, kind: saat % 2 ? 'alle' : [], gast, antwort: saat === 1 ? stumm : zufaellig(saat), lage: { stufe, fragen: [warten], bestellen, folgt: saat % 2 === 0 } });
+    const hier = `${stufe} ${warten} ${bestellen} ${saat}`;
     assert.equal(r.ende, 'fertig', hier);
     // Der Bär verkauft, wenn er nicht schon Gast ist; er steht nie zugleich in der Schlange.
     assert.equal(t.V, gast === 'baer' ? 'igel' : 'baer');
-    assert.ok(!t.kinder.includes(t.V) && !t.kinder.includes(gast) && t.kinder.length === 2);
-    // Die Nummern laufen der Reihe nach, unsere ist die dritte.
-    const ruft = txt.filter((s) => /^Die \p{L}+, bitte\.$/u.test(s));
-    assert.equal(ruft.length, 3, hier);
-    assert.equal(t.nr, t.unsere);
-    // Jeder aus der Gruppe hatte gleich viele Kugeln, die Eule auch.
+    assert.ok(!t.kinder.includes(t.V) && !t.kinder.includes(gast), hier);
+    // Eine lange Schlange ohne Nummern: Eule und Spieler stehen direkt hintereinander, vor und hinter uns stehen Kinder.
+    const n = t.vorne.length + t.gruppe.length + t.hinten.length;
+    assert.ok(n >= 6 && n <= LANG, `${hier}: ${n}`);
+    assert.ok(t.vorne.length >= 2 && t.hinten.length >= 1, hier);
+    assert.equal(Math.abs(t.gruppe.indexOf('eule') - t.gruppe.indexOf(S)), 1, hier);
+    assert.equal(t.gruppe.length, gast ? 3 : 2);
+    assert.ok(!txt.some((x) => /Nummer|bitte\.$/.test(x) && x !== 'Der Nächste, bitte.'), hier);
+    assert.equal(txt.filter((x) => x === 'Der Nächste, bitte.').length, t.kinder.length, hier);
+    if (SCHLANGE_SATZ[warten]) assert.ok(txt.includes(SCHLANGE_SATZ[warten]), `${hier}: ${txt.join(' | ')}`);
+    if (warten === 'stelle') assert.ok(txt.includes('Mia, an welcher Stelle stehst du in der Schlange?'), hier);
+    if (warten === 'werAn') assert.ok(txt.some((x) => /^Mia, wer steht an \p{L}+r Stelle\?$/u.test(x)), hier);
+    // Eule und Gast wählen ihre Sorte selbst.
+    assert.ok(txt.includes(`Ich nehme ${SORTEN[t.wahl.eule]}.`), hier);
+    if (gast) assert.ok(txt.includes(`Ich nehme ${SORTEN[t.wahl[gast]]}.`), hier);
     assert.equal(b.dinge.filter((d) => ['eis', 'kugel', 'serviette', 'zettel', 'tafel', 'sorte'].includes(d.art) && !t.kinder.includes(d.traeger)).length, 0, `${hier}: ${b.dinge.map((d) => d.art)}`);
     assert.equal(b.rufe('packe').filter((a) => a[1] === 'muell').length, gast ? 3 : 2);
     assert.equal(b.dinge.find((d) => d.art.startsWith('eiswagen')).ort, 'wagen:aus');
@@ -413,10 +427,9 @@ test('S2 läuft mit jeder Frage durch; am Ende ist alles Eis gegessen und der Wa
     assert.equal(b.wo[S], saat % 2 === 0 ? 'rechts' : 'links');
     assert.ok(t.gefragt <= FRAGEN_MAX, hier);
     for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
-    for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
-    if (warten === 'dran') assert.ok(txt.some((s) => /^Wir haben die \p{L}+\. Dran ist die \p{L}+\.$/u.test(s)), hier);
-    if (bestellen === 'waffel') assert.ok(txt.includes('Mia, reichen die Waffeln für alle?') && txt.some((s) => ['Jeder hat eine Waffel.', 'Eine Waffel bleibt übrig.', 'Eine Waffel fehlt noch.'].includes(s)), hier);
-    if (bestellen === 'verteilen' || bestellen === 'vorhersagen') assert.ok(txt.some((s) => /^Jetzt hat jeder (eine|zwei)\.$/.test(s)), hier);
+    for (const x of txt.filter((y) => y.includes('Mia'))) assert.match(x, /^Mia, .*\?$/u);
+    if (bestellen === 'waffel') assert.ok(txt.includes('Mia, reichen die Waffeln für alle?') && txt.some((x) => ['Jeder hat eine Waffel.', 'Eine Waffel bleibt übrig.', 'Eine Waffel fehlt noch.'].includes(x)), hier);
+    if (bestellen === 'verteilen' || bestellen === 'vorhersagen') assert.ok(txt.some((x) => /^Jetzt hat jeder (eine|zwei)\.$/.test(x)), hier);
     if (bestellen === 'stapel') assert.ok(txt.includes('Mia, welche Kugel kommt als nächste?'), hier);
   }
   besetze('baer');
@@ -425,12 +438,32 @@ test('S2 läuft mit jeder Frage durch; am Ende ist alles Eis gegessen und der Wa
   besetze('dino');
 });
 
+test('S2 Schlange: Am Anfang nur der Erste, der Zweite, der Letzte und wie viele vor uns; mit der Schätzung wird es schwerer', async () => {
+  const mit = (staerke) => ({ schaetzung: { bereiche: { zahl: { staerke } } } });
+  assert.deepEqual([4, 5, 5.5, 6, 6.5].map((x) => stufeFuer(mit(x))), [1, 1, 2, 3, 3]);
+  assert.equal(stufeFuer({ profil: { alter: 4 } }), 1);
+  assert.equal(stufeFuer({}), 1);
+  const erst = new Set(Object.values(SCHLANGE_SATZ).slice(0, 4)), spaeter = ['Mia, an welcher Stelle stehst du in der Schlange?', 'Mia, an welcher Stelle stehe ich?', 'Mia, wie viele stehen hinter uns?'];
+  for (let saat = 1; saat <= 12; saat += 1) {
+    const { t, txt } = await besuch('S2', { saat, kind: ['wievielte'], frage: { wievielte: ['Z11·Er', 'Z11·An', 'Z11·Pr'][saat % 3] }, antwort: zufaellig(saat), lage: { stufe: 1, bestellen: 'ohne' } });
+    assert.equal(t.fragen.length, 2);
+    assert.ok(t.fragen.every((f) => STUFEN[1].includes(f)), t.fragen.join());
+    assert.ok(txt.filter((x) => erst.has(x)).length >= 1, txt.join(' | '));
+    for (const x of spaeter) assert.ok(!txt.includes(x), x);
+    assert.ok(t.vorne.length >= 3 && t.vorne.length <= 4, `${saat}`);
+  }
+  // Die richtige Antwort auf „Wer ist der Erste?“ ist das Kind ganz vorn, und die Eule sagt, wer dort steht.
+  const x = await besuch('S2', { saat: 5, kind: ['wievielte'], antwort: (m, a, l) => (m === 'tippe' && l.t.reihe.includes(a[0][0]) ? l.t.reihe[0] : null), lage: { stufe: 1, fragen: ['erster'], bestellen: 'ohne' } });
+  assert.ok(x.txt.some((y) => /^An erster Stelle steht (der|die|das) \p{L}+\.$/u.test(y)), x.txt.join(' | '));
+  assert.ok(!x.txt.includes('Ich zähle von vorne.'));
+});
+
 test('S2 Unterschied: Der Spieler hat mehr Kugeln; gefragt wird, wie viele mehr; beim Machen haben am Ende beide gleich viele', async () => {
   const wort = ['eine', 'zwei', 'drei'];
   for (const mehrWie of MEHR) for (let saat = 1; saat <= 12; saat += 1) {
     const gast = saat % 4 ? ['baer', 'igel', 'maus', 'katze'][saat % 4] : null;
     const zieht = (m, a, l) => (m === 'ziehe' ? (saat % 3 === 0 && l.t.kugeln.every((x) => x === l.t.kugeln[0]) ? null : { ding: a[0][0], ziel: a[1][0], ort: null }) : zufaellig(saat)(m, a, l));
-    const x = await besuch('S2', { saat, kind: ['mehr'], gast, antwort: saat % 5 === 1 ? stumm : zieht, lage: { warten: 'ohne', mehrWie } });
+    const x = await besuch('S2', { saat, kind: ['mehr'], gast, antwort: saat % 5 === 1 ? stumm : zieht, lage: { fragen: [], mehrWie } });
     const hier = `${mehrWie} ${saat}`, t = x.t, txt = x.txt, wie = t.mehrWie;
     assert.equal(x.r.ende, 'fertig', hier);
     assert.equal(t.bestellen, 'mehr', hier);
@@ -459,7 +492,7 @@ test('S2 Muster: welche Kugel als nächste kommt, welche in die Lücke gehört, 
   const FRAGE = { weiter: 'M5·Er', luecke: 'M4·Ma', falsch: 'M4·Er' };
   for (const wie of MUSTER) for (let saat = 1; saat <= 16; saat += 1) {
     const recht = saat % 2 === 1, gast = saat % 3 ? 'hase' : null, hier = `${wie} ${saat}`;
-    const { t, txt } = await besuch('S2', { saat, gast, kind: ['muster'], frage: { muster: FRAGE[wie] }, lage: { warten: 'nummer' }, antwort: (m, a, lage) => {
+    const { t, txt } = await besuch('S2', { saat, gast, kind: ['muster'], frage: { muster: FRAGE[wie] }, antwort: (m, a, lage) => {
       const mu = lage.t.muster;
       if (!mu) return null;
       if (wie === 'luecke' && m === 'ziehe') return recht ? { ding: a[0][mu.soll[mu.stelle]], ziel: a[1][0] } : saat % 4 === 2 ? null : { ding: a[0].find((_, x) => x !== mu.soll[mu.stelle]), ziel: a[1][0] };
@@ -491,12 +524,12 @@ test('S2 Muster: welche Kugel als nächste kommt, welche in die Lücke gehört, 
 test('S2: Wer jedem zwei Kugeln gibt, verteilt gerecht; sonst verteilt der Verkäufer reihum', async () => {
   // Gerecht: reihum auf die Waffeln.
   let n = 0;
-  const gerecht = await besuch('S2', { saat: 3, kind: ['kugeln'], frage: { kugeln: 'Z12·Ma' }, lage: { warten: 'ohne', bestellen: 'verteilen' }, antwort: (m, a) => (m === 'ziehe' ? { ding: a[0][0], ziel: a[1][(n += 1) % a[1].length], ort: null } : null) });
+  const gerecht = await besuch('S2', { saat: 3, kind: ['kugeln'], frage: { kugeln: 'Z12·Ma' }, lage: { fragen: [], bestellen: 'verteilen' }, antwort: (m, a) => (m === 'ziehe' ? { ding: a[0][0], ziel: a[1][(n += 1) % a[1].length], ort: null } : null) });
   assert.deepEqual(gerecht.t.esser.length, 3);
   assert.equal(gerecht.txt.filter((s) => s === 'Eine für dich.').length, 0, 'der Verkäufer muss nicht nachhelfen');
   assert.ok(gerecht.txt.includes('Jetzt hat jeder zwei.'));
   // Alles auf eine Waffel: Der Verkäufer verteilt neu.
-  const schief = await besuch('S2', { saat: 3, kind: ['kugeln'], frage: { kugeln: 'Z12·Ma' }, lage: { warten: 'ohne', bestellen: 'verteilen' }, antwort: (m, a) => (m === 'ziehe' ? { ding: a[0][0], ziel: a[1][0], ort: null } : null) });
+  const schief = await besuch('S2', { saat: 3, kind: ['kugeln'], frage: { kugeln: 'Z12·Ma' }, lage: { fragen: [], bestellen: 'verteilen' }, antwort: (m, a) => (m === 'ziehe' ? { ding: a[0][0], ziel: a[1][0], ort: null } : null) });
   assert.equal(schief.txt.filter((s) => s === 'Eine für dich.').length, 3);
   assert.ok(schief.txt.includes('Jetzt hat jeder zwei.'));
 });

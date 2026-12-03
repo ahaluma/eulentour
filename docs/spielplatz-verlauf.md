@@ -113,14 +113,14 @@ Der Spieler tippt die Leiter an, die Figur klettert Sprosse für Sprosse. Oben t
 | Teil | Was geschieht | Mathe | Dauer etwa |
 | --- | --- | --- | --- |
 | 1 | Der Eiswagen kommt | nein | 15 s |
-| 2 | Nummer ziehen, warten | ja | 30 s |
+| 2 | Anstellen, warten | ja | 40 s |
 | 3 | Bestellen: Waffeln und Kugeln | ja | 40 s |
 | 4 | Auf der Bank essen | manchmal | 25 s |
 | 5 | Weitergehen | nein | 10 s |
 
 ### Teil 1: Der Eiswagen kommt
 
-Die Gruppe steht am Zaun. Der Verkäufer (der Bär mit Schürze) fährt mit dem Eisfahrrad von rechts herein, hält an und spannt den Schirm auf. Zwei oder drei Spielplatzkinder laufen sofort hin.
+Die Gruppe steht am Zaun. Der Verkäufer (der Bär mit Schürze) fährt mit dem Eisfahrrad von rechts herein, hält an und spannt den Schirm auf. Drei bis fünf Spielplatzkinder laufen sofort hin und stellen sich an.
 
 | Fassung | Wer | Satz |
 | --- | --- | --- |
@@ -129,30 +129,31 @@ Die Gruppe steht am Zaun. Der Verkäufer (der Bär mit Schürze) fährt mit dem 
 | | E | „Dann holen wir uns ein Eis.“ |
 | B | S | „Schaut, da kommt der Eiswagen.“ |
 | | G | „Ich möchte ein Eis.“ |
-| | E | „Wir gehen hin. Jeder zieht eine Nummer.“ |
+| | E | „Wir gehen hin und stellen uns an.“ |
 
-### Teil 2: Nummer ziehen und warten
+### Teil 2: Anstellen und warten
 
-Die Eule zieht einen Zettel von der Rolle und gibt ihn dem Spieler. Der Gast zieht seinen selbst. Auf der Tafel am Wagen steht die Nummer, die dran ist.
+Es gibt keine Nummern (N155). Vor dem Wagen steht schon eine Schlange Spielplatzkinder. Die Eule: „Die Schlange ist aber lang. Wir stellen uns hinten an.“ Eule und Spieler stellen sich direkt hintereinander, mal die Eule vorn, mal der Spieler; der Gast steht vor oder hinter den beiden. Dann kommen hinter uns noch welche. Die ganze Schlange hat 6 bis 9 Plätze.
 
-| Fassung | Wer | Satz | Antwort |
-| --- | --- | --- | --- |
-| Welche Nummer | E | (hält den Zettel hoch) „[Spielername], welche Nummer haben wir?“ | Zahlenkarten. Sonst liest die Eule: „Das ist die Vier.“ |
-| Sind wir dran | V | „Die Drei, bitte.“ G „Das sind wir.“ E „[Spielername], sind wir dran?“ | Daumen. Die Eule hält den Zettel neben die Tafel: „Wir haben die Vier. Dran ist die Drei.“ |
-| Der Wievielte | E | „[Spielername], der Wievielte bist du in der Reihe?“ | Zahlenkarten, die Wartenden lassen sich antippen |
-| ohne Frage | V | „Die Vier, bitte.“ S „Das sind wir.“ | |
+Gefragt wird, solange alle stehen, und noch einmal, nachdem der Erste sein Eis hat. Welche Fragen kommen, richtet sich nach der Stufe aus der Schätzung im Bereich Zahl:
 
-Vor der Gruppe wird ein Spielplatzkind bedient und geht mit seinem Eis zur Bank.
+| Stufe | Fragen | Antwort |
+| --- | --- | --- |
+| 1 (Anfang) | „[Spielername], wer ist der Erste in der Schlange?“, „… der Zweite …“, „… der Letzte …“, „[Spielername], wie viele stehen vor uns?“ | Figur antippen; Zahlenkarten. Sonst zählt die Eule von vorne: „An zweiter Stelle steht das Eichhörnchen.“ |
+| 2 | dazu: „An welcher Stelle stehst du in der Schlange?“, „An welcher Stelle stehe ich?“, „Wer steht an dritter Stelle?“, „Wie viele stehen hinter uns?“ | wie oben |
+| 3 | dazu: „An welcher Stelle stehst du jetzt?“ (nachdem einer bedient ist), der Gast nennt seine Stelle: „Stimmt das?“ | wie oben; Daumen |
+
+Der Verkäufer ruft jedes Mal „Der Nächste, bitte.“, das Kind vorn bekommt sein Eis und geht, alle rücken vor. Wenn wir vorn sind, sagt der Spieler: „Jetzt sind wir dran.“ Wer hinter uns stand, bekommt sein Eis, während wir zur Bank gehen.
 
 ### Teil 3: Bestellen
 
-Der Verkäufer begrüßt die Gruppe: „Guten Tag. Was darf es sein?“ Die Eule: „Ein Eis für jeden, bitte.“
+Der Verkäufer begrüßt die Gruppe: „Guten Tag. Was darf es sein?“ Die Eule: „Jeder sucht sich seine Sorte aus.“ Der Reihe nach, wie sie anstehen, wählt jeder selbst: Der Spieler tippt seine Sorte an, Eule und Gast sagen ihre („Ich nehme Vanille.“).
 
 | Schritt | Wer | Satz | Antwort |
 | --- | --- | --- | --- |
-| Sorte (frei) | V | „[Spielername], welche Sorte möchtest du?“ | Der Spieler tippt eine Sorte in der Theke an: Erdbeere, Vanille, Schokolade. Kein Richtig und Falsch |
+| Sorte (frei) | V | „[Spielername], welche Sorte möchtest du?“ | Der Spieler tippt eine Sorte in der Theke an: Erdbeere, Vanille, Schokolade. Kein Richtig und Falsch. Jede Waffel bekommt die Sorte ihres Essers |
 | Waffeln | V | (stellt Waffeln in den Halter) E „[Spielername], reichen die Waffeln für alle?“ | Daumen. Dann nimmt jeder eine: Es bleibt eine übrig, oder einer steht ohne da, und der Verkäufer holt noch eine |
-| Kugeln verteilen | V | „Ich habe noch sechs Kugeln Erdbeere.“ E „[Spielername], gibst du jedem gleich viele?“ | Der Spieler zieht die Kugeln einzeln auf die Waffeln. Sonst verteilt der Verkäufer reihum: „Eine für dich. Eine für dich.“ |
+| Kugeln verteilen | V | „Ich habe noch sechs Kugeln übrig.“ E „[Spielername], gibst du jedem gleich viele?“ | Der Spieler zieht die Kugeln einzeln auf die Waffeln. Sonst verteilt der Verkäufer reihum: „Eine für dich. Eine für dich.“ |
 | Kugeln vorhersagen | V | „Sechs Kugeln für drei.“ E „[Spielername], wie viele bekommt jeder?“ | Zahlenkarten. Dann verteilt der Verkäufer reihum, und alle sehen es |
 | Die Theke | In der Theke liegen die Kugeln im Muster: rosa, weiß, rosa, weiß. Eine fehlt, der Verkäufer füllt nach | V: „Welche kommt jetzt?“ E „[Spielername], welche Kugel kommt als nächste?“ | Der Spieler tippt eine Sorte an. Sonst spricht die Eule das Muster mit |
 
