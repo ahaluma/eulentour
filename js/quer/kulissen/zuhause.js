@@ -8,6 +8,7 @@ import { MASSSTAB } from '../figuren.js';
 import { SPIELER } from '../../besetzung.js';
 import { GLAS } from '../hausdinge.js';
 import { Q, BREITE, ausschnitte, kopfHoehe } from './kreuzung.js';
+import { hinten as zimmerHinten, vorn as zimmerVorn } from './kinderzimmer.js';
 
 export { ausschnitte };
 const WAND = 3.7;
@@ -22,11 +23,21 @@ export const KUECHE = { kuehl: 1.6, ofen: 3.8, becken: 6.2, schrank: 8.6, schran
 export const SAFT = { x: [8.2, 9.0, 11.4], boden: 7.4, giess: 4.9 };
 export const BACKEN = { karton: [[6.3, 6.15], [9.7, 6.15]], ab: 5.0, schritt: 0.55, rezept: [3.6, 6.2], schuessel: [13.2, 6.35], form: [15.9, 6.4] };
 
-// Das Kinderzimmer: hinten Bett, Regal und Fenster, rechts die Tür zur Küche. Die Gruppe steht bei STEH;
+// Das Kinderzimmer (Einrichtung in kinderzimmer.js): hinten Hochbett, Regal und Fenster, rechts die Tür zur Küche. Die Gruppe steht bei STEH;
 // vorn liegt der Teppich mit den Spielsachen. VERSTECKE: wo sich jemand verstecken kann, mit dem Lagewort.
 export const ZIMMER = { steh: [12.6, 13.8, 14.9], boden: 4.55, kisten: [4.0, 6.6, 9.2], regal: 7.2, buchSchritt: 0.7, loch: [12.1, 13.0, 13.9] };
-export const VERSTECKE = [{ wo: 'hinter dem Vorhang', x: 16.3, y: 4.3 }, { wo: 'in der Kiste', x: 18.3, y: 5.75 }, { wo: 'hinter dem Zelt', x: 11.0, y: 4.25 }, { wo: 'hinter dem Bett', x: 3.4, y: 3.75 }];
-export const BALL = { auf: [4.9, 2.75], unter: [3.4, 4.0], neben: [6.5, 4.25] }, TEDDY = { zwischen: [2.3, 2.6], neben: [4.3, 2.65], vor: [2.3, 3.2] };
+export const VERSTECKE = [{ wo: 'hinter dem Vorhang', x: 16.3, y: 4.3 }, { wo: 'in der Kiste', x: 18.3, y: 5.75 }, { wo: 'hinter dem Zelt', x: 11.0, y: 4.25 }, { wo: 'unter dem Hochbett', x: 1.85, y: 3.9 }];
+// Ball und Teddy: auf, unter und neben dem Hochbett; zwischen, neben und vor den Kissen oben auf dem Bett.
+// Die Bildkarten liegen zu zweit auf dem Teppich, die Bilder darauf in festen Plätzen: vier im Quadrat oder sechs
+// (fünf im Kreis und eines in der Mitte). Die Dose steht unten im Regal.
+export const KARTEN = { x: [7.7, 11.3], y: 5.9, r: 70 / 60, dose: [9.85, 3.5] };
+export function bildPlatz(n, j) {
+  if (n <= 4) return [[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]][j];
+  if (j === 0) return [0, 0];
+  const w = (Math.PI * 2 / (n - 1)) * (j - 1) - Math.PI / 2;
+  return [Math.cos(w) * 0.72, Math.sin(w) * 0.72];
+}
+export const BALL = { auf: [3.65, 1.58], unter: [3.35, 4.0], neben: [6.4, 4.25] }, TEDDY = { zwischen: [2.42, 1.5], neben: [1.15, 1.5], vor: [2.42, 2.0] };
 
 // Die Anordnung. gast und besuch: die Figuren auf den Plätzen 2 bis 4. form: 'kueche' oder 'zimmer'.
 export function anordnung(gast = null, besuch = [], form = 'kueche') {
@@ -93,6 +104,7 @@ export function ort(o, b) {
 // Im Kinderzimmer:
 //   'steh:1'  wo die Gruppe steht   'zeug:4'  ein Spielzeug auf dem Teppich   'box:1'  eine Kiste
 //   'klotz:2'  ein Klotz   'formenbox', 'loch:1'   'buch:3'  ein Buch am Boden   'regal:3'  sein Platz im Regal
+//   'karte:1'  eine Bildkarte   'bild:1:6:2'  Karte 1 mit sechs Bildern, Platz 2   'dose'  die Kartendose im Regal
 //   'ball', 'ball:unter', 'teddy', 'teddy:zwischen'   'versteck:2'  zum Antippen   'in:2'  wer dort steckt   'bei:2'  wer dort nachschaut
 function zimmerOrt(o) {
   const Z = ZIMMER, [a, x] = String(o).split(':'), i = Number(x);
@@ -106,6 +118,9 @@ function zimmerOrt(o) {
   if (a === 'regal') return feld(Z.regal + i * Z.buchSchritt, 2.6, 0.32, 0.6);
   if (a === 'ball') return x ? feld(...BALL[x], 0.6, 0.5) : feld(16.0, 5.5, 0.5, 0.5);
   if (a === 'teddy') return x ? feld(...TEDDY[x], 0.6, 0.55) : feld(16.3, 6.6, 0.5, 0.55);
+  if (a === 'karte') return feld(KARTEN.x[i], KARTEN.y, KARTEN.r, KARTEN.r);
+  if (a === 'bild') { const [, c, n, j] = String(o).split(':').map(Number), [dx, dy] = bildPlatz(n, j); return feld(KARTEN.x[c] + dx, KARTEN.y + dy, 0.4, 0.4); }
+  if (a === 'dose') return feld(...KARTEN.dose, 0.4, 0.35);
   if (a === 'versteck') { const v = VERSTECKE[i]; return feld(v.x, v.y - 1.3, 0.75, 1.5); }
   if (a === 'in') return feld(VERSTECKE[i].x, VERSTECKE[i].y, 0.6, 0.3);
   // Wer sucht, steht neben dem Versteck und schaut nach.
@@ -147,37 +162,6 @@ function tisch() {
   <path d="M${18.25 * Q} ${6.55 * Q} H${19.15 * Q} L${19.05 * Q} ${7.5 * Q} H${18.35 * Q}Z" fill="#6f7f8c" stroke="#4c5a66" stroke-width="3" stroke-linejoin="round"/><rect x="${18.2 * Q}" y="${6.55 * Q - 8}" width="${1.0 * Q}" height="10" rx="5" fill="#4c5a66"/>`;
 }
 
-// Die Deko im Kinderzimmer gibt es zweimal: für Mädchen eine Prinzessin und ein Einhorn als Bilder über dem Bett,
-// ein Schweinchen und eine Babypuppe im Regal; für Jungen eine Rakete und ein Segelschiff, ein Auto und eine Lok.
-// Beide liegen im Bild, css/quer.css blendet je nach data-zimmer am Rahmen eine aus. Alles eigene Figuren.
-function deko() {
-  const rahmen = (x, y, b, h, f) => `<rect x="${x * Q - b / 2}" y="${y * Q - h / 2}" width="${b}" height="${h}" rx="6" fill="${f}" stroke="#fff" stroke-width="7"/><rect x="${x * Q - b / 2 - 4}" y="${y * Q - h / 2 - 4}" width="${b + 8}" height="${h + 8}" rx="8" fill="none" stroke="#d9c7a4" stroke-width="2"/>`;
-  const prinzessin = `<g transform="translate(${2.3 * Q} ${1.2 * Q})"><path d="M-24 44 Q-20 4 0 0 Q20 4 24 44Z" fill="#f2a03a" stroke="#c47a1e" stroke-width="2.5" stroke-linejoin="round"/><path d="M-21 30 Q0 22 21 30" fill="none" stroke="#fde9a8" stroke-width="3"/>
-    <path d="M-16 -8 Q-22 -30 0 -32 Q22 -30 16 -8 Q14 6 8 8 H-8 Q-14 6 -16 -8Z" fill="#4a2c1a"/><circle cx="0" cy="-14" r="12" fill="#c98d62"/><path d="M-12 -18 Q0 -30 12 -18 Q4 -22 -12 -18Z" fill="#4a2c1a"/>
-    <circle cx="-4" cy="-14" r="1.6" fill="#2b1a10"/><circle cx="4" cy="-14" r="1.6" fill="#2b1a10"/><path d="M-4 -8 Q0 -5 4 -8" fill="none" stroke="#2b1a10" stroke-width="1.6" stroke-linecap="round"/>
-    <path d="M-10 -27 L-10 -38 L-5 -32 L0 -40 L5 -32 L10 -38 L10 -27Z" fill="#f2c230" stroke="#a9843c" stroke-width="1.5" stroke-linejoin="round"/><path d="M-9 4 Q0 12 9 4 L7 12 H-7Z" fill="#6fae4a"/></g>`;
-  const einhorn = `<g transform="translate(${4.5 * Q} ${1.25 * Q})"><path d="M-30 30 Q0 -6 30 30" fill="none" stroke="#f7a8c4" stroke-width="5"/><path d="M-24 30 Q0 2 24 30" fill="none" stroke="#fbe08a" stroke-width="5"/>
-    <path d="M-20 8 Q-22 -4 -8 -4 H8 Q14 -4 16 -14 L22 -24 Q32 -22 32 -10 Q32 -2 24 -2 Q22 10 16 12 V30 H10 V14 H-10 V30 H-16 V14 Q-20 12 -20 8Z" fill="#fff" stroke="#c9b8d8" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M22 -24 L27 -42 L29 -23Z" fill="#f2c230" stroke="#a9843c" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 -14 Q6 -18 8 -4 Q12 -8 16 -14Z M-20 6 Q-32 4 -30 20 Q-24 12 -20 12Z" fill="#b48be0"/><circle cx="25" cy="-13" r="1.8" fill="#2b1a10"/></g>`;
-  const schwein = `<g transform="translate(${7.5 * Q} ${1.55 * Q - 20})"><ellipse cx="0" cy="6" rx="19" ry="14" fill="#f4a6b8" stroke="#c97489" stroke-width="2.5"/><path d="M-14 -6 L-18 -16 L-6 -10Z M14 -6 L18 -16 L6 -10Z" fill="#f4a6b8" stroke="#c97489" stroke-width="2.5" stroke-linejoin="round"/>
-    <ellipse cx="0" cy="8" rx="8" ry="6" fill="#f9c5d1" stroke="#c97489" stroke-width="2"/><circle cx="-3" cy="8" r="1.6" fill="#c97489"/><circle cx="3" cy="8" r="1.6" fill="#c97489"/><circle cx="-7" cy="-1" r="1.8" fill="#2b1a10"/><circle cx="7" cy="-1" r="1.8" fill="#2b1a10"/></g>`;
-  const puppe = `<g transform="translate(${9.4 * Q} ${1.55 * Q - 24})"><path d="M-13 24 Q-15 2 0 2 Q15 2 13 24Z" fill="#bfe3d0" stroke="#7fb89b" stroke-width="2.5" stroke-linejoin="round"/><circle cx="0" cy="-8" r="12" fill="#f3d2b3" stroke="#c9a27c" stroke-width="2"/>
-    <path d="M-12 -10 Q-12 -22 0 -22 Q12 -22 12 -10 Q6 -16 0 -16 Q-6 -16 -12 -10Z" fill="#fff" stroke="#c9c2b4" stroke-width="2" stroke-linejoin="round"/><circle cx="-4" cy="-7" r="1.6" fill="#2b1a10"/><circle cx="4" cy="-7" r="1.6" fill="#2b1a10"/><circle cx="0" cy="-2" r="2.6" fill="#f2c230" stroke="#a9843c" stroke-width="1.2"/></g>`;
-  const rakete = `<g transform="translate(${2.3 * Q} ${1.25 * Q})"><circle cx="-26" cy="-38" r="2" fill="#fff"/><circle cx="24" cy="-20" r="2.4" fill="#fff"/><circle cx="-22" cy="30" r="1.8" fill="#fff"/><circle cx="26" cy="36" r="1.6" fill="#fff"/>
-    <path d="M-6 30 Q0 50 6 30Z" fill="#f2a03a"/><path d="M-12 14 L-22 32 L-10 28Z M12 14 L22 32 L10 28Z" fill="#e2574c" stroke="#a8352c" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M0 -40 Q16 -22 12 28 H-12 Q-16 -22 0 -40Z" fill="#fff" stroke="#8e9ba8" stroke-width="2.5" stroke-linejoin="round"/><path d="M0 -40 Q9 -30 10 -22 H-10 Q-9 -30 0 -40Z" fill="#e2574c"/>
-    <circle cx="0" cy="-4" r="7" fill="#9fd3f0" stroke="#5f8fc0" stroke-width="2.5"/></g>`;
-  const schiff = `<g transform="translate(${4.5 * Q} ${1.25 * Q})"><path d="M-38 24 Q-28 18 -19 24 Q-10 30 0 24 Q10 18 19 24 Q28 30 38 24" fill="none" stroke="#5f9fd0" stroke-width="4" stroke-linecap="round"/>
-    <path d="M-28 10 H28 L20 24 H-20Z" fill="#b98a5a" stroke="#8a6248" stroke-width="2.5" stroke-linejoin="round"/><path d="M0 10 V-36" stroke="#8a6248" stroke-width="3"/>
-    <path d="M3 -32 L26 6 H3Z" fill="#fff" stroke="#8e9ba8" stroke-width="2" stroke-linejoin="round"/><path d="M-3 -24 L-22 6 H-3Z" fill="#fff" stroke="#8e9ba8" stroke-width="2" stroke-linejoin="round"/><path d="M0 -36 L12 -32 L0 -28Z" fill="#e2574c"/></g>`;
-  const auto = `<g transform="translate(${7.5 * Q} ${1.55 * Q - 14})"><path d="M-22 6 V-4 Q-22 -8 -16 -8 L-10 -18 H8 L16 -8 Q22 -8 22 -4 V6Z" fill="#e2574c" stroke="#a8352c" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M-7 -15 H-1 V-8 H-12Z M2 -15 H7 L12 -8 H2Z" fill="#bfe6f5"/><circle cx="-12" cy="7" r="6" fill="#3a4148"/><circle cx="12" cy="7" r="6" fill="#3a4148"/><circle cx="-12" cy="7" r="2.2" fill="#cfd8de"/><circle cx="12" cy="7" r="2.2" fill="#cfd8de"/></g>`;
-  const lok = `<g transform="translate(${9.4 * Q} ${1.55 * Q - 16})"><rect x="-20" y="-6" width="26" height="16" rx="3" fill="#4f8fd0" stroke="#2f6aa8" stroke-width="2.5"/><rect x="4" y="-20" width="16" height="30" rx="3" fill="#4f8fd0" stroke="#2f6aa8" stroke-width="2.5"/>
-    <rect x="8" y="-15" width="8" height="8" rx="2" fill="#bfe6f5"/><rect x="-16" y="-16" width="7" height="10" fill="#3a4148"/><circle cx="-12" cy="12" r="5" fill="#f2c230" stroke="#a9843c" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="#f2c230" stroke="#a9843c" stroke-width="2"/></g>`;
-  return `<g class="deko-maedchen">${rahmen(2.3, 1.25, 84, 112, '#dff1e4')}${prinzessin}${rahmen(4.5, 1.25, 92, 92, '#e6ecfb')}${einhorn}${schwein}${puppe}</g>
-  <g class="deko-junge">${rahmen(2.3, 1.25, 84, 112, '#2f4a6b')}${rakete}${rahmen(4.5, 1.25, 92, 92, '#e3f1fb')}${schiff}${auto}${lok}</g>`;
-}
-
 function zimmerwand() {
   const K = KUECHE, w = WAND * Q;
   let dielen = '', borde = '';
@@ -185,22 +169,21 @@ function zimmerwand() {
   for (const y of [1.55, 2.6]) borde += `M${6.85 * Q} ${y * Q} H${10.35 * Q} `;
   return `<rect class="zimmer-wand" x="-6000" y="-2000" width="12000" height="${2000 + w}" fill="#e6f1ea"/><rect x="-6000" y="${w}" width="12000" height="3000" fill="#dcb98a"/>
   <path d="${dielen}" stroke="#c9a474" stroke-width="2"/><path class="zimmer-leiste" d="M-6000 ${w} H6000" stroke="#c3d6c9" stroke-width="10"/>
-  ${kasten(6.8, 0.8, 10.4, WAND + 0.15, '#f1dcb6')}<path d="${borde}" stroke="${holzRand}" stroke-width="6"/>${deko()}
+  ${kasten(6.8, 0.8, 10.4, WAND + 0.15, '#f1dcb6')}<path d="${borde}" stroke="${holzRand}" stroke-width="6"/>
   <rect x="${12.7 * Q}" y="${0.6 * Q}" width="${2.6 * Q}" height="${1.7 * Q}" rx="6" fill="#bfe6f5" stroke="#fff" stroke-width="8"/><path d="M${14.0 * Q} ${0.6 * Q} v${1.7 * Q} M${12.7 * Q} ${1.45 * Q} h${2.6 * Q}" stroke="#fff" stroke-width="5"/>
   <path d="M${12.4 * Q} ${0.42 * Q} H${17.0 * Q}" stroke="${holzRand}" stroke-width="7" stroke-linecap="round"/>
   <rect x="${(K.tuer - 1.0) * Q}" y="${WAND * Q - 206}" width="${2.0 * Q}" height="206" rx="6" fill="${holzRand}"/>
   <ellipse cx="${9.8 * Q}" cy="${6.3 * Q}" rx="${7.6 * Q}" ry="${1.45 * Q}" fill="#b7d3e8" stroke="#8fb4d0" stroke-width="6"/><ellipse cx="${9.8 * Q}" cy="${6.3 * Q}" rx="${6.7 * Q}" ry="${1.1 * Q}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 12" opacity=".7"/>
-`;
+  ${zimmerHinten()}`;
 }
 
-// Was im Kinderzimmer vor den Figuren liegt: das Bett, der Vorhang und die große Kiste. Dahinter kann man sich verstecken.
+// Was im Kinderzimmer vor den Figuren liegt: das Hochbett mit dem Vorhang darunter, der Vorhang am Fenster, das Zelt
+// und die große Kiste. Dahinter kann man sich verstecken.
 function zimmervorn() {
   const v = VERSTECKE, vx = v[0].x * Q, kx = v[1].x * Q, ky = 6.3 * Q;
   let falten = '';
   for (let j = 1; j < 4; j += 1) falten += `M${vx - 34 + j * 17} ${0.5 * Q} V${4.02 * Q} `;
-  return `<rect x="${0.75 * Q}" y="${1.8 * Q}" width="16" height="${2.5 * Q}" rx="6" fill="${holz}" stroke="${holzRand}" stroke-width="3"/><rect x="${5.9 * Q}" y="${2.75 * Q}" width="14" height="${1.55 * Q}" rx="6" fill="${holz}" stroke="${holzRand}" stroke-width="3"/>
-  <rect x="${0.95 * Q}" y="${2.95 * Q}" width="${5.0 * Q}" height="${0.62 * Q}" rx="10" fill="#8fb8e0" stroke="#5f8fc0" stroke-width="3"/><path d="M${3.9 * Q} ${2.95 * Q} v${0.62 * Q}" stroke="#5f8fc0" stroke-width="3"/>
-  <rect x="${1.25 * Q}" y="${2.52 * Q}" width="${0.95 * Q}" height="${0.48 * Q}" rx="12" fill="#fff" stroke="#c9c2b4" stroke-width="3"/><rect x="${2.6 * Q}" y="${2.52 * Q}" width="${0.95 * Q}" height="${0.48 * Q}" rx="12" fill="#fff" stroke="#c9c2b4" stroke-width="3"/>
+  return `${zimmerVorn()}
   <rect class="zimmer-vorhang" x="${vx - 36}" y="${0.5 * Q}" width="72" height="${3.52 * Q}" rx="6" fill="#f2b6a0" stroke="#d98a70" stroke-width="3"/><path class="zimmer-falten" d="${falten}" stroke="#d98a70" stroke-width="2" opacity=".7"/>
   <g transform="translate(${v[2].x * Q} ${4.62 * Q})"><path d="M-8 -168 L6 -150 M8 -168 L-6 -150" stroke="${holzRand}" stroke-width="5" stroke-linecap="round"/><path d="M0 -156 L50 0 H-50Z" fill="#f6d77a" stroke="#c9a23a" stroke-width="4" stroke-linejoin="round"/><path d="M0 -156 L-26 -76 M0 -156 L26 -76" stroke="#c9a23a" stroke-width="2" opacity=".6"/><path d="M-35 -44 H35 M-43 -22 H43" stroke="#e8794a" stroke-width="5" opacity=".8"/><path d="M0 -70 L20 0 H-20Z" fill="#8a5a2c"/></g>
   <rect x="${kx - 50}" y="${ky - 44}" width="100" height="72" rx="8" fill="#c98548" stroke="#7d4a22" stroke-width="4"/><path d="M${kx - 50} ${ky - 22} h100" stroke="#7d4a22" stroke-width="3"/><rect x="${kx - 9}" y="${ky - 28}" width="18" height="14" rx="3" fill="#f2c230" stroke="#a9843c" stroke-width="2"/>`;
@@ -213,7 +196,7 @@ export function male(L) {
 
 // Beim Sortieren kommt der Bereich nah heran, damit das Ziehen leichter fällt. x: die Mitte in Feldern,
 // oben: die obere Kante, f: wie stark vergrößert wird. Die Leiste unten bleibt frei.
-export const NAH = { kisten: { x: 6.4, oben: 9, f: 1.7 }, box: { x: 12.8, oben: 9, f: 2.1 }, buecher: { x: 8.5, oben: 1.4, f: 1.8 }, saft: { x: 9.4, oben: 9, f: 1.25 } };
+export const NAH = { kisten: { x: 6.4, oben: 9, f: 1.7 }, box: { x: 12.8, oben: 9, f: 2.1 }, buecher: { x: 8.5, oben: 1.4, f: 1.8 }, saft: { x: 9.4, oben: 9, f: 1.25 }, karten: { x: 9.5, oben: 9, f: 1.45 } };
 export function zimmerAusschnitte(breite, hoehe) {
   const a = ausschnitte(breite, hoehe), [x0, y0, b, h] = a.nah, zwischen = (v, min, max) => Math.max(min, Math.min(max, v));
   for (const [name, n] of Object.entries(NAH)) {

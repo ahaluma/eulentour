@@ -59,11 +59,32 @@ const glas = (i) => {
   return `<ellipse cx="0" cy="${u}" rx="${b / 2 + 4}" ry="5" fill="#0002"/>${saft}<path d="M${-b / 2} ${-u} V${u - 6} Q${-b / 2} ${u} ${-b / 2 + 6} ${u} H${b / 2 - 6} Q${b / 2} ${u} ${b / 2} ${u - 6} V${-u}" fill="#dff1fb44" stroke="#4f86b3" stroke-width="4" stroke-linejoin="round"/>${striche}`;
 };
 
+// Die Bildkarten aus der Dose im Kinderzimmer: runde Karten, auf jeder ein paar Bilder; genau eines ist auf
+// beiden Karten. BILDCHEN nennt die Bilder mit Artikel, so wie die Eule sie sagt.
+export const BILDCHEN = ['Der Ball', 'Der Teddy', 'Das Auto', 'Der Stern', 'Die Krone', 'Das Herz', 'Die Sonne', 'Der Apfel', 'Der Fisch', 'Die Blume', 'Der Mond', 'Die Ente'];
+const sternform = (r, f, rand) => { let d = ''; for (let j = 0; j < 10; j += 1) { const w = (Math.PI / 5) * j - Math.PI / 2, q = j % 2 ? r * 0.45 : r; d += `${j ? 'L' : 'M'}${(Math.cos(w) * q).toFixed(1)} ${(Math.sin(w) * q).toFixed(1)} `; } return `<path d="${d}Z" fill="${f}" stroke="${rand}" stroke-width="2.5" stroke-linejoin="round"/>`; };
+const bildchen = (i) => [
+  ballBild('#e23b36', 16),
+  tierchen('#b98a5a'),
+  auto('#3d8bd3'),
+  sternform(20, '#f2c230', '#a9843c'),
+  '<path d="M-20 12 V-10 L-10 0 L0 -16 L10 0 L20 -10 V12Z" fill="#f2c230" stroke="#a9843c" stroke-width="2.5" stroke-linejoin="round"/><circle cx="0" cy="3" r="4" fill="#e05a8a"/>',
+  '<path d="M0 16 L-17 -1 Q-24 -10 -16 -17 Q-7 -22 0 -11 Q7 -22 16 -17 Q24 -10 17 -1Z" fill="#e2574c" stroke="#a8352c" stroke-width="2.5" stroke-linejoin="round"/>',
+  `<g stroke="#e8a21a" stroke-width="4" stroke-linecap="round">${[0, 1, 2, 3, 4, 5, 6, 7].map((j) => { const w = (Math.PI / 4) * j; return `<path d="M${(Math.cos(w) * 15).toFixed(1)} ${(Math.sin(w) * 15).toFixed(1)} L${(Math.cos(w) * 21).toFixed(1)} ${(Math.sin(w) * 21).toFixed(1)}"/>`; }).join('')}</g><circle r="11" fill="#f9d24a" stroke="#e8a21a" stroke-width="2.5"/>`,
+  '<path d="M0 -8 Q-16 -16 -16 2 Q-14 18 0 16 Q14 18 16 2 Q16 -16 0 -8Z" fill="#7cc243" stroke="#4f8a26" stroke-width="2.5"/><path d="M0 -8 V-18" stroke="#8a5a2c" stroke-width="3" stroke-linecap="round"/><path d="M1 -14 Q10 -22 14 -14 Q6 -10 1 -14Z" fill="#4f8a26"/>',
+  '<path d="M-18 0 Q-4 -16 12 0 Q-4 16 -18 0Z M10 0 L22 -10 V10Z" fill="#f2a03a" stroke="#c47a1e" stroke-width="2.5" stroke-linejoin="round"/><circle cx="-8" cy="-2" r="2.4" fill="#2b1a10"/>',
+  `${[0, 1, 2, 3, 4].map((j) => { const w = (Math.PI * 2 / 5) * j - Math.PI / 2; return `<circle cx="${(Math.cos(w) * 10).toFixed(1)}" cy="${(Math.sin(w) * 10).toFixed(1)}" r="8" fill="#f4a6c0" stroke="#c97489" stroke-width="2"/>`; }).join('')}<circle r="6" fill="#f2c230" stroke="#a9843c" stroke-width="2"/>`,
+  '<path d="M4 -20 A20 20 0 1 0 18 10 A15 15 0 1 1 4 -20Z" fill="#f6d77a" stroke="#c9a23a" stroke-width="2.5" stroke-linejoin="round"/>',
+  '<path d="M-18 4 Q-18 16 0 16 Q16 16 18 2 Q10 6 4 2 Q8 -4 6 -10 Q4 -20 -6 -18 Q-14 -16 -12 -6 Q-10 0 -18 4Z" fill="#f9d24a" stroke="#c9a23a" stroke-width="2.5" stroke-linejoin="round"/><path d="M-12 -10 L-22 -8 L-12 -5Z" fill="#f2a03a" stroke="#c47a1e" stroke-width="1.5" stroke-linejoin="round"/><circle cx="-6" cy="-11" r="2" fill="#2b1a10"/>',
+][i % BILDCHEN.length];
+const bildkarte = '<ellipse cx="0" cy="66" rx="60" ry="8" fill="#0002"/><circle r="70" fill="#fffdf6" stroke="#8cc152" stroke-width="6"/><circle r="62" fill="none" stroke="#e3efd2" stroke-width="2"/>';
+
 export const BILD = {
   glas: (i = 0) => glas(i),
   spielzeug: (i = 0) => spielzeug(i), spielkiste: (i = 0) => spielkiste(i), klotz: (i = 0) => klotz(i), formenbox, buch: (i = 0) => buch(i),
   spielball: () => ballBild('#f25f5c', 24),
   teddy: () => `<g transform="scale(1.6)">${tierchen('#b98a5a')}</g>`,
+  bildkarte: () => bildkarte, bildchen: (i = 0) => bildchen(i),
   ei: () => ei,
   eischale: () => '<path d="M-10 4 L-6 -3 L-2 3 L2 -4 L6 3 L10 -2 Q10 12 0 12 Q-10 12 -10 4Z" fill="#fbf1dc" stroke="#c9a877" stroke-width="2.5" stroke-linejoin="round"/>',
   // Der Eierkarton mit zwei Reihen zu fünf Plätzen. Die Eier liegen als eigene Dinge darin.
@@ -95,7 +116,7 @@ export const BILD = {
 
 // Halbe Breite und Höhe, für Ringe und Tippflächen.
 export const MASS = {
-  spielzeug: [26, 22], spielkiste: [54, 34], klotz: [22, 22], formenbox: [92, 38], buch: [16, 50], spielball: [28, 28], teddy: [30, 34],
+  spielzeug: [26, 22], spielkiste: [54, 34], klotz: [22, 22], formenbox: [92, 38], buch: [16, 50], spielball: [28, 28], teddy: [30, 34], bildkarte: [70, 70], bildchen: [24, 24],
   ei: [15, 17], eischale: [14, 12], eikarton: [92, 44], rezept: [42, 54], schuessel: [54, 30], backform: [56, 34], kuchenstueck: [20, 16], topf: [58, 40],
   glas: [44, 60], tellervoll: [50, 19], mundtuch: [18, 18], stuhl: [36, 48], tuer: [54, 100], strahl: [14, 26], ofenlicht: [42, 26],
 };

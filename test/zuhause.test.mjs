@@ -283,7 +283,7 @@ test('H1: Wer jedem zwei Stücke gibt, verteilt gerecht; wer die Löffel links h
 
 // ---------- H2 Kinderzimmer aufräumen
 
-test('Kinderzimmer: Alles liegt im Bild; die Verstecke liegen hinter Vorhang, Kiste, Zelt und Bett', () => {
+test('Kinderzimmer: Alles liegt im Bild; die Verstecke liegen hinter Vorhang und Zelt, in der Kiste und unter dem Hochbett', () => {
   const k = zimmerstelle('hase'), b = { L: k.LAYOUT };
   const drin = (o) => { const p = ort(o, b); assert.ok(p, o); assert.ok(p.x - p.rx >= 0 && p.x + p.rx <= BREITE * Q && p.y + p.ry <= (HOEHE - LEISTE) * Q + 1 && p.y - p.ry >= 0, `${o}: ${JSON.stringify(p)}`); return p; };
   for (let i = 0; i < 9; i += 1) drin(`zeug:${i}`);
@@ -321,6 +321,9 @@ test('H2 läuft mit jeder Frage durch; am Ende ist der Boden frei, die Bücher s
     assert.equal(da(b, 'teddy')[0].ort, 'teddy:zwischen', hier);
     assert.ok(txt.includes('Jetzt ist der Boden frei.') && txt.includes('Vom kleinsten zum größten.'), hier);
     assert.ok(t.gefragt <= FRAGEN_MAX + 2, `${hier}: ${t.gefragt}`);
+    // Gleiches Bild finden: ohne Gast immer; danach sind alle Karten wieder in der Dose.
+    if (!gast) assert.ok(t.karten && txt.includes('Ein Bild ist auf beiden Karten.'), hier);
+    if (t.karten) assert.equal(da(b, 'bildkarte').length + da(b, 'bildchen').length, 0, hier);
     // Verstecken gibt es nur mit Gast: Eule und Spieler drehen sich weg, der Gast sagt danach, wo er war.
     if (gast) {
       assert.ok(t.gespielt && txt.includes('Wir spielen Verstecken. Ich verstecke mich.'), hier);
