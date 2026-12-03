@@ -13,9 +13,10 @@ export const STIMMEN = mitSpieler({
   igel: { pitch: 1.5, rate: 0.8 },
   hase: { pitch: 1.8, rate: 1.15 },
   maus: { pitch: 2.0, rate: 0.95 },
+  smiley: { pitch: 0.75, rate: 0.8 },
 });
 
-// Zehn Stimmen aus einer: Je zwei Figuren liegen in der Tonhöhe oder im Tempo mindestens so weit auseinander.
+// Elf Stimmen aus einer: Je zwei Figuren liegen in der Tonhöhe oder im Tempo mindestens so weit auseinander.
 // Wer miteinander spricht (Spieler und Gast), unterscheidet sich immer in der Tonhöhe.
 export const ABSTAND_TONHOEHE = 0.25;
 export const ABSTAND_TEMPO = 0.2;

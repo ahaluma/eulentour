@@ -21,6 +21,7 @@ import { nachAlter } from '../einstufung.js';
 import { starteSchaetzung } from '../schaetzung.js';
 import { inhalt } from '../../inhalt/index.js';
 import { lernstandHtml } from '../uebersicht.js';
+import { berichtHtml, berichtKurz } from '../bericht.js';
 import { schluessel } from '../lernstand.js';
 import { neuerTag } from '../tageszustand.js';
 import { rollen, gebauteGewaender } from '../weltwahl.js';
@@ -43,7 +44,7 @@ export function sauberName(text) {
   return String(text ?? '').replace(/[^\p{L}\- ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, NAME_LAENGE).trim();
 }
 
-// Die neun Tiere zur Wahl als Bildknöpfe. Die Eule steht nicht dabei: Sie führt.
+// Die zehn Figuren zur Wahl als Bildknöpfe. Die Eule steht nicht dabei: Sie führt.
 const tierwahl = (gewaehlt) => `<div class="wahl tiere" data-art="tier">${WAHL.map((t) => `<button type="button" data-wert="${t}" aria-pressed="${t === gewaehlt}" aria-label="${gross(TIERE[t].name[0].split(' ')[1])}"><svg viewBox="-110 -256 220 262">${FIG[t]()}</svg></button>`).join('')}</div>`;
 
 const zeichen = (pfade, breite = 2.4) => `<svg viewBox="0 0 24 24" fill="none" stroke="#5a3a22" stroke-width="${breite}" stroke-linecap="round" stroke-linejoin="round">${pfade}</svg>`;
@@ -463,12 +464,14 @@ export class Rahmen {
   zeigeEltern(bearbeiten = false) {
     const e = this.$('#eltern'), p = this.profil?.stand.profil;
     e.hidden = false;
+    e.classList.remove('breit');
     const kopf = `<button class="papier zu" id="elternZu" aria-label="Schließen">${zeichen('<path d="M6 6l12 12M18 6L6 18"/>', 2.6)}</button>
       <h2>Eltern-Blick</h2><p class="leise">Das Kind sieht davon nichts.</p>`;
     if (p && bearbeiten) return this.zeigeProfilForm(e, kopf, p);
     e.innerHTML = `${kopf}
       ${p ? `<table><tr><th>Name</th><td>${p.name}</td></tr><tr><th>Alter</th><td>${p.alter} Jahre</td></tr><tr><th>Tier</th><td>${gross(TIERE[p.figur].name[0].split(' ')[1])}</td></tr><tr><th>Geschlecht</th><td>${GESCHLECHT[p.geschlecht] ?? 'nicht gewählt'}</td></tr><tr><th>Spielzeit</th><td>${this.daten.einstellungen.minuten} Minuten</td></tr></table>
       <button class="klein" id="bearbeiten">Profil bearbeiten</button>
+      <h3>Lernbericht</h3>${berichtKurz(inhalt, this.profil.stand)}<button class="klein" id="bericht">Bericht mit Verlauf ansehen</button>
       <h3>Was ${p.name} gerade lernt</h3>${lernstandHtml(inhalt, this.profil.stand, p.name)}
       ${this.laeuft ? '' : `<h3>Selbst spielen</h3><p class="leise">Eltern spielen ohne Zeitlimit und wählen jeden Weg selbst. Das zählt nicht für den Lernstand von ${p.name}.</p><button class="klein" id="selbst">Für Eltern: selbst spielen</button>`}
       <h3>Neu beginnen</h3><p class="leise">Ein neues Kind beginnt mit einem leeren Lernstand. Der bisherige wird gelöscht.</p><button class="klein" id="neuesKind">Neues Kind anlegen</button>` : '<p>Noch kein Kind angelegt.</p>'}`;
@@ -477,11 +480,27 @@ export class Rahmen {
     if (selbst) selbst.onclick = () => this.zeigeElternStart();
     const bearb = e.querySelector('#bearbeiten');
     if (bearb) bearb.onclick = () => this.zeigeEltern(true);
+    const bericht = e.querySelector('#bericht');
+    if (bericht) bericht.onclick = () => this.zeigeBericht();
     const neu = e.querySelector('#neuesKind');
     if (neu) neu.onclick = () => {
       e.hidden = true;
       this.zeigeStart(true);
     };
+  }
+
+  // Der Lernbericht: Kennzahlen und Bilder zum Wissensstand und seiner Entwicklung (js/bericht.js), breiter
+  // als die Seitenleiste, damit die Bilder lesbar sind.
+  zeigeBericht(jetzt = Date.now()) {
+    const e = this.$('#eltern'), stand = this.profil?.stand;
+    if (!stand) return this.zeigeEltern();
+    e.hidden = false;
+    e.classList.add('breit');
+    e.innerHTML = `<button class="papier zu" id="elternZu" aria-label="Schließen">${zeichen('<path d="M6 6l12 12M18 6L6 18"/>', 2.6)}</button>
+      <button class="klein" id="zurueck">Zurück</button><h2>Lernbericht für ${stand.profil.name}</h2>${berichtHtml(inhalt, stand, stand.profil.name, jetzt)}`;
+    e.scrollTop = 0;
+    e.querySelector('#elternZu').onclick = () => { e.hidden = true; };
+    e.querySelector('#zurueck').onclick = () => this.zeigeEltern();
   }
 
   // Das Formular „Profil bearbeiten“: dieselben Felder wie beim Anlegen. Gespeichert wird erst mit Speichern.

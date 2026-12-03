@@ -1,4 +1,4 @@
-// Die zehn Figuren des Neubaus (docs/tierprofile.md), gezeichnet wie in der Eulenwiese quer (docs/neubau.md, Abschnitt 3).
+// Die elf Figuren des Neubaus (docs/tierprofile.md), gezeichnet wie in der Eulenwiese quer (docs/neubau.md, Abschnitt 3).
 // Jede hat die Teile atmen, kopf, lid und mund, die Eule dazu fl für die Flügel. Der Nullpunkt ist der Boden
 // unter der Figur. Diese Datei fasst das DOM nicht an: Sie liefert nur SVG als Text.
 import { STIMMEN } from '../stimmen.js';
@@ -101,6 +101,21 @@ FIG.maus = () => `<g class="atmen"><path d="M28 -10 Q78 -6 70 -44 Q66 -60 80 -66
     <g stroke="#8f8a86" stroke-width="2" stroke-linecap="round"><path d="M-16 -68 l-18 -3"/><path d="M-16 -64 l-18 4"/><path d="M16 -68 l18 -3"/><path d="M16 -64 l18 4"/></g></g>
     <ellipse cx="-16" cy="-3" rx="13" ry="7" fill="#e7a9b6"/><ellipse cx="16" cy="-3" rx="13" ry="7" fill="#e7a9b6"/></g>`;
 
+// Das Smiley: ein lachendes gelbes Gesicht mit schwarzer Sonnenbrille, kurzen Armen und Beinen. Die Augen
+// und Lider liegen hinter der Brille: Man sieht sie nicht, aber es hat sie wie alle anderen.
+const GELB = '#ffd23f', RAND = '#e8a81c', BRILLE = '#1d1d22';
+FIG.smiley = () => `<g class="atmen"><path d="M-18 -42 L-21 -10 M18 -42 L21 -10" stroke="#3b2416" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="-25" cy="-6" rx="16" ry="8" fill="#3b2416"/><ellipse cx="25" cy="-6" rx="16" ry="8" fill="#3b2416"/>
+    <path d="M-52 -80 Q-76 -70 -80 -50 M52 -80 Q76 -70 80 -50" fill="none" stroke="#3b2416" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="-80" cy="-46" r="10" fill="${GELB}" stroke="${RAND}" stroke-width="3"/><circle cx="80" cy="-46" r="10" fill="${GELB}" stroke="${RAND}" stroke-width="3"/>
+    <g class="kopf"><circle cx="0" cy="-96" r="58" fill="${GELB}" stroke="${RAND}" stroke-width="4"/>${augen(28, -108, 5)}${lider(28, -108, 20, GELB)}
+    <rect x="-50" y="-124" width="42" height="30" rx="12" fill="${BRILLE}"/><rect x="8" y="-124" width="42" height="30" rx="12" fill="${BRILLE}"/>
+    <path d="M-10 -114 Q0 -121 10 -114 M-50 -114 L-56 -117 M50 -114 L56 -117" fill="none" stroke="${BRILLE}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-42 -116 l9 -3 M16 -116 l9 -3" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".75"/>
+    <path d="M-36 -134 q8 -6 16 -2 M20 -136 q8 -4 16 2" fill="none" stroke="#b9851a" stroke-width="4" stroke-linecap="round"/>
+    ${wangen(42, -82)}<g class="mund"><path d="M-30 -84 Q0 -80 30 -84 Q26 -58 0 -57 Q-26 -58 -30 -84Z" fill="#6b2416"/>
+    <path d="M-27 -83 Q0 -79 27 -83 L25 -77 Q0 -74 -25 -77Z" fill="#fff"/><ellipse cx="0" cy="-63" rx="12" ry="5" fill="#f08a8a"/></g></g></g>`;
+
 // Dieselben Figuren von hinten: Was über der Zeichnung liegt, deckt Gesicht und Bauch zu. So stehen sie, wenn
 // sie in dieselbe Richtung schauen wie der Spieler, zum Beispiel auf den Wegweiser. Dann ist ihr Links auch
 // sein Links.
@@ -131,6 +146,9 @@ export const RUECKEN = {
     <g fill="#5fae3a"><circle cx="-18" cy="-60" r="7"/><circle cx="14" cy="-70" r="6"/><circle cx="4" cy="-38" r="8"/><circle cx="-24" cy="-30" r="5"/><circle cx="26" cy="-40" r="5"/></g>`,
   maus: () => `<ellipse cx="0" cy="-36" rx="34" ry="36" fill="#b9b4b0"/><circle cx="-27" cy="-102" r="21" fill="#b9b4b0"/><circle cx="27" cy="-102" r="21" fill="#b9b4b0"/><circle cx="0" cy="-76" r="30" fill="#b9b4b0"/>
     <path d="M0 -8 Q40 0 40 -34 Q40 -52 54 -58" fill="none" stroke="#e7a9b6" stroke-width="5" stroke-linecap="round"/>`,
+  // Von hinten: der gelbe Kopf und das Band der Sonnenbrille.
+  smiley: () => `<circle cx="0" cy="-96" r="58" fill="${GELB}" stroke="${RAND}" stroke-width="4"/>
+    <path d="M-56 -116 Q0 -104 56 -116" fill="none" stroke="${BRILLE}" stroke-width="6" stroke-linecap="round"/>`,
 };
 
 export const FIGUREN = Object.keys(FIG);
@@ -138,12 +156,12 @@ if (FIGUREN.some((f) => !RUECKEN[f])) throw new Error('Jede Figur braucht auch e
 if (FIGUREN.some((f) => !STIMMEN[f])) throw new Error('Jede Figur braucht eine Stimme in js/stimmen.js.');
 
 // Wo der Kopf sitzt (für den Stempel) und wie hoch die Figur ist (für Blasen), in Einheiten der Zeichnung.
-export const KOPF_Y = mitSpieler({ eule: 168, dino: 146, hase: 128, baer: 140, igel: 64, fuchs: 132, katze: 124, eichhoernchen: 108, frosch: 100, maus: 80 });
-export const KOPF_H = mitSpieler({ eule: 250, dino: 232, hase: 150, baer: 175, igel: 100, fuchs: 160, katze: 170, eichhoernchen: 150, frosch: 140, maus: 124 });
+export const KOPF_Y = mitSpieler({ eule: 168, dino: 146, hase: 128, baer: 140, igel: 64, fuchs: 132, katze: 124, eichhoernchen: 108, frosch: 100, maus: 80, smiley: 96 });
+export const KOPF_H = mitSpieler({ eule: 250, dino: 232, hase: 150, baer: 175, igel: 100, fuchs: 160, katze: 170, eichhoernchen: 150, frosch: 140, maus: 124, smiley: 154 });
 // Halbe Breite des Körpers, für Tippflächen und Ringe.
-export const BREITE = mitSpieler({ eule: 92, dino: 60, hase: 52, baer: 62, igel: 80, fuchs: 60, katze: 50, eichhoernchen: 46, frosch: 66, maus: 40 });
+export const BREITE = mitSpieler({ eule: 92, dino: 60, hase: 52, baer: 62, igel: 80, fuchs: 60, katze: 50, eichhoernchen: 46, frosch: 66, maus: 40, smiley: 62 });
 // Wie hoch die Zeichnung wirklich ist, mit Ohren und Stacheln.
-const GEZEICHNET = { baer: 197, dino: 232, fuchs: 204, hase: 252, katze: 186, eichhoernchen: 170, igel: 156, frosch: 140, maus: 124 };
+const GEZEICHNET = { baer: 197, dino: 232, fuchs: 204, hase: 252, katze: 186, eichhoernchen: 170, igel: 156, frosch: 140, maus: 124, smiley: 154 };
 // Der Maßstab je Tier: So stehen sie in der Reihe ihrer Größe aus dem Profil, der Bär am größten, die Maus am
 // kleinsten. Eine Kulisse nimmt ihren eigenen Maßstab mal diesen. Die Eule bleibt, wie sie war.
 export const MASSSTAB = mitSpieler({ eule: 0.8, ...Object.fromEntries(Object.entries(TIERE).map(([t, p]) => [t, p.hoehe / GEZEICHNET[t]])) });

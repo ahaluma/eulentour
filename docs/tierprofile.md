@@ -80,6 +80,7 @@ Alle Stimmen entstehen wie bisher nur aus Tonhöhe und Tempo derselben deutschen
 | Igel | 1,5 | 0,8 | hell und bedächtig |
 | Hase | 1,8 | 1,15 | sehr hoch und flink |
 | Maus | 2,0 | 0,95 | am höchsten, klar |
+| Smiley | 0,75 | 0,8 | etwas tief und lässig |
 
 Zehn Stimmen aus einer einzigen sind eng. Bisher galt: Je zwei Figuren liegen in der Tonhöhe mindestens 0,25 auseinander. Mit zehn geht das nicht mehr. Es gilt jetzt:
 
@@ -131,3 +132,26 @@ Im Code steht der Spieler überall unter dem Namen `ich` (`SPIELER`). Welches Ti
 ## 7. Entschieden am 2. Dezember
 
 Die Liste der neun Tiere ist freigegeben. Der Dino bleibt eines der neun; er war bisher nur als Beispiel die Spielfigur. Die Eltern legen das Profil an und wählen das Tier. Die Eule ist nicht wählbar.
+
+## 8. Neu am 3. Dezember: das Smiley
+
+Auf Wunsch der Person kommt eine elfte Figur dazu: ein **lachendes Smiley mit schwarzer Sonnenbrille**. Es ist kein Tier, läuft im Code aber genau wie eines (`smiley` in `js/besetzung.js`). Es kann Figur des Kindes sein und als Gast oder Nebenfigur kommen.
+
+![Das Smiley im Schaukasten](bilder/smiley/1-schaukasten.png)
+
+| | |
+| --- | --- |
+| Aussehen | rundes gelbes Gesicht, schwarze Sonnenbrille, großer lachender Mund, kurze Arme und Beine. Von hinten sieht man das Band der Brille |
+| Name | das Smiley (es), Anrede „Smiley“ |
+| Wesen | lacht gern, immer gut gelaunt |
+| Mag am liebsten | Witze |
+| Größe | am kleinsten, hinter der Maus (110). Es ist trotzdem gut anzutippen, weil das Gesicht breit ist |
+| Gewicht | am leichtesten, hinter der Maus |
+| Stimme | Tonhöhe 0,75, Tempo 0,8: etwas tief und lässig. So hält es alle drei Regeln aus Abschnitt 4 ein; eine hellere Stimme ließ sich zwischen den anderen nicht mehr unterbringen |
+| Gruß | „Huhu.“, zum Abschied „Tschüssi.“ Es bekommt wie alle ein Grußmuster (docs/gruss-raetsel.md) |
+
+Wer schon spielt, behält die Grußmuster aller anderen Tiere; nur das Smiley bekommt beim nächsten Start ein neues.
+
+![Die Wahl beim Anlegen, mit dem Smiley](bilder/smiley/2-wahl.png)
+![Das Smiley als Spieler an der Kreuzung](bilder/smiley/3-spieler.png)
+![Das Smiley als Gast am Teich](bilder/smiley/4-gast.png)

@@ -4,6 +4,7 @@
 // Fähigkeit aus inhalt/faehigkeiten.js). Das Verfahren folgt Elo wie in Rekentuin (Math Garden).
 // Reine Rechenregeln ohne Bildschirm; der Stand liegt in stand.schaetzung und bleibt auf dem Gerät.
 import { alleSchluessel, alterVon, vorstufen, teile, istGemeistert, nimmAn, nimmZurueck, TAG } from './lernstand.js';
+import { beginneVerlauf, merkeVerlauf } from './verlauf.js';
 
 export const BEREICHE = ['zahl', 'muster', 'raum', 'groessen', 'begriffe'];
 export const START_ABSTAND = 0.5;   // Startwert: Alter minus ein halbes Jahr
@@ -104,6 +105,7 @@ export function rechneEin(inhalt, stand, { key, richtig, art, ms, antwortart, zu
   if (!hatSchaetzung(stand)) return null;
   const bereich = bereichVon(inhalt, key);
   const e = stand.schaetzung.bereiche[bereich];
+  beginneVerlauf(inhalt, stand, jetzt);
   pause(e, jetzt);
   const p = erwartung(e.staerke, schwierigkeit(inhalt, key));
   const g = RATEN[antwortart] ?? 0;
@@ -120,6 +122,7 @@ export function rechneEin(inhalt, stand, { key, richtig, art, ms, antwortart, zu
   if (richtig && Number.isFinite(ms)) merkeTempo(stand, ms, antwortart, zuege, p);
   merkeLetzte(stand, { richtig, ms, antwortart, zuege });
   passeAnnahmenAn(inhalt, stand, bereich);
+  merkeVerlauf(inhalt, stand, { jetzt, richtig });
   return { bereich, vorher, nachher: e.staerke, w, p };
 }
 
