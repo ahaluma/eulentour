@@ -173,8 +173,8 @@ Welche Station als Nächstes kommt, regelt das Repository (`js/weltwahl.js`). Di
 | 3 | Wählt die Eule, nimmt sie die Station mit dem höchsten Wert. Der Wert ist die Summe der Lernschritte, die das Kind dort machen würde: 2 für Neues, 3 für eine Wiederholung oder Nachprüfung, 4 für etwas, das an einer zweiten Station noch gelingen muss, und 5 dazu, wenn der Lernschritt seit vier Spieltagen wartet. |
 | 4 | Plus 2, wenn dieser Lernschritt an keiner Station liegt, die das Kind selbst gern wählt. |
 | 5 | Ist die Brücke kaputt und führt der Weg über den Bach, zählt die Hälfte des Werts der Brücke dazu. Die Eule kann dann auch direkt zum Bach führen. |
-| 6 | Bei Gleichstand gewinnt die Station, die heute noch nicht besucht wurde, dann die am längsten nicht besuchte. |
-| 7 | Das Zuhause wählt die Eule nur, wenn es allein den höchsten Wert hat. |
+| 6 | Bei Gleichstand gewinnt eine Station, an der das Kind etwas tun kann. Danach gewinnt die Station, die heute noch nicht besucht wurde, dann die am längsten nicht besuchte. |
+| 7 | Das Zuhause wählt die Eule nur, wenn es allein den höchsten Wert hat oder das Kind sonst nur zuschauen würde. |
 | 8 | Bei jeder dritten eigenen Wahl bietet die Eule zwei Wege an, und das Kind wählt. |
 | 9 | Die Eule nennt einen Wunsch aus der Welt („Ich möchte zum Teich. Die Enten warten bestimmt.“) und sagt immer: „Nächstes Mal bist du dran.“ |
 

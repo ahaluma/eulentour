@@ -397,7 +397,9 @@ export function waehleWeg(inhalt, stand, tag, ctx = {}) {
     if (id && lieblinge.size && ![...lieblinge].some((l) => liegtAn(id, l))) wert += 2;
     if (kaputt && wegUeber(inhalt, tag.platz, p.id)) wert += w1Wert / 2;
     const zuletzt = tag.besucht.lastIndexOf(p.id);
-    optionen.push({ platz: p.id, wert, heute: zuletzt >= 0 ? 1 : 0, zuletzt, besuche: stand.welt?.besuche?.[p.id] ?? 0 });
+    // Ohne Schritt des Kindes und ohne offenen Teil stünde das Kind dort nur daneben.
+    const leer = !v.rollen.schritte.some((s) => s.wer === 'kind') && !v.vorhaben.offen?.length ? 1 : 0;
+    optionen.push({ platz: p.id, wert, leer, heute: zuletzt >= 0 ? 1 : 0, zuletzt, besuche: stand.welt?.besuche?.[p.id] ?? 0 });
   }
   // Ist die Brücke kaputt, kann die Eule auch zum Bach führen (Paket 3b; nachgetragen in Paket 0d: sonst
   // erreicht sie Fähigkeiten, die nur an der Brücke liegen, nur auf dem Weg zwischen Picknick und Spielplatz).
@@ -407,13 +409,14 @@ export function waehleWeg(inhalt, stand, tag, ctx = {}) {
     let wert = r.wert;
     if (erster && lieblinge.size && ![...lieblinge].some((l) => liegtAn(teile(erster.key).id, l))) wert += 2;
     const zuletzt = tag.besucht.lastIndexOf('bach');
-    optionen.push({ platz: 'bach', wert, heute: zuletzt >= 0 ? 1 : 0, zuletzt, besuche: stand.welt?.besuche?.bach ?? 0 });
+    optionen.push({ platz: 'bach', wert, leer: r.schritte.some((s) => s.wer === 'kind') || inhalt.vorhaben.W1.offen?.length ? 0 : 1, heute: zuletzt >= 0 ? 1 : 0, zuletzt, besuche: stand.welt?.besuche?.bach ?? 0 });
   }
   if (!optionen.length) return null;
-  // Regel 3: bei Gleichstand der heute noch nicht besuchte, dann der am längsten nicht besuchte.
-  let geordnet = sortiere(optionen, (o) => [-o.wert, o.heute, o.zuletzt, o.besuche, zufall()]);
-  // Regel 4: das Zuhause nur, wenn es allein den höchsten Wert hat.
-  const zuhauseVorn = geordnet[0].platz === 'zuhause' && geordnet[1] && geordnet[1].wert >= geordnet[0].wert;
+  // Regel 3: bei Gleichstand zuerst ein Platz, an dem das Kind etwas tut, dann der heute noch nicht
+  // besuchte, dann der am längsten nicht besuchte.
+  let geordnet = sortiere(optionen, (o) => [-o.wert, o.leer, o.heute, o.zuletzt, o.besuche, zufall()]);
+  // Regel 4: das Zuhause nur, wenn es allein den höchsten Wert hat oder das Kind sonst nur daneben stünde.
+  const zuhauseVorn = geordnet[0].platz === 'zuhause' && geordnet[1] && geordnet[1].wert >= geordnet[0].wert && geordnet[1].leer <= geordnet[0].leer;
   if (zuhauseVorn) geordnet = [geordnet[1], geordnet[0], ...geordnet.slice(2)];
   const ziel = geordnet[0].platz;
   // Regel 5: bei jeder dritten Wahl zwei Wege zur Auswahl (D9).

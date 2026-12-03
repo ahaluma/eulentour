@@ -40,7 +40,9 @@ async function besuch(id, { saat = 1, kind = [], antwort = stumm, gast = 'hase',
   nachAlter(inhalt, stand, 6);
   let lage;
   const rahmen = ZUHAUSE[id].rahmen, vorhaben = inhalt.vorhaben[id], b = attrappeQuer(Array.from({ length: 300 }, () => (m, a) => antwort(m, a, lage)));
-  const eigen = kind === 'alle' ? vorhaben.schritte.map((s) => s.id) : kind.map((x) => `${id}.${x}`);
+  // 'alle' meint die Schritte ohne den Stoff der ersten Klasse; den prüft test/erstklasse.test.mjs.
+  const erste = (s) => s.fragen.some((fr) => inhalt.faehigkeit[fr.split('·')[0]].klasse === 1);
+  const eigen = kind === 'alle' ? vorhaben.schritte.filter((s) => !erste(s)).map((s) => s.id) : kind.map((x) => `${id}.${x}`);
   const schritte = vorhaben.schritte.map((s, i) => {
     const fr = frage[s.id.split('.')[1]] ?? s.fragen[(saat + i) % s.fragen.length], [f, p] = fr.split('·'), fa = inhalt.faehigkeit[f];
     return { id: s.id, wer: eigen.includes(s.id) ? 'kind' : 'eule', frage: fr, key: L.schluessel(f, fa.zahlenraeume.length ? raum : null), art: 'neu', perspektive: p };

@@ -9,6 +9,7 @@ import { inhalt } from '../../../inhalt/index.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
 import { rolle, wertung, behauptung } from '../erstklasse.js';
+import { uhr } from '../erstklasse-alltag.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import { zerlegen, zerlegenFuer } from './zerlegen.js';
 import { S, Z, z, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, kommHerein, wasche, schluss, gleichzeitig, alleGehen } from './szene.js';
@@ -306,6 +307,8 @@ async function ofen(k, lage) {
   await sagt(k, 'eule', 'b.ofen1');
   await sagt(k, S, 'b.ofen2');
   await eierImKarton(k, t);
+  // Erste Klasse (E11): die Küchenuhr, während der Kuchen bäckt.
+  await uhr(k, { e11: 'H3.uhr', ort: { x: 6.3 * 60, y: 1.3 * 60 }, dauer: 'ek.uhr.kuchen' });
   // Aufräumen: Rezept und Eier kommen weg, die Schüssel zum Waschbecken.
   await b.packe(t.rezept, 'an:schrank', { ms: 300 });
   for (const karton of t.kartons.filter(Boolean)) {

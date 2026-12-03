@@ -949,5 +949,142 @@ export default [
     "kern": false,
     "klasse": 1,
     "alter": 6
+  },
+  {
+    "id": "E7",
+    "name": "Symmetrie",
+    "bereich": "raum",
+    "stufe": 5,
+    "vorstufen": [
+      "R6",
+      "M2"
+    ],
+    "perspektiven": [
+      "Er",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6
+  },
+  {
+    "id": "E8",
+    "name": "Körper: Kugel, Würfel, Zylinder, Quader",
+    "bereich": "raum",
+    "stufe": 5,
+    "vorstufen": [
+      "R4"
+    ],
+    "perspektiven": [
+      "Er",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6
+  },
+  {
+    "id": "E9",
+    "name": "Wege beschreiben und folgen",
+    "bereich": "raum",
+    "stufe": 5,
+    "vorstufen": [
+      "R3"
+    ],
+    "perspektiven": [
+      "Ma",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6.5
+  },
+  {
+    "id": "E10",
+    "name": "Geld: Münzen und Schein bis zehn Euro",
+    "bereich": "zahl",
+    "stufe": 5,
+    "vorstufen": [
+      "Z14@10",
+      "Z20"
+    ],
+    "perspektiven": [
+      "Er",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6
+  },
+  {
+    "id": "E11",
+    "name": "Die Uhr: volle Stunden",
+    "bereich": "groessen",
+    "stufe": 5,
+    "vorstufen": [
+      "Z10",
+      "Z11"
+    ],
+    "perspektiven": [
+      "Er",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6.5
+  },
+  {
+    "id": "E12",
+    "name": "Strichliste: zählen und ablesen",
+    "bereich": "zahl",
+    "stufe": 5,
+    "vorstufen": [
+      "Z8@10",
+      "Z13"
+    ],
+    "perspektiven": [
+      "Er",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6
+  },
+  {
+    "id": "E13",
+    "name": "Sicher, möglich, unmöglich",
+    "bereich": "muster",
+    "stufe": 5,
+    "vorstufen": [
+      "M1"
+    ],
+    "perspektiven": [
+      "Er",
+      "Vo",
+      "Pr"
+    ],
+    "zahlenraeume": [],
+    "art": "konzept",
+    "kern": false,
+    "klasse": 1,
+    "alter": 6.5
   }
 ];
