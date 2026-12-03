@@ -35,6 +35,8 @@ const DATEIEN = [
   'js/tag.js',
   'js/tageszustand.js',
   'js/uebersicht.js',
+  'js/verlauf.js',
+  'js/bericht.js',
   'js/weltwahl.js',
   'eulentour.webmanifest',
   'symbol/eule.svg',
