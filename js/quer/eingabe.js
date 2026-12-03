@@ -111,6 +111,12 @@ export class Eingabe {
     return this.wahl(zahlen.map((n) => [this.knopf('karte', `${punkteBild(n)}<span>${n}</span>`, String(n)), n]), ms);
   }
 
+  // Gesichterkarten: je Karte das Gesicht einer Figur (Begrüßungs-Rätsel). karten: [[Wert, SVG-Text, Name]].
+  gesichter(karten, { ms = WARTEZEIT } = {}) {
+    this.raeume();
+    return this.wahl(karten.map(([wert, bild, name]) => [this.knopf('karte gesicht', `<svg viewBox="-30 -30 60 60">${bild}</svg>`, name), wert]), ms);
+  }
+
   // Passt (links, wahr) oder passt nicht (rechts, falsch).
   daumen({ ms = WARTEZEIT } = {}) {
     this.raeume();

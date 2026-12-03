@@ -13,13 +13,13 @@ const S = SPIELER;
 
 export class Wegweiser {
   // tag: der Tag aus js/tag.js. morgen: Der Tag fängt gerade erst an.
-  constructor({ buehne, stand, tag, zufall, morgen: frueh = false }) {
-    Object.assign(this, { b: buehne, stand, tag, zufall, frueh, grau: [], steht: false, daheim: false, kr: neueLage() });
+  constructor({ buehne, stand, tag, zufall, morgen: frueh = false, inhalt = null, jetzt = () => Date.now() }) {
+    Object.assign(this, { b: buehne, stand, tag, zufall, frueh, inhalt, jetzt, grau: [], steht: false, daheim: false, kr: neueLage() });
     this.r = {
       b: buehne,
-      sagt: (wer, schluessel, mit = {}) => {
+      sagt: (wer, schluessel, mit = {}, bild = '') => {
         const text = satz(schluessel, stand, zufall, { ...ALLGEMEIN, ...saetze }, { name: stand.profil.name, ...werte(this.kr), ...mit });
-        return wer === 'eule' ? buehne.sag(text) : buehne.gastSagt(wer, text);
+        return wer === 'eule' ? buehne.sag(text) : buehne.gastSagt(wer, text, bild);
       },
     };
   }
@@ -45,7 +45,7 @@ export class Wegweiser {
     kr.gast = this.tag.gaeste[0] ?? null;
     await baue(this.b, kr, this.grau, { morgen: frueh });
     await kommtAn(r, kr);
-    if (frueh) await morgen(r, kr, gedaechtnis(this.stand), this.zufall);
+    if (frueh) await morgen(r, kr, gedaechtnis(this.stand), this.zufall, { inhalt: this.inhalt, stand: this.stand, datum: this.tag?.datum, jetzt: this.jetzt });
     else {
       await this.b.schaue('eule', 'schild:picknick');
       await r.sagt('eule', 'zurueck.1');

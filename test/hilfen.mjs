@@ -96,7 +96,7 @@ import { FIG } from '../js/quer/figuren.js';
 export function attrappeQuer(antworten = []) {
   const offen = [...antworten];
   const b = {
-    protokoll: [], gesprochen: [], rueck: {}, wo: {}, sitz: {}, dinge: [], vorrat: {}, offen: {}, zugedeckt: {}, station: null, blase: null, antwortfeld: null,
+    protokoll: [], gesprochen: [], rueck: {}, wo: {}, sitz: {}, dinge: [], vorrat: {}, offen: {}, zugedeckt: {}, station: null, blase: null, antwortfeld: null, reihe: null,
     rufe: (m) => b.protokoll.filter((p) => p.m === m).map((p) => p.a),
     liegtAuf: (ort) => b.dinge.filter((d) => d.ort === ort && !d.traeger),
     restAntworten: () => offen.length,
@@ -223,6 +223,10 @@ export function attrappeQuer(antworten = []) {
     weiter: (o) => frage('weiter', [o]),
     tippe: (ziele, o) => frage('tippe', [ziele, o]),
     ziehe: (dinge, ziele, o) => frage('ziehe', [dinge, ziele, o]),
+    gesichter: (tiere, o) => frage('gesichter', [tiere, o]),
+    zeigeReihe(tiere) { b.reihe = [...tiere, null]; },
+    fuelleReihe(wer) { if (b.reihe) b.reihe[b.reihe.length - 1] = wer; },
+    raeumeReihe() { b.reihe = null; },
   };
   for (const m of SCHNITTSTELLE) {
     if (!tu[m]) throw new Error(`Der Attrappe fehlt die Methode ${m}`);

@@ -22,6 +22,7 @@ import erstAufraeumen, { SKRIPT as B1_SKRIPT } from '../stationen/baumhaus/B1.js
 import spielenUndDanach, { SKRIPT as B2_SKRIPT } from '../stationen/baumhaus/B2.js';
 import { waehleVorhaben } from '../weltwahl.js';
 import { Wegweiser } from '../stationen/kreuzung/wegweiser.js';
+import { merkeGruesse } from '../skript/gruss.js';
 
 // Die Besuche am Teich nach ihrem Verlauf (docs/teich-verlauf.md).
 export const TEICH = { T1: { rahmen: enten, skript: T1_SKRIPT }, T2: { rahmen: graben, skript: T2_SKRIPT } };
@@ -55,7 +56,8 @@ export function tagFuerNeubau(stand, jetzt, zufall) {
 // wie spieleTag. Bei 'weg' und 'pause' bleibt der Tag offen und geht beim nächsten Aufruf am Wegweiser weiter.
 export async function spieleTagQuer({ inhalt, stand, buehne, minuten = 10, sichere = () => {}, jetzt = () => Date.now(), zufall }) {
   const tag = tagFuerNeubau(stand, jetzt(), zufall);
-  const weg = new Wegweiser({ buehne, stand, tag, zufall, morgen: !angefangen(tag) });
+  merkeGruesse(stand, zufall); // die Tiere wechseln ihre Grüße nach ihrem Muster (js/grussmuster.js)
+  const weg = new Wegweiser({ buehne, stand, tag, zufall, morgen: !angefangen(tag), inhalt, jetzt });
   const gemeinsam = { inhalt, stand, buehne, sichere, jetzt, zufall, streng: false };
   // drueben: Die Gruppe ist auf dem Spielplatz. letztes: was zuletzt gespielt wurde.
   let drueben = false, letztes = null;
