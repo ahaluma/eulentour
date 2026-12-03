@@ -1,252 +1,376 @@
-// S3 „Hüpfkästchen“ nach dem freigegebenen Verlauf (docs/spielplatz-verlauf.md): ankommen, abwechselnd den
-// Stein werfen und zu ihm hüpfen, bis beide auf der Zehn stehen, weitergehen.
+// S3 „Froschteich“ nach dem Verlauf (docs/spielplatz-verlauf.md, Abschnitt 4): ankommen, dem kleinen Frosch Pip
+// über die Seerosen nach Hause helfen, ihn mit seiner Mama abtauchen sehen, weitergehen.
 //
-// Anlass: Jemand hat ein Hüpfkästchen gemalt. Anfangszustand: Der Stein liegt neben der Bahn, die Gruppe wartet
-// links außerhalb des Bildes. Endzustand: Beide standen auf der Zehn, der Stein liegt wieder neben der Bahn,
-// kein Blatt liegt mehr auf einer Zahl, alle sind aus dem Bild gegangen.
+// Die Geschichte: Am Rand des Spielplatzes liegt ein kleiner Teich. Auf jeder Seerose steht eine Zahl, von null bis
+// zehn, damit die Frösche nach Hause finden. Pip ist erst seit ein paar Tagen ein Frosch und kennt die Zahlen noch
+// nicht. Er wohnt auf der Zehn, dort wartet seine Mama. Die Kinder sind größer als Pip und können ihm sagen, wohin
+// er hüpfen soll. Unterwegs hat Pip Hunger, und Fliegen setzen sich auf die Seerosen.
+//
+// Die Seerosen sind ein Zahlenstrahl. Es gibt keine Rechenzeichen: „drei Blätter nach vorne“ statt „plus drei“.
+//   Stufe 1 (Vorschule): eine Zahl finden und lesen, größer und kleiner, der Reihe nach zählen, Laub auf einer Zahl.
+//   Stufe 2 (erste Klasse): Sprünge nach vorne und zurück vorhersagen oder prüfen, wie viele Sprünge noch fehlen.
+// Welche Schritte der Spieler bekommt, wählt die Welt nach der mitlernenden Schätzung (js/weltwahl.js). Wie groß
+// die Zahlen und Sprünge sind, richtet sich nach der Stufe aus der Schätzung im Bereich Zahl und nach dem Zahlenraum.
+//
+// Anfangszustand: Pip sitzt auf der Null, seine Mama auf der Zehn, die Gruppe wartet links außerhalb des Bildes.
+// Endzustand: Pip war auf der Zehn, beide Frösche sind untergetaucht, keine Fliege und kein Blatt ist mehr da,
+// alle sind aus dem Bild gegangen.
 import { spielplatzstelle } from '../../quer/kulissen/spielplatz.js';
 import { inhalt } from '../../../inhalt/index.js';
-import { gross, figurName } from '../../sprache.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
 import { zahlenreihe, behauptung } from '../erstklasse.js';
-import { S, Z, z, sagt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, mische, sagWeiter, geheWeg, gleichzeitig, alleGehen } from './szene.js';
+import { S, Z, z, sagt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, mische, sagWeiter, geheWeg, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S3;
 export const SKRIPT = { id: 'S3', ersetzt: [], lagen: {}, saetze: {} };
 export const FASSUNGEN = { ankommen: 'AB', weiter: 'AB' };
+// Pips Zuhause: die Seerose mit der Zehn.
 export const ENDE = 10;
-// Welche Frage zu welchem Schritt und welchen Perspektiven gehört. S3.wuerfel entfällt mit dem Stein. Die Zahl
-// unter dem Stein lesen und als Karte finden zählt für Ziffern erkennen und anwenden (Z20).
+
+// Welche Aufgabe zu welchem Schritt und welchen Perspektiven gehört.
 export const FRAGEN = {
-  lesen: ['S3.zahl', 'An', 'Er'], spring: ['S3.zahl', 'Ma'], huepf: ['S3.huepfen', 'Ma'], pruefe: ['S3.huepfen', 'Pr'],
-  werWeiter: ['S3.wer', 'Er'], wieViele: ['S3.wer', 'Vo'], fehlen: ['S3.wer', 'An'], laub: ['S3.laub', 'An'],
+  suche: ['S3.zahl', 'Ma'], lesen: ['S3.zahl', 'An', 'Er'],
+  zaehlen: ['S3.zaehlen', 'Ma'], zaehlPr: ['S3.zaehlen', 'Pr'],
+  groesser: ['S3.wer', 'Er'], kleiner: ['S3.wer', 'An'],
+  laub: ['S3.laub', 'An'],
+  huepf: ['S3.huepfen', 'Ma'], vor: ['S3.huepfen', 'Vo'], pruefe: ['S3.huepfen', 'Pr'],
+  fehlen: ['S3.fehlen', 'An'],
+  zurueck: ['S3.zurueck', 'Vo', 'An'], zurueckPr: ['S3.zurueck', 'Pr'],
   zehnEr: ['S3.zehn', 'Er'], zehnPr: ['S3.zehn', 'Pr'],
 };
-// Erste Klasse: Die lange Reihe bis zwanzig kommt am Ende, wenn beide auf der Zehn stehen.
+// Die Aufgaben der beiden Stufen. Was dem Spieler heute nicht gehört, kommt aus seiner Stufe dazu.
+export const STUFEN = {
+  1: ['suche', 'lesen', 'zaehlen', 'zaehlPr', 'groesser', 'kleiner', 'laub'],
+  2: ['huepf', 'vor', 'pruefe', 'fehlen', 'zurueck', 'zurueckPr', 'zehnEr', 'zehnPr'],
+};
+const DAZU = { 1: ['suche', 'lesen', 'groesser'], 2: ['vor', 'fehlen', 'zurueck'] };
+// In dieser Reihenfolge kommen die Aufgaben dran, so wie Pip über den Teich kommt. BEREICH: Auf diesen Seerosen
+// muss Pip vorher sitzen. Steht er dahinter, hüpft er erst auf Zuruf dorthin.
+export const ORDNUNG = ['zaehlen', 'zaehlPr', 'suche', 'lesen', 'laub', 'groesser', 'huepf', 'vor', 'pruefe', 'fehlen', 'kleiner', 'zurueck', 'zurueckPr', 'zehnEr', 'zehnPr'];
+export const BEREICH = {
+  zaehlen: [0, 4], zaehlPr: [0, 4], suche: [0, 6], lesen: [0, 7], laub: [0, 7], groesser: [2, 6], kleiner: [4, 8],
+  huepf: [0, 6], vor: [0, 6], pruefe: [0, 6], fehlen: [1, 6], zurueck: [4, 9], zurueckPr: [4, 9], zehnEr: [3, 8], zehnPr: [3, 8],
+};
+// Im Zahlenraum fünf bleiben Zählen, Zurückhüpfen und Fehlen bei den kleinen Zahlen.
+const BEREICH_FUENF = { zaehlen: [0, 2], zaehlPr: [0, 2], fehlen: [1, 3], zurueck: [3, 5], zurueckPr: [3, 5] };
+export const bereich = (t, art) => (t.raum < 10 && BEREICH_FUENF[art]) || BEREICH[art];
+// Erste Klasse: Am Ende liegen Steine mit den Zahlen bis zwanzig am Ufer.
 export const REIHE = ['S3.reihe', 'S3.rueckwaerts'];
 const reiheOrt = (n) => ({ x: (2.9 + (n - 10.5) * 1.55) * 60, y: 4.3 * 60 });
-// Diese Fragen gehören zu einem Wurf des Spielers.
-const BEIM_WURF = ['lesen', 'spring', 'huepf', 'wieViele'];
+
+// Die Stufe aus der Stärke im Bereich Zahl (js/schaetzung.js), ohne Schätzung aus dem Alter. Ab fünfeinhalb
+// Jahren (Dazutun, Wegnehmen, Fehlender Teil im Zahlenraum zehn) kommt die erste Klasse.
+export function stufeFuer(stand) {
+  const s = stand?.schaetzung?.bereiche?.zahl?.staerke ?? (Number.isFinite(stand?.profil?.alter) ? stand.profil.alter - 0.5 : 4);
+  return s < 5.5 ? 1 : 2;
+}
 
 const wertung = (k, art, n) => zaehltFuer(k, FRAGEN[art][0], n, ([, q]) => FRAGEN[art].slice(1).includes(q));
-const karten = (k, n, max = ENDE) => dreiKarten(n, k.zufall, { min: 1, max: Math.max(max, n + 2, 3) });
-const felder = (n) => (n === 1 ? ['1', {}] : ['', { zahl: z(n) }]);
+const karten = (k, n) => dreiKarten(n, k.zufall, { min: 0, max: ENDE });
+const zufallZahl = (k, a, b) => a + Math.floor(k.zufall() * (b - a + 1));
+const spruenge = (n) => (n === 1 ? ['1', {}] : ['', { zahl: z(n) }]);
+const sagSpruenge = (k, wer, schluessel, n) => { const [e, mit] = spruenge(n); return sagt(k, wer, `${schluessel}${e}`, mit); };
+// Wer Pip zuruft: der Gast, ohne Gast die Eule.
+const rufer = (k) => k.lage.t.gast ?? 'eule';
+// Bis zu dieser Zahl sollen die Zahlen einer Aufgabe gehen: der Zahlenraum des Kindes, höchstens aber die Seerosen.
+const grenze = (t) => (t.raum < 10 ? 5 : ENDE);
 
-// Würfe, die zusammen genau bis zur Zehn führen: drei oder vier, jeder ein bis vier Felder weit.
-export function wuerfe(zufall) {
-  for (;;) {
-    const w = Array.from({ length: 3 + Math.floor(zufall() * 2) }, () => 1 + Math.floor(zufall() * 4));
-    if (w.reduce((a, b) => a + b, 0) === ENDE) return w;
+// ---------- Pip hüpft
+
+// Pip hüpft Blatt für Blatt bis zur Seerose bis. zaehlt: 'zahlen' (die Eule nennt die Zahl jedes Blatts),
+// 'spruenge' (die Eule zählt die Sprünge) oder null (still).
+async function huepfe(k, bis, zaehlt = 'zahlen') {
+  const { b } = k, t = k.lage.t, schritt = bis > t.pip ? 1 : -1;
+  let n = 0;
+  while (t.pip !== bis) {
+    t.pip += schritt; n += 1;
+    await b.schiebe(t.frosch, `pip:${t.pip}`, { ms: 420, bogen: 46 });
+    if (zaehlt === 'zahlen') await sagt(k, 'eule', 'zahl', { Z: Z(t.pip) });
+    else if (zaehlt === 'spruenge') await sagt(k, 'eule', 'zahl', { Z: Z(n) });
   }
 }
-const summen = (w) => w.map((_, i) => w.slice(0, i + 1).reduce((a, b) => a + b, 0));
 
-// Eine Figur hüpft Feld für Feld. Die Eule fliegt von Feld zu Feld. zaehlt: Die Eule zählt die Sprünge mit.
-async function huepfe(k, wer, von, bis, zaehlt = true) {
+// Eine Fliege kommt angeflogen und setzt sich über eine Seerose. hoch: Sie summt hoch über dem Teich.
+async function fliegeKommt(k, n, { hoch = false } = {}) {
   const { b } = k, t = k.lage.t;
-  for (let f = von + 1; f <= bis; f += 1) {
-    if (wer === 'eule') await b.fliegeZu('eule', `feld:${f}:${t.spur[wer]}`);
-    else await b.gleite(wer, `feld:${f}:${t.spur[wer]}`, { ms: 450, bogen: 46 });
-    if (zaehlt) await sagt(k, 'eule', 'zahl', { Z: Z(f - von) });
+  if (!t.fliege) t.fliege = await b.hole('fliege', 'fliege:aus');
+  await b.schiebe(t.fliege, hoch ? `summt:${n}` : `fliege:${n}`, { ms: 1100, bogen: 60 });
+}
+// Pip schnappt die Fliege. Danach ist sie weg.
+async function schnapp(k) {
+  const { b } = k, t = k.lage.t;
+  if (!t.fliege) return;
+  await b.wandle(t.frosch, 'pip', { i: 1 });
+  await b.packe(t.fliege, `pip:${t.pip}`, { ms: 300 });
+  t.fliege = null;
+  await b.wandle(t.frosch, 'pip', { i: 0 });
+  t.gefangen += 1;
+  await sagt(k, 'eule', 'f.schnapp');
+}
+
+// Jemand ruft Pip auf eine Seerose, oder eine Fliege lockt ihn dorthin. Pip hüpft, die Eule nennt die Zahlen.
+async function aufZuruf(k, bis) {
+  const t = k.lage.t;
+  if (bis === t.pip) return;
+  if (k.zufall() < 0.5 && bis > t.pip) {
+    await sagt(k, 'eule', 'f.fliege');
+    await fliegeKommt(k, bis);
+    await alleSchauen(k, `blatt:${bis}`);
+    await huepfe(k, bis);
+    await schnapp(k);
+  } else {
+    await sagt(k, rufer(k), 'f.huepfAuf', { Z: Z(bis) });
+    await alleSchauen(k, `blatt:${bis}`);
+    await huepfe(k, bis);
   }
 }
-const sagFelder = (k, wer, schluessel, n) => { const [e, mit] = felder(n); return sagt(k, wer, `${schluessel}${e}`, mit); };
+
+// Seerosen zum Antippen: von a bis b.
+const blaetter = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => ({ ort: `blatt:${a + i}`, wert: a + i }));
+
+// Eine Frage, deren passende Antwort die Tests kennen (t.erwartet).
+function fragePip(k, q, erwartet) {
+  k.lage.t.erwartet = erwartet;
+  return frage(k, { fragt: 'eule', ...q });
+}
+
+// ---------- Die Aufgaben. Jede bekommt p, wo Pip sitzt, und d, wie weit er danach höchstens sitzen soll.
+
+const AUFGABE = {
+  // Stufe 1: Wo ist die Seerose mit der Sechs? Der Spieler tippt sie an, Pip hüpft hin.
+  async suche(k, t, p, d) {
+    const q = zufallZahl(k, p + 1, Math.max(p + 1, Math.min(d, p + 4, Math.max(grenze(t), p + 1))));
+    const hin = () => huepfe(k, q);
+    await sagt(k, 'eule', 'f.wohin');
+    await fragePip(k, {
+      satz: 'f.suche', mit: { Z: Z(q) }, antwort: { art: 'tippen', ziele: blaetter(Math.max(0, p - 2), Math.min(ENDE - 1, p + 5)), richtig: q }, zaehlt: wertung(k, 'suche', q), passt: hin,
+      zeige: async () => { await k.b.zeigeTipp(`zahl:${q}`, 600); await sagt(k, 'eule', 'f.hier', { Z: Z(q) }); await hin(); },
+    }, q);
+  },
+  // Stufe 1: Eine Fliege lockt Pip ein Stück weiter. Auf welcher Seerose sitzt er jetzt?
+  async lesen(k, t, p, d) {
+    const q = zufallZahl(k, p + 1, Math.max(p + 1, Math.min(d, p + 3)));
+    await sagt(k, 'eule', 'f.fliege');
+    await fliegeKommt(k, q);
+    await huepfe(k, q, null);
+    await schnapp(k);
+    const sitzt = async () => { await k.b.zeigeTipp(`zahl:${q}`, 500); await sagt(k, 'eule', 'f.sitzt', { Z: Z(q) }); };
+    await fragePip(k, { satz: 'f.lesen', antwort: { art: 'karten', karten: karten(k, q), richtig: q }, zaehlt: wertung(k, 'lesen', q), passt: sitzt }, q);
+  },
+  // Stufe 1: Pip hüpft der Reihe nach, die Eule zählt mit und hält an. Wohin hüpft er jetzt?
+  async zaehlen(k, t, p) {
+    await sagt(k, 'eule', 'f.zaehlenMit');
+    await huepfe(k, p + 2);
+    const q = p + 3, weiter = () => huepfe(k, q);
+    await fragePip(k, {
+      satz: 'f.weiterZ', antwort: { art: 'tippen', ziele: blaetter(Math.max(0, p), Math.min(ENDE, p + 5)), richtig: q }, zaehlt: wertung(k, 'zaehlen', q), passt: weiter,
+      zeige: async () => { await k.b.zeigeTipp(`zahl:${q}`, 600); await sagt(k, 'eule', 'f.dann', { A: Z(q - 1), b: z(q) }); await weiter(); },
+    }, q);
+  },
+  // Stufe 1: Der Gast zählt, wie Pip hüpft, und verzählt sich manchmal: Er lässt eine Zahl aus.
+  async zaehlPr(k, t, p) {
+    const wer = rufer(k), irrt = k.zufall() < 0.5, bis = p + 3;
+    await sagt(k, wer, 'f.ichZaehle');
+    for (let n = p + 1; n <= bis; n += 1) {
+      t.pip = n;
+      await k.b.schiebe(t.frosch, `pip:${n}`, { ms: 420, bogen: 46 });
+      await sagt(k, wer, 'zahl', { Z: Z(irrt && n >= p + 2 ? n + 1 : n) });
+    }
+    const nochmal = async () => {
+      await sagt(k, 'eule', 'f.nochmalZaehlen');
+      for (let n = p + 1; n <= bis; n += 1) { await k.b.zeigeTipp(`zahl:${n}`, 350); await sagt(k, 'eule', 'zahl', { Z: Z(n) }); }
+    };
+    await fragePip(k, { satz: 'stimmt', antwort: { art: 'daumen', richtig: !irrt }, zaehlt: wertung(k, 'zaehlPr', bis), passt: irrt ? nochmal : null, zeige: nochmal }, !irrt);
+  },
+  // Stufe 1: Vorne summen Fliegen. Wo ist eine Zahl, die größer ist? Pip hüpft auf das Blatt, das der Spieler antippt.
+  async groesser(k, t, p, d) {
+    const oben = Math.max(p + 1, Math.min(ENDE - 1, d, p + 3));
+    await sagt(k, 'eule', 'f.vorne');
+    await alleSchauen(k, `blatt:${p}`);
+    await fragePip(k, {
+      satz: 'f.groesser', mit: { zahl: z(p) }, antwort: { art: 'tippen', ziele: blaetter(Math.max(0, p - 3), oben).filter((x) => x.wert !== p), richtig: (w) => w > p }, zaehlt: wertung(k, 'groesser', p),
+      passt: async (w) => { await fliegeKommt(k, w); await huepfe(k, w); await schnapp(k); await sagt(k, 'eule', 'f.istGroesser', { A: Z(w), b: z(p) }); },
+      zeige: async () => { await k.b.zeigeTipp(`zahl:${p + 1}`, 600); await sagt(k, 'eule', 'f.istGroesser', { A: Z(p + 1), b: z(p) }); await fliegeKommt(k, p + 1); await huepfe(k, p + 1); await schnapp(k); },
+    }, p + 1);
+  },
+  // Stufe 1: Hinten summen Fliegen. Wo ist eine Zahl, die kleiner ist? Pip hüpft zurück.
+  async kleiner(k, t, p) {
+    await sagt(k, 'eule', 'f.hinten');
+    await alleSchauen(k, `blatt:${p}`);
+    await fragePip(k, {
+      satz: 'f.kleiner', mit: { zahl: z(p) }, antwort: { art: 'tippen', ziele: blaetter(Math.max(1, p - 3), Math.min(ENDE - 1, p + 2)).filter((x) => x.wert !== p), richtig: (w) => w < p }, zaehlt: wertung(k, 'kleiner', p),
+      passt: async (w) => { await fliegeKommt(k, w); await huepfe(k, w); await schnapp(k); await sagt(k, 'eule', 'f.istKleiner', { A: Z(w), b: z(p) }); },
+      zeige: async () => { await k.b.zeigeTipp(`zahl:${p - 1}`, 600); await sagt(k, 'eule', 'f.istKleiner', { A: Z(p - 1), b: z(p) }); await fliegeKommt(k, p - 1); await huepfe(k, p - 1); await schnapp(k); },
+    }, p - 1);
+  },
+  // Stufe 1: Der Wind weht ein Blatt auf eine Seerose vor Pip. Welche Zahl ist darunter?
+  async laub(k, t, p) {
+    const { b } = k, q = zufallZahl(k, p + 1, Math.min(ENDE - 1, p + 4));
+    await sagt(k, 'eule', 'f.wind');
+    t.blatt = await b.hole('blatt', 'wind:0', { i: 0 });
+    await b.schiebe(t.blatt, `zahl:${q}`, { ms: 1300, bogen: 60 });
+    await alleSchauen(k, `zahl:${q}`);
+    await sagt(k, 'G', 'f.laub');
+    const weht = async () => { await b.packe(t.blatt, 'wind:1', { ms: 900 }); t.blatt = null; await sagt(k, 'eule', 'f.unterIst', { Z: Z(q) }); };
+    await fragePip(k, { satz: 'f.unter', antwort: { art: 'karten', karten: karten(k, q), richtig: q }, zaehlt: wertung(k, 'laub', q), passt: weht }, q);
+  },
+
+  // Stufe 2: Pip soll ein paar Sprünge nach vorne machen. Der Spieler tippt an, wo Pip landet; die Eule zählt beim
+  // Hüpfen ab der Zahl, auf der Pip sitzt, weiter.
+  async huepf(k, t, p, d) {
+    const n = sprungweite(k, t, p, d), q = p + n;
+    await befiehl(k, n, 'vor');
+    await fragePip(k, {
+      satz: 'f.tippLanden', antwort: { art: 'tippen', ziele: blaetter(p + 1, Math.min(ENDE, p + 6)), richtig: q }, zaehlt: wertung(k, 'huepf', n),
+      passt: () => huepfe(k, q), zeige: async () => { await huepfe(k, q, 'spruenge'); await sagt(k, 'eule', 'f.sitzt', { Z: Z(q) }); },
+    }, q);
+  },
+  // Stufe 2: Wo wird Pip landen? Erst die Karten, dann hüpft er, und die Eule zählt die Sprünge.
+  async vor(k, t, p, d) {
+    const n = sprungweite(k, t, p, d), q = p + n;
+    await befiehl(k, n, 'vor');
+    const hin = async () => { await huepfe(k, q, 'spruenge'); await sagt(k, 'eule', 'f.sitzt', { Z: Z(q) }); };
+    await fragePip(k, { satz: 'f.landet', antwort: { art: 'karten', karten: karten(k, q), richtig: q }, zaehlt: wertung(k, 'vor', q), passt: hin }, q);
+  },
+  // Stufe 2: Pip ist übermütig und hüpft manchmal einen zu weit. Hat er so viele Sprünge gemacht?
+  async pruefe(k, t, p, d) {
+    const n = Math.max(2, sprungweite(k, t, p, d - 1)), irrt = k.zufall() < 0.5 && p + n < ENDE;
+    await befiehl(k, n, 'vor');
+    await huepfe(k, p + n + (irrt ? 1 : 0), null);
+    const zurecht = async () => {
+      if (!irrt) { await sagSpruenge(k, 'eule', 'f.genau', n); return; }
+      await sagt(k, 'eule', 'f.zuWeit');
+      await huepfe(k, p + n, null);
+    };
+    await fragePip(k, { satz: 'f.soVieleSpruenge', mit: { zahl: z(n) }, antwort: { art: 'daumen', richtig: !irrt }, zaehlt: wertung(k, 'pruefe', n), passt: zurecht, zeige: zurecht }, !irrt);
+  },
+  // Stufe 2: Eine Fliege sitzt weiter vorn. Wie viele Sprünge braucht Pip bis zu ihr?
+  async fehlen(k, t, p, d) {
+    const n = Math.max(1, Math.min(zufallZahl(k, 2, 4), d - p, grenze(t) - p, ENDE - 1 - p)), q = p + n;
+    await fliegeKommt(k, q);
+    await sagt(k, 'eule', 'f.fliegeSitzt', { Z: Z(q) });
+    const hin = async () => { await huepfe(k, q, 'spruenge'); await sagSpruenge(k, 'eule', 'f.waren', n); await schnapp(k); };
+    await fragePip(k, { satz: 'f.bisFliege', antwort: { art: 'karten', karten: karten(k, n), richtig: n }, zaehlt: wertung(k, 'fehlen', q), passt: hin }, n);
+  },
+  // Stufe 2: Hinter Pip summt eine Fliege. Er hüpft ein paar Blätter zurück. Wo landet er?
+  zurueck: (k, t, p) => zurueckZur(k, t, p, false),
+  zurueckPr: (k, t, p) => zurueckZur(k, t, p, true),
+  // Stufe 2: Pip ist müde. Wie viele Sprünge fehlen noch bis nach Hause?
+  zehnEr: (k, t, p) => bisNachHause(k, t, p, false),
+  zehnPr: (k, t, p) => bisNachHause(k, t, p, true),
+};
+
+// Wie weit Pip springt: auf Stufe 2 zwei bis vier Blätter, nie über d und nie über die Zehn.
+function sprungweite(k, t, p, d) {
+  const max = Math.max(1, Math.min(4, d - p, ENDE - p));
+  return Math.min(max, zufallZahl(k, 2, 4));
+}
+
+// Der Gast ruft Pip zu, wie viele Blätter er hüpfen soll. wohin: 'vor' oder 'zurueck'.
+async function befiehl(k, n, wohin) {
+  const t = k.lage.t, wer = rufer(k);
+  await alleSchauen(k, `blatt:${t.pip}`);
+  if (n === 1) await sagt(k, wer, wohin === 'vor' ? 'f.einVor' : 'f.einZurueck');
+  else await sagt(k, wer, wohin === 'vor' ? 'f.blaetterVor' : 'f.blaetterZurueck', { zahl: z(n) });
+}
+
+async function zurueckZur(k, t, p, pruefen) {
+  const n = Math.max(1, Math.min(zufallZahl(k, 2, 4), p - 1)), q = p - n;
+  await sagt(k, 'eule', 'f.hintenFliege');
+  await fliegeKommt(k, Math.max(1, p - 1), { hoch: true });
+  await befiehl(k, n, 'zurueck');
+  const hin = async () => { await fliegeKommt(k, q); await huepfe(k, q, 'spruenge'); await schnapp(k); await sagt(k, 'eule', 'f.sitzt', { Z: Z(q) }); };
+  if (!pruefen) {
+    await fragePip(k, { satz: 'f.landet', antwort: { art: 'karten', karten: karten(k, q), richtig: q }, zaehlt: wertung(k, 'zurueck', p), passt: hin }, q);
+    return;
+  }
+  const m = behauptung(q, k.zufall, { min: 0, max: ENDE });
+  await sagt(k, t.gast ?? 'eule', 'f.glaube', { Z: Z(m) });
+  await fragePip(k, { satz: 'stimmt', antwort: { art: 'daumen', richtig: m === q }, zaehlt: wertung(k, 'zurueckPr', p), passt: hin }, m === q);
+}
+
+async function bisNachHause(k, t, p, pruefen) {
+  const n = ENDE - p;
+  const zeig = async () => {
+    for (let f = p + 1; f <= ENDE; f += 1) { await k.b.zeigeTipp(`zahl:${f}`, 350); await sagt(k, 'eule', 'zahl', { Z: Z(f - p) }); }
+    await sagSpruenge(k, 'eule', 'f.fehlt', n);
+  };
+  await sagt(k, 'eule', 'f.muede');
+  await alleSchauen(k, 'mama');
+  if (!pruefen) {
+    await fragePip(k, { satz: 'f.bisHause', antwort: { art: 'karten', karten: karten(k, n), richtig: n }, zaehlt: wertung(k, 'zehnEr', n), passt: () => sagSpruenge(k, 'eule', 'f.fehlt', n), zeige: zeig }, n);
+    return;
+  }
+  const m = behauptung(n, k.zufall, { min: 1, max: ENDE });
+  await sagSpruenge(k, t.gast ?? 'eule', 'f.mirScheint', m);
+  await fragePip(k, { satz: 'stimmt', antwort: { art: 'daumen', richtig: m === n }, zaehlt: wertung(k, 'zehnPr', n), passt: m === n ? null : zeig, zeige: zeig }, m === n);
+}
 
 // ---------- Teil 1: Ankommen
 
-async function ankommen(k, lage) {
-  const { b } = k, t = lage.t;
-  await alleGehen(k, (w, i) => (i ? `weg:${i - 1}` : t.gast ? 'an:zaun' : 'sitz:eule'));
-  await alleSchauen(k, 'feld:5');
+async function ankommen(k) {
+  const t = k.lage.t;
+  await alleGehen(k, (w, i) => (w === 'eule' ? 'an:pfahl' : `ufer:${i - 1}`));
+  await alleSchauen(k, 'pip:0');
   if (t.fassung.ankommen === 'A') {
-    await sagt(k, 'G', 'h.ankommen.A1', {}, S);
-    await sagt(k, 'eule', 'h.ankommen.A2');
-    if (t.gast) await sagt(k, S, 'h.ankommen.A3');
+    await sagt(k, 'G', 'f.ankommen.A1', {}, S);
+    await sagt(k, 'eule', 'f.ankommen.A2');
+    await sagt(k, 'eule', 'f.ankommen.A3');
   } else {
-    await sagt(k, S, 'h.ankommen.B1');
-    await alleSchauen(k, t.stein);
-    await sagt(k, 'G', 'h.ankommen.B2', {}, null);
-    await sagt(k, 'eule', 'h.ankommen.B3');
+    await sagt(k, S, 'f.ankommen.B1');
+    await sagt(k, 'G', 'f.ankommen.B2', {}, null);
+    await sagt(k, 'eule', 'f.ankommen.B3');
   }
-  // Beide stellen sich vor das erste Feld. Ohne Gast hüpft die Eule mit.
-  if (t.mit === 'eule') await b.fliegeZu('eule', 'feld:0:0'); else await b.geheZu(t.mit, 'feld:0:0');
-  await b.geheZu(S, 'feld:0:1');
-  await b.schiebe(t.stein, 'stein:0:0', { ms: 600 });
+  await alleSchauen(k, 'mama');
+  await sagt(k, 'eule', 'f.zuhause');
+  await sagt(k, 'eule', 'f.zahlen');
+  await alleSchauen(k, 'pip:0');
+  await sagt(k, 'eule', 'f.klein');
+  await sagt(k, S, 'f.helfen');
   await schautAuf(k);
 }
 
-// ---------- Teil 2: Stein werfen und hüpfen
-
-// Was beim Wurf des Spielers gefragt wird, nachdem der Stein gelandet ist.
-const NACH_WURF = {
-  // Auf welcher Zahl liegt der Stein?
-  async lesen(k, t, p, ziel) {
-    await frage(k, { fragt: 'eule', satz: 'h.lesen', antwort: { art: 'karten', karten: karten(k, ziel), richtig: ziel }, zaehlt: wertung(k, 'lesen', ziel), passt: async () => { await k.b.zeigeTipp(`zahl:${ziel}`, 500); await sagt(k, 'eule', 'h.liegt', { Z: Z(ziel) }); } });
-    await huepfe(k, S, p, ziel);
-  },
-  // Wie viele Felder sind es bis zum Stein? Danach hüpft die Figur, und die Eule zählt mit.
-  async wieViele(k, t, p, ziel) {
-    const n = ziel - p;
-    await frage(k, { fragt: 'eule', satz: 'h.wieViele', antwort: { art: 'karten', karten: karten(k, n, 5), richtig: n }, zaehlt: wertung(k, 'wieViele', n) });
-    await huepfe(k, S, p, ziel);
-    await sagFelder(k, 'eule', 'h.sind', n);
-  },
-  // Der Spieler tippt das erste Feld an, dann hüpft die Figur von selbst weiter, und die Eule zählt mit.
-  async huepf(k, t, p, ziel) {
-    const { b } = k, vor = (f) => Array.from({ length: ENDE - f }, (_, i) => ({ ort: `feld:${f + 1 + i}`, wert: f + 1 + i }));
-    await frage(k, { fragt: 'eule', satz: 'h.huepf', antwort: { art: 'tippen', ziele: vor(p), richtig: p + 1 }, zaehlt: wertung(k, 'huepf', ziel - p) });
-    await huepfe(k, S, p, p + 1);
-    for (let f = p + 1; f < ziel; f += 1) {
-      await b.gleite(S, `feld:${f + 1}:${t.spur[S]}`, { ms: 450, bogen: 46 });
-      await sagt(k, 'eule', 'zahl', { Z: Z(f + 1 - p) });
-    }
-  },
-};
-
-// Spring auf die Sechs: Die Eule ruft eine Zahl, der Stein bleibt liegen. Der Spieler tippt das Feld an.
-async function spring(k, t, p, ziel) {
-  const { b } = k, vor = Array.from({ length: ENDE - p }, (_, i) => ({ ort: `feld:${p + 1 + i}`, wert: p + 1 + i }));
-  const springt = () => b.gleite(S, `feld:${ziel}:${t.spur[S]}`, { ms: 700, bogen: 90 });
-  await frage(k, {
-    fragt: 'eule', satz: 'h.spring', mit: { Z: Z(ziel) }, antwort: { art: 'tippen', ziele: vor, richtig: ziel }, zaehlt: wertung(k, 'spring', ziel), passt: springt,
-    zeige: async () => { await b.zeigeTipp(`zahl:${ziel}`, 600); await sagt(k, 'eule', 'h.hier', { Z: Z(ziel) }); await springt(); },
-  });
-}
-
-// Ein Zug: Wer dran ist, wirft den Stein, hüpft zu ihm, hebt ihn auf und schiebt ihn dem anderen zu.
-async function zug(k, wer, art = null) {
-  const { b } = k, t = k.lage.t, p = t.pos[wer], ziel = p + t.wurf[wer].shift(), spur = t.spur[wer];
-  if (!t.geworfen) { t.geworfen = true; await sagt(k, wer, 'h.ichWerfe'); }
-  if (art === 'spring') await spring(k, t, p, ziel);
-  else {
-    await b.schiebe(t.stein, `stein:${ziel}:${spur}`, { ms: 700, bogen: 110 });
-    if (art === 'pruefe') {
-      // Der Gast hüpft still und nennt die Zahl seiner Sprünge, manchmal eine zu viel. Dann hüpft er noch einmal.
-      const n = ziel - p, irrt = k.zufall() < 0.5;
-      await huepfe(k, wer, p, ziel, false);
-      await sagFelder(k, wer, 'h.waren', irrt ? n + 1 : n);
-      await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: !irrt }, zaehlt: wertung(k, 'pruefe', n) });
-      await sagt(k, wer, 'h.nochmal');
-      if (wer === 'eule') await b.fliegeZu('eule', `feld:${p}:${spur}`); else await b.geheZu(wer, `feld:${p}:${spur}`);
-      await huepfe(k, wer, p, ziel);
-      await sagFelder(k, 'eule', 'h.sind', n);
-    } else if (art) await NACH_WURF[art](k, t, p, ziel);
-    else await huepfe(k, wer, p, ziel);
-  }
-  t.pos[wer] = ziel;
-  const anderer = wer === S ? t.mit : S, naechster = t.pos[anderer] < ENDE ? anderer : wer;
-  if (ziel === ENDE && !t.erster) {
-    t.erster = wer;
-    await sagt(k, wer, 'h.zehn');
-    if (t.pos[anderer] < ENDE) await sagt(k, anderer, 'h.gleich');
-  }
-  if (t.pos[naechster] < ENDE) await b.schiebe(t.stein, `stein:${t.pos[naechster]}:${t.spur[naechster]}`, { ms: 600 });
-}
-
-// Zwischen zwei Runden.
-const DAZWISCHEN = {
-  // Wer ist weiter? Der Spieler tippt eine Figur an.
-  async werWeiter(k, t) {
-    if (t.pos[S] === t.pos[t.mit]) return false;
-    const vorn = t.pos[S] > t.pos[t.mit] ? S : t.mit;
-    const zeig = async () => {
-      await k.b.zeigeTipp(`zahl:${t.pos[vorn]}`, 600);
-      if (vorn === S) await sagt(k, 'eule', 'h.duWeiter'); else if (vorn === 'eule') await sagt(k, 'eule', 'h.ichWeiter'); else await sagt(k, 'eule', 'h.gastWeiter', { Wer: gross(figurName(vorn)) });
-    };
-    await frage(k, { fragt: 'eule', satz: 'h.werWeiter', antwort: { art: 'tippen', ziele: [t.mit, S], richtig: vorn }, zaehlt: wertung(k, 'werWeiter', t.pos[vorn]), passt: zeig });
-    return true;
-  },
-  // Wie viele Felder fehlen noch bis zur Zehn?
-  async fehlen(k, t) {
-    const p = t.pos[S], n = ENDE - p;
-    if (p < 6 || n < 1) return false;
-    await sagt(k, 'G', 'h.nichtWeit');
-    const sag = () => sagFelder(k, 'eule', 'h.fehlt', n).then(() => null);
-    await frage(k, {
-      fragt: 'eule', satz: 'h.fehlen', antwort: { art: 'karten', karten: karten(k, n, 5), richtig: n }, zaehlt: wertung(k, 'fehlen', n), passt: sag,
-      zeige: async () => {
-        await sagt(k, 'eule', 'h.zaehle');
-        for (let f = p + 1; f <= ENDE; f += 1) { await k.b.zeigeTipp(`zahl:${f}`, 350); await sagt(k, 'eule', 'zahl', { Z: Z(f - p) }); }
-        await sag();
-      },
-    });
-    return true;
-  },
-  // Erste Klasse (E2): Wie viele Felder fehlen bis zur Zehn? Der Gast sagt es, und manchmal irrt er sich.
-  zehnEr: (k, t) => bisZehn(k, t, 'Er'),
-  zehnPr: (k, t) => bisZehn(k, t, 'Pr'),
-  // Der Wind weht Blätter auf die Bahn. Eines deckt eine Zahl zu.
-  async laub(k, t) {
-    const { b } = k, frei = Array.from({ length: ENDE }, (_, i) => i + 1).filter((f) => f > Math.min(t.pos[S], t.pos[t.mit]) && f < ENDE);
-    if (!frei.length) return false;
-    const zahl = frei[Math.floor(k.zufall() * frei.length)], blaetter = [];
-    await sagt(k, 'eule', 'h.wind');
-    for (let i = 0; i < 3; i += 1) blaetter.push(await b.hole('blatt', `wind:${i}`, { i }));
-    await Promise.all(blaetter.map((d, i) => b.schiebe(d, i === 2 ? `zahl:${zahl}` : `laub:${i}`, { ms: 1100 + i * 150, bogen: 60 })));
-    t.blaetter = blaetter;
-    await alleSchauen(k, `zahl:${zahl}`);
-    await sagt(k, 'G', 'h.laub');
-    // Das Blatt weht weiter, und man sieht die Zahl wieder.
-    const weht = async () => {
-      await Promise.all(blaetter.map((d, i) => b.packe(d, `wind:${i}`, { ms: 900 })));
-      t.blaetter = [];
-      await sagt(k, 'eule', 'h.unterIst', { Z: Z(zahl) });
-    };
-    await frage(k, { fragt: 'eule', satz: 'h.unter', antwort: { art: 'karten', karten: karten(k, zahl), richtig: zahl }, zaehlt: wertung(k, 'laub', zahl), passt: weht });
-    return true;
-  },
-};
-
-async function bisZehn(k, t, p) {
-  const pos = t.pos[p === 'Pr' ? t.mit : S], n = ENDE - pos;
-  if (pos < 3 || n < 2 || (p === 'Pr' && t.mit === 'eule')) return false;
-  const zeig = async () => {
-    for (let f = pos + 1; f <= ENDE; f += 1) { await k.b.zeigeTipp(`zahl:${f}`, 350); await sagt(k, 'eule', 'zahl', { Z: Z(f - pos) }); }
-    await sagFelder(k, 'eule', 'h.fehlt', n);
-  };
-  if (p === 'Er') {
-    await frage(k, { fragt: 'eule', satz: 'h.bisZehn', antwort: { art: 'karten', karten: karten(k, n, 9), richtig: n }, zaehlt: wertung(k, 'zehnEr', n), passt: () => sagFelder(k, 'eule', 'h.fehlt', n), zeige: zeig });
-    return true;
-  }
-  const m = behauptung(n, k.zufall, { min: 1, max: 9 });
-  await sagt(k, t.mit, m === 1 ? 'h.mirFehlt1' : 'h.mirFehlen', { zahl: z(m) });
-  await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: m === n }, zaehlt: wertung(k, 'zehnPr', n), passt: m === n ? null : zeig, zeige: zeig });
-  return true;
-}
+// ---------- Teil 2: Pip über die Seerosen helfen
 
 async function spielen(k, lage) {
-  const t = lage.t, offen = [...t.fragen];
-  const nimm = (pruefe) => { const i = offen.findIndex(pruefe); return i >= 0 && t.gefragt < FRAGEN_MAX ? offen.splice(i, 1)[0] : null; };
-  while (t.pos[S] < ENDE || t.pos[t.mit] < ENDE) {
-    if (t.pos[t.mit] < ENDE) await zug(k, t.mit, nimm((a) => a === 'pruefe'));
-    if (t.pos[S] < ENDE) await zug(k, S, nimm((a) => BEIM_WURF.includes(a)));
+  const t = lage.t;
+  for (const [i, art] of t.fragen.entries()) {
+    const [lo, hi] = bereich(t, art);
+    if (t.pip > hi || t.gefragt >= FRAGEN_MAX) continue;
+    // Pip hüpft auf Zuruf in den Bereich der Aufgabe, nicht weiter als nötig.
+    if (t.pip < lo) await aufZuruf(k, zufallZahl(k, lo, Math.min(hi, lo + 1)));
+    // Wie weit Pip nach dieser Aufgabe höchstens sitzen soll, damit die nächste noch geht.
+    const naechste = t.fragen.slice(i + 1).find((a) => bereich(t, a)[1] >= t.pip);
+    const d = naechste ? Math.max(t.pip + 1, bereich(t, naechste)[1]) : ENDE - 1;
+    await AUFGABE[art](k, t, t.pip, d);
+    t.gemacht.push(art);
     await schautAuf(k);
-    if (t.pos[S] >= ENDE && t.pos[t.mit] >= ENDE) break;
-    // Zwischen den Runden höchstens eine Frage.
-    for (const a of ['zehnEr', 'zehnPr', 'laub', 'werWeiter', 'fehlen']) {
-      if (!offen.includes(a) || t.gefragt >= FRAGEN_MAX) continue;
-      if (await DAZWISCHEN[a](k, t)) { offen.splice(offen.indexOf(a), 1); await schautAuf(k); break; }
-    }
   }
 }
 
-// ---------- Teil 3: Am Ende
+// ---------- Teil 3: Nach Hause. Pip hüpft zur Zehn, dann tauchen er und seine Mama unter.
 
-async function amEnde(k, lage) {
-  const t = lage.t;
-  await k.b.schaue('eule', S);
-  await sagt(k, 'eule', t.mit === 'eule' ? 'h.wirBeide' : 'h.beide');
-  await zahlenreihe(k, { e3: REIHE[0], e4: REIHE[1], art: 'zahlfeld', ort: reiheOrt, satz: 'ek.reihe.spielplatz', zurueck: t.mit === 'eule' ? `feld:${ENDE}:${t.spur.eule}` : 'sitz:eule' });
+async function nachHause(k) {
+  const { b } = k, t = k.lage.t;
+  await sagt(k, rufer(k), 'f.nachHause');
+  await alleSchauen(k, 'mama');
+  await huepfe(k, ENDE);
+  await sagt(k, 'eule', 'f.daheim');
+  await sagt(k, 'eule', 'f.danke');
+  await zahlenreihe(k, { e3: REIHE[0], e4: REIHE[1], art: 'zahlstein', ort: reiheOrt, satz: 'ek.reihe.teich', zurueck: 'an:pfahl' });
+  await sagt(k, 'eule', 'f.abtauchen');
+  await sagt(k, t.gast ?? 'eule', 'f.dreiZweiEins');
+  await Promise.all([b.packe(t.frosch, 'wasser:0', { ms: 500 }), b.packe(t.mama, 'wasser:1', { ms: 500 })]);
+  t.frosch = null; t.mama = null;
+  await sagt(k, 'eule', 'f.platsch');
+  await schautAuf(k);
 }
 
-// ---------- Teil 4: Weitergehen. Der Stein kommt zurück neben die Bahn.
+// ---------- Teil 4: Weitergehen
 
-async function weiter(k, lage) {
-  const { b } = k, t = lage.t;
-  await b.schiebe(t.stein, 'stein:ab', { ms: 600 });
-  t.zurueck = true;
-  await sagWeiter(k, { id: 'h', A: S, B: 'G' });
+async function weiter(k) {
+  await sagWeiter(k, { id: 'f', A: S, B: 'G' });
   await geheWeg(k, ['hinten']);
 }
 
@@ -256,33 +380,34 @@ export default {
 
   anfang(lage, besuch) {
     lage.gaeste = lage.gaeste.slice(0, 1);
-    const t = lage.t = neueLage(lage, besuch, FASSUNGEN), zufall = besuch.zufall, mit = t.gast ?? 'eule';
-    // Die Würfe beider: Nach jeder Runde stehen sie auf verschiedenen Feldern, einer ist früher am Ende.
-    let a, c;
-    do { a = wuerfe(zufall); c = wuerfe(zufall); } while (summen(a).some((x, i) => x < ENDE && x === summen(c)[i]) || a.length === c.length);
-    // Die Fragen an den Spieler: was ihm heute gehört, dann zwei, die immer gehen.
-    const eigen = Object.keys(FRAGEN).filter((f) => FRAGEN[f].slice(1).includes(t.kind.get(FRAGEN[f][0])?.perspektive) && (!['pruefe', 'zehnPr'].includes(f) || t.gast));
-    const dazu = mische(['wieViele', 'lesen', 'werWeiter'], zufall).filter((f) => !eigen.includes(f));
-    // Die lange Reihe am Ende braucht ihre eigenen Fragen; davor kommen dann entsprechend weniger.
+    const t = lage.t = neueLage(lage, besuch, FASSUNGEN), zufall = besuch.zufall;
+    const stufe = lage.stufe ?? stufeFuer(besuch.stand);
+    // Die Aufgaben für den Spieler: was ihm heute gehört, dann welche aus seiner Stufe, die immer gehen.
+    const eigen = Object.keys(FRAGEN).filter((f) => FRAGEN[f].slice(1).includes(t.kind.get(FRAGEN[f][0])?.perspektive));
+    const dazu = mische(DAZU[stufe], zufall).filter((f) => !eigen.includes(f) && !eigen.some((e) => FRAGEN[e][0] === FRAGEN[f][0]));
+    // Die Steine am Ende brauchen ihre eigenen Fragen; davor kommen dann entsprechend weniger.
     const spaeter = REIHE.filter((id) => t.kind.has(id)).length, platz = Math.max(2, Math.min(FRAGEN_MAX, eigen.length + spaeter)) - spaeter;
-    Object.assign(t, { mit, wurf: { [mit]: a, [S]: c }, pos: { [mit]: 0, [S]: 0 }, spur: { [mit]: 0, [S]: 1 }, fragen: lage.fragen ?? [...eigen, ...dazu].slice(0, platz), stein: null, blaetter: [], erster: null, geworfen: false, zurueck: false });
+    const fragen = (lage.fragen ?? [...eigen, ...dazu].slice(0, platz)).sort((a, b) => ORDNUNG.indexOf(a) - ORDNUNG.indexOf(b));
+    Object.assign(t, { stufe, fragen, gemacht: [], pip: 0, frosch: null, mama: null, fliege: null, blatt: null, gefangen: 0, erwartet: null, zuhause: false });
   },
 
   async aufbau(b, lage) {
     const t = lage.t;
-    await b.zeigeStation(spielplatzstelle(t.gast, { form: 'huepfen' }));
+    await b.zeigeStation(spielplatzstelle(t.gast, { form: 'frosch' }));
     await b.setzeFigur('eule', 'eule', { draussen: 'links' });
     await b.setzeFigur(S, 'spieler', { draussen: 'links' });
     if (t.gast) await b.setzeFigur(t.gast, 0, { draussen: 'links' });
-    t.stein = await b.hole('stein', 'stein:neben');
+    t.frosch = await b.hole('pip', 'pip:0');
+    t.mama = await b.hole('froschmama', 'mama');
   },
 
-  teile: [teil('ankommen', ankommen), teil('spielen', spielen), teil('ende', amEnde), teil('weiter', weiter)],
+  teile: [teil('ankommen', ankommen), teil('spielen', spielen), teil('ende', nachHause), teil('weiter', weiter)],
 
   ende(lage) {
     const t = lage.t;
-    if (t.pos[S] !== ENDE || t.pos[t.mit] !== ENDE) throw new Error('Am Ende steht nicht jeder auf der Zehn.');
-    if (!t.zurueck || t.blaetter.length) throw new Error('Am Ende liegt der Stein nicht neben der Bahn, oder es liegt noch Laub auf einer Zahl.');
-    if (t.da.length) throw new Error(`Am Ende sind noch am Hüpfkästchen: ${t.da.join(', ')}`);
+    if (t.pip !== ENDE) throw new Error('Am Ende ist Pip nicht zu Hause auf der Zehn.');
+    if (t.frosch || t.mama) throw new Error('Am Ende sitzen noch Frösche auf den Seerosen.');
+    if (t.fliege || t.blatt) throw new Error('Am Ende ist noch eine Fliege oder ein Blatt da.');
+    if (t.da.length) throw new Error(`Am Ende sind noch am Teich: ${t.da.join(', ')}`);
   },
 };

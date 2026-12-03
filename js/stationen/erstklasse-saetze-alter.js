@@ -1,6 +1,7 @@
 // Die Sätze zum Stoff der ersten Klasse in den Sprachgruppen „klein“ (unter 4) und „gross“ (ab 6), siehe
 // js/sprachgruppe.js. Bitten und Fragen an das Kind fehlen hier mit Absicht: Sie sind überall gleich.
 export const KLEIN = {
+  'ek.reihe.teich': ['Schaut, hier sind Steine mit Zahlen.', 'Die Reihe geht weiter.'],
   'ek.reihe.spielplatz': ['Schaut, hier sind mehr Zahlen.', 'Die Reihe geht weiter.'],
   'ek.reihe.graben': ['Schaut, Steine mit Zahlen.', 'Auf den Steinen sind Zahlen.'],
   'ek.reihe.bis': ['Elf, zwölf, bis zwanzig.'],

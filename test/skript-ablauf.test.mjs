@@ -369,3 +369,24 @@ test('Schätzung: die Antwortzeit läuft ab dem Ende der Bitte, eine Wiederholun
   await ohne.spiele();
   assert.equal(ohne.stand.schaetzung, undefined);
 });
+
+test('Schätzung: Stationen ohne eigene Messung nutzen die Uhr des Besuchs und zählen Begriffe mit', async () => {
+  const { starteSchaetzung } = await import('../js/schaetzung.js');
+  const { Besuch } = await import('../js/skript/ablauf.js');
+  const stand = L.leererStand('Mia', { alter: 5 });
+  starteSchaetzung(stand, 5, 0);
+  stand.schaetzung.bereiche.zahl.staerke = 6; // Z5 bis 5 ist für sie leicht
+  let uhr = 0;
+  const x = besuch({ stand });
+  const k = new Besuch({ ...x.eingaben, jetzt: () => uhr });
+  k.merkeBitte('Der Igel hat Hunger.'); // ohne Namen: keine Bitte an den Spieler
+  assert.equal(k.uhr, undefined);
+  k.merkeBitte('Mia, gib dem Hasen weniger Kekse als dem Igel.');
+  uhr = 1500; k.merkeEingabe('ziehe');
+  uhr = 3000; k.merkeEingabe('ziehe');
+  assert.deepEqual(k.zeitDerUhr(), { ms: 3000, antwortart: 'ziehenBisWeiter', zuege: 2 });
+  k.werte({ id: 'P1.holen', key: 'Z5@5' }, 'Ma', true);
+  assert.equal(k.uhr, null);
+  assert.deepEqual(stand.schaetzung.woerter, { weniger: { n: 1, r: 1 } });
+  assert.equal(stand.schaetzung.letzte.at(-1).ms, 1500);
+});

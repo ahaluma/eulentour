@@ -2,8 +2,8 @@
 //
 // Alle Orte stehen in Einheiten der Szene. Der Inhalt ist 20 Felder breit und 9 hoch wie an der Kreuzung,
 // unten bleibt die Leiste für Karten, Daumen und Weiter frei. Die Gruppe kommt von links, von der Brücke.
-// Sie steht oben links auf dem Weg; das Gerät des Besuchs steht groß unten vor ihr. Zwei Formen:
-//   'rutsche'  die Rutsche mit der Schlange davor      'huepfen'  das Hüpfkästchen mit zehn Feldern
+// Sie steht oben links auf dem Weg; das Gerät des Besuchs steht groß unten vor ihr. Vier Formen:
+//   'rutsche'  die Rutsche mit der Schlange davor      'frosch'   der Teich mit elf Seerosen, null bis zehn
 //   'eis'      der Eiswagen, die Bank und der Mülleimer  'wippe'    Wippe, Messlatte und Sandkasten
 import { MASSSTAB } from '../figuren.js';
 import { SPIELER } from '../../besetzung.js';
@@ -20,17 +20,19 @@ const WEG = [1.0, 2.6];
 export const RUTSCHE = { boden: 7.0, vorn: 9.0, schritt: 1.5, weit: 1.85, leiter: 10.6, turm: 4.3, oben: 11.65, unten: 17.5, fuss: 7.25, sitz: { x: 13.75, y: 3.3 } };
 // So viele passen in die Schlange: eng und weit.
 export const SCHLANGE_MAX = 6, WEIT_MAX = 5;
-// Das Hüpfkästchen: zehn Felder ab AB, jedes BREIT. Hinten hüpft der Gast, vorn der Spieler. Die Zahlen stehen davor.
-export const BAHN = { ab: 2.9, breit: 1.55, n: 10, oben: 5.3, unten: 7.0, spur: [6.0, 6.8], zahl: 7.33, sitz: { x: 10.3, y: 2.6 } };
+// Der Froschteich: elf Seerosen in einer geraden Reihe, die erste (null) bei AB, jede BREIT weiter, alle auf Y.
+// Die Zahl steht vorn auf dem Blatt, der Frosch sitzt dahinter. Die Zehn ist das große Blatt, auf dem Pips Mama
+// wartet. Die Gruppe steht oben am Ufer, die Eule sitzt auf dem Pfahl bei SITZ.
+export const TEICH = { ab: 1.5, breit: 1.7, n: 10, y: 6.45, rx: 0.76, ry: 0.4, wasser: [0.7, 5.05, 19.3, 7.62], sitz: { x: 10.3, y: 2.6 }, ufer: [1.1, 2.7] };
 // Der Eiswagen steht bei WAGEN, seine Theke liegt auf THEKE. Der Verkäufer steht dahinter, die Schlange links davor.
 export const EISWAGEN = { x: 14.6, y: 7.2, theke: 5.47, hinter: { x: 15.7, y: 6.45 }, schlange: 11.0, schritt: 1.25, bank: [6.6, 8.2, 9.8], muell: 11.7 };
 // Die Wippe steht bei x; die Sitze sind ARM Felder vom Bock entfernt. Die Messlatte hat ihren Strich zwischen
 // Katze und Eichhörnchen (docs/tierprofile.md): 177 von 250.
 export const WIPPE = { x: 6.0, y: 7.2, arm: 2.3, hoch: 0.85, kipp: 0.37, latte: 10.6, boden: 7.1, strich: 177 };
 export const SAND = { x0: 12.9, x1: 19.5, y0: 5.9, y1: 7.55 };
-const feldX = (n) => BAHN.ab + (n - 0.5) * BAHN.breit;
+export const blattX = (n) => TEICH.ab + n * TEICH.breit;
 
-// Die Anordnung. form: 'rutsche', 'huepfen', 'eis' oder 'wippe'. orte: wo die Kinder stattdessen stehen ([Feld, y]).
+// Die Anordnung. form: 'rutsche', 'frosch', 'eis' oder 'wippe'. orte: wo die Kinder stattdessen stehen ([Feld, y]).
 // form: wie oben. kinder: die Tiere, die schon auf dem Spielplatz sind; sie
 // stehen der Reihe nach in der Schlange (weit: mit Abstand).
 export function anordnung(gast = null, { form = 'rutsche', kinder = [], weit = false, orte = null } = {}) {
@@ -52,12 +54,13 @@ const feld = (x, y, rx = 0.6, ry = 0.5) => ({ x: x * Q, y: y * Q, rx: rx * Q, ry
 //   'stelle:2', 'stelle:weit:2'  der Platz zum Antippen   'leiter:1'  eine Sprosse   'oben', 'unten', 'ab:0'
 //   'vorbei' und 'heim'  vorn an der Schlange vorbei und links hinaus
 //   'leiter' und 'bahn' zum Antippen   'an:rutsche'  die Eule auf dem Pfosten
-// Am Hüpfkästchen:
-//   'feld:4'  ein Feld zum Antippen   'feld:4:1'  wer dort steht (0 hinten, 1 vorn; Feld 0 ist der Anfang)
-//   'zahl:4'  die Zahl davor   'stein:4:1'  der Stein auf dem Feld   'stein:neben', 'stein:ab'  neben der Bahn
-//   'wind:1'  ein Blatt rechts außerhalb   'laub:1'  ein Blatt im Gras   'an:zaun'  die Eule auf dem Zaun
+// Am Froschteich:
+//   'blatt:4'  die Seerose zum Antippen   'zahl:4'  ihre Zahl   'pip:4'  wo Pip darauf sitzt   'mama'  Pips Mama auf der Zehn
+//   'fliege:4'  eine Fliege über der Seerose   'fliege:aus'  rechts oben außerhalb   'summt:4'  hoch über der Seerose
+//   'wasser:0', 'wasser:1'  wo die Frösche untertauchen   'ufer:0', 'ufer:1'  Gast und Spieler am Ufer
+//   'wind:1'  ein Blatt rechts außerhalb   'an:pfahl'  die Eule auf dem Pfahl
 export function ort(o, b) {
-  const L = b.L, [a, x, y] = String(o).split(':'), i = Number(x), R = RUTSCHE, B = BAHN;
+  const L = b.L, [a, x, y] = String(o).split(':'), i = Number(x), R = RUTSCHE, T = TEICH;
   if (a === 'weg') return feld(WEG[i], OBEN, 0.6, 0.3);
   if (a === 'links') return { x: L.aus, y: OBEN * Q, rx: 40, ry: 20 };
   if (a === 'hinten') return { x: L.aus, y: R.boden * Q, rx: 40, ry: 20 };
@@ -72,21 +75,25 @@ export function ort(o, b) {
   if (a === 'vorbei') return feld(9.0, 7.3, 0.5, 0.3);
   if (a === 'heim') return { x: L.aus, y: 7.3 * Q, rx: 40, ry: 20 };
   if (a === 'bahn') return feld(14.9, 5.85, 2.3, 1.3);
-  if (a === 'an') return x === 'zaun' ? { x: B.sitz.x * Q, y: B.sitz.y * Q, rx: 20, ry: 10 } : { x: R.sitz.x * Q, y: R.sitz.y * Q, rx: 20, ry: 10 };
-  if (a === 'feld') {
-    if (y == null) return feld(feldX(i), (B.oben + B.unten) / 2, B.breit / 2 - 0.04, (B.unten - B.oben) / 2);
-    return feld(i === 0 ? 2.0 - Number(y) * 0.35 : feldX(i) - 0.12, B.spur[Number(y)], 0.5, 0.3);
-  }
-  if (a === 'zahl') return feld(feldX(i), B.zahl, 0.45, 0.3);
-  if (a === 'stein') {
-    if (x === 'neben') return feld(2.2, 5.0, 0.4, 0.3);
-    if (x === 'ab') return feld(18.9, 5.5, 0.4, 0.3);
-    return feld(i === 0 ? 2.65 : feldX(i) + 0.42, B.spur[Number(y)] + 0.08, 0.4, 0.3);
-  }
+  if (a === 'an') return x === 'pfahl' ? { x: T.sitz.x * Q, y: T.sitz.y * Q, rx: 20, ry: 10 } : { x: R.sitz.x * Q, y: R.sitz.y * Q, rx: 20, ry: 10 };
+  if (L.form === 'frosch') { const p = teichOrt(a, x, i); if (p) return p; }
   if (L.form === 'eis') { const p = eisOrt(a, x, y, L); if (p) return p; }
   if (L.form === 'wippe') { const p = wippeOrt(a, x, y); if (p) return p; }
   if (a === 'wind') return feld(22 + i, 3.6 + i * 0.5);
-  if (a === 'laub') return feld([6.3, 13.2, 16.9][i % 3], [4.6, 4.3, 4.75][i % 3], 0.5, 0.35);
+  return null;
+}
+
+// Am Froschteich, siehe oben.
+function teichOrt(a, x, i) {
+  const T = TEICH;
+  if (a === 'blatt') return feld(blattX(i), T.y, 0.8, 0.75);
+  if (a === 'zahl') return feld(blattX(i), T.y + 0.12, 0.42, 0.26);
+  if (a === 'pip') return feld(blattX(i) - (i === T.n ? 0.3 : 0), T.y - 0.12, 0.35, 0.3);
+  if (a === 'mama') return feld(blattX(T.n) + 0.38, T.y - 0.1, 0.45, 0.35);
+  if (a === 'fliege') return x === 'aus' ? feld(21.5, 3.4, 0.3, 0.3) : feld(blattX(i) + 0.2, T.y - 1.4, 0.3, 0.3);
+  if (a === 'summt') return feld(blattX(i), 4.45, 0.3, 0.3);
+  if (a === 'wasser') return feld(blattX(T.n) + (i ? 0.4 : -0.32), T.y + 0.25, 0.3, 0.2);
+  if (a === 'ufer') return feld(T.ufer[i], OBEN + 0.25, 0.6, 0.3);
   return null;
 }
 
@@ -141,7 +148,7 @@ function wippeOrt(a, x, y) {
 }
 
 // Der Wagen steht über den Figuren: So sieht man den Verkäufer hinter der Theke.
-export const EBENE = { stein: 'sitze', eiswagen: 'vorn', eiswagenzu: 'vorn', wippe: 'sitze' };
+export const EBENE = { eiswagen: 'vorn', eiswagenzu: 'vorn', wippe: 'sitze' };
 
 const zaun = () => {
   let s = `<path d="M-6000 ${(ZAUN - 0.55) * Q} H6000 M-6000 ${(ZAUN - 0.2) * Q} H6000" stroke="#c9955c" stroke-width="9"/>`;
@@ -163,14 +170,23 @@ function rutsche() {
   <path d="M${R.sitz.x * Q} ${ty + 8} V${R.sitz.y * Q}" stroke="#8e9ba8" stroke-width="10" stroke-linecap="round"/><path d="M${R.sitz.x * Q - 18} ${R.sitz.y * Q} h36" stroke="#8e9ba8" stroke-width="8" stroke-linecap="round"/>`;
 }
 
-function bahn() {
-  const B = BAHN, y0 = B.oben * Q, h = (B.unten - B.oben) * Q;
-  let s = `<rect x="${1.2 * Q}" y="${(B.oben - 0.35) * Q}" width="${17.9 * Q}" height="${(B.zahl - B.oben + 0.75) * Q}" rx="26" fill="#d9c9a8" opacity=".9"/>`;
-  for (let n = 1; n <= B.n; n += 1) {
-    const x = (B.ab + (n - 1) * B.breit) * Q;
-    s += `<rect x="${x + 3}" y="${y0}" width="${B.breit * Q - 6}" height="${h}" rx="6" fill="#fff" fill-opacity=".28" stroke="#fff" stroke-width="5" stroke-dasharray="14 5" stroke-linecap="round"/>
-    <text x="${feldX(n) * Q}" y="${B.zahl * Q + 12}" text-anchor="middle" font-size="34" font-weight="800" fill="#6b5a45" style="font-family:inherit">${n}</text>`;
-  }
+// Eine Seerose mit Zahl: ein rundes Blatt mit einer Kerbe. gross: das Blatt von Pips Familie, mit Blüte.
+function seerose(n, gross = false) {
+  const T = TEICH, x = blattX(n) * Q, y = T.y * Q, rx = (gross ? 0.84 : T.rx) * Q, ry = (gross ? 0.46 : T.ry) * Q;
+  const bluete = gross ? `<g transform="translate(${x + rx * 0.7} ${y - ry * 0.5})"><path d="M0 0 L-9 -16 L-3 -8 L0 -20 L3 -8 L9 -16Z" fill="#ff9ec4" stroke="#d96b98" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="-6" r="3.5" fill="#ffd23f"/></g>` : '';
+  return `<ellipse cx="${x}" cy="${y + 5}" rx="${rx}" ry="${ry}" fill="#2f7fa8" opacity=".35"/>
+    <path d="M${x} ${y} L${x + rx * 0.5} ${y - ry * 0.866} A${rx} ${ry} 0 1 0 ${x + rx * 0.866} ${y - ry * 0.5}Z" fill="#6cbf45" stroke="#3f8a2b" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M${x} ${y} L${x - rx * 0.6} ${y + ry * 0.3} M${x} ${y} L${x + rx * 0.1} ${y + ry * 0.8}" stroke="#4f9a35" stroke-width="2" opacity=".6"/>${bluete}
+    <text x="${x}" y="${y + ry * 0.5 + 10}" text-anchor="middle" font-size="36" font-weight="800" fill="#fff" stroke="#2f6a1f" stroke-width="5" paint-order="stroke" style="font-family:inherit">${n}</text>`;
+}
+
+// Der Teich: Wasser vor dem Ufer, Schilf an den Rändern, die elf Seerosen in einer Reihe.
+function teich() {
+  const T = TEICH, [x0, y0, x1, y1] = T.wasser.map((v) => v * Q);
+  let s = `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="60" fill="#8fd0ec" stroke="#c9b48a" stroke-width="10"/>
+  <path d="M${x0 + 80} ${y0 + 40} q30 -8 60 0 M${x0 + 420} ${y1 - 30} q40 -8 80 0 M${x1 - 300} ${y0 + 36} q30 -8 60 0 M${x1 - 640} ${y1 - 26} q30 -8 60 0" stroke="#fff" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/>`;
+  for (const [x, h] of [[0.85, 70], [1.05, 90], [19.1, 80], [18.9, 64]]) s += `<path d="M${x * Q} ${y0 + 30} q-6 ${-h / 2} 2 ${-h}" stroke="#4f8f3a" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="${x * Q + 2}" cy="${y0 + 30 - h - 12}" rx="6" ry="16" fill="#7a5230"/>`;
+  for (let n = 0; n <= T.n; n += 1) s += seerose(n, n === T.n);
   return s;
 }
 
@@ -200,8 +216,8 @@ export function male(L) {
   const sand = rut ? `<path d="M${0.6 * Q} ${6.55 * Q} H${19.4 * Q} V${7.6 * Q} H${0.6 * Q}Z" fill="#ead9b8" opacity=".85"/>` : '';
   const welt = `${himmel(hor)}${zaun()}
   <rect x="-6000" y="${(OBEN - 0.4) * Q}" width="${6000 + 4.9 * Q}" height="${0.75 * Q}" rx="20" fill="#ead9b8"/>
-  ${blumen(53, (x, y) => y > ZAUN + 0.3 && y < (rut ? 4.4 : 4.9) && x > 5.2 && (rut ? x < 9.4 || x > 13.9 : L.form === 'huepfen' || (y > 4.1 && x < 12)))}
-  ${sand}${{ rutsche, huepfen: () => pfahl(BAHN.sitz) + bahn(), eis: eisplatz, wippe: wippenplatz }[L.form]()}`;
+  ${blumen(53, (x, y) => y > ZAUN + 0.3 && y < (rut ? 4.4 : 4.9) && x > 5.2 && (rut ? x < 9.4 || x > 13.9 : L.form === 'frosch' ? y < 4.0 : y > 4.1 && x < 12))}
+  ${sand}${{ rutsche, frosch: () => pfahl(TEICH.sitz) + teich(), eis: eisplatz, wippe: wippenplatz }[L.form]()}`;
   return { welt, sitze: '', vorn: '' };
 }
 

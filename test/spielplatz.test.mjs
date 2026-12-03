@@ -1,4 +1,4 @@
-// Paket Q8, Teil 1 (docs/spielplatz-verlauf.md): der Spielplatz mit S1 „Rutsche“ und S3 „Hüpfkästchen“.
+// Paket Q8, Teil 1 (docs/spielplatz-verlauf.md): der Spielplatz mit S1 „Rutsche“ und S3 „Froschteich“.
 // Gespielt wird auf der Attrappe, ohne Bild.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,7 +10,7 @@ import { pruefeSatz } from '../js/skript/saetze.js';
 import { besetze, WAHL } from '../js/besetzung.js';
 import saetze from '../js/stationen/spielplatz/saetze.js';
 import { EREIGNISSE } from '../js/stationen/spielplatz/S1.js';
-import { FRAGEN, ENDE, wuerfe } from '../js/stationen/spielplatz/S3.js';
+import { FRAGEN, ENDE, STUFEN as STUFEN_F, ORDNUNG, BEREICH, stufeFuer as stufeFrosch } from '../js/stationen/spielplatz/S3.js';
 import { STUFEN, LANG, stufeFuer, BESTELLEN, MEHR, MUSTER, verkaeufer } from '../js/stationen/spielplatz/S2.js';
 import { SORTEN } from '../js/quer/spielplatzdinge.js';
 import { BAUTEN, SCHUETTEN, grossGenug } from '../js/stationen/spielplatz/S4.js';
@@ -19,7 +19,7 @@ import { figurName, gross } from '../js/sprache.js';
 import { zurueck } from '../js/stationen/bach/W1.js';
 import { FRAGEN_MAX } from '../js/stationen/spielplatz/szene.js';
 import { SPIELPLATZ, BACH, GEBAUT_TAG, JE_BESUCH, spieleTagQuer, tagFuerNeubau } from '../js/quer/tageslauf.js';
-import { spielplatzstelle, ort, RUTSCHE, BAHN, SCHLANGE_MAX, WEIT_MAX, WIPPE, EISWAGEN } from '../js/quer/kulissen/spielplatz.js';
+import { spielplatzstelle, ort, RUTSCHE, TEICH, SCHLANGE_MAX, WEIT_MAX, WIPPE, EISWAGEN } from '../js/quer/kulissen/spielplatz.js';
 import { feldSeite, Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzung.js';
 import { MASS } from '../js/quer/spielplatzdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
@@ -85,16 +85,21 @@ test('Spielplatz: Alles liegt im Bild, die Gruppe steht über dem Gerät, und wa
   assert.ok(r.L.gaeste[1].s > r.L.gaeste[2].s, 'der Bär steht größer in der Schlange als die Maus');
   for (const o of ['leiter', 'bahn', 'stelle:0']) assert.ok(2 * ort(o, r).rx * px >= 30, o);
 
-  const h = { L: spielplatzstelle('hase', { form: 'huepfen' }).LAYOUT };
-  for (let n = 1; n <= BAHN.n; n += 1) for (const o of [`feld:${n}`, `feld:${n}:0`, `feld:${n}:1`, `zahl:${n}`, `stein:${n}:0`, `stein:${n}:1`]) drin(h, o);
-  for (const o of ['feld:0:0', 'feld:0:1', 'stein:0:0', 'stein:neben', 'stein:ab', 'an:zaun', 'laub:0', 'laub:1']) drin(h, o);
-  // Die Felder liegen lückenlos von links nach rechts, jedes groß genug zum Antippen.
-  for (let n = 2; n <= BAHN.n; n += 1) assert.ok(Math.abs(ort(`feld:${n}`, h).x - ort(`feld:${n - 1}`, h).x - BAHN.breit * Q) < 1e-6);
-  assert.ok(2 * ort('feld:1', h).rx * px >= 36);
-  assert.ok(ort('feld:1', h).y > ort('weg:0', h).y);
+  const h = { L: spielplatzstelle('hase', { form: 'frosch' }).LAYOUT };
+  for (let n = 0; n <= TEICH.n; n += 1) for (const o of [`blatt:${n}`, `zahl:${n}`, `pip:${n}`, `fliege:${n}`, `summt:${n}`]) drin(h, o);
+  for (const o of ['mama', 'wasser:0', 'wasser:1', 'ufer:0', 'ufer:1', 'an:pfahl']) drin(h, o);
+  // Die Seerosen liegen in einer geraden Reihe, gleich weit auseinander, jede groß genug zum Antippen; sie überlappen nicht.
+  for (let n = 1; n <= TEICH.n; n += 1) {
+    assert.ok(Math.abs(ort(`blatt:${n}`, h).x - ort(`blatt:${n - 1}`, h).x - TEICH.breit * Q) < 1e-6);
+    assert.equal(ort(`blatt:${n}`, h).y, ort('blatt:0', h).y);
+    assert.ok(ort(`blatt:${n - 1}`, h).x + ort(`blatt:${n - 1}`, h).rx <= ort(`blatt:${n}`, h).x - ort(`blatt:${n}`, h).rx);
+  }
+  assert.ok(2 * ort('blatt:1', h).rx * px >= 36);
+  for (const o of ['ufer:0', 'ufer:1']) assert.ok(ort('blatt:0', h).y > ort(o, h).y, 'die Gruppe steht am Ufer über dem Teich');
   for (const art of Object.keys(MASS)) assert.ok(dingBild(art, 0).length > 20, art);
-  for (const form of ['rutsche', 'huepfen']) { const k = spielplatzstelle(null, { form }); assert.ok(k.male(k.LAYOUT).welt.length > 500); }
-  assert.match(spielplatzstelle(null, { form: 'huepfen' }).male(h.L).welt, />10<\/text>/);
+  for (const form of ['rutsche', 'frosch']) { const k = spielplatzstelle(null, { form }); assert.ok(k.male(k.LAYOUT).welt.length > 500); }
+  const welt = spielplatzstelle(null, { form: 'frosch' }).male(h.L).welt;
+  for (let n = 0; n <= 10; n += 1) assert.match(welt, new RegExp(`>${n}</text>`));
 });
 
 // ---------- S1 Rutsche
@@ -235,78 +240,135 @@ test('S1: Noch einmal? Bei Ja stellt sich die Figur hinten an und rutscht ein zw
   assert.equal((await besuch('S1', { saat: 2, antwort: (m) => (m === 'daumen' ? false : null) })).t.gerutscht, 1);
 });
 
-// ---------- S3 Hüpfkästchen
+// ---------- S3 Froschteich
 
-test('S3: Die Würfe führen genau bis zur Zehn, keiner weiter als vier Felder', () => {
-  const z = zufallMit(5);
-  for (let i = 0; i < 200; i += 1) {
-    const w = wuerfe(z);
-    assert.ok(w.length >= 3 && w.length <= 4 && w.every((x) => x >= 1 && x <= 4) && w.reduce((a, b) => a + b, 0) === ENDE);
-  }
+// Antwortet immer passend: Die Station legt vor jeder Frage in t.erwartet ab, was passt.
+const passend = (m, a, lage) => {
+  const e = lage.t.erwartet;
+  if (m === 'daumen') return e;
+  if (m === 'karten') return e;
+  if (m === 'tippe') return a[0].find((x) => x.wert === e)?.wert ?? null;
+  return true;
+};
+const ZAHLEN = ['Null', 'Eins', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn'];
+const zahlIn = (s) => ZAHLEN.findIndex((w) => new RegExp(`\\b${w}\\b`, 'i').test(s));
+const pipSpruenge = (b) => b.rufe('schiebe').filter((a) => a[0].art === 'pip').map((a) => Number(a[1].split(':')[1]));
+
+test('S3: Jede Aufgabe gehört zu einer Stufe und hat einen Bereich; die Stufe folgt der Schätzung', () => {
+  assert.deepEqual([...STUFEN_F[1], ...STUFEN_F[2]].sort(), Object.keys(FRAGEN).sort());
+  assert.deepEqual([...ORDNUNG].sort(), Object.keys(FRAGEN).sort());
+  for (const art of ORDNUNG) assert.ok(BEREICH[art][0] <= BEREICH[art][1] && BEREICH[art][1] < ENDE, art);
+  // Jede Perspektive eines Schritts gehört zu genau einer Aufgabe.
+  const v = inhalt.vorhaben.S3, paare = Object.values(FRAGEN).flatMap(([s, ...p]) => p.map((q) => `${s}·${q}`));
+  assert.equal(new Set(paare).size, paare.length);
+  for (const [s, ...p] of Object.values(FRAGEN)) for (const q of p) assert.ok(v.schritte.find((x) => x.id === s).fragen.some((f) => f.endsWith(`·${q}`)), `${s} ${q}`);
+  assert.equal(stufeFrosch({ profil: { alter: 4 } }), 1);
+  assert.equal(stufeFrosch({ profil: { alter: 6.5 } }), 2);
+  assert.equal(stufeFrosch({ profil: { alter: 6.5 }, schaetzung: { bereiche: { zahl: { staerke: 4.8 } } } }), 1, 'die Schätzung geht vor dem Alter');
+  assert.equal(stufeFrosch({ profil: { alter: 4.5 }, schaetzung: { bereiche: { zahl: { staerke: 5.9 } } } }), 2);
 });
 
-test('S3 läuft ohne Berührung und mit beliebigen Antworten durch; am Ende stehen beide auf der Zehn', async () => {
+test('S3 läuft ohne Berührung und mit beliebigen Antworten durch; am Ende ist Pip zu Hause und taucht unter', async () => {
   const gefragt = new Set();
-  for (let saat = 1; saat <= 150; saat += 1) {
-    const kind = saat % 3 === 0 ? [] : saat % 3 === 1 ? 'alle' : [['zahl'], ['huepfen'], ['wer', 'laub'], ['laub']][saat % 4];
+  for (let saat = 1; saat <= 160; saat += 1) {
+    const stufe = 1 + (saat % 2);
+    const kind = saat % 3 === 0 ? [] : saat % 3 === 1 ? 'alle' : [['zahl'], ['huepfen'], ['wer', 'laub'], ['zurueck', 'zehn']][saat % 4];
     const gast = saat % 4 ? ['hase', 'baer', 'maus', 'igel'][saat % 4] : null;
-    const { r, b, t, txt } = await besuch('S3', { saat, kind, gast, raum: [5, 10, 20][saat % 3], antwort: saat % 5 === 1 ? stumm : zufaellig(saat), lage: { folgt: saat % 2 === 0 }, frage: saat % 7 === 2 ? { wer: 'Z10·An' } : {} });
+    // Jede fünfte Runde mit zwei festen Aufgaben, damit jede einmal drankommt.
+    const j = Math.floor(saat / 5) % ORDNUNG.length, fest = saat % 5 === 3 ? { fragen: [ORDNUNG[j], ORDNUNG[(j + 7) % ORDNUNG.length]] } : {};
+    const { r, b, t, txt } = await besuch('S3', { saat, kind, gast, raum: [5, 10][saat % 2], antwort: saat % 5 === 1 ? stumm : zufaellig(saat), lage: { folgt: saat % 2 === 0, stufe, ...fest } });
     assert.equal(r.ende, 'fertig', `Saat ${saat}`);
-    for (const f of t.fragen) gefragt.add(f);
-    assert.deepEqual(t.pos, { [t.mit]: ENDE, [S]: ENDE });
-    assert.equal(t.mit, gast ?? 'eule');
-    // Der Stein fliegt nur nach vorn, höchstens vier Felder weit, und liegt am Ende neben der Bahn.
-    const wurf = b.rufe('schiebe').filter((a) => a[0].art === 'stein');
-    assert.equal(wurf.at(-1)[1], 'stein:ab');
-    // Die Kreidereihe der ersten Klasse (E3, E4) bleibt auf dem Boden.
-    assert.deepEqual(b.dinge.filter((d) => d.art !== 'zahlfeld').map((d) => `${d.art}@${d.ort}`), ['stein@stein:ab'], 'kein Laub bleibt liegen');
-    // Niemand hüpft rückwärts: Jeder Sprung führt auf ein höheres Feld.
-    for (const wer of [S, gast].filter(Boolean)) {
-      const f = b.rufe('gleite').filter((a) => a[0] === wer).map((a) => Number(a[1].split(':')[1]));
-      assert.equal(f.at(-1), ENDE);
-      if (!t.fragen.includes('pruefe')) assert.ok(f.every((x, i) => !i || x > f[i - 1]), `${wer}: ${f}`);
-    }
-    assert.ok(t.gefragt >= (saat % 5 === 1 ? 1 : 2) && t.gefragt <= FRAGEN_MAX, `Saat ${saat}: ${t.gefragt}`);
-    for (const g of b.gesprochen.filter((x) => x.figur === S)) if (g.text !== 'Ich bin auf der Zehn.') assert.doesNotMatch(g.text, ZAHLWORT, g.text);
+    for (const f of t.gemacht) gefragt.add(f);
+    assert.equal(t.pip, ENDE);
+    // Pip hüpft immer genau ein Blatt weit, und am Ende auf die Zehn. Danach taucht er unter.
+    const f = pipSpruenge(b);
+    assert.ok(f.every((x, i) => Math.abs(x - (i ? f[i - 1] : 0)) === 1), `Saat ${saat}: ${f}`);
+    assert.equal(f.at(-1), ENDE);
+    assert.equal(b.rufe('packe').filter((a) => ['pip', 'froschmama'].includes(a[0].art)).length, 2);
+    assert.deepEqual(b.dinge.filter((d) => d.art !== 'zahlstein').map((d) => d.art), [], 'keine Fliege und kein Blatt bleibt');
+    assert.ok(t.gefragt >= 2 && t.gefragt <= FRAGEN_MAX, `Saat ${saat}: ${t.gefragt} ${t.fragen}`);
+    assert.deepEqual(t.gemacht, t.fragen, `Saat ${saat}: Jede geplante Aufgabe kommt dran`);
+    for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
     for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
-    assert.ok(txt.includes(gast ? 'Jetzt seid ihr beide am Ende.' : 'Jetzt sind wir beide am Ende.'));
-    assert.ok(txt.includes('Ich bin auf der Zehn.'));
+    // Keine Rechenzeichen und keine Rechenwörter: Sprünge nach vorne und zurück.
+    for (const s of txt) assert.doesNotMatch(s, /[+−=]|\b(plus|minus|gleich)\b/iu, s);
+    assert.ok(txt.includes('Pip ist zu Hause. Seine Mama freut sich.'));
     assert.equal(b.wo[S], saat % 2 === 0 ? 'rechts' : 'hinten');
   }
-  assert.deepEqual([...gefragt].sort(), Object.keys(FRAGEN).filter((f) => !f.startsWith('zehn')).sort(), 'jede Frage kommt vor');
+  assert.deepEqual([...gefragt].sort(), Object.keys(FRAGEN).sort(), 'jede Aufgabe kommt vor');
 });
 
-test('S3: Jede Frage passt zu dem, was man sieht', async () => {
-  const zahl = (s) => ['Eins', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn'].findIndex((w) => new RegExp(`\\b${w}\\b`, 'i').test(s)) + 1;
-  for (let saat = 1; saat <= 25; saat += 1) {
-    // Auf welcher Zahl liegt der Stein? Die Eule liest die Zahl des Feldes, auf das der Stein gerade flog.
-    let { b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['lesen'] } });
-    const liegt = txt.find((s) => s.startsWith('Der Stein liegt auf der'));
-    const karten = b.rufe('karten')[0][0];
-    assert.ok(karten.includes(zahl(liegt)) && karten.length === 3, `${liegt} ${karten}`);
-    assert.ok(b.rufe('schiebe').some((a) => a[1] === `stein:${zahl(liegt)}:1`));
-    // Spring auf die Sechs: Wer das Feld antippt, springt hin, ohne dass die Eule es zeigt.
-    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['spring'] }, antwort: (m, a) => (m === 'tippe' && a[0][0]?.ort ? a[0].find((x) => x.wert === Number(globalThis.zielZahl))?.wert ?? null : null) }));
-    const ruf = txt.find((s) => s.startsWith('Mia, springst du auf die'));
-    assert.ok(ruf && txt.some((s) => s.startsWith('Hier steht die')), 'ohne Antwort zeigt die Eule das Feld');
-    assert.ok(b.rufe('gleite').some((a) => a[0] === S && a[1] === `feld:${zahl(ruf)}:1`));
-    // Wie viele Felder fehlen noch? Es fehlen so viele, wie bis zur Zehn übrig sind.
-    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['fehlen'] }, gast: saat % 2 ? 'katze' : null }));
-    const fehlt = txt.find((s) => /^Es (fehlen noch|fehlt noch)/.test(s));
-    assert.ok(txt.includes('Mia, wie viele Felder fehlen noch?') && fehlt, `Saat ${saat}`);
-    // Laub: Das Blatt liegt auf einer Zahl, die Karten zeigen sie, und danach weht es fort.
+test('S3: Die Aufgaben der Stufe 1 passen zu dem, was man sieht', async () => {
+  for (let saat = 1; saat <= 20; saat += 1) {
+    // Wo ist die Seerose mit der Sechs? Wer sie antippt, auf den hüpft Pip zu.
+    let { b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['suche'] }, antwort: passend });
+    const ruf = txt.find((s) => s.startsWith('Mia, wo ist die Seerose mit der'));
+    const nach = pipSpruenge(b), ziel = zahlIn(ruf);
+    assert.ok(ziel > 0 && nach.includes(ziel), `${ruf} ${nach}`);
+    assert.ok(!txt.some((s) => s.startsWith('Hier ist die')), 'wer richtig tippt, dem zeigt niemand das Blatt');
+    // Ohne Antwort zeigt die Eule das Blatt.
+    ({ txt } = await besuch('S3', { saat, lage: { fragen: ['suche'] } }));
+    assert.ok(txt.some((s) => s.startsWith('Hier ist die')));
+    // Auf welcher Seerose sitzt Pip? Die Karten zeigen die Zahl, auf der er gelandet ist.
+    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['lesen'] } }));
+    const sitzt = zahlIn(txt.find((s) => s.startsWith('Pip sitzt auf der')));
+    assert.ok(b.rufe('karten')[0][0].includes(sitzt));
+    assert.equal(pipSpruenge(b)[sitzt - 1], sitzt);
+    // Größer: Jede getippte Zahl über der von Pip passt, und Pip hüpft hin.
+    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['groesser'] }, antwort: zufaellig(saat) }));
+    const frage = txt.find((s) => s.startsWith('Mia, wo ist eine Zahl, die größer ist als'));
+    assert.ok(frage, txt.join(' | '));
+    assert.ok(b.rufe('tippe')[0][0].every((x) => x.wert < ENDE));
+    // Kleiner: Pip hüpft zurück, auf eine kleinere Zahl.
+    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['kleiner'] }, antwort: passend }));
+    const vorher = zahlIn(txt.find((s) => s.startsWith('Mia, wo ist eine Zahl, die kleiner ist als')).replace('Mia, ', ''));
+    assert.ok(txt.some((s) => /ist kleiner als/.test(s)));
+    assert.ok(pipSpruenge(b).includes(vorher - 1));
+    // Zählen: Die Eule zählt, hält an, und die nächste Seerose passt.
+    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['zaehlen'] }, antwort: passend }));
+    assert.ok(txt.includes('Mia, wohin hüpft Pip jetzt?'));
+    // Der Gast zählt und lässt manchmal eine Zahl aus; dann zählt die Eule noch einmal.
+    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['zaehlPr'] }, gast: 'igel' }));
+    assert.ok(txt.includes('Mia, stimmt das?'));
+    // Laub: Das Blatt liegt auf einer Zahl, die Karten zeigen sie, und danach treibt es fort.
     ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['laub'] } }));
-    const unter = txt.find((s) => s.startsWith('Unter dem Blatt steht die'));
-    assert.ok(b.rufe('schiebe').some((a) => a[0].art === 'blatt' && a[1] === `zahl:${zahl(unter)}`), unter);
-    assert.equal(b.rufe('packe').filter((a) => a[0].art === 'blatt').length, 3);
-    // Wer ist weiter? Zur Wahl stehen die beiden Figuren.
-    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['werWeiter'] }, gast: 'fuchs' }));
-    assert.ok(b.rufe('tippe').some((a) => a[0].length === 2 && a[0].includes('fuchs') && a[0].includes(S)));
-    assert.ok(txt.includes('Du bist weiter.') || txt.includes('Der Fuchs ist weiter.'));
-    // Der Gast zählt seine Sprünge, manchmal einen zu viel. Dann hüpft er noch einmal, und die Eule zählt mit.
-    ({ b, txt, t } = await besuch('S3', { saat, lage: { fragen: ['pruefe'] }, gast: 'igel' }));
-    const war = txt.findIndex((s) => /^Das (waren|war) /.test(s));
-    assert.ok(war > 0 && txt[war + 1] === 'Mia, stimmt das?' && txt[war + 2] === 'Ich hüpfe noch einmal.', txt.slice(war, war + 3).join(' | '));
+    const unter = zahlIn(txt.find((s) => s.startsWith('Unter dem Blatt ist die')));
+    assert.ok(b.rufe('schiebe').some((a) => a[0].art === 'blatt' && a[1] === `zahl:${unter}`));
+    assert.ok(b.rufe('karten')[0][0].includes(unter));
+  }
+});
+
+test('S3: Die Aufgaben der Stufe 2 passen zu dem, was man sieht', async () => {
+  for (let saat = 1; saat <= 20; saat += 1) {
+    // Nach vorne: Pip sitzt auf p und hüpft n Blätter. Die Karten zeigen p + n, die Eule zählt die Sprünge.
+    let { b, txt } = await besuch('S3', { saat, lage: { fragen: ['vor'] }, antwort: passend });
+    const n = ZAHLEN.findIndex((w) => txt.some((s) => s === `Pip, hüpf ${w.toLowerCase()} Blätter nach vorne!`)) ;
+    const landet = zahlIn(txt.find((s) => s.startsWith('Pip sitzt auf der')));
+    const f = [0, ...pipSpruenge(b)], i = f.indexOf(landet);
+    assert.ok(n >= 2 && i >= n && f[i - n] === landet - n, `${n} ${landet} ${f}`);
+    assert.ok(b.rufe('karten')[0][0].includes(landet));
+    // Tippen, wo Pip landet.
+    ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['huepf'] }, antwort: passend }));
+    assert.ok(txt.includes('Mia, tippst du an, wo Pip landet?'));
+    // Prüfen: Ist Pip einen zu weit gehüpft, hüpft er ein Blatt zurück.
+    ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['pruefe'] } }));
+    const zuWeit = txt.includes('Pip ist einen zu weit gehüpft. Er hüpft zurück.'), g = pipSpruenge(b);
+    assert.equal(g.some((x, j) => j && x < g[j - 1]), zuWeit);
+    // Zurück: Pip landet hinter sich, auf der Zahl der Karten.
+    ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['zurueck'] }, antwort: passend }));
+    const zurueck = txt.find((s) => /^Pip, hüpf .* zurück!$/.test(s)), hinten = zahlIn(txt.filter((s) => s.startsWith('Pip sitzt auf der')).at(-1));
+    assert.ok(zurueck && b.rufe('karten')[0][0].includes(hinten), `${zurueck} ${hinten}`);
+    // Bis zur Fliege: Die Karten zeigen die Zahl der Sprünge.
+    ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['fehlen'] }, antwort: passend }));
+    const fl = zahlIn(txt.find((s) => s.startsWith('Die Fliege sitzt auf der')));
+    const waren = txt.find((s) => /^Das (waren|war) /.test(s));
+    assert.ok(waren && txt.includes('Mia, wie viele Sprünge braucht Pip bis zur Fliege?'), waren);
+    // Bis nach Hause: Es fehlen so viele Sprünge, wie bis zur Zehn übrig sind.
+    ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['zehnEr'] } }));
+    assert.ok(txt.includes('Mia, wie viele Sprünge fehlen Pip noch bis nach Hause?'));
+    ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['zehnPr'] }, gast: 'fuchs' }));
+    assert.ok(txt.some((s) => /^Pip (fehlen|fehlt) noch/.test(s)) && txt.includes('Mia, stimmt das?'));
+    assert.ok(fl > 0);
   }
 });
 
