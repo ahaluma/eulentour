@@ -627,7 +627,7 @@ test('S4 läuft mit jedem Paar durch: Die Wippe folgt dem Gewicht, die Messlatte
     if (wippenFrage === 'Pr') assert.ok(txt.includes('Ich bin schwerer als du.') && txt.includes('Mia, stimmt das?'));
     if (n % 4 && txt.includes('Mia, reicht der Kopf bis an den Strich?')) assert.ok(!txt.includes(grossGenug(gast) ? 'Bis zum Strich fehlt noch ein Stück.' : 'Der Kopf reicht bis an den Strich.'), hier);
     // Im Sand: Der kleine Eimer schüttet viermal, der große zweimal. Am Ende hat jeder gleich viele Kuchen.
-    if (sandFrage === 'wieOft') assert.ok(txt.includes('Zwei Mal. Die Form ist voll.') && txt.includes('Vier Mal. Die Form ist voll.'), hier);
+    if (sandFrage === 'wieOft') assert.ok(txt.includes('Zwei Eimer. Die Form ist voll.') && txt.includes('Vier Eimer. Die Form ist voll.'), hier);
     assert.equal(b.dinge.filter((d) => d.art === 'sandkuchen' && String(d.ort).startsWith('teil:')).length, t.n);
     assert.deepEqual(t.verteilt, [t.n / 2, t.n / 2]);
     for (const [art, o] of [['form', 'form'], ['schaufel', 'schaufel']]) assert.equal(b.dinge.find((d) => d.art === art).ort, o);

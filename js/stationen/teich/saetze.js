@@ -30,7 +30,7 @@ export default gruppiere({
   'brot.moechte': ['Ich möchte sie füttern.'], 'brot.gern': ['Gern. Gib jeder Ente ein Brotstück.'],
 
   // ---------- Teil 4: Füttern
-  'fuettern.helfe': ['Ich helfe dir.'],
+  'fuettern.helfe': ['Ich helfe dir beim Füttern.'],
   'fuettern.jede': ['Jede Ente hat ein Brotstück bekommen.'], 'fuettern.gereicht': ['Das Brot hat genau gereicht.'],
   'fuettern.nichts': ['Die Ente hier hat noch nichts.'], 'fuettern.fehlen': ['{du}Wie viele Brotstücke fehlen?'],
   'fuettern.fehlt1': ['Ein Brotstück fehlt.'], 'fuettern.fehltN': ['{Z} Brotstücke fehlen.'], 'fuettern.hole': ['Ich hole noch Brot aus der Tüte.'],

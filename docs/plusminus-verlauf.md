@@ -71,10 +71,10 @@ Es gibt zwei oder drei Gruppen zu zwei bis vier, beim Rest immer zu dritt mit ei
 
 **E15 In Gruppen aufteilen**
 - Erkennen: Schon geordnet. „Immer zwei sind zusammen.“ „Mia, wie viele Gruppen sind das?“ „Das sind vier Gruppen.“
-- Vorhersagen: Durcheinander. „Hier sind acht.“ „Immer zwei sollen zusammen.“ „Mia, wie viele Gruppen werden es?“ Dann ordnen sie sich, und die Eule zählt die Gruppen.
+- Vorhersagen: Durcheinander. „Hier sind acht.“ „Immer zwei kommen in eine Gruppe.“ „Mia, wie viele Gruppen werden es?“ Dann ordnen sie sich, und die Eule zählt die Gruppen.
 - Prüfen: Der Gast sagt „Das werden drei Gruppen.“ „Mia, stimmt das?“ Dann ordnen sie sich.
 
 **E16 Rest beim Aufteilen**
 - Erkennen: Zu dritt geordnet, ein Rest liegt rechts daneben. „Mia, wie viele bleiben übrig?“
-- Vorhersagen: Durcheinander. „Hier sind acht.“ „Immer drei sollen zusammen.“ „Mia, wie viele bleiben übrig?“ Dann ordnen sie sich: „Zwei bleiben übrig.“
+- Vorhersagen: Durcheinander. „Hier sind acht.“ „Immer drei kommen in eine Gruppe.“ „Mia, wie viele bleiben übrig?“ Dann ordnen sie sich: „Zwei bleiben übrig.“
 - Prüfen: Der Gast sagt „Da bleibt keine übrig.“ oder „Da bleibt eine übrig.“ „Mia, stimmt das?“ Dann ordnen sie sich, und die Eule zeigt den Rest.

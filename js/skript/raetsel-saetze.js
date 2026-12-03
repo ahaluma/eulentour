@@ -42,7 +42,7 @@ export default gruppiere({
 }, {
   klein: {
     'raetsel.mal': ['{Gast} grüßt mal so, mal so.'],
-    'raetsel.zuletzt': ['Das hat {er} gesagt.'],
+    'raetsel.zuletzt': ['So hat {er} gegrüßt.'],
     'raetsel.eule': ['Vielleicht sagt {er} Kikeriki.', 'Vielleicht brummt {er} nur.'],
     'raetsel.ich': ['Ich glaube: {wort}.'],
     'raetsel.gewusst': ['Das hast du gewusst.'],
@@ -57,7 +57,7 @@ export default gruppiere({
     'raetsel.neues': ['Jetzt mache ich ein neues.'],
     'raetsel.wiederRaten': ['Dann raten wir bald wieder.'],
     'raetsel.duMal': ['Du grüßt auch mal so, mal so.'],
-    'raetsel.duZuletzt': ['Das hast du gesagt.'],
+    'raetsel.duZuletzt': ['So hast du gegrüßt.'],
     'raetsel.euleDu': ['Vielleicht sagst du Kikeriki.'],
     'raetsel.ichDu': ['Ich glaube: {wort}.'],
     'raetsel.andersDu': ['Heute sagst du {wort}.'],

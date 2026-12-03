@@ -153,7 +153,7 @@ test('T1: Das Füttern zeigt, ob das Brot reicht: genau, zu wenig oder eines üb
   assert.ok(!x.b.rufe('packe').some((a) => a[1] === 'muell') && x.b.rufe('packe').some((a) => a[0].art === 'tuete' && a[1] === 'korb'));
   // Ohne Berührung hilft die Eule, und jede Ente bekommt etwas.
   x = await besuch('T1', { mehr: 0 });
-  assert.ok(x.txt.includes('Ich helfe dir.') && x.t.satt.length === x.t.n);
+  assert.ok(x.txt.includes('Ich helfe dir beim Füttern.') && x.t.satt.length === x.t.n);
   // Gehört der Schritt nicht dem Spieler, fragt die Eule den Gast.
   assert.ok(x.txt.includes('Reicht das Brot für alle Enten?') && x.txt.includes('Ich glaube, das reicht.') && !x.txt.includes('Mia, reicht das Brot für alle Enten?'));
 });

@@ -100,7 +100,7 @@ Gehört dieser Schritt heute nicht dem Spieler, fragt die Eule den Gast, und der
 
 Der Spieler zieht ein Stück vom Brett zu einer Ente. Die Ente schnappt es, frisst und schwimmt ein Stück zurück in die zweite Reihe. So sieht man vorn, wer noch nichts hatte. Zieht der Spieler ein Stück zu einer Ente, die schon gefressen hat, frisst sie es auch. Es gibt kein falsches Füttern.
 
-Tut der Spieler 15 Sekunden nichts, hilft die Eule: „Ich helfe dir.“ Sie wirft je ein Stück zu den Enten, die noch vorn warten.
+Tut der Spieler 15 Sekunden nichts, hilft die Eule: „Ich helfe dir beim Füttern.“ Sie wirft je ein Stück zu den Enten, die noch vorn warten.
 
 Danach gibt es drei Ausgänge:
 

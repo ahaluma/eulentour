@@ -172,7 +172,7 @@ export default gruppiere({
 
   // ---------- Teil 3: Im Sand
   'w.backen': ['Wir backen einen Sandkuchen.'], 'w.voll': ['Die Form muss voll werden.'],
-  'w.eimer': ['{du}Mit welchem Eimer geht es schneller?'], 'w.mal': ['{Z} Mal. Die Form ist voll.'],
+  'w.eimer': ['{du}Mit welchem Eimer geht es schneller?'], 'w.mal': ['{Z} Eimer. Die Form ist voll.'],
   'w.wieOft': ['{du}Wie oft muss der kleine Eimer schütten?'], 'w.jetztKlein': ['Jetzt nehme ich den kleinen Eimer.'],
   'w.bauen': ['{du}Was möchtest du im Sand bauen?'], 'w.schoen': ['Das ist schön geworden.'],
 
