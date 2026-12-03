@@ -84,6 +84,7 @@ export function kleineWelt(aendere = () => {}) {
 //   protokoll    [{ m: 'geheZu', a: ['hase', 'sitz:hase'] }, …]
 //   gesprochen   [{ figur, text, pitch, rate, antwort }]   welche Figur mit welchen Werten gesprochen hat.
 //                antwort: Die Figur des Spielers sagt, was das Kind gerade angetippt hat (Karte, Daumen, Tippen).
+//                bitte: Der Satz ist eine Bitte an den Spieler (der Ablauf gibt { anSpieler: true } mit).
 //                Davor hat niemand sonst gesprochen.
 //   wo           { hase: 'sitz:hase', eule: 'vorrat:teller' }   wo jede Figur steht
 //   dinge        [{ art, nr, ort, traeger }]      ort: wo es liegt; traeger: wer es gerade hält
@@ -94,6 +95,13 @@ import { SCHNITTSTELLE, GESTEN } from '../js/quer/buehne.js';
 import { stimmeVon } from '../js/stimmen.js';
 import { fuerOhr } from '../js/quer/sprechen.js';
 import { FIG } from '../js/quer/figuren.js';
+import { mitAnrede } from '../js/skript/saetze.js';
+
+// Wie ein Test einen gesprochenen Satz liest. Eine Bitte an den Spieler steht immer als „Mia, …“ da, ob die
+// Eule den Namen gesagt hat oder nur „du“ (N163). So prüfen die Tests, wann das Kind gefragt wird; wann der
+// Name wirklich fällt, prüft test/skript-ablauf.test.mjs.
+export const ohneName = (text, name = 'Mia') => text.replace(new RegExp(`(^|[.!?] )${name}, (\\p{L})`, 'u'), (_, a, c) => a + c.toUpperCase());
+export const lies = (g, name = 'Mia') => (g.bitte ? mitAnrede(ohneName(g.text, name), name) : g.text);
 
 export function attrappeQuer(antworten = []) {
   const offen = [...antworten];
@@ -107,9 +115,9 @@ export function attrappeQuer(antworten = []) {
     if (!(wer in b.wo)) throw new Error(`Die Figur ist nicht auf der Bühne: ${wer}`);
   };
   let geantwortet = false;
-  const sprich = (wer, satz) => {
+  const sprich = (wer, satz, mehr) => {
     figur(wer);
-    b.gesprochen.push({ figur: wer, text: fuerOhr(satz), ...stimmeVon(wer), ...(geantwortet && wer === 'ich' ? { antwort: true } : {}) });
+    b.gesprochen.push({ figur: wer, text: fuerOhr(satz), ...stimmeVon(wer), ...(geantwortet && wer === 'ich' ? { antwort: true } : {}), ...(mehr?.anSpieler ? { bitte: true } : {}) });
     geantwortet = false;
   };
   const frage = (m, a) => {
@@ -214,11 +222,11 @@ export function attrappeQuer(antworten = []) {
       if (!(behaelter in b.offen)) throw new Error(`Kein Behälter: ${behaelter}`);
       b.offen[behaelter] = auf;
     },
-    sag(satz) {
-      sprich('eule', satz);
+    sag(satz, mehr) {
+      sprich('eule', satz, mehr);
       b.blase = satz;
     },
-    gastSagt(wer, satz) { sprich(wer, satz); },
+    gastSagt(wer, satz, bild, mehr) { sprich(wer, satz, mehr); },
     denkt(wer) { figur(wer); },
     stille() { b.blase = null; },
     zeigeTipp() {},

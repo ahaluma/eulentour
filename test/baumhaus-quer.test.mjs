@@ -17,13 +17,13 @@ import { baumhausstelle, ort, BAUM, PLATZ } from '../js/quer/kulissen/baumhaus.j
 import { Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzung.js';
 import { MASS } from '../js/quer/baumhausdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
-import { attrappeQuer } from './hilfen.mjs';
+import { attrappeQuer, lies } from './hilfen.mjs';
 // Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
 const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
 const S = L.SPIELER;
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-const text = (b) => b.gesprochen.map((g) => g.text);
+const text = (b) => b.gesprochen.map((g) => lies(g));
 const ZAHLWORT = /\b(eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\b/iu;
 const LOB = /gewonnen|verloren|richtig|falsch|super|toll|prima|gut gemacht|leider/iu;
 
@@ -72,7 +72,7 @@ test('Baumhaus: Jeder Satz hält die Regeln; der Name steht nur in Fragen; niema
     assert.doesNotMatch(s, LOB, k);
   }
   // Liegt der Spieler vorn, sagt die Eule, was geschehen ist. Liegt sie vorn, bleibt sie bescheiden.
-  assert.ok(saetze['ku.kind'].some((s) => s.includes('Erster geworden')) && saetze['ku.kind'].some((s) => s.includes('schneller da')));
+  assert.ok(saetze['ku.kind'].some((s) => s.includes('zuerst voll')) && saetze['ku.kind'].some((s) => s.includes('schneller da')));
   assert.ok(saetze['ku.eule'].some((s) => s.includes('Zufall')) && saetze['ku.eule'].some((s) => s.includes('Glück')));
 });
 
@@ -147,8 +147,8 @@ test('B1: Wer richtig einräumt, braucht keine Hilfe; die Kiste kommt unter das 
   let x = await besuch('B1', { saat: 2, kind: ['kisten', 'regal'], frage: { kisten: 'M1·Ma', regal: 'R1·Ma' }, antwort: recht, lage: { spiel: 'memory' } });
   assert.equal(x.t.kistenWie, 'selbst');
   assert.equal(x.t.regalWie, 'unter');
-  for (const s of ['Mia, räumst du alles ein?', 'Mia, schiebst du die Kiste unter das Nest?', 'Das ist unter dem Nest.', 'Heute nehmen wir die Karten.']) assert.ok(x.txt.includes(s), s);
-  assert.ok(!x.txt.some((s) => /gehört hierhin/.test(s)) && !x.txt.includes('Den Rest räumen wir zusammen ein.'));
+  for (const s of ['Mia, räumst du alles ein?', 'Mia, schiebst du die Kiste unter das Nest?', 'Jetzt steht die Kiste unter dem Nest.', 'Heute nehmen wir die Karten.']) assert.ok(x.txt.includes(s), s);
+  assert.ok(!x.txt.some((s) => /gehört hierhin|kommt hier (hin|r)ein/.test(s)) && !x.txt.includes('Den Rest räumen wir zusammen ein.'));
   assert.equal(x.b.rufe('packe').filter((a) => String(a[1]).startsWith('box:')).length, 9);
   // Unter dem Nest steht nie die Kiste des Spiels von heute.
   assert.equal(x.t.kisten.filter((d) => d.ort === 'platz:unter').length, 1);
@@ -156,9 +156,9 @@ test('B1: Wer richtig einräumt, braucht keine Hilfe; die Kiste kommt unter das 
   // Alles in die erste Kiste: Die Eule legt um, was nicht passt.
   const erste = (m, a) => (m === 'ziehe' ? { ding: a[0][0], ziel: a[1].at(-1), ort: null } : null);
   x = await besuch('B1', { saat: 3, kind: ['kisten', 'regal'], frage: { kisten: 'M1·Ma', regal: 'R2·Ma' }, antwort: erste, lage: { spiel: 'perlen' } });
-  assert.equal(x.txt.filter((s) => /gehört hierhin\.$/.test(s)).length, 6);
+  assert.equal(x.txt.filter((s) => /gehört hierhin\.$|kommt hier (hin|r)ein\.$/.test(s)).length, 6);
   assert.equal(x.t.regalWie, 'zwischen');
-  assert.ok(x.txt.includes('Mia, stellst du die Kiste zwischen die beiden?') && x.txt.includes('Das ist zwischen den beiden Kisten.'));
+  assert.ok(x.txt.includes('Mia, stellst du die Kiste zwischen die beiden?') && x.txt.includes('Jetzt steht die Kiste zwischen den beiden anderen.'));
   assert.equal(x.t.kisten[1].ort, 'fach:1');
   // Was gehört in diese Kiste? Der Spieler tippt ein Ding an.
   x = await besuch('B1', { saat: 4, kind: ['kisten'], frage: { kisten: 'M1·Er' }, antwort: (m, a, lage) => (m === 'tippe' ? a[0].find((d) => d.sorte === lage.t.zeigt) ?? null : null), lage: { spiel: 'memory' } });
@@ -168,21 +168,21 @@ test('B1: Wer richtig einräumt, braucht keine Hilfe; die Kiste kommt unter das 
 
 // ---------- Die Spiele
 
-test('Kugelautomat: Wer zuerst seine Dose voll hat, ist Erster; die Eule sagt es ohne „gewonnen“', async () => {
+test('Kugelautomat: Wer zuerst seine Dose voll hat, ist als Erstes fertig; die Eule sagt es ohne „gewonnen“', async () => {
   const enden = new Set();
   for (let saat = 1; saat <= 30; saat += 1) {
     const ziel = saat % 2 ? 5 : 10, x = await besuch('B1', { saat, antwort: (m, a) => (m === 'tippe' ? a[0][0] : m === 'karten' ? a[0][0] : null), lage: { spiel: 'kugeln', kistenWie: 'ohne', regalWie: 'ohne', fehlen: 0, ziel } });
     const dreh = x.b.rufe('tippe').filter((a) => a[0][0] === 'knopf').length, raus = x.b.rufe('schiebe').filter((a) => a[1] === 'auswurf').length;
     assert.equal(dreh, raus, 'je Dreh fällt eine Kugel heraus');
-    const blau = x.txt.filter((s) => s === 'Blau. Die ist für dich.').length, rot = x.txt.filter((s) => s === 'Rot. Die ist für mich.').length;
+    const blau = x.txt.filter((s) => /^(Blau\. Die ist für dich|Eine blaue\. Die bekommst du)\.$/.test(s)).length, rot = x.txt.filter((s) => /^(Rot\. Die ist für mich|Eine rote\. Die bekomme ich)\.$/.test(s)).length;
     assert.equal(Math.max(blau, rot), ziel, `Saat ${saat}`);
     assert.equal(x.t.ausgang, blau === ziel ? 'kind' : 'eule');
-    const ende = x.txt.find((s) => /Erster geworden|schneller da|Zufall|Glück|schneller als du/.test(s));
+    const ende = x.txt.find((s) => /zuerst voll|schneller da|Zufall|Glück|schneller als du/.test(s));
     assert.ok(ende, `Saat ${saat}`);
-    assert.equal(/Erster geworden|schneller da/.test(ende), blau === ziel);
+    assert.equal(/zuerst voll|schneller da/.test(ende), blau === ziel);
     enden.add(ende);
     assert.ok(x.txt.filter((s) => s === 'Mia, wie viele Kugeln brauchst du noch?').length <= 2);
-    assert.ok(x.txt.includes('Mia, drehst du am Knopf?') && x.txt.includes(`Wer zuerst ${ziel === 5 ? 'fünf' : 'zehn'} Kugeln hat, ist Erster.`));
+    assert.ok(x.txt.includes('Mia, drehst du am Knopf?') && x.txt.includes(`Wessen Dose zuerst ${ziel === 5 ? 'fünf' : 'zehn'} Kugeln hat, ist als Erstes fertig.`));
     // Wer leicht vorn lag, spielt beim nächsten Mal schwer.
     assert.equal(x.stand.profil.baumhaus.ziel, x.t.ausgang === 'kind' ? 10 : 5);
   }
@@ -303,7 +303,7 @@ test('Ein Tag mit Baumhaus: Geht der Spieler heim, lädt die Eule ein; bei Ja wi
     const kind = (m, a) => {
       if (m === 'tippe') { const w = a[0].includes('schild:zuhause') ? 'schild:zuhause' : a[0][Math.floor(z() * a[0].length)]; return w && typeof w === 'object' && 'wert' in w ? w.wert : w; }
       if (m === 'karten') return a[0][Math.floor(z() * a[0].length)];
-      if (m === 'daumen') { const s = b.gesprochen.at(-1).text; return s === 'Mia, spielst du mit mir im Baumhaus?' ? will : s === 'Mia, gehen wir noch einmal raus?' ? !bleibt : z() < 0.5; }
+      if (m === 'daumen') { const s = lies(b.gesprochen.at(-1)); return s === 'Mia, spielst du mit mir im Baumhaus?' ? will : s === 'Mia, gehen wir noch einmal raus?' ? !bleibt : z() < 0.5; }
       if (m === 'ziehe') return { ding: a[0].at(-1), ziel: a[1][Math.floor(z() * a[1].length)], ort: null };
       return true;
     };
@@ -343,7 +343,7 @@ test('Ein Tag mit Baumhaus: Geht der Spieler heim, lädt die Eule ein; bei Ja wi
   nachAlter(inhalt, stand, 6);
   const folge = [];
   for (const tagNr of [2, 3]) {
-    const b = attrappeQuer(Array.from({ length: 4000 }, () => (m, a) => (m === 'tippe' ? (a[0].includes('schild:zuhause') ? 'schild:zuhause' : a[0][0]?.wert ?? a[0][0]) : m === 'karten' ? a[0][0] : m === 'daumen' ? (b.gesprochen.at(-1).text === 'Mia, gehen wir noch einmal raus?' ? false : true) : m === 'ziehe' ? null : true)));
+    const b = attrappeQuer(Array.from({ length: 4000 }, () => (m, a) => (m === 'tippe' ? (a[0].includes('schild:zuhause') ? 'schild:zuhause' : a[0][0]?.wert ?? a[0][0]) : m === 'karten' ? a[0][0] : m === 'daumen' ? (lies(b.gesprochen.at(-1)) === 'Mia, gehen wir noch einmal raus?' ? false : true) : m === 'ziehe' ? null : true)));
     let t = Date.parse(`2026-12-0${tagNr}T08:00:00Z`);
     await spieleTagQuer({ inhalt, stand, buehne: b, minuten: 10, jetzt: () => (t += 500), zufall: zufallMit(tagNr) });
     folge.push(...stand.tag.gespielt.filter((v) => v.startsWith('B')));
