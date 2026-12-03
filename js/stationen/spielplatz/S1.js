@@ -2,8 +2,11 @@
 // und vorrücken, rutschen, weitergehen.
 //
 // Anlass: Alle wollen rutschen. Anfangszustand: Drei oder vier Spielplatzkinder stehen in der Schlange, die
-// Gruppe wartet links außerhalb des Bildes. Endzustand: Gast und Spieler sind gerutscht und aus dem Bild
+// Gruppe wartet links außerhalb des Bildes. Endzustand: Gast, Spieler und Eule sind gerutscht und aus dem Bild
 // gegangen; wer noch wartet, steht weiter in der Schlange.
+//
+// Die Eule stellt sich mit an, gleich nach dem Spieler, und fragt von ihrem Platz in der Reihe aus. Sie fliegt,
+// wo die anderen gehen: beim Vorrücken und auf den Turm der Rutsche.
 import { spielplatzstelle, SCHLANGE_MAX } from '../../quer/kulissen/spielplatz.js';
 import { inhalt } from '../../../inhalt/index.js';
 import { dreiKarten } from '../picknick/gespraech.js';
@@ -21,11 +24,13 @@ export const EREIGNISSE = ['ruecken', 'kommen', 'gehen'];
 
 const platz = (t, i) => `${t.weit ? 'weit' : 'reihe'}:${i}`;
 const tippOrt = (t, i) => (t.weit ? `stelle:weit:${i}` : `stelle:${i}`);
-const istKind = (t, w) => w != null && w !== S && w !== t.gast;
+const istKind = (t, w) => w != null && w !== S && w !== t.gast && w !== 'eule';
+// Gehen und Fliegen: Die Eule fliegt, alle anderen gehen.
+const geh = (k, w, o) => (w === 'eule' ? k.b.fliegeZu(w, o) : k.b.geheZu(w, o));
 const karten = (k, n) => dreiKarten(n, k.zufall, { min: 1, max: Math.max(5, n + 2) });
 
 // Alle in der Schlange gehen zugleich auf ihren Platz. Eine Lücke (null) bleibt frei.
-const ruecke = (k) => Promise.all(k.lage.t.schlange.map((w, i) => (w ? k.b.geheZu(w, platz(k.lage.t, i)) : null)));
+const ruecke = (k) => Promise.all(k.lage.t.schlange.map((w, i) => (w ? geh(k, w, platz(k.lage.t, i)) : null)));
 
 // Wer vorn steht, klettert die Leiter hinauf und rutscht hinunter.
 async function rutscht(k, wer) {
@@ -47,14 +52,20 @@ async function naechster(k) {
 async function stelltSichAn(k, wer) {
   const t = k.lage.t;
   t.schlange.push(wer);
-  await k.b.geheZu(wer, platz(t, t.schlange.length - 1));
+  await geh(k, wer, platz(t, t.schlange.length - 1));
+}
+
+// Die Eule stellt sich als Letzte der Gruppe hinten an.
+async function euleStelltSichAn(k) {
+  await sagt(k, 'eule', 'r.ichAuch');
+  await stelltSichAn(k, 'eule');
 }
 
 // ---------- Teil 1: Ankommen. Vorn rutscht gerade eines.
 
 async function ankommen(k, lage) {
   const { b } = k, t = lage.t;
-  await alleGehen(k, (w, i) => (i ? `weg:${i - 1}` : 'an:rutsche'));
+  await alleGehen(k, (w, i) => (i ? `weg:${i - 1}` : 'weg:2'));
   await alleSchauen(k, 'leiter');
   if (t.fassung.ankommen === 'A') {
     await sagt(k, 'G', 'r.ankommen.A1', {}, S);
@@ -80,6 +91,7 @@ async function werVorne(k, t) {
   if (t.gast) await stelltSichAn(k, t.gast);
   await sagt(k, S, 'r.hinten');
   await stelltSichAn(k, S);
+  await euleStelltSichAn(k);
 }
 
 // Der Gast stellt sich an und nennt seine Stelle, manchmal eine daneben. Die Eule zählt von der Leiter her nach.
@@ -97,6 +109,7 @@ async function gastNennt(k, t) {
   await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: !irrt }, zaehlt: zaehltFuer(k, 'S1.erster', p, ([, q]) => q === 'Pr'), passt: nach });
   await sagt(k, S, 'r.hinten');
   await stelltSichAn(k, S);
+  await euleStelltSichAn(k);
 }
 
 // Ein Kind macht Platz und winkt. Der Spieler tippt die Stelle an, und seine Figur geht dorthin.
@@ -136,14 +149,15 @@ async function stellDichAn(k, t, lage = false) {
 
 async function anstellen(k, lage) {
   const t = lage.t, erster = t.kind.get('S1.erster');
-  if (fragtSpieler(k, 'S1.anstellen')) await stellDichAn(k, t);
-  else if (t.lageWie === 'Ma' && fragtSpieler(k, 'S1.lage')) await stellDichAn(k, t, true);
+  if (fragtSpieler(k, 'S1.anstellen')) { await stellDichAn(k, t); await euleStelltSichAn(k); }
+  else if (t.lageWie === 'Ma' && fragtSpieler(k, 'S1.lage')) { await stellDichAn(k, t, true); await euleStelltSichAn(k); }
   else if (erster?.perspektive === 'Pr' && t.gast) await gastNennt(k, t);
   else if (erster) await werVorne(k, t);
   else {
     if (t.gast) await stelltSichAn(k, t.gast);
     await sagt(k, S, 'r.hinten');
     await stelltSichAn(k, S);
+    await euleStelltSichAn(k);
   }
   await schautAuf(k);
 }
@@ -209,7 +223,8 @@ async function woInDerReihe(k, t) {
   if (!vorn) return;
   const zeig = async (w) => { await b.zeigeTipp(w, 600); await sagt(k, 'eule', w === vorn ? 'r.stehtVor' : 'r.stehtHinter', { gast: w }); };
   if (t.lageWie === 'Er') {
-    const wer = hinten && k.zufall() < 0.5 ? hinten : vorn;
+    // Steht die Eule hinter dem Spieler, fragt sie nicht nach sich selbst.
+    const wer = hinten && hinten !== 'eule' && k.zufall() < 0.5 ? hinten : vorn;
     await frage(k, {
       fragt: 'eule', satz: wer === vorn ? 'r.werVor' : 'r.werHinter', antwort: { art: 'tippen', ziele: t.schlange.filter((w) => w && w !== S), richtig: wer, sagt: (w) => [wer === vorn ? 'r.vorMir' : 'r.hinterMir', { gast: w }] },
       zaehlt: zaehltFuer(k, 'S1.lage', 2, ([, q]) => q === 'Er'), passt: async () => { await b.zeigeTipp(wer, 600); await nickt(k); }, zeige: () => zeig(wer),
@@ -258,32 +273,47 @@ async function spielerRutscht(k, t) {
   t.gerutscht += 1;
 }
 
+// Die Eule fliegt auf den Turm, rutscht hinunter und wartet unten bei den anderen.
+async function euleRutscht(k, t) {
+  const { b } = k;
+  t.schlange = t.schlange.filter((x) => x !== 'eule');
+  await b.fliegeZu('eule', 'oben');
+  await b.gleite('eule', 'unten', { ms: 1100 });
+  await Promise.all([b.fliegeZu('eule', 'ab:2'), ruecke(k)]);
+  t.euleGerutscht = true;
+}
+
 async function rutschen(k, lage) {
   const { b } = k, t = lage.t, G = t.gast;
-  let nochmal = false;
-  while (t.schlange.includes(S) || (G && t.schlange.includes(G))) {
+  let nochmal = false, gefragt = false;
+  const gruppeSteht = () => t.schlange.some((w) => w === S || w === 'eule' || (G && w === G));
+  while (gruppeSteht()) {
     const vorn = t.schlange[0];
     if (vorn === G) {
       await sagt(k, G, 'r.ichDran');
       await rutscht(k, G);
       await Promise.all([b.geheZu(G, 'ab:0'), ruecke(k)]);
+    } else if (vorn === 'eule') {
+      await sagt(k, 'eule', 'r.ichDran');
+      await euleRutscht(k, t);
     } else if (vorn === S) {
       if (!nochmal) { await b.schaue('eule', S); await sagt(k, 'eule', 'r.duDran'); await sagt(k, S, 'r.klettere'); }
       await spielerRutscht(k, t);
-      // Noch einmal? Dann stellt sich die Figur wieder hinten an und rutscht ein zweites Mal.
-      if (!nochmal && !(G && t.schlange.includes(G))) {
-        await b.schaue('eule', S);
-        await sagt(k, 'eule', 'r.nochmal');
-        const ja = (await b.daumen({ ms: 8000 })) === true;
-        await b.raeumeAntworten();
-        if (ja) {
-          nochmal = true;
-          await sagt(k, S, 'r.hintenNochmal');
-          await b.geheZu(S, 'vorbei');
-          await stelltSichAn(k, S);
-        }
-      }
     } else await naechster(k);
+    // Sind alle aus der Gruppe unten: Noch einmal? Dann stellt sich die Figur wieder hinten an und rutscht ein zweites Mal.
+    if (!gefragt && t.gerutscht && !gruppeSteht()) {
+      gefragt = true;
+      await b.schaue('eule', S);
+      await sagt(k, 'eule', 'r.nochmal');
+      const ja = (await b.daumen({ ms: 8000 })) === true;
+      await b.raeumeAntworten();
+      if (ja) {
+        nochmal = true;
+        await sagt(k, S, 'r.hintenNochmal');
+        await b.geheZu(S, 'vorbei');
+        await stelltSichAn(k, S);
+      }
+    }
   }
   await schautAuf(k);
 }
@@ -317,8 +347,9 @@ export default {
     // Was beim Warten geschieht: zuerst, wozu der Spieler heute gefragt wird, dann anderes. Zusammenrücken kommt zuerst.
     const eigen = EREIGNISSE.filter((e) => t.kind.has(`S1.${e}`)), rest = mische(EREIGNISSE.filter((e) => !eigen.includes(e)), zufall);
     t.ereignisse = lage.ereignisse ?? [...eigen, ...rest].slice(0, 2).sort((a, b) => EREIGNISSE.indexOf(a) - EREIGNISSE.indexOf(b));
-    // Stehen alle weit auseinander, passen weniger in die Reihe.
-    const weit = t.ereignisse.includes('ruecken'), n = t.raum <= 3 ? 2 : 3 + (!weit && zufall() < 0.5 ? 1 : 0), alle = kinderFuer(t.gast, n + 2, zufall);
+    // Stehen alle weit auseinander, passen weniger in die Reihe. Kommen beim Warten welche dazu, muss hinter
+    // Gast, Spieler und Eule noch Platz sein.
+    const weit = t.ereignisse.includes('ruecken'), n = t.raum <= 3 ? 2 : 3 + (!weit && !t.ereignisse.includes('kommen') && zufall() < 0.5 ? 1 : 0), alle = kinderFuer(t.gast, n + 2, zufall);
     // Lage in der Reihe (R2): Machen beim Anstellen, Erkennen und Prüfen beim Warten.
     const lageWie = lage.lageWie ?? t.kind.get('S1.lage')?.perspektive ?? null;
     Object.assign(t, { kinder: alle.slice(0, n), spaeter: alle.slice(n), schlange: alle.slice(0, n), fort: [], weit, gerutscht: 0, stelleGefragt: false, lageWie, lageGefragt: false });
@@ -338,7 +369,8 @@ export default {
   ende(lage) {
     const t = lage.t;
     if (!t.gerutscht) throw new Error('Am Ende ist der Spieler nicht gerutscht.');
-    if (t.schlange.includes(S) || (t.gast && t.schlange.includes(t.gast)) || t.schlange.includes(null)) throw new Error('Am Ende steht noch jemand aus der Gruppe in der Schlange.');
+    if (!t.euleGerutscht) throw new Error('Am Ende ist die Eule nicht gerutscht.');
+    if (t.schlange.includes(S) || t.schlange.includes('eule') || (t.gast && t.schlange.includes(t.gast)) || t.schlange.includes(null)) throw new Error('Am Ende steht noch jemand aus der Gruppe in der Schlange.');
     if (t.da.length) throw new Error(`Am Ende sind noch an der Rutsche: ${t.da.join(', ')}`);
   },
 };

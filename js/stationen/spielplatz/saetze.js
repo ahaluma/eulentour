@@ -21,7 +21,7 @@ export default gruppiere({
   'r.ichStelle': ['Ich stehe an {ter} Stelle.'], 'r.zaehle': ['Ich zähle von der Leiter her.'], 'r.duStelle': ['Du stehst an {ter} Stelle.'],
   'r.komm': ['Komm, hier ist Platz.'], 'r.stell': ['{name}, stellst du dich an die {te} Stelle?'], 'r.dasIst': ['Das ist die {te} Stelle.'],
   'r.hierStelle': ['Hier ist die {te} Stelle.'], 'r.ichHier': ['Hier ist mein Platz.'],
-  'r.hinten': ['Ich stelle mich hinten an.'],
+  'r.hinten': ['Ich stelle mich hinten an.'], 'r.ichAuch': ['Ich stelle mich auch an.'],
   // Lage in der Reihe (R2). {a}, {b} und {den}: Figuren im Wen-Fall, {gast} und {Gast} im Wer-Fall.
   'r.zwischen': ['{name}, stellst du dich zwischen {a} und {b}?'], 'r.duZwischen': ['Jetzt stehst du zwischen {a} und {b}.'],
   'r.vor': ['{name}, stellst du dich vor {den}?'], 'r.duVor': ['Jetzt stehst du vor {dem}.'],

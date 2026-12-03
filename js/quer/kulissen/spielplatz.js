@@ -14,7 +14,7 @@ export { ausschnitte };
 const OBEN = 3.55, HOR = 1.5, ZAUN = 2.55;
 // Der Maßstab dieser Kulisse; wie groß ein Tier darin steht, sagt sein Profil (MASSSTAB).
 const MASS = (wer) => 0.7 * (MASSSTAB[wer] ?? 1);
-const WEG = [1.0, 2.6];
+const WEG = [1.0, 2.6, 4.2];
 
 // Die Rutsche: Die Schlange steht auf BODEN, der Erste bei VORN. Die Leiter führt auf den Turm, die Bahn nach rechts.
 export const RUTSCHE = { boden: 7.0, vorn: 9.0, schritt: 1.5, weit: 1.85, leiter: 10.6, turm: 4.3, oben: 11.65, unten: 17.5, fuss: 7.25, sitz: { x: 13.75, y: 3.3 } };
@@ -48,10 +48,10 @@ export function anordnung(gast = null, { form = 'rutsche', kinder = [], weit = f
 const feld = (x, y, rx = 0.6, ry = 0.5) => ({ x: x * Q, y: y * Q, rx: rx * Q, ry: ry * Q });
 
 // Ein Ort auf dem Spielplatz als { x, y, rx, ry }, oder null, wenn die Bühne ihn selbst kennt.
-//   'weg:0', 'weg:1'  oben auf dem Weg   'links', 'rechts'  außerhalb des Bildes   'hinten'  links außerhalb, am Boden
+//   'weg:0', 'weg:1', 'weg:2'  oben auf dem Weg   'links', 'rechts'  außerhalb des Bildes   'hinten'  links außerhalb, am Boden
 // An der Rutsche:
 //   'reihe:2'  der dritte Platz der Schlange   'weit:2'  derselbe, wenn alle weit auseinander stehen
-//   'stelle:2', 'stelle:weit:2'  der Platz zum Antippen   'leiter:1'  eine Sprosse   'oben', 'unten', 'ab:0'
+//   'stelle:2', 'stelle:weit:2'  der Platz zum Antippen   'leiter:1'  eine Sprosse   'oben', 'unten', 'ab:0' bis 'ab:2'
 //   'vorbei' und 'heim'  vorn an der Schlange vorbei und links hinaus
 //   'leiter' und 'bahn' zum Antippen   'an:rutsche'  die Eule auf dem Pfosten
 // Am Froschteich:
@@ -71,7 +71,7 @@ export function ort(o, b) {
   if (a === 'leiter') return x == null ? feld(R.leiter, 5.75, 0.55, 1.6) : feld(R.leiter, 6.5 - i * 0.75, 0.4, 0.3);
   if (a === 'oben') return feld(R.oben, R.turm, 0.5, 0.3);
   if (a === 'unten') return feld(R.unten, R.fuss, 0.5, 0.3);
-  if (a === 'ab') return i === 0 ? feld(19.0, 6.7, 0.5, 0.3) : feld(18.2, 7.3, 0.5, 0.3);
+  if (a === 'ab') return [feld(19.0, 6.7, 0.5, 0.3), feld(18.2, 7.3, 0.5, 0.3), feld(16.6, 7.6, 0.5, 0.3)][i];
   if (a === 'vorbei') return feld(9.0, 7.3, 0.5, 0.3);
   if (a === 'heim') return { x: L.aus, y: 7.3 * Q, rx: 40, ry: 20 };
   if (a === 'bahn') return feld(14.9, 5.85, 2.3, 1.3);

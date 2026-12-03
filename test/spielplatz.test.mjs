@@ -131,6 +131,11 @@ test('S1 läuft ohne Berührung und mit beliebigen Antworten durch; am Ende sind
     // Wer rutscht, klettert zuerst die Leiter hinauf.
     const gleitet = b.rufe('gleite');
     assert.ok(gleitet.length >= 2 && gleitet.every((a) => a[1] === 'unten'));
+    // Die Eule stellt sich mit an, fliegt in der Reihe weiter und rutscht auch.
+    assert.ok(txt.includes('Ich stelle mich auch an.'), `Saat ${saat}`);
+    assert.ok(gleitet.some((a) => a[0] === 'eule'), `Saat ${saat}: die Eule rutscht nicht`);
+    assert.ok(b.rufe('fliegeZu').some((a) => a[0] === 'eule' && /^(reihe|weit):\d$/.test(a[1])), `Saat ${saat}`);
+    assert.ok(!b.rufe('fliegeZu').some((a) => a[1] === 'an:rutsche'), 'die Eule sitzt nicht mehr auf dem Pfosten');
     // Der Spieler wird höchstens dreimal gefragt, und seine Figur nennt nie eine Zahl.
     assert.ok(t.gefragt <= FRAGEN_MAX, `Saat ${saat}: ${t.gefragt}`);
     for (const g of b.gesprochen.filter((x) => x.figur === S && !x.antwort)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
