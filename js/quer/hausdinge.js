@@ -86,6 +86,24 @@ const kartenstapel = (n) => {
   for (let j = lagen - 1; j >= 1; j -= 1) s += `<circle cy="${j * 5}" r="70" fill="#7fb247" stroke="#5f8f2e" stroke-width="5"/>`;
   return lagen ? s + kartenRuecken : '<ellipse cx="0" cy="66" rx="60" ry="8" fill="#0001"/>';
 };
+// Das Zelt im Kinderzimmer, wenn drinnen das Licht an ist: Der Stoff leuchtet warm, der Eingang hell.
+const zeltlicht = '<ellipse cx="0" cy="-50" rx="90" ry="80" fill="#fff3b0" opacity=".22"/><path d="M0 -156 L50 0 H-50Z" fill="#ffe9a0" opacity=".38"/><path d="M0 -70 L20 0 H-20Z" fill="#ffd86a" opacity=".95"/>';
+// Das Zelt von innen, so groß, dass es die ganze nahe Ansicht füllt: Stoffbahnen, die oben zusammenlaufen, eine
+// Laterne in der Mitte, die alles warm beleuchtet, und unten eine karierte Decke, auf der gespielt wird.
+const zeltinnen = () => {
+  let bahnen = '';
+  for (let j = -4; j < 4; j += 1) bahnen += `<path d="M0 -420 L${j * 120} 300 H${(j + 1) * 120}Z" fill="${j % 2 ? '#f0c36d' : '#e7ad57'}"/>`;
+  let naehte = '';
+  for (let j = -4; j <= 4; j += 1) naehte += `M0 -420 L${j * 120} 300 `;
+  return `<defs><radialGradient id="zeltschein" cx="0.5" cy="0.32" r="0.55"><stop offset="0" stop-color="#fff8dc" stop-opacity=".85"/><stop offset=".45" stop-color="#ffefb0" stop-opacity=".35"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="zeltrand" cx="0.5" cy="0.45" r="0.62"><stop offset=".55" stop-color="#5a3210" stop-opacity="0"/><stop offset="1" stop-color="#5a3210" stop-opacity=".5"/></radialGradient>
+  <pattern id="zeltdecke" width="48" height="48" patternUnits="userSpaceOnUse"><rect width="48" height="48" fill="#c4553f"/><rect width="20" height="48" fill="#a8412f" opacity=".55"/><rect width="48" height="20" fill="#a8412f" opacity=".45"/><path d="M34 0 V48 M0 34 H48" stroke="#f2c56f" stroke-width="2" opacity=".7"/></pattern></defs>
+  <rect x="-480" y="-300" width="960" height="600" fill="#e7ad57"/>${bahnen}<path d="${naehte}" stroke="#c98a3a" stroke-width="3" opacity=".6"/>
+  <path d="M-480 -62 Q0 -84 480 -62 V300 H-480Z" fill="#b98a55"/>
+  <rect x="-300" y="-100" width="600" height="270" rx="22" fill="url(#zeltdecke)" stroke="#8f3427" stroke-width="4"/>
+  <path d="M0 -420 V-142" stroke="#6b4422" stroke-width="2.5"/><g transform="translate(0 -122)"><path d="M-9 -20 H9 L12 -14 H-12Z" fill="#3a4148"/><rect x="-11" y="-14" width="22" height="26" rx="3" fill="#ffe58a" stroke="#3a4148" stroke-width="3"/><path d="M0 7 Q-5 0 0 -8 Q5 0 0 7Z" fill="#f29a2e"/><rect x="-13" y="12" width="26" height="5" rx="2" fill="#3a4148"/></g>
+  <rect x="-480" y="-300" width="960" height="600" fill="url(#zeltschein)"/><rect x="-480" y="-300" width="960" height="600" fill="url(#zeltrand)"/>`;
+};
 const bildkarte = '<ellipse cx="0" cy="66" rx="60" ry="8" fill="#0002"/><circle r="70" fill="#fffdf6" stroke="#8cc152" stroke-width="6"/><circle r="62" fill="none" stroke="#e3efd2" stroke-width="2"/>';
 
 export const BILD = {
@@ -93,7 +111,7 @@ export const BILD = {
   spielzeug: (i = 0) => spielzeug(i), spielkiste: (i = 0) => spielkiste(i), klotz: (i = 0) => klotz(i), formenbox, buch: (i = 0) => buch(i),
   spielball: () => ballBild('#f25f5c', 24),
   teddy: () => `<g transform="scale(1.6)">${tierchen('#b98a5a')}</g>`,
-  bildkarte: (i = 0) => (i ? kartenRuecken : bildkarte), bildchen: (i = 0) => bildchen(i), kartenstapel: (i = 0) => kartenstapel(i), tafel: (i) => tafelBild(i ?? {}),
+  bildkarte: () => bildkarte, kartenruecken: () => kartenRuecken, bildchen: (i = 0) => bildchen(i), kartenstapel: (i = 0) => kartenstapel(i), zeltlicht: () => zeltlicht, zeltinnen, tafel: (i) => tafelBild(i ?? {}),
   ei: () => ei,
   eischale: () => '<path d="M-10 4 L-6 -3 L-2 3 L2 -4 L6 3 L10 -2 Q10 12 0 12 Q-10 12 -10 4Z" fill="#fbf1dc" stroke="#c9a877" stroke-width="2.5" stroke-linejoin="round"/>',
   // Der Eierkarton mit zwei Reihen zu fünf Plätzen. Die Eier liegen als eigene Dinge darin.
@@ -125,7 +143,7 @@ export const BILD = {
 
 // Halbe Breite und Höhe, für Ringe und Tippflächen.
 export const MASS = {
-  spielzeug: [26, 22], spielkiste: [54, 34], klotz: [22, 22], formenbox: [92, 38], buch: [16, 50], spielball: [28, 28], teddy: [30, 34], bildkarte: [70, 70], bildchen: [24, 24], kartenstapel: [70, 74], tafel: [81, 57],
+  spielzeug: [26, 22], spielkiste: [54, 34], klotz: [22, 22], formenbox: [92, 38], buch: [16, 50], spielball: [28, 28], teddy: [30, 34], bildkarte: [70, 70], kartenruecken: [70, 70], bildchen: [24, 24], kartenstapel: [70, 74], zeltlicht: [50, 80], zeltinnen: [480, 300], tafel: [81, 57],
   ei: [15, 17], eischale: [14, 12], eikarton: [92, 44], rezept: [42, 54], schuessel: [54, 30], backform: [56, 34], kuchenstueck: [20, 16], topf: [58, 40],
   glas: [44, 60], tellervoll: [50, 19], mundtuch: [18, 18], stuhl: [36, 48], tuer: [54, 100], strahl: [14, 26], ofenlicht: [42, 26],
 };

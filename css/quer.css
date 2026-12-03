@@ -166,6 +166,12 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 .ring{fill:#FFD23F;fill-opacity:.12;stroke:var(--ring);stroke-width:6;animation:puls .9s ease-in-out infinite;pointer-events:none;transform-box:fill-box;transform-origin:center}
 .ring.gewaehlt{stroke:#f08a24;stroke-width:12}
 @keyframes puls{50%{stroke-width:10;stroke:#ff9f1c;fill-opacity:.35;transform:scale(1.14)}}
+/* Gleiches Bild finden: Die vielen Ringe störten die Sicht. Dort pulsieren nur die Bilder und die Karten leicht. */
+.ring.leise{fill:none;stroke:none;animation:none}
+#szene.leise .ding[data-art=bildchen]>g,#szene.leise .ding[data-art=bildkarte]>g{animation:sanft 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes sanft{50%{transform:scale(1.035)}}
+/* Im Zelt: Das Innere blendet weich ein, wenn die Ansicht schon nah ist. */
+.ding[data-art=zeltinnen]{animation:blasauf .7s ease-out}
 .leuchten{fill:var(--ring);opacity:.55;animation:leucht .9s ease-in-out;pointer-events:none}
 @keyframes leucht{0%,100%{opacity:0}40%{opacity:.6}}
 .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blinz 5s infinite}
@@ -199,7 +205,7 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 .punkt{animation:huepf 1s infinite;transform-box:fill-box}
 .punkt:nth-child(2){animation-delay:.15s}.punkt:nth-child(3){animation-delay:.3s}
 @keyframes huepf{50%{transform:translateY(-6px)}}
-@media (prefers-reduced-motion:reduce){.falter,.atmen,.lid,.ring,.punkt,#antworten .kreis,#antworten .karte{animation:none}}
+@media (prefers-reduced-motion:reduce){.falter,.atmen,.lid,.ring,#szene.leise .ding>g,.punkt,#antworten .kreis,#antworten .karte{animation:none}}
 
 /* Schaukasten (?quer=buehne) */
 #schauKnopf{left:calc(var(--rand-l) + 68px);width:auto;min-width:92px;padding:0 12px;font:600 15px/1 Fredoka,ui-rounded,system-ui,sans-serif;color:var(--tinte)}

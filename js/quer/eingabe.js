@@ -133,8 +133,8 @@ export class Eingabe {
     return wert;
   }
 
-  ring(z) {
-    this.ringe.append(svg('ellipse', { class: 'ring', cx: z.x, cy: z.y, rx: z.rx, ry: z.ry }));
+  ring(z, leise = false) {
+    this.ringe.append(svg('ellipse', { class: leise ? 'ring leise' : 'ring', cx: z.x, cy: z.y, rx: z.rx, ry: z.ry }));
   }
 
   flaeche(z, klasse = 'tipp') {
@@ -148,14 +148,17 @@ export class Eingabe {
 
   // Ziele in der Szene antippen. ziele: [{ x, y, rx, ry, wert, rmax? }]. Liefert den Wert des Ziels.
   // weiter: Dazu steht der Knopf Weiter da. Tippt der Spieler ihn an, kommt { weiter: true }.
-  async tippe(ziele, { ms = WARTEZEIT, weiter = false } = {}) {
+  // leise: Statt der kräftigen Ringe pulsieren die Bilder und Karten nur leicht (Gleiches Bild finden).
+  async tippe(ziele, { ms = WARTEZEIT, weiter = false, leise = false } = {}) {
     this.raeume();
     if (weiter) this.knopf('kreis', weiterKnopf(), 'Weiter').addEventListener('click', (e) => { e.stopPropagation(); this.warter?.({ weiter: true }); }, { once: true });
     const knoepfe = ziele.map((z) => {
-      this.ring(z);
+      this.ring(z, leise);
       return [this.flaeche(z), z.wert];
     });
+    this.szene.classList.toggle('leise', leise);
     const wert = await this.warteAuf(knoepfe, ms);
+    this.szene.classList.remove('leise');
     this.ringe.innerHTML = '';
     if (weiter) this.feld.innerHTML = '';
     return wert;
