@@ -130,9 +130,24 @@ Stoff, der sonst in der ersten Klasse kommt, aber ohne Rechnung auf Papier: Kein
 
 Die Szenen zählen zu den höchstens drei Fragen eines Besuchs (FRAGEN_MAX). Die Wörter bleiben dieselben wie im Kern: „zehn und drei sind dreizehn“, „gleich viele“, „bleibt eine allein“. Ein Gast, der sich irrt, trägt die Perspektive Prüfen.
 
-### Teil 2 und 3 (geplant)
+### Teil 2: Raum und Form (gebaut)
 
-E7 Symmetrie, E8 Körper, E9 Wege und Karten; E10 Geld, E11 Uhr, E12 Strichliste, E13 sicher, möglich, unmöglich.
+| Id | Fähigkeit | Vorstufen | Perspektiven | Wo |
+|---|---|---|---|---|
+| E7 | Symmetrie: Sind beide Flügel gleich? Welcher Flügel passt? | R6, M2 | Er, Vo, Pr | T1 (Schmetterlinge am Ufer), S1 (Schmetterlinge am Zaun) |
+| E8 | Körper: Kugel, Würfel, Zylinder, Quader; was rollt, was bleibt liegen | R4 | Er, Vo, Pr | S1 (vergessene Spielsachen auf der Rutsche), S4 (Turm aus Klötzen im Sand) |
+| E9 | Wege beschreiben und folgen: geradeaus, dann links oder rechts | R3 | Ma, Vo, Pr | T2 und S4 (ein Käfer auf drei mal drei Trittsteinen) |
+
+Links und rechts gelten so, wie das Kind auf den Bildschirm schaut: Der Käfer schaut nach oben.
+
+### Teil 3: Geld, Uhr, Strichliste, Zufall (gebaut)
+
+| Id | Fähigkeit | Vorstufen | Perspektiven | Wo |
+|---|---|---|---|---|
+| E10 | Geld: Münzen zu einem und zwei Euro, Schein zu fünf, bis zehn Euro | Z14 bis 10, Z20 | Er, Vo, Pr | S2 (das Eis bezahlen), H2 (Geld aus dem Sparschwein) |
+| E11 | Die Uhr: volle Stunden, eine oder zwei Stunden später | Z10, Z11 | Er, Vo, Pr | H3 (der Kuchen im Ofen), H1 (wann die Nachbarn kommen) |
+| E12 | Strichliste: zählen und ablesen, je fünf gebündelt | Z8 bis 10, Z13 | Er, Vo, Pr | T1 (für jede Ente ein Strich), S1 (für jedes Rutschen ein Strich) |
+| E13 | Sicher, möglich, unmöglich: Kugeln in einem Glas | M1 | Er, Vo, Pr | S2 (Kaugummikugeln), H2 (Murmeln) |
 
 ## Übersicht der Vorstufen (Kern)
 
@@ -193,5 +208,5 @@ Diese Wörter benutzt die Eule immer gleich (E5). Jedes Wort ist an die Fähigke
 
 - 21 Fähigkeiten in Zahl und Menge, davon 19 im Kern und 2 als Erweiterung. Mit den Zahlenräumen sind es im Kern rund 40 Lernschritte.
 - 7 Fähigkeiten in Mustern, 6 in Raum und Form, davon eine als Erweiterung, 5 in Größen und Messen.
-- 6 Fähigkeiten der ersten Klasse (E1 bis E6), außerhalb des Kerns.
+- 13 Fähigkeiten der ersten Klasse (E1 bis E13), außerhalb des Kerns.
 - Kernkonzepte, die nach E20 in mindestens zwei Orten vorkommen müssen: alle Fähigkeiten aus Zahl und Menge.

@@ -10,6 +10,7 @@ import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
 import { grussVon, gruessen } from '../../skript/gruss.js';
 import { saft, saftFuer } from './saft.js';
+import { uhr } from '../erstklasse-alltag.js';
 import { S, Z, z, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, geh, kommHerein, geheHinaus, wasche, schluss, kinderFuer, gleichzeitig, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.H1;
@@ -400,7 +401,7 @@ export default {
     else t.topf = await b.hole('topf', 'herd');
   },
 
-  teile: [teil('ankommen', ankommen), teil('decken', decken), teil('klingel', klingel), teil('essen', essen), teil('abraeumen', abraeumen)],
+  teile: [teil('ankommen', ankommen), teil('decken', decken), teil('uhr', (k) => uhr(k, { e11: 'H1.uhr', ort: { x: 6.3 * 60, y: 1.3 * 60 }, dauer: 'ek.uhr.essen' })), teil('klingel', klingel), teil('essen', essen), teil('abraeumen', abraeumen)],
 
   ende(lage) {
     const t = lage.t;

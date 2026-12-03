@@ -10,6 +10,8 @@ import { inhalt } from '../../../inhalt/index.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
 import { zweiSeiten } from '../erstklasse.js';
+import { falter } from '../erstklasse-raum.js';
+import { striche } from '../erstklasse-alltag.js';
 import { S, Z, aus, neueLage, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, gleichzeitig, alleGehen, teil } from './szene.js';
 import { reihe, brote, legeBrot, fuettere, hungrig } from './enten.js';
 import { zuschauen, waehleEreignisse } from './ereignisse.js';
@@ -206,6 +208,13 @@ const SCHAR = {
 };
 const schar = (k) => zweiSeiten(k, SCHAR);
 
+// Erste Klasse (E7): Schmetterlinge setzen sich ins Gras am Ufer.
+const P = (x, y) => ({ x: x * 60, y: y * 60 });
+const FALTER = {
+  e7: 'T1.falter', s: 1, orte: [P(7.3, 3.1), P(9.8, 3.1), P(15.4, 3.1)], mitte: P(9.8, 2.6),
+  lose: [P(7.3, 3.75), P(9.8, 3.75), P(15.4, 3.75)], kommt: P(23, 0.5), weg: P(24, -1.5),
+};
+
 // ---------- Teil 7: Weitergehen. Alle gehen den Weg zurück, den sie gekommen sind.
 
 export async function weiter(k, lage) {
@@ -251,7 +260,7 @@ export default {
     await b.nimm('eule', t.korb, { sofort: true });
   },
 
-  teile: [teil('ankommen', ankommen), teil('erste', erste), teil('brot', brot), teil('fuettern', fuettern), teil('zuschauen', zuschauen), teil('weg', weg), teil('schar', schar), teil('weiter', weiter)],
+  teile: [teil('ankommen', ankommen), teil('erste', erste), teil('brot', brot), teil('fuettern', fuettern), teil('zuschauen', zuschauen), teil('striche', (k) => striche(k, { e12: 'T1.striche', ort: P(14.5, 3.6), farbe: 0, vor: 'ek.striche.enten', dazu: 'ek.striche.entenDazu' })), teil('weg', weg), teil('schar', schar), teil('falter', (k) => falter(k, FALTER)), teil('weiter', weiter)],
 
   // Der Teich ist wieder wie am Anfang.
   ende(lage) {

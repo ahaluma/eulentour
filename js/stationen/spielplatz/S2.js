@@ -13,6 +13,7 @@ import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
 import { gruessen } from '../../skript/gruss.js';
 import { zweiSeiten, rolle } from '../erstklasse.js';
+import { geld, glas } from '../erstklasse-alltag.js';
 import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, kinderFuer, stelle, sagWeiter, geheWeg, gleichzeitig, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S2;
@@ -314,6 +315,13 @@ async function uebrig(k, lage) {
   await b.schaue(t.V, S);
 }
 
+// ---------- Erste Klasse (E10, E13): das Eis bezahlen, ein Glas mit Kaugummikugeln. Vor der Bank auf dem Boden.
+
+const P = (x, y) => ({ x: x * 60, y: y * 60 });
+const VOR_BANK = [P(4.6, 5.9), P(7.6, 5.9), P(10.4, 5.9)];
+const bezahlen = (k, lage) => geld(k, { e10: 'S2.bezahlen', ort: VOR_BANK[1], orte: VOR_BANK, wer: lage.t.V, kasse: 'hinter', vor: 'ek.geld.bezahlen', ware: { Was: 'Das Eis' } });
+const kaugummi = (k) => glas(k, { e13: 'S2.glas', ort: VOR_BANK[1], orte: VOR_BANK, vor: 'ek.glas.eis' });
+
 // ---------- Teil 5: Weitergehen. Der Verkäufer klappt den Schirm zu und fährt weiter.
 
 async function weiter(k, lage) {
@@ -362,7 +370,7 @@ export default {
     t.wagen = await b.hole('eiswagenzu', 'wagen:aus');
   },
 
-  teile: [teil('ankommen', ankommen), teil('warten', warten), teil('bestellen', bestellen), teil('bank', bank), teil('uebrig', uebrig), teil('weiter', weiter)],
+  teile: [teil('ankommen', ankommen), teil('warten', warten), teil('bestellen', bestellen), teil('bank', bank), teil('bezahlen', bezahlen), teil('uebrig', uebrig), teil('glas', kaugummi), teil('weiter', weiter)],
 
   ende(lage) {
     const t = lage.t;
