@@ -117,7 +117,7 @@ export default gruppiere({
   'ze.andersherum': ['Jetzt machen wir es andersherum.'], 'ze.dann': ['{name}, wie viele Eier sind es dann zusammen?'], 'ze.gleich': ['Wieder gleich viele. Egal, womit wir anfangen.'],
   'ze.meint': ['{Z} und {zahl} sind {summe}.'], 'ze.zuViel': ['Eines ist zu viel. Ich lege es zurück.'],
   // Saft zum Essen: Inhalt vergleichen.
-  'sa.durst': ['Ich habe Durst.'], 'sa.hier': ['Hier ist Saft.'], 'sa.ichMehr': ['Hier ist mehr Saft.'], 'sa.ichBis': ['Bis hierhin geht er.'], 'sa.mehr': ['{name}, in welchem Glas ist mehr Saft?'], 'sa.hoeher': ['Hier steht der Saft höher. Hier ist mehr.'],
+  'sa.durst': ['Ich habe Durst.'], 'sa.hier': ['Hier ist Saft.'], 'sa.ichMehr': ['Hier ist mehr Saft.'], 'sa.ichBis': ['Bis hierhin geht er.'], 'sa.mehr': ['{name}, in welchem Glas ist mehr Saft?'], 'sa.hoeher': ['Hier steht der Saft höher. Hier ist mehr.'], 'sa.breiter': ['Das Glas ist viel breiter. Hier ist mehr.'],
   'sa.schuette': ['Ich schütte den Saft in das breite Glas.'], 'sa.wieHoch': ['{name}, wie hoch steht er dann?'], 'sa.tiefer': ['Der Saft steht jetzt tiefer. Das Glas ist breiter.'],
   'sa.gleichVoll': ['Die zwei Gläser sind gleich voll.'], 'sa.weniger': ['Jetzt ist es weniger Saft.'], 'sa.immerNoch': ['Es ist immer noch gleich viel Saft.'],
   'sa.zurueck': ['Ich schütte den Saft zurück.'], 'sa.gleich': ['Es ist gleich viel. Das Glas ist nur breiter.'], 'sa.fuerEuch': ['Der Saft ist für euch.'],

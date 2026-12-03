@@ -32,6 +32,7 @@ export const KLEIN = {
   't.loeffelRechts': ['Der Löffel liegt rechts.'],
   'ze.zuViel': ['Eins zu viel. Ich lege es weg.'],
   'sa.hoeher': ['Hier ist der Saft hoch.'],
+  'sa.breiter': ['Hier ist mehr. Das Glas ist breit.'],
   'sa.schuette': ['Ich schütte den Saft um.'],
   'sa.tiefer': ['Jetzt ist der Saft unten.'],
   'sa.immerNoch': ['Es ist noch gleich viel.'],
