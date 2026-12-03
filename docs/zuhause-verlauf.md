@@ -265,7 +265,7 @@ Sechs bis neun Spielsachen, drei Kisten mit Bild.
 
 | Fassung | Wer | Satz | Antwort |
 | --- | --- | --- | --- |
-| Der Ball | E | „[Spielername], legst du den Ball unter das Bett?“ | Der Spieler zieht den Ball. Mögliche Plätze: auf dem Bett, unter dem Bett, neben dem Bett. Sonst legt die Eule ihn hin: „Das ist unter dem Bett.“ |
+| Der Ball | E | „[Spielername], legst du den Ball unter das Bett?“ | Der Spieler zieht den Ball. Mögliche Plätze: auf dem Bett, unter dem Bett, neben dem Bett. Sonst legt die Eule ihn hin: „Jetzt liegt der Ball unter dem Bett.“ |
 | Der Teddy | E | „[Spielername], setzt du den Teddy zwischen die Kissen?“ | Der Spieler zieht den Teddy. Mögliche Plätze: vor den Kissen, zwischen den Kissen, hinter dem Bett |
 
 Wenn alles weg ist: G „Jetzt ist der Boden frei.“ S „Jetzt können wir spielen.“

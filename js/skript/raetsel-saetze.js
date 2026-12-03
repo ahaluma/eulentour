@@ -36,6 +36,7 @@ export default gruppiere({
   'raetsel.euleDu': ['Vielleicht sagst du heute Kikeriki.', 'Vielleicht brummst du heute nur.', 'Vielleicht singst du heute ein Lied.'],
   'raetsel.frageDu': ['{du}Was sagst du heute?'],
   'raetsel.ichDu': ['Ich glaube, ich sage {wort}.', 'Heute sage ich bestimmt {wort}.'],
+  'raetsel.andersDu': ['Heute sagst du also {wort}.', 'Heute ist bei dir also ein {wort}-Tag.'],
   'raetsel.rausgerutscht': ['Das ist mir einfach so herausgerutscht.', 'Mein Mund wollte heute etwas anderes.'],
   'raetsel.naechstesDu': ['Dann sagst du beim nächsten Mal {naechstes}.', 'Beim nächsten Mal kommt bei dir {naechstes}.'],
 }, {
@@ -59,6 +60,7 @@ export default gruppiere({
     'raetsel.duZuletzt': ['Das hast du gesagt.'],
     'raetsel.euleDu': ['Vielleicht sagst du Kikeriki.'],
     'raetsel.ichDu': ['Ich glaube: {wort}.'],
+    'raetsel.andersDu': ['Heute sagst du {wort}.'],
     'raetsel.rausgerutscht': ['Das kam einfach so.'],
     'raetsel.naechstesDu': ['Dann kommt {naechstes}.'],
   },
@@ -70,6 +72,7 @@ export default gruppiere({
     'raetsel.ABC': ['Erst {a}, dann {b}, dann {c}. Danach fange ich wieder von vorn an.'],
     'raetsel.naechstes': ['Dann sagt {er} beim nächsten Mal {naechstes}. Das passt zum Muster.'],
     'raetsel.duMal': ['Auch du grüßt nie lange gleich. Dein Muster finden wir jetzt heraus.'],
+    'raetsel.andersDu': ['Heute sagst du also {wort}. Dein Muster ist knifflig.'],
     'raetsel.rausgerutscht': ['Das ist mir einfach so herausgerutscht. Mein Muster war schneller als ich.'],
     'raetsel.neues': ['Ab jetzt grüße ich mit einem neuen Muster. Das wird nicht so leicht.'],
   },

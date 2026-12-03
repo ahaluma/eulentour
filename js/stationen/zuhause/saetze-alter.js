@@ -1,6 +1,8 @@
 // Das Zuhause in den Sprachgruppen „klein“ (unter 4) und „gross“ (ab 6), siehe js/sprachgruppe.js.
 // Bitten und Fragen an das Kind fehlen hier mit Absicht: Sie sind in allen Gruppen wörtlich gleich.
 export const KLEIN = {
+  'a.geordnet': ['Jetzt stimmt die Reihe.'], 'a.ballIst': ['Der Ball liegt unter dem Bett.'], 'a.teddyIst': ['Der Teddy sitzt zwischen den Kissen.'],
+  'a.falsch.0': ['Ein Auto. Es gehört hierhin.'], 'a.falsch.1': ['Ein Ball. Er gehört hierhin.'], 'a.falsch.2': ['Ein Kuscheltier. Es gehört hierhin.'],
   'a.damit': ['Wir fangen damit an.'],
   'a.form.0': ['Das Loch ist rund. Der Klotz auch.'],
   'a.form.1': ['Drei Ecken. Das Dreieck passt.'],
@@ -100,7 +102,7 @@ export const SCHULE = {
   'a.an.A1': ['Hier liegt alles auf dem Boden. Es sieht aus, als wäre ein Wirbelsturm durchgezogen.'],
   'a.an.A3': ['Wir räumen zusammen auf. Zu zweit dauert es nur halb so lange.'],
   'a.jedes': ['Jedes Ding hat seine Kiste. So weiß man immer, wo man suchen muss.'],
-  'a.falsch.0': ['Das ist ein Auto. Sein Merkmal sind die Räder, darum gehört es in diese Kiste.'],
+  'a.falsch.0': ['Das ist ein Auto. Es hat Räder wie die anderen Autos, also gehört es in diese Kiste.'],
   'a.falsch.1': ['Das ist ein Ball. Er ist rund und springt, darum gehört er in diese Kiste.'],
   'a.falsch.2': ['Das ist ein Kuscheltier. Es ist weich, darum gehört es in diese Kiste.'],
   'a.form.0': ['Das Loch ist rund. Ein Kreis hat keine Ecken, darum passt nur der runde Klotz.'],

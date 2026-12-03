@@ -14,7 +14,7 @@ export default gruppiere({
   // ---------- Hereinkommen und Gehen
   'z.haende': ['Zuerst waschen wir uns die Hände.'],
   'z.raus': ['{du}Gehen wir noch einmal raus?'], 'z.rausJa': ['Dann gehen wir wieder zur Kreuzung.'],
-  'z.bleiben': ['Dann bleiben wir zu Hause.'], 'z.heim': ['Dann gehe ich jetzt nach Hause.'], 'z.bisMorgenGast': ['Bis morgen.'], 'z.schlafGut': ['Du bist müde. Schlaf gut.'], 'z.bisMorgen': ['Ich schlafe mich jetzt aus. Bis morgen.'],
+  'z.bleiben': ['Dann bleiben wir zu Hause.'], 'z.heim': ['Dann gehe ich jetzt nach Hause.'], 'z.bisMorgenGast': ['Komm gut nach Hause.'], 'z.schlafGut': ['Du bist müde. Schlaf gut.'], 'z.bisMorgen': ['Ich schlafe mich jetzt aus. Bis morgen.'],
 
   // ---------- H2 Kinderzimmer aufräumen, Teil 1
   'a.an.A1': ['Hier liegt alles auf dem Boden.'], 'a.an.A2': ['Da kann man gar nicht spielen.'], 'a.an.A3': ['Wir räumen zusammen auf. Das geht schnell.'],
@@ -22,7 +22,7 @@ export default gruppiere({
   'a.zuerst': ['{du}Was räumen wir zuerst auf?'], 'a.damit': ['Damit fangen wir an.'],
   // Teil 2: In die Kisten
   'a.jedes': ['Jedes Ding hat seine Kiste.'], 'a.raeumst': ['{du}Räumst du die Spielsachen ein?'],
-  'a.falsch.0': ['Das ist ein Auto. Es gehört hierhin.'], 'a.falsch.1': ['Das ist ein Ball. Er gehört hierhin.'], 'a.falsch.2': ['Das ist ein Kuscheltier. Es gehört hierhin.'],
+  'a.falsch.0': ['Das ist ein Auto. Es gehört hierhin.', 'Halt, das ist doch ein Auto. Das kommt hier hinein.'], 'a.falsch.1': ['Das ist ein Ball. Er gehört hierhin.', 'Halt, das ist doch ein Ball. Der kommt hier hinein.'], 'a.falsch.2': ['Das ist ein Kuscheltier. Es gehört hierhin.', 'Halt, das ist doch ein Kuscheltier. Das kommt hier hinein.'],
   'a.wohin': ['Wohin kommt das?'], 'a.welcheKiste': ['{du}In welche Kiste gehört das?'],
   'a.zu.0': ['Das Auto kommt zu den Autos.'], 'a.ichKiste': ['Das kommt in diese Kiste.'], 'a.ichKlotz': ['Dieser Klotz passt.'], 'a.ichBuch': ['Dieses kommt jetzt.'], 'a.zu.1': ['Der Ball kommt zu den Bällen.'], 'a.zu.2': ['Das Kuscheltier kommt zu den Kuscheltieren.'],
   'a.ohne1': ['Die Autos zu den Autos.'], 'a.ohne2': ['Die Bälle zu den Bällen.'], 'a.rest': ['Den Rest räumen wir zusammen ein.'],
@@ -31,9 +31,9 @@ export default gruppiere({
   'a.passtNicht': ['Der passt nicht.'], 'a.drehen': ['{du}Passt der Klotz, wenn wir ihn drehen?'], 'a.jetztPasst': ['Gedreht passt er.'],
   'a.welcherKlotz': ['{du}Welcher Klotz passt in dieses Loch?'], 'a.form.0': ['Das Loch ist rund. Der runde Klotz passt.'], 'a.form.1': ['Das Loch hat drei Ecken. Das Dreieck passt.'], 'a.form.2': ['Das Loch hat vier Ecken. Das Viereck passt.'],
   'a.klotzOhne': ['Die Klötze kommen in die Box.'],
-  'a.buecher': ['Die Bücher stehen der Größe nach im Regal.'], 'a.stellst': ['{du}Stellst du sie vom kleinsten zum größten?'], 'a.geordnet': ['Vom kleinsten zum größten.'], 'a.vergleiche': ['Dieses ist kleiner. Es kommt weiter nach links.'],
+  'a.buecher': ['Die Bücher stehen der Größe nach im Regal.'], 'a.stellst': ['{du}Stellst du sie vom kleinsten zum größten?'], 'a.geordnet': ['Jetzt stehen die Bücher vom kleinsten zum größten.'], 'a.vergleiche': ['Dieses ist kleiner. Es kommt weiter nach links.'],
   'a.welchesJetzt': ['Welches kommt jetzt?'], 'a.naechstes': ['{du}Welches Buch kommt als nächstes?'], 'a.kleiner': ['Dieses ist das kleinere. Es kommt zuerst.'],
-  'a.ball': ['{du}Legst du den Ball unter das Bett?'], 'a.ballIst': ['Das ist unter dem Bett.'], 'a.teddy': ['{du}Setzt du den Teddy zwischen die Kissen?'], 'a.teddyIst': ['Das ist zwischen den Kissen.'],
+  'a.ball': ['{du}Legst du den Ball unter das Bett?'], 'a.ballIst': ['Jetzt liegt der Ball unter dem Bett.'], 'a.teddy': ['{du}Setzt du den Teddy zwischen die Kissen?'], 'a.teddyIst': ['Jetzt sitzt der Teddy zwischen den Kissen.'],
   'a.ballOhne': ['Der Ball kommt unter das Bett.'], 'a.teddyOhne': ['Der Teddy sitzt zwischen den Kissen.'],
   'a.frei': ['Jetzt ist der Boden frei.'], 'a.spielen': ['Jetzt können wir spielen.'],
   // Teil 4: Verstecken. {wo} ist ein Ort mit Lagewort: „hinter dem Vorhang“.
