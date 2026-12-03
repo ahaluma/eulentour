@@ -13,6 +13,7 @@ import { inhalt } from '../../../inhalt/index.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import { wertung } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
+import { grussVon } from '../../skript/gruss.js';
 import { geld, glas } from '../erstklasse-alltag.js';
 import { S, aus, sagt, nickt, alleSchauen, schautAuf, zaehltFuer, frage, teil, neueLage, kommHerein, geheHinaus, schluss, mische } from './szene.js';
 
@@ -282,9 +283,29 @@ async function verstecken(k, lage_) {
 
 // ---------- Teil 5: Gleiches Bild finden. Die Eule spielt mit (bildspiel.js).
 
+// Ist ein Gast da, verabschiedet er sich vor dem Spiel und geht. Gespielt wird zu zweit im Zelt. Danach ist
+// t.gast leer, damit niemand mehr mit ihm rechnet. t.ging merkt sich, wer da war.
+async function gastGehtHeim(k, t) {
+  const { b } = k, G = t.gast;
+  if (!G || !t.da.includes(G)) return;
+  await alleSchauen(k, G, G);
+  await b.geste(G, 'winken');
+  await sagt(k, G, 'k.gastHeim');
+  await sagt(k, G, grussVon(G, 'tschuess'));
+  await b.geste(S, 'winken');
+  await sagt(k, S, grussVon(S, 'tschuess'));
+  await sagt(k, 'eule', 'k.gastBisBald');
+  await geheHinaus(k, [G]);
+  t.da = t.da.filter((w) => w !== G);
+  t.ging = G;
+  t.gast = null;
+  await schautAuf(k);
+}
+
 async function gleichesBild(k, lage_) {
   const t = lage_.t;
   if (!t.bildkarten) return;
+  await gastGehtHeim(k, t);
   t.sieger = await bildspiel(k, t);
   t.karten = true;
   await schautAuf(k);
@@ -294,7 +315,7 @@ async function gleichesBild(k, lage_) {
 
 async function hinaus(k, lage_) {
   const t = lage_.t;
-  if (t.fassung.hinaus === 'A') {
+  if (t.fassung.hinaus === 'A' || !t.gast) {
     await sagt(k, 'eule', 'a.ab.A1');
     if (t.folgt) await sagt(k, S, 'a.ab.A2');
   } else {
@@ -367,7 +388,7 @@ export default {
     const t = lage_.t;
     if (t.zeug.length || t.kloetze.length || t.buecher.length || !t.weg) throw new Error('Am Ende liegt noch etwas auf dem Boden.');
     if (!t.regal.every((d, i) => d && d.hoch === i)) throw new Error('Am Ende stehen die Bücher nicht der Größe nach.');
-    if (t.gast && !t.gespielt) throw new Error('Am Ende wurde nicht Verstecken gespielt.');
+    if ((t.gast || t.ging) && !t.gespielt) throw new Error('Am Ende wurde nicht Verstecken gespielt.');
     if (!t.folgt && lage_.bleibt == null) throw new Error('Am Ende fehlt die Frage, ob der Spieler zu Hause bleibt.');
   },
 };

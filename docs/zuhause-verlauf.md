@@ -369,7 +369,7 @@ Ball und Teddy liegen jetzt oben auf dem Hochbett (auf dem Bett, zwischen, neben
 
 ## Gleiches Bild finden (Dezember 2026)
 
-Nach dem Verstecken holt die Eule die Dose mit den Bildkarten aus dem Regal. Ohne Gast kommt das Spiel in jedem Besuch, mit Gast in etwa jedem dritten. Es wird nicht gewertet.
+Nach dem Verstecken holt die Eule die Dose mit den Bildkarten aus dem Regal. Ohne Gast kommt das Spiel in jedem Besuch, mit Gast in etwa jedem dritten. Es wird nicht gewertet. Ist ein Gast da, verabschiedet er sich vorher: Er winkt, sagt „Ich muss jetzt nach Hause.“ und seinen Abschiedsgruß, der Spieler winkt und grüßt zurück, die Eule sagt „Bis bald.“, und der Gast geht durch die Tür hinaus. Gespielt wird immer zu zweit. Danach rechnet niemand mehr mit dem Gast (auch nicht beim Hinausgehen oder bei der Frage am Ende).
 
 Runde Karten, auf jeder bis vier Jahre vier Bilder, ab fünf Jahren sechs. Zwölf Bilder: Ball, Teddy, Auto, Stern, Krone, Herz, Sonne, Apfel, Fisch, Blume, Mond, Ente. Nur die allgemeine Idee „gleiches Bild auf zwei Karten“, kein bekanntes Spiel nachgebaut.
 
@@ -379,7 +379,7 @@ Die Eule ist Mitspielerin, nicht Fragerin. Gespielt wird im Zelt: Eule und Spiel
 
 - **Stapel:** zufällig 5, 7 oder 9 Karten. Vorher weiß man nicht, wie viele. Immer ungerade, darum gibt es kein Unentschieden.
 - **Runde:** Zwei Karten liegen offen, genau ein Bild ist auf beiden. Beide suchen gleichzeitig. Tippt der Spieler das gleiche Bild an, sagt seine Figur es („Die Sonne!“), und die Karte links gehört ihm. Ist die Zeit der Eule vorher um, zeigt sie auf beide Bilder und sagt es, und die Karte gehört ihr. Die gewonnene Karte dreht sich um und kommt klein in die Reihe des Siegers: die Eule oben links, der Spieler oben rechts, zwei je Reihe. Die rechte Karte rückt nach links, vom Stapel kommt die nächste. Die letzte Runde bringt beide Karten.
-- **Falsches Bild:** Die Figur des Spielers sagt es, der Gast (sonst die Eule) sagt „Die Krone ist nur auf einer Karte.“ Weitergesucht wird mit der restlichen Zeit, mindestens 2,5 Sekunden. Nach drei falschen Bildern gehört die Runde der Eule.
+- **Falsches Bild:** Die Figur des Spielers sagt es, die Eule sagt „Die Krone ist nur auf einer Karte.“ Weitergesucht wird mit der restlichen Zeit, mindestens 2,5 Sekunden. Nach drei falschen Bildern gehört die Runde der Eule.
 - **Die Eule irrt sich:** In etwa jeder siebten Runde nennt sie zuerst ein falsches Bild und sagt „Ich habe mich geirrt. Die Krone ist nur auf einer Karte.“ Der Spieler hat dann noch einmal Zeit (mindestens 4 Sekunden).
 - **Tempo der Eule:** Sie beginnt nach dem Alter (unter 4 Jahren 12 Sekunden, dann 9,5, 8 und ab 6 Jahren 6,5 Sekunden) und streut je Runde etwas. Gewinnt der Spieler eine Runde, wird sie 14 % schneller, gewinnt sie, 15 % langsamer, tippt der Spieler gar nicht, 40 % langsamer. Liegt der Spieler drei Karten vorn, wird sie etwas schneller, liegt sie vorn, langsamer, und sie irrt sich öfter. Ihr Tempo bleibt für den nächsten Besuch. So gewinnt der Spieler etwa sechs von zehn Spielen (in der Simulation, `test/bildspiel.test.mjs`, 59 bis 67 %, ob schnell oder langsam; Wunsch der Person am 3. Dezember). Die Wartezeit richtet sich außerdem wie überall nach dem Spielfluss des Kindes.
 - **Niemand tippt:** Nach drei Runden ganz ohne Tipp hört die Eule auf: „Wir spielen ein andermal weiter.“ Dann wird nicht gezählt und es gibt keinen Stern.
