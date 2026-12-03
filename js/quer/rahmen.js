@@ -18,6 +18,7 @@ import { FIG } from './figuren.js';
 import { gross } from '../sprache.js';
 import { ladeNeubau, speichereNeubau } from '../speicher.js';
 import { nachAlter } from '../einstufung.js';
+import { starteSchaetzung } from '../schaetzung.js';
 import { inhalt } from '../../inhalt/index.js';
 import { lernstandHtml } from '../uebersicht.js';
 import { schluessel } from '../lernstand.js';
@@ -194,6 +195,7 @@ export class Rahmen {
     const stand = leererStand(name, { alter, tier, angelegt: heute.toISOString().slice(0, 10) });
     if (GESCHLECHT[geschlecht]) stand.profil.geschlecht = geschlecht;
     nachAlter(inhalt, stand, alter);
+    starteSchaetzung(stand, alter, heute.getTime());
     this.daten.profile = [{ stand }];
     this.daten.einstellungen.minuten = minuten;
     this.sichere();

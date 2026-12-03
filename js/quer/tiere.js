@@ -1,6 +1,6 @@
 // Dinge, die sich von selbst bewegen: Enten schwimmen und fliegen, ein Brett wird geschoben
 // (docs/teich-verlauf.md). Gehört zur Schnittstelle der Bühne.
-import { setze, ortVon, takt, warte, svg } from './werkzeug.js';
+import { setze, ortVon, dauer, warte, svg } from './werkzeug.js';
 import { RUECKEN } from './figuren.js';
 
 // Diese Tiere sind von der Seite gemalt, der Schnabel zeigt nach links.
@@ -48,7 +48,7 @@ export const Tiere = {
     const t = (x, y, k) => ({ transform: `translate(${x}px,${y}px) scale(${k})` });
     try {
       await ding.animate([t(von.x, von.y, von.s), { ...t((von.x + p.x) / 2, Math.min(von.y, p.y) - bogen, (von.s + gross) / 2), offset: 0.5 }, t(p.x, p.y, gross)],
-        { duration: ms * takt.tempo, easing: 'ease-in-out' }).finished;
+        { duration: dauer(ms), easing: 'ease-in-out' }).finished;
     } catch {
       // abgebrochen: Das Ding ist schon am Ziel.
     }

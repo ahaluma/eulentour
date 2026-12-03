@@ -25,6 +25,7 @@ const DATEIEN = [
   'js/einstufung.js',
   'js/geschichte.js',
   'js/lernstand.js',
+  'js/schaetzung.js',
   'js/speicher.js',
   'js/sprache.js',
   'js/besetzung.js',

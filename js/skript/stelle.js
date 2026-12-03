@@ -2,6 +2,7 @@
 // Abschnitt 6). Die Besetzung entscheidet, wer dran ist; danach läuft einer der Zweige a bis e des Skripts.
 // k ist der Besuch aus js/skript/ablauf.js: Bühne (k.b), Lage, Lernstand, Rollen, Wertung.
 import { merkeVorgemacht, istOffen, istGemeistert, schluessel } from '../lernstand.js';
+import { merkeBitte } from '../schaetzung.js';
 import { besetzung, waehleGast, gastAntwort, gastDenkt, STILL_BIS_ZUSCHAUEN } from './besetzung.js';
 
 // So oft darf der Spieler an einer Stelle etwas anderes tun (Zweig e), bevor die Eule es selbst macht.
@@ -133,6 +134,8 @@ async function frageEin(k, z, f, ohne) {
 async function hoere(k, z, f, bitte, { ohne } = {}) {
   const { b, lage } = k;
   let anders = 0, eule = 0, wiederholt = false;
+  // Die Uhr der Schätzung (js/schaetzung.js) läuft ab dem Ende der Bitte und beginnt nach jeder Wiederholung neu.
+  let start = k.jetzt(), nochmal = 0;
   for (;;) {
     const wahl = await frageEin(k, z, f, ohne);
     if (wahl === null) return { art: 'd' };
@@ -141,11 +144,15 @@ async function hoere(k, z, f, bitte, { ohne } = {}) {
       if (wahl.figur === 'eule' && (eule += 1) >= 2) return { art: 'hilfe' };
       if (anders > ANDERS_MAX) return { art: 'd' };
       await z.e(b, lage, f, wahl);
-      if (!wiederholt || wahl.figur === 'eule') await b.sag(bitte, { ...f.mit, an: 'spieler' });
+      if (!wiederholt || wahl.figur === 'eule') {
+        await b.sag(bitte, { ...f.mit, an: 'spieler' });
+        start = k.jetzt();
+        nochmal += 1;
+      }
       wiederholt = true;
       continue;
     }
-    return { art: 'antwort', wahl, passt: passt(f, wahl, lage) };
+    return { art: 'antwort', wahl, passt: passt(f, wahl, lage), ms: k.jetzt() - start, nochmal };
   }
 }
 
@@ -180,7 +187,9 @@ async function alsSpieler(k, z, rolle, gast) {
   }
   const { wahl } = erste;
   const zaehlt = !frei && rolle?.wer === 'kind' && rolle.key && rolle.art !== 'frei';
-  const wertung = (richtig, art) => { if (zaehlt) k.werte(rolle, ctx.perspektive, richtig, art); };
+  const zeit = { ms: erste.ms, antwortart: f.antwortart, zuege: f.zuege };
+  if (zaehlt) merkeBitte(k.stand, erste.nochmal);
+  const wertung = (richtig, art) => { if (zaehlt) k.werte(rolle, ctx.perspektive, richtig, art, false, zeit); };
   // Eine freie Handlung gilt immer. Zweig a: Die Eule tut genau das Gesagte, es geht auf.
   if (frei || erste.passt) {
     await z.a(b, lage, f, wahl, {});
