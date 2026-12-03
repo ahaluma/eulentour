@@ -178,7 +178,8 @@ async function geht(k, lage) {
   const r = regie(k), { b } = k, kr = lage.kr, P = kr.p, seite = SCHILDER[lage.ziel].zeigt;
   const vorher = fragtSpieler(lage, 'K1.geht') && lage.gehtWie === 'Vo';
   await b.geste(P, 'winken');
-  await r.sagt(P, 'geht.1', werte(kr));
+  // Er geht dorthin, wohin er den Weg gesucht hat (nicht immer nach Hause).
+  await r.sagt(P, 'geht.1', werte(kr, { zum: ZIELE[lage.ziel][0] }));
   if (vorher) {
     const n = kr.da.length - 1;
     await b.schaue('eule', P);
