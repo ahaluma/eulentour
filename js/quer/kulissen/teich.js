@@ -44,7 +44,7 @@ const WIRR = [[6.6, 2.4], [9.2, 4.0], [6.9, 5.4]];
 //   'ente:vorn:3', 'ente:hinten:3', 'ente:weit:3'   die drei Reihen auf dem Wasser
 //   'bucht:links:2', 'bucht:rechts:2'  ein Platz in einer Bucht   'bucht:links'  die ganze Bucht
 //   'schilf:1'  hinter dem Schilf   'schar:7'  vier Reihen zu fünf   'kette:2', 'streu:2'  Mutter und Küken
-//   'luft:1'  über dem Bild   'himmel:1'  am Himmel   'bucht:links:krume:1'  Brot im Wasser
+//   'luft:1'  über dem Bild   'himmel:1'  am Himmel   'flug:links:2'  in der Luft über einer Bucht   'bucht:links:krume:1'  Brot im Wasser
 //    'brotbrett', 'brotbrett:4', 'tuete', 'korb', 'muell', 'an:brotbrett'
 //   'wirr:1', 'lage:0:2' (Reihe 0, Brett 2), 'reihe:0', 'stapel:1', 'ueber:2', 'an:graben', 'spur:1:4', 'drueben:0'
 //   'ufer:1', 'links', 'rechts'
@@ -62,6 +62,8 @@ function ortRoh(o, b) {
     if (y === 'krume') return feld(ab + 0.3 + Number(String(o).split(':')[3]) * 0.75, 4.5, 0.4, 0.4);
     return feld(ab + (j % 5) * 1.15, 5.3 + Math.floor(j / 5) * 1.0);
   }
+  // Über einer Bucht in der Luft: Dort kreisen Enten, bevor sie landen.
+  if (a === 'flug') return feld((x === 'links' ? 3.1 : 10.6) + (j % 5) * 1.15, 1.7 + Math.floor(j / 5) * 0.85);
   if (a === 'schilf') return feld(18.75 + (i % 2) * 0.4, 4.7 + i * 0.6);
   if (a === 'schar') return feld(9.9 + (i % 5) * 1.3, 4.6 + Math.floor(i / 5) * 0.85);
   if (a === 'kette') return feld(8.4 + i * 1.3, 5.3);

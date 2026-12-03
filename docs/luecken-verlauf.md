@@ -71,3 +71,54 @@ Bei zwölf weiteren Fähigkeiten fehlt jeweils nur eine einzelne Frageart (zum B
 - **Eis:** Der andere bestellt weniger („Ich möchte nur eine Kugel.“). Die Waffeln stehen nebeneinander im Halter, dort sieht man, was übersteht. Ohne Gast ist die Eule der andere. Die Frage steht beim Bestellen, nicht auf der Bank.
 
 Die Schritte heißen `H2.wo`, `H2.gesehen`, `H2.stimmt`, `H1.saft`, `H3.zerlegen`, `W1.weiter` und `S2.mehr`.
+
+---
+
+# Teil 2: Fähigkeiten, die man nicht meistern konnte
+
+**Stand: 3. Dezember, von der Person freigegeben („Ja bitte“ auf das Review `review-faehigkeiten-orte.md` im Projektordner) und gebaut.**
+
+## Was fehlte
+
+Gemeistert ist eine Fähigkeit bei drei sicheren Fragearten, darunter Vorhersagen oder Anwenden; Prüfen zählt erst, wenn zwei andere sicher sind (`erfuelltMeisterung` in `js/lernstand.js`). Das Review hat nachgerechnet: Mit den Fragen, die im gebauten Tag vorkommen, konnte ein Kind fünf Fähigkeiten nie meistern, nur über die Schnellprobe oder die Einstufung nach Alter. Weil andere darauf aufbauen, blieben dahinter 19 weitere Lernschritte gesperrt, darunter Mengen genau vergleichen, Gerecht verteilen, Unterschied, Zählen bis 20 und die meisten Erstklass-Fähigkeiten.
+
+| Fähigkeit | Es gab | Neu | Wo |
+|---|---|---|---|
+| Z1 Mengen grob vergleichen | Erkennen, Prüfen | **Vorhersagen** | Teich, Buchten (`T1.mehr`) |
+| Z5 Anzahl geben | Machen, Anwenden | **Prüfen** | Teich, Brot (`T1.brot`) |
+| Z7 Anzahl bleibt gleich | Erkennen, Prüfen | **Vorhersagen** | Teich, Küken (`T1.auseinander`) |
+| Z15 Fehlender Teil | Vorhersagen, Anwenden | **Prüfen** | Teich, Schilf (`T1.schilf`) |
+| M4 Lücke und Fehler finden | Machen, Erkennen, Prüfen | **Anwenden** | Brücke, Geländer (`W1.luecke`) |
+| Z14 Zerlegen | bis 3 und 5 nur Anwenden | **alle vier Fragearten auch bis 3 und 5** | Küche, Eier (`H3.zerlegen`) |
+
+Der Teich rechnet in allen drei Zahlenräumen, darum stehen die Zahl-Fragen dort. Zerlegen bis 3 und 5 musste dazu: Ohne es bliebe Fehlender Teil gesperrt, weil Zerlegen dessen Vorstufe ist. Die Küche kann das schon (drei Eier bis 3, vier oder fünf bis 5); nur der Inhalt erlaubte es nicht.
+
+Je Besuch kommt höchstens eine dieser Fassungen. Niemand urteilt, und der Name steht nur in Fragen.
+
+## 1. Z1 Vorhersagen: Enten fliegen über die Buchten
+
+Die Enten fliegen auf und kreisen über den zwei Buchten, über der einen mindestens doppelt so viele wie über der anderen.
+
+Gast: „Schaut, sie fliegen auf.“ Eule: „Gleich landen sie in den Buchten.“ „Mia, wo werden mehr Enten schwimmen?“ Der Spieler tippt eine Bucht an. Dann landen alle. Passt es: „Dort sind mehr.“ Sonst zählt die Eule beide Buchten und zeigt, wo mehr sind.
+
+## 2. Z5 Prüfen: Die Eule legt Brot hin
+
+Eule: „Jede Ente soll ein Brotstück bekommen. Ich lege fünf Brotstücke hin.“ Sie legt fünf hin, manchmal eines zu wenig oder zu viel. „Mia, liegen da fünf Brotstücke?“ Daumen. Danach zählt die Eule die Stücke: „Vier Brotstücke. Da habe ich eines zu wenig hingelegt.“ Das Füttern geht weiter wie bisher: Fehlt eines, sieht man die hungrige Ente.
+
+## 3. Z7 Vorhersagen: Die Küken schwimmen auseinander
+
+Die Küken schwimmen hinter der Mama. Eule: „Es sind vier Küken. Gleich schwimmen sie auseinander.“ „Mia, wie viele Küken sind es dann?“ Karten. Dann schwimmen sie auseinander, und die Eule zählt: „Vier Küken. Es sind gleich viele geblieben.“
+
+## 4. Z15 Prüfen: Wer hat recht mit dem Schilf?
+
+Ein paar Enten schwimmen hinter das Schilf. Eule: „Fünf Enten waren da. Drei sehe ich noch.“ Gast (ohne Gast die Eule): „Ich glaube, zwei sind im Schilf.“ Manchmal ist es eine daneben. „Mia, stimmt das?“ Daumen. Dann kommen die Enten heraus, und die Eule zählt sie.
+
+## 5. M4 Anwenden: Das Geländer ohne Plan
+
+Diesmal ist kein Plan in der Kiste, und keine Latte fehlt. Eine Latte ist vertauscht: Man sieht es nur am Muster selbst. Neben der Kiste liegt nichts bereit, damit keine Farbe die Stelle verrät.
+
+Gast: „Am Geländer stimmt etwas nicht.“ Eule: „Heute ist kein Plan in der Kiste.“ Gast: „Eine Latte ist vertauscht.“ „Mia, welche Latte tauschen wir aus?“ Der Spieler tippt eine Latte an. Die Eule zeigt die richtige Stelle: „Diese Latte tauschen wir aus.“ Sie spricht das Muster bis dorthin mit („Gelb. Rot. Grün. …“), legt die vertauschte Latte in die Kiste und setzt die richtige ein.
+
+## Was offen bleibt
+
+Unterschied bis 10 kann ein Kind weiter nur über die Schnellprobe meistern: Bis 10 gibt es ihn nur als Anwenden am Teich. Davon hängt nichts ab. Einzelne Fragearten fehlen weiter bei Z8 (Ma, Vo), Z9 (Pr), Z12 (Er), Z16 (Ma, Er), Z17 (Ma), M1 (Pr) und G3 (An); die Fähigkeiten lassen sich trotzdem meistern.
