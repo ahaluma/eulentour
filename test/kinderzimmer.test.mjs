@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { zimmerstelle } from '../js/quer/kulissen/zuhause.js';
 import { GESCHLECHT } from '../js/quer/rahmen.js';
+import { tafelBild, sternLage } from '../js/quer/tafel.js';
 
 const css = readFileSync(new URL('../css/quer.css', import.meta.url), 'utf8');
 
@@ -60,4 +61,23 @@ test('Gleiches Bild finden: Je zwei Karten nacheinander haben genau ein Bild gem
     assert.ok(Math.hypot(p.x - k.x, p.y - k.y) + MASS.bildchen[0] * BILD_S(n) <= KARTEN.r * 60, `${n} ${c} ${j}`);
   }
   assert.ok(ort('dose', b));
+});
+
+// Die Tafel zeigt genau so viele Sterne, wie Spiele gewonnen sind. Ab mehr als zehn liegt jeder volle Zehner in
+// einem Sternbeutel mit Pinnadel, der Rest steht einzeln.
+test('Tafel: Sterne und Sternbeutel zählen zusammen genau die gewonnenen Spiele', () => {
+  for (let n = 0; n <= 140; n += 1) {
+    const { beutel, einzeln } = sternLage(n);
+    assert.equal(beutel * 10 + einzeln, n, String(n));
+    assert.equal(beutel, n > 10 ? Math.floor(n / 10) : 0, String(n));
+    assert.ok(einzeln <= 10, String(n));
+  }
+  const beutelIn = (svg) => (svg.match(/>10<\/text>/g) ?? []).length;
+  const sterneIn = (svg) => (svg.match(/fill="#f8de62"/g) ?? []).length;
+  // Links die Eule, rechts der Spieler: Jeder Beutel trägt vorn einen kleinen Stern, darum zählt der mit.
+  for (const [eule, ich] of [[0, 0], [3, 10], [11, 7], [20, 25], [49, 87]]) {
+    const svg = tafelBild({ eule, ich }), a = sternLage(eule), b = sternLage(ich);
+    assert.equal(beutelIn(svg), a.beutel + b.beutel, `${eule} ${ich}`);
+    assert.equal(sterneIn(svg), a.einzeln + b.einzeln + a.beutel + b.beutel, `${eule} ${ich}`);
+  }
 });
