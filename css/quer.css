@@ -174,3 +174,12 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
   .tafel{padding:12px 20px 14px}.tafel h1{font-size:26px}.tafel p{display:none}.tafel label,.tafel .frage{margin-top:6px}.tafel input{font-size:19px;padding:7px 12px}.gross{margin-top:10px;min-height:50px;padding:10px 24px;font-size:19px}
   .zweispaltig{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 }
+/* Kinderzimmer nach Geschlecht (Eltern-Blick): ohne Angabe die Mädchen-Deko wie bisher, mit data-zimmer=junge
+   andere Bilder an der Wand, andere Spielsachen im Regal und andere Farben für Wand und Vorhang. */
+.deko-junge{display:none}
+#quer[data-zimmer=junge] .deko-junge{display:inline}
+#quer[data-zimmer=junge] .deko-maedchen{display:none}
+#quer[data-zimmer=junge] .zimmer-wand{fill:#e3eef8}
+#quer[data-zimmer=junge] .zimmer-leiste{stroke:#b9cde0}
+#quer[data-zimmer=junge] .zimmer-vorhang{fill:#9fcf8a;stroke:#6fa85a}
+#quer[data-zimmer=junge] .zimmer-falten{stroke:#6fa85a}
