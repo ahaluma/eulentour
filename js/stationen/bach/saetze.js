@@ -57,12 +57,12 @@ export default gruppiere({
   // ---------- Teil 3c: Die Treppe
   'treppe.klein': ['Die Treppe geht von klein nach groß.'], 'treppe.stell': ['{du}Stellst du die Pfosten der Höhe nach hin?'],
   'treppe.ist': ['Jetzt ist es eine Treppe.'], 'treppe.kleinste': ['Der kleinste zuerst.'], 'treppe.dann': ['Dann der hier.'], 'treppe.groesste': ['Der größte zuletzt.'],
-  'treppe.welcherG': ['Welcher ist höher?'], 'treppe.welcher': ['{du}Welcher ist höher?'], 'treppe.hoeher': ['Der hier ist höher.'],
+  'treppe.welcherG': ['Die zwei sind fast gleich hoch.'], 'treppe.welcher': ['{du}Welcher ist höher?'], 'treppe.hoeher': ['Der hier ist höher.'],
   'treppe.fertig': ['Fertig.'], 'treppe.stimmt': ['{du}Stimmt die Treppe?'],
   'treppe.runter': ['Hier geht es wieder nach unten.'], 'treppe.stelleUm': ['Ich stelle sie um.'],
 
   // ---------- Teil 4: Ausprobieren und hinübergehen
-  'hin.haelt': ['Sie hält.'],
+  'hin.haelt': ['Die Brücke hält.'],
   'hin.ich': ['Ich stehe auf dem {ten} Brett.'], 'hin.du': ['{du}Auf welchem stehst du?'], 'hin.duBist': ['Du stehst auf dem {ten} Brett.'],
   'hin.ichGehe': ['Ich gehe auf das {te} Brett.'],
   'hin.zaehle': ['Ich zähle die Bretter.'], 'hin.geh': ['{du}Gehst du auf das {te} Brett?'], 'hin.dasIst': ['Das ist das {te} Brett.'],
