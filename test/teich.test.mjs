@@ -121,7 +121,7 @@ test('T1 läuft ohne Berührung und mit beliebigen Antworten durch und endet, wi
     const folge = fragen.filter((x) => x === 'Mia, wie viele Brotstücke fehlen?').length;
     assert.ok(folge <= 1 && fragen.length - folge >= 2 && fragen.length - folge <= FRAGEN_MAX, `Saat ${saat}: ${fragen.join(' | ')}`);
     assert.ok(t.ereignisse.length >= 2 && t.ereignisse.length <= 3 && !(t.ereignisse.includes('kueken') && t.ereignisse.includes('schar')));
-    // Nie zwei Fragen direkt hintereinander, und der Name fällt nur in Fragen. Die Figur des Spielers beantwortet keine Mathefrage.
+    // Nie zwei Fragen direkt hintereinander, und der Name fällt nur in Fragen. Die Figur des Spielers rechnet nicht von sich aus; sie sagt nur, was das Kind antippt.
     for (const [i, g] of b.gesprochen.entries()) {
       if (g.text.includes('Mia')) assert.ok(g.figur !== S && /^Mia, .*\?$/u.test(g.text), g.text);
       if (i && g.text.startsWith('Mia, ') && b.gesprochen[i - 1].text.startsWith('Mia, ')) assert.fail(`zwei Fragen hintereinander: ${g.text}`);

@@ -58,7 +58,8 @@ export default gruppiere({
   // ---------- Teil 2: Pip über die Seerosen helfen
   'f.huepfAuf': ['Pip, hüpf auf die {Z}!'], 'f.fliege': ['Schaut, eine Fliege.', 'Da kommt eine Fliege.'],
   'f.schnapp': ['Schnapp! Pip hat die Fliege gefangen.', 'Schnapp! Die Fliege schmeckt Pip.'],
-  'f.wohin': ['Pip weiß nicht, wohin.'], 'f.suche': ['{name}, wo ist die Seerose mit der {Z}?'], 'f.hier': ['Hier ist die {Z}.'],
+  'f.wohin': ['Pip weiß nicht, wohin.'], 'f.suche': ['{name}, wo ist die Seerose mit der {Z}?'], 'f.hier': ['Hier ist die {Z}.'], 'f.ichDa': ['Da ist die {Z}.'], 'f.ichAuf': ['Er hüpft auf die {Z}.'], 'f.ichLandet': ['Er landet auf der {Z}.'],
+  'f.ichBrauche': ['Er braucht {zahl} Sprünge.'], 'f.ichBrauche1': ['Er braucht einen Sprung.'],
   'f.lesen': ['{name}, auf welcher Seerose sitzt Pip jetzt?'], 'f.sitzt': ['Pip sitzt auf der {Z}.'],
   'f.zaehlenMit': ['Pip hüpft immer ein Blatt weiter. Wir zählen mit.'], 'f.weiterZ': ['{name}, wohin hüpft Pip jetzt?'], 'f.dann': ['Nach der {A} kommt die {b}.'],
   'f.ichZaehle': ['Ich zähle mit, wie Pip hüpft.'], 'f.nochmalZaehlen': ['Ich zähle noch einmal.'],

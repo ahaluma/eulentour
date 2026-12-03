@@ -109,7 +109,7 @@ export function attrappeQuer(antworten = []) {
   let geantwortet = false;
   const sprich = (wer, satz) => {
     figur(wer);
-    b.gesprochen.push({ figur: wer, text: fuerOhr(satz), ...stimmeVon(wer), antwort: geantwortet && wer === 'ich' });
+    b.gesprochen.push({ figur: wer, text: fuerOhr(satz), ...stimmeVon(wer), ...(geantwortet && wer === 'ich' ? { antwort: true } : {}) });
     geantwortet = false;
   };
   const frage = (m, a) => {

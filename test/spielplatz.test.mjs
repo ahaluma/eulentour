@@ -351,9 +351,11 @@ test('S3: Die Aufgaben der Stufe 1 passen zu dem, was man sieht', async () => {
 test('S3: Die Aufgaben der Stufe 2 passen zu dem, was man sieht', async () => {
   for (let saat = 1; saat <= 20; saat += 1) {
     // Nach vorne: Pip sitzt auf p und hüpft n Blätter. Die Karten zeigen p + n, die Eule zählt die Sprünge.
+    // Passt die Karte, sagt die Figur des Spielers, wo Pip landet, und die Eule nickt nur.
     let { b, txt } = await besuch('S3', { saat, lage: { fragen: ['vor'] }, antwort: passend });
     const n = ZAHLEN.findIndex((w) => txt.some((s) => s === `Pip, hüpf ${w.toLowerCase()} Blätter nach vorne!`)) ;
-    const landet = zahlIn(txt.find((s) => s.startsWith('Pip sitzt auf der')));
+    const landet = zahlIn(txt.find((s) => s.startsWith('Er landet auf der')));
+    assert.ok(!txt.some((s) => s.startsWith('Pip sitzt auf der')), 'die Eule wiederholt die Antwort nicht');
     const f = [0, ...pipSpruenge(b)], i = f.indexOf(landet);
     assert.ok(n >= 2 && i >= n && f[i - n] === landet - n, `${n} ${landet} ${f}`);
     assert.ok(b.rufe('karten')[0][0].includes(landet));
@@ -366,12 +368,12 @@ test('S3: Die Aufgaben der Stufe 2 passen zu dem, was man sieht', async () => {
     assert.equal(g.some((x, j) => j && x < g[j - 1]), zuWeit);
     // Zurück: Pip landet hinter sich, auf der Zahl der Karten.
     ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['zurueck'] }, antwort: passend }));
-    const zurueck = txt.find((s) => /^Pip, hüpf .* zurück!$/.test(s)), hinten = zahlIn(txt.filter((s) => s.startsWith('Pip sitzt auf der')).at(-1));
+    const zurueck = txt.find((s) => /^Pip, hüpf .* zurück!$/.test(s)), hinten = zahlIn(txt.filter((s) => s.startsWith('Er landet auf der')).at(-1));
     assert.ok(zurueck && b.rufe('karten')[0][0].includes(hinten), `${zurueck} ${hinten}`);
     // Bis zur Fliege: Die Karten zeigen die Zahl der Sprünge.
     ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['fehlen'] }, antwort: passend }));
     const fl = zahlIn(txt.find((s) => s.startsWith('Die Fliege sitzt auf der')));
-    const waren = txt.find((s) => /^Das (waren|war) /.test(s));
+    const waren = txt.find((s) => /^Er braucht (\p{L}+ Sprünge|einen Sprung)\.$/u.test(s));
     assert.ok(waren && txt.includes('Mia, wie viele Sprünge braucht Pip bis zur Fliege?'), waren);
     // Bis nach Hause: Es fehlen so viele Sprünge, wie bis zur Zehn übrig sind.
     ({ b, txt } = await besuch('S3', { saat, lage: { fragen: ['zehnEr'] } }));
