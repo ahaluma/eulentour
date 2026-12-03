@@ -10,6 +10,7 @@ import { SPIELER } from '../besetzung.js';
 import RAETSEL from './raetsel-saetze.js';
 import { neuerBesuch } from './besetzung.js';
 import { spieleStelle } from './stelle.js';
+import { neueRede, merkeRede, redner } from './redeanteil.js';
 
 // Der Spieler geht weg ('weg') oder die Eule legt sich schlafen ('pause'). Die Bühne meldet das über
 // buehne.raus; der Ablauf hört dann vor dem nächsten Aufruf auf.
@@ -56,6 +57,9 @@ export class Besuch {
     this.raus = null;
     this.abschnitt = null; // { art: 'tu' | 'reaktion' | 'stelle', zeile, wer, rufe }
     this.maengel = [];
+    // Wer wie viel gesagt hat, und welche Figuren gerade auf der Bühne stehen (js/skript/redeanteil.js).
+    this.rede = neueRede();
+    this.hier = new Set();
     this.b = this.regie();
   }
 
@@ -66,14 +70,20 @@ export class Besuch {
     const besuch = this;
     const eigen = {
       // werte: Platzhalter, dazu an: 'spieler' oder eine Figur für die Anrede vorn.
+      // Ist ein Gast da, sagt er manche Sätze der Eule, damit beide etwa gleich viel reden (N165). Die Uhr der
+      // Schätzung läuft dann genauso: Sie hängt an { anSpieler }, nicht an der Figur.
       sag: async (schluessel, werte) => {
+        const wer = redner(besuch.rede, besuch.rahmen.platz, schluessel, besuch.gaesteDa());
         const { text, anSpieler } = besuch.formuliere(schluessel, werte);
-        await besuch.buehne.sag(text, anSpieler ? { anSpieler } : undefined);
+        const marke = anSpieler ? { anSpieler } : undefined;
+        await (wer === 'eule' ? besuch.buehne.sag(text, marke) : besuch.buehne.gastSagt(wer, text, '', marke));
+        merkeRede(besuch.rede, wer, text);
         if (anSpieler) besuch.merkeBitte(text);
       },
       gastSagt: async (wer, schluessel, bild, werte) => {
         const { text, anSpieler } = schluessel == null ? { text: '' } : besuch.formuliere(schluessel, werte);
         await besuch.buehne.gastSagt(wer, text, bild, anSpieler ? { anSpieler } : undefined);
+        if (wer !== SPIELER) merkeRede(besuch.rede, wer, text);
         if (anSpieler) besuch.merkeBitte(text);
       },
     };
@@ -86,11 +96,26 @@ export class Besuch {
           besuch.merkeRuf(m, a);
           const r = await (eigen[m] ? ziel(...a) : ziel.apply(besuch.buehne, a));
           if (EINGABE.includes(m)) besuch.merkeEingabe(m);
+          besuch.verfolge(m, a);
           besuch.halt();
           return r;
         };
       },
     });
+  }
+
+  // Wer auf der Bühne steht: Eine Figur kommt mit setzeFigur (ohne draussen) oder einem Gang dazu und geht
+  // mit einem Gang nach 'aus'. Eine neue Station fängt leer an.
+  verfolge(m, a) {
+    if (m === 'zeigeStation') this.hier.clear();
+    else if (m === 'setzeFigur') this.hier[a[2]?.draussen ? 'delete' : 'add'](a[0]);
+    else if (['geheZu', 'fliegeZu', 'gleite'].includes(m)) this.hier[a[1] === 'aus' ? 'delete' : 'add'](a[0]);
+  }
+
+  // Die Gäste, die gerade da sind und mitreden können.
+  gaesteDa() {
+    const l = this.lage, da = l.pk?.da ?? l.t?.da ?? l.kr?.da;
+    return (l.gaeste ?? []).filter((g) => this.hier.has(g) && (!da?.length || da.includes(g)));
   }
 
   halt() {

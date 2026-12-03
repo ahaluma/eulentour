@@ -63,6 +63,7 @@ const DATEIEN = [
   'js/skript/zugleich.js', 'js/skript/gruss.js',
   'js/skript/saetze.js',
   'js/skript/stelle.js',
+  'js/skript/redeanteil.js',
   'js/stationen/gemeinsam.js',
   'js/stationen/index.js',
   'js/stationen/picknick/P1.js',
