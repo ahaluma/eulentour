@@ -126,7 +126,7 @@ export async function gruessRaetsel(r, { wer, gegenueber = null, spiel }) {
     await sagt(S, 'raetsel.rausgerutscht', w());
   } else {
     await b.geste('eule', 'stutzen');
-    await sagt('eule', 'raetsel.anders', w());
+    await sagt('eule', du('raetsel.anders'), w());
   }
 
   // Wer gegrüßt hat, erklärt sein Muster und woher das geliehene Wort kommt. Die Eule sagt das nächste voraus.

@@ -7,7 +7,7 @@ import { inhalt } from '../inhalt/index.js';
 import * as L from '../js/lernstand.js';
 import { spieleVorhaben, Regelbruch, lagenFuer, alleZeilen } from '../js/skript/ablauf.js';
 import { GAST_DENKT } from '../js/skript/besetzung.js';
-import { attrappeQuer } from './hilfen.mjs';
+import { attrappeQuer, lies } from './hilfen.mjs';
 import { rahmen, baueProbe } from './probe/skript.mjs';
 
 const GAESTE = ['hase', 'baer', 'igel'];
@@ -29,7 +29,7 @@ function besuch({ antworten = [], rolle = kind('P1.holen', 'Z5·An'), zufall = z
   };
   return { b, stand: s, tag: t, eingaben, gesichert: () => gesichert, spiele: () => spieleVorhaben(eingaben) };
 }
-const saetze = (b) => b.gesprochen.map((g) => g.text).filter(Boolean);
+const saetze = (b) => b.gesprochen.map((g) => lies(g)).filter(Boolean);
 const lageVon = (b) => b.protokoll; // nur zur Klarheit: Die Lage steckt im Skript, nicht in der Bühne
 
 // ---------- Rückgabeform und Grundverlauf
@@ -379,9 +379,14 @@ test('Schätzung: Stationen ohne eigene Messung nutzen die Uhr des Besuchs und z
   let uhr = 0;
   const x = besuch({ stand });
   const k = new Besuch({ ...x.eingaben, jetzt: () => uhr });
-  k.merkeBitte('Der Igel hat Hunger.'); // ohne Namen: keine Bitte an den Spieler
+  // Eine Bitte an den Spieler erkennt der Besuch an der Marke {du} im Satz oder an an: 'spieler', nicht am Namen (N163).
+  k.saetze = { ...k.saetze, 'x.hunger': ['Der Igel hat Hunger.'], 'x.weniger': ['{du}Gib dem Hasen weniger Kekse als dem Igel.'] };
+  assert.equal(k.formuliere('x.hunger').anSpieler, false);
+  assert.equal(k.formuliere('x.hunger', { an: 'spieler' }).anSpieler, true);
+  const bitte = k.formuliere('x.weniger');
+  assert.deepEqual(bitte, { text: 'Gib dem Hasen weniger Kekse als dem Igel.', anSpieler: true });
   assert.equal(k.uhr, undefined);
-  k.merkeBitte('Mia, gib dem Hasen weniger Kekse als dem Igel.');
+  k.merkeBitte(bitte.text);
   uhr = 1500; k.merkeEingabe('ziehe');
   uhr = 3000; k.merkeEingabe('ziehe');
   assert.deepEqual(k.zeitDerUhr(), { ms: 3000, antwortart: 'ziehenBisWeiter', zuege: 2 });
@@ -389,4 +394,45 @@ test('Schätzung: Stationen ohne eigene Messung nutzen die Uhr des Besuchs und z
   assert.equal(k.uhr, null);
   assert.deepEqual(stand.schaetzung.woerter, { weniger: { n: 1, r: 1 } });
   assert.equal(stand.schaetzung.letzte.at(-1).ms, 1500);
+});
+
+// ---------- Anrede (N163): „du“ statt des Namens, der Name nur für die Aufmerksamkeit
+
+test('Anrede: Die Eule sagt „du“; den Namen nur nach einem Gast, beim ersten Mal mit Gästen und beim Wiederholen', async () => {
+  const { Besuch } = await import('../js/skript/ablauf.js');
+  const neu = (gaeste) => {
+    const x = besuch();
+    const k = new Besuch({ ...x.eingaben, lauf: { gaeste, anlass: 0 } });
+    k.saetze = { ...k.saetze, 'x.wie': ['{du}Wie viele Teller brauchen wir?'], 'x.gib': ['Gib mir die Becher.'], 'x.da': ['Der Hase ist da.'], 'x.schau': ['{Schau|Schaut}, Enten.'] };
+    return k;
+  };
+  // Allein mit der Eule: nie der Name, und „Schau“ statt „Schaut“.
+  let k = neu([]);
+  assert.equal(k.satz('x.schau'), 'Schau, Enten.');
+  assert.equal(k.satz('x.wie'), 'Wie viele Teller brauchen wir?');
+  assert.equal(k.satz('x.gib', { an: 'spieler' }), 'Gib mir die Becher.');
+  // Wiederholt die Eule ihre Bitte, holt sie das Kind mit dem Namen zurück.
+  assert.equal(k.satz('x.wie', { mitNamen: true }), 'Mia, wie viele Teller brauchen wir?');
+  // Mit Gästen: Die erste Bitte an das Kind trägt den Namen, die nächste nicht mehr.
+  k = neu(GAESTE);
+  assert.equal(k.satz('x.da'), 'Der Hase ist da.');
+  assert.equal(k.satz('x.schau'), 'Schaut, Enten.');
+  assert.equal(k.satz('x.wie'), 'Mia, wie viele Teller brauchen wir?');
+  assert.equal(k.satz('x.wie'), 'Wie viele Teller brauchen wir?');
+  // War eben ein Gast gefragt, fällt der Name wieder. Der Gast selbst wird immer beim Namen gerufen.
+  assert.equal(k.satz('x.gib', { an: 'hase' }), 'Hase, gib mir die Becher.');
+  assert.equal(k.satz('x.gib', { an: 'spieler' }), 'Mia, gib mir die Becher.');
+  assert.equal(k.satz('x.gib', { an: 'spieler' }), 'Gib mir die Becher.');
+  // Nach einer Frage an die ganze Runde ebenso.
+  k.satz('x.wie', { an: 'gruppe' });
+  assert.equal(k.satz('x.wie'), 'Mia, wie viele Teller brauchen wir?');
+});
+
+test('Anrede: Kein Satz einer Station ruft das Kind fest beim Namen, außer zum Grüßen', async () => {
+  const dateien = readdirSync('js/stationen', { recursive: true }).filter((f) => /saetze[^/]*\.js$/.test(f)).map((f) => `js/stationen/${f}`);
+  const fest = [];
+  for (const d of [...dateien, 'js/skript/raetsel-saetze.js', 'js/skript/saetze.js']) {
+    for (const m of readFileSync(d, 'utf8').matchAll(/'([^'\n]*\{name\}[^'\n]*)'/g)) if (!/^(Hallo|Tschüss|Schön, dass du da bist)/.test(m[1])) fest.push(`${d}: ${m[1]}`);
+  }
+  assert.deepEqual(fest, []);
 });

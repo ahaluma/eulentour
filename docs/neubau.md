@@ -10,7 +10,7 @@ Das ganze Spiel wird neu gebaut. Vorlage für Bild, Bedienung und Erzählweise i
 
 1. Das Spiel läuft im Vollbild und im Querformat. Die Figuren sitzen oben in einer Reihe, Vorrat und Tabletts stehen unten, Antworten und Knöpfe schweben als Papierknöpfe über der Szene.
 2. Jedes Vorhaben ist ein Skript nach dem Leitfaden: Jede Zeile hat einen Auslöser und eine Reaktion, und der Grundverlauf läuft auch ohne den Spieler von der Ankunft bis zum Abschied durch.
-3. Der Spieler ist nur an Stellen dran, die aus einer Handlung entstehen. Die Eule nennt dabei immer seinen Namen.
+3. Der Spieler ist nur an Stellen dran, die aus einer Handlung entstehen. Die Eule schaut ihn dabei an und sagt „du“, den Namen nur für die Aufmerksamkeit (N163).
 4. Der Rechenkern des Repos bleibt: 39 Fähigkeiten, 149 Fragen, 23 Vorhaben, Lernstand, Auswahl, Tag, Wegweiser und Baumhaus. Neu sind Bühne, Ablauf und alle Skripte.
 5. Es gibt genau einen Lernstand, den des Repos.
 
@@ -511,7 +511,8 @@ Solange nur die Wiese gebaut ist, führt jeder zweite Weg über die Kreuzung zur
 
 ### Regeln für jeden Satz
 
-1. **Name:** Die Eule spricht den Spieler mit seinem Namen an, wenn sie ihn etwas bittet oder fragt. Bei Begrüßung, Abschied und im Gespräch fällt der Name nicht (Abschnitt 13). In den Sätzen steht dafür nichts: `saetze.js` setzt den Namen bei jeder Bitte an den Spieler vorn an („Mia, wie viele Teller brauchen wir?“). Bei der Nachfrage im selben Zweig entfällt er.
+1. **Anrede (N163):** Bittet oder fragt die Eule den Spieler, sagt sie „du“: „Wie viele Teller brauchen wir?“, „Gibst du dem Hasen einen?“. So sprechen Eltern, Erzieher und die Figuren in Kindersendungen. Den Namen sagt sie nur, um Aufmerksamkeit zu holen: zur Begrüßung, wenn eben ein Gast oder die ganze Runde gefragt war, wenn Gäste dabei sind und der Spieler in diesem Besuch zum ersten Mal dran ist, und wenn sie ihre Bitte wiederholt, weil der Spieler etwas anderes getan hat. Eine Bitte an den Spieler trägt im Satz die Marke `{du}` („{du}Wie viele Teller brauchen wir?“) oder wird mit `an: 'spieler'` gesagt. Die Marke, nicht der Name, sagt dem Ablauf, dass jetzt eine Antwort des Kindes kommt: Ab dort misst die Schätzung die Antwortzeit (`merkeBitte`), und die Bühne bekommt `{ anSpieler: true }` mit. Einen Gast ruft die Eule immer beim Namen („Hase, …“), sonst wüsste niemand, wer gemeint ist.
+1a. **Einer oder mehrere (N164):** Wer „Schaut“, „Kommt“ oder „Lasst es euch schmecken“ sagt, meint mehrere. Ist das Kind allein mit der Eule, wäre das falsch. Solche Sätze tragen beide Formen: `{Schau|Schaut}, da landet noch eine.` Die erste gilt für einen Zuhörer, die zweite, sobald mindestens drei am Ort sind (Eule, Spieler und ein Gast). Der Ablauf setzt dafür `mehrere`.
 2. **Länge:** höchstens zehn Wörter je Satz, der Name zählt nicht mit. Höchstens zwei Sätze am Stück. Das gilt für die mittlere Sprachgruppe (4 und 5 Jahre). Unter 4 und ab 6 gelten eigene Grenzen, siehe [Sprachgruppen](sprachgruppen.md).
 3. **Keine Laute und Ausrufe:** Mmh, Mhm, Hm, Hmm, Psst, Pst, Aha, Oh, Oha, Ah, Tja, Puh, Uff, Ui, Hui, Hoppla, Ups, Juhu, Hurra, Na, Ach, Och, Huch, Wow, Ähm. Die Sprachausgabe buchstabiert sie. Was die Figur fühlt, zeigt ihre Bewegung.
 4. **Kein Lob als Urteil:** nie „richtig“, „falsch“, „super“, „toll“, „prima“, „gut gemacht“, „leider“. Erlaubt ist Dank und was man sieht: „Jeder hat einen Teller.“
@@ -603,7 +604,7 @@ Grundlage ist Abschnitt 13 und das Dokument „Picknick: Verlauf des Besuchs“.
 - Fragen an den Spieler und Fragen an die Gruppe, der Gast antwortet nach sechs Sekunden und irrt in einem von drei Fällen (Abschnitt 13.4).
 - `waehleGespraeche` wählt nach Lage und Lernstand (Abschnitt 13.4). „Nur kleine Mengen“ nach der ersten Frage.
 - Das Spiel merkt sich die letzte Verteilung (Abschnitt 13.5).
-- **Fertig, wenn:** Tests ohne Bild jede der vier Lagen nach dem Verteilen abdecken; der Spieler in jedem Besuch zwei- bis dreimal gefragt wird, das erste Mal immer mit Namen; nie zwei Fragen an ihn direkt aufeinander folgen; nach jeder Antwort, passend oder nicht, die Zahlen auf Tellern und Tablett zusammen die Anfangsmenge ergeben; und der Satz mit „Gestern“ nur fällt, wenn er stimmt.
+- **Fertig, wenn:** Tests ohne Bild jede der vier Lagen nach dem Verteilen abdecken; der Spieler in jedem Besuch zwei- bis dreimal gefragt wird, das erste Mal mit Namen, wenn ein Gast dabei ist (N163); nie zwei Fragen an ihn direkt aufeinander folgen; nach jeder Antwort, passend oder nicht, die Zahlen auf Tellern und Tablett zusammen die Anfangsmenge ergeben; und der Satz mit „Gestern“ nur fällt, wenn er stimmt.
 
 ### Q5 Kreuzung, K1, ganzer Tag
 
@@ -703,7 +704,7 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N35 | Die Bühne meldet einen Abbruch über `buehne.raus` (`'weg'` oder `'pause'`). Der Ablauf hört vor dem nächsten Aufruf auf, merkt das Gewertete und liefert dieses Ende | `spieleVorhaben` hat laut Abschnitt 6 kein eigenes Argument dafür (Paket Q2) |
 | N36 | Ein Regelbruch im Skript wirft beim Laufen (`streng`, die Vorgabe). Mit `streng: false` wird er nur gemeldet, und der Besuch läuft weiter | Tests sollen jeden Bruch finden, ein Kind soll nie vor einem stehengebliebenen Spiel sitzen (Paket Q2) |
 | N37 | `ziehenBisWeiter` ruft `ziehe(dinge, ziele, { weiter: true })` auf und erwartet `{ weiter: true }` als Ende. Die Bühne lernt den Weiter-Knopf beim Ziehen mit Q4, wo die Kekse ihn zum ersten Mal brauchen | Q2 hat kein Bild (Paket Q2) |
-| N38 ★ | Auch bei der Nachfrage und bei der wiederholten Bitte nennt die Eule den Namen des Spielers. Der Plan ließ ihn dort zuerst weg | Vorgabe der Person: Die Eule sagt immer den Namen, wenn der Spieler antworten oder handeln soll. Seit auch Gäste gefragt werden, wäre eine Frage ohne Namen missverständlich (Paket Q2) |
+| N38 ★ (ersetzt durch N163) | Auch bei der Nachfrage und bei der wiederholten Bitte nennt die Eule den Namen des Spielers. Der Plan ließ ihn dort zuerst weg | Vorgabe der Person: Die Eule sagt immer den Namen, wenn der Spieler antworten oder handeln soll. Seit auch Gäste gefragt werden, wäre eine Frage ohne Namen missverständlich (Paket Q2) |
 | N39 | Die Schritte von P1 laufen in fester Folge: Teller holen, Teller zählen, Becher, Klingel, Löffel. Die `reihenfolgen` des Vorhabens gelten im Neubau nicht | Im echten Ablauf deckt man erst die Teller, dann den Rest. Eine andere Folge hätte jede Zeile doppelt gebraucht (Paket Q3) |
 | N40 | Kurzformen der Wiese: Ist P1 nicht gewählt, ist der Tisch schon gedeckt. Im Teil Kekse bekommt jeder einen Keks, alle essen. Beim Aufräumen bleibt das Geschirr stehen („Das räume ich später weg“) | Die Teile kommen mit Q4. Bis dahin muss der Besuch von der Ankunft bis zum Abschied stimmig sein (Paket Q3) |
 | N41 | Die Gäste kommen immer einzeln an und werden einzeln begrüßt. Der späte Gast (Klingel) kommt nur, wenn mindestens zwei Gäste eingeladen sind | Sonst säße beim Decken kein Gast am Tisch (Paket Q3) |
@@ -828,6 +829,8 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N159 | „Gleiches Bild finden“ im Kinderzimmer ist ein Wettspiel: Die Eule spielt mit statt zu fragen. Stapel mit 9 bis 17 Karten (ungerade, nach Alter und letztem Spiel), wer das gleiche Bild zuerst findet, bekommt die Karte, am Ende zählt die Eule die Karten. Ihr Tempo passt sich an, sodass das Kind etwa sechs von zehn Spielen gewinnt; manchmal irrt sie sich. Der Sieger bekommt einen Stern an der neuen Kreidetafel an der Zimmerwand (Spalte Eule, Spalte Spieler), gespeichert im Profil. Gewertet wird weiterhin nichts. Ablauf in `docs/zuhause-verlauf.md`, Code in `js/stationen/zuhause/bildspiel.js` und `js/quer/tafel.js`. | Wunsch der Person am 3. Dezember: „Mach, dass die Eule richtig mitspielt. Mindestens 9, höchstens 17 Karten. Am Ende werden Punkte gezählt. An der Wand gibt es eine Tafel, jedes gewonnene Spiel bringt einen Stern.“ |
 | N160 | „Gleiches Bild finden“ spielen Eule und Spieler im Zelt: Drinnen geht ein Licht an, und die Ansicht `zelt` zeigt nur das Spiel (ein Bild vom Zeltinneren deckt alles andere ab). Karten und Bilder sind etwa doppelt so groß. Der Stapel hat zufällig 5, 7 oder 9 Karten statt 9 bis 17 nach dem Alter. Beim Suchen keine Ringe, Bilder und Karten pulsieren nur leicht (`tippe` mit `leise`). | Wunsch der Person am 3. Dezember: Die Sicht war ständig gestört, die Bilder waren schwer zu tippen. |
 | N161 | Vor „Gleiches Bild finden“ verabschiedet sich ein Gast und geht hinaus (`gastGehtHeim` in `H2.js`). Danach ist `t.gast` leer, `t.ging` merkt sich, wer da war. Hinausgehen und die Frage am Ende rechnen nicht mehr mit ihm. | Fehler, den die Person am 3. Dezember gemeldet hat: Der Gast stand still daneben und wurde nicht beachtet. |
+| N164 | Sätze an mehrere („Schaut“, „Kommt“) tragen beide Formen, `{Schau|Schaut}`. Die zweite gilt ab drei Figuren am Ort | Mit dem Kind allein klang „Schaut, Küken.“ oder „Packt eure Sachen aus.“ falsch |
+| N163 ★ | Die Eule sagt bei einer Bitte an den Spieler „du“ und nennt seinen Namen nur, um Aufmerksamkeit zu holen (Begrüßung; nachdem ein Gast oder die Runde gefragt war; bei Gästen die erste Bitte des Besuchs; beim Wiederholen der Bitte). Eine Bitte an den Spieler ist im Satz mit `{du}` markiert oder wird mit `an: 'spieler'` gesagt. Daran, nicht am Namen im Text, erkennt der Ablauf die Bitte für die Antwortzeit (PR 103). Ersetzt N38 | Wunsch der Person am 3. Dezember: „In dieser Situation ist ‚Du‘ viel besser geeignet.“ So sprechen Erwachsene und Kindersendungen mit einem einzelnen Kind |
 | N162 | Die Tafel zeigt genau so viele Sterne wie gewonnene Spiele. Über zehn kommt jeder volle Zehner in einen Sternbeutel mit Pinnadel (`sternLage` in `js/quer/tafel.js`), der Rest steht einzeln. Vorher standen bis 20 einzelne Sterne, darüber ein großer Stern mit Zahl. | Wunsch der Person am 3. Dezember. |
 
 ### Offene Punkte
@@ -898,8 +901,8 @@ In `inhalt/welt.js` steht für die Wiese das Vorhaben `PK` mit sieben Schritten.
 
 | Wert | Was geschieht | Wertung |
 | --- | --- | --- |
-| `spieler` | Frage mit Namen von Eule oder Gast. Alle schauen den Spieler an. Wartezeit 15 Sekunden, dann zählt der Fragende selbst nach | ja |
-| `gruppe` | Frage ohne Namen. Antwortet das Kind binnen sechs Sekunden, zählt es wie `spieler`. Sonst antwortet der Gast, ohne Gast die Eule | nur wenn das Kind antwortet |
+| `spieler` | Frage an den Spieler von Eule oder Gast, mit „du“ (N163). Alle schauen den Spieler an. Wartezeit 15 Sekunden, dann zählt der Fragende selbst nach | ja |
+| `gruppe` | Frage an die ganze Runde. Antwortet das Kind binnen sechs Sekunden, zählt es wie `spieler`. Sonst antwortet der Gast, ohne Gast die Eule | nur wenn das Kind antwortet |
 | `gastIrrt` | Der Gast antwortet auf eine Gruppenfrage um eins daneben (ein Fall von drei). Die Eule fragt: „[Spielername], stimmt das?“ | ja, als Prüfen |
 | `spielerFragt` | Die Figur des Spielers fragt den Gast, der Gast antwortet passend | keine |
 | `ohne` | Ein Gespräch läuft ganz unter den Figuren | keine |
@@ -908,7 +911,7 @@ In `inhalt/welt.js` steht für die Wiese das Vorhaben `PK` mit sieben Schritten.
 
 1. Nur Gespräche, die zur Lage passen (Tabelle in Teil 6 des Verlaufs).
 2. Davon zuerst die, deren Fähigkeit `rollen` für den Spieler vorsieht (Wiederholung, Nachprüfung, Neues).
-3. Der Spieler wird je Besuch zwei- bis dreimal gefragt, Teil 4 mitgezählt. Die erste Frage an ihn trägt immer den Namen.
+3. Der Spieler wird je Besuch zwei- bis dreimal gefragt, Teil 4 mitgezählt. Die erste Frage an ihn trägt den Namen, wenn ein Gast am Tisch sitzt (N163).
 4. Zwischen zwei Fragen an den Spieler liegt mindestens eine Zeile von jemand anderem.
 5. Dieselbe Fassung eines Gesprächs kommt nicht in zwei Besuchen hintereinander.
 

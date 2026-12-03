@@ -15,13 +15,13 @@ import { bachstelle, ort, BRUECKE } from '../js/quer/kulissen/bach.js';
 import { feldSeite, Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzung.js';
 import { MASS, PFOSTEN, latte, teile } from '../js/quer/bachdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
-import { attrappeQuer } from './hilfen.mjs';
+import { attrappeQuer, lies } from './hilfen.mjs';
 // Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
 const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
 const S = L.SPIELER;
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-const text = (b) => b.gesprochen.map((g) => g.text);
+const text = (b) => b.gesprochen.map((g) => lies(g));
 
 const zufaellig = (saat) => { const z = zufallMit(saat + 99); return (m, a) => {
   if (m === 'karten' || m === 'tippe') return a[0][Math.floor(z() * a[0].length)];

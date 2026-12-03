@@ -1,5 +1,5 @@
-// Wie im Picknick gefragt wird (docs/neubau.md, Abschnitt 13.4): eine Frage mit Namen an den Spieler, eine
-// Frage ohne Namen an die Gruppe, und was folgt, wenn die Antwort passt, nicht passt oder ausbleibt.
+// Wie im Picknick gefragt wird (docs/neubau.md, Abschnitt 13.4): eine Frage an den Spieler (mit „du“, den Namen
+// setzt der Besuch nur für die Aufmerksamkeit ein), eine Frage an die ganze Runde, und was folgt, wenn die Antwort passt, nicht passt oder ausbleibt.
 // k ist der Besuch aus js/skript/ablauf.js. Niemand urteilt: Wer unsicher ist, zählt nach, und alle sehen es.
 import { SPIELER } from '../../../lernstand.js';
 import { gross, zahl } from '../../../sprache.js';
@@ -61,17 +61,17 @@ export function werteAntwort(k, w, richtig, zeit = {}) {
 
 // Eine Frage. q:
 //   fragt, satz, mit   wer fragt, mit welchem Satz
-//   an                 'spieler' (mit Namen, 15 Sekunden) oder 'gruppe' (ohne Namen, 6 Sekunden)
+//   an                 'spieler' (mit „du“, 15 Sekunden) oder 'gruppe' (an alle, 6 Sekunden)
 //   antwort            wie bei hoere, dazu richtig
 //   wertung, wertungPr wofür die Antwort zählt; wertungPr gilt, wenn der Spieler die Zahl des Gasts prüft
 //   passt(wahl)        die Antwort passt: Jemand bestätigt, was man sieht
 //   zeige(wahl, wer)   sie passt nicht oder bleibt aus: wer zählt nach (wahl ist dann null)
 //   gast               nur bei 'gruppe': { sagt(zahl), irrbar: [falsche Werte] }: so antwortet der Gast
-// Liefert { wahl, richtig, gefragt }: gefragt heißt, die Frage ging mit Namen an den Spieler.
+// Liefert { wahl, richtig, gefragt }: gefragt heißt, die Frage ging an den Spieler.
 export async function frage(k, q) {
   const { b, lage, zufall } = k, pk = lage.pk, anSpieler = q.an !== 'gruppe';
   await b.schaue(q.fragt, anSpieler ? SPIELER : 'tablett');
-  await sagt(k, q.fragt, q.satz, q.mit);
+  await sagt(k, q.fragt, q.satz, { ...q.mit, an: anSpieler ? 'spieler' : 'gruppe' });
   if (anSpieler) {
     pk.gefragt += 1;
     await schauen(k, SPIELER);
@@ -109,7 +109,7 @@ export async function frage(k, q) {
   // Der Gast irrt sich. Die Eule fragt den Spieler, und danach zählt der Gast selbst nach.
   await q.gast.sagt(q.gast.irrbar[Math.min(q.gast.irrbar.length - 1, Math.floor(zufall() * q.gast.irrbar.length))]);
   await b.schaue('eule', SPIELER);
-  await b.sag('irrt.stimmt', werte(lage));
+  await b.sag('irrt.stimmt', werte(lage, { an: 'spieler' }));
   pk.gefragt += 1;
   await schauen(k, SPIELER, 'eule');
   const daumen = await hoere(k, { art: 'daumen' });

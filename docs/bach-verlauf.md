@@ -116,12 +116,12 @@ Die vier Pfosten der Treppe liegen im Gras. Jeder ist anders hoch.
 | E | „Die Treppe geht von klein nach groß.“ | |
 | E | „[Spielername], stellst du die Pfosten der Höhe nach hin?“ | Der Spieler zieht die Pfosten auf die vier Plätze |
 | G | (passt) „Jetzt ist es eine Treppe.“ | Sonst stellt die Eule sie um: „Der kleinste zuerst.“ „Dann der hier.“ „Der größte zuletzt.“ |
-| G | (zeigt auf zwei Pfosten) „Welcher ist höher?“ E „[Spielername], welcher ist höher?“ | Fassung für Kinder am Anfang: Pfosten antippen. Dann stellt die Eule beide nebeneinander |
+| G | (zeigt auf zwei Pfosten) „Die zwei sind fast gleich hoch.“ E „[Spielername], welcher ist höher?“ | Fassung für Kinder am Anfang: Pfosten antippen. Dann stellt die Eule beide nebeneinander |
 | G | (stellt selbst auf, manchmal falsch) „Fertig.“ E „[Spielername], stimmt die Treppe?“ | Daumen. Dann steigt der Gast hinauf: Stimmt sie nicht, muss er einen großen Schritt nach unten machen, und die Eule stellt um |
 
 ### Teil 4: Ausprobieren und hinübergehen
 
-Die Eule hüpft auf der Brücke: „Sie hält.“ Dann gehen alle hinüber, einer nach dem anderen. Der Gast geht vor und bleibt mitten auf der Brücke stehen.
+Die Eule hüpft auf der Brücke: „Die Brücke hält.“ Dann gehen alle hinüber, einer nach dem anderen. Der Gast geht vor und bleibt mitten auf der Brücke stehen.
 
 | Fassung | Wer | Satz | Antwort |
 | --- | --- | --- | --- |

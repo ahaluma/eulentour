@@ -360,11 +360,11 @@ const BESTELLE = {
     await b.schaue(t.V, S);
     await sagt(k, t.V, 'e.duBekommst', { zahl: z(a) });
     if (wie === 'vorhersagen') {
-      await frage(k, { fragt: 'eule', satz: `e.bekommstMehr.${mit}`, antwort: { art: 'karten', karten: karten(k, d), richtig: d, sagt: ['e.ichNBekomme', 'e.ichEineBekomme'] }, zaehlt, passt: async () => { await fuelle(); await sieh(); }, zeige: async () => { await fuelle(); await zeig(); } });
+      await frage(k, { fragt: 'eule', satz: `e.bekommstMehr.${mit}`, mit: G ? { gast: G } : {}, antwort: { art: 'karten', karten: karten(k, d), richtig: d, sagt: ['e.ichNBekomme', 'e.ichEineBekomme'] }, zaehlt, passt: async () => { await fuelle(); await sieh(); }, zeige: async () => { await fuelle(); await zeig(); } });
       return;
     }
     await fuelle();
-    if (wie === 'erkennen') await frage(k, { fragt: 'eule', satz: `e.hastMehr.${mit}`, antwort: { art: 'karten', karten: karten(k, d), richtig: d, ...ichMehr }, zaehlt, passt: sieh, zeige: zeig });
+    if (wie === 'erkennen') await frage(k, { fragt: 'eule', satz: `e.hastMehr.${mit}`, mit: G ? { gast: G } : {}, antwort: { art: 'karten', karten: karten(k, d), richtig: d, ...ichMehr }, zaehlt, passt: sieh, zeige: zeig });
     else if (wie === 'pruefen') {
       const meint = k.zufall() < 0.5 ? d : 3 - d;
       await sagt(k, G, meint === 1 ? 'e.eineMehr' : 'e.nMehr', { zahl: z(meint) });

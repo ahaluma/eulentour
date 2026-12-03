@@ -13,14 +13,14 @@ import saetze from '../js/stationen/kreuzung/saetze.js';
 import { WAHL_RUNDEN } from '../js/stationen/kreuzung/wegweiser.js';
 import { spieleTagQuer, tagFuerNeubau, GEBAUT_TAG } from '../js/quer/tageslauf.js';
 import { ausschnitte, feldSeite, ort, anordnung, SCHILDER, SCHILD, BREITE, HOEHE, LEISTE, Q } from '../js/quer/kulissen/kreuzung.js';
-import { attrappeQuer } from './hilfen.mjs';
+import { attrappeQuer, lies } from './hilfen.mjs';
 // Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
 const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
 const S = L.SPIELER;
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const neuerStand = (alter = 5) => { const s = mittel(L.leererStand('Mia', { alter })); nachAlter(inhalt, s, alter); return s; };
-const text = (b) => b.gesprochen.map((g) => g.text);
+const text = (b) => b.gesprochen.map((g) => lies(g));
 
 // ---------- Darstellung
 

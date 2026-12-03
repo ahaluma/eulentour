@@ -25,7 +25,7 @@ Die kleinste erlaubte Reaktion ist ein Blick. Eine Reaktion nur aus Worten, ohne
 | Die Eule sagt etwas an | mindestens ein Gast | „Jetzt gibt es Kekse!“ Der Bär hüpft, der Igel schaut zur Dose. |
 | Die Eule macht einen Fehler | der Betroffene, dann die Eule selbst | Sie vergisst den Fuchs. „Und ich?“ „Oh! Entschuldige, Fuchs.“ |
 | Ein Gast tut etwas | die Eule oder ein anderer Gast | Der Igel bringt seine Löffel weg. „Danke, Igel.“ |
-| Ein Gast bittet um etwas | die Eule, die es selbst tut oder den Spieler beim Namen bittet | „Darf ich noch einen Keks?“ „\[Spielername\], gibst du dem Bären einen?“ |
+| Ein Gast bittet um etwas | die Eule, die es selbst tut oder den Spieler bittet | „Darf ich noch einen Keks?“ „\[Spielername\], gibst du dem Bären einen?“ (Name, weil eben der Bär gesprochen hat) |
 | Ein Gast antwortet falsch | die Szene, dann die Eule | Der Bär sagt vier. Die Eule holt vier, ein Platz bleibt leer, sie stutzt. |
 | Der Spieler tut oder sagt etwas | die Szene sofort, dann die Figur, die es betrifft | Der Spieler gibt dem Bären einen Keks. Der Keks liegt auf dem Teller. „Danke!“ |
 | Der Spieler tut nichts | die Eule, nach einer Pause | „Ich zähle mal.“ Sie macht es selbst. |
@@ -113,7 +113,7 @@ Für freie Handlungen ohne richtige Antwort (Kekse frei verteilen, wählen, was 
 
 1. Die Handlung, aus der die Stelle entsteht, ist zu Ende und in der Szene zu sehen.
 2. Die Eule steht dort, wo sie die Antwort braucht.
-3. Sie nennt den Namen des Spielers.
+3. Sie schaut den Spieler an und sagt „du“. Den Namen nennt sie nur, wenn sie seine Aufmerksamkeit erst holen muss (N163).
 4. Was der Spieler bewegen kann, hat einen gelben Ring. Hat er diese Bewegung noch nie gemacht, hat eine Figur sie kurz davor vorgemacht.
 
 ## Reaktionskatalog

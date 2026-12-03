@@ -13,7 +13,7 @@ import { spieleVorhaben } from '../js/skript/ablauf.js';
 import kreuzung, { SKRIPT } from '../js/stationen/kreuzung/K1.js';
 import { wort } from '../js/stationen/raetsel.js';
 import RAETSEL from '../js/skript/raetsel-saetze.js';
-import { attrappeQuer } from './hilfen.mjs';
+import { attrappeQuer, lies } from './hilfen.mjs';
 
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const neuerStand = (alter = 5) => { const s = L.leererStand('Mia', { alter }); s.profil.sprache = 'mittel'; nachAlter(inhalt, s, alter); return s; };
@@ -166,7 +166,7 @@ async function morgenMitRaetsel({ antwort = 'heute', saat = 1, alter = 5, muster
   });
   const r = await spieleVorhaben({ inhalt, stand, tag, vorhaben, rollen: { raum: 5, schritte }, lauf: { gaeste: ['baer'], grau: [] }, buehne: b, skript: SKRIPT, rahmen: kreuzung, jetzt: () => 1000, zufall: zufallMit(saat) });
   merkeGruesse(null);
-  return { r, b, stand, heute, wer, text: b.gesprochen.map((g) => `${g.figur}: ${g.text}`) };
+  return { r, b, stand, heute, wer, text: b.gesprochen.map((g) => `${g.figur}: ${lies(g)}`) };
 }
 
 test('K1: Am Morgen erkennt jemand den Bären, alle raten, der Bär grüßt mit dem Wort, das dran ist', async () => {

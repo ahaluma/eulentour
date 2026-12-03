@@ -116,7 +116,7 @@ export async function memory(k) {
   }
   const ausgang = hat.kind.length > hat.eule.length ? 'kind' : hat.kind.length < hat.eule.length ? 'eule' : 'gleich';
   await schautAuf(k);
-  await sagt(k, 'eule', 'me.stand', { du: paarText(hat.kind.length), ich: paarText(hat.eule.length) });
+  await sagt(k, 'eule', 'me.stand', { deins: paarText(hat.kind.length), meins: paarText(hat.eule.length) });
   await sagt(k, 'eule', `me.${ausgang}`);
   merkeMemory(t.haus, ausgang);
   return ausgang;
@@ -189,7 +189,7 @@ export async function perlen(k, { zaehlt = null } = {}) {
   }
   const ausgang = sterne.kind.length > sterne.eule.length ? 'kind' : sterne.kind.length < sterne.eule.length ? 'eule' : 'gleich';
   await schautAuf(k);
-  await sagt(k, 'eule', 'pe.stand', { du: sternText(sterne.kind.length), ich: sternText(sterne.eule.length) });
+  await sagt(k, 'eule', 'pe.stand', { deins: sternText(sterne.kind.length), meins: sternText(sterne.eule.length) });
   await sagt(k, 'eule', `pe.${ausgang}`);
   merkePerlen(t.haus, ausgang);
   return ausgang;

@@ -17,7 +17,7 @@ export const KLEIN = {
 };
 
 export const GROSS = {
-  'ankommen.A1': ['Schaut, die Brücke ist kaputt. So ein Schlamassel.'],
+  'ankommen.A1': ['{Schau|Schaut}, die Brücke ist kaputt. So ein Schlamassel.'],
   'ankommen.A2': ['Das Hochwasser war in der Nacht hier. Der Bach ist über die Ufer getreten.'],
   'ankommen.A3': ['So kommen wir nicht hinüber, es sei denn, wir schwimmen.'],
   'ankommen.A4': ['Wir reparieren sie. Dort steht die Brückenkiste mit dem Werkzeug.'],
@@ -49,7 +49,7 @@ export const GROSS = {
 // Ab 6 Jahren: wie eine Sachgeschichte. Begründen, kleine Fakten, Fachwörter mit Erklärung, trockener Humor.
 // Fehlt hier ein Satz, gilt die Fassung von GROSS.
 export const SCHULE = {
-  'ankommen.A1': ['Schaut, die Brücke ist kaputt. Das sieht nach einem Fall für Brückenbauer aus.'],
+  'ankommen.A1': ['{Schau|Schaut}, die Brücke ist kaputt. Das sieht nach einem Fall für Brückenbauer aus.'],
   'ankommen.A2': ['Das Hochwasser war in der Nacht hier. Nach starkem Regen tritt der Bach über die Ufer.'],
   'ankommen.A3': ['So kommen wir nicht hinüber, außer wir schwimmen, und dafür ist es zu kalt.'],
   'ankommen.A4': ['Wir reparieren sie. In der Brückenkiste liegt alles, was Brückenbauer brauchen.'],

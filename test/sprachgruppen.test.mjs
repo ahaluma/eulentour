@@ -151,7 +151,7 @@ test('Ganze Tage mit 3, 5 und 6 Jahren laufen durch und sprechen die Fassung ihr
       for (const g of b.gesprochen) {
         assert.ok(!/[{}]|undefined/.test(g.text), `${gruppe} ${ziel}: ${g.text}`);
         // Fülle die Platzhalter weg und vergleiche mit den Fassungen der Gruppe.
-        if ([...eigen[gruppe]].some((f) => new RegExp(`^${f.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\\?\{\p{L}+\\?\}/gu, '.+')}$`, 'u').test(g.text))) gehoert[gruppe] += 1;
+        if ([...eigen[gruppe]].some((f) => new RegExp(`^${f.replace(/\{[^{}|]*\|[^{}|]*\}/gu, '{x}').replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\\?\{\p{L}+\\?\}/gu, '.+')}$`, 'u').test(g.text))) gehoert[gruppe] += 1;
       }
     }
   }

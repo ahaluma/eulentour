@@ -12,7 +12,7 @@ import { pruefeSaetze, pruefeSatz } from '../js/skript/saetze.js';
 import { findeLaute } from '../js/sprache.js';
 import { GEBAUT, skript, rahmenVon, alleSkripte, alleRahmen } from '../js/stationen/index.js';
 import { dreiKarten, aufzaehlung, anlassText } from '../js/stationen/gemeinsam.js';
-import { attrappeQuer } from './hilfen.mjs';
+import { attrappeQuer, lies } from './hilfen.mjs';
 // Die Texte unten sind die der mittleren Sprachgruppe.
 const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
@@ -36,7 +36,7 @@ async function besuch({ antworten = [], rollen = [], zufall = zufallAus(), stand
   });
   assert.equal(r.ende, 'fertig');
   assert.equal(b.restAntworten(), 0, 'nicht alle Antworten wurden gebraucht');
-  return { r, b, lage, stand: s, tag: t, saetze: b.gesprochen.map((g) => g.text).filter(Boolean) };
+  return { r, b, lage, stand: s, tag: t, saetze: b.gesprochen.map((g) => lies(g)).filter(Boolean) };
 }
 const wertung = (x) => x.r.ergebnisse.map((e) => [e.schritt, e.perspektive, e.r, e.art, e.folge]);
 const gib = (art, n) => [...Array.from({ length: n }, () => ({ ding: art, ziel: 'eule', ort: null })), { weiter: true }];

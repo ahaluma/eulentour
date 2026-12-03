@@ -154,7 +154,7 @@ async function buchten(k, t, schritt) {
     await frage(k, {
       fragt: 'eule', satz: 'buchten.werden', antwort: { art: 'tippen', ziele: ['bucht:links', 'bucht:rechts'], richtig: mehr, sagt: 'buchten.ichWerden' }, zaehlt: zaehltFuer(k, 'T1.mehr', m, ([, q]) => q === 'Vo'),
       passt: async () => { await landen(); await b.leuchte(mehr); await nickt(k); },
-      zeige: async () => { await landen(); await zaehle(k, 'eule', links); await hier(); await zaehle(k, 'eule', rechts); await dort(); await b.leuchte(mehr); await sagt(k, 'eule', 'buchten.dortMehr'); },
+      zeige: async () => { await landen(); await zaehle(k, 'eule', links); await hier(); await zaehle(k, 'eule', rechts); await dort(); await b.leuchte(mehr); await sagt(k, 'eule', 'buchten.dieseMehr'); },
     });
     await hinten(b, t);
     await schautAuf(k);
@@ -167,7 +167,7 @@ async function buchten(k, t, schritt) {
     await frage(k, {
       fragt: 'eule', satz: 'buchten.mehr', antwort: { art: 'tippen', ziele: ['bucht:links', 'bucht:rechts'], richtig: mehr, sagt: 'buchten.ichMehr' }, zaehlt: zaehltFuer(k, 'T1.mehr', m, ([, q]) => q !== 'Vo'),
       passt: async () => { await b.leuchte(mehr); await nickt(k); },
-      zeige: async () => { await zaehle(k, 'eule', links); await hier(); await zaehle(k, 'eule', rechts); await dort(); await b.leuchte(mehr); await sagt(k, 'eule', 'buchten.dortMehr'); },
+      zeige: async () => { await zaehle(k, 'eule', links); await hier(); await zaehle(k, 'eule', rechts); await dort(); await b.leuchte(mehr); await sagt(k, 'eule', 'buchten.dieseMehr'); },
     });
   } else if (schritt === 'T1.zerlegen') {
     await b.leuchte('bucht:links');
