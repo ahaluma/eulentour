@@ -69,6 +69,8 @@ test('Teich: Enten, Buchten und Bretter liegen im Bild, und was man antippt oder
       for (let i = 0; i < 10; i += 1) for (const o of [`ente:vorn:${i}`, `ente:hinten:${i}`, `bucht:links:${i}`, `bucht:rechts:${i}`, `brotbrett:${i}`]) (o.startsWith('brot') ? drin : imWasser)(o);
       for (let i = 0; i < 20; i += 1) { imWasser(`schar:${i}`); imWasser(`ente:weit:${i}`); }
       for (let i = 0; i < 6; i += 1) imWasser(`kette:${i}`);
+      // Über den Buchten kreisen Enten in der Luft, über dem Wasser und unter dem Bildrand.
+      for (let i = 0; i < 10; i += 1) for (const o of [`flug:links:${i}`, `flug:rechts:${i}`]) { const p = drin(o); assert.ok(p.y < WASSER.y * Q, o); }
       // Die beiden Buchten überdecken sich nicht.
       const l = drin('bucht:links'), r = drin('bucht:rechts');
       assert.ok(l.x + l.rx < r.x - r.rx);
@@ -233,4 +235,71 @@ test('T2: Der Spieler ordnet die Bretter und wählt das längste; beim nächsten
   // Wählt er ein kurzes Brett, wird es ausprobiert.
   const kurz = await besuch('T2', { kind: ['stock'], antwort: (m, a) => (m === 'tippe' ? a[0].find((d) => d.nr === 1) : null) });
   assert.ok(kurz.txt.includes('Es ist zu kurz.') && kurz.r.ergebnisse.some((e) => e.schritt === 'T2.stock' && e.r === 0));
+});
+
+// ---------- Die neuen Fragearten (docs/luecken-verlauf.md, Teil 2)
+
+test('T1 Brot, Prüfen (Z5): Die Eule sagt, wie viele sie hinlegt; stimmt es nicht, sagt sie es nach dem Zählen', async () => {
+  for (const mehr of [-1, 0, 1]) for (const daumen of [true, false]) {
+    const x = await besuch('T1', { kind: ['brot'], mehr, frage: { brot: 'Z5·Pr' }, antwort: (m) => (m === 'daumen' ? daumen : null) });
+    const hier = `${mehr} ${daumen}`, n = x.t.n;
+    assert.equal(x.r.ende, 'fertig', hier);
+    assert.ok(x.txt.includes(`Ich lege ${ZAHL[n]} Brotstücke hin.`) && x.txt.includes(`Mia, liegen da ${ZAHL[n].toLowerCase()} Brotstücke?`), hier);
+    assert.ok(!x.txt.includes('Mia, reicht das Brot für alle Enten?'), hier);
+    assert.ok(x.txt.includes(n + mehr === 1 ? 'Ein Brotstück.' : `${ZAHL[n + mehr]} Brotstücke.`), hier);
+    assert.equal(x.txt.includes('Da habe ich eines zu wenig hingelegt.'), mehr < 0, hier);
+    assert.equal(x.txt.includes('Da habe ich eines zu viel hingelegt.'), mehr > 0, hier);
+    const e = x.r.ergebnisse.filter((y) => y.schritt === 'T1.brot');
+    assert.deepEqual(e.map((y) => [y.key.split('@')[0], y.r]), [['Z5', daumen === (mehr === 0) ? 1 : 0]], hier);
+    assert.equal(x.t.satt.length, n, hier);
+  }
+});
+
+test('T1 Schilf, Prüfen (Z15): Jemand vermutet, wie viele im Schilf sind; danach kommen sie heraus', async () => {
+  let ja = 0, nein = 0;
+  for (let saat = 1; saat <= 40; saat += 1) {
+    const gast = saat % 3 ? 'baer' : null;
+    const x = await besuch('T1', { saat, gast, kind: ['schilf'], raum: 3, frage: { schilf: 'Z15·Pr' }, antwort: (m) => (m === 'daumen' ? saat % 2 === 0 : null) });
+    assert.equal(x.r.ende, 'fertig');
+    const s = x.txt.join(' | '), vermutet = s.match(/Ich glaube, (eine ist|(\p{L}+) sind) im Schilf\./u), war = s.match(/(Eine war|(\p{L}+) waren) im Schilf\./u);
+    assert.ok(vermutet && war && s.indexOf(vermutet[0]) < s.indexOf('Mia, stimmt das?') && s.indexOf('Mia, stimmt das?') < s.indexOf(war[0]), s);
+    assert.ok(!s.includes('Mia, wie viele sind im Schilf?'));
+    const v = war[2] ? ZAHL.map((z) => z.toLowerCase()).indexOf(war[2].toLowerCase()) : 1, g = vermutet[2] ? ZAHL.map((z) => z.toLowerCase()).indexOf(vermutet[2]) : 1;
+    if (g === v) ja += 1; else nein += 1;
+    const e = x.r.ergebnisse.filter((y) => y.schritt === 'T1.schilf');
+    assert.deepEqual(e.map((y) => [y.key.split('@')[0], y.r]), [['Z15', (saat % 2 === 0) === (g === v) ? 1 : 0]], s);
+  }
+  assert.ok(ja && nein);
+});
+
+test('T1 Buchten, Vorhersagen (Z1): Die Enten kreisen über den Buchten; erst nach der Antwort landen sie', async () => {
+  for (let saat = 1; saat <= 30; saat += 1) {
+    const x = await besuch('T1', { saat, kind: ['mehr'], raum: [5, 10][saat % 2], frage: { mehr: 'Z1·Vo' }, antwort: (m, a) => (m === 'tippe' ? a[0][saat % 2] : null) });
+    assert.equal(x.r.ende, 'fertig');
+    const s = x.txt, q = s.indexOf('Mia, wo werden mehr Enten schwimmen?');
+    assert.ok(q > s.indexOf('Gleich landen sie in den Buchten.') && s.indexOf('Gleich landen sie in den Buchten.') > s.indexOf('Schaut, sie fliegen auf.'), s.join(' | '));
+    assert.ok(!s.includes('Mia, wo sind mehr Enten?') && s.slice(q).includes('Dort sind mehr.'));
+    // Vor der Frage ist noch keine Ente in einer Bucht gelandet; über der einen Bucht kreisen mindestens doppelt so viele.
+    const vorher = x.b.rufe('schiebe').filter((a) => String(a[1]).startsWith('flug:'));
+    const l = vorher.filter((a) => a[1].startsWith('flug:links')).length, r = vorher.length - l;
+    assert.ok(Math.max(l, r) >= 2 * Math.min(l, r) && Math.min(l, r) >= 1, `${l} ${r}`);
+    // Am Ende schwimmen alle wieder als Enten draußen.
+    assert.ok(x.b.dinge.filter((d) => d.art === 'enteflug').length === 0);
+    const e = x.r.ergebnisse.filter((y) => y.schritt === 'T1.mehr');
+    assert.deepEqual(e.map((y) => y.key), ['Z1']);
+  }
+});
+
+test('T1 Küken, Vorhersagen (Z7): Die Anzahl ist bekannt; erst nach der Antwort schwimmen die Küken auseinander', async () => {
+  for (let saat = 1; saat <= 20; saat += 1) {
+    const x = await besuch('T1', { saat, kind: ['auseinander'], raum: [3, 5, 10][saat % 3], frage: { auseinander: 'Z7·Vo' }, antwort: (m, a) => (m === 'karten' ? a[0][saat % 3] : null) });
+    assert.equal(x.r.ende, 'fertig');
+    const s = x.txt.join(' | '), c = Number(s.match(/Es sind (\d+|\p{L}+) Küken\./u) ? 1 : 0);
+    assert.ok(c, s);
+    const q = s.indexOf('Mia, wie viele Küken sind es dann?');
+    assert.ok(q > s.indexOf('Es sind') && q > s.indexOf('Gleich schwimmen sie auseinander.') && s.slice(q).includes('Es sind gleich viele geblieben.'), s);
+    assert.ok(!s.includes('Jetzt sind es mehr.'));
+    const e = x.r.ergebnisse.filter((y) => y.schritt === 'T1.auseinander');
+    assert.deepEqual(e.map((y) => y.key.split('@')[0]), ['Z7']);
+  }
 });

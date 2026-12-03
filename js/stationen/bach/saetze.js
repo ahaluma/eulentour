@@ -10,6 +10,7 @@ export default {
   // Ist die Treppe umgefallen, braucht es die Kiste nicht.
   'ankommen.T4': ['Wir reparieren sie zusammen.'], 'ankommen.T5': ['Ja. Das schaffen wir zusammen.'],
   'schaden.boden': ['Im Boden ist ein Loch.'], 'schaden.gelaender': ['Im Geländer fehlen Latten.'], 'schaden.gelaender1': ['Im Geländer fehlt eine Latte.'],
+  'schaden.falsch': ['Am Geländer stimmt etwas nicht.'],
   'schaden.treppe': ['Die Treppe ist umgefallen.'],
 
   // ---------- Teil 2: Die Kiste
@@ -34,6 +35,8 @@ export default {
   'gel.planHoert': ['Der Plan hört hier auf.'], 'gel.weiter': ['{name}, wie geht es weiter?'],
   'gel.wort': ['{F}.'], 'gel.dann': ['Dann kommt {f}.'],
   'gel.stimmtNicht': ['Hier stimmt etwas nicht.'], 'gel.gehoert': ['{name}, welche Latte gehört hierhin?'],
+  'gel.keinPlan': ['Heute ist kein Plan in der Kiste.'], 'gel.falschDrin': ['Eine Latte ist vertauscht.'],
+  'gel.welcheFalsch': ['{name}, welche Latte tauschen wir aus?'], 'gel.dieHier': ['Diese Latte tauschen wir aus.'],
   'gel.passt': ['Die passt.'], 'gel.andere': ['Ich nehme eine andere.'], 'gel.rest': ['Die anderen setze ich ein.'],
   'gel.keine': ['Es sind keine {fen} mehr da.'], 'gel.nehmen': ['Dann nehmen wir {fe}.'], 'gel.wohin': ['{name}, wo kommen die {fen} hin?'],
   'gel.ueberall': ['Überall, wo {f} war.'],

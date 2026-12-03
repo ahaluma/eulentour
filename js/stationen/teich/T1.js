@@ -89,10 +89,21 @@ async function brot(k, lage) {
   await b.fliegeZu('eule', 'an:brotbrett');
   t.brett = await b.hole('brotbrett', 'brotbrett');
   await sagt(k, 'eule', 'brot.jede');
+  // Prüfen (Z5): Die Eule sagt, wie viele sie hinlegt. Manchmal legt sie eines zu wenig oder zu viel.
+  const pruefen = fragtSpieler(k, 'T1.brot') && t.kind.get('T1.brot').perspektive === 'Pr';
+  if (pruefen) await sagt(k, 'eule', 'brot.lege', { Z: Z(n) });
   for (let i = 0; i < n + t.mehr; i += 1) await legeBrot(b, t);
-  if (fragtSpieler(k, 'T1.brot')) {
+  if (pruefen) {
+    const zaehleBrot = async () => {
+      const da = brote(t);
+      await zaehle(k, 'eule', da);
+      await sagt(k, 'eule', da.length === 1 ? 'brot.sind1' : 'brot.sind', { Z: Z(da.length) });
+      if (t.mehr) await sagt(k, 'eule', t.mehr < 0 ? 'brot.wenig' : 'brot.viel');
+    };
+    await frage(k, { fragt: 'eule', satz: 'brot.genau', mit: { n }, antwort: { art: 'daumen', richtig: t.mehr === 0 }, zaehlt: zaehltFuer(k, 'T1.brot', n, ([, q]) => q === 'Pr'), passt: zaehleBrot, zeige: zaehleBrot });
+  } else if (fragtSpieler(k, 'T1.brot')) {
     // Niemand sagt, ob die Antwort passt: Das Füttern zeigt es.
-    await frage(k, { fragt: k.zufall() < 0.5 ? 'G' : 'eule', satz: 'brot.frage', antwort: { art: 'daumen', richtig: t.mehr >= 0 }, zaehlt: zaehltFuer(k, 'T1.brot', n), passt: () => sagt(k, 'eule', 'brot.sehen') });
+    await frage(k, { fragt: k.zufall() < 0.5 ? 'G' : 'eule', satz: 'brot.frage', antwort: { art: 'daumen', richtig: t.mehr >= 0 }, zaehlt: zaehltFuer(k, 'T1.brot', n, ([, q]) => q !== 'Pr'), passt: () => sagt(k, 'eule', 'brot.sehen') });
   } else if (t.gast) {
     await b.schaue('eule', t.gast);
     await sagt(k, 'eule', 'brot.fragG');

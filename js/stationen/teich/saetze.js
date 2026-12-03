@@ -21,6 +21,8 @@ export default {
   // ---------- Teil 3: Brot bereitlegen
   'brot.jede': ['Jede Ente soll ein Brotstück bekommen.'], 'brot.frage': ['{name}, reicht das Brot für alle Enten?'],
   'brot.fragG': ['Reicht das Brot für alle Enten?'], 'brot.glaube': ['Ich glaube, das reicht.'], 'brot.sehen': ['Das sehen wir gleich.'],
+  'brot.lege': ['Ich lege {Z} Brotstücke hin.'], 'brot.genau': ['{name}, liegen da {n} Brotstücke?'],
+  'brot.sind': ['{Z} Brotstücke.'], 'brot.sind1': ['Ein Brotstück.'], 'brot.wenig': ['Da habe ich eines zu wenig hingelegt.'], 'brot.viel': ['Da habe ich eines zu viel hingelegt.'],
   'brot.moechte': ['Ich möchte sie füttern.'], 'brot.gern': ['Gern. Gib jeder Ente ein Brotstück.'],
 
   // ---------- Teil 4: Füttern
@@ -40,7 +42,7 @@ export default {
   'landen.stimmt': ['{name}, stimmt das?'], 'landen.ja': ['Ja, {n} Enten.'],
   // 5b Schilf
   'schilf.wohin': ['Wo schwimmen die denn hin?'], 'schilf.waren': ['{Z} Enten waren da. {B} sehe ich noch.'],
-  'schilf.frage': ['{name}, wie viele sind im Schilf?'], 'schilf.glaube': ['Ich glaube, {n} sind im Schilf.'], 'schilf.glaube1': ['Ich glaube, eine ist im Schilf.'],
+  'schilf.frage': ['{name}, wie viele sind im Schilf?'], 'schilf.glaube': ['Ich glaube, {n} sind im Schilf.'], 'schilf.glaube1': ['Ich glaube, eine ist im Schilf.'], 'schilf.stimmt': ['{name}, stimmt das?'],
   'schilf.kommen': ['Schaut, sie kommen wieder heraus.'], 'schilf.war1': ['Eine war im Schilf.'], 'schilf.warN': ['{Z} waren im Schilf.'],
   // 5c Tauchen
   'tauchen.kruemel': ['Sie tauchen nach den Krümeln.'], 'tauchen.frage': ['{name}, wie viele sind getaucht?'],
@@ -48,6 +50,7 @@ export default {
   // 5d Zwei Buchten
   'buchten.schaut': ['Die einen schwimmen hierhin, die anderen dorthin.'],
   'buchten.mehr': ['{name}, wo sind mehr Enten?'], 'buchten.dortMehr': ['Dort sind mehr.'], 'buchten.hier': ['Hier sind {a}.'], 'buchten.dort': ['Dort sind {b}.'],
+  'buchten.auf': ['Schaut, sie fliegen auf.'], 'buchten.gleichLanden': ['Gleich landen sie in den Buchten.'], 'buchten.werden': ['{name}, wo werden mehr Enten schwimmen?'],
   'buchten.hier1': ['Hier ist eine.'], 'buchten.dort1': ['Dort ist eine.'],
   'buchten.zerlege': ['{Z} Enten. {A} sind hier.'], 'buchten.zerlege1': ['{Z} Enten. Eine ist hier.'], 'buchten.wieDort': ['{name}, wie viele sind dort?'],
   'buchten.zusammen': ['{A} und {b} sind zusammen {n}.'],
@@ -57,6 +60,7 @@ export default {
   'kueken.schaut': ['Schaut, Küken.'], 'kueken.hinter': ['Sie schwimmen alle hintereinander.'],
   'kueken.welches': ['{name}, welches Küken ist das {te}?'], 'kueken.das': ['Das ist das {te}.'], 'kueken.zeige': ['Das {te}.'],
   'kueken.sind': ['Es sind {n} Küken.'], 'kueken.mehr': ['Jetzt sind es mehr.'], 'kueken.stimmt': ['{name}, stimmt das?'],
+  'kueken.gleichAuseinander': ['Gleich schwimmen sie auseinander.'], 'kueken.dann': ['{name}, wie viele Küken sind es dann?'],
   'kueken.gleich': ['{Z} Küken. Es sind gleich viele geblieben.'], 'kueken.weg': ['Sie schwimmen zurück ins Schilf.'],
   // 5f Schar
   'schar.viele': ['So viele Enten habe ich noch nie gesehen.'], 'schar.frage': ['{name}, wie viele sind es?'], 'schar.sind': ['{Z} Enten sind es.'],
