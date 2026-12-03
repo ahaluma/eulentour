@@ -30,7 +30,12 @@ export const VERSTECKE = [{ wo: 'hinter dem Vorhang', x: 16.3, y: 4.3 }, { wo: '
 // Ball und Teddy: auf, unter und neben dem Hochbett; zwischen, neben und vor den Kissen oben auf dem Bett.
 // Die Bildkarten liegen zu zweit auf dem Teppich, die Bilder darauf in festen Plätzen: vier im Quadrat oder sechs
 // (fünf im Kreis und eines in der Mitte). Die Dose steht unten im Regal.
-export const KARTEN = { x: [7.7, 11.3], y: 5.9, r: 70 / 60, dose: [9.85, 3.5] };
+export const KARTEN = { x: [7.7, 11.3], y: 5.9, r: 70 / 60, dose: [9.85, 3.5], stapel: [9.5, 6.55] };
+// Beim Spiel mit der Eule: Wer eine Runde gewinnt, legt die Karte klein in seine Reihe, die Eule links, der Spieler
+// rechts, sechs je Reihe. Die Eule steht dabei links hinter ihren Karten.
+export const SIEG = { x: [3.45, 12.85], y: 4.78, schritt: 0.56, je: 6, r: 0.28, eule: [4.6, 4.5] };
+// Die Tafel an der Wand zwischen Regal und Fenster (Mitte, Breite, Höhe in Feldern).
+export const TAFEL = { x: 11.8, y: 1.16, b: 2.7, h: 1.88 };
 export function bildPlatz(n, j) {
   if (n <= 4) return [[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]][j];
   if (j === 0) return [0, 0];
@@ -105,6 +110,8 @@ export function ort(o, b) {
 //   'steh:1'  wo die Gruppe steht   'zeug:4'  ein Spielzeug auf dem Teppich   'box:1'  eine Kiste
 //   'klotz:2'  ein Klotz   'formenbox', 'loch:1'   'buch:3'  ein Buch am Boden   'regal:3'  sein Platz im Regal
 //   'karte:1'  eine Bildkarte   'bild:1:6:2'  Karte 1 mit sechs Bildern, Platz 2   'dose'  die Kartendose im Regal
+//   'stapel'  der Kartenstapel   'sieg:0:3'  die vierte gewonnene Karte der Eule (1: des Spielers)   'eulenplatz'
+//   'tafel'  die Tafel an der Wand   'tafel:1'  die Spalte des Spielers   'vorTafel'  wo die Eule beim Malen fliegt
 //   'ball', 'ball:unter', 'teddy', 'teddy:zwischen'   'versteck:2'  zum Antippen   'in:2'  wer dort steckt   'bei:2'  wer dort nachschaut
 function zimmerOrt(o) {
   const Z = ZIMMER, [a, x] = String(o).split(':'), i = Number(x);
@@ -121,6 +128,11 @@ function zimmerOrt(o) {
   if (a === 'karte') return feld(KARTEN.x[i], KARTEN.y, KARTEN.r, KARTEN.r);
   if (a === 'bild') { const [, c, n, j] = String(o).split(':').map(Number), [dx, dy] = bildPlatz(n, j); return feld(KARTEN.x[c] + dx, KARTEN.y + dy, 0.4, 0.4); }
   if (a === 'dose') return feld(...KARTEN.dose, 0.4, 0.35);
+  if (a === 'stapel') return feld(...KARTEN.stapel, 0.5, 0.45);
+  if (a === 'sieg') { const j = Number(String(o).split(':')[2]); return feld(SIEG.x[i] + (j % SIEG.je) * SIEG.schritt, SIEG.y + Math.floor(j / SIEG.je) * SIEG.schritt, SIEG.r, SIEG.r); }
+  if (a === 'eulenplatz') return feld(...SIEG.eule, 0.6, 0.3);
+  if (a === 'tafel') return x ? feld(TAFEL.x + (i ? 0.62 : -0.62), TAFEL.y + 0.2, 0.62, 0.6) : feld(TAFEL.x, TAFEL.y, TAFEL.b / 2, TAFEL.h / 2);
+  if (a === 'vorTafel') return feld(TAFEL.x - 2.3, 3.2, 0.6, 0.3);
   if (a === 'versteck') { const v = VERSTECKE[i]; return feld(v.x, v.y - 1.3, 0.75, 1.5); }
   if (a === 'in') return feld(VERSTECKE[i].x, VERSTECKE[i].y, 0.6, 0.3);
   // Wer sucht, steht neben dem Versteck und schaut nach.
@@ -129,7 +141,7 @@ function zimmerOrt(o) {
 }
 
 // Stühle stehen über den Figuren: So sieht man, wer hinter einem Stuhl steht. Die Tür liegt hinter allen.
-export const EBENE = { stuhl: 'vorn', tuer: 'sitze', ofenlicht: 'sitze', strahl: 'sitze' };
+export const EBENE = { stuhl: 'vorn', tuer: 'sitze', ofenlicht: 'sitze', strahl: 'sitze', tafel: 'sitze' };
 
 const holz = '#b98a5a', holzRand = '#8a6248';
 const kasten = (x0, y0, x1, y1, f = '#e9d3ad') => `<rect x="${x0 * Q}" y="${y0 * Q}" width="${(x1 - x0) * Q}" height="${(y1 - y0) * Q}" rx="8" fill="${f}" stroke="${holzRand}" stroke-width="3"/>`;
@@ -170,8 +182,8 @@ function zimmerwand() {
   return `<rect class="zimmer-wand" x="-6000" y="-2000" width="12000" height="${2000 + w}" fill="#e6f1ea"/><rect x="-6000" y="${w}" width="12000" height="3000" fill="#dcb98a"/>
   <path d="${dielen}" stroke="#c9a474" stroke-width="2"/><path class="zimmer-leiste" d="M-6000 ${w} H6000" stroke="#c3d6c9" stroke-width="10"/>
   ${kasten(6.8, 0.8, 10.4, WAND + 0.15, '#f1dcb6')}<path d="${borde}" stroke="${holzRand}" stroke-width="6"/>
-  <rect x="${12.7 * Q}" y="${0.6 * Q}" width="${2.6 * Q}" height="${1.7 * Q}" rx="6" fill="#bfe6f5" stroke="#fff" stroke-width="8"/><path d="M${14.0 * Q} ${0.6 * Q} v${1.7 * Q} M${12.7 * Q} ${1.45 * Q} h${2.6 * Q}" stroke="#fff" stroke-width="5"/>
-  <path d="M${12.4 * Q} ${0.42 * Q} H${17.0 * Q}" stroke="${holzRand}" stroke-width="7" stroke-linecap="round"/>
+  <rect x="${13.45 * Q}" y="${0.6 * Q}" width="${1.95 * Q}" height="${1.7 * Q}" rx="6" fill="#bfe6f5" stroke="#fff" stroke-width="8"/><path d="M${14.425 * Q} ${0.6 * Q} v${1.7 * Q} M${13.45 * Q} ${1.45 * Q} h${1.95 * Q}" stroke="#fff" stroke-width="5"/>
+  <path d="M${13.25 * Q} ${0.42 * Q} H${17.0 * Q}" stroke="${holzRand}" stroke-width="7" stroke-linecap="round"/>
   <rect x="${(K.tuer - 1.0) * Q}" y="${WAND * Q - 206}" width="${2.0 * Q}" height="206" rx="6" fill="${holzRand}"/>
   <ellipse cx="${9.8 * Q}" cy="${6.3 * Q}" rx="${7.6 * Q}" ry="${1.45 * Q}" fill="#b7d3e8" stroke="#8fb4d0" stroke-width="6"/><ellipse cx="${9.8 * Q}" cy="${6.3 * Q}" rx="${6.7 * Q}" ry="${1.1 * Q}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 12" opacity=".7"/>
   ${zimmerHinten()}`;
@@ -196,7 +208,7 @@ export function male(L) {
 
 // Beim Sortieren kommt der Bereich nah heran, damit das Ziehen leichter fällt. x: die Mitte in Feldern,
 // oben: die obere Kante, f: wie stark vergrößert wird. Die Leiste unten bleibt frei.
-export const NAH = { kisten: { x: 6.4, oben: 9, f: 1.7 }, box: { x: 12.8, oben: 9, f: 2.1 }, buecher: { x: 8.5, oben: 1.4, f: 1.8 }, saft: { x: 9.4, oben: 9, f: 1.25 }, karten: { x: 9.5, oben: 9, f: 1.45 } };
+export const NAH = { kisten: { x: 6.4, oben: 9, f: 1.7 }, box: { x: 12.8, oben: 9, f: 2.1 }, buecher: { x: 8.5, oben: 1.4, f: 1.8 }, saft: { x: 9.4, oben: 9, f: 1.25 }, karten: { x: 9.5, oben: 9, f: 1.45 }, tafel: { x: 11.0, oben: 0, f: 2.3 } };
 export function zimmerAusschnitte(breite, hoehe) {
   const a = ausschnitte(breite, hoehe), [x0, y0, b, h] = a.nah, zwischen = (v, min, max) => Math.max(min, Math.min(max, v));
   for (const [name, n] of Object.entries(NAH)) {

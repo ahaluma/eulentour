@@ -1,5 +1,6 @@
 // Die Dinge im Zuhause (docs/zuhause-verlauf.md) als SVG-Text. Der Nullpunkt jedes Bildes ist seine Mitte.
 // Ein Feld der Szene ist 60 breit. Diese Datei fasst das DOM nicht an.
+import { tafelBild } from './tafel.js';
 
 const ei = '<ellipse cx="0" cy="5" rx="11" ry="4" fill="#0002"/><path d="M0 -14 Q11 -13 11 1 Q11 12 0 12 Q-11 12 -11 1 Q-11 -13 0 -14Z" fill="#fbf1dc" stroke="#c9a877" stroke-width="2.5"/><path d="M-5 -6 q3 -5 7 -4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
 const klein = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="6.5" fill="#fbf1dc" stroke="#c9a877" stroke-width="1.5"/>`;
@@ -77,6 +78,14 @@ const bildchen = (i) => [
   '<path d="M4 -20 A20 20 0 1 0 18 10 A15 15 0 1 1 4 -20Z" fill="#f6d77a" stroke="#c9a23a" stroke-width="2.5" stroke-linejoin="round"/>',
   '<path d="M-18 4 Q-18 16 0 16 Q16 16 18 2 Q10 6 4 2 Q8 -4 6 -10 Q4 -20 -6 -18 Q-14 -16 -12 -6 Q-10 0 -18 4Z" fill="#f9d24a" stroke="#c9a23a" stroke-width="2.5" stroke-linejoin="round"/><path d="M-12 -10 L-22 -8 L-12 -5Z" fill="#f2a03a" stroke="#c47a1e" stroke-width="1.5" stroke-linejoin="round"/><circle cx="-6" cy="-11" r="2" fill="#2b1a10"/>',
 ][i % BILDCHEN.length];
+// Die Rückseite der Bildkarten: grün mit einem Kreis aus Punkten. Der Stapel zeigt bis zu acht Karten übereinander.
+const kartenRuecken = '<ellipse cx="0" cy="66" rx="60" ry="8" fill="#0002"/><circle r="70" fill="#8cc152" stroke="#5f8f2e" stroke-width="6"/><circle r="50" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" opacity=".8"/><circle r="22" fill="#b6dd84" stroke="#fff" stroke-width="4"/>';
+const kartenstapel = (n) => {
+  const lagen = Math.min(8, Math.ceil(n / 2));
+  let s = '';
+  for (let j = lagen - 1; j >= 1; j -= 1) s += `<circle cy="${j * 5}" r="70" fill="#7fb247" stroke="#5f8f2e" stroke-width="5"/>`;
+  return lagen ? s + kartenRuecken : '<ellipse cx="0" cy="66" rx="60" ry="8" fill="#0001"/>';
+};
 const bildkarte = '<ellipse cx="0" cy="66" rx="60" ry="8" fill="#0002"/><circle r="70" fill="#fffdf6" stroke="#8cc152" stroke-width="6"/><circle r="62" fill="none" stroke="#e3efd2" stroke-width="2"/>';
 
 export const BILD = {
@@ -84,7 +93,7 @@ export const BILD = {
   spielzeug: (i = 0) => spielzeug(i), spielkiste: (i = 0) => spielkiste(i), klotz: (i = 0) => klotz(i), formenbox, buch: (i = 0) => buch(i),
   spielball: () => ballBild('#f25f5c', 24),
   teddy: () => `<g transform="scale(1.6)">${tierchen('#b98a5a')}</g>`,
-  bildkarte: () => bildkarte, bildchen: (i = 0) => bildchen(i),
+  bildkarte: (i = 0) => (i ? kartenRuecken : bildkarte), bildchen: (i = 0) => bildchen(i), kartenstapel: (i = 0) => kartenstapel(i), tafel: (i) => tafelBild(i ?? {}),
   ei: () => ei,
   eischale: () => '<path d="M-10 4 L-6 -3 L-2 3 L2 -4 L6 3 L10 -2 Q10 12 0 12 Q-10 12 -10 4Z" fill="#fbf1dc" stroke="#c9a877" stroke-width="2.5" stroke-linejoin="round"/>',
   // Der Eierkarton mit zwei Reihen zu fünf Plätzen. Die Eier liegen als eigene Dinge darin.
@@ -116,7 +125,7 @@ export const BILD = {
 
 // Halbe Breite und Höhe, für Ringe und Tippflächen.
 export const MASS = {
-  spielzeug: [26, 22], spielkiste: [54, 34], klotz: [22, 22], formenbox: [92, 38], buch: [16, 50], spielball: [28, 28], teddy: [30, 34], bildkarte: [70, 70], bildchen: [24, 24],
+  spielzeug: [26, 22], spielkiste: [54, 34], klotz: [22, 22], formenbox: [92, 38], buch: [16, 50], spielball: [28, 28], teddy: [30, 34], bildkarte: [70, 70], bildchen: [24, 24], kartenstapel: [70, 74], tafel: [81, 57],
   ei: [15, 17], eischale: [14, 12], eikarton: [92, 44], rezept: [42, 54], schuessel: [54, 30], backform: [56, 34], kuchenstueck: [20, 16], topf: [58, 40],
   glas: [44, 60], tellervoll: [50, 19], mundtuch: [18, 18], stuhl: [36, 48], tuer: [54, 100], strahl: [14, 26], ofenlicht: [42, 26],
 };

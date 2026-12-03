@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tafel</title>
+<style>body{margin:0;background:#e6f1ea}svg{display:block}</style>
+<svg id="s" width="1200" height="430" viewBox="-300 -70 600 150"><defs><clipPath id="kreis"><circle r="27"/></clipPath></defs></svg>
+<script type="module">
+  import { tafelBild } from '../js/quer/tafel.js';
+  const s = document.getElementById('s');
+  const werte = [{ eule: 0, ich: 0 }, { eule: 4, ich: 7 }, { eule: 9, ich: 23 }];
+  s.insertAdjacentHTML('beforeend', werte.map((w, i) => `<g transform="translate(${-190 + i * 190} 0)">${tafelBild(w)}</g>`).join(''));
+</script>

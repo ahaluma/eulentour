@@ -33,18 +33,24 @@ test('das Versteck unter dem Hochbett liegt hinter seinem Vorhang; Ball und Tedd
   assert.ok(BALL.unter[1] > H.unter && BALL.unter[0] > H.vorhang[1]);
 });
 
-test('Gleiches Bild finden: genau ein Bild ist auf beiden Karten, alle Bilder liegen auf ihrer Karte', async () => {
-  const { bildkarten } = await import('../js/stationen/zuhause/H2.js');
+test('Gleiches Bild finden: Je zwei Karten nacheinander haben genau ein Bild gemeinsam, alle Bilder liegen auf ihrer Karte', async () => {
+  const { kartenFolge, gemeinsam } = await import('../js/stationen/zuhause/bildspiel.js');
   const { BILDCHEN, MASS } = await import('../js/quer/hausdinge.js');
   const { ort, zimmerstelle, KARTEN } = await import('../js/quer/kulissen/zuhause.js');
   const { dingBild } = await import('../js/quer/dinge.js');
   let a = 7;
   const zufall = () => (a = (a * 16807) % 2147483647) / 2147483647;
-  for (const n of [4, 6]) for (let r = 0; r < 50; r += 1) {
-    const { gleich, karten } = bildkarten(zufall, n);
-    assert.equal(karten[0].length, n);
-    assert.equal(new Set([...karten[0], ...karten[1]]).size, 2 * n - 1);
-    assert.deepEqual(karten[0].filter((x) => karten[1].includes(x)), [gleich]);
+  for (const n of [4, 6]) for (const anzahl of [9, 13, 17]) for (let r = 0; r < 20; r += 1) {
+    const folge = kartenFolge(zufall, n, anzahl);
+    assert.equal(folge.length, anzahl);
+    for (const [j, karte] of folge.entries()) {
+      assert.equal(new Set(karte).size, n);
+      if (!j) continue;
+      const vor = folge[j - 1];
+      assert.equal(karte.filter((x) => vor.includes(x)).length, 1);
+      // Das gemeinsame Bild wechselt von Runde zu Runde.
+      if (j > 1) assert.notEqual(gemeinsam(vor, karte), gemeinsam(folge[j - 2], vor));
+    }
   }
   for (let i = 0; i < BILDCHEN.length; i += 1) assert.match(dingBild('bildchen', i), /^</);
   assert.match(BILDCHEN.join(' '), /^(D(er|ie|as) \p{Lu}\p{L}+ ?)+$/u);
