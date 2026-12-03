@@ -95,8 +95,11 @@ export function pruefe(inhalt) {
       }
     }
   }
-  for (const name of fragen) if (!orteJeFrage.has(name)) melde(`Frage ${name} hat keinen Ort (Konzept 16).`);
+  // Der Stoff der ersten Klasse (klasse: 1) kommt nur in der Welt vor; pruefeWelt prüft dort dieselben Regeln.
+  const ersteKlasse = new Set(inhalt.faehigkeiten.filter((f) => f.klasse === 1).map((f) => f.id));
+  for (const name of fragen) if (!orteJeFrage.has(name) && !ersteKlasse.has(name.split('·')[0])) melde(`Frage ${name} hat keinen Ort (Konzept 16).`);
   for (const f of inhalt.faehigkeiten) {
+    if (ersteKlasse.has(f.id)) continue;
     const anzahl = orteJeFaehigkeit.get(f.id)?.size ?? 0;
     if (f.bereich === 'zahl' && anzahl < 2) melde(`${f.id}: Kernkonzept braucht mindestens zwei Orte (E20), hat ${anzahl}.`);
   }

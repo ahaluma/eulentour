@@ -9,6 +9,7 @@ import { teichstelle } from '../../quer/kulissen/teich.js';
 import { inhalt } from '../../../inhalt/index.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
+import { zweiSeiten } from '../erstklasse.js';
 import { S, Z, aus, neueLage, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, gleichzeitig, alleGehen, teil } from './szene.js';
 import { reihe, brote, legeBrot, fuettere, hungrig } from './enten.js';
 import { zuschauen, waehleEreignisse } from './ereignisse.js';
@@ -195,6 +196,16 @@ async function weg(k, lage) {
   await b.nimm('eule', t.korb);
 }
 
+// ---------- Erste Klasse (E5, E6): Noch eine Schar landet in zwei Gruppen. Nur wenn der Spieler das heute hat.
+
+const SCHAR = {
+  e5: 'T1.doppelt', e6: 'T1.paare', art: 'ente', s: 0.5, max: 5, bogen: 120,
+  seiten: [5.0, 14.0].map((x) => ({ x: x * 60, y: 5.3 * 60, dx: 1.45 * 60, dy: 0.72 * 60, rx: 3.8 * 60, ry: 1.2 * 60 })),
+  kommt: (i) => ({ x: (i % 2 ? 24 : -4) * 60, y: -1.5 * 60 }), geht: (i) => ({ x: (14 + i * 0.4) * 60, y: -3 * 60 }),
+  vor: 'ek.teich.vor', nach: 'ek.teich.nach',
+};
+const schar = (k) => zweiSeiten(k, SCHAR);
+
 // ---------- Teil 7: Weitergehen. Alle gehen den Weg zurück, den sie gekommen sind.
 
 export async function weiter(k, lage) {
@@ -240,7 +251,7 @@ export default {
     await b.nimm('eule', t.korb, { sofort: true });
   },
 
-  teile: [teil('ankommen', ankommen), teil('erste', erste), teil('brot', brot), teil('fuettern', fuettern), teil('zuschauen', zuschauen), teil('weg', weg), teil('weiter', weiter)],
+  teile: [teil('ankommen', ankommen), teil('erste', erste), teil('brot', brot), teil('fuettern', fuettern), teil('zuschauen', zuschauen), teil('weg', weg), teil('schar', schar), teil('weiter', weiter)],
 
   // Der Teich ist wieder wie am Anfang.
   ende(lage) {

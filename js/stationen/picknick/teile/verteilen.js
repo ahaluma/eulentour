@@ -2,7 +2,9 @@
 // zieht Stücke einzeln vom Tablett auf die Teller. Es gibt keine falsche Verteilung.
 import { istGemeistert } from '../../../lernstand.js';
 import { anzahl, stuecke, legeStueck } from '../besuch.js';
-import { dreiKarten, wertungZaehlen } from '../gespraech.js';
+import { dreiKarten, wertungZaehlen, wertung } from '../gespraech.js';
+import { behauptung } from '../../erstklasse.js';
+import { zahl } from '../../../sprache.js';
 import { fassungen, teil } from './bau.js';
 import { frage, sagt, zaehle, Z } from './fragen.js';
 
@@ -33,7 +35,43 @@ async function ersteFrage(k, lage) {
   pk.klein = pk.merk.klein = !r.richtig;
 }
 
-export const erste = teil('erste', [{ gespraech: ersteFrage }]);
+// Erste Klasse (E1): Gehört dem Spieler heute „Zehner bündeln“, liegen elf bis neunzehn Stück auf dem Tablett.
+// Zwei volle Reihen sind zehn; der Spieler sieht die Zahl, ohne alles zu zählen. Beim Prüfen nennt der Gast
+// eine Zahl, manchmal eins daneben.
+export const ZEHNER = 'PK.zehner';
+export const zehnerHeute = (k) => k.rollen.schritte.find((s) => s.id === ZEHNER && s.wer === 'kind')?.frage?.split('·')[1] ?? null;
+
+async function zehnerFrage(k, lage, p) {
+  const pk = lage.pk, n = pk.menge, r = n - 10, dinge = stuecke(lage, 'tablett'), w = (x) => zahl(x) ?? String(x);
+  const sind = () => sagt(k, 'eule', 'zehner.sind', { a: w(r), b: w(n) });
+  const zeige = async () => {
+    await k.b.zeigeTipp('tablett:4', 400);
+    await k.b.zeigeTipp('tablett:9', 400);
+    await sagt(k, 'eule', 'zehner.reihen');
+    for (const [i, d] of dinge.slice(10).entries()) { await k.b.zeigeTipp(d, 300); await sagt(k, 'eule', 'zaehlen.zahl', { Z: Z(11 + i) }); }
+    await sind();
+  };
+  await sagt(k, 'eule', 'zehner.zwei');
+  if (p === 'Pr') {
+    // Ohne Gast stellt die Eule die Behauptung selbst auf.
+    const m = behauptung(n, k.zufall, { min: 11 });
+    await sagt(k, pk.gast ?? 'eule', pk.gast ? 'zehner.meint' : 'zehner.glaube', { a: w(m) });
+    await frage(k, { fragt: 'eule', satz: 'irrt.stimmt', antwort: { art: 'daumen', richtig: m === n }, wertung: wertung(k, ZEHNER, [['E1', 'Pr']], n), passt: m === n ? sind : zeige, zeige });
+    return;
+  }
+  await frage(k, {
+    fragt: 'eule', satz: 'zehner.frage', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 11, max: 20 }), richtig: n },
+    wertung: wertung(k, ZEHNER, [['E1', 'Er']], n), passt: sind, zeige,
+  });
+}
+
+async function ersteOderZehner(k, lage) {
+  const p = zehnerHeute(k);
+  if (p && lage.pk.menge > 10 && lage.pk.menge < 20) return zehnerFrage(k, lage, p);
+  return ersteFrage(k, lage);
+}
+
+export const erste = teil('erste', [{ gespraech: ersteOderZehner }]);
 
 // Teil 5. Der Spieler verteilt. Wer sein erstes Stück bekommt, bedankt sich. Auf einen vollen Teller passt
 // nichts mehr: Das Stück rutscht zurück. Fertig ist er, wenn das Tablett leer ist oder mit Weiter, sobald

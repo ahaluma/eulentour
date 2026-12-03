@@ -1,7 +1,10 @@
 // Alle Sätze des Teichs, wörtlich nach docs/teich-verlauf.md. Der Name des Spielers steht nur in Fragen und
 // Bitten an ihn. Platzhalter: {name} der Spieler, {n} und {Z} Zahlen, {a} und {b} zwei Teilmengen,
 // {te} eine Ordnungszahl („dritte“).
+import ERSTE_KLASSE from '../erstklasse-saetze.js';
+
 export default {
+  ...ERSTE_KLASSE,
   // ---------- T1 Teil 1: Ankommen, die Enten kommen
   'ankommen.A1': ['Da ist der Teich. Die Enten sind weit draußen.'], 'ankommen.A2': ['Ich sehe sie. Dort draußen schwimmen sie.'],
   'ankommen.A3': ['Ich habe Brot dabei.'], 'ankommen.A4': ['Schaut, sie kommen schon.'],

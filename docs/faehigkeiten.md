@@ -113,6 +113,27 @@ Lernpfad nach Rittle-Johnson und Clements & Sarama: nachlegen, fortsetzen, ergä
 
 ---
 
+## E: Erste Klasse (für begabte Kinder)
+
+Stoff, der sonst in der ersten Klasse kommt, aber ohne Rechnung auf Papier: Kein Kind sieht „2+3=?“. Alles steckt als kleine Szene in einer Station. Diese Fähigkeiten tragen `klasse: 1`, gehören nicht zum Kern und schalten sich nur über ihre Vorstufen frei. Ein Kind, das den Kern noch lernt, sieht davon nichts. Achtung: E1 bis E13 sind Fähigkeiten. Verweise wie „(E20)“ meinen dagegen Entscheidungen aus docs/entscheidungen.md.
+
+### Teil 1: Zahlen bis zwanzig (gebaut)
+
+| Id | Fähigkeit | Vorstufen | Perspektiven | Wo |
+|---|---|---|---|---|
+| E1 | Zehner bündeln: ein voller Zehner und noch einige | Z21, Z13 | Er, Vo, Pr | H3 (voller Eierkarton), Picknick (zwei volle Reihen auf dem Tablett) |
+| E2 | Zehnerfreunde: Wie viele fehlen bis zehn? | Z15 (bis 10) | Er, Vo, Pr | H3 (leere Plätze im Karton), S3 (Felder bis zur Zehn) |
+| E3 | Zahlenreihe bis zwanzig: Nachfolger, Vorgänger, dazwischen | Z10, Z21 | Er, Vo, An | S3 (Kreidereihe 11 bis 20), T2 (Zahlensteine am Graben) |
+| E4 | Rückwärts und in Zweierschritten zählen | E3 | Ma, Pr | S3, T2 |
+| E5 | Verdoppeln und Halbieren | Z12, Z13 | Er, Vo, Pr | T1 (Enten auf zwei Seiten), S2 (Kugeln auf zwei Tellern) |
+| E6 | Gerade und ungerade: Bleibt eine allein? | Z12 | Er, Vo, Pr | T1 (Enten zu zweit), S2 (Kugeln zu zweit) |
+
+Die Szenen zählen zu den höchstens drei Fragen eines Besuchs (FRAGEN_MAX). Die Wörter bleiben dieselben wie im Kern: „zehn und drei sind dreizehn“, „gleich viele“, „bleibt eine allein“. Ein Gast, der sich irrt, trägt die Perspektive Prüfen.
+
+### Teil 2 und 3 (geplant)
+
+E7 Symmetrie, E8 Körper, E9 Wege und Karten; E10 Geld, E11 Uhr, E12 Strichliste, E13 sicher, möglich, unmöglich.
+
 ## Übersicht der Vorstufen (Kern)
 
 ```
@@ -172,4 +193,5 @@ Diese Wörter benutzt die Eule immer gleich (E5). Jedes Wort ist an die Fähigke
 
 - 21 Fähigkeiten in Zahl und Menge, davon 19 im Kern und 2 als Erweiterung. Mit den Zahlenräumen sind es im Kern rund 40 Lernschritte.
 - 7 Fähigkeiten in Mustern, 6 in Raum und Form, davon eine als Erweiterung, 5 in Größen und Messen.
+- 6 Fähigkeiten der ersten Klasse (E1 bis E6), außerhalb des Kerns.
 - Kernkonzepte, die nach E20 in mindestens zwei Orten vorkommen müssen: alle Fähigkeiten aus Zahl und Menge.

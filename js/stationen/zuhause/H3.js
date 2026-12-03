@@ -8,7 +8,9 @@ import { kuechenstelle } from '../../quer/kulissen/zuhause.js';
 import { inhalt } from '../../../inhalt/index.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
-import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, kommHerein, wasche, schluss, gleichzeitig, alleGehen } from './szene.js';
+import { rolle, wertung, behauptung } from '../erstklasse.js';
+import { dreiKarten } from '../picknick/gespraech.js';
+import { S, Z, z, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, kommHerein, wasche, schluss, gleichzeitig, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.H3;
 export const SKRIPT = { id: 'H3', ersetzt: [], lagen: {}, saetze: {} };
@@ -204,6 +206,90 @@ async function aufschlagen(k, lage) {
   await schautAuf(k);
 }
 
+// ---------- Erste Klasse (E1, E2): Während der Kuchen backt, schauen alle in die Eierkartons.
+
+// Ein Karton aus dem Kühlschrank mit n Eiern kommt auf den Platz des zweiten Kartons.
+async function kartonMit(k, n) {
+  const { b } = k, t = k.lage.t;
+  await b.fliegeZu('eule', 'an:kuehl');
+  const ding = await b.hole('eikarton', 'kuehl');
+  await b.schiebe(ding, 'karton:1', { ms: 900, bogen: 40 });
+  t.kartons[1] = { ding, eier: Array(10).fill(null) };
+  for (let j = 0; j < n; j += 1) t.kartons[1].eier[j] = await b.hole('ei', `k:1:${j}`);
+  await b.fliegeZu('eule', 'am:0');
+}
+// Die Eule zeigt auf die leeren Plätze eines Kartons und zählt sie.
+async function zaehleLeere(k, c) {
+  const leer = k.lage.t.kartons[c].eier.map((d, j) => (d ? null : j)).filter((j) => j != null);
+  for (const [i, j] of leer.entries()) { await k.b.zeigeTipp(`k:${c}:${j}`, 300); await sagt(k, 'eule', 'zahl', { Z: Z(i + 1) }); }
+}
+
+// E2: Wie viele Plätze sind im Karton noch leer? Erkennen und Prüfen am ersten Karton, Vorhersagen an einem
+// Karton aus dem Kühlschrank, den man erst danach sieht.
+async function zehnerfreunde(k, t, p) {
+  const vorher = p === 'Vo' && !t.kartons[1], r = vorher ? 3 + Math.floor(k.zufall() * 6) : imKarton(t).length, n = 10 - r, c = vorher ? 1 : 0;
+  if (r < 1 || n < 1) return;
+  const leer = async () => { await sagt(k, 'eule', 'b.leerSind', { A: Z(r), b: z(n) }); };
+  if (vorher) {
+    await sagt(k, 'eule', 'b.nochEinKarton', { a: z(r) });
+    await frage(k, { fragt: 'eule', satz: 'b.passenNoch', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 1, max: 9 }), richtig: n }, zaehlt: wertung(k, 'H3.zehn', 'Vo', n) });
+    await kartonMit(k, r);
+    await zaehleLeere(k, c);
+    return leer();
+  }
+  await alleSchauen(k, 'karton:0');
+  if (p === 'Pr') {
+    const m = behauptung(n, k.zufall, { min: 1, max: 9 });
+    await sagt(k, gastOder(k), 'b.leerMeint', { a: z(m) });
+    const zeig = async () => { await zaehleLeere(k, c); await leer(); };
+    await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: m === n }, zaehlt: wertung(k, 'H3.zehn', 'Pr', n), passt: m === n ? leer : zeig, zeige: zeig });
+    return;
+  }
+  await frage(k, { fragt: 'eule', satz: 'b.wieVieleLeer', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 1, max: 9 }), richtig: n }, zaehlt: wertung(k, 'H3.zehn', 'Er', n), passt: leer, zeige: async () => { await zaehleLeere(k, c); await leer(); } });
+}
+
+// E1: Ein voller Karton und Eier im anderen: Wie viele sind es? Zehn und noch ein paar, ohne alle zu zählen.
+async function zehner(k, t, p) {
+  const r = imKarton(t).length, n = 10 + r;
+  if (r < 1 || t.kartons[1]) return;
+  const sind = () => sagt(k, 'eule', 'b.zehnUnd', { a: z(r), b: z(n) });
+  const zaehleWeiter = async () => {
+    await b10(k);
+    for (const [i, d] of imKarton(t).entries()) { await k.b.zeigeTipp(d, 300); await sagt(k, 'eule', 'zahl', { Z: Z(11 + i) }); }
+    await sind();
+  };
+  await sagt(k, 'eule', 'b.vollerKarton');
+  if (p === 'Vo') {
+    await alleSchauen(k, 'karton:0');
+    await frage(k, { fragt: 'eule', satz: 'b.dannZusammen', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 11, max: 20 }), richtig: n }, zaehlt: wertung(k, 'H3.zehner', 'Vo', n) });
+    await kartonMit(k, 10);
+    return zaehleWeiter();
+  }
+  await kartonMit(k, 10);
+  await alleSchauen(k, 'karton:1');
+  if (p === 'Pr') {
+    const m = behauptung(n, k.zufall, { min: 11 });
+    await sagt(k, gastOder(k), 'b.dasSind', { a: z(m) });
+    await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: m === n }, zaehlt: wertung(k, 'H3.zehner', 'Pr', n), passt: m === n ? sind : zaehleWeiter, zeige: zaehleWeiter });
+    return;
+  }
+  await frage(k, { fragt: 'eule', satz: 'b.zusammenEier', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 11, max: 20 }), richtig: n }, zaehlt: wertung(k, 'H3.zehner', 'Er', n), passt: sind, zeige: zaehleWeiter });
+}
+// Der volle Karton: Die Eule zeigt darauf und sagt zehn.
+async function b10(k) {
+  await k.b.zeigeTipp('karton:1', 500);
+  await sagt(k, 'eule', 'zahl', { Z: Z(10) });
+}
+
+async function eierImKarton(k, t) {
+  const p1 = rolle(k, 'H3.zehner'), p2 = rolle(k, 'H3.zehn');
+  if (!p1 && !p2) return;
+  await sagt(k, 'eule', 'b.warten');
+  if (p2) await zehnerfreunde(k, t, p2);
+  if (p1 && rolle(k, 'H3.zehner')) await zehner(k, t, p1);
+  await schautAuf(k);
+}
+
 // ---------- Teil 4: In den Ofen und wieder heraus. Den Ofen fasst nur die Eule an.
 
 async function ofen(k, lage) {
@@ -217,6 +303,7 @@ async function ofen(k, lage) {
   await b.fliegeZu('eule', 'am:0');
   await sagt(k, 'eule', 'b.ofen1');
   await sagt(k, S, 'b.ofen2');
+  await eierImKarton(k, t);
   // Aufräumen: Rezept und Eier kommen weg, die Schüssel zum Waschbecken.
   await b.packe(t.rezept, 'an:schrank', { ms: 300 });
   for (const karton of t.kartons.filter(Boolean)) {
@@ -266,10 +353,12 @@ export default {
   anfang(lage, besuch) {
     lage.gaeste = lage.gaeste.slice(0, 1);
     const t = lage.t = neueLage(lage, besuch, FASSUNGEN), zufall = besuch.zufall, hat = (x) => t.kind.has(`H3.${x}`);
-    const zweiter = lage.zweiter ?? hat('zweiter'), eng = lage.knapp ?? ((hat('reichen') || hat('fehlen') || hat('neu')) && !zweiter);
+    // Die Szenen der ersten Klasse brauchen einen Karton mit einigen Eiern und den Platz für den zweiten.
+    const erste = hat('zehner') || hat('zehn');
+    const zweiter = lage.zweiter ?? (hat('zweiter') && !erste), eng = lage.knapp ?? ((hat('reichen') || hat('fehlen') || hat('neu')) && !zweiter && !erste);
     // Das Rezept braucht n Eier, im Karton liegen K.
     const n = eng ? 4 + Math.floor(zufall() * 3) : t.raum <= 5 ? 2 + Math.floor(zufall() * 3) : 3 + Math.floor(zufall() * 4);
-    const K = eng ? n - 1 - Math.floor(zufall() * Math.min(3, n - 2)) : Math.min(10, n + 1 + Math.floor(zufall() * 6));
+    const K = eng ? n - 1 - Math.floor(zufall() * Math.min(3, n - 2)) : erste ? Math.min(10, n + 3 + Math.floor(zufall() * 4)) : Math.min(10, n + 1 + Math.floor(zufall() * 6));
     const holen = t.kind.get('H3.holen')?.frage?.startsWith('Z20') ? 'ziffer' : 'holen', noch = t.kind.get('H3.noch');
     Object.assign(t, {
       n, K, knapp: eng, zweiter: zweiter && !eng, holen: lage.holen ?? holen, noch: lage.noch ?? (noch ? (noch.perspektive === 'Pr' ? 'pruefen' : 'noch') : null),

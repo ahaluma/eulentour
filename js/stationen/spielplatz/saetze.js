@@ -2,7 +2,10 @@
 // Bitten an ihn. Platzhalter: {name} der Spieler, {Z} und {Y} Zahlen am Satzanfang, {zahl} mitten im Satz, {te} eine Ordnungszahl („dritte“),
 // {ter} „dritter“, {Wer} eine Figur („Der Hase“). r.* gehört zur Rutsche, h.* zum Hüpfkästchen,
 // e.* zum Eiswagen, w.* zu Wippe und Sandkasten. {Sorte} ist eine Eissorte.
+import ERSTE_KLASSE from '../erstklasse-saetze.js';
+
 export default {
+  ...ERSTE_KLASSE,
   'zahl': ['{Z}.'], 'stimmt': ['{name}, stimmt das?'],
 
   // ---------- S1 Rutsche, Teil 1: Ankommen
@@ -43,7 +46,8 @@ export default {
   'h.waren': ['Das waren {zahl} Felder.'], 'h.waren1': ['Das war ein Feld.'], 'h.nochmal': ['Ich hüpfe noch einmal.'],
   'h.werWeiter': ['{name}, wer ist weiter?'], 'h.duWeiter': ['Du bist weiter.'], 'h.ichWeiter': ['Ich bin weiter.'], 'h.gastWeiter': ['{Wer} ist weiter.'],
   'h.nichtWeit': ['Bis zur Zehn ist es nicht mehr weit.'], 'h.fehlen': ['{name}, wie viele Felder fehlen noch?'],
-  'h.fehlt': ['Es fehlen noch {zahl} Felder.'], 'h.fehlt1': ['Es fehlt noch ein Feld.'], 'h.zaehle': ['Ich zähle die Felder.'],
+  'h.fehlt': ['Es fehlen noch {zahl} Felder.'], 'h.mirFehlen': ['Bis zur Zehn fehlen mir noch {zahl} Felder.'], 'h.mirFehlt1': ['Bis zur Zehn fehlt mir noch ein Feld.'],
+  'h.bisZehn': ['{name}, wie viele Felder fehlen dir bis zur Zehn?'], 'h.fehlt1': ['Es fehlt noch ein Feld.'], 'h.zaehle': ['Ich zähle die Felder.'],
   'h.wind': ['Der Wind bringt Laub.'], 'h.laub': ['Das Laub liegt auf einer Zahl.'], 'h.unter': ['{name}, welche Zahl liegt unter dem Blatt?'], 'h.unterIst': ['Unter dem Blatt steht die {Z}.'],
   'h.spring': ['{name}, springst du auf die {Z}?'], 'h.hier': ['Hier steht die {Z}.'],
 
