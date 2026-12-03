@@ -230,10 +230,15 @@ async function aufraeumen(k, lage_) {
 
 // ---------- Teil 4: Verstecken spielen. Nur mit Gast.
 
+// Wie oft gesucht wird, bis jemand gefunden ist: zwei bis vier Mal, meist drei Mal.
+export const versuche = (zufall) => { const r = zufall(); return r < 0.25 ? 2 : r < 0.75 ? 3 : 4; };
+
 async function verstecken(k, lage_) {
   const { b } = k, t = lage_.t, G = t.gast;
   if (!G) return;
   const v = t.versteck, wo = VERSTECKE[v].wo, plaetze = VERSTECKE.map((_, i) => ({ ort: `versteck:${i}`, wert: i }));
+  // Die leeren Verstecke in zufälliger Reihenfolge: Dort schaut der Suchende zuerst nach.
+  const leer = (i) => mische(VERSTECKE.map((_, j) => j).filter((j) => j !== i), k.zufall);
   await sagt(k, G, 'v.spielen');
   await sagt(k, 'eule', 'v.zaehlen');
   for (const w of ['eule', S]) await b.dreheUm(w, true);
@@ -241,37 +246,68 @@ async function verstecken(k, lage_) {
   for (let i = 1; i <= 3; i += 1) await sagt(k, 'eule', 'zahl', { Z: ['Eins', 'Zwei', 'Drei'][i - 1] });
   await laeuft;
   for (const w of ['eule', S]) await b.dreheUm(w, false);
-  // Niemand findet sofort: Erst schaut die Eule an einer anderen Stelle nach.
-  const anders = (i) => aus(VERSTECKE.map((_, j) => j).filter((j) => j !== i), k.zufall);
+  // Niemand findet sofort: Die Eule fliegt erst zu leeren Verstecken. Insgesamt wird zwei- bis viermal
+  // nachgeschaut, beim letzten Mal ist der Gast da. Beim Raten kann die Vermutung der Eule eines der leeren sein.
+  const n = lage_.versuche ?? versuche(k.zufall), falsch = leer(v).slice(0, n - 1);
+  const meint = t.suchen === 'raet' && k.zufall() >= 0.5 ? falsch.pop() : v;
   await sagt(k, 'eule', 'v.woIst');
-  await b.fliegeZu('eule', `bei:${anders(v)}`);
-  await sagt(k, 'eule', 'v.niemand');
-  await b.fliegeZu('eule', 'steh:0');
+  for (const i of falsch) {
+    await b.fliegeZu('eule', `bei:${i}`);
+    await sagt(k, 'eule', 'v.niemand');
+  }
+  if (falsch.length) await b.fliegeZu('eule', 'steh:0');
   // Der Gast kommt heraus und sagt, wo er war.
   const heraus = async (satz) => { await b.geheZu(G, 'steh:2'); await sagt(k, G, satz); await sagt(k, G, 'v.ichWar', { wo }); };
+  // Der Spieler hat auf ein Versteck gezeigt: Seine Figur läuft hin. Ist dort niemand, zeigt das Spiel das richtige.
+  const hin = async (wahl) => { if (Number.isInteger(wahl)) await b.geheZu(S, `bei:${wahl}`); };
+  const zurueck = () => b.geheZu(S, 'steh:1');
+  const gefunden = async (wahl) => { await hin(wahl); await heraus('v.gefunden'); await zurueck(); };
+  const daneben = async (wahl) => {
+    await hin(wahl);
+    if (Number.isInteger(wahl)) await sagt(k, S, 'v.niemand');
+    await b.zeigeTipp(`versteck:${v}`, 600);
+    await heraus('v.hier');
+    if (Number.isInteger(wahl)) await zurueck();
+  };
   const zaehlt = (schritt, q) => (t.suchen === 'ohne' ? null : wertung(k, schritt, [['R1', q], ['R2', q]], 0));
   if (t.suchen === 'suchen') {
-    await frage(k, { fragt: 'eule', satz: 'v.wo', antwort: { art: 'tippen', ziele: plaetze, richtig: v, sagt: 'v.ichDort' }, zaehlt: zaehlt('H2.wo', 'Er'), passt: () => heraus('v.gefunden'), zeige: async () => { await b.zeigeTipp(`versteck:${v}`, 600); await heraus('v.hier'); } });
+    await frage(k, { fragt: 'eule', satz: 'v.wo', antwort: { art: 'tippen', ziele: plaetze, richtig: v, sagt: 'v.ichDort' }, zaehlt: zaehlt('H2.wo', 'Er'), passt: gefunden, zeige: daneben });
   } else if (t.suchen === 'raet') {
-    const meint = k.zufall() < 0.5 ? v : anders(v);
     await sagt(k, 'eule', 'v.glaube', { wo: VERSTECKE[meint].wo });
-    await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: meint === v }, zaehlt: zaehlt('H2.stimmt', 'Pr'), passt: async () => { await b.zeigeTipp(`versteck:${meint}`, 600); await heraus('v.hier'); } });
+    await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: meint === v }, zaehlt: zaehlt('H2.stimmt', 'Pr'), passt: async () => {
+      // Die Eule schaut dort nach, wo sie es vermutet hat. War es falsch, fliegt sie zum richtigen Versteck.
+      await b.fliegeZu('eule', `bei:${meint}`);
+      if (meint !== v) {
+        await sagt(k, 'eule', 'v.niemand');
+        await b.fliegeZu('eule', `bei:${v}`);
+      }
+      await heraus('v.hier');
+      await b.fliegeZu('eule', 'steh:0');
+    } });
   } else {
     await sagt(k, 'eule', 'v.sehe', { wo });
-    if (t.suchen === 'hinweis') await frage(k, { fragt: 'eule', satz: 'v.nachsehen', antwort: { art: 'tippen', ziele: plaetze, richtig: v, sagt: 'v.ichDort' }, zaehlt: zaehlt('H2.gesehen', 'An'), passt: () => heraus('v.gefunden'), zeige: async () => { await b.zeigeTipp(`versteck:${v}`, 600); await heraus('v.hier'); } });
-    else await heraus('v.gefunden');
+    if (t.suchen === 'hinweis') await frage(k, { fragt: 'eule', satz: 'v.nachsehen', antwort: { art: 'tippen', ziele: plaetze, richtig: v, sagt: 'v.ichDort' }, zaehlt: zaehlt('H2.gesehen', 'An'), passt: gefunden, zeige: daneben });
+    else {
+      await b.fliegeZu('eule', `bei:${v}`);
+      await heraus('v.gefunden');
+      await b.fliegeZu('eule', 'steh:0');
+    }
   }
-  // Jetzt versteckt sich der Spieler, wo er mag. Das ist frei und wird nicht gewertet.
+  // Jetzt versteckt sich der Spieler, wo er mag. Das ist frei und wird nicht gewertet. Wer sich versteckt,
+  // verrät nichts: Die Figur des Spielers sagt dabei nichts.
   await b.schaue('eule', S);
   await sagt(k, 'eule', 'v.du');
-  const wahl = await hoere(k, { art: 'tippen', ziele: plaetze, sagt: 'v.ichHier' });
+  const wahl = await hoere(k, { art: 'tippen', ziele: plaetze });
   await b.raeumeAntworten();
   if (Number.isInteger(wahl)) {
     k.tag.ohneAntwort = 0;
     await b.geheZu(S, `in:${wahl}`);
+    // Der Gast sucht. Er läuft erst zu leeren Verstecken und findet den Spieler beim zweiten bis vierten Mal.
     await sagt(k, G, 'v.suche');
-    await b.geheZu(G, `bei:${anders(wahl)}`);
-    await sagt(k, G, 'v.nichtHier');
+    for (const i of leer(wahl).slice(0, versuche(k.zufall) - 1)) {
+      await b.geheZu(G, `bei:${i}`);
+      await sagt(k, G, 'v.nichtHier');
+    }
     await b.geheZu(G, `bei:${wahl}`);
     await sagt(k, G, 'v.duWarst', { wo: VERSTECKE[wahl].wo });
     await b.geheZu(S, 'steh:1');
