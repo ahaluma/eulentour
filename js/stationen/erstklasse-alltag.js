@@ -1,7 +1,7 @@
 // Der Stoff der ersten Klasse, Teil Alltag (docs/faehigkeiten.md, Abschnitt E): Geld (E10), Uhr (E11),
 // Strichliste (E12) und sicher, möglich, unmöglich (E13). Wie in erstklasse.js spielt eine Station eine Szene
 // nur, wenn die Auswahl der Welt dem Spieler den Schritt heute gibt. Diese Datei fasst kein DOM an.
-import { Z, sagt, alleSchauen, schautAuf, frage, gastOder } from './teich/szene.js';
+import { Z, sagt, nickt, alleSchauen, schautAuf, frage, gastOder } from './teich/szene.js';
 import { dreiKarten } from './picknick/gespraech.js';
 import { rolle, wertung, behauptung } from './erstklasse.js';
 import { ziehe } from './erstklasse-raum.js';
@@ -56,8 +56,8 @@ const GELD = {
     await alleSchauen(k, dinge[0]);
     const sind = () => sagt(k, 'eule', 'ek.geld.sind', { a: zw(n) });
     await frage(k, {
-      fragt: 'eule', satz: 'ek.geld.wieviel', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 1, max: 12 }), richtig: n, zaehlen: dinge },
-      zaehlt: wertung(k, g.e10, 'Er', n), passt: sind, zeige: async () => { await zaehleGeld(k, dinge, werte); await sind(); },
+      fragt: 'eule', satz: 'ek.geld.wieviel', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 1, max: 12 }), richtig: n, zaehlen: dinge, sagt: (x) => (x === 1 ? ['antwort.zahl'] : ['ek.geld.sind', { a: zw(x) }]) },
+      zaehlt: wertung(k, g.e10, 'Er', n), passt: () => nickt(k), zeige: async () => { await zaehleGeld(k, dinge, werte); await sind(); },
     });
     await weg(k, dinge, g.kasse ?? g.ort);
   },
@@ -100,7 +100,7 @@ export async function uhr(k, u) {
   await alleSchauen(k, ding);
   const ist = (x) => sagt(k, 'eule', 'ek.uhr.ist', { A: Z(x) });
   if (p === 'Er') {
-    await frage(k, { fragt: 'eule', satz: 'ek.uhr.wieviel', antwort: { art: 'karten', karten: dreiKarten(h, k.zufall, { min: 2, max: 12 }), richtig: h }, zaehlt: wertung(k, u.e11, 'Er', h), passt: () => ist(h), zeige: async () => { await k.b.zeigeTipp(ding, 600); await ist(h); } });
+    await frage(k, { fragt: 'eule', satz: 'ek.uhr.wieviel', antwort: { art: 'karten', karten: dreiKarten(h, k.zufall, { min: 2, max: 12 }), richtig: h, sagt: (x) => ['ek.uhr.ist', { A: Z(x) }] }, zaehlt: wertung(k, u.e11, 'Er', h), passt: () => nickt(k), zeige: async () => { await k.b.zeigeTipp(ding, 600); await ist(h); } });
   } else if (p === 'Vo') {
     await ist(h);
     await sagt(k, 'eule', u.dauer, { b: STUNDEN[d] });
@@ -136,7 +136,7 @@ export async function striche(k, s) {
   const lies = async (x) => { await k.b.zeigeTipp(tafel, 400); for (const y of liesStriche(x)) await sagt(k, 'eule', 'ek.zahl', { Z: Z(y) }); };
   const sind = (x) => sagt(k, 'eule', 'ek.striche.sind', { a: zw(x) });
   if (p === 'Er') {
-    await frage(k, { fragt: 'eule', satz: 'ek.striche.wieviel', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 4, max: 20 }), richtig: n }, zaehlt: wertung(k, s.e12, 'Er', n), passt: () => sind(n), zeige: async () => { await lies(n); await sind(n); } });
+    await frage(k, { fragt: 'eule', satz: 'ek.striche.wieviel', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 4, max: 20 }), richtig: n, sagt: (x) => ['ek.striche.sind', { a: zw(x) }] }, zaehlt: wertung(k, s.e12, 'Er', n), passt: () => nickt(k), zeige: async () => { await lies(n); await sind(n); } });
   } else if (p === 'Vo') {
     const d = 2 + Math.floor(k.zufall() * 2);
     await sind(n);

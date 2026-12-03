@@ -23,7 +23,7 @@ Dieses Dokument beschreibt den ganzen Besuch mit allen gesprochenen Sätzen. Es 
 | A3 | Die erste Mathefrage fragt nach der Menge auf dem **Tablett**, bevor verteilt wird | Sonst müsste vorher schon etwas auf einem Teller liegen |
 | A4 | Auch die Eule hat einen Teller und isst mit | Sonst teilen nur Spieler und Gast |
 | A5 | In die Becher schenkt die Eule Saft ein, ohne Mathe | Sonst haben die Becher keine Aufgabe |
-| A6 | Zahlen beantwortet der Spieler mit Zahlenkarten (drei Karten zur Wahl), Ja oder Nein mit den Daumen, „wer“ durch Antippen eines Tellers |  |
+| A6 | Zahlen beantwortet der Spieler mit Zahlenkarten (drei Karten zur Wahl), Ja oder Nein mit den Daumen, „wer“ durch Antippen eines Tellers. Was das Kind antippt, sagt seine Figur laut („Vierzehn.“, „Nein.“, „Ich habe mehr.“). Wer gefragt hat, wiederholt die Antwort nicht |  |
 
 ### Die Dinge
 
@@ -183,8 +183,8 @@ Das Kind kann jedes Stück antippen. Es leuchtet kurz auf, damit man beim Zähle
 
 | Was das Kind tut | Was folgt |
 | --- | --- |
-| Es wählt die passende Zahl | E: „Vierzehn. Das reicht für uns alle.“ oder G: „Vierzehn! So viele.“ |
-| Es wählt eine andere Zahl | E: „Ich zähle mit.“ Sie tippt jedes Stück an und zählt laut. „Vierzehn sind es.“ |
+| Es wählt die passende Zahl | S: „Vierzehn.“ Dann E: „Das reicht für uns alle.“ oder G: „So viele!“ |
+| Es wählt eine andere Zahl | S sagt die gewählte Zahl. E: „Ich zähle mit.“ Sie tippt jedes Stück an und zählt laut. „Vierzehn sind es.“ |
 | Es tut nichts | E: „Ich zähle mal.“ Sie zählt laut. „Vierzehn sind es.“ |
 
 Nach den beiden unteren Zeilen merkt sich das Spiel für diesen Besuch: **nur kleine Mengen fragen.** Dann geht es in Teil 6 nur um den Rest auf dem Tablett und um die Menge auf einem Teller, solange dort höchstens fünf liegen. Weiß das Spiel schon aus früheren Besuchen, dass der Spieler noch nicht bis zehn zählt, stellt die Eule die Frage an die Gruppe und zählt selbst laut vor. Die erste Frage an den Spieler kommt dann in Teil 6 mit einer kleinen Menge.
@@ -233,7 +233,7 @@ Welche Gespräche passen, hängt davon ab, was das Kind in Teil 5 getan hat:
 | D | S | „Hase, wie viele hast du?“ | Der Gast antwortet: „Ich habe vier.“ |
 | E | E | „Wie viele habe ich bekommen?“ (an die Gruppe) | Zahlenkarte, sonst antwortet der Gast |
 
-Passend: Der Gefragte oder der Besitzer des Tellers bestätigt, was man sieht. „Vier. Zwei oben, zwei unten.“ Unpassend: „Ich zähle nach.“ Die Figur tippt jedes Stück auf dem Teller an und zählt laut.
+Nach der Wahl sagt die Figur des Spielers die Zahl im Satz: A „Ich habe vier.“, B „Auf meinem Teller liegen vier.“, C und E „Du hast vier.“ Passend: Der Gefragte oder der Besitzer des Tellers bestätigt, was man sieht, ohne die Zahl zu wiederholen. „Zwei oben, zwei unten.“ Liegen sie in einer Reihe, nickt er nur. Unpassend: „Ich zähle nach.“ Die Figur tippt jedes Stück auf dem Teller an und zählt laut.
 
 #### 6b Wie viele liegen noch auf dem Tablett?
 
@@ -256,7 +256,7 @@ Nur wenn noch etwas darauf liegt.
 | D | G | „Ich glaube, ich habe am wenigsten.“ Darauf E: „[Spielername], stimmt das?“ | Daumen |
 | E | S | „Wer hat mehr, Hase oder die Eule?“ | Der Gast antwortet |
 
-Nach der Antwort legen die beiden ihre Teller nebeneinander, und man sieht es Platz für Platz. „Du hast sechs, ich habe vier. Du hast zwei mehr.“
+Tippt das Kind einen Teller an, sagt seine Figur, wen es meint: „Ich habe mehr.“, „Hase hat mehr.“, „Ich habe die meisten.“, „Hase hat die meisten.“ oder „Die Eule hat die meisten.“ Nach der Antwort legen die beiden ihre Teller nebeneinander, und man sieht es Platz für Platz. „Du hast sechs, ich habe vier. Du hast zwei mehr.“
 
 #### 6d Ausgleichen
 
@@ -273,7 +273,7 @@ Danach folgt oft eine Frage zur neuen Lage, an den Spieler oder die Gruppe:
 
 - „[Spielername], wie viele hast du jetzt?“
 - „Haben wir jetzt gleich viele?“
-- Vor der Handlung, als Vorhersage: „Wenn ich dir einen gebe, wie viele hast du dann?“
+- Vor der Handlung, als Vorhersage: „Wenn ich dir einen gebe, wie viele hast du dann?“ Die Figur des Spielers sagt die gewählte Zahl: „Dann habe ich fünf.“ Auf „Wie viele hast du jetzt?“ sagt sie „Ich habe fünf.“
 
 Tut das Kind auf eine Bitte nichts, nimmt sich der Gast das Stück selbst vom Tablett: „Ich nehme mir einen.“ Niemand nimmt ungefragt etwas vom Teller eines anderen.
 
@@ -400,20 +400,20 @@ So könnte ein Besuch von Anfang bis Ende klingen. Der Gast ist der Hase, es gib
 | 11 | Mia | hält den Becher hin | „Ich auch, bitte.“ |
 | 12 | Eule | legt das Tablett hin, legt vierzehn Kekse darauf | „Ich habe heute Kekse dabei.“ |
 | 13 | Mia |  | „Schön, ich liebe Kekse.“ |
-| **14** | Eule | schaut Mia an | **„Mia, wie viele Kekse sind das?“** Das Kind wählt die Karte 14 |
-| 15 | Eule | nickt | „Vierzehn. Das reicht für uns alle.“ |
+| **14** | Eule | schaut Mia an | **„Mia, wie viele Kekse sind das?“** Das Kind wählt die Karte 14. Mia: „Vierzehn.“ |
+| 15 | Eule | nickt | „Das reicht für uns alle.“ |
 | 16 | Hase |  | „Ich liebe Kekse.“ |
 | 17 | Eule |  | „Mia, verteilen musst du.“ |
 | 18 | Mia |  | „Das mache ich gerne.“ |
 | 19 | Kind | verteilt: Mia sechs, Hase drei, Eule drei, zwei bleiben auf dem Tablett | Hase beim ersten Keks: „Danke.“ |
 | 20 | Hase | schaut auf Mias Teller, dann auf seinen | „Du hast aber viele.“ |
-| **21** | Eule |  | **„Mia, wer hat mehr, du oder Hase?“** Das Kind tippt auf Mias Teller |
+| **21** | Eule |  | **„Mia, wer hat mehr, du oder Hase?“** Das Kind tippt auf Mias Teller. Mia: „Ich habe mehr.“ |
 | 22 | Hase | schiebt seinen Teller neben Mias | „Du hast sechs, ich habe drei.“ |
 | 23 | Hase |  | „Du hast viel mehr. Mia, gibst du mir noch einen?“ |
 | 24 | Kind | zieht einen Keks vom Tablett zum Hasen | Hase: „Danke. Jetzt habe ich vier.“ |
 | 25 | Eule | schiebt ihre drei Kekse weit auseinander | „Mein Teller sieht jetzt voll aus. Habe ich jetzt mehr?“ |
 | 26 | Hase | wartet, schaut auf den Teller der Eule | „Ja, jetzt hast du mehr.“ |
-| **27** | Eule |  | **„Mia, stimmt das?“** Das Kind tippt den Daumen nach unten |
+| **27** | Eule |  | **„Mia, stimmt das?“** Das Kind tippt den Daumen nach unten. Mia: „Nein.“ |
 | 28 | Hase | tippt die Kekse der Eule an | „Eins, zwei, drei. Immer noch drei.“ |
 | 29 | Mia |  | „Auf dem Tablett liegt noch einer.“ |
 | 30 | Eule |  | „Den nehme ich. Dann habe ich auch vier.“ |
