@@ -11,7 +11,7 @@ import { besetze, WAHL } from '../js/besetzung.js';
 import saetze from '../js/stationen/spielplatz/saetze.js';
 import { EREIGNISSE } from '../js/stationen/spielplatz/S1.js';
 import { FRAGEN, ENDE, wuerfe } from '../js/stationen/spielplatz/S3.js';
-import { WARTEN, BESTELLEN, verkaeufer } from '../js/stationen/spielplatz/S2.js';
+import { WARTEN, BESTELLEN, MEHR, verkaeufer } from '../js/stationen/spielplatz/S2.js';
 import { BAUTEN, SCHUETTEN, grossGenug } from '../js/stationen/spielplatz/S4.js';
 import { schwerer, GROESSE } from '../js/besetzung.js';
 import { zurueck } from '../js/stationen/bach/W1.js';
@@ -306,6 +306,36 @@ test('S2 läuft mit jeder Frage durch; am Ende ist alles Eis gegessen und der Wa
   assert.equal(verkaeufer('igel'), 'fuchs');
   assert.equal(verkaeufer(null), 'igel');
   besetze('dino');
+});
+
+test('S2 Unterschied: Der Spieler hat mehr Kugeln; gefragt wird, wie viele mehr; beim Machen haben am Ende beide gleich viele', async () => {
+  const wort = ['eine', 'zwei', 'drei'];
+  for (const mehrWie of MEHR) for (let saat = 1; saat <= 12; saat += 1) {
+    const gast = saat % 4 ? ['baer', 'igel', 'maus', 'katze'][saat % 4] : null;
+    const zieht = (m, a, l) => (m === 'ziehe' ? (saat % 3 === 0 && l.t.kugeln.every((x) => x === l.t.kugeln[0]) ? null : { ding: a[0][0], ziel: a[1][0], ort: null }) : zufaellig(saat)(m, a, l));
+    const x = await besuch('S2', { saat, kind: ['mehr'], gast, antwort: saat % 5 === 1 ? stumm : zieht, lage: { warten: 'ohne', mehrWie } });
+    const hier = `${mehrWie} ${saat}`, t = x.t, txt = x.txt, wie = t.mehrWie;
+    assert.equal(x.r.ende, 'fertig', hier);
+    assert.equal(t.bestellen, 'mehr', hier);
+    assert.equal(wie, mehrWie === 'pruefen' && !gast ? 'erkennen' : mehrWie, hier);
+    // Der Spieler bekommt mehr als der andere: Das sagt der Verkäufer, und das zeigen die Waffeln.
+    const m = /^Du bekommst (\p{L}+) Kugeln\.$/u.exec(txt.find((s) => s.startsWith('Du bekommst'))), a = wort.indexOf(m[1]) + 1;
+    const nur = txt.find((s) => s.startsWith('Ich möchte nur')), c = nur === 'Ich möchte nur eine Kugel.' ? 1 : 2;
+    assert.ok(a > c && a <= 3, hier);
+    const als = gast ? 'unser Gast' : 'ich';
+    if (wie === 'erkennen') assert.ok(txt.includes(`Mia, wie viele Kugeln hast du mehr als ${als}?`), hier);
+    if (wie === 'vorhersagen') assert.ok(txt.includes(`Mia, wie viele Kugeln bekommst du mehr als ${als}?`), hier);
+    if (wie === 'pruefen') assert.ok(txt.includes('Mia, stimmt das?'), hier);
+    if (wie === 'machen') assert.ok(txt.includes('Mia, legst du Kugeln auf diese Waffel?') && txt.includes('Jetzt sind es gleich viele.'), hier);
+    else assert.ok(txt.includes(a - c === 1 ? 'Du hast eine Kugel mehr.' : 'Du hast zwei Kugeln mehr.'), hier);
+    // Die Frage auf der Bank, wer mehr hat, entfällt dann.
+    assert.ok(!txt.includes('Mia, wer hat mehr Kugeln?'), hier);
+    assert.equal(x.b.dinge.filter((d) => ['eis', 'kugel'].includes(d.art) && !t.kinder.includes(d.traeger)).length, 0, hier);
+    for (const s of txt.filter((y) => y.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
+  }
+  // Die geplante Frage bestimmt die Fassung.
+  const x = await besuch('S2', { saat: 2, kind: ['mehr'], frage: { mehr: 'Z19·Vo' }, gast: 'igel' });
+  assert.equal(x.t.mehrWie, 'vorhersagen');
 });
 
 test('S2: Wer jedem zwei Kugeln gibt, verteilt gerecht; sonst verteilt der Verkäufer reihum', async () => {

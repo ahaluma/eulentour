@@ -321,8 +321,8 @@ export default {
       raeume: [3, 5], gaeste: [0, 4],
       anlass: ['Alle wollen ein Eis. Am Stand gibt es Nummernzettel.', 'Es ist so heiß. Wir holen uns ein Eis.'],
       reihenfolgen: [
-        ['S2.zettel', 'S2.wievielte', 'S2.waffel', 'S2.kugeln', 'S2.stapel'],
-        ['S2.wievielte', 'S2.zettel', 'S2.stapel', 'S2.waffel', 'S2.kugeln'],
+        ['S2.zettel', 'S2.wievielte', 'S2.waffel', 'S2.kugeln', 'S2.stapel', 'S2.mehr'],
+        ['S2.wievielte', 'S2.zettel', 'S2.mehr', 'S2.stapel', 'S2.waffel', 'S2.kugeln'],
       ],
       eltern: {
         satz: 'Nummern lesen und gerecht verteilen: Beim Eisholen steckt viel Mathematik.',
@@ -333,6 +333,7 @@ export default {
         { id: 'S2.wievielte', was: 'Der Wievielte bin ich in der Schlange?', fragen: ['Z11·An'], baustein: 'reihe' },
         { id: 'S2.waffel', was: 'Jeder bekommt eine Waffel.', fragen: ['Z5·An'], baustein: 'verteilen' },
         { id: 'S2.kugeln', was: 'Die Kugeln werden gerecht verteilt.', fragen: ['Z12·Ma', 'Z12·Vo'], baustein: 'verteilen' },
+        { id: 'S2.mehr', was: 'Du hast drei Kugeln, der Gast eine. Wie viele hast du mehr?', fragen: ['Z19·Ma', 'Z19·Er', 'Z19·Vo', 'Z19·Pr'], baustein: 'nebeneinander' },
         { id: 'S2.stapel', was: 'Die Verkäuferin stapelt die Kugeln im Muster.', fragen: ['M3·Er', 'M3·Vo'], baustein: 'reihe' },
       ],
       offen: [{ id: 'S2.sorte', satz: 'Welche Sorte möchtest du?' }],
@@ -455,6 +456,7 @@ export default {
         { id: 'W1.punkte', was: 'Die Steine haben Punkte oder Ziffern.', fragen: ['Z13·Er', 'Z20·Pr'], baustein: 'reihe', teil: 'gelaender', stufe: [3] },
         { id: 'W1.wackelt', was: 'Ein Stein wackelt. Es ist der dritte.', fragen: ['Z11·Er'], baustein: 'reihe', teil: 'gelaender' },
         { id: 'W1.messen', was: 'Wie viele Bretter lang ist die Lücke?', fragen: ['G5·Ma', 'G5·Er', 'G5·Vo', 'G5·Pr'], baustein: 'nebeneinander', teil: 'boden' },
+        { id: 'W1.weiter', was: 'Vier Bretter liegen schon. Die anderen kommen dazu, und die Eule zählt weiter.', fragen: ['Z18·Ma', 'Z18·Vo'], baustein: 'bahn', teil: 'boden' },
         { id: 'W1.brett', was: 'Reicht das Brett über die Lücke?', fragen: ['G1·Vo'], baustein: 'nebeneinander', teil: 'boden' },
         { id: 'W1.bretter', was: 'Auf der fertigen Brücke: Ich bin auf dem vierten Brett, du auf dem siebten.', fragen: ['Z10·Er', 'Z10·An'], baustein: 'bahn', teil: 'boden' },
         { id: 'W1.lang', was: 'Die lange Brücke hat viele Bretter. Die Eule zählt sie.', fragen: ['Z21·Pr'], baustein: 'bahn', teil: 'boden', raeume: [20] },
@@ -470,8 +472,8 @@ export default {
       raeume: [3, 5], gaeste: [1, 4],
       anlass: ['Es gibt Mittagessen. {Gaeste} essen mit.', 'Heute gibt es Kuchen. {Gast} kommt zu Besuch.'],
       reihenfolgen: [
-        ['H1.teller', 'H1.stuehle', 'H1.klingel', 'H1.sitzt', 'H1.kuchen', 'H1.loeffel', 'H1.servietten'],
-        ['H1.stuehle', 'H1.sitzt', 'H1.teller', 'H1.loeffel', 'H1.servietten', 'H1.klingel', 'H1.kuchen'],
+        ['H1.teller', 'H1.stuehle', 'H1.klingel', 'H1.sitzt', 'H1.kuchen', 'H1.loeffel', 'H1.servietten', 'H1.saft'],
+        ['H1.stuehle', 'H1.sitzt', 'H1.teller', 'H1.saft', 'H1.loeffel', 'H1.servietten', 'H1.klingel', 'H1.kuchen'],
       ],
       eltern: {
         satz: 'Beim Tischdecken zu Hause übt Ihr Kind dasselbe wie beim Picknick, nur in einem anderen Gewand.',
@@ -485,6 +487,7 @@ export default {
         { id: 'H1.kuchen', was: 'Der Kuchen wird gerecht geteilt.', fragen: ['Z12·Ma', 'Z12·Vo'], baustein: 'verteilen' },
         { id: 'H1.loeffel', was: 'Der Löffel liegt rechts neben dem Teller.', fragen: ['R3·Ma', 'R3·Er', 'R3·Pr'], baustein: 'verteilen' },
         { id: 'H1.servietten', was: 'Runde Teller, eckige Servietten.', fragen: ['R4·An'], baustein: 'verteilen' },
+        { id: 'H1.saft', was: 'Saft zum Essen: In welchem Glas ist mehr? Und nach dem Umschütten?', fragen: ['G4·Er', 'G4·Vo', 'G4·Pr'], baustein: 'nebeneinander' },
         { id: 'H1.fehlen', was: 'Einer hat keinen Stuhl. Wie viele fehlen?', fragen: ['Z19·An'], baustein: 'verteilen', nurFolge: true },
       ],
       offen: [{ id: 'H1.nachbarn', satz: 'Wer sitzt neben wem?' }],
@@ -495,8 +498,8 @@ export default {
       gaeste: [0, 4],
       anlass: ['Gleich kommt Besuch. Der Boden muss frei sein.', 'Im Kinderzimmer liegt alles herum. Wir räumen zusammen auf.'],
       reihenfolgen: [
-        ['H2.kisten', 'H2.box', 'H2.buecher', 'H2.lage'],
-        ['H2.lage', 'H2.buecher', 'H2.kisten', 'H2.box'],
+        ['H2.kisten', 'H2.box', 'H2.buecher', 'H2.lage', 'H2.wo', 'H2.gesehen', 'H2.stimmt'],
+        ['H2.lage', 'H2.buecher', 'H2.kisten', 'H2.box', 'H2.gesehen', 'H2.stimmt', 'H2.wo'],
       ],
       eltern: {
         satz: 'Aufräumen ist Sortieren: Was gehört zusammen?',
@@ -507,6 +510,10 @@ export default {
         { id: 'H2.box', was: 'Klötze in die Formsortierbox, manche nur gedreht.', fragen: ['R4·Er', 'R6·Ma', 'R6·Er'], baustein: 'reihe' },
         { id: 'H2.buecher', was: 'Die Bücher kommen der Größe nach ins Regal.', fragen: ['G2·Ma', 'G2·An'], baustein: 'nebeneinander' },
         { id: 'H2.lage', was: 'Der Ball unter das Bett, der Teddy zwischen die Kissen.', fragen: ['R1·Ma', 'R2·Ma'], baustein: 'verteilen' },
+        // Verstecken: Der Gast versteckt sich. Die drei Fragen kamen aus „Krümel versteckt sich“ (U1).
+        { id: 'H2.wo', was: 'Der Gast hat sich versteckt. Zeig, wo er ist.', fragen: ['R1·Er', 'R2·Er'], baustein: 'verteilen' },
+        { id: 'H2.gesehen', was: 'Die Eule sagt, wo sie etwas sieht. Wo schauen wir nach?', fragen: ['R1·An', 'R2·An'], baustein: 'verteilen' },
+        { id: 'H2.stimmt', was: 'Er ist hinter dem Vorhang, meint die Eule.', fragen: ['R1·Pr', 'R2·Pr'], baustein: 'verteilen' },
       ],
       offen: [{ id: 'H2.zuerst', satz: 'Was räumen wir zuerst auf?' }],
       ende: 'spielen',
@@ -516,8 +523,8 @@ export default {
       raeume: [10], gaeste: [0, 4],
       anlass: ['Wir backen einen Kuchen. Das Rezept zeigt, wie viele Eier es braucht.', 'Heute wird gebacken. Der Eierkarton steht schon bereit.'],
       reihenfolgen: [
-        ['H3.holen', 'H3.noch', 'H3.schuessel', 'H3.reichen', 'H3.neu', 'H3.zweiter'],
-        ['H3.noch', 'H3.reichen', 'H3.holen', 'H3.schuessel', 'H3.neu', 'H3.zweiter'],
+        ['H3.holen', 'H3.noch', 'H3.schuessel', 'H3.reichen', 'H3.neu', 'H3.zweiter', 'H3.zerlegen'],
+        ['H3.noch', 'H3.zerlegen', 'H3.reichen', 'H3.holen', 'H3.schuessel', 'H3.neu', 'H3.zweiter'],
       ],
       eltern: {
         satz: 'Der Eierkarton mit zehn Plätzen zeigt große Zahlen auf einen Blick.',
@@ -530,6 +537,7 @@ export default {
         { id: 'H3.reichen', was: 'Reichen die Eier für das Rezept?', fragen: ['Z8·An'], baustein: 'verteilen', folge: 'H3.fehlen' },
         { id: 'H3.fehlen', was: 'Es reicht nicht. Wie viele fehlen?', fragen: ['Z15·An', 'Z19·An'], baustein: 'verteilen', nurFolge: true },
         { id: 'H3.neu', was: 'Ein neuer Karton kommt dazu.', fragen: ['Z16·An'], baustein: 'verteilen', kommen: true },
+        { id: 'H3.zerlegen', was: 'Die Eier kommen aus zwei Kartons: drei und zwei sind fünf.', fragen: ['Z14·Ma', 'Z14·Er', 'Z14·Vo', 'Z14·Pr'], baustein: 'verteilen' },
         { id: 'H3.zweiter', was: 'Zwei Kartons zusammen: Die Eule zählt alle Eier.', fragen: ['Z21·Ma'], baustein: 'verteilen', raeume: [20] },
       ],
       offen: [{ id: 'H3.aufschlagen', satz: 'Wer schlägt die Eier auf?' }],

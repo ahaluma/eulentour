@@ -18,7 +18,7 @@ export const ordnung = (n) => ({ te: ORDNUNG[n], ten: `${ORDNUNG[n]}n` });
 export const TEIL = {
   sortieren: 'gelaender', nachlegen: 'gelaender', fortsetzen: 'gelaender', luecke: 'gelaender', material: 'gelaender', kern: 'gelaender',
   formen: 'gelaender', zusammen: 'gelaender', drehen: 'gelaender', punkte: 'gelaender', wackelt: 'gelaender',
-  messen: 'boden', brett: 'boden', treppe: 'treppe',
+  messen: 'boden', brett: 'boden', weiter: 'boden', treppe: 'treppe',
 };
 export const TEILE = ['boden', 'gelaender', 'treppe'];
 

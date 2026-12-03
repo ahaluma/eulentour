@@ -25,6 +25,8 @@ export default {
   'boden.glaube': ['Ich glaube, {n} Bretter fehlen.'], 'stimmt': ['{name}, stimmt das?'],
   'boden.nehme': ['Ich nehme das hier.'], 'boden.reicht': ['{name}, reicht das über die Balken?'],
   'boden.reichtJa': ['Es reicht über beide Balken.'], 'boden.zuKurz': ['Es ist zu kurz.'], 'boden.langes': ['Ich nehme ein langes.'],
+  'boden.schon': ['{Z} Bretter liegen schon.'], 'boden.nochHier': ['{Z} Bretter liegen noch hier.'], 'boden.zusammen': ['{name}, wie viele sind es zusammen?'],
+  'boden.zaehleWeiter': ['Ich lege sie dazu und zähle weiter. {Z}.'], 'boden.gleich': ['Ich zähle gleich weiter.'], 'boden.dazu': ['{name}, legst du die anderen dazu?'], 'boden.zusammenN': ['Zusammen sind es {zahl} Bretter.'],
   'boden.lege': ['{name}, legst du die Bretter hinein?'], 'boden.legeG': ['Ich lege die Bretter hinein.'], 'boden.ganz': ['Jetzt ist der Boden wieder ganz.'],
 
   // ---------- Teil 3b: Das Geländer

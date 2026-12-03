@@ -17,7 +17,7 @@ import { FRAGEN_MAX } from '../js/stationen/zuhause/szene.js';
 import { ZUHAUSE, GEBAUT_TAG, JE_BESUCH, ZULETZT, spieleTagQuer } from '../js/quer/tageslauf.js';
 import { kuechenstelle, zimmerstelle, ort, TISCH, KUECHE, PLAETZE, ZIMMER, VERSTECKE } from '../js/quer/kulissen/zuhause.js';
 import { feldSeite, Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzung.js';
-import { MASS, BUECHER } from '../js/quer/hausdinge.js';
+import { MASS, BUECHER, GLAS } from '../js/quer/hausdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
 import { attrappeQuer } from './hilfen.mjs';
 
@@ -59,7 +59,7 @@ const da = (b, art) => b.dinge.filter((d) => d.art === art);
 test('Zuhause: Jeder Satz hält die Regeln; der Name steht nur in Fragen und Bitten', () => {
   for (const [k, liste] of Object.entries(saetze)) for (const s of liste) {
     assert.deepEqual(pruefeSatz(s), [], `${k}: ${s}`);
-    if (s.includes('{name}')) assert.match(s, /^\{name\}, .*\?$/u, k);
+    if (s.includes('{name}')) assert.match(s, /^\{name\}, .*[?.!]$/u, k);
   }
 });
 
@@ -150,6 +150,36 @@ test('H3: Wer genau so viele Eier holt, wie das Rezept zeigt, braucht keine Hilf
 
 // ---------- H1 Essen
 
+test('H3 Zerlegen: Die Eier kommen aus zwei Kartons; am Ende liegen genau so viele da, wie das Rezept zeigt', async () => {
+  const { ZERLEGEN, zerlegenFuer } = await import('../js/stationen/zuhause/zerlegen.js');
+  assert.deepEqual(['Ma', 'Er', 'Vo', 'Pr'].map(zerlegenFuer), ZERLEGEN);
+  for (const wie of ZERLEGEN) for (let saat = 1; saat <= 10; saat += 1) {
+    let lagen = null;
+    const zieht = (m, a, lage) => {
+      lagen = lage;
+      if (m === 'ziehe' && a[1][0] === 'ablage') return saat % 4 === 2 && lage.t.ab.length >= 2 ? null : { ding: a[0][saat % 2 ? 0 : a[0].length - 1], ziel: 'ablage', ort: null };
+      return zufaellig(saat)(m, a, lage);
+    };
+    const gast = saat % 3 ? 'igel' : null;
+    const x = await besuch('H3', { saat, raum: saat % 5 === 0 ? 3 : 10, gast, kind: ['zerlegen'], antwort: saat % 6 === 1 ? stumm : zieht, lage: { zerlegen: wie, folgt: true } });
+    const hier = `${wie} ${saat}`, t = x.t;
+    assert.equal(x.r.ende, 'fertig', hier);
+    assert.ok(t.n >= 3 && t.n <= 6, hier);
+    // Genau n Eier wurden aufgeschlagen.
+    assert.equal(x.b.rufe('wandle').filter((a) => a[1] === 'eischale').length, t.n, hier);
+    assert.ok(x.txt.includes('Im Kühlschrank ist noch ein Karton.') && x.txt.includes('Jetzt haben wir genug.'), hier);
+    const frage = { machen: /^Mia, holst du \p{L}+ Eier anders aus den zwei Kartons\?$/u, erkennen: /^Mia, wie viele Eier sind es zusammen\?$/, vorhersagen: /^Mia, wie viele nehmen wir aus dem anderen\?$/, pruefen: /^Mia, stimmt das\?$/ }[wie];
+    assert.ok(x.txt.some((s) => frage.test(s)), hier);
+    // Was die Eule am Ende über die zwei Teile sagt, stimmt.
+    const wort = (w) => ['eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben'].indexOf(w.toLowerCase()) + 1;
+    for (const s of x.txt) { const m = /^(\p{L}+) und (\p{L}+) sind zusammen (\p{L}+)\.$/u.exec(s); if (m) assert.equal(wort(m[1]) + wort(m[2]), wort(m[3]), `${hier}: ${s}`); }
+    assert.ok(lagen || saat % 6 === 1);
+  }
+  // Ohne Vorgabe richtet sich die Fassung nach der geplanten Frage.
+  const x = await besuch('H3', { saat: 2, kind: ['zerlegen'], frage: { zerlegen: 'Z14·Vo' }, lage: { folgt: true } });
+  assert.equal(x.t.zerlegen, 'vorhersagen');
+});
+
 test('H1 läuft mit jeder Frage durch; am Ende ist gegessen, abgeräumt, und der Besuch ist gegangen', async () => {
   const gesehen = new Set();
   for (const tellerWie of TELLER) for (const loeffelWie of LOEFFEL) for (const kuchenWie of KUCHEN) for (let saat = 1; saat <= 9; saat += 1) {
@@ -185,6 +215,33 @@ test('H1 läuft mit jeder Frage durch; am Ende ist gegessen, abgeräumt, und der
   }
   for (const x of ['P3', 'P4', 'P5', 'Suppe', 'Nudeln', 'Kuchen', 'mehr', 'angesagt']) assert.ok(gesehen.has(x), x);
   await assert.rejects(besuch('H1', { gast: null }), /braucht es einen Gast/);
+});
+
+test('H1 Saft: je Besuch eine Fassung; gleich viel Saft bleibt beim Umschütten gleich viel; am Ende sind die Gläser weg', async () => {
+  const { SAFT, saftFuer } = await import('../js/stationen/zuhause/saft.js');
+  assert.deepEqual(['Er', 'Vo', 'Pr'].map(saftFuer), ['erkennen', 'vorhersagen', 'pruefen']);
+  // Bei gleichem Saft ist die Fläche in jedem Glas gleich.
+  const flaeche = (f, st) => (GLAS.b[f] - 6) * GLAS.stand[f][st];
+  assert.ok(Math.abs(flaeche(0, 3) - flaeche(2, 1)) < 60 && Math.abs(flaeche(1, 1) - flaeche(2, 1)) < 60);
+  for (const saftWie of SAFT) for (let saat = 1; saat <= 8; saat += 1) {
+    const recht = (m, a, lage) => {
+      if (m === 'tippe') { const z = a[0]; if (!lage.t.glaeser.length) return null; return z[0]?.ort ? 0 : lage.t.glaeser.reduce((x, g) => (g.stand > x.stand ? g : x)).ding; }
+      return m === 'daumen' && a.length === 0 ? null : null;
+    };
+    const x = await besuch('H1', { saat, kind: ['saft'], frage: { saft: 'G4·Er' }, antwort: saat % 3 ? recht : zufaellig(saat), lage: { saftWie, tellerWie: 'ohne', loeffelWie: 'ohne', kuchenWie: 'ohne', folgt: true } });
+    const hier = `${saftWie} ${saat}`;
+    assert.equal(x.r.ende, 'fertig', hier);
+    assert.equal(da(x.b, 'glas').length, 0, hier);
+    assert.equal(x.t.getrunken, saftWie !== 'ohne', hier);
+    assert.equal(x.txt.includes('Ich habe Durst.'), saftWie !== 'ohne', hier);
+    if (saftWie === 'erkennen') assert.ok(x.txt.includes('Mia, in welchem Glas ist mehr Saft?') && (saat % 3 === 0 || x.txt.includes('Hier steht der Saft höher. Hier ist mehr.')), hier);
+    if (saftWie === 'vorhersagen') assert.ok(x.txt.includes('Mia, wie hoch steht er dann?') && x.txt.indexOf('Der Saft steht jetzt tiefer. Das Glas ist breiter.') > x.txt.indexOf('Mia, wie hoch steht er dann?'), hier);
+    if (saftWie === 'pruefen') assert.ok(x.txt.includes('Mia, stimmt das?') && x.txt.includes('Es ist gleich viel. Das Glas ist nur breiter.'), hier);
+    if (saftWie !== 'ohne') assert.deepEqual(x.b.rufe('ansicht').map((a) => a[0]), ['saft', 'weit'], hier);
+  }
+  // Ohne Vorgabe richtet sich die Fassung nach der geplanten Frage.
+  const x = await besuch('H1', { saat: 2, kind: ['saft'], frage: { saft: 'G4·Pr' }, lage: { folgt: true } });
+  assert.equal(x.t.saftWie, 'pruefen');
 });
 
 test('H1: Wer jedem zwei Stücke gibt, verteilt gerecht; wer die Löffel links hinlegt, sieht sie nach rechts wandern', async () => {
@@ -260,7 +317,10 @@ test('H2 läuft mit jeder Frage durch; am Ende ist der Boden frei, die Bücher s
       assert.ok(b.rufe('geheZu').some((a) => a[0] === gast && a[1] === `in:${t.versteck}`), hier);
       assert.ok(txt.includes(`Ich war ${VERSTECKE[t.versteck].wo}.`), hier);
       assert.deepEqual(txt.filter((s) => /^(Eins|Zwei|Drei)\.$/.test(s)), ['Eins.', 'Zwei.', 'Drei.'], hier);
-      assert.ok(txt.includes('Mia, wo versteckst du dich?'), hier);
+      assert.ok(txt.includes('Mia, jetzt bist du dran. Versteck dich schnell!'), hier);
+      // Niemand findet sofort: Die Eule schaut erst an einer anderen Stelle nach.
+      assert.ok(txt.indexOf('Hier ist niemand.') > txt.indexOf('Drei.') && txt.indexOf('Hier ist niemand.') < txt.indexOf(`Ich war ${VERSTECKE[t.versteck].wo}.`), hier);
+      assert.ok(b.rufe('fliegeZu').some((a) => /^bei:\d$/.test(a[1]) && a[1] !== `bei:${t.versteck}`), hier);
       gesehen.add(VERSTECKE[t.versteck].wo);
     } else assert.ok(!txt.some((s) => s.includes('Verstecken')), hier);
     // Folgt die Küche, gehen alle hinaus und niemand fragt. Sonst fragt die Eule, ob es noch einmal hinausgeht.
@@ -270,7 +330,7 @@ test('H2 läuft mit jeder Frage durch; am Ende ist der Boden frei, die Bücher s
     }
     for (const e of Object.keys(stand.tag?.geuebt ?? {})) gesehen.add(e);
     for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
-    for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
+    for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*[?.!]$/u);
   }
   assert.ok(geblieben > 10 && gegangen > 10, `${geblieben} ${gegangen}`);
   for (const v of VERSTECKE) assert.ok(gesehen.has(v.wo), v.wo);
@@ -291,7 +351,7 @@ test('H2: Wer richtig einräumt, braucht keine Hilfe; was falsch liegt, legt der
     return null;
   };
   let x = await besuch('H2', { saat: 2, kind: 'alle', antwort: recht, lage: { kistenWie: 'selbst', boxWie: 'einwerfen', buchWie: 'ordnen', lageWie: 'ball', suchen: 'suchen', zuerstFrage: false, folgt: true } });
-  for (const s of ['Mia, räumst du die Spielsachen ein?', 'Mia, steckst du jeden Klotz in sein Loch?', 'Mia, stellst du sie vom kleinsten zum größten?', 'Mia, legst du den Ball unter das Bett?', 'Das ist unter dem Bett.', 'Mia, wo hat sich unser Gast versteckt?', 'Du hast mich gefunden.']) assert.ok(x.txt.includes(s), s);
+  for (const s of ['Mia, räumst du die Spielsachen ein?', 'Mia, steckst du jeden Klotz in sein Loch?', 'Mia, stellst du sie vom kleinsten zum größten?', 'Mia, legst du den Ball unter das Bett?', 'Das ist unter dem Bett.', 'Mia, weißt du, wo unser Gast ist? Zeig es mir.', 'Du hast mich gefunden.']) assert.ok(x.txt.includes(s), s);
   for (const s of ['Den Rest räumen wir zusammen ein.', 'Hier passt er nicht hinein.', 'Dieses ist kleiner. Es kommt weiter nach links.', 'Hier bin ich.']) assert.ok(!x.txt.includes(s), s);
   assert.ok(!x.txt.some((s) => /gehört hierhin/.test(s)));
   assert.equal(x.b.rufe('packe').filter((a) => a[0].art === 'spielzeug').length, 9);
@@ -309,6 +369,11 @@ test('H2: Wer richtig einräumt, braucht keine Hilfe; was falsch liegt, legt der
   // Die Eule rät das Versteck: Der Spieler prüft mit dem Daumen.
   x = await besuch('H2', { saat: 4, antwort: (m) => (m === 'daumen' ? true : null), lage: { suchen: 'raet', zuerstFrage: false, folgt: true } });
   assert.ok(x.txt.some((s) => /^Ich glaube, unser Gast ist /.test(s)) && x.txt.includes('Mia, stimmt das?'));
+  // Ist eine Lage-Frage für diesen Besuch geplant, fragt die Eule beim Verstecken genau danach.
+  for (const [schritt, wie] of [['wo', 'suchen'], ['stimmt', 'raet'], ['gesehen', 'hinweis']]) {
+    x = await besuch('H2', { saat: 6, kind: [schritt], antwort: (m) => (m === 'daumen' ? true : null), lage: { zuerstFrage: false, folgt: true } });
+    assert.equal(x.t.suchen, wie, schritt);
+  }
   // Was zuerst aufgeräumt wird, wählt der Spieler: Tippt er ein Buch an, kommen die Bücher gleich nach den Kisten.
   x = await besuch('H2', { saat: 5, antwort: (m, a) => (m === 'tippe' && a[0].length === 5 ? a[0][2] : null), lage: { zuerstFrage: true, folgt: true } });
   assert.ok(x.txt.includes('Mia, was räumen wir zuerst auf?') && x.txt.includes('Damit fangen wir an.'));
@@ -383,7 +448,7 @@ test('Ein Tag mit Zuhause: Wer das Haus wählt, geht hin; erst aufräumen oder b
     }
     assert.equal(new Set(d.gespielt).size, d.gespielt.length);
     // Der Name steht am Anfang eines Satzes (am Picknick auch am Anfang des zweiten).
-    for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /(^|\. )Mia, [^.]*[?.]$/u);
+    for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /(^|\. )Mia, .*[?.!]$/u);
   }
   assert.ok(geblieben >= 15 && zurueck >= 15 && beides >= 5, `${geblieben} ${zurueck} ${beides}`);
   assert.ok(paare.size >= 2, [...paare].join());

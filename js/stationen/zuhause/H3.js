@@ -8,6 +8,7 @@ import { kuechenstelle } from '../../quer/kulissen/zuhause.js';
 import { inhalt } from '../../../inhalt/index.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
+import { zerlegen, zerlegenFuer } from './zerlegen.js';
 import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, kommHerein, wasche, schluss, gleichzeitig, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.H3;
@@ -141,6 +142,7 @@ async function eier(k, lage) {
   await alleSchauen(k, 'rezept');
   await sagt(k, 'eule', 'b.rezept');
   if (t.knapp) { await knapp(k, t); await schautAuf(k); return; }
+  if (t.zerlegen) { await zerlegen(k, t, neuerKarton); await schautAuf(k); return; }
   if (t.holen === 'holen') await spielerHolt(k, t);
   else {
     const braucht = () => sagt(k, 'eule', 'b.brauchen', { zahl: z(n) });
@@ -268,11 +270,13 @@ export default {
     const t = lage.t = neueLage(lage, besuch, FASSUNGEN), zufall = besuch.zufall, hat = (x) => t.kind.has(`H3.${x}`);
     const zweiter = lage.zweiter ?? hat('zweiter'), eng = lage.knapp ?? ((hat('reichen') || hat('fehlen') || hat('neu')) && !zweiter);
     // Das Rezept braucht n Eier, im Karton liegen K.
-    const n = eng ? 4 + Math.floor(zufall() * 3) : t.raum <= 5 ? 2 + Math.floor(zufall() * 3) : 3 + Math.floor(zufall() * 4);
+    // Zerlegen: Die Eier kommen aus zwei Kartons. Das geht nicht zugleich mit „zu wenige“ oder „alle zählen“.
+    const zer = eng || zweiter ? null : lage.zerlegen ?? (hat('zerlegen') ? zerlegenFuer(t.kind.get('H3.zerlegen').perspektive) : null);
+    const n = zer ? (t.raum <= 3 ? 3 : 4 + Math.floor(zufall() * (t.raum <= 5 ? 2 : 3))) : eng ? 4 + Math.floor(zufall() * 3) : t.raum <= 5 ? 2 + Math.floor(zufall() * 3) : 3 + Math.floor(zufall() * 4);
     const K = eng ? n - 1 - Math.floor(zufall() * Math.min(3, n - 2)) : Math.min(10, n + 1 + Math.floor(zufall() * 6));
     const holen = t.kind.get('H3.holen')?.frage?.startsWith('Z20') ? 'ziffer' : 'holen', noch = t.kind.get('H3.noch');
     Object.assign(t, {
-      n, K, knapp: eng, zweiter: zweiter && !eng, holen: lage.holen ?? holen, noch: lage.noch ?? (noch ? (noch.perspektive === 'Pr' ? 'pruefen' : 'noch') : null),
+      n, K, knapp: eng, zerlegen: zer, zweiter: zweiter && !eng, holen: lage.holen ?? holen, noch: lage.noch ?? (noch ? (noch.perspektive === 'Pr' ? 'pruefen' : 'noch') : null),
       kartons: [], ab: [], rezept: null, schuessel: null, kuchen: null, gebacken: false,
     });
   },

@@ -32,9 +32,9 @@ export default {
   'a.frei': ['Jetzt ist der Boden frei.'], 'a.spielen': ['Jetzt können wir spielen.'],
   // Teil 4: Verstecken. {wo} ist ein Ort mit Lagewort: „hinter dem Vorhang“.
   'v.spielen': ['Wir spielen Verstecken. Ich verstecke mich.'], 'v.zaehlen': ['Wir schauen weg und zählen bis drei.'],
-  'v.wo': ['{name}, wo hat sich unser Gast versteckt?'], 'v.gefunden': ['Du hast mich gefunden.'], 'v.hier': ['Hier bin ich.'], 'v.ichWar': ['Ich war {wo}.'],
+  'v.woIst': ['Wo ist unser Gast?'], 'v.niemand': ['Hier ist niemand.'], 'v.wo': ['{name}, weißt du, wo unser Gast ist? Zeig es mir.'], 'v.gefunden': ['Du hast mich gefunden.'], 'v.hier': ['Hier bin ich.'], 'v.ichWar': ['Ich war {wo}.'],
   'v.glaube': ['Ich glaube, unser Gast ist {wo}.'], 'v.sehe': ['Ich sehe etwas {wo}.'], 'v.nachsehen': ['{name}, wo schauen wir nach?'],
-  'v.du': ['{name}, wo versteckst du dich?'], 'v.suche': ['Ich suche dich.'], 'v.duWarst': ['Gefunden. Du warst {wo}.'],
+  'v.du': ['{name}, jetzt bist du dran. Versteck dich schnell!'], 'v.suche': ['Ich suche dich.'], 'v.nichtHier': ['Hier bist du nicht.'], 'v.duWarst': ['Gefunden. Du warst {wo}.'],
   // Teil 5: Hinausgehen
   'a.ab.A1': ['Das Zimmer ist aufgeräumt.'], 'a.ab.A2': ['Jetzt habe ich Hunger.'],
   'a.ab.B1': ['So findet man alles wieder.'], 'a.ab.B2': ['Kommt, wir gehen in die Küche.'],
@@ -76,6 +76,16 @@ export default {
   't.loeffelRechts': ['Der Löffel liegt rechts neben dem Teller.'], 't.legstLoeffel': ['{name}, legst du die Löffel hin?'], 't.dasRechts': ['Das ist rechts.'],
   't.fertig': ['Die Löffel liegen.'], 't.alleRechts': ['{name}, liegen alle Löffel rechts?'], 't.dieserLinks': ['Dieser Löffel liegt links.'], 't.jetztRechts': ['Jetzt liegen alle rechts.'], 't.alleRechtsJa': ['Alle Löffel liegen rechts.'],
   't.eckig': ['Die Servietten sind eckig.'], 't.wasRund': ['{name}, was auf dem Tisch ist rund?'], 't.tellerRund': ['Der Teller ist rund.'],
+  // Eier aus zwei Kartons: Zerlegen.
+  'ze.nehme': ['Ich nehme {zahl} aus diesem Karton.'], 'ze.und': ['Und {zahl} aus dem anderen.'], 'ze.zurueck': ['Ich lege sie zurück.'],
+  'ze.anders': ['{name}, holst du {zahl} Eier anders aus den zwei Kartons?'], 'ze.sind': ['{Z} und {zahl} sind zusammen {summe}.'],
+  'ze.ausBeiden': ['Ich hole Eier aus beiden Kartons.'], 'ze.zusammen': ['{name}, wie viele Eier sind es zusammen?'], 'ze.anderen': ['{name}, wie viele nehmen wir aus dem anderen?'],
+  'ze.meint': ['{Z} und {zahl} sind {summe}.'], 'ze.zuViel': ['Eines ist zu viel. Ich lege es zurück.'],
+  // Saft zum Essen: Inhalt vergleichen.
+  'sa.durst': ['Ich habe Durst.'], 'sa.hier': ['Hier ist Saft.'], 'sa.mehr': ['{name}, in welchem Glas ist mehr Saft?'], 'sa.hoeher': ['Hier steht der Saft höher. Hier ist mehr.'],
+  'sa.schuette': ['Ich schütte den Saft in das breite Glas.'], 'sa.wieHoch': ['{name}, wie hoch steht er dann?'], 'sa.tiefer': ['Der Saft steht jetzt tiefer. Das Glas ist breiter.'],
+  'sa.gleichVoll': ['Die zwei Gläser sind gleich voll.'], 'sa.weniger': ['Jetzt ist es weniger Saft.'], 'sa.immerNoch': ['Es ist immer noch gleich viel Saft.'],
+  'sa.zurueck': ['Ich schütte den Saft zurück.'], 'sa.gleich': ['Es ist gleich viel. Das Glas ist nur breiter.'], 'sa.fuerEuch': ['Der Saft ist für euch.'],
   't.ohne1': ['Ein Teller für jeden. Ein Löffel für jeden.'], 't.ohne2': ['Die Servietten lege ich hin.'],
   // Teil 3: Es klingelt
   't.klingelt': ['Es klingelt. Ich mache auf.'], 't.gutenTag': ['Guten Tag.'], 't.komm': ['Schön, dass du da bist. Komm herein.'], 't.kommt': ['Schön, dass ihr da seid. Kommt herein.'],
