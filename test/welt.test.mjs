@@ -25,7 +25,7 @@ test('Die echte Welt hat die Nachschlagetabellen', () => {
   assert.equal(inhalt.vorhaben.P1.platz, 'picknick');
   assert.equal(inhalt.schritt['P1.holen'].vorhaben, 'P1');
   assert.equal(inhalt.platz.bach.art, 'weg');
-  assert.deepEqual([...inhalt.gewaender.Z14].sort(), ['T1', 'kekse']);
+  assert.deepEqual([...inhalt.gewaender.Z14].sort(), ['H3', 'T1', 'kekse']);
   // D2: Die vier Keks-Vorhaben teilen sich ein Gewand.
   for (const id of ['P2a', 'P2b', 'P2c', 'P2d']) assert.equal(inhalt.vorhaben[id].gewand, 'kekse');
 });

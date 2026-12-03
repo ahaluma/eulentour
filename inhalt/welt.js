@@ -321,8 +321,8 @@ export default {
       raeume: [3, 5], gaeste: [0, 4],
       anlass: ['Alle wollen ein Eis. Am Stand gibt es Nummernzettel.', 'Es ist so heiß. Wir holen uns ein Eis.'],
       reihenfolgen: [
-        ['S2.zettel', 'S2.wievielte', 'S2.waffel', 'S2.kugeln', 'S2.stapel'],
-        ['S2.wievielte', 'S2.zettel', 'S2.stapel', 'S2.waffel', 'S2.kugeln'],
+        ['S2.zettel', 'S2.wievielte', 'S2.waffel', 'S2.kugeln', 'S2.stapel', 'S2.mehr'],
+        ['S2.wievielte', 'S2.zettel', 'S2.mehr', 'S2.stapel', 'S2.waffel', 'S2.kugeln'],
       ],
       eltern: {
         satz: 'Nummern lesen und gerecht verteilen: Beim Eisholen steckt viel Mathematik.',
@@ -333,6 +333,7 @@ export default {
         { id: 'S2.wievielte', was: 'Der Wievielte bin ich in der Schlange?', fragen: ['Z11·An'], baustein: 'reihe' },
         { id: 'S2.waffel', was: 'Jeder bekommt eine Waffel.', fragen: ['Z5·An'], baustein: 'verteilen' },
         { id: 'S2.kugeln', was: 'Die Kugeln werden gerecht verteilt.', fragen: ['Z12·Ma', 'Z12·Vo'], baustein: 'verteilen' },
+        { id: 'S2.mehr', was: 'Du hast drei Kugeln, der Gast eine. Wie viele hast du mehr?', fragen: ['Z19·Ma', 'Z19·Er', 'Z19·Vo', 'Z19·Pr'], baustein: 'nebeneinander' },
         { id: 'S2.stapel', was: 'Die Verkäuferin stapelt die Kugeln im Muster.', fragen: ['M3·Er', 'M3·Vo'], baustein: 'reihe' },
       ],
       offen: [{ id: 'S2.sorte', satz: 'Welche Sorte möchtest du?' }],
