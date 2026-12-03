@@ -19,6 +19,8 @@ import { kuechenstelle, zimmerstelle, ort, TISCH, KUECHE, PLAETZE, ZIMMER, VERST
 import { feldSeite, Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzung.js';
 import { MASS, BUECHER, GLAS } from '../js/quer/hausdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
+import { ALLGEMEIN } from '../js/skript/saetze.js';
+import { grussVon } from '../js/skript/gruss.js';
 import { attrappeQuer } from './hilfen.mjs';
 
 const S = L.SPIELER;
@@ -52,6 +54,7 @@ async function besuch(id, { saat = 1, kind = [], antwort = stumm, gast = 'hase',
   });
   return { r, b, lage, t: lage.t, stand, txt: text(b) };
 }
+const GRUSSWORT = Object.entries(ALLGEMEIN).filter(([k]) => /^(gruss|tschuess)\./.test(k)).flatMap(([, l]) => l);
 const da = (b, art) => b.dinge.filter((d) => d.art === art);
 
 // ---------- Sätze und Darstellung
@@ -201,7 +204,11 @@ test('H1 läuft mit jeder Frage durch; am Ende ist gegessen, abgeräumt, und der
     // Alle haben gesessen, jeder auf seinem Platz; der Besuch ist wieder gegangen.
     assert.equal(t.sitzt.length, t.P, hier);
     assert.deepEqual(t.besuch, []);
-    if (raum > 3) assert.ok(txt.includes('Es klingelt. Ich mache auf.') && txt.includes('Guten Tag.'), hier); else assert.ok(!txt.includes('Es klingelt. Ich mache auf.'));
+    if (raum > 3) assert.ok(txt.includes('Es klingelt. Ich mache auf.') && b.gesprochen.some((x) => x.figur === t.sitzt.find((w) => ![S, 'eule', gast].includes(w)) && GRUSSWORT.includes(x.text)), hier); else assert.ok(!txt.includes('Es klingelt. Ich mache auf.'));
+    // Kommt Besuch, grüßt jeder mit seinem Wort, auch die Figur des Spielers; geht er, verabschiedet sich jeder.
+    if (raum > 3) for (const art of ['gruss', 'tschuess']) for (const w of [S, 'eule', gast, ...b.rufe('setzeFigur').map((a) => a[0]).filter((w) => ![S, 'eule', gast].includes(w))]) {
+      assert.ok(b.gesprochen.some((x) => x.figur === w && x.text === ALLGEMEIN[grussVon(w, art)][0]), `${hier}: ${w} ${art}`);
+    }
     if (t.mehr) assert.ok(txt.includes('Da ist noch jemand mitgekommen.') && txt.some((s) => /^Jetzt brauchen wir \p{L}+ Teller\.$/u.test(s)), hier);
     assert.ok(txt.includes('Guten Appetit.') && txt.includes('Mia, gehen wir noch einmal raus?'), hier);
     // Nach dem Backen kommen sie nicht noch einmal herein und waschen sich nicht noch einmal die Hände.
@@ -211,7 +218,7 @@ test('H1 läuft mit jeder Frage durch; am Ende ist gegessen, abgeräumt, und der
     for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
     for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
     // Die Besucher reden nicht mit: höchstens Gruß, Dank und Abschied.
-    for (const g of b.gesprochen.filter((x) => ![S, 'eule', gast].includes(x.figur))) assert.ok(['Guten Tag.', 'Danke schön. Das schmeckt gut.', 'Danke für das Essen. Auf Wiedersehen.', 'Das war schön bei euch. Auf Wiedersehen.'].includes(g.text), g.text);
+    for (const g of b.gesprochen.filter((x) => ![S, 'eule', gast].includes(x.figur))) assert.ok([...GRUSSWORT, 'Danke schön. Das schmeckt gut.', 'Danke für das Essen.', 'Das war schön bei euch.'].includes(g.text), g.text);
   }
   for (const x of ['P3', 'P4', 'P5', 'Suppe', 'Nudeln', 'Kuchen', 'mehr', 'angesagt']) assert.ok(gesehen.has(x), x);
   await assert.rejects(besuch('H1', { gast: null }), /braucht es einen Gast/);

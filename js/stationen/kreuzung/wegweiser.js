@@ -2,7 +2,8 @@
 // der Gang, die müde Eule und der Heimweg. Die Regeln des Tages stehen in js/tag.js; diese Klasse gibt ihnen
 // das Bild und hat dafür dieselben Methoden wie js/wegweiser.js im alten Spiel.
 import { SPIELER } from '../../lernstand.js';
-import { satz } from '../../skript/saetze.js';
+import { satz, ALLGEMEIN } from '../../skript/saetze.js';
+import { grussVon } from '../../skript/gruss.js';
 import saetze from './saetze.js';
 import { neueLage, baue, kommtAn, morgen, gehtLos, alleSchauen, schautAuf, gedaechtnis, werte } from './szenen.js';
 
@@ -17,7 +18,7 @@ export class Wegweiser {
     this.r = {
       b: buehne,
       sagt: (wer, schluessel, mit = {}) => {
-        const text = satz(schluessel, stand, zufall, saetze, { name: stand.profil.name, ...werte(this.kr), ...mit });
+        const text = satz(schluessel, stand, zufall, { ...ALLGEMEIN, ...saetze }, { name: stand.profil.name, ...werte(this.kr), ...mit });
         return wer === 'eule' ? buehne.sag(text) : buehne.gastSagt(wer, text);
       },
     };
@@ -150,11 +151,15 @@ export class Wegweiser {
     if (G) {
       await b.geste(G, 'winken');
       await r.sagt(G, 'heim.gast');
+      await r.sagt(G, grussVon(G, 'tschuess'));
       await b.geste(S, 'winken');
+      await r.sagt(S, grussVon(S, 'tschuess'));
+      await r.sagt('eule', 'heim.gastEule');
       await b.geheZu(G, 'rechts');
       kr.da = kr.da.filter((x) => x !== G);
     }
     await b.schaue('eule', S);
+    await r.sagt(S, grussVon(S, 'tschuess'));
     await r.sagt('eule', 'heim.2');
   }
 

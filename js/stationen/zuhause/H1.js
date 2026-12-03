@@ -8,6 +8,7 @@ import { kuechenstelle, PLAETZE } from '../../quer/kulissen/zuhause.js';
 import { inhalt } from '../../../inhalt/index.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
+import { grussVon, gruessen } from '../../skript/gruss.js';
 import { saft, saftFuer } from './saft.js';
 import { S, Z, z, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, karten, geh, kommHerein, geheHinaus, wasche, schluss, kinderFuer, gleichzeitig, alleGehen } from './szene.js';
 
@@ -195,8 +196,12 @@ async function klingel(k, lage) {
     await b.geheZu(S, 'vor:tuer');
     await b.wandle(t.tuer, 'tuer', { i: 1 });
     for (const w of t.besuch) await b.gleite(w, 'tuer', { ms: 1 });
-    await sagt(k, t.besuch[0], 't.gutenTag');
+    // Wer kommt, grüßt, und alle grüßen zurück: jeder mit seinem Wort.
+    const sag = (w, s) => sagt(k, w, s);
+    await gruessen(sag, t.besuch);
+    await gruessen(sag, [S, 'eule']);
     await sagt(k, 'eule', t.besuch.length > 1 ? 't.kommt' : 't.komm');
+    await gruessen(sag, [t.gast]);
     await b.geheZu(S, 'hinter:1');
     await gleichzeitig(k, t.besuch, (w) => b.geheZu(w, 'vor:tuer'), 700);
     await b.wandle(t.tuer, 'tuer', { i: 0 });
@@ -316,7 +321,17 @@ async function essen(k, lage) {
 
 async function abraeumen(k, lage) {
   const { b } = k, t = lage.t, G = t.gast;
-  const geht = async () => { if (!t.besuch.length) return; await geheHinaus(k, t.besuch); t.da = t.da.filter((w) => !t.besuch.includes(w)); t.besuch = []; };
+  // Der Besuch verabschiedet sich, und alle verabschieden ihn: jeder mit seinem Wort.
+  const geht = async () => {
+    if (!t.besuch.length) return;
+    const sag = (w, s) => sagt(k, w, s);
+    await gruessen(sag, t.besuch, 'tschuess');
+    await b.geste(S, 'winken');
+    await gruessen(sag, [S, 'eule', G], 'tschuess');
+    await geheHinaus(k, t.besuch);
+    t.da = t.da.filter((w) => !t.besuch.includes(w));
+    t.besuch = [];
+  };
   const raeume = async () => {
     await gleichzeitig(k, [...t.loeffel, ...t.tuecher].filter(Boolean), (d) => b.packe(d, G, { ms: 120 }), 60);
     for (const d of t.teller.filter(Boolean)) await b.nimm(G, d);
@@ -328,7 +343,6 @@ async function abraeumen(k, lage) {
   };
   if (t.fassung.abraeumen === 'A') {
     await sagt(k, besucher(t), 't.ab.A1', {}, null);
-    if (t.besuch.length) { await b.geste(S, 'winken'); await sagt(k, S, 't.ab.A2'); }
     await geht();
     await sagt(k, G, 't.ab.A3');
     await raeume();

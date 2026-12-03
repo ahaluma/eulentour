@@ -52,7 +52,7 @@ const DATEIEN = [
   'js/skript/ablauf.js',
   'js/skript/besetzung.js',
   'js/skript/pruefer.js',
-  'js/skript/zugleich.js',
+  'js/skript/zugleich.js', 'js/skript/gruss.js',
   'js/skript/saetze.js',
   'js/skript/stelle.js',
   'js/stationen/gemeinsam.js',

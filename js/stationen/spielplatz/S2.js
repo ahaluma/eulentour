@@ -11,6 +11,7 @@ import { tier } from '../../besetzung.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
+import { gruessen } from '../../skript/gruss.js';
 import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, kinderFuer, stelle, sagWeiter, geheWeg, gleichzeitig, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S2;
@@ -238,6 +239,9 @@ const BESTELLE = {
 async function bestellen(k, lage) {
   const { b } = k, t = lage.t, P = t.esser.length;
   await b.schaue(t.V, S);
+  // Der Verkäufer grüßt, und alle grüßen zurück: jeder mit seinem Wort.
+  const sag = (w, s) => sagt(k, w, s);
+  await gruessen(sag, [t.V, S, t.gast, 'eule']);
   await sagt(k, t.V, 'e.gutenTag');
   await sagt(k, 'eule', 'e.fuerJeden');
   // Die Sorte wählt der Spieler frei. Es gibt kein Richtig und kein Falsch.
@@ -294,6 +298,9 @@ async function bank(k, lage) {
 
 async function weiter(k, lage) {
   const { b } = k, t = lage.t;
+  // Der Verkäufer verabschiedet sich, und alle verabschieden ihn.
+  await b.geste(t.V, 'winken');
+  await gruessen((w, s) => sagt(k, w, s), [t.V, S, t.gast, 'eule'], 'tschuess');
   await gleichzeitig(k, [t.tafel, ...t.sorten, ...t.theke], (d) => b.packe(d, 'wagen', { ms: 150 }), 60);
   Object.assign(t, { tafel: null, sorten: [], theke: [] });
   await b.wandle(t.wagen, 'eiswagenzu');

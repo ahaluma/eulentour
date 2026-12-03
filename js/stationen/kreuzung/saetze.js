@@ -3,18 +3,18 @@
 // vorbeikommt, {n} und {Z} eine Zahl, {zum} und {Zum} das Ziel („zum Teich“), {seite} links oder rechts.
 export default {
   // ---------- Der Morgen: Eule und Spieler kommen an
-  'morgen.A1': ['Guten Morgen. Heute machen wir einen Ausflug.'], 'morgen.A2': ['Ich freue mich schon.'],
-  'morgen.B1': ['Guten Morgen.'], 'morgen.B2': ['Guten Morgen. Die Sonne scheint schon.'],
+  'morgen.gruss': ['Guten Morgen.'], 'morgen.A1': ['Heute machen wir einen Ausflug.'], 'morgen.A2': ['Ich freue mich schon.'],
+  'morgen.B1': ['Die Sonne scheint schon.'], 'morgen.B2': ['Das wird ein schöner Tag.'],
   'morgen.C1': ['Da ist schon der Wegweiser.'], 'morgen.C2': ['Hier beginnt unser Ausflug.'],
   // Der Gast des Tages wartet auf der Bank.
-  'gast.A1': ['Hallo. Ich warte schon auf euch.'], 'gast.A2': ['Guten Morgen, {ruf}. Komm mit uns.'],
-  'gast.B1': ['Da sitzt ja {ruf}.'], 'gast.B2': ['Guten Morgen. Darf ich mitkommen?'], 'gast.B3': ['Ja, gern.'],
+  'gast.A1': ['Ich warte schon auf euch.'], 'gast.A2': ['Guten Morgen, {ruf}. Komm mit uns.'],
+  'gast.B1': ['Da sitzt ja {ruf}.'], 'gast.B2': ['Darf ich mitkommen?'], 'gast.B3': ['Ja, gern.'], 'gast.B4': ['Guten Morgen, {ruf}.'],
 
   // ---------- K1 „Wer kommt mit?“
   'zaehlen.frage': ['{name}, wie viele sind wir heute?'], 'zaehlen.heute': ['Heute sind wir {n}.'],
   'zaehlen.ich': ['Ich zähle uns.'], 'zaehlen.zahl': ['{Z}.'], 'zaehlen.sind': ['{Z} sind wir.'],
-  'kommt.A1': ['Schaut, da kommt {p}.'], 'kommt.A2': ['Hallo. Schön, euch zu sehen.'],
-  'kommt.B1': ['Da kommt jemand.'], 'kommt.B2': ['Guten Morgen zusammen.'], 'kommt.B3': ['Guten Morgen, {p}.'],
+  'kommt.A1': ['Schaut, da kommt {p}.'], 'kommt.A2': ['Schön, euch zu sehen.'],
+  'kommt.B1': ['Da kommt jemand.'], 'kommt.B3': ['Guten Morgen, {p}.'],
   'kommt.frage': ['{name}, wie viele sind wir jetzt?'], 'kommt.jetzt': ['Jetzt sind wir {n}.'],
   'verzaehlt.wir': ['Wir sind {n}.'], 'verzaehlt.frage': ['{name}, stimmt das?'],
   'verzaehlt.vergessen': ['Du hast dich selbst vergessen.'], 'verzaehlt.mich': ['Stimmt. Mich habe ich vergessen.'],
@@ -22,7 +22,7 @@ export default {
   'weg.suche': ['Ich suche den Weg {zum}.'], 'weg.schild': ['Der Wegweiser zeigt es.'],
   'weg.zeigt': ['{Zum} geht es nach {seite}.'], 'weg.frage': ['{name}, wo ist {seite}?'],
   'weg.dort': ['Dort ist {seite}.'], 'weg.danke': ['Danke. Jetzt weiß ich es.'],
-  'geht.1': ['Ich muss jetzt weiter. Tschüss.'], 'geht.2': ['Tschüss, {p}.'],
+  'geht.1': ['Ich muss jetzt weiter.'], 'geht.2': ['Tschüss, {p}.'],
   'geht.frage': ['{name}, wie viele sind wir noch?'], 'geht.noch': ['Jetzt sind wir wieder {n}.'],
 
   // ---------- Der Weg: Wer wählt, und wohin es geht
@@ -37,7 +37,7 @@ export default {
   // ---------- Das Ende des Tages
   'muede.1': ['Ich bin langsam müde und muss schlafen.', 'Ich bin ein Nachttier. Am Tag schlafe ich.'],
   'muede.2': ['Dann gehen wir nach Hause.'], 'muede.3': ['Morgen treffen wir uns wieder.'],
-  'heim.1': ['Dann schlafe ich mich aus.'], 'heim.gast': ['Tschüss. Bis morgen.'], 'heim.2': ['Bis morgen.'],
+  'heim.1': ['Dann schlafe ich mich aus.'], 'heim.gast': ['Ich gehe jetzt auch nach Hause.'], 'heim.gastEule': ['Bis morgen, {ruf}.'], 'heim.2': ['Bis morgen.'],
   // Die Einladung ins Baumhaus kommt nach dem Abschied.
   'bh.warte': ['Warte. Ich habe noch ein Geheimnis.'], 'bh.frage': ['{name}, spielst du mit mir im Baumhaus?'],
   'bh.ja': ['Komm mit. Es ist hinter dem Haus.'], 'bh.nein': ['Dann ein anderes Mal. Bis morgen.'],

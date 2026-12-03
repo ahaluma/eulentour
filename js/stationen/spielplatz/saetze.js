@@ -65,7 +65,7 @@ export default {
   'e.stelle': ['{name}, an welcher Stelle stehst du in der Reihe?'], 'e.duStelle': ['Du stehst an {ter} Stelle.'], 'e.zaehle': ['Ich zähle von vorne.'],
 
   // ---------- Teil 3: Bestellen
-  'e.gutenTag': ['Guten Tag. Was darf es sein?'], 'e.fuerJeden': ['Ein Eis für jeden, bitte.'],
+  'e.gutenTag': ['Was darf es sein?'], 'e.fuerJeden': ['Ein Eis für jeden, bitte.'],
   'e.sorte': ['{name}, welche Sorte möchtest du?'], 'e.gern': ['{Sorte}, gern.'],
   'e.reichen': ['{name}, reichen die Waffeln für alle?'], 'e.reichenJa': ['Jeder hat eine Waffel.'], 'e.uebrig': ['Eine Waffel bleibt übrig.'],
   'e.fehlt': ['Eine Waffel fehlt noch.'], 'e.hole': ['Ich hole noch eine.'],

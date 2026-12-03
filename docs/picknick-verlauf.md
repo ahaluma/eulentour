@@ -375,9 +375,9 @@ Die Wiese sieht aus wie am Anfang. Alle setzen den Rucksack auf.
 |  | S | „Lass uns weitergehen.“ |
 | C | S | „Wohin gehen wir jetzt?“ |
 |  | E | „Kommt, wir schauen am Wegweiser.“ |
-| D | G | „Ich muss jetzt nach Hause.“ |
+| D | G | „Ich muss jetzt nach Hause. Tschüss.“ |
 |  | S | „Bis bald, Hase.“ |
-|  | E | „Wir gehen auch weiter.“ |
+|  | E | „Tschüss, Hase. Wir gehen auch weiter.“ |
 
 Mal kommt der Gast mit weiter (Fassungen A bis C), mal geht er nach Hause (Fassung D). Wer weitergeht, läuft nacheinander nach rechts aus dem Bild, wer heimgeht, nach links. Am Ende ist niemand mehr an der Picknickstelle, und die Wiese ist leer wie am Anfang.
 
