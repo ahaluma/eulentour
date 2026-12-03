@@ -4,7 +4,7 @@
 import ERSTE_KLASSE from '../erstklasse-saetze.js';
 
 import { gruppiere } from '../../skript/saetze.js';
-import { KLEIN, GROSS } from './saetze-alter.js';
+import { KLEIN, GROSS, SCHULE } from './saetze-alter.js';
 
 export default gruppiere({
   ...ERSTE_KLASSE,
@@ -92,4 +92,4 @@ export default gruppiere({
   'hinueber.zaehle': ['Ich zähle die Spuren.'], 'hinueber.komme': ['Jetzt komme ich.'],
   'drueben.A1': ['Die Blumen riechen gut.'], 'drueben.A2': ['Hier ist es schön.'], 'drueben.A3': ['Der Weg geht hier weiter. Kommt.'],
   'drueben.B1': ['Jetzt sind wir alle drüben.'], 'drueben.B2': ['Das Brett lassen wir liegen.'], 'drueben.B3': ['Ja. Dann kommen auch andere hinüber.'],
-}, { klein: KLEIN, gross: GROSS });
+}, { klein: KLEIN, gross: GROSS, schule: SCHULE });

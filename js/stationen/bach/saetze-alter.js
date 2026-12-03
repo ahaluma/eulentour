@@ -45,3 +45,35 @@ export const GROSS = {
   'weiter.B1': ['Das haben wir zusammen geschafft. Die Brücke hält wieder.'],
   'heil.B1': ['Ich höre den Bach rauschen. Heute fließt er ganz ruhig.'],
 };
+
+// Ab 6 Jahren: wie eine Sachgeschichte. Begründen, kleine Fakten, Fachwörter mit Erklärung, trockener Humor.
+// Fehlt hier ein Satz, gilt die Fassung von GROSS.
+export const SCHULE = {
+  'ankommen.A1': ['Schaut, die Brücke ist kaputt. Das sieht nach einem Fall für Brückenbauer aus.'],
+  'ankommen.A2': ['Das Hochwasser war in der Nacht hier. Nach starkem Regen tritt der Bach über die Ufer.'],
+  'ankommen.A3': ['So kommen wir nicht hinüber, außer wir schwimmen, und dafür ist es zu kalt.'],
+  'ankommen.A4': ['Wir reparieren sie. In der Brückenkiste liegt alles, was Brückenbauer brauchen.'],
+  'ankommen.B2': ['Das Wasser hat es mitgenommen. Vielleicht schwimmt es schon im nächsten Dorf.'],
+  'ankommen.T5': ['Ja. Das schaffen wir zusammen, Schritt für Schritt wie echte Brückenbauer.'],
+  'schaden.boden': ['Im Boden ist ein Loch. Wer hier nicht aufpasst, steht plötzlich im Bach.'],
+  'schaden.treppe': ['Die Treppe ist umgefallen. Das Wasser hat sie einfach umgeschoben.'],
+  'kiste.plan': ['Hier ist der Bauplan. Auf einem Plan steht, wie etwas fertig aussehen soll.'],
+  'sort.wirr': ['So finden wir keine. Wenn alles durcheinanderliegt, sucht man ewig.'],
+  'boden.breit': ['Ein Brett ist so breit. Damit können wir die Lücke ausmessen.'],
+  'boden.reichtJa': ['Es reicht über beide Balken. Nur dann kann es Gewicht tragen.'],
+  'boden.zuKurz': ['Es ist zu kurz. Es würde zwischen den Balken in den Bach fallen.'],
+  'boden.ganz': ['Jetzt ist der Boden wieder ganz. Hier fällt niemand mehr durch.'],
+  'gel.planHoert': ['Der Plan hört hier auf. Den Rest müssen wir aus dem Muster ableiten.'],
+  'gel.keinPlan': ['Heute ist kein Plan in der Kiste. Wir müssen die Regel selbst herausfinden.'],
+  'gel.falschDrin': ['Eine Latte ist vertauscht. Sie bricht das Muster.'],
+  'gel.koepfe': ['Der Plan zeigt nur die Köpfe. So sehen die Latten von oben aus, wie aus Vogelsicht.'],
+  'gel.gebrochen': ['Die Latte hier ist durchgebrochen. Beide Stücke zusammen sind so lang wie eine ganze Latte.'],
+  'gel.wiePlan': ['Jetzt sieht es genau so aus wie auf dem Plan. Plan und Brücke stimmen überein.'],
+  'gel.ganz': ['Das Geländer ist wieder ganz. Jetzt kann sich jeder festhalten, auch bei Wind.'],
+  'treppe.klein': ['Die Treppe geht von klein nach groß. Jede Stufe ist ein Stück höher als die davor.'],
+  'treppe.ist': ['Jetzt ist es eine Treppe. Die Pfosten stehen der Größe nach, wie Orgelpfeifen.'],
+  'hin.wackelt': ['Die Brücke wackelt gar nicht mehr. Das ist solide Arbeit.'],
+  'weiter.A1': ['Die Kiste bleibt hier, falls wieder ein Hochwasser kommt. Vorsorge nennt man das.'],
+  'weiter.B1': ['Das haben wir zusammen geschafft. Die Brücke hält wieder, und zwar fest.'],
+  'heil.B1': ['Ich höre den Bach rauschen. Heute fließt er ruhig, als wäre nie etwas gewesen.'],
+};

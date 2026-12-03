@@ -19,6 +19,8 @@ import { dingBild, DING_MASS } from '../js/quer/dinge.js';
 import { schalter } from '../js/quer/werkzeug.js';
 import { SCHNITTSTELLE } from '../js/quer/buehne.js';
 import { attrappeQuer } from './hilfen.mjs';
+// Die Texte unten sind die der mittleren Sprachgruppe.
+const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
 const S = L.SPIELER;
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -27,7 +29,7 @@ const istNeu = (schluessel) => [...TEILE, '6a', '6b', '6c', '6d', '6e', '6f', 'd
 
 // Ein Besuch. antworten: was der Spieler bei jedem Handgriff tut (ohne Angabe: nichts). Oder kind: eine
 // Funktion (m, a, { b, lage }), die bei jeder Eingabe gefragt wird.
-async function besuch({ stand = L.leererStand('Mia', { alter: 5 }), gaeste = ['hase'], saat = 1, antworten = [], kind = null, datum = '2026-12-02' } = {}) {
+async function besuch({ stand = mittel(L.leererStand('Mia', { alter: 5 })), gaeste = ['hase'], saat = 1, antworten = [], kind = null, datum = '2026-12-02' } = {}) {
   const c = {};
   const b = attrappeQuer(kind ? Array.from({ length: 900 }, () => (m, a) => kind(m, a, c)) : antworten);
   c.b = b;
@@ -233,7 +235,7 @@ test('Ohne Berührung läuft der Besuch von der leeren Wiese bis zur leeren Wies
 });
 
 test('Zwei Besuche hintereinander zeigen nie dieselbe Fassung eines Teils; Kekse und Weintrauben nie dreimal hintereinander', async () => {
-  const stand = L.leererStand('Mia', { alter: 5 });
+  const stand = mittel(L.leererStand('Mia', { alter: 5 }));
   let davor = null;
   const essen = [];
   const gezeigt = Object.fromEntries(TEILE.map((t) => [t, new Set()]));
@@ -259,7 +261,7 @@ test('Zwei Besuche hintereinander zeigen nie dieselbe Fassung eines Teils; Kekse
 
 test('Wer die Decke trägt, rollt sie aus und am Ende wieder ein; ohne Gast kann niemand nach Hause gehen', async () => {
   for (let saat = 1; saat <= 40; saat += 1) {
-    const stand = L.leererStand('Mia', { alter: 5 });
+    const stand = mittel(L.leererStand('Mia', { alter: 5 }));
     const pk = losePicknick(stand, saat % 2 ? ['fuchs'] : [], zufallMit(saat));
     assert.equal(pk.traeger, { A: pk.gast ?? 'eule', B: 'eule', C: S }[pk.fassung.decke]);
     assert.equal(pk.heim, pk.fassung.weiter === 'D');
@@ -378,7 +380,7 @@ test('Q4: Der Spieler wird zwei- bis dreimal gefragt, das erste Mal mit Namen, n
 test('Q4: „Gestern hattest du weniger“ fällt nur, wenn es stimmt', async () => {
   let gefallen = 0;
   for (let saat = 1; saat <= 120; saat += 1) {
-    const stand = L.leererStand('Mia', { alter: 5 });
+    const stand = mittel(L.leererStand('Mia', { alter: 5 }));
     const eins = spielkind({ plan: saat % 3 ? 'schiefEule' : 'alles', saat }), zwei = spielkind({ plan: saat % 5 ? 'schief' : 'runden', saat: saat + 500 });
     await besuch({ stand, saat, kind: eins.kind, datum: '2026-12-01' });
     const damals = { ...stand.welt.picknick.letzte };

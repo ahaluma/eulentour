@@ -2,7 +2,7 @@
 // Jede Station nimmt sie in ihre Sätze auf. Der Name des Spielers steht nur in Fragen an ihn.
 // Platzhalter: {Z}, {A}, {B} Zahlen als Wort, groß am Satzanfang; {a}, {b}, {c} klein.
 import { gruppiere } from '../skript/saetze.js';
-import { KLEIN, GROSS } from './erstklasse-saetze-alter.js';
+import { KLEIN, GROSS, SCHULE } from './erstklasse-saetze-alter.js';
 
 export default gruppiere({
   'ek.zahl': ['{Z}.'],
@@ -124,4 +124,4 @@ export default gruppiere({
   'ek.glas.keine': ['Eine {a} kommt nie. Im Glas ist keine.'],
   'ek.glas.bestimmt': ['Gleich kommt ganz sicher eine {a}.'],
   'ek.glas.auch': ['Im Glas sind auch {b} Kugeln.'],
-}, { klein: KLEIN, gross: GROSS });
+}, { klein: KLEIN, gross: GROSS, schule: SCHULE });

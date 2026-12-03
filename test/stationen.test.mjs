@@ -13,6 +13,8 @@ import { findeLaute } from '../js/sprache.js';
 import { GEBAUT, skript, rahmenVon, alleSkripte, alleRahmen } from '../js/stationen/index.js';
 import { dreiKarten, aufzaehlung, anlassText } from '../js/stationen/gemeinsam.js';
 import { attrappeQuer } from './hilfen.mjs';
+// Die Texte unten sind die der mittleren Sprachgruppe.
+const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
 const P1 = inhalt.vorhaben.P1;
 const GAESTE = ['hase', 'baer', 'igel'];
@@ -22,7 +24,7 @@ const kind = (id, frage, mehr = {}) => ({ id, wer: 'kind', frage, key: L.schlues
 const eule = (id) => ({ id, wer: 'eule', frage: inhalt.schritt[id].fragen[0], key: 'x', art: null });
 
 async function besuch({ antworten = [], rollen = [], zufall = zufallAus(), stand, gaeste = GAESTE, raum = 5, tag } = {}) {
-  const s = stand ?? L.leererStand('Mia', { alter: 5 });
+  const s = stand ?? mittel(L.leererStand('Mia', { alter: 5 }));
   const t = tag ?? { datum: '2026-12-01', gespielt: [], geuebt: {}, verlauf: [] };
   const b = attrappeQuer(antworten);
   const sk = skript('P1');
@@ -124,7 +126,7 @@ test('ein anderes Vorhaben als P1: Der Tisch ist schon gedeckt, die Kurzform sag
   const b = attrappeQuer([]);
   const anderes = { id: 'P2a', ersetzt: ['kekse'], saetze: skript('P1').saetze, lagen: { kekse: rahmenVon('picknick').teile.find((t) => t.id === 'kekse').zeilen } };
   const r = await spieleVorhaben({
-    inhalt, stand: L.leererStand('Mia', { alter: 5 }), tag: { datum: 'x', gespielt: [], geuebt: {}, verlauf: [] }, vorhaben: P1,
+    inhalt, stand: mittel(L.leererStand('Mia', { alter: 5 })), tag: { datum: 'x', gespielt: [], geuebt: {}, verlauf: [] }, vorhaben: P1,
     rollen: { raum: 5, schritte: [] }, lauf: { gaeste: GAESTE, anlass: 1 }, buehne: b, skript: anderes, rahmen: rahmenVon('picknick'), zufall: () => 0.99,
   });
   assert.equal(r.ende, 'fertig');
@@ -161,7 +163,7 @@ test('P1.holen als Karten (Z6 Vo): passend, unpassend mit Nachfrage, auch die un
 });
 
 test('P1.holen: Fehlen Teller und erreicht der Spieler die Folgefrage, lautet die Nachfrage „Wie viele fehlen noch?“', async () => {
-  const mitFolge = () => { const s = L.leererStand('Mia', { alter: 5 }); L.eintrag(s, 'Z15@5').gemeistert = true; return s; };
+  const mitFolge = () => { const s = mittel(L.leererStand('Mia', { alter: 5 })); L.eintrag(s, 'Z15@5').gemeistert = true; return s; };
   const rollen = [kind('P1.holen', 'Z6·Vo')];
   const a = await besuch({ rollen, antworten: [4, 1], stand: mitFolge() });
   assert.deepEqual(wertung(a), [['P1.holen', 'Vo', 0, undefined, false], ['P1.fehlen', 'An', 1, undefined, true]]);
@@ -350,7 +352,7 @@ test('drei Schritte des Spielers in einem Besuch, im Zahlenraum 3 und 5, mit jed
       const frage = s.fragen[Math.floor(zufall() * s.fragen.length)];
       return zufall() < 0.6 ? kind(s.id, frage, { vormachen: zufall() < 0.3, fehlerDerEule: zufall() < 0.5 }) : eule(s.id);
     });
-    const stand = L.leererStand('Mia', { alter: 5 });
+    const stand = mittel(L.leererStand('Mia', { alter: 5 }));
     if (zufall() < 0.5) L.eintrag(stand, `Z15@${lauf % 2 ? 5 : 3}`).gemeistert = true;
     const b = attrappeQuer(Array.from({ length: 60 }, () => irgendwas));
     const r = await spieleVorhaben({

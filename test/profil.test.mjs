@@ -32,8 +32,10 @@ test('ohne Antworten: gleicher Stand wie ein frisch angelegtes Kind mit dem neue
 test('die Sprache folgt dem Alter', () => {
   const s = neu(3);
   assert.equal(gruppeVon(s), 'klein');
-  aendereAlter(inhalt, s, 6);
+  aendereAlter(inhalt, s, 5);
   assert.equal(gruppeVon(s), 'gross');
+  aendereAlter(inhalt, s, 6);
+  assert.equal(gruppeVon(s), 'schule');
 });
 
 test('eingeordnete Bereiche bleiben, wie das Kind gespielt hat', () => {

@@ -5,7 +5,7 @@
 import ERSTE_KLASSE from '../erstklasse-saetze.js';
 
 import { gruppiere } from '../../skript/saetze.js';
-import { KLEIN, GROSS } from './saetze-alter.js';
+import { KLEIN, GROSS, SCHULE } from './saetze-alter.js';
 
 export default gruppiere({
   ...ERSTE_KLASSE,
@@ -134,4 +134,4 @@ export default gruppiere({
   // Teil 5: Abräumen
   't.ab.A1': ['Danke für das Essen.'], 't.ab.A3': ['Ich bin satt.'],
   't.ab.B1': ['Ich trage die Teller zum Waschbecken.'], 't.ab.B2': ['Ich wische den Tisch ab.'], 't.ab.B3': ['Das war schön bei euch.'],
-}, { klein: KLEIN, gross: GROSS });
+}, { klein: KLEIN, gross: GROSS, schule: SCHULE });

@@ -1,21 +1,25 @@
-// Drei Sprachgruppen nach dem Alter des Kindes (docs/sprachgruppen.md). Die Gruppe kommt nur aus dem Alter,
+// Vier Sprachgruppen nach dem Alter des Kindes (docs/sprachgruppen.md). Die Gruppe kommt nur aus dem Alter,
 // nie aus der Mathe-Einstufung. Vorbild sind die Sendungen, die Kinder in diesem Alter am liebsten schauen.
 //
 //   klein   unter 4 Jahren   wie Peppa Wutz, Sandmännchen, Sendung mit dem Elefanten
-//   mittel  4 und 5 Jahre    wie Paw Patrol, Sesamstraße, Bluey (die bisherigen Sätze)
-//   gross   ab 6 Jahren      wie Sendung mit der Maus, Wissen macht Ah!
+//   mittel  4 Jahre          wie Paw Patrol, Sesamstraße (die Sätze in saetze.js)
+//   gross   5 Jahre          wie Bluey, Sendung mit der Maus
+//   schule  ab 6 Jahren      wie die Sachgeschichten der Maus, Wissen macht Ah!, Checker
+//
+// Fehlt einem Satz die Fassung „schule“, gilt die von „gross“, sonst die aus saetze.js.
 //
 // Die Bitten an das Kind (die Mathe-Aufgaben) sind in allen Gruppen wörtlich gleich. Nur das Gespräch
 // drumherum ändert sich: Ankommen, Erzählen, Erklären, Rückmeldung, Abschied.
 
-export const GRUPPEN = ['klein', 'mittel', 'gross'];
+export const GRUPPEN = ['klein', 'mittel', 'gross', 'schule'];
 
 // Ohne Alter gilt die mittlere Gruppe: Das sind die Sätze, die das Spiel bisher hatte.
 export function sprachgruppe(alter) {
   if (typeof alter !== 'number' || Number.isNaN(alter)) return 'mittel';
   if (alter < 4) return 'klein';
-  if (alter < 6) return 'mittel';
-  return 'gross';
+  if (alter < 5) return 'mittel';
+  if (alter < 6) return 'gross';
+  return 'schule';
 }
 
 // Eltern (und Tests) können die Gruppe im Profil festlegen: profil.sprache. Sonst entscheidet das Alter.
@@ -30,5 +34,6 @@ export const gruppeVon = (stand) => (GRUPPEN.includes(stand?.profil?.sprache) ? 
 export const REGELN = {
   klein: { woerter: 6, saetze: 2, kurz: 7, nebensatz: false, tempo: 0.85, pause: 500 },
   mittel: { woerter: 10, saetze: 2, kurz: Infinity, nebensatz: true, tempo: 1, pause: 0 },
-  gross: { woerter: 12, saetze: 3, kurz: Infinity, nebensatz: true, tempo: 1.08, pause: 0 },
+  gross: { woerter: 12, saetze: 3, kurz: Infinity, nebensatz: true, tempo: 1.04, pause: 0 },
+  schule: { woerter: 14, saetze: 3, kurz: Infinity, nebensatz: true, tempo: 1.1, pause: 0 },
 };
