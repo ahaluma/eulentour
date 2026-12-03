@@ -542,7 +542,7 @@ test('S2 Unterschied: Der Spieler hat mehr Kugeln; gefragt wird, wie viele mehr;
     const m = /^Du bekommst (\p{L}+) Kugeln\.$/u.exec(txt.find((s) => s.startsWith('Du bekommst'))), a = wort.indexOf(m[1]) + 1;
     const nur = txt.find((s) => s.startsWith('Ich möchte nur')), c = nur === 'Ich möchte nur eine Kugel.' ? 1 : 2;
     assert.ok(a > c && a <= 3, hier);
-    const als = gast ? 'unser Gast' : 'ich';
+    const als = gast ? figurName(gast) : 'ich';
     if (wie === 'erkennen') assert.ok(txt.includes(`Mia, wie viele Kugeln hast du mehr als ${als}?`), hier);
     if (wie === 'vorhersagen') assert.ok(txt.includes(`Mia, wie viele Kugeln bekommst du mehr als ${als}?`), hier);
     if (wie === 'pruefen') assert.ok(txt.includes('Mia, stimmt das?'), hier);

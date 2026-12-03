@@ -171,11 +171,11 @@ const EREIGNIS = {
     const eigen = fragtSpieler(k, 'S1.kommen'), n = vorher + dazu.length;
     await alleSchauen(k, 'hinten');
     for (const w of dazu) await stelltSichAn(k, w);
-    await sagt(k, 'eule', `r.kommen${dazu.length}`, { Z: Z(vorher) });
+    await sagt(k, 'eule', `r.kommen${dazu.length}${vorher === 1 ? 'e' : ''}`, { Z: Z(vorher) });
     const jetzt = () => sagt(k, 'eule', 'r.jetzt', { zahl: z(n) });
     if (eigen) {
       await frage(k, {
-        fragt: 'eule', satz: 'r.wieJetzt', antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: [...t.schlange], sagt: (w) => ['r.jetzt', { zahl: z(w) }] }, zaehlt: zaehltFuer(k, 'S1.kommen', n), passt: () => nickt(k),
+        fragt: 'eule', satz: 'r.wieJetzt', antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: [...t.schlange], sagt: (w) => (w === 1 ? ['r.jetzt1'] : ['r.jetzt', { zahl: z(w) }]) }, zaehlt: zaehltFuer(k, 'S1.kommen', n), passt: () => nickt(k),
         zeige: async () => { await sagt(k, 'eule', 'zahl', { Z: Z(vorher) }); await zaehle(k, 'eule', dazu, 'zahl', (i) => ({ Z: Z(vorher + i + 1) })); await jetzt(); },
       });
     } else await jetzt();
