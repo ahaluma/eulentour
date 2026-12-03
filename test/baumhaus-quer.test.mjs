@@ -59,7 +59,7 @@ const da = (b, art) => b.dinge.filter((d) => d.art === art);
 function pruefeGespraech(b, txt, hier) {
   assert.deepEqual(b.rufe('setzeFigur').map((a) => a[0]), ['eule', S], hier);
   for (const g of b.gesprochen) assert.doesNotMatch(g.text, LOB, g.text);
-  for (const g of b.gesprochen.filter((x) => x.figur === S)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
+  for (const g of b.gesprochen.filter((x) => x.figur === S && !x.antwort)) assert.doesNotMatch(g.text, ZAHLWORT, g.text);
   for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /^Mia, .*\?$/u);
 }
 

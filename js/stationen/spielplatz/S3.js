@@ -20,7 +20,7 @@ import { inhalt } from '../../../inhalt/index.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
 import { zahlenreihe, behauptung } from '../erstklasse.js';
-import { S, Z, z, sagt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, mische, sagWeiter, geheWeg, alleGehen } from './szene.js';
+import { S, Z, z, sagt, nickt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, mische, sagWeiter, geheWeg, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S3;
 export const SKRIPT = { id: 'S3', ersetzt: [], lagen: {}, saetze: {} };
@@ -126,6 +126,9 @@ async function aufZuruf(k, bis) {
   }
 }
 
+// Was die Figur des Spielers zu einer Zahl von Sprüngen sagt: „Es fehlen noch drei Sprünge.“
+const ichSpruenge = (satz) => (w) => { const [e, mit] = spruenge(w); return [`${satz}${e}`, mit]; };
+
 // Seerosen zum Antippen: von a bis b.
 const blaetter = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => ({ ort: `blatt:${a + i}`, wert: a + i }));
 
@@ -144,7 +147,7 @@ const AUFGABE = {
     const hin = () => huepfe(k, q);
     await sagt(k, 'eule', 'f.wohin');
     await fragePip(k, {
-      satz: 'f.suche', mit: { Z: Z(q) }, antwort: { art: 'tippen', ziele: blaetter(Math.max(0, p - 2), Math.min(ENDE - 1, p + 5)), richtig: q }, zaehlt: wertung(k, 'suche', q), passt: hin,
+      satz: 'f.suche', mit: { Z: Z(q) }, antwort: { art: 'tippen', ziele: blaetter(Math.max(0, p - 2), Math.min(ENDE - 1, p + 5)), richtig: q, sagt: (w) => (Number.isInteger(w) ? ['f.ichDa', { Z: Z(w) }] : null) }, zaehlt: wertung(k, 'suche', q), passt: hin,
       zeige: async () => { await k.b.zeigeTipp(`zahl:${q}`, 600); await sagt(k, 'eule', 'f.hier', { Z: Z(q) }); await hin(); },
     }, q);
   },
@@ -156,7 +159,7 @@ const AUFGABE = {
     await huepfe(k, q, null);
     await schnapp(k);
     const sitzt = async () => { await k.b.zeigeTipp(`zahl:${q}`, 500); await sagt(k, 'eule', 'f.sitzt', { Z: Z(q) }); };
-    await fragePip(k, { satz: 'f.lesen', antwort: { art: 'karten', karten: karten(k, q), richtig: q }, zaehlt: wertung(k, 'lesen', q), passt: sitzt }, q);
+    await fragePip(k, { satz: 'f.lesen', antwort: { art: 'karten', karten: karten(k, q), richtig: q, sagt: 'f.sitzt' }, zaehlt: wertung(k, 'lesen', q), passt: async () => { await k.b.zeigeTipp(`zahl:${q}`, 500); await nickt(k); }, zeige: sitzt }, q);
   },
   // Stufe 1: Pip hüpft der Reihe nach, die Eule zählt mit und hält an. Wohin hüpft er jetzt?
   async zaehlen(k, t, p) {
@@ -164,7 +167,7 @@ const AUFGABE = {
     await huepfe(k, p + 2);
     const q = p + 3, weiter = () => huepfe(k, q);
     await fragePip(k, {
-      satz: 'f.weiterZ', antwort: { art: 'tippen', ziele: blaetter(Math.max(0, p), Math.min(ENDE, p + 5)), richtig: q }, zaehlt: wertung(k, 'zaehlen', q), passt: weiter,
+      satz: 'f.weiterZ', antwort: { art: 'tippen', ziele: blaetter(Math.max(0, p), Math.min(ENDE, p + 5)), richtig: q, sagt: (w) => (Number.isInteger(w) ? ['f.ichAuf', { Z: Z(w) }] : null) }, zaehlt: wertung(k, 'zaehlen', q), passt: async () => { await weiter(); await nickt(k); },
       zeige: async () => { await k.b.zeigeTipp(`zahl:${q}`, 600); await sagt(k, 'eule', 'f.dann', { A: Z(q - 1), b: z(q) }); await weiter(); },
     }, q);
   },
@@ -189,8 +192,8 @@ const AUFGABE = {
     await sagt(k, 'eule', 'f.vorne');
     await alleSchauen(k, `blatt:${p}`);
     await fragePip(k, {
-      satz: 'f.groesser', mit: { zahl: z(p) }, antwort: { art: 'tippen', ziele: blaetter(Math.max(0, p - 3), oben).filter((x) => x.wert !== p), richtig: (w) => w > p }, zaehlt: wertung(k, 'groesser', p),
-      passt: async (w) => { await fliegeKommt(k, w); await huepfe(k, w); await schnapp(k); await sagt(k, 'eule', 'f.istGroesser', { A: Z(w), b: z(p) }); },
+      satz: 'f.groesser', mit: { zahl: z(p) }, antwort: { art: 'tippen', ziele: blaetter(Math.max(0, p - 3), oben).filter((x) => x.wert !== p), richtig: (w) => w > p, sagt: (w) => (Number.isInteger(w) ? ['f.istGroesser', { A: Z(w), b: z(p) }] : null) }, zaehlt: wertung(k, 'groesser', p),
+      passt: async (w) => { await nickt(k); await fliegeKommt(k, w); await huepfe(k, w); await schnapp(k); },
       zeige: async () => { await k.b.zeigeTipp(`zahl:${p + 1}`, 600); await sagt(k, 'eule', 'f.istGroesser', { A: Z(p + 1), b: z(p) }); await fliegeKommt(k, p + 1); await huepfe(k, p + 1); await schnapp(k); },
     }, p + 1);
   },
@@ -199,8 +202,8 @@ const AUFGABE = {
     await sagt(k, 'eule', 'f.hinten');
     await alleSchauen(k, `blatt:${p}`);
     await fragePip(k, {
-      satz: 'f.kleiner', mit: { zahl: z(p) }, antwort: { art: 'tippen', ziele: blaetter(Math.max(1, p - 3), Math.min(ENDE - 1, p + 2)).filter((x) => x.wert !== p), richtig: (w) => w < p }, zaehlt: wertung(k, 'kleiner', p),
-      passt: async (w) => { await fliegeKommt(k, w); await huepfe(k, w); await schnapp(k); await sagt(k, 'eule', 'f.istKleiner', { A: Z(w), b: z(p) }); },
+      satz: 'f.kleiner', mit: { zahl: z(p) }, antwort: { art: 'tippen', ziele: blaetter(Math.max(1, p - 3), Math.min(ENDE - 1, p + 2)).filter((x) => x.wert !== p), richtig: (w) => w < p, sagt: (w) => (Number.isInteger(w) ? ['f.istKleiner', { A: Z(w), b: z(p) }] : null) }, zaehlt: wertung(k, 'kleiner', p),
+      passt: async (w) => { await nickt(k); await fliegeKommt(k, w); await huepfe(k, w); await schnapp(k); },
       zeige: async () => { await k.b.zeigeTipp(`zahl:${p - 1}`, 600); await sagt(k, 'eule', 'f.istKleiner', { A: Z(p - 1), b: z(p) }); await fliegeKommt(k, p - 1); await huepfe(k, p - 1); await schnapp(k); },
     }, p - 1);
   },
@@ -212,8 +215,9 @@ const AUFGABE = {
     await b.schiebe(t.blatt, `zahl:${q}`, { ms: 1300, bogen: 60 });
     await alleSchauen(k, `zahl:${q}`);
     await sagt(k, 'G', 'f.laub');
-    const weht = async () => { await b.packe(t.blatt, 'wind:1', { ms: 900 }); t.blatt = null; await sagt(k, 'eule', 'f.unterIst', { Z: Z(q) }); };
-    await fragePip(k, { satz: 'f.unter', antwort: { art: 'karten', karten: karten(k, q), richtig: q }, zaehlt: wertung(k, 'laub', q), passt: weht }, q);
+    // Passt die Antwort, hat die Figur des Spielers die Zahl schon gesagt: Das Blatt weht fort, und die Eule nickt.
+    const weht = async (gesagt) => { await b.packe(t.blatt, 'wind:1', { ms: 900 }); t.blatt = null; await (gesagt ? nickt(k) : sagt(k, 'eule', 'f.unterIst', { Z: Z(q) })); };
+    await fragePip(k, { satz: 'f.unter', antwort: { art: 'karten', karten: karten(k, q), richtig: q, sagt: 'f.unterIst' }, zaehlt: wertung(k, 'laub', q), passt: () => weht(true), zeige: () => weht(false) }, q);
   },
 
   // Stufe 2: Pip soll ein paar Sprünge nach vorne machen. Der Spieler tippt an, wo Pip landet; die Eule zählt beim
@@ -222,8 +226,8 @@ const AUFGABE = {
     const n = sprungweite(k, t, p, d), q = p + n;
     await befiehl(k, n, 'vor');
     await fragePip(k, {
-      satz: 'f.tippLanden', antwort: { art: 'tippen', ziele: blaetter(p + 1, Math.min(ENDE, p + 6)), richtig: q }, zaehlt: wertung(k, 'huepf', n),
-      passt: () => huepfe(k, q), zeige: async () => { await huepfe(k, q, 'spruenge'); await sagt(k, 'eule', 'f.sitzt', { Z: Z(q) }); },
+      satz: 'f.tippLanden', antwort: { art: 'tippen', ziele: blaetter(p + 1, Math.min(ENDE, p + 6)), richtig: q, sagt: (w) => (Number.isInteger(w) ? ['f.ichLandet', { Z: Z(w) }] : null) }, zaehlt: wertung(k, 'huepf', n),
+      passt: async () => { await huepfe(k, q); await nickt(k); }, zeige: async () => { await huepfe(k, q, 'spruenge'); await sagt(k, 'eule', 'f.sitzt', { Z: Z(q) }); },
     }, q);
   },
   // Stufe 2: Wo wird Pip landen? Erst die Karten, dann hüpft er, und die Eule zählt die Sprünge.
@@ -231,7 +235,7 @@ const AUFGABE = {
     const n = sprungweite(k, t, p, d), q = p + n;
     await befiehl(k, n, 'vor');
     const hin = async () => { await huepfe(k, q, 'spruenge'); await sagt(k, 'eule', 'f.sitzt', { Z: Z(q) }); };
-    await fragePip(k, { satz: 'f.landet', antwort: { art: 'karten', karten: karten(k, q), richtig: q }, zaehlt: wertung(k, 'vor', q), passt: hin }, q);
+    await fragePip(k, { satz: 'f.landet', antwort: { art: 'karten', karten: karten(k, q), richtig: q, sagt: 'f.ichLandet' }, zaehlt: wertung(k, 'vor', q), passt: async () => { await huepfe(k, q, 'spruenge'); await nickt(k); }, zeige: hin }, q);
   },
   // Stufe 2: Pip ist übermütig und hüpft manchmal einen zu weit. Hat er so viele Sprünge gemacht?
   async pruefe(k, t, p, d) {
@@ -250,8 +254,8 @@ const AUFGABE = {
     const n = Math.max(1, Math.min(zufallZahl(k, 2, 4), d - p, grenze(t) - p, ENDE - 1 - p)), q = p + n;
     await fliegeKommt(k, q);
     await sagt(k, 'eule', 'f.fliegeSitzt', { Z: Z(q) });
-    const hin = async () => { await huepfe(k, q, 'spruenge'); await sagSpruenge(k, 'eule', 'f.waren', n); await schnapp(k); };
-    await fragePip(k, { satz: 'f.bisFliege', antwort: { art: 'karten', karten: karten(k, n), richtig: n }, zaehlt: wertung(k, 'fehlen', q), passt: hin }, n);
+    const hin = async (gesagt) => { await huepfe(k, q, 'spruenge'); await (gesagt ? nickt(k) : sagSpruenge(k, 'eule', 'f.waren', n)); await schnapp(k); };
+    await fragePip(k, { satz: 'f.bisFliege', antwort: { art: 'karten', karten: karten(k, n), richtig: n, sagt: ichSpruenge('f.ichBrauche') }, zaehlt: wertung(k, 'fehlen', q), passt: () => hin(true), zeige: () => hin(false) }, n);
   },
   // Stufe 2: Hinter Pip summt eine Fliege. Er hüpft ein paar Blätter zurück. Wo landet er?
   zurueck: (k, t, p) => zurueckZur(k, t, p, false),
@@ -282,7 +286,7 @@ async function zurueckZur(k, t, p, pruefen) {
   await befiehl(k, n, 'zurueck');
   const hin = async () => { await fliegeKommt(k, q); await huepfe(k, q, 'spruenge'); await schnapp(k); await sagt(k, 'eule', 'f.sitzt', { Z: Z(q) }); };
   if (!pruefen) {
-    await fragePip(k, { satz: 'f.landet', antwort: { art: 'karten', karten: karten(k, q), richtig: q }, zaehlt: wertung(k, 'zurueck', p), passt: hin }, q);
+    await fragePip(k, { satz: 'f.landet', antwort: { art: 'karten', karten: karten(k, q), richtig: q, sagt: 'f.ichLandet' }, zaehlt: wertung(k, 'zurueck', p), passt: async () => { await fliegeKommt(k, q); await huepfe(k, q, 'spruenge'); await schnapp(k); await nickt(k); }, zeige: hin }, q);
     return;
   }
   const m = behauptung(q, k.zufall, { min: 0, max: ENDE });
@@ -299,7 +303,7 @@ async function bisNachHause(k, t, p, pruefen) {
   await sagt(k, 'eule', 'f.muede');
   await alleSchauen(k, 'mama');
   if (!pruefen) {
-    await fragePip(k, { satz: 'f.bisHause', antwort: { art: 'karten', karten: karten(k, n), richtig: n }, zaehlt: wertung(k, 'zehnEr', n), passt: () => sagSpruenge(k, 'eule', 'f.fehlt', n), zeige: zeig }, n);
+    await fragePip(k, { satz: 'f.bisHause', antwort: { art: 'karten', karten: karten(k, n), richtig: n, sagt: ichSpruenge('f.fehlt') }, zaehlt: wertung(k, 'zehnEr', n), passt: () => nickt(k), zeige: zeig }, n);
     return;
   }
   const m = behauptung(n, k.zufall, { min: 1, max: ENDE });

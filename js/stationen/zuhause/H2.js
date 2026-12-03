@@ -14,7 +14,7 @@ import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import { wertung } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
 import { geld, glas } from '../erstklasse-alltag.js';
-import { S, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, teil, neueLage, kommHerein, geheHinaus, schluss, mische } from './szene.js';
+import { S, aus, sagt, nickt, alleSchauen, schautAuf, zaehltFuer, frage, teil, neueLage, kommHerein, geheHinaus, schluss, mische } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.H2;
 export const SKRIPT = { id: 'H2', ersetzt: [], lagen: {}, saetze: {} };
@@ -94,7 +94,7 @@ async function kisten(k, t) {
     const d = t.zeug[0], zeig = () => sagt(k, 'eule', `a.zu.${sorte(d)}`);
     await b.zeigeTipp(d, 500);
     await sagt(k, 'G', 'a.wohin');
-    await frage(k, { fragt: 'eule', satz: 'a.welcheKiste', antwort: { art: 'tippen', ziele: [0, 1, 2].map((j) => ({ ort: `box:${j}`, wert: j })), richtig: sorte(d) }, zaehlt: zaehltFuer(k, 'H2.kisten', 3, ([, q]) => q === 'An'), passt: zeig });
+    await frage(k, { fragt: 'eule', satz: 'a.welcheKiste', antwort: { art: 'tippen', ziele: [0, 1, 2].map((j) => ({ ort: `box:${j}`, wert: j })), richtig: sorte(d), sagt: 'a.ichKiste' }, zaehlt: zaehltFuer(k, 'H2.kisten', 3, ([, q]) => q === 'An'), passt: () => nickt(k), zeige: zeig });
     await rein(k, d);
     await sagt(k, 'eule', 'a.rest');
   } else {
@@ -144,7 +144,7 @@ async function box(k, t) {
   } else if (t.boxWie === 'form') {
     const j = aus([0, 1, 2], k.zufall), passend = t.kloetze.find((x) => form(x) === j);
     await b.zeigeTipp(`loch:${j}`, 600);
-    await frage(k, { fragt: 'eule', satz: 'a.welcherKlotz', antwort: { art: 'tippen', ziele: [...t.kloetze], richtig: (w) => form(w) === j }, zaehlt: zaehltFuer(k, 'H2.box', 3, ([f]) => f === 'R4'), passt: (w) => wirf(k, t.kloetze.includes(w) && form(w) === j ? w : passend), zeige: async () => { await sagt(k, 'eule', `a.form.${j}`); await wirf(k, passend); } });
+    await frage(k, { fragt: 'eule', satz: 'a.welcherKlotz', antwort: { art: 'tippen', ziele: [...t.kloetze], richtig: (w) => form(w) === j, sagt: 'a.ichKlotz' }, zaehlt: zaehltFuer(k, 'H2.box', 3, ([f]) => f === 'R4'), passt: (w) => wirf(k, t.kloetze.includes(w) && form(w) === j ? w : passend), zeige: async () => { await sagt(k, 'eule', `a.form.${j}`); await wirf(k, passend); } });
   } else await sagt(k, 'G', 'a.klotzOhne');
   while (t.kloetze.length) await wirf(k, t.kloetze[0]);
   if (t.boxWie !== 'ohne') await b.ansicht('weit');
@@ -186,7 +186,7 @@ async function buecher(k, t) {
     for (let i = 0; i < BUECHER - 2; i += 1) await stell(k, t.alle[i], i);
     await sagt(k, 'G', 'a.welchesJetzt');
     const klein = t.alle[BUECHER - 2], zeig = async () => { await b.zeigeTipp(klein, 500); await sagt(k, 'eule', 'a.kleiner'); };
-    await frage(k, { fragt: 'eule', satz: 'a.naechstes', antwort: { art: 'tippen', ziele: [...t.buecher], richtig: klein }, zaehlt: zaehltFuer(k, 'H2.buecher', 3, ([, q]) => q === 'An'), passt: zeig });
+    await frage(k, { fragt: 'eule', satz: 'a.naechstes', antwort: { art: 'tippen', ziele: [...t.buecher], richtig: klein, sagt: 'a.ichBuch' }, zaehlt: zaehltFuer(k, 'H2.buecher', 3, ([, q]) => q === 'An'), passt: async () => { await b.zeigeTipp(klein, 500); await nickt(k); }, zeige: zeig });
   }
   // Die Eule stellt, was noch fehlt oder falsch steht, an seinen Platz.
   for (const d of t.alle) if (t.regal[d.hoch] !== d) { const dort = t.regal[d.hoch]; if (dort) { t.regal[d.hoch] = null; t.buecher.push(dort); } await stell(k, d, d.hoch); }
@@ -250,20 +250,20 @@ async function verstecken(k, lage_) {
   const heraus = async (satz) => { await b.geheZu(G, 'steh:2'); await sagt(k, G, satz); await sagt(k, G, 'v.ichWar', { wo }); };
   const zaehlt = (schritt, q) => (t.suchen === 'ohne' ? null : wertung(k, schritt, [['R1', q], ['R2', q]], 0));
   if (t.suchen === 'suchen') {
-    await frage(k, { fragt: 'eule', satz: 'v.wo', antwort: { art: 'tippen', ziele: plaetze, richtig: v }, zaehlt: zaehlt('H2.wo', 'Er'), passt: () => heraus('v.gefunden'), zeige: async () => { await b.zeigeTipp(`versteck:${v}`, 600); await heraus('v.hier'); } });
+    await frage(k, { fragt: 'eule', satz: 'v.wo', antwort: { art: 'tippen', ziele: plaetze, richtig: v, sagt: 'v.ichDort' }, zaehlt: zaehlt('H2.wo', 'Er'), passt: () => heraus('v.gefunden'), zeige: async () => { await b.zeigeTipp(`versteck:${v}`, 600); await heraus('v.hier'); } });
   } else if (t.suchen === 'raet') {
     const meint = k.zufall() < 0.5 ? v : anders(v);
     await sagt(k, 'eule', 'v.glaube', { wo: VERSTECKE[meint].wo });
     await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: meint === v }, zaehlt: zaehlt('H2.stimmt', 'Pr'), passt: async () => { await b.zeigeTipp(`versteck:${meint}`, 600); await heraus('v.hier'); } });
   } else {
     await sagt(k, 'eule', 'v.sehe', { wo });
-    if (t.suchen === 'hinweis') await frage(k, { fragt: 'eule', satz: 'v.nachsehen', antwort: { art: 'tippen', ziele: plaetze, richtig: v }, zaehlt: zaehlt('H2.gesehen', 'An'), passt: () => heraus('v.gefunden'), zeige: async () => { await b.zeigeTipp(`versteck:${v}`, 600); await heraus('v.hier'); } });
+    if (t.suchen === 'hinweis') await frage(k, { fragt: 'eule', satz: 'v.nachsehen', antwort: { art: 'tippen', ziele: plaetze, richtig: v, sagt: 'v.ichDort' }, zaehlt: zaehlt('H2.gesehen', 'An'), passt: () => heraus('v.gefunden'), zeige: async () => { await b.zeigeTipp(`versteck:${v}`, 600); await heraus('v.hier'); } });
     else await heraus('v.gefunden');
   }
   // Jetzt versteckt sich der Spieler, wo er mag. Das ist frei und wird nicht gewertet.
   await b.schaue('eule', S);
   await sagt(k, 'eule', 'v.du');
-  const wahl = await hoere(k, { art: 'tippen', ziele: plaetze });
+  const wahl = await hoere(k, { art: 'tippen', ziele: plaetze, sagt: 'v.ichHier' });
   await b.raeumeAntworten();
   if (Number.isInteger(wahl)) {
     k.tag.ohneAntwort = 0;

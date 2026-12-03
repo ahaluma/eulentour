@@ -117,17 +117,25 @@ export class Rahmen {
     this.hinweisUhr = setTimeout(() => { h.hidden = true; }, 5000);
   }
 
+  // Das Kind. Sein Lernstand ist der, den der Eltern-Blick zeigt.
   get profil() {
     return this.daten.profile[0] ?? null;
+  }
+
+  // Wer gerade spielt: im Elternmodus die Eltern (eigener Stand in daten.eltern), sonst das Kind.
+  get aktiv() {
+    return this.elternSpielen ? this.daten.eltern : this.profil;
   }
 
   sichere() {
     speichereNeubau(this.daten, this.lager);
   }
 
-  // Das Kinderzimmer richtet sich nach dem Kind: data-zimmer am Rahmen, den Rest macht css/quer.css.
+  // Das Kinderzimmer richtet sich nach dem Kind: data-zimmer am Rahmen, den Rest macht css/quer.css. Die Figur
+  // des Spielers spricht dazu mit der Stimme eines Jungen oder Mädchens (js/quer/sprechen.js).
   richteZimmer() {
-    const g = this.profil?.stand.profil.geschlecht;
+    const g = this.aktiv?.stand.profil.geschlecht;
+    this.sprecher.geschlecht = g ?? null;
     if (g === 'junge') this.wurzel.dataset.zimmer = 'junge';
     else delete this.wurzel.dataset.zimmer;
   }
@@ -137,7 +145,7 @@ export class Rahmen {
   // Das Ruhebild hinter dem Start: die Wiese mit Eule und Spieler.
   ruhebild() {
     const b = this.buehne;
-    if (this.profil) besetze(this.profil.stand.profil.figur);
+    if (this.aktiv) besetze(this.aktiv.stand.profil.figur);
     this.richteZimmer();
     if (this.s.quer === 'picknick') return b.zeigeStation(picknickstelle());
     if (TEICH[this.s.quer]) return b.zeigeStation(teichstelle(null, this.s.quer === 'T2' ? 'graben' : 'teich'));
@@ -159,9 +167,11 @@ export class Rahmen {
     if (!neu) {
       const name = this.profil.stand.profil.name;
       start.innerHTML = `<div class="tafel"><h1>Eulentour</h1><p>Die Eule wartet schon.</p>
-        <button class="gross" id="los">Weiter mit ${name}</button><button class="klein" id="anderes">Neues Kind anlegen</button></div>`;
-      start.querySelector('#los').onclick = () => this.beginne();
+        <button class="gross" id="los">Weiter mit ${name}</button><button class="klein" id="anderes">Neues Kind anlegen</button>
+        <button class="klein" id="selbst">Für Eltern: selbst spielen</button></div>`;
+      start.querySelector('#los').onclick = () => { this.elternSpielen = false; this.beginne(); };
       start.querySelector('#anderes').onclick = () => this.zeigeStart(true);
+      start.querySelector('#selbst').onclick = () => this.zeigeElternStart();
       return;
     }
     const wahl = { alter: 4, minuten: this.daten.einstellungen.minuten, tier: 'dino', geschlecht: null };
@@ -172,7 +182,8 @@ export class Rahmen {
       <div class="zweispaltig"><div><span class="frage">Alter</span>${knoepfe('alter', ALTER, (w) => w)}</div>
       <div><span class="frage">Spielzeit in Minuten</span>${knoepfe('minuten', MINUTEN, (w) => w)}</div></div>
       <span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}
-      <button class="gross" id="los" disabled>Los geht’s</button></form>`;
+      <button class="gross" id="los" disabled>Los geht’s</button><button class="klein" type="button" id="selbst">Für Eltern: selbst spielen</button></form>`;
+    start.querySelector('#selbst').onclick = () => this.zeigeElternStart();
     const feld = start.querySelector('#name'), los = start.querySelector('#los');
     feld.oninput = () => { los.disabled = !sauberName(feld.value); };
     for (const k of start.querySelectorAll('.wahl button')) {
@@ -187,6 +198,7 @@ export class Rahmen {
       const name = sauberName(feld.value);
       if (!name) return; // ohne Namen kein Start
       this.legeAn(name, wahl.alter, wahl.minuten, wahl.tier, wahl.geschlecht);
+      this.elternSpielen = false;
       this.beginne();
     };
   }
@@ -203,11 +215,78 @@ export class Rahmen {
     return stand;
   }
 
+  // ---------- Elternmodus: Eltern spielen selbst, zum Ausprobieren
+
+  // Der Start für Eltern: Name, Tier und die Stufe der Aufgaben. Die Eule spricht immer wie mit
+  // Sechsjährigen (Sprachgruppe „gross“). Ohne Zeitlimit, und die Eltern wählen jeden Weg selbst.
+  zeigeElternStart(neu = !this.daten.eltern) {
+    const start = this.$('#start'), alt = this.daten.eltern?.stand.profil;
+    start.hidden = false;
+    this.$('#eltern').hidden = true;
+    if (!neu) {
+      start.innerHTML = `<div class="tafel"><h1>Eltern spielen</h1><p>Ohne Zeitlimit. Du wählst jeden Weg selbst. Der Lernstand des Kindes bleibt unberührt.</p>
+        <button class="gross" id="los">Weiter als ${alt.name}</button><button class="klein" id="anderes">Neu beginnen</button><button class="klein" id="zurueck">Zurück</button></div>`;
+      start.querySelector('#los').onclick = () => this.spieleAlsEltern();
+      start.querySelector('#anderes').onclick = () => this.zeigeElternStart(true);
+      start.querySelector('#zurueck').onclick = () => this.zeigeStart();
+      return;
+    }
+    const wahl = { alter: alt?.alter ?? 6, tier: alt?.figur ?? 'dino' };
+    const knoepfe = (art, werte, text) => `<div class="wahl" data-art="${art}">${werte.map((w) => `<button type="button" data-wert="${w}" aria-pressed="${w === wahl[art]}">${text(w)}</button>`).join('')}</div>`;
+    start.innerHTML = `<form class="tafel" autocomplete="off"><h1>Eltern spielen</h1><p>Ohne Zeitlimit. Du wählst jeden Weg selbst. Die Eule spricht wie mit Sechsjährigen. Der Lernstand des Kindes bleibt unberührt.</p>
+      <div class="zweispaltig"><div><label for="name">Dein Name im Spiel</label><input id="name" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false"></div>
+      <div><span class="frage">Aufgaben wie für</span>${knoepfe('alter', ALTER, (w) => `${w} J.`)}</div></div>
+      <span class="frage">Welches Tier bist du?</span>${tierwahl(wahl.tier)}
+      <button class="gross" id="los" disabled>Los geht’s</button><button class="klein" type="button" id="zurueck">Zurück</button></form>`;
+    const feld = start.querySelector('#name'), los = start.querySelector('#los');
+    feld.value = alt?.name ?? '';
+    los.disabled = !sauberName(feld.value);
+    feld.oninput = () => { los.disabled = !sauberName(feld.value); };
+    for (const k of start.querySelectorAll('.wahl button')) {
+      k.onclick = () => {
+        const art = k.parentElement.dataset.art;
+        wahl[art] = art === 'tier' ? k.dataset.wert : Number(k.dataset.wert);
+        for (const g of k.parentElement.children) g.setAttribute('aria-pressed', String(g === k));
+      };
+    }
+    start.querySelector('#zurueck').onclick = () => this.zeigeStart();
+    start.querySelector('form').onsubmit = (e) => {
+      e.preventDefault();
+      const name = sauberName(feld.value);
+      if (!name) return;
+      this.legeElternAn(name, wahl.alter, wahl.tier);
+      this.spieleAlsEltern();
+    };
+  }
+
+  // Ein eigener Stand für die Eltern, getrennt vom Kind (daten.eltern). alter stuft nur die Aufgaben ein;
+  // die Sprache ist immer die der Sechsjährigen.
+  legeElternAn(name, alter = 6, tier = 'dino', heute = new Date()) {
+    const stand = leererStand(name, { alter, tier, angelegt: heute.toISOString().slice(0, 10) });
+    stand.profil.sprache = 'gross';
+    stand.profil.eltern = true;
+    nachAlter(inhalt, stand, alter);
+    starteSchaetzung(stand, alter, heute.getTime());
+    this.daten.eltern = { stand };
+    this.sichere();
+    return stand;
+  }
+
+  // Eltern spielen: Ein beendeter Tag beginnt neu, damit es keine Grenze gibt.
+  spieleAlsEltern() {
+    this.elternSpielen = true;
+    const stand = this.daten.eltern.stand;
+    stand.profil.sprache = 'gross';
+    if (stand.tag?.beendet) stand.tag = null;
+    this.sichere();
+    this.beginne();
+  }
+
   beginne() {
     this.$('#start').hidden = true;
-    besetze(this.profil.stand.profil.figur);
+    besetze(this.aktiv.stand.profil.figur);
     this.richteZimmer();
-    this.sprecher.gruppe = gruppeVon(this.profil.stand);
+    this.sprecher.gruppe = gruppeVon(this.aktiv.stand);
     this.sprecher.wecke();
     this.wachhalter.wach();
     this.laeuft = true;
@@ -222,10 +301,10 @@ export class Rahmen {
   // Der ganze Tag (Paket Q5): Kreuzung, Wegwahl, Stationen, bis die Eule müde ist oder der Spieler heimgeht.
   // Bleibt der Tag offen, weil lange nichts kam, geht er mit Weiter am Wegweiser weiter.
   async spieleTag() {
-    const stand = this.profil.stand;
+    const stand = this.aktiv.stand, frei = Boolean(this.elternSpielen);
     for (;;) {
       this.ergebnis = null;
-      const ende = await spieleTagQuer({ inhalt, stand, buehne: this.buehne, minuten: this.daten.einstellungen.minuten, sichere: () => this.sichere(), zufall: this.zufall });
+      const ende = await spieleTagQuer({ inhalt, stand, buehne: this.buehne, minuten: this.daten.einstellungen.minuten, frei, sichere: () => this.sichere(), zufall: this.zufall });
       this.ergebnis = { ende };
       this.buehne.stille();
       if (ende === 'heim' || ende === 'muede') break;
@@ -233,7 +312,23 @@ export class Rahmen {
       this.buehne.raeumeAntworten();
     }
     this.laeuft = false;
-    this.zeigeBisMorgen();
+    if (frei) this.zeigeElternEnde();
+    else this.zeigeBisMorgen();
+  }
+
+  // Im Elternmodus endet nur die Runde: Mit einem Knopf geht es sofort weiter.
+  zeigeElternEnde() {
+    this.wachhalter.frei();
+    const start = this.$('#start');
+    start.hidden = false;
+    start.innerHTML = `<div class="tafel"><h1>Runde zu Ende</h1><p>Du kannst gleich weiterspielen, so lange du willst.</p>
+      <button class="gross" id="nochmal">Noch eine Runde</button><button class="klein" id="zurueck">Zurück zum Start</button></div>`;
+    start.querySelector('#nochmal').onclick = () => this.spieleAlsEltern();
+    start.querySelector('#zurueck').onclick = () => {
+      this.elternSpielen = false;
+      this.ruhebild();
+      this.zeigeStart();
+    };
   }
 
   // Der Tag ist zu Ende. Für Eltern steht klein darunter, wie es heute noch einmal losgeht.
@@ -253,7 +348,7 @@ export class Rahmen {
   // Das Picknick nach dem freigegebenen Verlauf (Abschnitt 13), ein Besuch nach dem anderen. Höchstens ein
   // Gast, in einem von vier Besuchen keiner. ?gaeste=0 und ?gaeste=1 legen es fest.
   async spielePicknick() {
-    const stand = this.profil.stand;
+    const stand = this.aktiv.stand;
     for (this.besuche = 0; this.laeuft; this.besuche += 1) {
       const tag = neuerTag(stand, Date.now(), this.zufall);
       const allein = this.s.ohneGast || (!this.s.gaeste && !this.s.gast && this.zufall() < 0.25);
@@ -275,7 +370,7 @@ export class Rahmen {
   // Ein Besuch nach einem freigegebenen Verlauf allein, zum Ausprobieren: ?quer=T1, ?quer=T2, ?quer=W1, ?quer=S1 bis ?quer=S4. Mit
   // ?stelle=T1.landen&frage=Z16·Vo gehört genau dieser Schritt in dieser Variante dem Spieler.
   async spieleVerlauf(id, { rahmen, skript: sk }) {
-    const vorhaben = inhalt.vorhaben[id], stand = this.profil.stand;
+    const vorhaben = inhalt.vorhaben[id], stand = this.aktiv.stand;
     for (this.besuche = 0; this.laeuft; this.besuche += 1) {
       const tag = neuerTag(stand, Date.now(), this.zufall), gebaut = new Set([...GEBAUT, id]);
       // Ein Vorhaben, das einen Gast braucht (die Wippe), bekommt immer einen.
@@ -296,7 +391,7 @@ export class Rahmen {
   // Der Gast eines einzelnen Besuchs. ?gast=frosch legt ihn zum Ausprobieren fest.
   gast(tag) {
     const fest = this.s.gast;
-    return TIERE[fest] && fest !== this.profil.stand.profil.figur ? [fest] : tag.gaeste.slice(0, 1);
+    return TIERE[fest] && fest !== this.aktiv.stand.profil.figur ? [fest] : tag.gaeste.slice(0, 1);
   }
 
   // Die Rollen eines Besuchs: wie im ganzen Spiel aus dem Lernstand. Mit ?stelle=P1.becher&frage=Z8·Pr
@@ -317,7 +412,7 @@ export class Rahmen {
 
   // Ein einzelner Besuch, danach Weiter für den nächsten. Jeder Besuch ist für sich ein neuer Tag.
   async spieleEinzeln(id) {
-    const vorhaben = inhalt.vorhaben[id], stand = this.profil.stand;
+    const vorhaben = inhalt.vorhaben[id], stand = this.aktiv.stand;
     for (this.besuche = 0; this.laeuft; this.besuche += 1) {
       const tag = neuerTag(stand, Date.now(), this.zufall);
       const r = this.rollenFuer(vorhaben, stand, tag);
@@ -343,7 +438,7 @@ export class Rahmen {
     const stand = this.profil.stand;
     if (!TIERE[tier] || tier === stand.profil.figur) return;
     stand.profil.figur = tier;
-    besetze(tier);
+    if (!this.elternSpielen) besetze(tier);
     if (stand.tag?.gaeste) stand.tag.gaeste = stand.tag.gaeste.filter((g) => g !== tier);
     this.sichere();
   }
@@ -359,7 +454,7 @@ export class Rahmen {
     if (MINUTEN.includes(minuten)) this.daten.einstellungen.minuten = minuten;
     if (GESCHLECHT[geschlecht]) p.geschlecht = geschlecht;
     if (tier) this.waehleTier(tier);
-    this.sprecher.gruppe = gruppeVon(stand);
+    if (!this.elternSpielen) this.sprecher.gruppe = gruppeVon(stand);
     this.richteZimmer();
     this.sichere();
     return p;
@@ -375,8 +470,11 @@ export class Rahmen {
       ${p ? `<table><tr><th>Name</th><td>${p.name}</td></tr><tr><th>Alter</th><td>${p.alter} Jahre</td></tr><tr><th>Tier</th><td>${gross(TIERE[p.figur].name[0].split(' ')[1])}</td></tr><tr><th>Geschlecht</th><td>${GESCHLECHT[p.geschlecht] ?? 'nicht gewählt'}</td></tr><tr><th>Spielzeit</th><td>${this.daten.einstellungen.minuten} Minuten</td></tr></table>
       <button class="klein" id="bearbeiten">Profil bearbeiten</button>
       <h3>Was ${p.name} gerade lernt</h3>${lernstandHtml(inhalt, this.profil.stand, p.name)}
+      ${this.laeuft ? '' : `<h3>Selbst spielen</h3><p class="leise">Eltern spielen ohne Zeitlimit und wählen jeden Weg selbst. Das zählt nicht für den Lernstand von ${p.name}.</p><button class="klein" id="selbst">Für Eltern: selbst spielen</button>`}
       <h3>Neu beginnen</h3><p class="leise">Ein neues Kind beginnt mit einem leeren Lernstand. Der bisherige wird gelöscht.</p><button class="klein" id="neuesKind">Neues Kind anlegen</button>` : '<p>Noch kein Kind angelegt.</p>'}`;
     e.querySelector('#elternZu').onclick = () => { e.hidden = true; };
+    const selbst = e.querySelector('#selbst');
+    if (selbst) selbst.onclick = () => this.zeigeElternStart();
     const bearb = e.querySelector('#bearbeiten');
     if (bearb) bearb.onclick = () => this.zeigeEltern(true);
     const neu = e.querySelector('#neuesKind');

@@ -11,7 +11,7 @@ import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
 import { zahlenreihe } from '../erstklasse.js';
 import { kaefer } from '../erstklasse-raum.js';
-import { S, Z, neueLage, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, alleGehen, teil } from './szene.js';
+import { S, Z, neueLage, sagt, nickt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, alleGehen, teil } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.T2;
 export const SKRIPT = { id: 'T2', ersetzt: [], lagen: {}, saetze: {} };
@@ -158,8 +158,8 @@ async function hinueber(k, lage) {
   const waren = () => sagt(k, 'eule', 'hinueber.waren', { Z: Z(n) });
   if (fragtSpieler(k, 'T2.schritte') || t.gefragt < 2) {
     await frage(k, {
-      fragt: 'eule', satz: 'hinueber.schritte', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 2, max: 7 }), richtig: n, zaehlen: [...t.spuren] }, zaehlt: zaehltFuer(k, 'T2.schritte', n),
-      passt: waren, zeige: async () => { await sagt(k, 'eule', 'hinueber.zaehle'); await zaehle(k, 'eule', t.spuren); await waren(); },
+      fragt: 'eule', satz: 'hinueber.schritte', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 2, max: 7 }), richtig: n, zaehlen: [...t.spuren], sagt: 'hinueber.waren' }, zaehlt: zaehltFuer(k, 'T2.schritte', n),
+      passt: () => nickt(k), zeige: async () => { await sagt(k, 'eule', 'hinueber.zaehle'); await zaehle(k, 'eule', t.spuren); await waren(); },
     });
   } else await waren();
   if (t.gast) {

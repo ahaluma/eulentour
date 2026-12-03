@@ -5,6 +5,7 @@ import { SPIELER } from '../../lernstand.js';
 import { satz, ALLGEMEIN } from '../../skript/saetze.js';
 import { grussVon } from '../../skript/gruss.js';
 import saetze from './saetze.js';
+import { daumenBild } from '../../quer/dinge.js';
 import { neueLage, baue, kommtAn, morgen, gehtLos, alleSchauen, schautAuf, gedaechtnis, werte } from './szenen.js';
 
 // So lange wartet die Eule am Wegweiser auf eine Wahl, und so oft bittet sie noch einmal (zusammen 60 Sekunden).
@@ -85,18 +86,21 @@ export class Wegweiser {
     return null;
   }
 
-  // kind: Der Spieler hat selbst gewählt. Das Zuhause ist sein Haus: Dann lädt seine Figur ein, und die Eule
-  // nimmt an. Wählt die Eule, sagt sie es selbst. heimgehen: Zu Hause wird nicht gespielt, der Tag endet.
+  // kind: Der Spieler hat selbst gewählt. Dann sagt seine Figur, wohin es geht, und die Eule nickt. Das Zuhause
+  // ist sein Haus: Dann lädt seine Figur ein, und die Eule nimmt an. Wählt die Eule, sagt sie es selbst.
+  // heimgehen: Zu Hause wird nicht gespielt, der Tag endet.
   async zeigeZiel(platz, { kind = false, heimgehen = false } = {}) {
     const { b, r, kr } = this;
     await b.leuchte(`schild:${platz}`);
     await alleSchauen(r, kr, `schild:${platz}`);
-    if (platz === 'zuhause' && heimgehen) await r.sagt('eule', 'los.heim');
-    else if (platz === 'zuhause' && kind) {
+    if (platz === 'zuhause' && kind && !heimgehen) {
       await alleSchauen(r, kr, S);
       await r.sagt(S, kr.da.length > 2 ? 'los.beiMirAlle' : 'los.beiMir');
       await r.sagt('eule', 'los.beiDir');
-    } else await r.sagt('eule', `los.${platz}`);
+    } else if (kind) {
+      await r.sagt(S, heimgehen ? 'los.heim' : `los.${platz}`);
+      await b.geste('eule', 'nicken');
+    } else await r.sagt('eule', heimgehen ? 'los.heim' : `los.${platz}`);
     await b.fliegeZu('eule', 'reihe:0');
     await schautAuf(r, kr);
   }
@@ -193,6 +197,8 @@ export class Wegweiser {
     await r.sagt('eule', 'bh.frage');
     const ja = await b.daumen({ ms: WAHL_MS });
     await b.raeumeAntworten();
+    // Was das Kind antippt, sagt seine Figur (js/stationen/picknick/teile/fragen.js).
+    if (typeof ja === 'boolean') await r.sagt(S, ja ? 'antwort.ja' : 'antwort.nein', {}, daumenBild(ja));
     await r.sagt('eule', ja === true ? 'bh.ja' : 'bh.nein');
     return ja === true;
   }

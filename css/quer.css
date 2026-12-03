@@ -32,7 +32,7 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 /* Die Zahlenkarten liegen quer in der Leiste: links das Punktbild, rechts die Ziffer. So verdecken sie keinen Platz. */
 #szene:is([data-station=picknick],[data-station=kreuzung],[data-station=teich],[data-station=bach],[data-station=spielplatz],[data-station=zuhause],[data-station=baumhaus])~#antwortfeld .karte{--hoch:calc(var(--leiste,60px)*1.2);height:var(--hoch);width:auto;grid-template-rows:none;grid-template-columns:auto auto;gap:calc(var(--hoch)*.12);padding:0 calc(var(--hoch)*.22);margin-bottom:5px;border-radius:calc(var(--hoch)*.3);font-size:calc(var(--hoch)*.5)}
 #szene:is([data-station=picknick],[data-station=kreuzung],[data-station=teich],[data-station=bach],[data-station=spielplatz],[data-station=zuhause],[data-station=baumhaus])~#antwortfeld .karte svg{height:calc(var(--hoch) - 12px);width:calc((var(--hoch) - 12px)*1.2)}
-.sprechblase{animation:blasauf .18s ease-out}
+.bildblase{animation:blasauf .18s ease-out}
 @keyframes blasauf{from{opacity:0}}
 #antworten{display:flex;justify-content:center;align-items:center;gap:clamp(8px,1.4vw,16px);pointer-events:auto}
 #antworten.zeigt{pointer-events:none}

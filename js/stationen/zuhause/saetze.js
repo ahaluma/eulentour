@@ -24,7 +24,7 @@ export default gruppiere({
   'a.jedes': ['Jedes Ding hat seine Kiste.'], 'a.raeumst': ['{name}, räumst du die Spielsachen ein?'],
   'a.falsch.0': ['Das ist ein Auto. Es gehört hierhin.'], 'a.falsch.1': ['Das ist ein Ball. Er gehört hierhin.'], 'a.falsch.2': ['Das ist ein Kuscheltier. Es gehört hierhin.'],
   'a.wohin': ['Wohin kommt das?'], 'a.welcheKiste': ['{name}, in welche Kiste gehört das?'],
-  'a.zu.0': ['Das Auto kommt zu den Autos.'], 'a.zu.1': ['Der Ball kommt zu den Bällen.'], 'a.zu.2': ['Das Kuscheltier kommt zu den Kuscheltieren.'],
+  'a.zu.0': ['Das Auto kommt zu den Autos.'], 'a.ichKiste': ['Das kommt in diese Kiste.'], 'a.ichKlotz': ['Dieser Klotz passt.'], 'a.ichBuch': ['Dieses kommt jetzt.'], 'a.zu.1': ['Der Ball kommt zu den Bällen.'], 'a.zu.2': ['Das Kuscheltier kommt zu den Kuscheltieren.'],
   'a.ohne1': ['Die Autos zu den Autos.'], 'a.ohne2': ['Die Bälle zu den Bällen.'], 'a.rest': ['Den Rest räumen wir zusammen ein.'],
   // Teil 3: Formenbox, Bücher, Ball und Teddy
   'a.box': ['Die Klötze kommen in die Box.'], 'a.steckst': ['{name}, steckst du jeden Klotz in sein Loch?'], 'a.passtHier': ['Hier passt er nicht hinein.'],
@@ -38,7 +38,7 @@ export default gruppiere({
   'a.frei': ['Jetzt ist der Boden frei.'], 'a.spielen': ['Jetzt können wir spielen.'],
   // Teil 4: Verstecken. {wo} ist ein Ort mit Lagewort: „hinter dem Vorhang“.
   'v.spielen': ['Wir spielen Verstecken. Ich verstecke mich.'], 'v.zaehlen': ['Wir schauen weg und zählen bis drei.'],
-  'v.woIst': ['Wo ist unser Gast?'], 'v.niemand': ['Hier ist niemand.'], 'v.wo': ['{name}, weißt du, wo unser Gast ist? Zeig es mir.'], 'v.gefunden': ['Du hast mich gefunden.'], 'v.hier': ['Hier bin ich.'], 'v.ichWar': ['Ich war {wo}.'],
+  'v.woIst': ['Wo ist unser Gast?'], 'v.ichDort': ['Ich schaue dort nach.'], 'v.ichHier': ['Ich verstecke mich hier.'], 'v.niemand': ['Hier ist niemand.'], 'v.wo': ['{name}, weißt du, wo unser Gast ist? Zeig es mir.'], 'v.gefunden': ['Du hast mich gefunden.'], 'v.hier': ['Hier bin ich.'], 'v.ichWar': ['Ich war {wo}.'],
   'v.glaube': ['Ich glaube, unser Gast ist {wo}.'], 'v.sehe': ['Ich sehe etwas {wo}.'], 'v.nachsehen': ['{name}, wo schauen wir nach?'],
   'v.du': ['{name}, jetzt bist du dran. Versteck dich schnell!'], 'v.suche': ['Ich suche dich.'], 'v.nichtHier': ['Hier bist du nicht.'], 'v.duWarst': ['Gefunden. Du warst {wo}.'],
   // Teil 5: Gleiches Bild finden. {Was} ein Bild mit Artikel am Satzanfang („Der Ball“), {was} mitten im Satz.
@@ -69,7 +69,7 @@ export default gruppiere({
   // Erste Klasse (E1, E2): Während der Kuchen backt.
   'b.warten': ['Der Kuchen braucht noch. Wir schauen nach den Eiern.'],
   'b.wieVieleLeer': ['{name}, wie viele Plätze im Karton sind leer?'], 'b.leerSind': ['{A} Eier und {b} leere Plätze. Das sind zehn.'],
-  'b.leerMeint': ['Im Karton sind noch {a} Plätze leer.'],
+  'b.leerMeint': ['Im Karton sind noch {a} Plätze leer.'], 'b.ichLeer': ['{Z} Plätze sind leer.'], 'b.ichLeer1': ['Ein Platz ist leer.'],
   'b.nochEinKarton': ['Im Kühlschrank ist ein Karton mit {a} Eiern.'], 'b.passenNoch': ['{name}, wie viele Eier passen da noch hinein?'],
   'b.vollerKarton': ['Ich hole einen vollen Karton für morgen.'], 'b.dannZusammen': ['{name}, wie viele Eier haben wir dann zusammen?'],
   'b.zusammenEier': ['{name}, wie viele Eier sind es zusammen?'], 'b.dasSind': ['Das sind {a} Eier.'],
@@ -79,7 +79,7 @@ export default gruppiere({
   'b.fehlen': ['{name}, wie viele Eier fehlen?'], 'b.fehlenSind': ['Es fehlen {zahl}.'], 'b.fehlt1': ['Es fehlt eins.'],
   'b.dazu': ['{Z} und {zahl} dazu.'], 'b.dazu1': ['{Z} und eins dazu.'], 'b.zusammen': ['{name}, wie viele sind es zusammen?'], 'b.zusammenSind': ['Zusammen sind es {zahl}.'], 'b.genug': ['Jetzt haben wir genug.'],
   // Teil 3: Aufschlagen und rühren
-  'b.wer': ['{name}, wer schlägt die Eier auf?'], 'b.ich': ['Ich schlage sie auf.'],
+  'b.wer': ['{name}, wer schlägt die Eier auf?'], 'b.ich': ['Ich schlage sie auf.'], 'b.duSchlaegst': ['{Gast} schlägt sie auf.'],
   'b.zweiDrin': ['Zwei sind schon drin.'], 'b.liegenNoch': ['{name}, wie viele Eier liegen noch da?'], 'b.liegen': ['Da liegen noch {zahl}.'], 'b.liegt1': ['Da liegt noch eins.'],
   // Dazutun und Wegnehmen selbst machen (docs/plusminus-verlauf.md).
   'b.hierSind': ['Hier sind {zahl} Eier.'], 'b.holstDazu': ['{name}, holst du Eier dazu, bis es {zahl} sind?'],
@@ -91,7 +91,7 @@ export default gruppiere({
   // Gewicht beim Aufräumen: der Eierkarton oder das Rezept?
   'b.schwerTragen': ['Ich trage das Schwere.'], 'b.wasSchwerer': ['{name}, was ist schwerer zu tragen?'],
   'b.kartonIst': ['Der Eierkarton ist schwerer.'], 'b.rezeptIst': ['Das Rezept ist schwerer.'],
-  'b.kartonSchwer': ['Der Eierkarton ist schwerer. Da sind Eier drin.'], 'b.ichTrage': ['Ich trage den Karton mit beiden Händen.'],
+  'b.kartonSchwer': ['Der Eierkarton ist schwerer. Da sind Eier drin.'], 'b.eierDrin': ['Da sind Eier drin.'], 'b.ichTrage': ['Ich trage den Karton mit beiden Händen.'],
   // Teil 5: Der Kuchen kühlt ab
   'b.heissTisch': ['Er ist noch heiß. Wir decken solange den Tisch.'], 'b.heissWarten': ['Er ist noch heiß. Wir warten kurz.'], 'b.fuerJeden': ['Für jeden ein Stück.'], 'b.gutGeworden': ['Der ist gut geworden.'],
 
@@ -115,7 +115,7 @@ export default gruppiere({
   'ze.andersherum': ['Jetzt machen wir es andersherum.'], 'ze.dann': ['{name}, wie viele Eier sind es dann zusammen?'], 'ze.gleich': ['Wieder gleich viele. Egal, womit wir anfangen.'],
   'ze.meint': ['{Z} und {zahl} sind {summe}.'], 'ze.zuViel': ['Eines ist zu viel. Ich lege es zurück.'],
   // Saft zum Essen: Inhalt vergleichen.
-  'sa.durst': ['Ich habe Durst.'], 'sa.hier': ['Hier ist Saft.'], 'sa.mehr': ['{name}, in welchem Glas ist mehr Saft?'], 'sa.hoeher': ['Hier steht der Saft höher. Hier ist mehr.'],
+  'sa.durst': ['Ich habe Durst.'], 'sa.hier': ['Hier ist Saft.'], 'sa.ichMehr': ['Hier ist mehr Saft.'], 'sa.ichBis': ['Bis hierhin geht er.'], 'sa.mehr': ['{name}, in welchem Glas ist mehr Saft?'], 'sa.hoeher': ['Hier steht der Saft höher. Hier ist mehr.'],
   'sa.schuette': ['Ich schütte den Saft in das breite Glas.'], 'sa.wieHoch': ['{name}, wie hoch steht er dann?'], 'sa.tiefer': ['Der Saft steht jetzt tiefer. Das Glas ist breiter.'],
   'sa.gleichVoll': ['Die zwei Gläser sind gleich voll.'], 'sa.weniger': ['Jetzt ist es weniger Saft.'], 'sa.immerNoch': ['Es ist immer noch gleich viel Saft.'],
   'sa.zurueck': ['Ich schütte den Saft zurück.'], 'sa.gleich': ['Es ist gleich viel. Das Glas ist nur breiter.'], 'sa.fuerEuch': ['Der Saft ist für euch.'],
@@ -124,7 +124,7 @@ export default gruppiere({
   't.klingelt': ['Es klingelt. Ich mache auf.'], 't.komm': ['Schön, dass du da bist. Komm herein.'], 't.kommt': ['Schön, dass ihr da seid. Kommt herein.'],
   't.nochJemand': ['Da ist noch jemand mitgekommen.'], 't.tellerJetzt': ['{name}, wie viele Teller brauchen wir jetzt?'], 't.jetztTeller': ['Jetzt brauchen wir {zahl} Teller.'],
   't.sitzen': ['{Z} sitzen schon.'], 't.kommenNoch': ['{name}, wie viele kommen noch an den Tisch?'], 't.kommenNochSind': ['Es kommen noch {zahl}.'], 't.kommtNoch1': ['Einer kommt noch.'],
-  't.setzt': ['Setzt euch. Für jeden ist ein Platz da.'], 't.neben': ['{name}, neben wem möchtest du sitzen?'], 't.zuMir': ['Komm, setz dich zu mir.'],
+  't.setzt': ['Setzt euch. Für jeden ist ein Platz da.'], 't.neben': ['{name}, neben wem möchtest du sitzen?'], 't.zuMir': ['Komm, setz dich zu mir.'], 't.ichNeben': ['Ich sitze neben {dem}.'],
   // Teil 4: Essen
   't.appetit': ['Guten Appetit.'], 't.warm.Suppe': ['Die Suppe ist schön warm.'], 't.warm.Nudeln': ['Die Nudeln sind schön warm.'], 't.schmeckt': ['Danke schön. Das schmeckt gut.'],
   't.geschnitten': ['Ich habe {zahl} Stücke geschnitten.'], 't.gleich': ['{name}, gibst du jedem gleich viele?'], 't.fuerDich': ['Eins für dich.'],

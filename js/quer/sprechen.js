@@ -1,6 +1,7 @@
 // Sprachausgabe: jede Figur mit ihrer Stimme aus js/stimmen.js, alle mit derselben Stimme des Geräts
 // (docs/neubau.md, Abschnitt 9). Verbotene Laute kommen nie beim Lautsprecher an.
-import { stimmeVon, waehleGeraetestimme } from '../stimmen.js';
+import { stimmeVon, waehleGeraetestimme, waehleSpielerstimme, TONHOEHE_SPIELER, TONHOEHE_EIGENE } from '../stimmen.js';
+import { SPIELER } from '../besetzung.js';
 import { VERBOTENE_LAUTE } from '../sprache.js';
 import { REGELN } from '../sprachgruppe.js';
 
@@ -27,7 +28,7 @@ export const dauer = (text) => Math.max(800, text.length * 62 + 400);
 export class Sprecher {
   // synth: window.speechSynthesis oder eine Attrappe. tempo: 1 oder 0.03 im schnellen Lauf.
   constructor({ synth = globalThis.speechSynthesis, Aeusserung = globalThis.SpeechSynthesisUtterance, stumm = false, tempo = 1 } = {}) {
-    Object.assign(this, { synth, Aeusserung, stumm, tempo, an: true, stimme: undefined, protokoll: [], gruppe: 'mittel' });
+    Object.assign(this, { synth, Aeusserung, stumm, tempo, an: true, stimme: undefined, protokoll: [], gruppe: 'mittel', geschlecht: null });
   }
 
   get hoerbar() {
@@ -38,6 +39,16 @@ export class Sprecher {
   geraetestimme() {
     if (this.stimme === undefined || this.stimme === null) this.stimme = waehleGeraetestimme(this.synth?.getVoices?.() ?? []);
     return this.stimme;
+  }
+
+  // Stimme und Tonhöhe einer Figur. Die Figur des Spielers klingt nach Junge oder Mädchen, wenn das Profil es
+  // sagt (js/stimmen.js): mit einer passenden eigenen Stimme des Geräts, sonst über die Tonhöhe.
+  klang(figur) {
+    const stimme = this.geraetestimme(), { pitch } = stimmeVon(figur), g = this.geschlecht;
+    if (figur !== SPIELER || !TONHOEHE_SPIELER[g]) return { stimme, pitch };
+    const eigene = waehleSpielerstimme(this.synth?.getVoices?.() ?? [], g);
+    if (eigene && eigene.name !== stimme?.name) return { stimme: eigene, pitch: TONHOEHE_EIGENE[g] };
+    return { stimme, pitch: TONHOEHE_SPIELER[g] };
   }
 
   // Auf manchen Geräten spricht die Ausgabe erst nach einer Berührung: beim Start einmal leer anstoßen.
@@ -68,7 +79,8 @@ export class Sprecher {
   // und lässt nach jedem Satz ihre Pause.
   sprich(figur, text) {
     const regel = REGELN[this.gruppe] ?? REGELN.mittel;
-    const { pitch } = stimmeVon(figur), rate = Math.round(stimmeVon(figur).rate * regel.tempo * 100) / 100;
+    const rate = Math.round(stimmeVon(figur).rate * regel.tempo * 100) / 100;
+    const { stimme, pitch } = this.klang(figur);
     const satz = fuerOhr(text);
     this.protokoll.push({ figur, text: satz, pitch, rate });
     if (this.protokoll.length > 200) this.protokoll.shift();
@@ -84,7 +96,6 @@ export class Sprecher {
       try {
         const u = new this.Aeusserung(satz);
         u.lang = 'de-DE';
-        const stimme = this.geraetestimme();
         if (stimme) u.voice = stimme;
         u.pitch = pitch;
         u.rate = rate;

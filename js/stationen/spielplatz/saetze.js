@@ -17,15 +17,17 @@ export default gruppiere({
   'r.dran': ['Ich bin dran.'],
 
   // ---------- Teil 2: Anstellen
-  'r.vorne': ['{name}, wer steht vorne in der Reihe?'], 'r.vorneIst': ['Vorne steht, wer an der Leiter ist.'],
+  'r.vorne': ['{name}, wer steht vorne in der Reihe?'], 'r.vorneIst': ['Vorne steht, wer an der Leiter ist.'], 'r.ichVorne': ['{Gast} steht vorne.'],
   'r.ichStelle': ['Ich stehe an {ter} Stelle.'], 'r.zaehle': ['Ich zähle von der Leiter her.'], 'r.duStelle': ['Du stehst an {ter} Stelle.'],
   'r.komm': ['Komm, hier ist Platz.'], 'r.stell': ['{name}, stellst du dich an die {te} Stelle?'], 'r.dasIst': ['Das ist die {te} Stelle.'],
+  'r.hierStelle': ['Hier ist die {te} Stelle.'], 'r.ichHier': ['Hier ist mein Platz.'],
   'r.hinten': ['Ich stelle mich hinten an.'],
   // Lage in der Reihe (R2). {a}, {b} und {den}: Figuren im Wen-Fall, {gast} und {Gast} im Wer-Fall.
   'r.zwischen': ['{name}, stellst du dich zwischen {a} und {b}?'], 'r.duZwischen': ['Jetzt stehst du zwischen {a} und {b}.'],
   'r.vor': ['{name}, stellst du dich vor {den}?'], 'r.duVor': ['Jetzt stehst du vor {dem}.'],
   'r.werVor': ['{name}, wer steht vor dir?'], 'r.werHinter': ['{name}, wer steht hinter dir?'],
   'r.stehtVor': ['{Gast} steht vor dir.'], 'r.stehtHinter': ['{Gast} steht hinter dir.'],
+  'r.vorMir': ['{Gast} steht vor mir.'], 'r.hinterMir': ['{Gast} steht hinter mir.'],
   'r.ichVor': ['Ich stehe vor dir.'], 'r.ichHinter': ['Ich stehe hinter dir.'],
 
   // ---------- Teil 3: Warten
@@ -56,7 +58,8 @@ export default gruppiere({
   // ---------- Teil 2: Pip über die Seerosen helfen
   'f.huepfAuf': ['Pip, hüpf auf die {Z}!'], 'f.fliege': ['Schaut, eine Fliege.', 'Da kommt eine Fliege.'],
   'f.schnapp': ['Schnapp! Pip hat die Fliege gefangen.', 'Schnapp! Die Fliege schmeckt Pip.'],
-  'f.wohin': ['Pip weiß nicht, wohin.'], 'f.suche': ['{name}, wo ist die Seerose mit der {Z}?'], 'f.hier': ['Hier ist die {Z}.'],
+  'f.wohin': ['Pip weiß nicht, wohin.'], 'f.suche': ['{name}, wo ist die Seerose mit der {Z}?'], 'f.hier': ['Hier ist die {Z}.'], 'f.ichDa': ['Da ist die {Z}.'], 'f.ichAuf': ['Er hüpft auf die {Z}.'], 'f.ichLandet': ['Er landet auf der {Z}.'],
+  'f.ichBrauche': ['Er braucht {zahl} Sprünge.'], 'f.ichBrauche1': ['Er braucht einen Sprung.'],
   'f.lesen': ['{name}, auf welcher Seerose sitzt Pip jetzt?'], 'f.sitzt': ['Pip sitzt auf der {Z}.'],
   'f.zaehlenMit': ['Pip hüpft immer ein Blatt weiter. Wir zählen mit.'], 'f.weiterZ': ['{name}, wohin hüpft Pip jetzt?'], 'f.dann': ['Nach der {A} kommt die {b}.'],
   'f.ichZaehle': ['Ich zähle mit, wie Pip hüpft.'], 'f.nochmalZaehlen': ['Ich zähle noch einmal.'],
@@ -97,7 +100,7 @@ export default gruppiere({
   'e.bitte': ['Der Nächste, bitte.'], 'e.danke': ['Danke schön.'], 'e.wirDran': ['Jetzt sind wir dran.'],
   'e.erster': ['{name}, wer ist der Erste in der Schlange?'], 'e.zweiter': ['{name}, wer ist der Zweite in der Schlange?'],
   'e.letzter': ['{name}, wer ist der Letzte in der Schlange?'], 'e.werAn': ['{name}, wer steht an {ter} Stelle?'],
-  'e.stehtAn': ['An {ter} Stelle steht {wer}.'], 'e.hintenSteht': ['Ganz hinten steht {wer}.'],
+  'e.stehtAn': ['An {ter} Stelle steht {wer}.'], 'e.hintenSteht': ['Ganz hinten steht {wer}.'], 'e.hintenIch': ['Ganz hinten stehe ich.'],
   'e.vorUns': ['{name}, wie viele stehen vor uns?'], 'e.vorUnsSind': ['Vor uns stehen {zahl}.'], 'e.vorUnsSind1': ['Vor uns steht nur einer.'],
   'e.hinterUns': ['{name}, wie viele stehen hinter uns?'], 'e.hinterUnsSind': ['Hinter uns stehen {zahl}.'], 'e.hinterUnsSind1': ['Hinter uns steht nur einer.'],
   'e.stelle': ['{name}, an welcher Stelle stehst du in der Schlange?'], 'e.stelleJetzt': ['{name}, an welcher Stelle stehst du jetzt?'],
@@ -127,7 +130,8 @@ export default gruppiere({
   'e.nur1': ['Ich möchte nur eine Kugel.'], 'e.nurN': ['Ich möchte nur {zahl} Kugeln.'], 'e.duBekommst': ['Du bekommst {zahl} Kugeln.'],
   'e.hastMehr.G': ['{name}, wie viele Kugeln hast du mehr als unser Gast?'], 'e.hastMehr.E': ['{name}, wie viele Kugeln hast du mehr als ich?'],
   'e.bekommstMehr.G': ['{name}, wie viele Kugeln bekommst du mehr als unser Gast?'], 'e.bekommstMehr.E': ['{name}, wie viele Kugeln bekommst du mehr als ich?'],
-  'e.eineMehr': ['Du hast eine Kugel mehr.'], 'e.nMehr': ['Du hast {zahl} Kugeln mehr.'], 'e.sollGleich': ['Beide Waffeln sollen gleich viele Kugeln haben.'],
+  'e.eineMehr': ['Du hast eine Kugel mehr.'], 'e.nMehr': ['Du hast {zahl} Kugeln mehr.'],
+  'e.ichEineMehr': ['Ich habe eine Kugel mehr.'], 'e.ichNMehr': ['Ich habe {n} Kugeln mehr.'], 'e.ichEineBekomme': ['Ich bekomme eine Kugel mehr.'], 'e.ichNBekomme': ['Ich bekomme {n} Kugeln mehr.'], 'e.sollGleich': ['Beide Waffeln sollen gleich viele Kugeln haben.'],
   'e.legstKugeln': ['{name}, legst du Kugeln auf diese Waffel?'], 'e.eineZuViel': ['Das ist eine zu viel. Ich nehme sie wieder.'], 'e.legeDazu': ['Ich lege sie dazu.'], 'e.jetztGleich': ['Jetzt sind es gleich viele.'],
   'e.duMehr': ['Du hast mehr als ich.'], 'e.werMehr': ['{name}, wer hat mehr Kugeln?'], 'e.hierMehr': ['Hier sind es mehr Kugeln.'],
 
@@ -141,7 +145,7 @@ export default gruppiere({
 
   // ---------- Teil 2: Wippen
   'w.welche': ['{name}, welche Seite geht hinunter?'], 'w.wer': ['{name}, wer ist schwerer?'], 'w.unten': ['Wer unten sitzt, ist schwerer.'],
-  'w.ichSchwerer': ['Ich bin schwerer als du.'], 'w.soNicht': ['So geht es nicht auf und ab.'], 'w.dazu': ['Ich setze mich dazu.'], 'w.jetzt': ['Jetzt wippt es.'],
+  'w.ichSchwerer': ['Ich bin schwerer als du.'], 'w.ichBin': ['Ich bin schwerer.'], 'w.istSchwerer': ['{Gast} ist schwerer.'], 'w.soNicht': ['So geht es nicht auf und ab.'], 'w.dazu': ['Ich setze mich dazu.'], 'w.jetzt': ['Jetzt wippt es.'],
 
   // ---------- Die Messlatte
   'w.gross': ['Bin ich groß genug für die große Rutsche?'], 'w.strich': ['{name}, reicht der Kopf bis an den Strich?'],

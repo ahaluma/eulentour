@@ -9,7 +9,7 @@ import { baumhausstelle } from '../../quer/kulissen/baumhaus.js';
 import { sagt, schautAuf, gleichzeitig } from '../teich/szene.js';
 import { grussVon } from '../../skript/gruss.js';
 
-export { S, Z, z, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, gleichzeitig, alleGehen, FRAGEN_MAX, teil } from '../teich/szene.js';
+export { S, Z, z, aus, sagt, nickt, ichSage, alleSchauen, schautAuf, zaehltFuer, frage, gleichzeitig, alleGehen, FRAGEN_MAX, teil } from '../teich/szene.js';
 export { mische } from '../spielplatz/szene.js';
 
 // Die drei Spiele in der Reihenfolge ihrer Kisten.

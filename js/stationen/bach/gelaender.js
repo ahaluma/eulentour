@@ -10,7 +10,7 @@
 import { latte, teile } from '../../quer/bachdinge.js';
 import { werteAntwort } from '../picknick/teile/fragen.js';
 import { dreiKarten } from '../picknick/gespraech.js';
-import { S, Z, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, fragtSpieler, rolle, eulelegt, farbwort, ordnung, KOPF, gleichzeitig } from './szene.js';
+import { S, Z, aus, sagt, nickt, alleSchauen, schautAuf, zaehltFuer, frage, fragtSpieler, rolle, eulelegt, farbwort, ordnung, KOPF, gleichzeitig } from './szene.js';
 
 export const FASSUNGEN = ['nachlegen', 'fortsetzen', 'luecke', 'material', 'kern', 'formen', 'zusammen', 'drehen', 'punkte'];
 const FARBIG = new Set(['nachlegen', 'fortsetzen', 'luecke', 'material', 'kern']);
@@ -435,8 +435,8 @@ async function wackelt(k) {
   await sagt(k, S, 'gel.wackelt');
   const drueckt = async () => { await b.fliegeZu('eule', `gelaender:${w}`); await sagt(k, 'eule', 'gel.locker', ordnung(n)); };
   await frage(k, {
-    fragt: 'eule', satz: 'gel.wievielte', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 1, max: g.N }), richtig: n, zaehlen: t.latten.slice(0, g.N).flat() },
-    zaehlt: zaehltFuer(k, 'W1.wackelt', n), passt: drueckt,
+    fragt: 'eule', satz: 'gel.wievielte', antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { min: 1, max: g.N }), richtig: n, zaehlen: t.latten.slice(0, g.N).flat(), sagt: (x) => ['gel.ichTe', ordnung(x)] },
+    zaehlt: zaehltFuer(k, 'W1.wackelt', n), passt: async () => { await b.fliegeZu('eule', `gelaender:${w}`); await nickt(k); },
     zeige: async () => {
       await wackle();
       for (let i = 0; i <= w; i += 1) { await b.zeigeTipp(`latte:${i}`, 350); await sagt(k, 'eule', 'gel.te', ordnung(i + 1)); }

@@ -3,7 +3,7 @@
 // Ende sieht man, wie es ist. Gehört der Schritt nicht dem Spieler, ist es ein Gespräch zwischen Eule und Gast.
 import { dreiKarten, gastZahl } from '../picknick/gespraech.js';
 import { werteAntwort } from '../picknick/teile/fragen.js';
-import { S, Z, z, aus, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, gleichzeitig, FRAGEN_MAX } from './szene.js';
+import { S, Z, z, aus, sagt, nickt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, gleichzeitig, FRAGEN_MAX } from './szene.js';
 import { reihe, lande, fliegWeg, brote, legeBrot } from './enten.js';
 
 // Welche Schritte aus inhalt/welt.js zu welchem Ereignis gehören.
@@ -58,21 +58,21 @@ async function landen(k, t, schritt) {
     for (let i = 0; i < d; i += 1) kreisen.push(await b.hole('enteflug', `himmel:${i}`));
     await alleSchauen(k, 'himmel:0');
     await sagt(k, 'eule', `landen.gleich${d}`);
-    const sieh = async (passt) => { await geschieht(kreisen); await (passt ? jetzt() : zaehleAlle(k, t)); };
-    return frage(k, { fragt: 'eule', satz: 'landen.dann', antwort: karten, zaehlt: zaehlt('Vo'), passt: () => sieh(true), zeige: () => sieh(false) });
+    const sieh = async (passt) => { await geschieht(kreisen); await (passt ? nickt(k) : zaehleAlle(k, t)); };
+    return frage(k, { fragt: 'eule', satz: 'landen.dann', antwort: { ...karten, sagt: ['landen.ichDann', 'antwort.zahl'] }, zaehlt: zaehlt('Vo'), passt: () => sieh(true), zeige: () => sieh(false) });
   }
   await alleSchauen(k, plus ? 'himmel:0' : t.enten.at(-1));
   await sagt(k, 'G', `landen.${plus ? 'plus' : 'minus'}${d}`, {}, 'S');
   await geschieht();
   await schautAuf(k);
-  if (art === 'An') return frage(k, { fragt: 'eule', satz: 'landen.frage', antwort: { ...karten, zaehlen: [...t.enten] }, zaehlt: zaehlt('An'), passt: jetzt, zeige: () => zaehleAlle(k, t) });
+  if (art === 'An') return frage(k, { fragt: 'eule', satz: 'landen.frage', antwort: { ...karten, zaehlen: [...t.enten], sagt: ['landen.jetzt', 'antwort.zahl'] }, zaehlt: zaehlt('An'), passt: () => nickt(k), zeige: () => zaehleAlle(k, t) });
   if (art === 'Pr') {
     // Der Gast sagt eine Zahl, manchmal eine daneben. Der Spieler prüft sie.
     const g = gastZahl(neu, k.zufall, { max: 10 });
     if (g.zahl < 2) g.zahl = neu + 1; // „eins“ passt nicht in den Satz
     await sagt(k, t.gast, 'landen.jetzt', { n: g.zahl });
     const nach = () => (g.passt ? sagt(k, 'eule', 'landen.ja', { n: neu }) : zaehleAlle(k, t));
-    return frage(k, { fragt: 'eule', satz: 'landen.stimmt', antwort: { art: 'daumen', richtig: g.passt }, zaehlt: zaehlt('Pr'), passt: nach, zeige: nach });
+    return frage(k, { fragt: 'eule', satz: 'landen.stimmt', antwort: { art: 'daumen', richtig: g.passt }, zaehlt: zaehlt('Pr'), passt: () => (g.passt ? nickt(k) : nach()), zeige: nach });
   }
   return jetzt();
 }
@@ -124,8 +124,8 @@ async function tauchen(k, t, schritt) {
   const sind = () => sagt(k, 'eule', 'tauchen.sind', { Z: Z(c) });
   if (!schritt) return sagt(k, S, 'tauchen.wieder');
   return frage(k, {
-    fragt: 'eule', satz: 'tauchen.frage', antwort: { art: 'karten', karten: dreiKarten(c, k.zufall, { max: 6 }), richtig: c }, zaehlt: zaehltFuer(k, 'T1.tauchen', c),
-    passt: sind, zeige: async () => { await sagt(k, 'eule', 'tauchen.nochmal'); await tauche(0, true); await sind(); },
+    fragt: 'eule', satz: 'tauchen.frage', antwort: { art: 'karten', karten: dreiKarten(c, k.zufall, { max: 6 }), richtig: c, sagt: ['tauchen.sind', 'tauchen.ich1'] }, zaehlt: zaehltFuer(k, 'T1.tauchen', c),
+    passt: () => nickt(k), zeige: async () => { await sagt(k, 'eule', 'tauchen.nochmal'); await tauche(0, true); await sind(); },
   });
 }
 
@@ -152,8 +152,8 @@ async function buchten(k, t, schritt) {
       for (const [i, e] of rechts.entries()) { await b.schiebe(e, `bucht:rechts:${i}`, { ms: 800 }); await b.wandle(e, 'ente'); }
     };
     await frage(k, {
-      fragt: 'eule', satz: 'buchten.werden', antwort: { art: 'tippen', ziele: ['bucht:links', 'bucht:rechts'], richtig: mehr }, zaehlt: zaehltFuer(k, 'T1.mehr', m, ([, q]) => q === 'Vo'),
-      passt: async () => { await landen(); await b.leuchte(mehr); await sagt(k, 'eule', 'buchten.dortMehr'); },
+      fragt: 'eule', satz: 'buchten.werden', antwort: { art: 'tippen', ziele: ['bucht:links', 'bucht:rechts'], richtig: mehr, sagt: 'buchten.ichWerden' }, zaehlt: zaehltFuer(k, 'T1.mehr', m, ([, q]) => q === 'Vo'),
+      passt: async () => { await landen(); await b.leuchte(mehr); await nickt(k); },
       zeige: async () => { await landen(); await zaehle(k, 'eule', links); await hier(); await zaehle(k, 'eule', rechts); await dort(); await b.leuchte(mehr); await sagt(k, 'eule', 'buchten.dortMehr'); },
     });
     await hinten(b, t);
@@ -165,8 +165,8 @@ async function buchten(k, t, schritt) {
   await sagt(k, 'G', 'buchten.schaut', {}, 'S');
   if (schritt === 'T1.mehr') {
     await frage(k, {
-      fragt: 'eule', satz: 'buchten.mehr', antwort: { art: 'tippen', ziele: ['bucht:links', 'bucht:rechts'], richtig: mehr }, zaehlt: zaehltFuer(k, 'T1.mehr', m, ([, q]) => q !== 'Vo'),
-      passt: async () => { await b.leuchte(mehr); await sagt(k, 'eule', 'buchten.dortMehr'); },
+      fragt: 'eule', satz: 'buchten.mehr', antwort: { art: 'tippen', ziele: ['bucht:links', 'bucht:rechts'], richtig: mehr, sagt: 'buchten.ichMehr' }, zaehlt: zaehltFuer(k, 'T1.mehr', m, ([, q]) => q !== 'Vo'),
+      passt: async () => { await b.leuchte(mehr); await nickt(k); },
       zeige: async () => { await zaehle(k, 'eule', links); await hier(); await zaehle(k, 'eule', rechts); await dort(); await b.leuchte(mehr); await sagt(k, 'eule', 'buchten.dortMehr'); },
     });
   } else if (schritt === 'T1.zerlegen') {
@@ -248,8 +248,8 @@ async function kueken(k, t, schritt) {
   if (schritt === 'T1.kueken' || (schritt && !t.kind.has('T1.auseinander'))) {
     const pos = 2 + Math.floor(k.zufall() * (Math.min(c, 5) - 1)), te = ORDNUNG[pos];
     await frage(k, {
-      fragt: 'eule', satz: 'kueken.welches', mit: { te }, antwort: { art: 'tippen', ziele: kl, richtig: kl[pos - 1] }, zaehlt: zaehltFuer(k, 'T1.kueken', c),
-      passt: async () => { await b.zeigeTipp(kl[pos - 1], 500); await sagt(k, 'eule', 'kueken.das', { te }); },
+      fragt: 'eule', satz: 'kueken.welches', mit: { te }, antwort: { art: 'tippen', ziele: kl, richtig: kl[pos - 1], sagt: () => ['kueken.das', { te }] }, zaehlt: zaehltFuer(k, 'T1.kueken', c),
+      passt: async () => { await b.zeigeTipp(kl[pos - 1], 500); await nickt(k); },
       zeige: async () => { for (let i = 0; i < pos; i += 1) { await b.zeigeTipp(kl[i], 400); await sagt(k, 'eule', 'kueken.zeige', { te: ORDNUNG[i + 1] }); } },
     });
   } else await sagt(k, 'eule', 'kueken.sind', { n: c });
@@ -289,8 +289,8 @@ async function schar(k, t, schritt) {
   const sind = () => sagt(k, 'eule', 'schar.sind', { Z: Z(ziel) });
   if (!schritt) return sind();
   return frage(k, {
-    fragt: 'eule', satz: 'schar.frage', antwort: { art: 'karten', karten: dreiKarten(ziel, k.zufall, { max: 20 }), richtig: ziel, zaehlen: [...t.enten] }, zaehlt: zaehltFuer(k, 'T1.schar', ziel),
-    passt: sind, zeige: async () => { await zaehle(k, 'eule', t.enten); await sind(); },
+    fragt: 'eule', satz: 'schar.frage', antwort: { art: 'karten', karten: dreiKarten(ziel, k.zufall, { max: 20 }), richtig: ziel, zaehlen: [...t.enten], sagt: 'schar.sind' }, zaehlt: zaehltFuer(k, 'T1.schar', ziel),
+    passt: () => nickt(k), zeige: async () => { await zaehle(k, 'eule', t.enten); await sind(); },
   });
 }
 

@@ -8,7 +8,7 @@ import { grussVon } from '../../skript/gruss.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import { sagt, alleSchauen, schautAuf, gleichzeitig } from '../teich/szene.js';
 
-export { S, Z, z, aus, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, gleichzeitig, alleGehen, FRAGEN_MAX, teil } from '../teich/szene.js';
+export { S, Z, z, aus, sagt, nickt, ichSage, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, gleichzeitig, alleGehen, FRAGEN_MAX, teil } from '../teich/szene.js';
 export { mische, kinderFuer } from '../spielplatz/szene.js';
 
 // Was das Spiel sich über das Zuhause merkt.
