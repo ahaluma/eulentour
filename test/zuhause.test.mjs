@@ -166,10 +166,12 @@ test('H3 Zerlegen: Die Eier kommen aus zwei Kartons; am Ende liegen genau so vie
       return zufaellig(saat)(m, a, lage);
     };
     const gast = saat % 3 ? 'igel' : null;
-    const x = await besuch('H3', { saat, raum: saat % 5 === 0 ? 3 : 10, gast, kind: ['zerlegen'], antwort: saat % 6 === 1 ? stumm : zieht, lage: { zerlegen: wie, folgt: true } });
+    const raum = [3, 5, 10][saat % 3], x = await besuch('H3', { saat, raum, gast, kind: ['zerlegen'], antwort: saat % 6 === 1 ? stumm : zieht, lage: { zerlegen: wie, folgt: true } });
     const hier = `${wie} ${saat}`, t = x.t;
     assert.equal(x.r.ende, 'fertig', hier);
-    assert.ok(t.n >= 3 && t.n <= 6, hier);
+    assert.ok(t.n >= 3 && t.n <= Math.min(6, raum), hier);
+    // Zerlegen gibt es in allen drei Zahlenräumen; gewertet wird im Zahlenraum des Laufs.
+    for (const e of x.r.ergebnisse.filter((y) => y.schritt === 'H3.zerlegen')) assert.equal(e.key, `Z14@${raum}`, hier);
     // Genau n Eier wurden aufgeschlagen.
     assert.equal(x.b.rufe('wandle').filter((a) => a[1] === 'eischale').length, t.n, hier);
     assert.ok(x.txt.includes('Im Kühlschrank ist noch ein Karton.') && x.txt.includes('Jetzt haben wir genug.'), hier);

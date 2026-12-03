@@ -48,6 +48,13 @@ export function plane(t, zufall) {
     g.luecken = kern.length === 2 ? [6, 7] : [5, 6, 7];
     Object.assign(g, { planArt: 'anfang', planBis: g.luecken[0] });
     dazu(mische(kern.length === 2 ? [g.soll[6], g.soll[7], latte(fremd)] : g.luecken.map((i) => g.soll[i]), zufall));
+  } else if (f === 'luecke' && p === 'An') {
+    // Anwenden (M4): kein Bauplan. Eine Latte sitzt falsch, man sieht es nur am Muster selbst.
+    g.soll = Array.from({ length: 8 }, (_, i) => farbe(i));
+    g.luecken = [2 + Math.floor(zufall() * 4)];
+    const i = g.luecken[0], andere = [...new Set(kern)].map((c) => latte(farben[c])).filter((c) => c !== g.soll[i]);
+    // Neben der Kiste liegt nichts bereit, sonst verriete die Farbe die Stelle. Die Eule holt die richtige Latte erst danach.
+    Object.assign(g, { planArt: 'keins', fehler: true, falsch: andere[0] });
   } else if (f === 'luecke') {
     g.soll = Array.from({ length: 8 }, (_, i) => farbe(i));
     g.luecken = [3 + Math.floor(zufall() * 3)];
@@ -89,7 +96,7 @@ export function plane(t, zufall) {
     dazu(mische([v - 1, v, v + 1].map((x) => latte(farben[0], 0, x)), zufall));
   }
   g.plan ??= g.soll;
-  g.ist = g.soll.map((c, i) => (g.luecken.includes(i) ? null : c));
+  g.ist = g.soll.map((c, i) => (g.luecken.includes(i) ? (g.fehler ? g.falsch : null) : c));
 }
 
 // ---------- Teil 2: Die Kiste. Der Bauplan hängt im Deckel, der Gast holt die Latten heraus.
@@ -101,12 +108,13 @@ export async function auspacken(k) {
     t.plan.push(await b.hole(g.planArt === 'koepfe' ? 'lattegrau' : 'lattek', `plan:${i}`, { i: g.plan[i] }));
   }
   await alleSchauen(k, 'kiste');
-  if (g.planArt === 'keins') await sagt(k, 'eule', 'gel.punkte');
+  if (g.fehler) await sagt(k, 'eule', 'gel.keinPlan');
+  else if (g.planArt === 'keins') await sagt(k, 'eule', 'gel.punkte');
   else await sagt(k, 'eule', 'kiste.plan');
   if (g.planArt === 'koepfe') await sagt(k, 'eule', 'gel.koepfe');
   await sagt(k, 'G', 'kiste.hole', {}, null);
   const farben = new Set(g.kand.map((x) => teile(x.code).farbe));
-  if (FARBIG.has(g.f) && farben.size <= 3 && fragtSpieler(k, 'W1.sortieren')) return sortiere(k, [...farben]);
+  if (FARBIG.has(g.f) && !g.fehler && farben.size <= 3 && fragtSpieler(k, 'W1.sortieren')) return sortiere(k, [...farben]);
   for (const [j, x] of g.kand.entries()) {
     x.d = await b.hole(x.art, 'kiste', { i: x.code });
     x.wo = j;
@@ -437,9 +445,32 @@ async function wackelt(k) {
   });
 }
 
+// Ohne Bauplan: Eine Latte sitzt falsch. Der Spieler tippt sie an, die Eule tauscht sie aus.
+async function falscheLatte(k) {
+  const { b } = k, t = k.lage.t, g = t.gel, i = g.luecken[0];
+  await b.fliegeZu('eule', 'an:gelaender');
+  await alleSchauen(k, 'latte:0');
+  await sagt(k, 'G', 'gel.falschDrin');
+  const tausche = async () => {
+    await b.zeigeTipp(`latte:${i}`, 500);
+    await sagt(k, 'eule', 'gel.dieHier');
+    await erklaere(k, i);
+    await b.packe(t.latten[i], 'kiste', { ms: 300 });
+    t.latten[i] = null;
+    g.ist[i] = null;
+    await eulesetzt(k, i, false);
+  };
+  await frage(k, {
+    fragt: 'eule', satz: 'gel.welcheFalsch', antwort: { art: 'tippen', ziele: t.latten.slice(0, g.N), richtig: t.latten[i] },
+    zaehlt: zaehltFuer(k, 'W1.luecke', 5, ([, q]) => q === 'An'), passt: tausche, zeige: tausche,
+  });
+  await schluss(k);
+}
+
 export async function repariere(k) {
   const t = k.lage.t, g = t.gel;
-  if (g.f === 'drehen') await drehen(k);
+  if (g.fehler) await falscheLatte(k);
+  else if (g.f === 'drehen') await drehen(k);
   else if (g.f === 'zusammen') await zusammen(k);
   else if (g.pruefen) await gastSchlaegtVor(k);
   else await spielerFuellt(k);

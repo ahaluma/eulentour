@@ -267,3 +267,21 @@ test('Bach: Ist die Brücke heil, gehen alle ohne Halt und ohne Frage hinüber',
     for (const w of Object.keys(b.wo)) assert.equal(b.wo[w], 'rechts');
   }
 });
+
+test('W1 Geländer ohne Plan (M4 Anwenden): Eine Latte ist vertauscht; wer sie antippt, sieht sie getauscht; am Ende ist das Geländer ganz', async () => {
+  for (let saat = 1; saat <= 24; saat += 1) {
+    const gast = saat % 3 ? 'igel' : null;
+    const trifft = saat % 2 === 0, antwort = (m, a, lage) => (m === 'tippe' ? (trifft ? lage.t.latten[lage.t.gel.luecken[0]] : lage.t.latten[0]) : null);
+    const x = await besuch({ teil: 'gelaender', saat, gast, kind: ['luecke'], frage: { luecke: 'M4·An' }, antwort });
+    const g = x.t.gel, i = g.luecken[0], hier = `Saat ${saat}`;
+    assert.equal(x.r.ende, 'fertig', hier);
+    assert.ok(g.fehler && g.planArt === 'keins' && g.falsch !== g.soll[i] && i >= 2 && i <= 5, hier);
+    // Kein Plan, und vorher schaut niemand auf die vertauschte Latte.
+    assert.ok(x.txt.includes('Heute ist kein Plan in der Kiste.') && x.txt.includes('Am Geländer stimmt etwas nicht.') && !x.txt.includes('Im Geländer fehlt eine Latte.'), hier);
+    assert.ok(!x.b.rufe('schaue').some((a) => a[1] === `latte:${i}`) || x.txt.indexOf('Mia, welche Latte tauschen wir aus?') < x.txt.indexOf('Diese Latte tauschen wir aus.'), hier);
+    assert.ok(x.txt.includes('Mia, welche Latte tauschen wir aus?') && x.txt.includes('Diese Latte tauschen wir aus.'), hier);
+    assert.ok(g.soll.every((c, j) => g.ist[j] === c), hier);
+    const e = x.r.ergebnisse.filter((y) => y.schritt === 'W1.luecke');
+    assert.deepEqual(e.map((y) => [y.key, y.r]), [['M4', trifft ? 1 : 0]], hier);
+  }
+});

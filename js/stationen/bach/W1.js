@@ -36,9 +36,11 @@ async function ankommen(k, lage) {
     await sagt(k, 'eule', mitKiste ? 'ankommen.B4' : 'ankommen.T5');
   }
   // Einer schaut genau hin.
-  const stelle = { boden: `boden:${t.loch[0] ?? 0}`, gelaender: `latte:${t.gel.luecken[0] ?? 0}`, treppe: 'stufe:1' }[t.teil];
+  // Sitzt eine Latte falsch, schaut niemand auf sie: Der Spieler soll sie selbst finden.
+  const stelle = { boden: `boden:${t.loch[0] ?? 0}`, gelaender: `latte:${t.gel.fehler ? 0 : t.gel.luecken[0] ?? 0}`, treppe: 'stufe:1' }[t.teil];
   await alleSchauen(k, stelle);
-  if (t.teil === 'gelaender') await sagt(k, 'G', t.gel.luecken.length === 1 ? 'schaden.gelaender1' : 'schaden.gelaender', {}, S);
+  if (t.teil === 'gelaender' && t.gel.fehler) await sagt(k, 'G', 'schaden.falsch', {}, S);
+  else if (t.teil === 'gelaender') await sagt(k, 'G', t.gel.luecken.length === 1 ? 'schaden.gelaender1' : 'schaden.gelaender', {}, S);
   else await sagt(k, S, `schaden.${t.teil}`);
   await schautAuf(k);
 }
@@ -245,7 +247,7 @@ function rahmen(kaputt, zurueck = false) {
       if (t.gast) await b.setzeFigur(t.gast, 0, { draussen });
       t.kiste = await b.hole('kiste', 'kiste');
       for (let i = 0; i < t.n; i += 1) t.bretter.push(t.loch.includes(i) ? null : await b.hole('bohle', `boden:${i}`, { i: t.n === 16 ? 1 : 0 }));
-      for (let i = 0; i < g.N; i += 1) t.latten.push(g.luecken.includes(i) ? null : await b.hole('latte', `latte:${i}`, { i: g.soll[i] }));
+      for (let i = 0; i < g.N; i += 1) t.latten.push(g.ist?.[i] == null && g.luecken.includes(i) ? null : await b.hole('latte', `latte:${i}`, { i: g.ist?.[i] ?? g.soll[i] }));
       if (t.teil === 'treppe') await treppe.baue(b, t);
       else for (let h = 0; h < 4; h += 1) t.pfosten.push(await b.hole('pfosten', `stufe:${h}:${h}`, { i: h }));
     },
