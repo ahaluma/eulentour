@@ -94,6 +94,7 @@ export const GROSS = {
 // Ab 6 Jahren: wie eine Sachgeschichte. Begründen, kleine Fakten, Fachwörter mit Erklärung, trockener Humor.
 // Fehlt hier ein Satz, gilt die Fassung von GROSS.
 export const SCHULE = {
+  'k.gastHeim': ['Ich muss jetzt nach Hause. Nächstes Mal spielen wir wieder zusammen.'],
   'z.haende': ['Zuerst waschen wir uns die Hände. Mit Seife werden auch die Keime weggespült, die man nicht sieht.'],
   'z.bisMorgen': ['Ich schlafe mich jetzt aus. Bis morgen, dann geht unser Abenteuer weiter.'],
   'a.an.A1': ['Hier liegt alles auf dem Boden. Es sieht aus, als wäre ein Wirbelsturm durchgezogen.'],
