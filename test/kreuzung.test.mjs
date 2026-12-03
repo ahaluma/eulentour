@@ -205,7 +205,7 @@ test('Ein ganzer Tag: Kreuzung, Wegwahl, Picknick, Teich, zurück, müde Eule, �
     // K1 läuft nur mit Gast. Geht der Gast nach dem Picknick heim, kommen Eule und Spieler allein zurück.
     const gast = Object.keys(b.wo).find((f) => f !== 'eule' && f !== S) ?? null;
     if (d.gespielt.includes('K1')) mitK1 += 1;
-    if (t.includes('Ich muss jetzt nach Hause.')) {
+    if (t.includes('Ich muss jetzt nach Hause. Tschüss.')) {
       heimGegangen += 1;
       assert.deepEqual(d.gaeste, []);
       assert.equal(gast, null, 'der Gast kommt nicht mit zurück zur Kreuzung');
@@ -213,7 +213,7 @@ test('Ein ganzer Tag: Kreuzung, Wegwahl, Picknick, Teich, zurück, müde Eule, �
       mitGast += 1;
       assert.equal(gast, d.gaeste[0]);
       assert.equal(b.wo[gast], 'rechts', 'der Gast verabschiedet sich und geht');
-      assert.ok(t.includes('Tschüss. Bis morgen.'));
+      assert.ok(t.includes('Ich gehe jetzt auch nach Hause.') && t.some((s) => /^Bis morgen, \p{L}+\.$/u.test(s)));
     }
     for (const g of b.gesprochen.filter((x) => x.text.includes('Mia'))) assert.ok(g.figur !== S && /Mia, .*[?.!]$/u.test(g.text), g.text);
   }

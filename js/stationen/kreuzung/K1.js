@@ -11,6 +11,7 @@ import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import { wertung, dreiKarten } from '../picknick/gespraech.js';
 import { SCHILDER } from '../../quer/kulissen/kreuzung.js';
 import saetze from './saetze.js';
+import { grussVon, gruessen } from '../../skript/gruss.js';
 import { neueLage, baue, kommtAn, morgen, zaehleUns, stelltSichDazu, alleSchauen, schautAuf, waehleFassung, gedaechtnis, werte, Z } from './szenen.js';
 
 export const SKRIPT = { id: 'K1', ersetzt: [], lagen: {}, saetze: {} };
@@ -84,11 +85,12 @@ async function kommt(k, lage) {
   await r.sagt(f === 'A' ? 'eule' : S, `kommt.${f}1`, werte(kr));
   await stelltSichDazu(r, kr, P);
   await b.geste(P, 'winken');
-  await r.sagt(P, `kommt.${f}2`, werte(kr));
-  if (f === 'B') {
-    await b.geste('eule', 'nicken');
-    await r.sagt('eule', 'kommt.B3', werte(kr));
-  }
+  // Er grüßt, und alle grüßen zurück, jeder mit seinem Wort.
+  await r.sagt(P, grussVon(P), werte(kr));
+  if (f === 'A') await r.sagt(P, 'kommt.A2', werte(kr));
+  await b.geste('eule', 'nicken');
+  await r.sagt('eule', f === 'B' ? 'kommt.B3' : grussVon('eule'), werte(kr));
+  await gruessen((w, s) => r.sagt(w, s, werte(kr)), kr.da.filter((w) => w !== 'eule' && w !== P));
   await schautAuf(r, kr);
   const n = kr.da.length;
   if (fragtSpieler(lage, 'K1.kommt')) return frageWieViele(k, kr, { fragt: 'eule', satz: 'kommt.frage', schritt: 'K1.kommt', moeglich: [['Z9', 'Er'], ['Z16', 'An']] });
@@ -165,8 +167,10 @@ async function geht(k, lage) {
   const r = regie(k), { b } = k, kr = lage.kr, P = kr.p, seite = SCHILDER[lage.ziel].zeigt;
   await b.geste(P, 'winken');
   await r.sagt(P, 'geht.1', werte(kr));
+  await r.sagt(P, grussVon(P, 'tschuess'), werte(kr));
   await b.geste('eule', 'winken');
   await r.sagt('eule', 'geht.2', werte(kr));
+  await gruessen((w, s) => r.sagt(w, s, werte(kr)), kr.da.filter((w) => w !== 'eule' && w !== P), 'tschuess');
   await alleSchauen(r, kr, `weg:${seite}`, P);
   await b.geheZu(P, seite);
   kr.da = kr.da.filter((x) => x !== P);

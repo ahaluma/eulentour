@@ -8,6 +8,7 @@ import { SPIELER } from '../../lernstand.js';
 import { anrede, gross, zahl } from '../../sprache.js';
 import { kreuzungsstelle, SCHILDER } from '../../quer/kulissen/kreuzung.js';
 import { zugleich } from '../../skript/zugleich.js';
+import { grussVon } from '../../skript/gruss.js';
 
 export const FASSUNGEN = { morgen: 'ABC', gast: 'AB', kommt: 'AB' };
 export const neueLage = (gast = null) => ({ da: [], gast, wartet: false, p: null });
@@ -65,21 +66,28 @@ export async function morgen(r, kr, merk, zufall) {
   const { b, sagt } = r, S = SPIELER, G = kr.gast, w = () => werte(kr);
   const f = waehleFassung(merk, 'morgen', zufall);
   const [erster, zweiter] = f === 'B' ? [S, 'eule'] : ['eule', S];
+  // Erst grüßen sich beide, jeder mit seinem Wort. Dann beginnt das Gespräch.
   await b.schaue(erster, zweiter);
-  await sagt(erster, `morgen.${f}1`, w());
   await b.schaue(zweiter, erster);
+  for (const x of [erster, zweiter]) await sagt(x, x === 'eule' ? 'morgen.gruss' : grussVon(x), w());
+  await sagt(erster, `morgen.${f}1`, w());
   await sagt(zweiter, `morgen.${f}2`, w());
   if (!G || !kr.wartet) return;
   const g = waehleFassung(merk, 'gast', zufall);
   if (g === 'A') {
     await b.geste(G, 'winken');
+    await sagt(G, grussVon(G), w());
     await sagt(G, 'gast.A1', w());
     await schauen(b, kr, G);
     await sagt('eule', 'gast.A2', w());
+    await sagt(S, grussVon(S), w());
   } else {
     await schauen(b, kr, G);
     await sagt('eule', 'gast.B1', w());
     await b.geste(G, 'winken');
+    await sagt(G, grussVon(G), w());
+    await sagt('eule', 'gast.B4', w());
+    await sagt(S, grussVon(S), w());
     await sagt(G, 'gast.B2', w());
     await b.geste(S, 'nicken');
     await sagt(S, 'gast.B3', w());

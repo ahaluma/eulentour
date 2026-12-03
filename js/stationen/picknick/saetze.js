@@ -284,5 +284,5 @@ export default {
   'weiter.A1': ['Lass uns weitergehen.'], 'weiter.A2': ['Ja, komm.'],
   'weiter.B1': ['Das war ein schönes Picknick.'], 'weiter.B2': ['Lass uns weitergehen.'],
   'weiter.C1': ['Wohin gehen wir jetzt?'], 'weiter.C2': ['Kommt, wir schauen am Wegweiser.'],
-  'weiter.D1': ['Ich muss jetzt nach Hause.'], 'weiter.D2': ['Bis bald, {ruf}.'], 'weiter.D3': ['Wir gehen auch weiter.'],
+  'weiter.D1': ['Ich muss jetzt nach Hause. Tschüss.'], 'weiter.D2': ['Bis bald, {ruf}.'], 'weiter.D3': ['Tschüss, {ruf}. Wir gehen auch weiter.'],
 };

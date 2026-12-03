@@ -11,7 +11,7 @@ export default {
   // ---------- Hereinkommen und Gehen
   'z.haende': ['Zuerst waschen wir uns die Hände.'],
   'z.raus': ['{name}, gehen wir noch einmal raus?'], 'z.rausJa': ['Dann gehen wir wieder zur Kreuzung.'],
-  'z.bleiben': ['Dann bleiben wir zu Hause.'], 'z.tschuess': ['Tschüss. Bis morgen.'], 'z.bisMorgen': ['Ich schlafe mich jetzt aus. Bis morgen.'],
+  'z.bleiben': ['Dann bleiben wir zu Hause.'], 'z.heim': ['Dann gehe ich jetzt nach Hause.'], 'z.bisMorgenGast': ['Bis morgen.'], 'z.schlafGut': ['Du bist müde. Schlaf gut.'], 'z.bisMorgen': ['Ich schlafe mich jetzt aus. Bis morgen.'],
 
   // ---------- H2 Kinderzimmer aufräumen, Teil 1
   'a.an.A1': ['Hier liegt alles auf dem Boden.'], 'a.an.A2': ['Da kann man gar nicht spielen.'], 'a.an.A3': ['Wir räumen zusammen auf. Das geht schnell.'],
@@ -99,7 +99,7 @@ export default {
   'sa.zurueck': ['Ich schütte den Saft zurück.'], 'sa.gleich': ['Es ist gleich viel. Das Glas ist nur breiter.'], 'sa.fuerEuch': ['Der Saft ist für euch.'],
   't.ohne1': ['Ein Teller für jeden. Ein Löffel für jeden.'], 't.ohne2': ['Die Servietten lege ich hin.'],
   // Teil 3: Es klingelt
-  't.klingelt': ['Es klingelt. Ich mache auf.'], 't.gutenTag': ['Guten Tag.'], 't.komm': ['Schön, dass du da bist. Komm herein.'], 't.kommt': ['Schön, dass ihr da seid. Kommt herein.'],
+  't.klingelt': ['Es klingelt. Ich mache auf.'], 't.komm': ['Schön, dass du da bist. Komm herein.'], 't.kommt': ['Schön, dass ihr da seid. Kommt herein.'],
   't.nochJemand': ['Da ist noch jemand mitgekommen.'], 't.tellerJetzt': ['{name}, wie viele Teller brauchen wir jetzt?'], 't.jetztTeller': ['Jetzt brauchen wir {zahl} Teller.'],
   't.sitzen': ['{Z} sitzen schon.'], 't.kommenNoch': ['{name}, wie viele kommen noch an den Tisch?'], 't.kommenNochSind': ['Es kommen noch {zahl}.'], 't.kommtNoch1': ['Einer kommt noch.'],
   't.setzt': ['Setzt euch. Für jeden ist ein Platz da.'], 't.neben': ['{name}, neben wem möchtest du sitzen?'], 't.zuMir': ['Komm, setz dich zu mir.'],
@@ -109,6 +109,6 @@ export default {
   't.jederHat': ['Jeder hat {zahl} Stücke.'], 't.jederEins': ['Jeder hat ein Stück.'], 't.fuer': ['{Z} Stücke für {zahl}.'], 't.wieVieleJeder': ['{name}, wie viele bekommt jeder?'],
   't.ohneKuchen': ['Für jeden ein Stück. Und dann noch eines.'], 't.kuchenGut': ['Der Kuchen schmeckt gut.'],
   // Teil 5: Abräumen
-  't.ab.A1': ['Danke für das Essen. Auf Wiedersehen.'], 't.ab.A2': ['Auf Wiedersehen.'], 't.ab.A3': ['Ich bin satt.'],
-  't.ab.B1': ['Ich trage die Teller zum Waschbecken.'], 't.ab.B2': ['Ich wische den Tisch ab.'], 't.ab.B3': ['Das war schön bei euch. Auf Wiedersehen.'],
+  't.ab.A1': ['Danke für das Essen.'], 't.ab.A3': ['Ich bin satt.'],
+  't.ab.B1': ['Ich trage die Teller zum Waschbecken.'], 't.ab.B2': ['Ich wische den Tisch ab.'], 't.ab.B3': ['Das war schön bei euch.'],
 };

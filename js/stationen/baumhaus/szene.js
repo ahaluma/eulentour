@@ -7,6 +7,7 @@ import { waehleFassung as waehle } from '../picknick/besuch.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import { baumhausstelle } from '../../quer/kulissen/baumhaus.js';
 import { sagt, schautAuf, gleichzeitig } from '../teich/szene.js';
+import { grussVon } from '../../skript/gruss.js';
 
 export { S, Z, z, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, gleichzeitig, alleGehen, FRAGEN_MAX, teil } from '../teich/szene.js';
 export { mische } from '../spielplatz/szene.js';
@@ -81,9 +82,11 @@ export async function abschied(k) {
   if (t.fassung.abschied === 'A') {
     await sagt(k, 'eule', 'ab.A1');
     await sagt(k, SPIELER, 'ab.A2');
+    await sagt(k, SPIELER, grussVon(SPIELER, 'tschuess'));
     await sagt(k, 'eule', 'ab.A3');
   } else {
     await sagt(k, SPIELER, 'ab.B1');
+    await sagt(k, SPIELER, grussVon(SPIELER, 'tschuess'));
     await sagt(k, 'eule', 'ab.B2');
   }
   await b.geste(SPIELER, 'winken');
