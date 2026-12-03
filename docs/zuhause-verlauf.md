@@ -289,7 +289,7 @@ Danach darf sich der Spieler verstecken: Er tippt ein Versteck an, die Figur lä
 | --- | --- | --- |
 | A | E | „Das Zimmer ist aufgeräumt. Und gespielt haben wir auch.“ |
 | | S | „Jetzt habe ich Hunger.“ |
-| B | G | „So findet man alles wieder.“ |
+| B | G | „Aufgeräumt spielt es sich viel schöner.“ |
 | | E | „Kommt, wir gehen in die Küche.“ |
 
 ## 5. Wie die Besuche zusammenhängen

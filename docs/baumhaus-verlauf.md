@@ -161,7 +161,7 @@ Blau gehört dem Spieler, Rot der Eule, Gelb keinem. Der Spieler tippt auf den K
 | --- | --- | --- |
 | Anfang | E | „Blau ist für dich. Rot ist für mich.“ „Wessen Dose zuerst fünf Kugeln hat, ist als Erstes fertig.“ |
 | | E | „[Spielername], drehst du am Knopf?“ |
-| Je Kugel | E | „Blau. Die ist für dich.“ / „Rot. Die ist für mich.“ / „Gelb. Die ist für keinen.“ |
+| Je Kugel | E | „Blau. Die ist für dich.“ / „Rot. Die ist für mich.“ / „Gelb. Die ist für keinen.“ Damit es bei vielen Kugeln nicht leiert, wechselt die Eule mit „Eine blaue. Die bekommst du.“ / „Eine rote. Die bekomme ich.“ / „Eine gelbe. Die zählt nicht.“ |
 | Höchstens zweimal | E | „[Spielername], wie viele Kugeln brauchst du noch?“ Drei Zahlenkarten. Danach: „Zwei Plätze sind noch leer.“ |
 | Ende | E | „Du hast fünf Kugeln. Du hast gewonnen.“ / „Ich habe fünf Kugeln. Heute habe ich gewonnen.“ |
 | | S | „Das war knapp.“ (wenn der andere nur eine weniger hat) |

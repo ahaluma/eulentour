@@ -174,7 +174,7 @@ test('Kugelautomat: Wer zuerst seine Dose voll hat, ist als Erstes fertig; die E
     const ziel = saat % 2 ? 5 : 10, x = await besuch('B1', { saat, antwort: (m, a) => (m === 'tippe' ? a[0][0] : m === 'karten' ? a[0][0] : null), lage: { spiel: 'kugeln', kistenWie: 'ohne', regalWie: 'ohne', fehlen: 0, ziel } });
     const dreh = x.b.rufe('tippe').filter((a) => a[0][0] === 'knopf').length, raus = x.b.rufe('schiebe').filter((a) => a[1] === 'auswurf').length;
     assert.equal(dreh, raus, 'je Dreh fällt eine Kugel heraus');
-    const blau = x.txt.filter((s) => s === 'Blau. Die ist für dich.').length, rot = x.txt.filter((s) => s === 'Rot. Die ist für mich.').length;
+    const blau = x.txt.filter((s) => /^(Blau\. Die ist für dich|Eine blaue\. Die bekommst du)\.$/.test(s)).length, rot = x.txt.filter((s) => /^(Rot\. Die ist für mich|Eine rote\. Die bekomme ich)\.$/.test(s)).length;
     assert.equal(Math.max(blau, rot), ziel, `Saat ${saat}`);
     assert.equal(x.t.ausgang, blau === ziel ? 'kind' : 'eule');
     const ende = x.txt.find((s) => /zuerst voll|schneller da|Zufall|Glück|schneller als du/.test(s));

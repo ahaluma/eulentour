@@ -55,7 +55,7 @@ export default gruppiere({
   'k.weg': ['Die Karten kommen wieder in die Dose.'], 'k.sternDu': ['Dein Stern kommt an die Tafel.'], 'k.sternIch': ['Mein Stern kommt an die Tafel.'],
   // Teil 5: Hinausgehen
   'a.ab.A1': ['Das Zimmer ist aufgeräumt.'], 'a.ab.A2': ['Jetzt habe ich Hunger.'],
-  'a.ab.B1': ['So findet man alles wieder.'], 'a.ab.B2': ['{Komm|Kommt}, wir gehen in die Küche.'],
+  'a.ab.B1': ['Aufgeräumt spielt es sich viel schöner.'], 'a.ab.B2': ['{Komm|Kommt}, wir gehen in die Küche.'],
 
   // ---------- H3 Kuchen backen, Teil 1
   'b.an.A1': ['Heute backen wir einen Kuchen.'], 'b.an.A2': ['Ich backe gern.'],

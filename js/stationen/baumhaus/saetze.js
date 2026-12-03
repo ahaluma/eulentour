@@ -37,7 +37,7 @@ export default gruppiere({
   'ab.B1': ['Es wird schon dunkel.'], 'ab.B2': ['Dann schlafen wir jetzt. Bis morgen.'],
   // ---------- Der Kugelautomat
   'ku.an1': ['Blau ist für dich. Rot ist für mich.'], 'ku.an2': ['Wessen Dose zuerst {zahl} Kugeln hat, ist als Erstes fertig.'], 'ku.dreh': ['{du}Drehst du am Knopf?'],
-  'ku.blau': ['Blau. Die ist für dich.'], 'ku.rot': ['Rot. Die ist für mich.'], 'ku.gelb': ['Gelb. Die ist für keinen.'],
+  'ku.blau': ['Blau. Die ist für dich.', 'Eine blaue. Die bekommst du.'], 'ku.rot': ['Rot. Die ist für mich.', 'Eine rote. Die bekomme ich.'], 'ku.gelb': ['Gelb. Die ist für keinen.', 'Eine gelbe. Die zählt nicht.'],
   'ku.noch': ['{du}Wie viele Kugeln brauchst du noch?'], 'ku.leer1': ['Ein Platz ist noch leer.'], 'ku.leer': ['{Z} Plätze sind noch leer.'],
   // Wer vorn liegt: Die Eule sagt, was geschehen ist. Liegt sie selbst vorn, freut sie sich leise.
   'ku.kind': ['Deine Dose ist zuerst voll geworden.', 'Deine Dose ist voll. Du warst schneller da.'],
