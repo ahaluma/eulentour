@@ -6,6 +6,7 @@
 // draußen; alle warten rechts außerhalb des Bildes, die Eule mit dem Korb. Endzustand: Die Enten schwimmen
 // wieder draußen, das Brotbrett und die Tüte sind weg, niemand ist mehr da.
 import { teichstelle } from '../../quer/kulissen/teich.js';
+import { daumenBild } from '../../quer/dinge.js';
 import { inhalt } from '../../../inhalt/index.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
@@ -108,7 +109,7 @@ async function brot(k, lage) {
     await b.schaue('eule', t.gast);
     await sagt(k, 'eule', 'brot.fragG');
     await b.denkt(t.gast, 900);
-    await sagt(k, t.gast, 'brot.glaube');
+    await sagt(k, t.gast, 'brot.glaube', {}, 'E', daumenBild(true));
   }
   await b.schaue(S, 'eule');
   await sagt(k, S, 'brot.moechte');
