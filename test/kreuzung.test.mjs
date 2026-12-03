@@ -58,13 +58,14 @@ test('Kreuzung: Jeder Satz hält die Regeln; der Name steht nur in Fragen und Bi
 // ---------- K1
 
 // Ein Besuch von K1. kind: die Schritte, die dem Spieler gehören. antwort: (m, a) => Wert oder null.
-async function k1({ gast = 'hase', kind = [], antwort = () => null, saat = 1, irrt = false, alter = 5, frage = {} } = {}) {
+async function k1({ gast = 'hase', kind = [], antwort = () => null, saat = 1, irrt = false, alter = 5, frage = {}, sprache = 'mittel' } = {}) {
   const stand = neuerStand(alter), b = attrappeQuer(Array.from({ length: 60 }, () => antwort));
   const vorhaben = inhalt.vorhaben.K1, tag = { datum: '2026-12-02', gespielt: [], geuebt: {}, verlauf: [], gaeste: gast ? [gast] : [] };
   const schritte = vorhaben.schritte.map((s) => {
     const q = frage[s.id] ?? s.fragen[0], [id, p] = q.split('·'), f = inhalt.faehigkeit[id];
     return { id: s.id, wer: kind.includes(s.id) ? 'kind' : 'eule', frage: q, key: L.schluessel(id, f.zahlenraeume.length ? 5 : null), art: 'neu', fehlerDerEule: irrt, perspektive: p };
   });
+  stand.profil.sprache = sprache;
   let lage;
   const r = await spieleVorhaben({
     inhalt, stand, tag, vorhaben, rollen: { raum: 5, schritte }, lauf: { gaeste: tag.gaeste, grau: ['teich', 'spielplatz'] }, buehne: b, skript: SKRIPT,
@@ -95,6 +96,21 @@ test('K1 läuft ohne Berührung durch: Jemand kommt vorbei, fragt nach dem Weg u
     // Niemand spricht den Spieler außerhalb einer Frage mit Namen an, und seine Figur nennt ihn nie.
     for (const g of b.gesprochen.filter((x) => x.text.includes('Mia'))) assert.ok(g.figur !== S && /^Mia, .*\?$/u.test(g.text), g.text);
   }
+});
+
+test('K1: Wer vorbeikommt, geht dorthin, wohin er den Weg gesucht hat, in jeder Sprachgruppe', async () => {
+  const ziele = new Set();
+  for (const sprache of ['klein', 'mittel', 'gross', 'schule']) {
+    for (let saat = 1; saat <= 15; saat += 1) {
+      const { b, lage } = await k1({ saat, sprache, kind: ['K1.kommt'] });
+      const P = lage.vorbei, ziel = lage.ziel, seine = b.gesprochen.filter((g) => g.figur === P).map((g) => lies(g));
+      ziele.add(ziel);
+      assert.ok(seine.some((t) => t.includes(`Weg ${ZIELE[ziel][0]}`)), `${sprache}: ${seine.join(' | ')}`);
+      // Sucht er den Weg zum Teich oder zum Spielplatz, sagt er beim Gehen nicht, dass er nach Hause geht.
+      if (ziel !== 'zuhause') assert.ok(seine.every((t) => !/Hause/u.test(t)), `${sprache}, ${ziel}: ${seine.join(' | ')}`);
+    }
+  }
+  assert.deepEqual([...ziele].sort(), Object.keys(ZIELE).sort(), 'alle Ziele kommen vor');
 });
 
 test('K1: Jeder Schritt kann dem Spieler gehören; passende Antworten werden gewertet, und die Zahlen stimmen mit der Szene', async () => {

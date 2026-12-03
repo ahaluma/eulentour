@@ -26,7 +26,7 @@ export default gruppiere({
   'weg.suche': ['Ich suche den Weg {zum}.'], 'weg.schild': ['Der Wegweiser zeigt es.'],
   'weg.zeigt': ['{Zum} geht es nach {seite}.'], 'weg.frage': ['{du}Wo ist {seite}?'],
   'weg.dort': ['Dort ist {seite}.'], 'weg.danke': ['Danke. Jetzt weiß ich es.'],
-  'geht.1': ['Ich muss jetzt weiter.'], 'geht.2': ['Tschüss, {p}.'],
+  'geht.1': ['Ich muss jetzt weiter {zum}.'], 'geht.2': ['Tschüss, {p}.'],
   'geht.frage': ['{du}Wie viele sind wir noch?'], 'geht.noch': ['Jetzt sind wir wieder {n}.'],
   // Vorhersagen und Umkehrung: Einer kam dazu, einer geht wieder. Dann sind es so viele wie vorher.
   'geht.gleich': ['{p} geht gleich weiter.'], 'geht.dann': ['{du}Wie viele sind wir dann?'], 'geht.sehen': ['Wir schauen gleich nach.'],
