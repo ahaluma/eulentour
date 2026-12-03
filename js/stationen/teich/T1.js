@@ -11,6 +11,7 @@ import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
 import { zweiSeiten } from '../erstklasse.js';
 import { falter } from '../erstklasse-raum.js';
+import { striche } from '../erstklasse-alltag.js';
 import { S, Z, aus, neueLage, sagt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, gleichzeitig, alleGehen, teil } from './szene.js';
 import { reihe, brote, legeBrot, fuettere, hungrig } from './enten.js';
 import { zuschauen, waehleEreignisse } from './ereignisse.js';
@@ -259,7 +260,7 @@ export default {
     await b.nimm('eule', t.korb, { sofort: true });
   },
 
-  teile: [teil('ankommen', ankommen), teil('erste', erste), teil('brot', brot), teil('fuettern', fuettern), teil('zuschauen', zuschauen), teil('weg', weg), teil('schar', schar), teil('falter', (k) => falter(k, FALTER)), teil('weiter', weiter)],
+  teile: [teil('ankommen', ankommen), teil('erste', erste), teil('brot', brot), teil('fuettern', fuettern), teil('zuschauen', zuschauen), teil('striche', (k) => striche(k, { e12: 'T1.striche', ort: P(14.5, 3.6), farbe: 0, vor: 'ek.striche.enten', dazu: 'ek.striche.entenDazu' })), teil('weg', weg), teil('schar', schar), teil('falter', (k) => falter(k, FALTER)), teil('weiter', weiter)],
 
   // Der Teich ist wieder wie am Anfang.
   ende(lage) {

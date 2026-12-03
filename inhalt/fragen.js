@@ -1234,5 +1234,89 @@ export default [
     "antwort": "JN",
     "satz": "„Der Gast sagt: Er ist zweimal geradeaus und dann links. Stimmt das?“",
     "szene": "Der Käfer krabbelt einen Weg, und jemand beschreibt ihn richtig oder falsch."
+  },
+  {
+    "faehigkeit": "E10",
+    "perspektive": "Er",
+    "antwort": "A3",
+    "satz": "„Wie viel Geld ist das?“",
+    "szene": "Einige Münzen und vielleicht ein Schein, zusammen bis zehn Euro."
+  },
+  {
+    "faehigkeit": "E10",
+    "perspektive": "Vo",
+    "antwort": "A3",
+    "satz": "„Das Eis kostet vier Euro. Welche Münzen passen genau?“",
+    "szene": "Drei Häufchen Geld; eins ist genau der Preis, die anderen einen Euro mehr oder weniger."
+  },
+  {
+    "faehigkeit": "E10",
+    "perspektive": "Pr",
+    "antwort": "JN",
+    "satz": "„Der Gast sagt: Das sind sieben Euro. Stimmt das?“",
+    "szene": "Einige Münzen und eine Behauptung, wie viel es ist."
+  },
+  {
+    "faehigkeit": "E11",
+    "perspektive": "Er",
+    "antwort": "A3",
+    "satz": "„Wie viel Uhr ist es?“",
+    "szene": "Eine Wanduhr zeigt eine volle Stunde."
+  },
+  {
+    "faehigkeit": "E11",
+    "perspektive": "Vo",
+    "antwort": "A3",
+    "satz": "„Es ist drei Uhr. Der Kuchen braucht eine Stunde. Wie viel Uhr ist es dann?“",
+    "szene": "Eine Wanduhr und eine Dauer von einer oder zwei Stunden. Danach springt der Zeiger."
+  },
+  {
+    "faehigkeit": "E11",
+    "perspektive": "Pr",
+    "antwort": "JN",
+    "satz": "„Der Gast sagt: Es ist fünf Uhr. Stimmt das?“",
+    "szene": "Eine Wanduhr und eine Behauptung über die Uhrzeit."
+  },
+  {
+    "faehigkeit": "E12",
+    "perspektive": "Er",
+    "antwort": "A3",
+    "satz": "„Wie viele Striche sind das?“",
+    "szene": "Eine Strichliste, je fünf Striche gebündelt."
+  },
+  {
+    "faehigkeit": "E12",
+    "perspektive": "Vo",
+    "antwort": "A3",
+    "satz": "„Gleich kommen noch zwei Enten. Wie viele Striche sind es dann?“",
+    "szene": "Eine Strichliste und einige, die noch dazukommen. Danach stehen die Striche da."
+  },
+  {
+    "faehigkeit": "E12",
+    "perspektive": "Pr",
+    "antwort": "JN",
+    "satz": "„Der Gast sagt: Das sind zwölf Striche. Stimmt das?“",
+    "szene": "Eine Strichliste und eine Behauptung, wie viele es sind."
+  },
+  {
+    "faehigkeit": "E13",
+    "perspektive": "Er",
+    "antwort": "A3",
+    "satz": "„Aus welchem Glas kommt sicher eine rote Kugel?“",
+    "szene": "Drei Gläser: eins nur mit Roten, eins gemischt, eins ohne Rote."
+  },
+  {
+    "faehigkeit": "E13",
+    "perspektive": "Vo",
+    "antwort": "A2",
+    "satz": "„Kann eine blaue Kugel herauskommen?“",
+    "szene": "Ein Glas mit Kugeln einer oder zweier Farben. Danach wird gezogen."
+  },
+  {
+    "faehigkeit": "E13",
+    "perspektive": "Pr",
+    "antwort": "JN",
+    "satz": "„Der Gast sagt: Gleich kommt sicher eine gelbe. Stimmt das?“",
+    "szene": "Ein Glas, nur gelb oder gemischt, und eine Behauptung."
   }
 ];

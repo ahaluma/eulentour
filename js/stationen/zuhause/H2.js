@@ -12,6 +12,7 @@ import { inhalt } from '../../../inhalt/index.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import { wertung } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
+import { geld, glas } from '../erstklasse-alltag.js';
 import { S, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, teil, neueLage, kommHerein, geheHinaus, schluss, mische } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.H2;
@@ -293,6 +294,12 @@ async function hinaus(k, lage_) {
   await schluss(k);
 }
 
+// Erste Klasse (E10, E13): Geld aus dem Sparschwein, ein Glas mit Murmeln. Auf dem Teppich.
+const P = (x, y) => ({ x: x * 60, y: y * 60 });
+const TEPPICH = [P(6.0, 5.6), P(9.0, 5.6), P(12.0, 5.6)];
+const sparschwein = (k) => geld(k, { e10: 'H2.geld', ort: TEPPICH[1], orte: TEPPICH, kasse: P(8.0, 2.8), vor: 'ek.geld.sparschwein', ware: { Was: 'Der Ball' } });
+const murmeln = (k) => glas(k, { e13: 'H2.glas', ort: TEPPICH[1], orte: TEPPICH, vor: 'ek.glas.zimmer' });
+
 export default {
   platz: 'zuhause',
   saetze,
@@ -338,7 +345,7 @@ export default {
     t.teddy = await b.hole('teddy', 'teddy');
   },
 
-  teile: [teil('ankommen', ankommen), teil('aufraeumen', aufraeumen), teil('verstecken', verstecken), teil('hinaus', hinaus)],
+  teile: [teil('ankommen', ankommen), teil('aufraeumen', aufraeumen), teil('verstecken', verstecken), teil('geld', sparschwein), teil('glas', murmeln), teil('hinaus', hinaus)],
 
   ende(lage_) {
     const t = lage_.t;

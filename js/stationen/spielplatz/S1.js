@@ -9,6 +9,7 @@ import { inhalt } from '../../../inhalt/index.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
 import { falter, koerper } from '../erstklasse-raum.js';
+import { striche } from '../erstklasse-alltag.js';
 import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, FRAGEN_MAX, teil, neueLage, mische, kinderFuer, stelle, sagWeiter, geheWeg, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S1;
@@ -291,7 +292,7 @@ export default {
     for (const [i, w] of alle.entries()) await b.setzeFigur(w, i + 1, { draussen: i >= t.kinder.length ? 'links' : false });
   },
 
-  teile: [teil('ankommen', ankommen), teil('anstellen', anstellen), teil('warten', warten), teil('rutschen', rutschen), teil('falter', (k) => falter(k, FALTER)), teil('rollen', (k) => koerper(k, ROLLEN)), teil('weiter', weiter)],
+  teile: [teil('ankommen', ankommen), teil('anstellen', anstellen), teil('warten', warten), teil('rutschen', rutschen), teil('falter', (k) => falter(k, FALTER)), teil('rollen', (k) => koerper(k, ROLLEN)), teil('striche', (k) => striche(k, { e12: 'S1.striche', ort: P(5.0, 5.6), farbe: 3, vor: 'ek.striche.rutschen', dazu: 'ek.striche.rutschenDazu' })), teil('weiter', weiter)],
 
   ende(lage) {
     const t = lage.t;

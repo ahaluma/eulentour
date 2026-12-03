@@ -140,9 +140,14 @@ Die Szenen zählen zu den höchstens drei Fragen eines Besuchs (FRAGEN_MAX). Die
 
 Links und rechts gelten so, wie das Kind auf den Bildschirm schaut: Der Käfer schaut nach oben.
 
-### Teil 3 (geplant)
+### Teil 3: Geld, Uhr, Strichliste, Zufall (gebaut)
 
-E10 Geld, E11 Uhr, E12 Strichliste, E13 sicher, möglich, unmöglich.
+| Id | Fähigkeit | Vorstufen | Perspektiven | Wo |
+|---|---|---|---|---|
+| E10 | Geld: Münzen zu einem und zwei Euro, Schein zu fünf, bis zehn Euro | Z14 bis 10, Z20 | Er, Vo, Pr | S2 (das Eis bezahlen), H2 (Geld aus dem Sparschwein) |
+| E11 | Die Uhr: volle Stunden, eine oder zwei Stunden später | Z10, Z11 | Er, Vo, Pr | H3 (der Kuchen im Ofen), H1 (wann die Nachbarn kommen) |
+| E12 | Strichliste: zählen und ablesen, je fünf gebündelt | Z8 bis 10, Z13 | Er, Vo, Pr | T1 (für jede Ente ein Strich), S1 (für jedes Rutschen ein Strich) |
+| E13 | Sicher, möglich, unmöglich: Kugeln in einem Glas | M1 | Er, Vo, Pr | S2 (Kaugummikugeln), H2 (Murmeln) |
 
 ## Übersicht der Vorstufen (Kern)
 
@@ -203,5 +208,5 @@ Diese Wörter benutzt die Eule immer gleich (E5). Jedes Wort ist an die Fähigke
 
 - 21 Fähigkeiten in Zahl und Menge, davon 19 im Kern und 2 als Erweiterung. Mit den Zahlenräumen sind es im Kern rund 40 Lernschritte.
 - 7 Fähigkeiten in Mustern, 6 in Raum und Form, davon eine als Erweiterung, 5 in Größen und Messen.
-- 9 Fähigkeiten der ersten Klasse (E1 bis E9), außerhalb des Kerns.
+- 13 Fähigkeiten der ersten Klasse (E1 bis E13), außerhalb des Kerns.
 - Kernkonzepte, die nach E20 in mindestens zwei Orten vorkommen müssen: alle Fähigkeiten aus Zahl und Menge.
