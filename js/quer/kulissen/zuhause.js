@@ -147,8 +147,9 @@ function tisch() {
   <path d="M${18.25 * Q} ${6.55 * Q} H${19.15 * Q} L${19.05 * Q} ${7.5 * Q} H${18.35 * Q}Z" fill="#6f7f8c" stroke="#4c5a66" stroke-width="3" stroke-linejoin="round"/><rect x="${18.2 * Q}" y="${6.55 * Q - 8}" width="${1.0 * Q}" height="10" rx="5" fill="#4c5a66"/>`;
 }
 
-// Die Deko im Kinderzimmer: eine Prinzessin und ein Einhorn als Bilder über dem Bett, ein Schweinchen und eine
-// Babypuppe im Regal. Alles eigene Figuren.
+// Die Deko im Kinderzimmer gibt es zweimal: für Mädchen eine Prinzessin und ein Einhorn als Bilder über dem Bett,
+// ein Schweinchen und eine Babypuppe im Regal; für Jungen eine Rakete und ein Segelschiff, ein Auto und eine Lok.
+// Beide liegen im Bild, css/quer.css blendet je nach data-zimmer am Rahmen eine aus. Alles eigene Figuren.
 function deko() {
   const rahmen = (x, y, b, h, f) => `<rect x="${x * Q - b / 2}" y="${y * Q - h / 2}" width="${b}" height="${h}" rx="6" fill="${f}" stroke="#fff" stroke-width="7"/><rect x="${x * Q - b / 2 - 4}" y="${y * Q - h / 2 - 4}" width="${b + 8}" height="${h + 8}" rx="8" fill="none" stroke="#d9c7a4" stroke-width="2"/>`;
   const prinzessin = `<g transform="translate(${2.3 * Q} ${1.2 * Q})"><path d="M-24 44 Q-20 4 0 0 Q20 4 24 44Z" fill="#f2a03a" stroke="#c47a1e" stroke-width="2.5" stroke-linejoin="round"/><path d="M-21 30 Q0 22 21 30" fill="none" stroke="#fde9a8" stroke-width="3"/>
@@ -162,7 +163,19 @@ function deko() {
     <ellipse cx="0" cy="8" rx="8" ry="6" fill="#f9c5d1" stroke="#c97489" stroke-width="2"/><circle cx="-3" cy="8" r="1.6" fill="#c97489"/><circle cx="3" cy="8" r="1.6" fill="#c97489"/><circle cx="-7" cy="-1" r="1.8" fill="#2b1a10"/><circle cx="7" cy="-1" r="1.8" fill="#2b1a10"/></g>`;
   const puppe = `<g transform="translate(${9.4 * Q} ${1.55 * Q - 24})"><path d="M-13 24 Q-15 2 0 2 Q15 2 13 24Z" fill="#bfe3d0" stroke="#7fb89b" stroke-width="2.5" stroke-linejoin="round"/><circle cx="0" cy="-8" r="12" fill="#f3d2b3" stroke="#c9a27c" stroke-width="2"/>
     <path d="M-12 -10 Q-12 -22 0 -22 Q12 -22 12 -10 Q6 -16 0 -16 Q-6 -16 -12 -10Z" fill="#fff" stroke="#c9c2b4" stroke-width="2" stroke-linejoin="round"/><circle cx="-4" cy="-7" r="1.6" fill="#2b1a10"/><circle cx="4" cy="-7" r="1.6" fill="#2b1a10"/><circle cx="0" cy="-2" r="2.6" fill="#f2c230" stroke="#a9843c" stroke-width="1.2"/></g>`;
-  return `${rahmen(2.3, 1.25, 84, 112, '#dff1e4')}${prinzessin}${rahmen(4.5, 1.25, 92, 92, '#e6ecfb')}${einhorn}${schwein}${puppe}`;
+  const rakete = `<g transform="translate(${2.3 * Q} ${1.25 * Q})"><circle cx="-26" cy="-38" r="2" fill="#fff"/><circle cx="24" cy="-20" r="2.4" fill="#fff"/><circle cx="-22" cy="30" r="1.8" fill="#fff"/><circle cx="26" cy="36" r="1.6" fill="#fff"/>
+    <path d="M-6 30 Q0 50 6 30Z" fill="#f2a03a"/><path d="M-12 14 L-22 32 L-10 28Z M12 14 L22 32 L10 28Z" fill="#e2574c" stroke="#a8352c" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M0 -40 Q16 -22 12 28 H-12 Q-16 -22 0 -40Z" fill="#fff" stroke="#8e9ba8" stroke-width="2.5" stroke-linejoin="round"/><path d="M0 -40 Q9 -30 10 -22 H-10 Q-9 -30 0 -40Z" fill="#e2574c"/>
+    <circle cx="0" cy="-4" r="7" fill="#9fd3f0" stroke="#5f8fc0" stroke-width="2.5"/></g>`;
+  const schiff = `<g transform="translate(${4.5 * Q} ${1.25 * Q})"><path d="M-38 24 Q-28 18 -19 24 Q-10 30 0 24 Q10 18 19 24 Q28 30 38 24" fill="none" stroke="#5f9fd0" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-28 10 H28 L20 24 H-20Z" fill="#b98a5a" stroke="#8a6248" stroke-width="2.5" stroke-linejoin="round"/><path d="M0 10 V-36" stroke="#8a6248" stroke-width="3"/>
+    <path d="M3 -32 L26 6 H3Z" fill="#fff" stroke="#8e9ba8" stroke-width="2" stroke-linejoin="round"/><path d="M-3 -24 L-22 6 H-3Z" fill="#fff" stroke="#8e9ba8" stroke-width="2" stroke-linejoin="round"/><path d="M0 -36 L12 -32 L0 -28Z" fill="#e2574c"/></g>`;
+  const auto = `<g transform="translate(${7.5 * Q} ${1.55 * Q - 14})"><path d="M-22 6 V-4 Q-22 -8 -16 -8 L-10 -18 H8 L16 -8 Q22 -8 22 -4 V6Z" fill="#e2574c" stroke="#a8352c" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M-7 -15 H-1 V-8 H-12Z M2 -15 H7 L12 -8 H2Z" fill="#bfe6f5"/><circle cx="-12" cy="7" r="6" fill="#3a4148"/><circle cx="12" cy="7" r="6" fill="#3a4148"/><circle cx="-12" cy="7" r="2.2" fill="#cfd8de"/><circle cx="12" cy="7" r="2.2" fill="#cfd8de"/></g>`;
+  const lok = `<g transform="translate(${9.4 * Q} ${1.55 * Q - 16})"><rect x="-20" y="-6" width="26" height="16" rx="3" fill="#4f8fd0" stroke="#2f6aa8" stroke-width="2.5"/><rect x="4" y="-20" width="16" height="30" rx="3" fill="#4f8fd0" stroke="#2f6aa8" stroke-width="2.5"/>
+    <rect x="8" y="-15" width="8" height="8" rx="2" fill="#bfe6f5"/><rect x="-16" y="-16" width="7" height="10" fill="#3a4148"/><circle cx="-12" cy="12" r="5" fill="#f2c230" stroke="#a9843c" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="#f2c230" stroke="#a9843c" stroke-width="2"/></g>`;
+  return `<g class="deko-maedchen">${rahmen(2.3, 1.25, 84, 112, '#dff1e4')}${prinzessin}${rahmen(4.5, 1.25, 92, 92, '#e6ecfb')}${einhorn}${schwein}${puppe}</g>
+  <g class="deko-junge">${rahmen(2.3, 1.25, 84, 112, '#2f4a6b')}${rakete}${rahmen(4.5, 1.25, 92, 92, '#e3f1fb')}${schiff}${auto}${lok}</g>`;
 }
 
 function zimmerwand() {
@@ -170,8 +183,8 @@ function zimmerwand() {
   let dielen = '', borde = '';
   for (let y = WAND + 0.9; y < 9; y += 0.9) dielen += `M-6000 ${y * Q} H6000 `;
   for (const y of [1.55, 2.6]) borde += `M${6.85 * Q} ${y * Q} H${10.35 * Q} `;
-  return `<rect x="-6000" y="-2000" width="12000" height="${2000 + w}" fill="#e6f1ea"/><rect x="-6000" y="${w}" width="12000" height="3000" fill="#dcb98a"/>
-  <path d="${dielen}" stroke="#c9a474" stroke-width="2"/><path d="M-6000 ${w} H6000" stroke="#c3d6c9" stroke-width="10"/>
+  return `<rect class="zimmer-wand" x="-6000" y="-2000" width="12000" height="${2000 + w}" fill="#e6f1ea"/><rect x="-6000" y="${w}" width="12000" height="3000" fill="#dcb98a"/>
+  <path d="${dielen}" stroke="#c9a474" stroke-width="2"/><path class="zimmer-leiste" d="M-6000 ${w} H6000" stroke="#c3d6c9" stroke-width="10"/>
   ${kasten(6.8, 0.8, 10.4, WAND + 0.15, '#f1dcb6')}<path d="${borde}" stroke="${holzRand}" stroke-width="6"/>${deko()}
   <rect x="${12.7 * Q}" y="${0.6 * Q}" width="${2.6 * Q}" height="${1.7 * Q}" rx="6" fill="#bfe6f5" stroke="#fff" stroke-width="8"/><path d="M${14.0 * Q} ${0.6 * Q} v${1.7 * Q} M${12.7 * Q} ${1.45 * Q} h${2.6 * Q}" stroke="#fff" stroke-width="5"/>
   <path d="M${12.4 * Q} ${0.42 * Q} H${17.0 * Q}" stroke="${holzRand}" stroke-width="7" stroke-linecap="round"/>
@@ -188,7 +201,7 @@ function zimmervorn() {
   return `<rect x="${0.75 * Q}" y="${1.8 * Q}" width="16" height="${2.5 * Q}" rx="6" fill="${holz}" stroke="${holzRand}" stroke-width="3"/><rect x="${5.9 * Q}" y="${2.75 * Q}" width="14" height="${1.55 * Q}" rx="6" fill="${holz}" stroke="${holzRand}" stroke-width="3"/>
   <rect x="${0.95 * Q}" y="${2.95 * Q}" width="${5.0 * Q}" height="${0.62 * Q}" rx="10" fill="#8fb8e0" stroke="#5f8fc0" stroke-width="3"/><path d="M${3.9 * Q} ${2.95 * Q} v${0.62 * Q}" stroke="#5f8fc0" stroke-width="3"/>
   <rect x="${1.25 * Q}" y="${2.52 * Q}" width="${0.95 * Q}" height="${0.48 * Q}" rx="12" fill="#fff" stroke="#c9c2b4" stroke-width="3"/><rect x="${2.6 * Q}" y="${2.52 * Q}" width="${0.95 * Q}" height="${0.48 * Q}" rx="12" fill="#fff" stroke="#c9c2b4" stroke-width="3"/>
-  <rect x="${vx - 36}" y="${0.5 * Q}" width="72" height="${3.52 * Q}" rx="6" fill="#f2b6a0" stroke="#d98a70" stroke-width="3"/><path d="${falten}" stroke="#d98a70" stroke-width="2" opacity=".7"/>
+  <rect class="zimmer-vorhang" x="${vx - 36}" y="${0.5 * Q}" width="72" height="${3.52 * Q}" rx="6" fill="#f2b6a0" stroke="#d98a70" stroke-width="3"/><path class="zimmer-falten" d="${falten}" stroke="#d98a70" stroke-width="2" opacity=".7"/>
   <g transform="translate(${v[2].x * Q} ${4.62 * Q})"><path d="M-8 -168 L6 -150 M8 -168 L-6 -150" stroke="${holzRand}" stroke-width="5" stroke-linecap="round"/><path d="M0 -156 L50 0 H-50Z" fill="#f6d77a" stroke="#c9a23a" stroke-width="4" stroke-linejoin="round"/><path d="M0 -156 L-26 -76 M0 -156 L26 -76" stroke="#c9a23a" stroke-width="2" opacity=".6"/><path d="M-35 -44 H35 M-43 -22 H43" stroke="#e8794a" stroke-width="5" opacity=".8"/><path d="M0 -70 L20 0 H-20Z" fill="#8a5a2c"/></g>
   <rect x="${kx - 50}" y="${ky - 44}" width="100" height="72" rx="8" fill="#c98548" stroke="#7d4a22" stroke-width="4"/><path d="M${kx - 50} ${ky - 22} h100" stroke="#7d4a22" stroke-width="3"/><rect x="${kx - 9}" y="${ky - 28}" width="18" height="14" rx="3" fill="#f2c230" stroke="#a9843c" stroke-width="2"/>`;
 }

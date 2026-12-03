@@ -29,6 +29,8 @@ import picknick, { VORHABEN as PICKNICK, SKRIPT as PICKNICK_SKRIPT } from '../st
 export const ALTER = [3, 4, 5, 6];
 export const MINUTEN = [5, 10, 15, 20];
 export const NAME_LAENGE = 20;
+// Das Geschlecht steuert nur, wie das Kinderzimmer aussieht (css/quer.css). Ohne Angabe bleibt es wie bisher.
+export const GESCHLECHT = { maedchen: 'Mädchen', junge: 'Junge' };
 
 // Der Name, wie ihn die Eule sagt: ohne Leerraum am Rand, höchstens 20 Zeichen, nur Buchstaben, Bindestrich
 // und Leerzeichen. Leer heißt: kein Start. Rein.
@@ -117,12 +119,20 @@ export class Rahmen {
     speichereNeubau(this.daten, this.lager);
   }
 
+  // Das Kinderzimmer richtet sich nach dem Kind: data-zimmer am Rahmen, den Rest macht css/quer.css.
+  richteZimmer() {
+    const g = this.profil?.stand.profil.geschlecht;
+    if (g === 'junge') this.wurzel.dataset.zimmer = 'junge';
+    else delete this.wurzel.dataset.zimmer;
+  }
+
   // ---------- Start
 
   // Das Ruhebild hinter dem Start: die Wiese mit Eule und Spieler.
   ruhebild() {
     const b = this.buehne;
     if (this.profil) besetze(this.profil.stand.profil.figur);
+    this.richteZimmer();
     if (this.s.quer === 'picknick') return b.zeigeStation(picknickstelle());
     if (TEICH[this.s.quer]) return b.zeigeStation(teichstelle(null, this.s.quer === 'T2' ? 'graben' : 'teich'));
     if (BACH[this.s.quer]) return b.zeigeStation(bachstelle());
@@ -148,10 +158,11 @@ export class Rahmen {
       start.querySelector('#anderes').onclick = () => this.zeigeStart(true);
       return;
     }
-    const wahl = { alter: 4, minuten: this.daten.einstellungen.minuten, tier: 'dino' };
+    const wahl = { alter: 4, minuten: this.daten.einstellungen.minuten, tier: 'dino', geschlecht: null };
     const knoepfe = (art, werte, text) => `<div class="wahl" data-art="${art}">${werte.map((w) => `<button type="button" data-wert="${w}" aria-pressed="${w === wahl[art]}">${text(w)}</button>`).join('')}</div>`;
     start.innerHTML = `<form class="tafel" autocomplete="off"><h1>Eulentour</h1><p>Für Eltern: Wie heißt das Kind? Die Eule spricht es mit Namen an.</p>
-      <label for="name">Name des Kindes</label><input id="name" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false">
+      <div class="zweispaltig"><div><label for="name">Name des Kindes</label><input id="name" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false"></div>
+      <div><span class="frage">Das Kind ist ein</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT), (w) => GESCHLECHT[w])}</div></div>
       <div class="zweispaltig"><div><span class="frage">Alter</span>${knoepfe('alter', ALTER, (w) => w)}</div>
       <div><span class="frage">Spielzeit in Minuten</span>${knoepfe('minuten', MINUTEN, (w) => w)}</div></div>
       <span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}
@@ -161,7 +172,7 @@ export class Rahmen {
     for (const k of start.querySelectorAll('.wahl button')) {
       k.onclick = () => {
         const art = k.parentElement.dataset.art;
-        wahl[art] = art === 'tier' ? k.dataset.wert : Number(k.dataset.wert);
+        wahl[art] = art === 'tier' || art === 'geschlecht' ? k.dataset.wert : Number(k.dataset.wert);
         for (const g of k.parentElement.children) g.setAttribute('aria-pressed', String(g === k));
       };
     }
@@ -169,14 +180,15 @@ export class Rahmen {
       e.preventDefault();
       const name = sauberName(feld.value);
       if (!name) return; // ohne Namen kein Start
-      this.legeAn(name, wahl.alter, wahl.minuten, wahl.tier);
+      this.legeAn(name, wahl.alter, wahl.minuten, wahl.tier, wahl.geschlecht);
       this.beginne();
     };
   }
 
   // Ein neues Kind: leerer Lernstand der Version 3, eingestuft nach dem Alter. Es gibt ein Kind je Gerät.
-  legeAn(name, alter, minuten, tier = 'dino', heute = new Date()) {
+  legeAn(name, alter, minuten, tier = 'dino', geschlecht = null, heute = new Date()) {
     const stand = leererStand(name, { alter, tier, angelegt: heute.toISOString().slice(0, 10) });
+    if (GESCHLECHT[geschlecht]) stand.profil.geschlecht = geschlecht;
     nachAlter(inhalt, stand, alter);
     this.daten.profile = [{ stand }];
     this.daten.einstellungen.minuten = minuten;
@@ -187,6 +199,7 @@ export class Rahmen {
   beginne() {
     this.$('#start').hidden = true;
     besetze(this.profil.stand.profil.figur);
+    this.richteZimmer();
     this.sprecher.wecke();
     this.laeuft = true;
     // Bis der ganze Tag gebaut ist (Paket Q5), spielt ?quer=<Vorhaben> einen einzelnen Besuch.
@@ -330,13 +343,20 @@ export class Rahmen {
     e.hidden = false;
     e.innerHTML = `<button class="papier zu" id="elternZu" aria-label="Schließen">${zeichen('<path d="M6 6l12 12M18 6L6 18"/>', 2.6)}</button>
       <h2>Eltern-Blick</h2><p class="leise">Das Kind sieht davon nichts.</p>
-      ${p ? `<table><tr><th>Name</th><td>${p.name}</td></tr><tr><th>Alter</th><td>${p.alter} Jahre</td></tr><tr><th>Tier</th><td>${gross(TIERE[p.figur].name[0].split(' ')[1])}</td></tr><tr><th>Spielzeit</th><td>${this.daten.einstellungen.minuten} Minuten</td></tr></table>
+      ${p ? `<table><tr><th>Name</th><td>${p.name}</td></tr><tr><th>Alter</th><td>${p.alter} Jahre</td></tr><tr><th>Tier</th><td>${gross(TIERE[p.figur].name[0].split(' ')[1])}</td></tr><tr><th>Geschlecht</th><td>${GESCHLECHT[p.geschlecht] ?? 'nicht gewählt'}</td></tr><tr><th>Spielzeit</th><td>${this.daten.einstellungen.minuten} Minuten</td></tr></table>
       <h3>Neu beginnen</h3><p class="leise">Ein neues Kind beginnt mit einem leeren Lernstand. Der bisherige wird gelöscht.</p><button class="klein" id="neuesKind">Neues Kind anlegen</button>
-      <h3>Anderes Tier</h3><p class="leise">Das neue Tier gilt ab dem nächsten Besuch einer Station.</p>${tierwahl(p.figur)}` : '<p>Noch kein Kind angelegt.</p>'}
+      <h3>Anderes Tier</h3><p class="leise">Das neue Tier gilt ab dem nächsten Besuch einer Station.</p>${tierwahl(p.figur)}
+      <h3>Geschlecht</h3><p class="leise">Ändert nur die Bilder und Farben im Kinderzimmer.</p><div class="wahl" data-art="geschlecht">${Object.entries(GESCHLECHT).map(([w, t]) => `<button type="button" data-wert="${w}" aria-pressed="${w === p.geschlecht}">${t}</button>`).join('')}</div>` : '<p>Noch kein Kind angelegt.</p>'}
       <h3>Schaukasten</h3><p class="leise">Alle Figuren, Stimmen, Dinge und Knöpfe zum Ansehen und Anhören.</p><a href="?quer=buehne">Schaukasten öffnen</a>`;
     e.querySelector('#elternZu').onclick = () => { e.hidden = true; };
     for (const k of e.querySelectorAll('.tiere button')) k.onclick = () => {
       this.waehleTier(k.dataset.wert);
+      this.zeigeEltern();
+    };
+    for (const k of e.querySelectorAll('.wahl[data-art=geschlecht] button')) k.onclick = () => {
+      this.profil.stand.profil.geschlecht = k.dataset.wert;
+      this.sichere();
+      this.richteZimmer();
       this.zeigeEltern();
     };
     const neu = e.querySelector('#neuesKind');
