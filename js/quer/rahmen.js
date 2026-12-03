@@ -131,9 +131,11 @@ export class Rahmen {
     speichereNeubau(this.daten, this.lager);
   }
 
-  // Das Kinderzimmer richtet sich nach dem Kind: data-zimmer am Rahmen, den Rest macht css/quer.css.
+  // Das Kinderzimmer richtet sich nach dem Kind: data-zimmer am Rahmen, den Rest macht css/quer.css. Die Figur
+  // des Spielers spricht dazu mit der Stimme eines Jungen oder Mädchens (js/quer/sprechen.js).
   richteZimmer() {
     const g = this.aktiv?.stand.profil.geschlecht;
+    this.sprecher.geschlecht = g ?? null;
     if (g === 'junge') this.wurzel.dataset.zimmer = 'junge';
     else delete this.wurzel.dataset.zimmer;
   }

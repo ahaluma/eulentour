@@ -15,7 +15,7 @@ import { gruessen } from '../../skript/gruss.js';
 import { zweiSeiten, hatZweiSeiten, rolle } from '../erstklasse.js';
 import { geld, glas } from '../erstklasse-alltag.js';
 import { figurName } from '../../sprache.js';
-import { S, Z, z, sagt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, kinderFuer, stelle, sagWeiter, geheWeg, gleichzeitig, alleGehen, mische } from './szene.js';
+import { S, Z, z, sagt, nickt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, kinderFuer, stelle, sagWeiter, geheWeg, gleichzeitig, alleGehen, mische } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S2;
 export const SKRIPT = { id: 'S2', ersetzt: [], lagen: {}, saetze: {} };
@@ -102,6 +102,8 @@ const stehtAn = (k, t, p) => {
   return sagt(k, 'eule', 'e.stehtAn', { ...stelle(p), wer: figurName(w) });
 };
 // Die Eule zählt von vorne bis zur Stelle p, dann sagt sie, wer dort steht.
+// Was die Figur des Spielers sagt, wenn das Kind an Stelle p auf x tippt: „An dritter Stelle steht der Hase.“
+const sagtStelle = (x, p) => (x === S ? ['e.ichStelle', stelle(p)] : ['e.stehtAn', { ...stelle(p), wer: figurName(x) }]);
 const zaehleBis = async (k, t, p) => { await sagt(k, 'eule', 'e.zaehle'); await zaehle(k, 'eule', t.reihe.slice(0, p), 'zahl'); await stehtAn(k, t, p); };
 const vorn = (t) => t.reihe.findIndex((w) => t.gruppe.includes(w));
 const hinten = (t) => t.reihe.length - 1 - t.reihe.findLastIndex((w) => t.gruppe.includes(w));
@@ -121,7 +123,8 @@ const IN_DER_SCHLANGE = {
     const p = t.reihe.length, w = t.reihe[p - 1];
     if (t.gruppe.includes(w)) return false;
     const zeig = async () => { await k.b.zeigeTipp(w, 600); await sagt(k, 'eule', 'e.hintenSteht', { wer: figurName(w) }); };
-    await frage(k, { fragt: 'eule', satz: 'e.letzter', antwort: { art: 'tippen', ziele: [...t.reihe], richtig: w }, zaehlt: wer(k, t, p, 'An'), passt: zeig });
+    const sagtHinten = (x) => (x === S ? ['e.hintenIch'] : ['e.hintenSteht', { wer: figurName(x) }]);
+    await frage(k, { fragt: 'eule', satz: 'e.letzter', antwort: { art: 'tippen', ziele: [...t.reihe], richtig: w, sagt: sagtHinten }, zaehlt: wer(k, t, p, 'An'), passt: async () => { await k.b.zeigeTipp(w, 600); await nickt(k); }, zeige: zeig });
     return true;
   },
   vorUns: (k, t) => wieViele(k, t, vorn(t), 'e.vorUns', t.reihe.slice(0, vorn(t)), 'e.vorUnsSind'),
@@ -142,8 +145,8 @@ async function werStehtAn(k, t, p, satz) {
   if (!p || p > t.reihe.length) return false;
   const w = t.reihe[p - 1];
   await frage(k, {
-    fragt: 'eule', satz, mit: stelle(p), antwort: { art: 'tippen', ziele: [...t.reihe], richtig: w }, zaehlt: wer(k, t, p),
-    passt: async () => { await k.b.zeigeTipp(w, 600); await stehtAn(k, t, p); }, zeige: () => zaehleBis(k, t, p),
+    fragt: 'eule', satz, mit: stelle(p), antwort: { art: 'tippen', ziele: [...t.reihe], richtig: w, sagt: (x) => sagtStelle(x, p) }, zaehlt: wer(k, t, p),
+    passt: async () => { await k.b.zeigeTipp(w, 600); await nickt(k); }, zeige: () => zaehleBis(k, t, p),
   });
   return true;
 }
@@ -153,7 +156,7 @@ async function wieViele(k, t, n, satz, dinge, sagN) {
   if (n < 1) return false;
   const sag = () => sagt(k, 'eule', n === 1 ? `${sagN}1` : sagN, { zahl: z(n) });
   await frage(k, {
-    fragt: 'eule', satz, antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: dinge }, zaehlt: wertungZaehlen(k, 'S2.wievielte', n), passt: sag,
+    fragt: 'eule', satz, antwort: { art: 'karten', karten: karten(k, n), richtig: n, zaehlen: dinge, sagt: (x) => [x === 1 ? `${sagN}1` : sagN, { zahl: z(x) }] }, zaehlt: wertungZaehlen(k, 'S2.wievielte', n), passt: () => nickt(k),
     zeige: async () => { await zaehle(k, 'eule', dinge, 'zahl'); await sag(); },
   });
   return true;
@@ -164,8 +167,8 @@ async function welcheStelle(k, t, w, satz) {
   const p = t.reihe.indexOf(w) + 1;
   if (p < 2) return false;
   await frage(k, {
-    fragt: 'eule', satz, antwort: { art: 'karten', karten: karten(k, p), richtig: p, zaehlen: t.reihe.filter((x) => x !== w) }, zaehlt: wer(k, t, p, 'An'),
-    passt: () => stehtAn(k, t, p), zeige: () => zaehleBis(k, t, p),
+    fragt: 'eule', satz, antwort: { art: 'karten', karten: karten(k, p), richtig: p, zaehlen: t.reihe.filter((x) => x !== w), sagt: (x) => sagtStelle(w, x) }, zaehlt: wer(k, t, p, 'An'),
+    passt: () => nickt(k), zeige: () => zaehleBis(k, t, p),
   });
   return true;
 }
@@ -349,19 +352,22 @@ const BESTELLE = {
     const fuelle = async () => { for (let j = 0; j < t.esser.length; j += 1) for (let x = 1; x <= (j === iO ? c : a); x += 1) await setze(k, t, j, x); };
     const mehrSind = (n = d) => (n === 1 ? sagt(k, 'eule', 'e.eineMehr') : sagt(k, 'eule', 'e.nMehr', { zahl: z(n) }));
     const zeig = async () => { await b.zeigeTipp(t.waffeln[iO], 500); await b.zeigeTipp(t.waffeln[iS], 500); await mehrSind(); };
+    // Hat die Figur des Spielers die Antwort schon gesagt, zeigt die Eule nur auf die Waffeln und nickt.
+    const sieh = async () => { await b.zeigeTipp(t.waffeln[iO], 500); await b.zeigeTipp(t.waffeln[iS], 500); await nickt(k); };
+    const ichMehr = { sagt: ['e.ichNMehr', 'e.ichEineMehr'] };
     await sagt(k, 'G', c === 1 ? 'e.nur1' : 'e.nurN', { zahl: z(c) });
     await b.schaue(t.V, S);
     await sagt(k, t.V, 'e.duBekommst', { zahl: z(a) });
     if (wie === 'vorhersagen') {
-      await frage(k, { fragt: 'eule', satz: `e.bekommstMehr.${mit}`, antwort: { art: 'karten', karten: karten(k, d), richtig: d }, zaehlt, passt: async () => { await fuelle(); await zeig(); } });
+      await frage(k, { fragt: 'eule', satz: `e.bekommstMehr.${mit}`, antwort: { art: 'karten', karten: karten(k, d), richtig: d, sagt: ['e.ichNBekomme', 'e.ichEineBekomme'] }, zaehlt, passt: async () => { await fuelle(); await sieh(); }, zeige: async () => { await fuelle(); await zeig(); } });
       return;
     }
     await fuelle();
-    if (wie === 'erkennen') await frage(k, { fragt: 'eule', satz: `e.hastMehr.${mit}`, antwort: { art: 'karten', karten: karten(k, d), richtig: d }, zaehlt, passt: zeig });
+    if (wie === 'erkennen') await frage(k, { fragt: 'eule', satz: `e.hastMehr.${mit}`, antwort: { art: 'karten', karten: karten(k, d), richtig: d, ...ichMehr }, zaehlt, passt: sieh, zeige: zeig });
     else if (wie === 'pruefen') {
       const meint = k.zufall() < 0.5 ? d : 3 - d;
       await sagt(k, G, meint === 1 ? 'e.eineMehr' : 'e.nMehr', { zahl: z(meint) });
-      await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: meint === d }, zaehlt, passt: zeig });
+      await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: meint === d }, zaehlt, passt: meint === d ? sieh : zeig, zeige: zeig });
     } else {
       // Der Spieler legt Kugeln aus der Theke auf die andere Waffel, bis beide gleich viele haben.
       const vorrat = [], ziel = `halter:${iO}`;
@@ -407,7 +413,7 @@ async function bestellen(k, lage) {
     if (w === S) {
       await b.schaue(t.V, S);
       await sagt(k, t.V, 'e.sorte');
-      const wahl = await hoere(k, { art: 'tippen', ziele: t.sorten });
+      const wahl = await hoere(k, { art: 'tippen', ziele: t.sorten, sagt: (w) => (t.sorten.includes(w) ? ['e.ichNehme', { Sorte: SORTEN[t.sorten.indexOf(w)] }] : null) });
       await b.raeumeAntworten();
       if (t.sorten.includes(wahl)) { t.sorte = t.sorten.indexOf(wahl); k.tag.ohneAntwort = 0; }
       t.wahl[S] = t.sorte;
@@ -445,7 +451,7 @@ async function bank(k, lage) {
     await setze(k, t, iG, t.kugeln[iG] - 1);
     await sagt(k, G, 'e.duMehr');
     const mehr = t.waffeln[iS];
-    await frage(k, { fragt: 'eule', satz: 'e.werMehr', antwort: { art: 'tippen', ziele: [t.waffeln[iG], mehr], richtig: mehr }, zaehlt: null, passt: async () => { await b.zeigeTipp(mehr, 500); await sagt(k, 'eule', 'e.hierMehr'); } });
+    await frage(k, { fragt: 'eule', satz: 'e.werMehr', antwort: { art: 'tippen', ziele: [t.waffeln[iG], mehr], richtig: mehr, sagt: 'e.hierMehr' }, zaehlt: null, passt: async () => { await b.zeigeTipp(mehr, 500); await nickt(k); } });
   }
   // Alle essen: Die Kugeln werden weniger, zuletzt verschwindet die Waffel.
   while (t.kugeln.some((x) => x > 0)) {

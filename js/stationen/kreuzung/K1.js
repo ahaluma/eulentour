@@ -49,8 +49,9 @@ function frageWieViele(k, kr, { fragt, satz, schritt, moeglich, danach = 'zaehle
   const r = regie(k), n = kr.da.length;
   return frage(k, kr, {
     fragt, satz, zaehlt: wertung(k, schritt, moeglich, n),
-    antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { max: 6 }), richtig: n, zaehlen: [...kr.da] },
-    passt: () => r.sagt(fragt, danach, werte(kr, { Z: Z(n), n })),
+    // Die Figur des Spielers sagt „Vier sind wir.“, wer gefragt hat, nickt.
+    antwort: { art: 'karten', karten: dreiKarten(n, k.zufall, { max: 6 }), richtig: n, zaehlen: [...kr.da], sagt: [danach, 'antwort.zahl'] },
+    passt: () => k.b.geste(fragt, 'nicken'),
     zeige: async () => {
       await r.sagt(fragt, 'zaehlen.ich', werte(kr));
       await zaehleUns(r, kr, fragt);
@@ -152,7 +153,7 @@ async function weg(k, lage) {
   if (fragtSpieler(lage, 'K1.richtung')) {
     await frage(k, kr, {
       fragt: P, satz: 'weg.frage', mit: w, zaehlt: wertung(k, 'K1.richtung', [['R3', 'An']], 1),
-      antwort: { art: 'tippen', ziele: ['weg:links', 'weg:rechts'], richtig: `weg:${seite}` },
+      antwort: { art: 'tippen', ziele: ['weg:links', 'weg:rechts'], richtig: `weg:${seite}`, sagt: (x) => [x === 'weg:links' ? 'weg.ichLinks' : 'weg.ichRechts'] },
       passt: async () => { await b.leuchte(`weg:${seite}`); await dankt(); },
       zeige: async () => { await zeigt(); await dankt(); },
     });

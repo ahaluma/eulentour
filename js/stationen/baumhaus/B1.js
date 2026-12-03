@@ -8,7 +8,7 @@ import { inhalt } from '../../../inhalt/index.js';
 import { naechstesSpiel } from '../../baumhaus.js';
 import { werteAntwort } from '../picknick/teile/fragen.js';
 import saetze from './saetze.js';
-import { S, Z, sagt, alleSchauen, schautAuf, zaehltFuer, frage, teil, neueLage, karten, baue, hinauf, holeKiste, raeumeWeg, abschied, SPIELE, gleichzeitig } from './szene.js';
+import { S, Z, sagt, nickt, ichSage, alleSchauen, schautAuf, zaehltFuer, frage, teil, neueLage, karten, baue, hinauf, holeKiste, raeumeWeg, abschied, SPIELE, gleichzeitig } from './szene.js';
 import { SPIEL, reste } from './spiele.js';
 
 export const VORHABEN = inhalt.vorhaben.B1;
@@ -62,7 +62,7 @@ async function kisten(k, lage) {
   } else if (t.kistenWie === 'wohin') {
     const d = t.zeug[0];
     await b.zeigeTipp(d, 500);
-    await frage(k, { fragt: 'eule', satz: 'r.welche', antwort: { art: 'tippen', ziele: boxen, richtig: sorte(d) }, zaehlt: zaehltFuer(k, 'B1.kisten', 3, ([, q]) => q === 'An'), passt: () => sagt(k, 'eule', `r.zu.${sorte(d)}`) });
+    await frage(k, { fragt: 'eule', satz: 'r.welche', antwort: { art: 'tippen', ziele: boxen, richtig: sorte(d), sagt: 'r.ichKiste' }, zaehlt: zaehltFuer(k, 'B1.kisten', 3, ([, q]) => q === 'An'), passt: () => nickt(k), zeige: () => sagt(k, 'eule', `r.zu.${sorte(d)}`) });
     await rein(k, d);
     await sagt(k, 'eule', 'r.rest');
   } else {
@@ -105,7 +105,8 @@ async function fehlt(k, t) {
   await alleSchauen(k, `bahn:${N}`);
   await sagt(k, 'eule', 'k.nichtVoll');
   const zeig = async () => { for (let j = N - f; j < N; j += 1) await b.zeigeTipp(platz(j), 350); await sagt(k, 'eule', f === 1 ? 'k.leer1' : 'k.leer', { Z: Z(f) }); };
-  await frage(k, { fragt: 'eule', satz: 'k.fehlen', antwort: { art: 'karten', karten: karten(k, f), richtig: f }, zaehlt: zaehltFuer(k, 'B1.kugel', N), passt: zeig });
+  const sieh = async () => { for (let j = N - f; j < N; j += 1) await b.zeigeTipp(platz(j), 350); await nickt(k); };
+  await frage(k, { fragt: 'eule', satz: 'k.fehlen', antwort: { art: 'karten', karten: karten(k, f), richtig: f, sagt: ichSage('k.leer', 'k.leer1') }, zaehlt: zaehltFuer(k, 'B1.kugel', N), passt: sieh, zeige: zeig });
   await b.schaue(S, 'platz:unter');
   await sagt(k, S, 'k.unterNest');
   for (let j = 0; j < f; j += 1) await lege('platz:unter');

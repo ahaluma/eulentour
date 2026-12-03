@@ -30,6 +30,31 @@ export function stimmeVon(figur) {
   return stimme;
 }
 
+// Die Figur des Spielers spricht wie ein Junge oder ein Mädchen, je nach Geschlecht im Profil (Eltern-Blick).
+// Hat das Gerät eine passende deutsche Stimme (männlich oder weiblich, am Namen erkannt), nimmt die Figur diese
+// mit TONHOEHE_EIGENE. Sonst bleibt die eine Stimme des Geräts, und nur die Tonhöhe macht den Unterschied:
+// TONHOEHE_SPIELER, tief für einen Jungen, hoch für ein Mädchen. Das Tempo bleibt das des Tiers.
+// Ohne Angabe im Profil spricht die Figur mit der Stimme ihres Tiers wie bisher.
+export const TONHOEHE_SPIELER = { junge: 0.5, maedchen: 1.65 };
+export const TONHOEHE_EIGENE = { junge: 0.95, maedchen: 1.2 };
+
+// Bekannte deutsche Stimmen (Apple, Microsoft) und Wörter für das Geschlecht im Namen.
+const STIMMNAMEN = {
+  junge: /(^|[^a-zäöü])(male|männlich|mann|man|markus|yannick|martin|viktor|hans|reed|rocko|eddy|grandpa|opa|stefan|conrad|florian|killian|kasper|ralf|bernd|christoph|jonas|jan|klaus)([^a-zäöü]|$)/i,
+  maedchen: /(^|[^a-zäöü])(female|weiblich|frau|woman|anna|petra|helena|hedda|katja|marlene|vicki|sandy|shelley|grandma|oma|amala|louisa|seraphina|elke|klarissa|maja|tanja|gisela|ingrid|leni)([^a-zäöü]|$)/i,
+};
+
+// Eine deutsche Stimme des Geräts, die nach Junge oder Mädchen klingt, sonst null. Lokale Stimmen zuerst.
+export function waehleSpielerstimme(stimmen, geschlecht) {
+  const muster = STIMMNAMEN[geschlecht];
+  if (!muster) return null;
+  const passend = (stimmen ?? []).filter((s) => /^de([-_]|$)/i.test(s.lang ?? '') && muster.test(`${s.name ?? ''} ${s.voiceURI ?? ''}`));
+  return passend.find((s) => s.localService) ?? passend[0] ?? null;
+}
+
+// Die Gäste müssen auch zur Stimme eines Jungen oder Mädchens in der Tonhöhe Abstand halten.
+export const klingtAndersAlsKind = (figur, geschlecht) => !TONHOEHE_SPIELER[geschlecht] || weit(STIMMEN[figur].pitch, TONHOEHE_SPIELER[geschlecht], ABSTAND_TONHOEHE);
+
 // Die eine Stimme des Geräts für alle Figuren: die erste lokale deutsche, sonst die erste deutsche.
 export function waehleGeraetestimme(stimmen) {
   const deutsch = (stimmen ?? []).filter((s) => /^de([-_]|$)/i.test(s.lang ?? ''));

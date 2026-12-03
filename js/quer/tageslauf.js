@@ -45,7 +45,7 @@ export const OHNE_GAST = 0.25;
 export function tagFuerNeubau(stand, jetzt, zufall) {
   const tag = beginneTag(stand, jetzt, zufall);
   if (!tag.neubau) {
-    const ich = stand.profil?.figur ?? 'dino', gast = gaesteFuer(3, ich, zufall, gaesteNeubau(ich))[0];
+    const ich = stand.profil?.figur ?? 'dino', gast = gaesteFuer(3, ich, zufall, gaesteNeubau(ich, stand.profil?.geschlecht))[0];
     Object.assign(tag, { neubau: true, gaeste: zufall() < OHNE_GAST || !gast ? [] : [gast], anlass: null });
   }
   return tag;
