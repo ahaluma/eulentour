@@ -8,7 +8,7 @@ Der Spielplatz liegt rechts hinter dem Bach. Die Gruppe kommt über die Brücke 
 
 - **S1 Rutsche:** ankommen, hinten anstellen, warten und vorrücken, rutschen, weitergehen.
 - **S2 Eiswagen:** der Eiswagen kommt, Nummer ziehen, warten, Eis bestellen, auf der Bank essen, weitergehen.
-- **S3 Froschteich:** ankommen, dem kleinen Frosch Pip über die nummerierten Seerosen nach Hause helfen, weitergehen. (Ersetzt am 3. Dezember das Hüpfkästchen.)
+- **S3 Froschteich:** ankommen, dem kleinen Froschbaby über die nummerierten Seerosen nach Hause helfen, weitergehen. (Ersetzt am 3. Dezember das Hüpfkästchen.)
 - **S4 Wippe und Sandkasten:** wippen, im Sand Kuchen backen, Kuchen verteilen, Sand abklopfen, weitergehen.
 
 Mathe kommt nur dort vor, wo sie auf dem Spielplatz wirklich vorkommt: Der Wievielte bin ich? Wie weit komme ich mit einer Vier? Wer ist schwerer?
@@ -36,7 +36,7 @@ Die Eule, der Spieler als Figur und höchstens ein Gast. Die anderen sieben Tier
 - **Der Platz:** Links kommt der Weg von der Brücke herein. Hinten läuft ein Zaun. Die Figuren stehen oben links, das Gerät des Besuchs steht groß unten vor ihnen.
 - **Die Rutsche:** Leiter links, Rutschbahn nach rechts. An der Leiter hängt eine Messlatte mit einem roten Strich: So groß muss man sein.
 - **Der Eiswagen:** ein Fahrrad mit Kühlkasten und Sonnenschirm. Am Wagen hängen eine Rolle mit Nummernzetteln und eine Tafel, die zeigt, welche Nummer dran ist. In der Theke stehen die Kugeln in einer Reihe.
-- **Der Froschteich:** ein kleiner Teich mit elf Seerosen in einer geraden Reihe, die Zahlen 0 bis 10 darauf. Auf der Null sitzt Pip, auf der großen Zehn mit Blüte seine Mama.
+- **Der Froschteich:** ein kleiner Teich mit elf Seerosen in einer geraden Reihe, die Zahlen 0 bis 10 darauf. Auf der Null sitzt das Froschbaby, auf der großen Zehn mit Blüte seine Mama.
 - **Die Wippe:** ein Balken mit zwei Sitzen. Daneben der Sandkasten mit einem kleinen und einem großen Eimer, einer Schaufel und einer Kuchenform.
 - **Die Bank:** steht am Zaun. Dort wird Eis gegessen und gewartet.
 
@@ -185,11 +185,11 @@ Das Hüpfkästchen war zu gleichförmig. An seine Stelle tritt ein Zahlenstrahl,
 
 ### Die Geschichte
 
-Am Rand des Spielplatzes liegt ein kleiner Teich. Auf jeder Seerose steht eine Zahl, von null bis zehn. Die haben die Frösche selbst draufgemalt, damit keiner sich verirrt. Am Ufer sitzt **Pip**, ein ganz kleiner Frosch. Vor ein paar Tagen war er noch eine Kaulquappe. Er wohnt auf der großen Seerose mit der Zehn, dort wartet seine Mama und winkt. Aber Pip kennt die Zahlen noch nicht und findet nicht nach Hause.
+Am Rand des Spielplatzes liegt ein kleiner Teich. Auf jeder Seerose steht eine Zahl, von null bis zehn. Die haben die Frösche selbst draufgemalt, damit keiner sich verirrt. Am Ufer sitzt ein ganz kleiner Frosch. Vor ein paar Tagen war er noch eine Kaulquappe. Er wohnt auf der großen Seerose mit der Zehn, dort wartet seine Mama und winkt. Aber er kennt die Zahlen noch nicht und findet nicht nach Hause.
 
-Darum antwortet das Kind: Es ist größer als Pip und kann ihm sagen, wohin er hüpfen soll. Die Eule versteht ein bisschen Froschisch und sagt, was Pip quakt. Unterwegs hat Pip Hunger. Fliegen setzen sich auf die Seerosen, und wenn Pip richtig landet, schnappt er sie mit der Zunge. Am Ende ist Pip zu Hause, bedankt sich, und mit „Drei, zwei, eins!“ springen er und seine Mama ins Wasser. Platsch.
+Darum antwortet das Kind: Es ist größer als der Kleine und kann ihm sagen, wohin er hüpfen soll. Unterwegs hat er Hunger. Fliegen setzen sich auf die Seerosen, und wenn er richtig landet, schnappt er sie mit der Zunge. Am Ende ist er zu Hause, quakt fröhlich, und mit „Drei, zwei, eins!“ springen er und seine Mama ins Wasser. Platsch.
 
-Pip ist nicht der Frosch aus der Gruppe der zehn Tiere: Er ist viel kleiner, spricht nicht selbst und hat einen eigenen Namen. So passt die Geschichte auch, wenn der Frosch heute Gast oder die Figur des Spielers ist.
+Das Baby ist nicht der Frosch aus der Gruppe der zehn Tiere: Er ist viel kleiner und kann noch nicht sprechen, er sagt nur Quak. So passt die Geschichte auch, wenn der Frosch heute Gast oder die Figur des Spielers ist.
 
 | Teil | Was geschieht | Mathe | Dauer etwa |
 | --- | --- | --- | --- |
@@ -205,13 +205,38 @@ Die Gruppe kommt von links und bleibt oben am Ufer stehen. Die Eule setzt sich a
 | Fassung | Wer | Satz |
 | --- | --- | --- |
 | A | G | „Hört ihr das? Da quakt jemand.“ |
-| | E | „Da sitzt ein ganz kleiner Frosch. Das ist Pip.“ |
-| | E | „Pip sagt: Quak, ich finde nicht nach Hause.“ |
+| | E | „Da sitzt ein ganz kleiner Frosch.“ |
+| | E | „Er quakt ganz traurig. Ich glaube, er findet nicht nach Hause.“ |
 | B | S | „Schaut, ein Teich mit Seerosen.“ |
 | | G | „Und da sitzt ein ganz kleiner Frosch.“ |
-| | E | „Das ist Pip. Er findet nicht nach Hause.“ |
-| beide | E | „Pip wohnt auf der großen Seerose. Da wartet seine Mama.“ „Auf jeder Seerose steht eine Zahl. Pips Zuhause ist die Zehn.“ „Aber Pip ist noch klein. Er kennt die Zahlen noch nicht.“ |
+| | E | „Er sieht traurig aus. Ich glaube, er findet nicht nach Hause.“ |
+| beide | | Wie heißt er heute? (siehe unten) |
+| | E | „Pip wohnt auf der großen Seerose. Da wartet seine Mama.“ „Auf jeder Seerose steht eine Zahl. Sein Zuhause ist die Zehn.“ „Aber Pip ist noch klein. Er kennt die Zahlen noch nicht.“ |
 | | S | „Wir helfen dir, Pip.“ |
+
+In allen Sätzen steht hier „Pip“ für den Namen von heute.
+
+#### Wie heißt er heute?
+
+Die Frösche sehen alle gleich aus, und das Baby kann noch nicht sagen, wie es heißt. Also gibt die Eule ihm bei jedem Besuch einen Namen. Sie erfindet ihn nicht einfach so, sondern wechselt nach einem Muster zwischen zwei oder drei Namen aus sieben: Pip, Lilo, Fips, Quaki, Mo, Kiki und Bobo (js/froschname.js). Das erste Muster ist immer AB („Pip, Lilo, Pip, Lilo“), danach kommen auch AAB, ABB und ABC; unter Vierjährige bekommen fast immer AB.
+
+| Wann | Wer | Satz |
+| --- | --- | --- |
+| Muster noch nicht zweimal gehört | E | „Das ist Pip.“ |
+| letztes Mal anders | G | „Heißt er wirklich Pip? Letztes Mal hieß er Lilo.“ |
+| | E | „Heute heißt er Pip. Ganz bestimmt.“ |
+| sonst | G | „Woher weißt du, wie er heißt?“ |
+| | E | „Ich habe ihm einen Namen gegeben. Er sieht aus wie Pip.“ |
+| | S | „Wir fragen ihn einfach.“ (ohne Gast: E „Ob er wirklich so heißt?“) |
+| Muster zweimal gehört (Rätsel) | E | „Ich nenne ihn jedes Mal anders.“ „So hieß er zuletzt.“ „Pip.“ „Lilo.“ „Pip.“ „Lilo.“ |
+| | E | „[Name], heißt er heute Pip?“ (Daumen; in der Hälfte der Fälle schlägt die Eule einen falschen Namen aus dem Muster vor) |
+| | E | „Heute heißt er Pip.“ (gewusst: „Das hast du dir gemerkt.“) „Einmal Pip, einmal Lilo. So nenne ich ihn.“ |
+| | G | „Ob er wirklich so heißt?“ |
+| immer | E | „Er kann noch nicht sprechen. Er sagt nur Quak.“ |
+| zweimal vorhergesagt | G | „Jetzt kennen wir dein Namens-Muster, Eule.“ |
+| | E | „Dann denke ich mir neue Namen aus.“ (beim nächsten Mal zwei oder drei neue Namen) |
+
+Das Rätsel zählt für die Fähigkeit des Musters, M3 (AB) oder M5 (AAB, ABB, ABC), mit der Perspektive Pr, wenn sie offen oder gemeistert ist. Wie beim Begrüßungs-Rätsel ist das Muster nach zwei richtigen Vorhersagen geknackt. Der Stand liegt in stand.welt.froschname.
 
 ### Teil 2: Pip über die Seerosen helfen
 
@@ -251,7 +276,7 @@ Nicht dabei, weil es über die erste Klasse hinausgeht: der Zehnerübergang, Spr
 | Wer | Satz |
 | --- | --- |
 | G | „Und jetzt hüpf nach Hause, Pip!“ (Pip hüpft bis zur Zehn, die Eule nennt die Zahlen) |
-| E | „Pip ist zu Hause. Seine Mama freut sich.“ „Pip sagt: Quak, danke schön!“ |
+| E | „Pip ist zu Hause. Seine Mama freut sich.“ „Er quakt ganz fröhlich. Das heißt bestimmt Danke.“ |
 | E | (erste Klasse) „Schaut, am Ufer liegen Steine mit Zahlen.“ Die Steine von elf bis zwanzig: E3 und E4 wie bisher |
 | E | „Pip und seine Mama springen jetzt ins Wasser.“ |
 | G | „Drei, zwei, eins!“ |
@@ -261,9 +286,9 @@ Nicht dabei, weil es über die erste Klasse hinausgeht: der Zehnerübergang, Spr
 
 | Fassung | Wer | Satz |
 | --- | --- | --- |
-| A | S | „Tschüss, Pip.“ |
+| A | S | „Tschüss, kleiner Frosch.“ |
 | | E | „Kommt, wir gehen weiter.“ |
-| B | G | „Pip ist wieder bei seiner Mama.“ |
+| B | G | „Jetzt ist er wieder bei seiner Mama.“ |
 | | E | „Ja. Wir gehen weiter.“ |
 
 ## 5. S4 Wippe und Sandkasten

@@ -20,7 +20,11 @@ import { inhalt } from '../../../inhalt/index.js';
 import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
 import { zahlenreihe, behauptung } from '../erstklasse.js';
-import { S, Z, z, sagt, nickt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, mische, sagWeiter, geheWeg, alleGehen } from './szene.js';
+import { planeName, merkeName } from '../../froschname.js';
+import { hoere } from '../picknick/teile/fragen.js';
+import { werte as trageEin, istOffen, istGemeistert, schluessel } from '../../lernstand.js';
+import { rechneEin, LANGSAM } from '../../schaetzung.js';
+import { S, Z, z, sagt as sagtRoh, nickt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, mische, sagWeiter, geheWeg, alleGehen } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.S3;
 export const SKRIPT = { id: 'S3', ersetzt: [], lagen: {}, saetze: {} };
@@ -65,6 +69,9 @@ export function stufeFuer(stand) {
   const s = stand?.schaetzung?.bereiche?.zahl?.staerke ?? (Number.isFinite(stand?.profil?.alter) ? stand.profil.alter - 0.5 : 4);
   return s < 5.5 ? 1 : 2;
 }
+
+// Jeder Satz kennt den Namen, den die Eule dem Froschbaby heute gegeben hat: {baby}.
+const sagt = (k, wer, schluessel, mit = {}, ohne) => sagtRoh(k, wer, schluessel, { baby: k.lage.t.baby, ...mit }, ohne);
 
 const wertung = (k, art, n) => zaehltFuer(k, FRAGEN[art][0], n, ([, q]) => FRAGEN[art].slice(1).includes(q));
 const karten = (k, n) => dreiKarten(n, k.zufall, { min: 0, max: ENDE });
@@ -135,7 +142,7 @@ const blaetter = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => ({ ort: `
 // Eine Frage, deren passende Antwort die Tests kennen (t.erwartet).
 function fragePip(k, q, erwartet) {
   k.lage.t.erwartet = erwartet;
-  return frage(k, { fragt: 'eule', ...q });
+  return frage(k, { fragt: 'eule', ...q, mit: { baby: k.lage.t.baby, ...q.mit } });
 }
 
 // ---------- Die Aufgaben. Jede bekommt p, wo Pip sitzt, und d, wie weit er danach höchstens sitzen soll.
@@ -326,6 +333,7 @@ async function ankommen(k) {
     await sagt(k, 'G', 'f.ankommen.B2', {}, null);
     await sagt(k, 'eule', 'f.ankommen.B3');
   }
+  await wieHeisstEr(k);
   await alleSchauen(k, 'mama');
   await sagt(k, 'eule', 'f.zuhause');
   await sagt(k, 'eule', 'f.zahlen');
@@ -333,6 +341,65 @@ async function ankommen(k) {
   await sagt(k, 'eule', 'f.klein');
   await sagt(k, S, 'f.helfen');
   await schautAuf(k);
+}
+
+// Wie heißt das Froschbaby heute (js/froschname.js)? Die Eule nennt es jedes Mal anders, nach einem Muster.
+// Kennt das Kind das Muster schon, fragt die Eule, ob er heute so heißt. Die anderen zweifeln; das Baby kann
+// es nicht sagen, es quakt nur.
+async function wieHeisstEr(k) {
+  const { b } = k, t = k.lage.t, plan = t.name;
+  const [a, b2, c] = plan.namen, namen = { a, b: b2 ?? a, c: c ?? a };
+  let richtig = false;
+  await b.schaue('eule', S);
+  if (plan.raten) {
+    await sagt(k, 'eule', 'f.name.mal');
+    await sagt(k, 'eule', 'f.name.zuletzt');
+    for (const wer of plan.raten.verlauf) { await b.zeigeTipp('pip:0', 250); await sagt(k, 'eule', 'f.name.einer', { wer }); }
+    const kandidat = plan.raten.kandidat, start = k.jetzt?.() ?? 0;
+    t.erwartet = kandidat === plan.heute;
+    await sagt(k, 'eule', 'f.name.frage', { kandidat });
+    await alleSchauen(k, S, 'eule');
+    const wahl = await hoere(k, { art: 'daumen' });
+    await b.raeumeAntworten();
+    if (wahl != null) {
+      richtig = wahl === (kandidat === plan.heute);
+      werteName(k, plan.raten.faehigkeit, richtig, { ms: (k.jetzt?.() ?? 0) - start, antwortart: 'daumen' });
+    }
+    await schautAuf(k);
+    await sagt(k, 'eule', 'f.name.heute');
+    if (richtig) await sagt(k, 'eule', 'f.name.gewusst');
+    await sagt(k, 'eule', `f.name.${plan.muster}`, namen);
+    await sagt(k, 'G', 'f.name.wirklich', {}, S);
+  } else {
+    await sagt(k, 'eule', 'f.name.heisst');
+    if (plan.vorher && plan.vorher !== plan.heute) {
+      await sagt(k, 'G', 'f.name.zweifel', { vorher: plan.vorher }, S);
+      await sagt(k, 'eule', 'f.name.sicher');
+    } else {
+      await sagt(k, 'G', 'f.name.woher', {}, S);
+      await sagt(k, 'eule', 'f.name.ausgedacht');
+    }
+    await sagt(k, t.gast ? S : 'eule', t.gast ? 'f.name.fragen' : 'f.name.wirklich');
+  }
+  await b.geste('eule', 'stutzen');
+  await sagt(k, 'eule', 'f.name.quak');
+  t.geknackt = merkeName(k.stand, { heute: plan.heute, richtig }, k.zufall);
+  if (t.geknackt) {
+    await sagt(k, 'G', 'f.name.geknackt', {}, S);
+    await b.geste('eule', 'huepfen');
+    await sagt(k, 'eule', 'f.name.neues');
+  }
+  t.nameGefragt = Boolean(plan.raten);
+}
+
+// Trägt die Antwort zum Namens-Muster in den Lernstand ein, wenn die Fähigkeit gerade offen oder gemeistert ist.
+function werteName(k, faehigkeit, richtig, zeit) {
+  const { inhalt, stand } = k, key = schluessel(faehigkeit, null);
+  if (!inhalt || !(istOffen(inhalt, stand, key) || istGemeistert(stand, key))) return false;
+  const jetzt = k.jetzt?.() ?? Date.now();
+  const s = rechneEin(inhalt, stand, { key, richtig, art: richtig ? undefined : 'h', ...zeit, jetzt });
+  trageEin(inhalt, stand, { key, perspektive: 'Pr', richtig, sitzung: k.tag?.datum, jetzt, gewand: 'S3', art: richtig ? undefined : 'h', langsam: Boolean(richtig && s && s.w <= LANGSAM) });
+  return true;
 }
 
 // ---------- Teil 2: Pip über die Seerosen helfen
@@ -392,7 +459,9 @@ export default {
     // Die Steine am Ende brauchen ihre eigenen Fragen; davor kommen dann entsprechend weniger.
     const spaeter = REIHE.filter((id) => t.kind.has(id)).length, platz = Math.max(2, Math.min(FRAGEN_MAX, eigen.length + spaeter)) - spaeter;
     const fragen = (lage.fragen ?? [...eigen, ...dazu].slice(0, platz)).sort((a, b) => ORDNUNG.indexOf(a) - ORDNUNG.indexOf(b));
-    Object.assign(t, { stufe, fragen, gemacht: [], pip: 0, frosch: null, mama: null, fliege: null, blatt: null, gefangen: 0, erwartet: null, zuhause: false });
+    // Wie das Froschbaby heute heißt, plant js/froschname.js; gezählt wird erst beim Ankommen.
+    const name = lage.name ?? planeName(besuch.stand, zufall);
+    Object.assign(t, { name, baby: name.heute, geknackt: false, nameGefragt: false, stufe, fragen, gemacht: [], pip: 0, frosch: null, mama: null, fliege: null, blatt: null, gefangen: 0, erwartet: null, zuhause: false });
   },
 
   async aufbau(b, lage) {
