@@ -21,7 +21,9 @@ export const ZIELE = { zuhause: ['nach Hause', 'Nach Hause'], teich: ['zum Teich
 const aus = (liste, zufall) => liste[Math.min(liste.length - 1, Math.floor(zufall() * liste.length))];
 
 // r für die Szenen: die Bühne des Besuchs, und sagt mit Schlüsseln aus saetze.js.
-const regie = (k) => ({ b: k.b, sagt: (wer, schluessel, mit) => (wer === 'eule' ? k.b.sag(schluessel, mit) : k.b.gastSagt(wer, schluessel, '', mit)) });
+const regie = (k) => ({ b: k.b, sagt: (wer, schluessel, mit, bild = '') => (wer === 'eule' ? k.b.sag(schluessel, mit) : k.b.gastSagt(wer, schluessel, bild, mit)) });
+// Was das Begrüßungs-Rätsel am Morgen braucht (raetsel.js).
+const spielVon = (k) => ({ inhalt: k.inhalt, stand: k.stand, datum: k.tag?.datum, jetzt: () => k.jetzt() });
 // Gehört der Schritt heute dem Spieler? Sonst macht ihn die Eule selbst.
 const fragtSpieler = (lage, id) => lage.kr.fragen.has(id);
 
@@ -62,7 +64,7 @@ function frageWieViele(k, kr, { fragt, satz, schritt, moeglich, danach = 'zaehle
 async function ankommen(k, lage) {
   const r = regie(k), kr = lage.kr;
   await kommtAn(r, kr);
-  await morgen(r, kr, gedaechtnis(k.stand), k.zufall);
+  await morgen(r, kr, gedaechtnis(k.stand), k.zufall, spielVon(k));
 }
 
 // K1.zaehlen: Der Gast fragt, wie viele sie heute sind.

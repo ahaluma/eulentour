@@ -8,6 +8,7 @@ import { Eingabe } from './eingabe.js';
 import { Sprecher } from './sprechen.js';
 import { Sprechen } from './blasen.js';
 import { Tiere } from './tiere.js';
+import { Reihe } from './grussreihe.js';
 import { zahl, gross } from '../sprache.js';
 
 // Von hinten nach vorn.
@@ -24,6 +25,7 @@ export const SCHNITTSTELLE = [
   'sag', 'gastSagt', 'denkt', 'stille',
   'zeigeTipp', 'zaehleLaut',
   'karten', 'daumen', 'weiter', 'tippe', 'ziehe',
+  'gesichter', 'zeigeReihe', 'fuelleReihe', 'raeumeReihe',
 ];
 
 const DEFS = `<defs>
@@ -54,7 +56,8 @@ export class Buehne {
   }
 
   leere() {
-    Object.assign(this, { L: null, kulisse: null, fig: {}, sitz: {}, traegt: {}, vorrat: {}, uebrig: 0, behaelter: {}, gastBlase: null, aufTeller: {}, decken: {}, ansichtName: null, vb: null });
+    this.reihe?.g.remove();
+    Object.assign(this, { reihe: null, L: null, kulisse: null, fig: {}, sitz: {}, traegt: {}, vorrat: {}, uebrig: 0, behaelter: {}, gastBlase: null, aufTeller: {}, decken: {}, ansichtName: null, vb: null });
   }
 
   // ---------- Orte
@@ -87,6 +90,7 @@ export class Buehne {
       return { rx: 30, ry: 30, ...o };
     }
     const L = this.L, [a, b, c] = String(o).split(':');
+    if (a === 'gruss' && this.reihe) return this.reihe.orte[Number(b)];
     const eigen = this.fig[a] && b === undefined ? null : this.kulisse.ort?.(o, this);
     if (eigen) return eigen;
     if (this.fig[a] && b === undefined) {
@@ -560,6 +564,7 @@ export class Buehne {
     return this.eingabe.daumen(optionen);
   }
 
+
   weiter(optionen) {
     return this.eingabe.weiter(optionen);
   }
@@ -585,4 +590,4 @@ export class Buehne {
   }
 }
 
-Object.assign(Buehne.prototype, Sprechen, Tiere);
+Object.assign(Buehne.prototype, Sprechen, Tiere, Reihe);
