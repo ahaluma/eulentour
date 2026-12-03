@@ -16,6 +16,8 @@ import { feldSeite, Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzun
 import { MASS, BRETT_LAENGE } from '../js/quer/teichdinge.js';
 import { SCHNITTSTELLE } from '../js/quer/buehne.js';
 import { attrappeQuer } from './hilfen.mjs';
+// Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
+const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
 const S = L.SPIELER;
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -33,7 +35,7 @@ const stumm = () => null;
 
 // Ein Besuch. kind: die Schritte des Spielers (ohne Vorsilbe) oder 'alle'. frage: { Schritt: 'Z16·Vo' }.
 async function besuch(id, { saat = 1, kind = [], antwort = stumm, gast = 'hase', raum = 5, alter = 7, stand = null, frage = {}, mehr = null } = {}) {
-  stand ??= L.leererStand('Mia', { alter });
+  stand ??= mittel(L.leererStand('Mia', { alter }));
   if (!stand.profil.eingestuft) nachAlter(inhalt, stand, alter);
   const vorhaben = inhalt.vorhaben[id], b = attrappeQuer(Array.from({ length: 300 }, () => antwort));
   const eigen = kind === 'alle' ? vorhaben.schritte.map((s) => s.id) : kind.map((x) => `${id}.${x}`);

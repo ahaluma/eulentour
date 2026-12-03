@@ -16,6 +16,8 @@ import { feldSeite, Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzun
 import { MASS, PFOSTEN, latte, teile } from '../js/quer/bachdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
 import { attrappeQuer } from './hilfen.mjs';
+// Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
+const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
 const S = L.SPIELER;
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -32,7 +34,7 @@ const stumm = () => null;
 // Ein Besuch. teil: was kaputt ist. kind: die Schritte des Spielers (ohne Vorsilbe) oder 'alle'.
 // antwort: eine Funktion (methode, argumente, lage) oder null.
 async function besuch({ teil = null, saat = 1, kind = [], antwort = stumm, gast = 'hase', raum = 5, alter = 7, stand = null, frage = {}, rahmen = BACH.W1.rahmen } = {}) {
-  stand ??= L.leererStand('Mia', { alter });
+  stand ??= mittel(L.leererStand('Mia', { alter }));
   if (!stand.profil.eingestuft) nachAlter(inhalt, stand, alter);
   let lage;
   const vorhaben = inhalt.vorhaben.W1, b = attrappeQuer(Array.from({ length: 300 }, () => (m, a) => antwort(m, a, lage)));
@@ -246,7 +248,7 @@ test('W1: Der kaputte Teil richtet sich nach dem, was der Spieler übt, und wech
     const { t } = await besuch({ kind: [schritt], saat: 3 });
     assert.equal(t.teil, teil, schritt);
   }
-  const stand = L.leererStand('Mia', { alter: 7 });
+  const stand = mittel(L.leererStand('Mia', { alter: 7 }));
   nachAlter(inhalt, stand, 7);
   let davor = null;
   for (let saat = 1; saat <= 8; saat += 1) {

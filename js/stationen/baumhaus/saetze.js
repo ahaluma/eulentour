@@ -2,7 +2,10 @@
 // Bitten an ihn. {Z} ist eine Zahl am Satzanfang, {zahl} eine Zahl im Satz. an.* und ab.* gehören zu Kommen
 // und Gehen, r.* und k.* zum Aufräumen, w.* zur Wahl des Spiels, d.* zum Gespräch danach, ku.* zum
 // Kugelautomaten, me.* zum Memory, pe.* zu den Perlen.
-export default {
+import { gruppiere } from '../../skript/saetze.js';
+import { KLEIN, GROSS } from './saetze-alter.js';
+
+export default gruppiere({
   'zahl': ['{Z}.'],
   // ---------- Hinaufklettern
   'an.A1': ['Hier wohne ich.'], 'an.A2': ['Hier oben sieht uns keiner.'],
@@ -50,4 +53,4 @@ export default {
   'pe.es0': ['Alle Perlen sind noch da.'], 'pe.es1': ['Es war eine Perle.'], 'pe.es': ['Es waren {zahl} Perlen.'], 'pe.stern.eule': ['Der Stern ist für mich.'],
   'pe.stand': ['Du hast {du}. Ich habe {ich}.'],
   'pe.kind': ['Du hast mehr Sterne gesammelt.', 'Du hast genauer hingeschaut.'], 'pe.eule': ['Dieses Mal hatte ich Glück.', 'Dieses Mal habe ich mehr gesammelt.'], 'pe.gleich': ['Wir haben gleich viele Sterne.'],
-};
+}, { klein: KLEIN, gross: GROSS });

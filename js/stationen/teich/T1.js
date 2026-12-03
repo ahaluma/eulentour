@@ -151,7 +151,7 @@ async function fuettern(k, lage) {
     const sagFehlt = () => sagt(k, 'eule', f === 1 ? 'fuettern.fehlt1' : 'fuettern.fehltN', { Z: Z(f) });
     await frage(k, {
       fragt: 'eule', satz: 'fuettern.fehlen', zaehlt: zaehltFuer(k, 'T1.fehlt', t.enten.length), folge: true,
-      antwort: { art: 'karten', karten: dreiKarten(f, k.zufall, { max: 5 }), richtig: f, zaehlen: [...fehlt] },
+      antwort: { art: 'karten', karten: dreiKarten(f, k.zufall, { max: Math.max(5, f + 2) }), richtig: f, zaehlen: [...fehlt] },
       passt: sagFehlt, zeige: async () => { await zaehle(k, 'eule', fehlt); await sagFehlt(); },
     });
     await sagt(k, 'eule', 'fuettern.hole');

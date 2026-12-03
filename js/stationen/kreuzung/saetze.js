@@ -1,7 +1,10 @@
 // Alle Sätze der Kreuzung (docs/neubau.md, Abschnitt 9 und 14; docs/skripte/K1.md). Der Name des Spielers
 // steht nur in Fragen und Bitten an ihn. Platzhalter: {name} der Spieler, {ruf} der Gast des Tages, {p} wer
 // vorbeikommt, {n} und {Z} eine Zahl, {zum} und {Zum} das Ziel („zum Teich“), {seite} links oder rechts.
-export default {
+import { gruppiere } from '../../skript/saetze.js';
+import { KLEIN, GROSS } from './saetze-alter.js';
+
+export default gruppiere({
   // ---------- Der Morgen: Eule und Spieler kommen an
   'morgen.gruss': ['Guten Morgen.'], 'morgen.A1': ['Heute machen wir einen Ausflug.'], 'morgen.A2': ['Ich freue mich schon.'],
   'morgen.B1': ['Die Sonne scheint schon.'], 'morgen.B2': ['Das wird ein schöner Tag.'],
@@ -47,4 +50,4 @@ export default {
   'bh.warte': ['Warte. Ich habe noch ein Geheimnis.'], 'bh.frage': ['{name}, spielst du mit mir im Baumhaus?'],
   'bh.ja': ['Komm mit. Es ist hinter dem Haus.'], 'bh.nein': ['Dann ein anderes Mal. Bis morgen.'],
   'pause.1': ['Ich ruhe mich kurz aus.'],
-};
+}, { klein: KLEIN, gross: GROSS });
