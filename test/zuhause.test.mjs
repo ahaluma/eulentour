@@ -22,6 +22,8 @@ import { dingBild } from '../js/quer/dinge.js';
 import { ALLGEMEIN } from '../js/skript/saetze.js';
 import { grussVon } from '../js/skript/gruss.js';
 import { attrappeQuer } from './hilfen.mjs';
+// Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
+const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
 const S = L.SPIELER;
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -38,7 +40,7 @@ const stumm = () => null;
 
 // Ein Besuch. kind: die Schritte des Spielers (ohne Vorsilbe) oder 'alle'. frage: { schritt: 'Z5·An' }.
 async function besuch(id, { saat = 1, kind = [], antwort = stumm, gast = 'hase', raum = 5, frage = {}, lage: fest = {}, alter = 6 } = {}) {
-  const stand = L.leererStand('Mia', { alter });
+  const stand = mittel(L.leererStand('Mia', { alter }));
   nachAlter(inhalt, stand, alter);
   let lage;
   const rahmen = ZUHAUSE[id].rahmen, vorhaben = inhalt.vorhaben[id], b = attrappeQuer(Array.from({ length: 300 }, () => (m, a) => antwort(m, a, lage)));
@@ -503,7 +505,7 @@ test('Ein Tag mit Zuhause: Wer das Haus wählt, geht hin; erst aufräumen oder b
   const paare = new Set();
   for (let saat = 1; saat <= 40; saat += 1) {
     besetze('dino');
-    const stand = L.leererStand('Mia', { alter: 6, tier: 'dino' }), z = zufallMit(saat + 7), bleibt = saat % 2 === 0;
+    const stand = mittel(L.leererStand('Mia', { alter: 6, tier: 'dino' })), z = zufallMit(saat + 7), bleibt = saat % 2 === 0;
     nachAlter(inhalt, stand, 6);
     // Das Kind wählt immer das Haus, solange sein Schild zur Wahl steht.
     const kind = (m, a) => {

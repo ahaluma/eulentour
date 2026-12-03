@@ -2,7 +2,7 @@
 // des Spiels ab. Mit Netz kommt jede Datei frisch vom Server und der Vorrat wird
 // dabei erneuert. Ohne Netz, oder wenn das Netz zu lange braucht, kommt sie aus
 // dem Vorrat. Ein Test prüft, dass die Liste vollständig ist.
-const VORRAT = 'eulentour-36';
+const VORRAT = 'eulentour-37';
 const GEDULD = 3000; // so lange wartet das Spiel auf das Netz
 const DATEIEN = [
   './',
@@ -30,6 +30,7 @@ const DATEIEN = [
   'js/sprache.js',
   'js/besetzung.js',
   'js/stimmen.js',
+  'js/sprachgruppe.js',
   'js/tag.js',
   'js/tageszustand.js',
   'js/uebersicht.js',
@@ -67,17 +68,17 @@ const DATEIEN = [
   'js/stationen/picknick/P2d.js',
   'js/stationen/picknick/kekse.js',
   'js/stationen/picknick/rahmen.js',
-  'js/stationen/picknick/saetze.js',
+  'js/stationen/picknick/saetze.js', 'js/stationen/picknick/saetze-alter.js',
   'js/stationen/picknick/tisch.js', 'js/stationen/picknick/besuch.js', 'js/stationen/picknick/verlauf.js',
   'js/stationen/picknick/teile/bau.js', 'js/stationen/picknick/teile/ankommen.js', 'js/stationen/picknick/teile/auspacken.js', 'js/stationen/picknick/teile/essen.js', 'js/stationen/picknick/teile/aufraeumen.js',
-  'js/quer/kulissen/kreuzung.js', 'js/quer/tageslauf.js', 'js/stationen/kreuzung/saetze.js', 'js/stationen/kreuzung/szenen.js', 'js/stationen/kreuzung/K1.js', 'js/stationen/kreuzung/wegweiser.js',
-  'js/quer/teichdinge.js', 'js/quer/tiere.js', 'js/quer/kulissen/teich.js', 'js/stationen/teich/saetze.js', 'js/stationen/teich/szene.js', 'js/stationen/teich/enten.js', 'js/stationen/teich/ereignisse.js', 'js/stationen/teich/T1.js', 'js/stationen/teich/T2.js',
-  'js/quer/bachdinge.js', 'js/quer/kulissen/bach.js', 'js/stationen/bach/saetze.js', 'js/stationen/bach/szene.js', 'js/stationen/bach/boden.js', 'js/stationen/bach/gelaender.js', 'js/stationen/bach/treppe.js', 'js/stationen/bach/W1.js',
-  'js/quer/spielplatzdinge.js', 'js/quer/kulissen/spielplatz.js', 'js/stationen/spielplatz/saetze.js', 'js/stationen/spielplatz/szene.js', 'js/stationen/spielplatz/S1.js', 'js/stationen/spielplatz/S3.js', 'js/stationen/spielplatz/S2.js', 'js/stationen/spielplatz/S4.js',
-  'js/quer/hausdinge.js', 'js/quer/kulissen/zuhause.js', 'js/quer/kulissen/kinderzimmer.js', 'js/stationen/zuhause/saetze.js', 'js/stationen/zuhause/szene.js', 'js/stationen/zuhause/H3.js', 'js/stationen/zuhause/H1.js', 'js/stationen/zuhause/saft.js', 'js/stationen/zuhause/zerlegen.js', 'js/stationen/zuhause/H2.js',
-  'js/quer/baumhausdinge.js', 'js/quer/kulissen/baumhaus.js', 'js/stationen/baumhaus/saetze.js', 'js/stationen/baumhaus/szene.js', 'js/stationen/baumhaus/spiele.js', 'js/stationen/baumhaus/B1.js', 'js/stationen/baumhaus/B2.js',
+  'js/quer/kulissen/kreuzung.js', 'js/quer/tageslauf.js', 'js/stationen/kreuzung/saetze.js', 'js/stationen/kreuzung/saetze-alter.js', 'js/stationen/kreuzung/szenen.js', 'js/stationen/kreuzung/K1.js', 'js/stationen/kreuzung/wegweiser.js',
+  'js/quer/teichdinge.js', 'js/quer/tiere.js', 'js/quer/kulissen/teich.js', 'js/stationen/teich/saetze.js', 'js/stationen/teich/saetze-alter.js', 'js/stationen/teich/szene.js', 'js/stationen/teich/enten.js', 'js/stationen/teich/ereignisse.js', 'js/stationen/teich/T1.js', 'js/stationen/teich/T2.js',
+  'js/quer/bachdinge.js', 'js/quer/kulissen/bach.js', 'js/stationen/bach/saetze.js', 'js/stationen/bach/saetze-alter.js', 'js/stationen/bach/szene.js', 'js/stationen/bach/boden.js', 'js/stationen/bach/gelaender.js', 'js/stationen/bach/treppe.js', 'js/stationen/bach/W1.js',
+  'js/quer/spielplatzdinge.js', 'js/quer/kulissen/spielplatz.js', 'js/stationen/spielplatz/saetze.js', 'js/stationen/spielplatz/saetze-alter.js', 'js/stationen/spielplatz/szene.js', 'js/stationen/spielplatz/S1.js', 'js/stationen/spielplatz/S3.js', 'js/stationen/spielplatz/S2.js', 'js/stationen/spielplatz/S4.js',
+  'js/quer/hausdinge.js', 'js/quer/kulissen/zuhause.js', 'js/quer/kulissen/kinderzimmer.js', 'js/stationen/zuhause/saetze.js', 'js/stationen/zuhause/saetze-alter.js', 'js/stationen/zuhause/szene.js', 'js/stationen/zuhause/H3.js', 'js/stationen/zuhause/H1.js', 'js/stationen/zuhause/saft.js', 'js/stationen/zuhause/zerlegen.js', 'js/stationen/zuhause/H2.js',
+  'js/quer/baumhausdinge.js', 'js/quer/kulissen/baumhaus.js', 'js/stationen/baumhaus/saetze.js', 'js/stationen/baumhaus/saetze-alter.js', 'js/stationen/baumhaus/szene.js', 'js/stationen/baumhaus/spiele.js', 'js/stationen/baumhaus/B1.js', 'js/stationen/baumhaus/B2.js',
   'js/stationen/picknick/gespraech.js', 'js/stationen/picknick/teile/fragen.js', 'js/stationen/picknick/teile/verteilen.js', 'js/stationen/picknick/teile/reden.js',
-  'js/quer/erstklassedinge.js', 'js/stationen/erstklasse.js', 'js/stationen/erstklasse-raum.js', 'js/stationen/erstklasse-alltag.js', 'js/stationen/erstklasse-saetze.js',
+  'js/quer/erstklassedinge.js', 'js/stationen/erstklasse.js', 'js/stationen/erstklasse-raum.js', 'js/stationen/erstklasse-alltag.js', 'js/stationen/erstklasse-saetze.js', 'js/stationen/erstklasse-saetze-alter.js',
 ];
 
 self.addEventListener('install', (ev) => {

@@ -1,7 +1,10 @@
 // Alle Sätze an der Brücke, nach docs/bach-verlauf.md. Der Name des Spielers steht nur in Fragen und Bitten an
 // ihn. Platzhalter: {name} der Spieler, {n} und {Z} Zahlen, {f} eine Farbe („rot“), {F} dieselbe groß,
 // {fe} „rote“, {fen} „roten“, {kopf} ein Kopf („rund“), {te} eine Ordnungszahl („dritte“), {ten} „dritten“.
-export default {
+import { gruppiere } from '../../skript/saetze.js';
+import { KLEIN, GROSS } from './saetze-alter.js';
+
+export default gruppiere({
   // ---------- Teil 1: Ankommen
   'ankommen.A1': ['Schaut, die Brücke ist kaputt.'], 'ankommen.A2': ['Das Hochwasser war in der Nacht hier.'],
   'ankommen.A3': ['So kommen wir nicht hinüber.'], 'ankommen.A4': ['Wir reparieren sie. Dort steht die Brückenkiste.'],
@@ -74,4 +77,4 @@ export default {
   // ---------- Der Rückweg vom Spielplatz
   'zurueck.1': ['Da ist wieder die Brücke.'], 'zurueck.2': ['Dahinter liegt die Wiese.'],
   'heil.B1': ['Ich höre den Bach rauschen.'], 'heil.B2': ['Kommt, über die Brücke.'],
-};
+}, { klein: KLEIN, gross: GROSS });

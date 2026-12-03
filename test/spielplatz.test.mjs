@@ -24,6 +24,8 @@ import { feldSeite, Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzun
 import { MASS } from '../js/quer/spielplatzdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
 import { attrappeQuer } from './hilfen.mjs';
+// Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
+const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
 const S = L.SPIELER;
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -40,7 +42,7 @@ const stumm = () => null;
 
 // Ein Besuch. kind: die Schritte des Spielers (ohne Vorsilbe) oder 'alle'. frage: { schritt: 'Z11·Pr' }.
 async function besuch(id, { saat = 1, kind = [], antwort = stumm, gast = 'hase', raum = 5, frage = {}, lage: fest = {}, rahmen = SPIELPLATZ[id].rahmen } = {}) {
-  const stand = L.leererStand('Mia', { alter: 6 });
+  const stand = mittel(L.leererStand('Mia', { alter: 6 }));
   nachAlter(inhalt, stand, 6);
   let lage;
   const vorhaben = inhalt.vorhaben[id], b = attrappeQuer(Array.from({ length: 300 }, () => (m, a) => antwort(m, a, lage)));
@@ -478,7 +480,7 @@ test('S4 läuft mit jedem Paar durch: Die Wippe folgt dem Gewicht, die Messlatte
 // ---------- Der Tag
 
 test('Der Rückweg über die Brücke: Alle kommen von rechts und gehen nach links hinaus', async () => {
-  const stand = L.leererStand('Mia', { alter: 6 }), b = attrappeQuer([]);
+  const stand = mittel(L.leererStand('Mia', { alter: 6 })), b = attrappeQuer([]);
   nachAlter(inhalt, stand, 6);
   const tag = { datum: '2026-12-02', gespielt: [], geuebt: {}, verlauf: [], gaeste: ['hase'] };
   const r = await spieleVorhaben({ inhalt, stand, tag, vorhaben: inhalt.vorhaben.W1, rollen: { raum: 5, schritte: [] }, lauf: { gaeste: ['hase'] }, buehne: b, skript: BACH.W1.skript, rahmen: zurueck, streng: true, jetzt: () => 1000, zufall: zufallMit(1) });
@@ -499,7 +501,7 @@ test('Ein Tag mit Spielplatz: über die Brücke hin, zwei bis drei Geräte nache
   for (let saat = 1; saat <= 40; saat += 1) {
     const ich = WAHL[saat % WAHL.length];
     besetze(ich);
-    const stand = L.leererStand('Mia', { alter: 6, tier: ich }), z = zufallMit(saat + 7);
+    const stand = mittel(L.leererStand('Mia', { alter: 6, tier: ich })), z = zufallMit(saat + 7);
     nachAlter(inhalt, stand, 6);
     // Das Kind wählt immer den Spielplatz, solange sein Schild zur Wahl steht.
     const kind = (m, a) => {

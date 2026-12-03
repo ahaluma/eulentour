@@ -28,6 +28,7 @@ import { spieleVorhaben } from '../skript/ablauf.js';
 import { GEBAUT, skript, rahmenVon } from '../stationen/index.js';
 import { TEICH, BACH, SPIELPLATZ, ZUHAUSE, BAUMHAUS, spieleTagQuer } from './tageslauf.js';
 import picknick, { VORHABEN as PICKNICK, SKRIPT as PICKNICK_SKRIPT } from '../stationen/picknick/verlauf.js';
+import { gruppeVon } from '../sprachgruppe.js';
 
 export const ALTER = [3, 4, 5, 6];
 export const MINUTEN = [5, 10, 15, 20];
@@ -205,6 +206,7 @@ export class Rahmen {
     this.$('#start').hidden = true;
     besetze(this.profil.stand.profil.figur);
     this.richteZimmer();
+    this.sprecher.gruppe = gruppeVon(this.profil.stand);
     this.sprecher.wecke();
     this.wachhalter.wach();
     this.laeuft = true;

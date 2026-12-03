@@ -4,6 +4,7 @@
 import { merkeSatz } from '../lernstand.js';
 import { figurName, anrede, gross, zahl, mehrere, menge, kekse, findeLaute } from '../sprache.js';
 import { WAHL } from '../besetzung.js';
+import { gruppeVon } from '../sprachgruppe.js';
 
 export const ALLGEMEIN = {
   'allgemein.jetztDu': ['Jetzt du.', 'Jetzt bist du dran.'],
@@ -17,17 +18,50 @@ export const ALLGEMEIN = {
 export const WOERTER_MAX = 10;
 export const SAETZE_MAX = 2;
 
-// Die Liste zu einem Schlüssel. Fehlt er, ist das ein Fehler im Skript.
-export function liste(saetze, schluessel) {
+// ---------- Sprachgruppen (js/sprachgruppe.js, docs/sprachgruppen.md)
+// Die Sätze in saetze.js sind die der mittleren Gruppe. Eine Station gibt mit gruppiere() Fassungen für die
+// kleine und die große Gruppe dazu, je Schlüssel eine eigene Liste. Gemerkt wird die Liste der mittleren
+// Gruppe selbst (nicht ihr Schlüssel): So findet die Fassung auch dann zu ihr, wenn eine Station die Sätze
+// mit anderen zusammenlegt ({ ...ALLGEMEIN, ...saetze }).
+const FASSUNG = { klein: new WeakMap(), gross: new WeakMap() };
+
+// Wörter in geschweiften Klammern, die ein Satz braucht.
+export const platzhalter = (text) => new Set([...String(text).matchAll(/\{(\p{L}+)\}/gu)].map((m) => m[1]));
+// Eine Bitte oder Frage an jemanden: Sie bleibt in allen Gruppen wörtlich gleich.
+export const istBitte = (text) => /\?|\{name\}/u.test(text);
+
+export function gruppiere(basis, fassungen = {}) {
+  for (const [gruppe, tabelle] of Object.entries(fassungen)) {
+    if (!FASSUNG[gruppe]) throw new Error(`Unbekannte Sprachgruppe: ${gruppe}`);
+    for (const [schluessel, l] of Object.entries(tabelle)) {
+      const mitte = basis[schluessel];
+      if (!Array.isArray(mitte)) throw new Error(`Fassung ${gruppe} für einen Schlüssel ohne Satz: ${schluessel}`);
+      if (mitte.some(istBitte)) throw new Error(`Eine Bitte bleibt in allen Gruppen gleich: ${schluessel}`);
+      if (!Array.isArray(l) || !l.length) throw new Error(`Fassung ${gruppe} ohne Satz: ${schluessel}`);
+      // Die Fassung braucht keine Werte, die der Ablauf für diesen Satz nicht mitgibt. Weglassen darf sie
+      // welche: „Du hast zwei mehr.“ statt „Du hast fünf, ich habe drei. Du hast zwei mehr.“
+      const da = platzhalter(mitte.join(' ')), fremd = [...platzhalter(l.join(' '))].filter((p) => !da.has(p));
+      if (fremd.length) throw new Error(`Fassung ${gruppe} für ${schluessel} braucht andere Platzhalter: ${fremd.join(', ')}`);
+      FASSUNG[gruppe].set(mitte, l);
+    }
+  }
+  return basis;
+}
+
+// Die Fassung einer Liste für eine Gruppe, sonst die Liste selbst.
+export const fassung = (l, gruppe) => FASSUNG[gruppe]?.get(l) ?? l;
+
+// Die Liste zu einem Schlüssel in der Fassung der Gruppe. Fehlt er, ist das ein Fehler im Skript.
+export function liste(saetze, schluessel, gruppe = 'mittel') {
   const l = saetze[schluessel];
   if (!Array.isArray(l) || !l.length) throw new Error(`Kein Satz für den Schlüssel: ${schluessel}`);
-  return l;
+  return fassung(l, gruppe);
 }
 
 // Beim ersten Mal der erste Satz der Liste (der einfachste). Danach ein anderer als beim letzten Mal,
-// zufällig aus den übrigen. Das Ergebnis wird in stand.saetze gemerkt.
-export function waehleSatz(schluessel, stand, zufall, saetze = ALLGEMEIN) {
-  const l = liste(saetze, schluessel);
+// zufällig aus den übrigen. Das Ergebnis wird in stand.saetze gemerkt. Die Gruppe kommt aus dem Alter.
+export function waehleSatz(schluessel, stand, zufall, saetze = ALLGEMEIN, gruppe = gruppeVon(stand)) {
+  const l = liste(saetze, schluessel, gruppe);
   const e = stand.saetze?.[schluessel];
   let nummer = 0;
   if (e && l.length > 1) {
@@ -80,9 +114,10 @@ export function mitAnrede(satz, name) {
 }
 
 // Der fertige Satz zu einem Schlüssel. werte.anrede: der Name, der vorn angesetzt wird (Spieler oder Gast).
+// Mit Anrede ist der Satz eine Bitte an jemanden und bleibt in allen Gruppen gleich.
 export function satz(schluessel, stand, zufall, saetze, werte = {}) {
   const { anrede: an, ...rest } = werte;
-  const text = fuelle(waehleSatz(schluessel, stand, zufall, saetze), rest);
+  const text = fuelle(waehleSatz(schluessel, stand, zufall, saetze, an ? 'mittel' : gruppeVon(stand)), rest);
   return an ? mitAnrede(text, an) : text;
 }
 

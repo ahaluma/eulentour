@@ -512,7 +512,7 @@ Solange nur die Wiese gebaut ist, führt jeder zweite Weg über die Kreuzung zur
 ### Regeln für jeden Satz
 
 1. **Name:** Die Eule spricht den Spieler mit seinem Namen an, wenn sie ihn etwas bittet oder fragt. Bei Begrüßung, Abschied und im Gespräch fällt der Name nicht (Abschnitt 13). In den Sätzen steht dafür nichts: `saetze.js` setzt den Namen bei jeder Bitte an den Spieler vorn an („Mia, wie viele Teller brauchen wir?“). Bei der Nachfrage im selben Zweig entfällt er.
-2. **Länge:** höchstens zehn Wörter je Satz, der Name zählt nicht mit. Höchstens zwei Sätze am Stück.
+2. **Länge:** höchstens zehn Wörter je Satz, der Name zählt nicht mit. Höchstens zwei Sätze am Stück. Das gilt für die mittlere Sprachgruppe (4 und 5 Jahre). Unter 4 und ab 6 gelten eigene Grenzen, siehe [Sprachgruppen](sprachgruppen.md).
 3. **Keine Laute und Ausrufe:** Mmh, Mhm, Hm, Hmm, Psst, Pst, Aha, Oh, Oha, Ah, Tja, Puh, Uff, Ui, Hui, Hoppla, Ups, Juhu, Hurra, Na, Ach, Och, Huch, Wow, Ähm. Die Sprachausgabe buchstabiert sie. Was die Figur fühlt, zeigt ihre Bewegung.
 4. **Kein Lob als Urteil:** nie „richtig“, „falsch“, „super“, „toll“, „prima“, „gut gemacht“, „leider“. Erlaubt ist Dank und was man sieht: „Jeder hat einen Teller.“
 5. **Keine verneinte Frage** und kein „oder?“ am Ende.
@@ -819,6 +819,7 @@ Mit ★ markierte Zeilen sind Lesarten, die ich gewählt habe und die die Person
 | N151 | Beim Verteilen am Picknick bedankt sich nur, wer das Stück von einem anderen bekommt. Legt der Spieler ein Stück auf den eigenen Teller, sagt seine Figur nichts. „Für mich, schön.“ heißt jetzt „Das nehme ich gern.“ | Wunsch der Person am 3. Dezember: Der alte Satz klang komisch, und niemand dankt sich selbst. |
 | N152 | Das Tablett am Picknick ist jetzt hell türkis mit dunklem Rand statt holzfarben. | Wunsch der Person am 3. Dezember: Kekse hatten fast die Farbe des Tabletts und waren schlecht zu sehen. |
 | N153 | Der Link „Schaukasten öffnen“ steht nicht mehr im Eltern-Blick. Die Prüfseite bleibt unter `?quer=buehne` erreichbar. | Entscheidung der Person am 3. Dezember: Eltern brauchen die Prüfseite nicht. |
+| N154 | Drei Sprachgruppen nach dem Alter: unter 4 (`klein`), 4 und 5 (`mittel`, die bisherigen Sätze), ab 6 (`gross`). Eine Station gibt in `saetze-alter.js` Fassungen für `klein` und `gross` dazu; Bitten und Fragen an das Kind haben keine Fassung und bleiben wörtlich gleich. Die Gruppe ändert auch Sprechtempo und Pausen. `profil.sprache` legt die Gruppe fest, sonst entscheidet das Alter | Die Person will die Sprache ganz nach dem Alter, abgeleitet aus beliebten Kindermedien ([Sprachgruppen](sprachgruppen.md)) |
 
 ### Offene Punkte
 

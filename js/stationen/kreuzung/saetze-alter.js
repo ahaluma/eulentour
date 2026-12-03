@@ -1,0 +1,42 @@
+// Die Kreuzung in den Sprachgruppen „klein“ (unter 4) und „gross“ (ab 6), siehe js/sprachgruppe.js.
+// Bitten und Fragen an das Kind fehlen hier mit Absicht: Sie sind in allen Gruppen wörtlich gleich.
+export const KLEIN = {
+  'geht.kamGing': ['Einer kommt. Einer geht.'],
+  'geht.wieVorher': ['Jetzt sind wir wieder {n}.'],
+  'los.beiMir': ['Komm, wir spielen bei mir.'],
+  'los.beiMirAlle': ['Kommt, wir spielen bei mir.'],
+  'wunsch.picknick': ['Ich möchte zur Wiese.'],
+  'wunsch.teich': ['Ich möchte zum Teich.'],
+  'wunsch.spielplatz': ['Ich möchte zum Spielplatz.'],
+  'wunsch.zuhause': ['Ich möchte zu dir nach Hause.'],
+  'muede.1': ['Ich bin müde.', 'Ich bin müde. Ich muss schlafen.'],
+  'bh.ja': ['Komm mit. Hinter das Haus.'],
+  'bh.nein': ['Dann morgen. Bis morgen.'],
+};
+
+export const GROSS = {
+  'morgen.A1': ['Heute machen wir einen Ausflug. Ich habe schon eine Idee, wohin.'],
+  'morgen.A2': ['Ich freue mich schon seit dem Aufwachen.'],
+  'morgen.B1': ['Die Sonne scheint schon. Das Gras ist noch nass vom Tau.'],
+  'morgen.B2': ['Das wird ein schöner Tag. Das spüre ich in den Federn.'],
+  'morgen.C2': ['Hier beginnt unser Ausflug. Von hier führen Wege in alle Richtungen.'],
+  'kommt.A2': ['Schön, euch zu sehen. Zusammen macht der Ausflug mehr Spaß.'],
+  'verzaehlt.vergessen': ['Du hast dich selbst vergessen. Das passiert beim Zählen oft.'],
+  'verzaehlt.mich': ['Stimmt. Mich habe ich vergessen. Eulen zählen sich wohl nie mit.'],
+  'weg.suche': ['Ich suche den Weg {zum}. Zum Glück gibt es den Wegweiser.'],
+  'weg.danke': ['Danke. Jetzt weiß ich es wieder.'],
+  'geht.1': ['Ich muss jetzt weiter. Zu Hause wartet man auf mich.'],
+  'geht.kamGing': ['Einer ist gekommen, und einer ist gegangen. Das gleicht sich aus.'],
+  'geht.wieVorher': ['Jetzt sind wir wieder {n}, genauso viele wie vorher.'],
+  'wunsch.picknick': ['Ich möchte zur Wiese. Dort ist viel Platz für eine Decke.'],
+  'wunsch.teich': ['Ich möchte zum Teich. Die Enten warten bestimmt schon auf Brot.'],
+  'wunsch.spielplatz': ['Ich möchte zum Spielplatz. Auf der Rutsche bin ich am schnellsten.'],
+  'wunsch.zuhause': ['Ich möchte bei dir zu Hause spielen. Dort ist es so gemütlich.'],
+  'wunsch.naechstes': ['Nächstes Mal bist du dran mit Aussuchen. Versprochen.'],
+  'muede.1': ['Ich bin langsam müde und muss schlafen.', 'Ich bin ein Nachttier. Wenn die Sonne scheint, schlafe ich.'],
+  'muede.3': ['Morgen treffen wir uns wieder hier am Wegweiser.'],
+  'heim.1': ['Dann schlafe ich mich gründlich aus. Eulen brauchen viel Schlaf am Tag.'],
+  'bh.warte': ['Warte. Ich habe noch ein Geheimnis, das kennt sonst keiner.'],
+  'bh.ja': ['Komm mit. Es ist hinter dem Haus versteckt.'],
+  'pause.1': ['Ich ruhe mich kurz aus. Meine Flügel sind ganz schwer.'],
+};

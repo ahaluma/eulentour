@@ -18,6 +18,8 @@ import { Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzung.js';
 import { MASS } from '../js/quer/baumhausdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
 import { attrappeQuer } from './hilfen.mjs';
+// Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
+const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
 const S = L.SPIELER;
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -35,7 +37,7 @@ const stumm = () => null;
 
 // Ein Besuch im Baumhaus. kind: die Schritte des Spielers (ohne Vorsilbe) oder 'alle'.
 async function besuch(id, { saat = 1, kind = [], antwort = stumm, raum = 5, frage = {}, lage: fest = {}, alter = 6, kann = [] } = {}) {
-  const stand = L.leererStand('Mia', { alter });
+  const stand = mittel(L.leererStand('Mia', { alter }));
   nachAlter(inhalt, stand, alter);
   for (const key of kann) L.nimmAn(stand, key);
   let lage;
@@ -295,7 +297,7 @@ test('Ein Tag mit Baumhaus: Geht der Spieler heim, lädt die Eule ein; bei Ja wi
   const gespielt = new Set();
   for (let saat = 1; saat <= 30; saat += 1) {
     besetze('dino');
-    const stand = L.leererStand('Mia', { alter: 6, tier: 'dino' }), z = zufallMit(saat + 7), will = saat % 3 !== 0, bleibt = saat % 2 === 0;
+    const stand = mittel(L.leererStand('Mia', { alter: 6, tier: 'dino' })), z = zufallMit(saat + 7), will = saat % 3 !== 0, bleibt = saat % 2 === 0;
     nachAlter(inhalt, stand, 6);
     // Das Kind wählt immer das Haus, solange sein Schild zur Wahl steht.
     const kind = (m, a) => {
@@ -337,7 +339,7 @@ test('Ein Tag mit Baumhaus: Geht der Spieler heim, lädt die Eule ein; bei Ja wi
   assert.ok(oben >= 8 && nein >= 4, `${oben} ${nein}`);
   // Beim zweiten Besuch kommt das andere Vorhaben dran.
   besetze('dino');
-  const stand = L.leererStand('Mia', { alter: 6, tier: 'dino' });
+  const stand = mittel(L.leererStand('Mia', { alter: 6, tier: 'dino' }));
   nachAlter(inhalt, stand, 6);
   const folge = [];
   for (const tagNr of [2, 3]) {

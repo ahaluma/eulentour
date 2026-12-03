@@ -64,7 +64,7 @@ test('jede saetze.js hält die Regeln: höchstens zehn Wörter, zwei Sätze, kei
 test('kein fertiger Satz steht in einem Skript: Dort stehen nur Schlüssel', () => {
   const wurzel = new URL('../js/stationen/picknick/', import.meta.url);
   const teile = readdirSync(new URL('teile/', wurzel)).map((x) => `teile/${x}`);
-  for (const d of [...readdirSync(wurzel).filter((x) => x.endsWith('.js') && x !== 'saetze.js'), ...teile]) {
+  for (const d of [...readdirSync(wurzel).filter((x) => x.endsWith('.js') && !/^saetze(-alter)?\.js$/.test(x)), ...teile]) {
     const text = readFileSync(new URL(d, wurzel), 'utf8').replace(/\/\/.*$/gm, '').replace(/^.*throw new Error.*$/gm, '');
     const saetze = [...text.matchAll(/'([^'\n]*[a-zäöüß]{3,} [^'\n]*[.?!])'/g)].map((m) => m[1]).filter((t) => !t.includes('${'));
     assert.deepEqual(saetze, [], d);

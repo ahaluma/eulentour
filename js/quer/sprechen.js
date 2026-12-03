@@ -2,6 +2,7 @@
 // (docs/neubau.md, Abschnitt 9). Verbotene Laute kommen nie beim Lautsprecher an.
 import { stimmeVon, waehleGeraetestimme } from '../stimmen.js';
 import { VERBOTENE_LAUTE } from '../sprache.js';
+import { REGELN } from '../sprachgruppe.js';
 
 const LAUT_VORN = new RegExp(`(^|[.!?…]\\s+)(?:${VERBOTENE_LAUTE.join('|')})(?![\\p{L}\\p{N}])[,!.?…]*\\s*(\\p{L})?`, 'giu');
 const LAUT_MITTEN = new RegExp(`[,]?\\s*(?<![\\p{L}\\p{N}])(?:${VERBOTENE_LAUTE.join('|')})(?![\\p{L}\\p{N}]),?`, 'giu');
@@ -26,7 +27,7 @@ export const dauer = (text) => Math.max(800, text.length * 62 + 400);
 export class Sprecher {
   // synth: window.speechSynthesis oder eine Attrappe. tempo: 1 oder 0.03 im schnellen Lauf.
   constructor({ synth = globalThis.speechSynthesis, Aeusserung = globalThis.SpeechSynthesisUtterance, stumm = false, tempo = 1 } = {}) {
-    Object.assign(this, { synth, Aeusserung, stumm, tempo, an: true, stimme: undefined, protokoll: [] });
+    Object.assign(this, { synth, Aeusserung, stumm, tempo, an: true, stimme: undefined, protokoll: [], gruppe: 'mittel' });
   }
 
   get hoerbar() {
@@ -63,13 +64,19 @@ export class Sprecher {
   }
 
   // Spricht den Satz mit der Stimme der Figur. Ohne Figur ist es ein Fehler. Endet, wenn der Satz zu Ende ist.
+  // Die Sprachgruppe des Kindes (js/sprachgruppe.js) macht alle Stimmen gleich viel langsamer oder schneller
+  // und lässt nach jedem Satz ihre Pause.
   sprich(figur, text) {
-    const { pitch, rate } = stimmeVon(figur);
+    const regel = REGELN[this.gruppe] ?? REGELN.mittel;
+    const { pitch } = stimmeVon(figur), rate = Math.round(stimmeVon(figur).rate * regel.tempo * 100) / 100;
     const satz = fuerOhr(text);
     this.protokoll.push({ figur, text: satz, pitch, rate });
     if (this.protokoll.length > 200) this.protokoll.shift();
-    const ms = dauer(satz);
-    return new Promise((ok) => {
+    const ms = dauer(satz) / regel.tempo;
+    const pause = regel.pause * this.tempo;
+    const weiter = (ok) => () => (pause ? setTimeout(ok, pause) : ok());
+    return new Promise((fertigGesprochen) => {
+      const ok = weiter(fertigGesprochen);
       if (!this.hoerbar) {
         setTimeout(ok, ms * this.tempo);
         return;
