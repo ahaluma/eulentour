@@ -235,3 +235,61 @@ export function spielfluss(stand) {
   if (tempo <= ZUEGIG_BIS_MS && quote >= 0.7) return 'zuegig';
   return 'normal';
 }
+
+// ---------- Begriffe (eigener Bereich)
+
+// Wörter, die das Kind verstehen muss, um eine Bitte zu verstehen, mit geschätzter Schwierigkeit in Jahren.
+// Eine Antwort zählt für den Begriff nur, wenn die Mathematik dahinter für das Kind leicht ist (Erwartung ab
+// BEGRIFF_LEICHT). Dann entscheidet das Wort: Gelingt „Wer hat mehr?“, aber nicht „Wer hat weniger?“, fehlt
+// das Wort, nicht die Menge. Kommen mehrere Wörter vor, zählt das schwerste.
+export const BEGRIFF_LEICHT = 0.75;
+export const BEGRIFFE = [
+  { wort: 'mehr', muster: /\bmehr\b/i, b: 3.5 },
+  { wort: 'weniger', muster: /\bweniger\b/i, b: 4 },
+  { wort: 'gleich viele', muster: /\bgleich viele\b/i, b: 4.5 },
+  { wort: 'unter', muster: /\bunter\b/i, b: 3.5 },
+  { wort: 'neben', muster: /\bneben\b/i, b: 4 },
+  { wort: 'vor', muster: /\bvor\b/i, b: 4 },
+  { wort: 'hinter', muster: /\bhinter\b/i, b: 4 },
+  { wort: 'zwischen', muster: /\bzwischen\b/i, b: 4.5 },
+  { wort: 'erste', muster: /\berste[nrs]?\b/i, b: 4.5 },
+  { wort: 'letzte', muster: /\bletzte[nrs]?\b/i, b: 4.5 },
+  { wort: 'nicht', muster: /\bnicht\b/i, b: 4 },
+  { wort: 'länger', muster: /\bl(ä|ae)nger\b|\bl(ä|ae)ngste[nrs]?\b/i, b: 3.5 },
+  { wort: 'kürzer', muster: /\bk(ü|ue)rzer\b|\bk(ü|ue)rzeste[nrs]?\b/i, b: 4 },
+  { wort: 'schwerer', muster: /\bschwerer\b|\bschwerste[nrs]?\b/i, b: 4 },
+  { wort: 'leichter', muster: /\bleichter\b|\bleichteste[nrs]?\b/i, b: 4.5 },
+  { wort: 'und dann', muster: /\bund dann\b/i, b: 4.5 },
+];
+
+// Das schwerste Begriffswort in einem Satz, oder null.
+export function begriffIn(text) {
+  if (typeof text !== 'string') return null;
+  let best = null;
+  for (const x of BEGRIFFE) if (x.muster.test(text) && (!best || x.b > best.b)) best = x;
+  return best;
+}
+
+// Eine Antwort auch für den Begriff einrechnen, wenn die Mathematik leicht war. p: Erwartung der Mathe-Aufgabe
+// vor der Antwort. Gibt den Begriff zurück oder null.
+export function rechneBegriff(stand, { text, p, richtig, antwortart, jetzt }) {
+  if (!hatSchaetzung(stand) || !(p >= BEGRIFF_LEICHT)) return null;
+  const x = begriffIn(text);
+  if (!x) return null;
+  const e = stand.schaetzung.bereiche.begriffe;
+  pause(e, jetzt);
+  const g = RATEN[antwortart] ?? 0;
+  const pBeob = g + (1 - g) * erwartung(e.staerke, x.b);
+  e.staerke += schrittweite(e.n) * ((richtig ? 1 : 0) - pBeob);
+  e.n += 1;
+  e.zuletzt = Number.isFinite(jetzt) ? jetzt : e.zuletzt;
+  const w = ((stand.schaetzung.woerter ??= {})[x.wort] ??= { n: 0, r: 0 });
+  w.n += 1;
+  w.r += richtig ? 1 : 0;
+  return x;
+}
+
+// Wörter, die das Kind noch nicht sicher versteht: mindestens zweimal gefragt, höchstens die Hälfte richtig.
+export function unsichereWoerter(stand) {
+  return Object.entries(stand?.schaetzung?.woerter ?? {}).filter(([, w]) => w.n >= 2 && w.r / w.n <= 0.5).map(([wort]) => wort);
+}

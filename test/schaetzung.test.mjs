@@ -158,3 +158,26 @@ test('Spielfluss: Pausen und Warten je Stufe, die Sprache bleibt gleich', async 
   assert.equal(takt.warten, 0.7);
   Object.assign(takt, vorher);
 });
+
+test('Begriffe: das schwerste Wort der Bitte, nur wenn die Mathematik leicht ist', () => {
+  assert.equal(S.begriffIn('Mia, wer hat weniger Kekse?').wort, 'weniger');
+  assert.equal(S.begriffIn('Mia, setz die Maus zwischen die Körbe, nicht davor.').wort, 'zwischen');
+  assert.equal(S.begriffIn('Mia, gib dem Igel drei Kekse.'), null);
+  const s = neu(5);
+  assert.equal(S.rechneBegriff(s, { text: 'Mia, wer hat weniger?', p: 0.5, richtig: false }), null);
+  assert.equal(s.schaetzung.bereiche.begriffe.n, 0);
+  S.rechneBegriff(s, { text: 'Mia, wer hat weniger?', p: 0.9, richtig: false, antwortart: 'tippen' });
+  S.rechneBegriff(s, { text: 'Mia, wer hat weniger?', p: 0.9, richtig: false, antwortart: 'tippen' });
+  assert.ok(s.schaetzung.bereiche.begriffe.staerke < 4.5);
+  assert.deepEqual(s.schaetzung.woerter.weniger, { n: 2, r: 0 });
+  assert.deepEqual(S.unsichereWoerter(s), ['weniger']);
+});
+
+test('Elternbereich: unsichere Wörter stehen als Satz', async () => {
+  const { lernstandHtml } = await import('../js/uebersicht.js');
+  const s = neu(5);
+  s.schaetzung.woerter = { zwischen: { n: 3, r: 1 }, mehr: { n: 3, r: 3 } };
+  const html = lernstandHtml(inhalt, s, 'Mia');
+  assert.ok(html.includes('„zwischen“'));
+  assert.ok(!html.includes('„mehr“'));
+});

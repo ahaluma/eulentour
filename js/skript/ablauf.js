@@ -3,7 +3,7 @@
 // Der Ablauf fasst kein DOM an. Er spricht nur mit der Bühne (js/quer/buehne.js oder der Attrappe).
 import { merkeVorhaben } from '../tageszustand.js';
 import { werte } from '../lernstand.js';
-import { rechneEin, LANGSAM } from '../schaetzung.js';
+import { rechneEin, rechneBegriff, erwartungFuer, hatSchaetzung, LANGSAM } from '../schaetzung.js';
 import { anrede } from '../sprache.js';
 import { ALLGEMEIN, satz } from './saetze.js';
 import { neuerBesuch } from './besetzung.js';
@@ -63,8 +63,16 @@ export class Besuch {
     const besuch = this;
     const eigen = {
       // werte: Platzhalter, dazu an: 'spieler' oder eine Figur für die Anrede vorn.
-      sag: (schluessel, werte) => besuch.buehne.sag(besuch.satz(schluessel, werte)),
-      gastSagt: (wer, schluessel, bild, werte) => besuch.buehne.gastSagt(wer, schluessel == null ? '' : besuch.satz(schluessel, werte), bild),
+      sag: async (schluessel, werte) => {
+        const text = besuch.satz(schluessel, werte);
+        await besuch.buehne.sag(text);
+        besuch.merkeBitte(text);
+      },
+      gastSagt: async (wer, schluessel, bild, werte) => {
+        const text = schluessel == null ? '' : besuch.satz(schluessel, werte);
+        await besuch.buehne.gastSagt(wer, text, bild);
+        besuch.merkeBitte(text);
+      },
     };
     return new Proxy({}, {
       get: (_, m) => {
@@ -74,6 +82,7 @@ export class Besuch {
           besuch.halt();
           besuch.merkeRuf(m, a);
           const r = await (eigen[m] ? ziel(...a) : ziel.apply(besuch.buehne, a));
+          if (EINGABE.includes(m)) besuch.merkeEingabe(m);
           besuch.halt();
           return r;
         };
@@ -83,6 +92,28 @@ export class Besuch {
 
   halt() {
     if (this.buehne.raus) throw new Abbruch(this.buehne.raus);
+  }
+
+  // Die Uhr der Schätzung für Stationen, die selbst keine Zeit messen (js/schaetzung.js): Sie läuft ab dem Ende
+  // einer Bitte an den Spieler (ein Satz mit seinem Namen) bis zur letzten Eingabe vor der Wertung. Mehrere
+  // Eingaben zählen als Züge. Die Bitte selbst merkt sie sich für die Begriffe.
+  merkeBitte(text) {
+    if (!text || !text.includes(this.lage.spieler)) return;
+    this.uhr = { seit: this.jetzt(), bis: null, art: null, zuege: 0, text };
+  }
+
+  merkeEingabe(m) {
+    if (!this.uhr) return;
+    this.uhr.zuege += 1;
+    this.uhr.bis = this.jetzt();
+    this.uhr.art ??= { tippe: 'tippen', ziehe: 'ziehen', karten: 'karten', daumen: 'daumen' }[m];
+  }
+
+  zeitDerUhr() {
+    const u = this.uhr;
+    if (!u?.bis) return {};
+    const antwortart = u.zuege > 1 ? 'ziehenBisWeiter' : u.art;
+    return { ms: u.bis - u.seit, antwortart, zuege: u.zuege };
   }
 
   satz(schluessel, werte = {}) {
@@ -198,6 +229,14 @@ export class Besuch {
   werte(rolle, perspektive, richtig, art, folge = false, zeit = {}) {
     const { inhalt, stand, tag, vorhaben } = this;
     const jetzt = this.jetzt();
+    // Ohne eigene Messung der Station gilt die Uhr des Besuchs. Ist die Mathematik leicht, zählt die Antwort
+    // auch für das schwerste Begriffswort der Bitte.
+    if (!Number.isFinite(zeit.ms)) zeit = { ...this.zeitDerUhr(), ...zeit };
+    if (hatSchaetzung(stand) && rolle.key && this.uhr?.text) {
+      const p = erwartungFuer(inhalt, stand, rolle.key);
+      rechneBegriff(stand, { text: this.uhr.text, p, richtig, antwortart: zeit.antwortart, jetzt });
+    }
+    this.uhr = null;
     const s = rechneEin(inhalt, stand, { key: rolle.key, richtig, art, ...zeit, jetzt });
     werte(inhalt, stand, {
       key: rolle.key, perspektive, richtig, sitzung: tag.datum, jetzt,
