@@ -15,10 +15,10 @@ export const MUSTER = {
   ABB: { folge: 'ABB', faehigkeit: 'M5' },
   ABC: { folge: 'ABC', faehigkeit: 'M5' },
 };
-// Wie die Muster auf die neun Tiere verteilt werden: Für Kinder unter 4 gibt es mehr AB-Muster.
+// Wie die Muster auf die zehn Figuren zur Wahl verteilt werden: Für Kinder unter 4 gibt es mehr AB-Muster.
 export const VERTEILUNG = {
-  klein: ['AB', 'AB', 'AB', 'AB', 'AB', 'AB', 'AAB', 'ABB', 'ABC'],
-  sonst: ['AB', 'AB', 'AB', 'AAB', 'AAB', 'ABB', 'ABB', 'ABC', 'ABC'],
+  klein: ['AB', 'AB', 'AB', 'AB', 'AB', 'AB', 'AB', 'AAB', 'ABB', 'ABC'],
+  sonst: ['AB', 'AB', 'AB', 'AAB', 'AAB', 'ABB', 'ABB', 'ABC', 'ABC', 'AAB'],
 };
 export const ARTEN = ['gruss', 'tschuess'];
 // So oft hat jedes Tier schon vor dem ersten Spiel gegrüßt, in ganzen Runden seines Musters: Dann gibt es von
@@ -35,16 +35,19 @@ const mische = (liste, zufall) => {
   return a;
 };
 
-// Verteilt die Muster, wenn es noch keine gibt. Gibt stand.gruesse zurück.
+// Verteilt die Muster, wenn es noch keine gibt. Gibt stand.gruesse zurück. Wer schon ein Muster hat, behält es:
+// Kommt eine neue Figur dazu (das Smiley), bekommt nur sie eines, und die anderen grüßen weiter wie gewohnt.
 //   tiere  { baer: { muster: 'AAB', mit: ['frosch'], n: { gruss: 7, tschuess: 6 } }, … }
 //   mit    wessen Wörter das Tier leiht (B, dann C), nie das eigene und nie zweimal dasselbe
 //   n      wie oft es schon gegrüßt oder sich verabschiedet hat; daraus folgt, was als Nächstes kommt
 export function verteileGruesse(stand, zufall = Math.random) {
-  if (stand.gruesse?.tiere && WAHL.every((t) => MUSTER[stand.gruesse.tiere[t]?.muster])) return stand.gruesse;
+  const alt = stand.gruesse?.tiere ?? {}, fehlt = WAHL.filter((t) => !MUSTER[alt[t]?.muster]);
+  if (stand.gruesse?.tiere && !fehlt.length) return stand.gruesse;
   const alter = stand.profil?.alter;
   const muster = mische(VERTEILUNG[typeof alter === 'number' && alter < 4 ? 'klein' : 'sonst'], zufall);
   const tiere = {};
   for (const [i, t] of WAHL.entries()) {
+    if (!fehlt.includes(t)) { tiere[t] = alt[t]; continue; }
     const m = muster[i], laenge = MUSTER[m].folge.length, mit = [];
     const brauche = new Set(MUSTER[m].folge).size - 1;
     while (mit.length < brauche) mit.push(aus(WAHL.filter((x) => x !== t && !mit.includes(x)), zufall));

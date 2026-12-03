@@ -17,6 +17,15 @@ import { attrappeQuer } from './hilfen.mjs';
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const neuerStand = (alter = 5) => { const s = L.leererStand('Mia', { alter }); s.profil.sprache = 'mittel'; nachAlter(inhalt, s, alter); return s; };
 
+test('Kommt das Smiley dazu, behalten alle anderen ihr Muster, und nur das Smiley bekommt eines', () => {
+  const stand = neuerStand(5), alt = structuredClone(verteileGruesse(stand, zufallMit(7)).tiere);
+  delete stand.gruesse.tiere.smiley;
+  const g = verteileGruesse(stand, zufallMit(8));
+  for (const t of WAHL.filter((x) => x !== 'smiley')) assert.deepEqual(g.tiere[t], alt[t], t);
+  assert.ok(MUSTER[g.tiere.smiley.muster]);
+  assert.ok(!g.tiere.smiley.mit.includes('smiley'));
+});
+
 test('Jedes Tier bekommt ein festes Muster; geliehen wird nie das eigene Wort und nie zweimal dasselbe', () => {
   for (let saat = 1; saat <= 40; saat += 1) {
     const stand = neuerStand(saat % 2 ? 3 : 5), g = verteileGruesse(stand, zufallMit(saat));

@@ -43,7 +43,7 @@ export function sauberName(text) {
   return String(text ?? '').replace(/[^\p{L}\- ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, NAME_LAENGE).trim();
 }
 
-// Die neun Tiere zur Wahl als Bildknöpfe. Die Eule steht nicht dabei: Sie führt.
+// Die zehn Figuren zur Wahl als Bildknöpfe. Die Eule steht nicht dabei: Sie führt.
 const tierwahl = (gewaehlt) => `<div class="wahl tiere" data-art="tier">${WAHL.map((t) => `<button type="button" data-wert="${t}" aria-pressed="${t === gewaehlt}" aria-label="${gross(TIERE[t].name[0].split(' ')[1])}"><svg viewBox="-110 -256 220 262">${FIG[t]()}</svg></button>`).join('')}</div>`;
 
 const zeichen = (pfade, breite = 2.4) => `<svg viewBox="0 0 24 24" fill="none" stroke="#5a3a22" stroke-width="${breite}" stroke-linecap="round" stroke-linejoin="round">${pfade}</svg>`;

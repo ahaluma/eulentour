@@ -8,8 +8,8 @@ import { wiese } from './kulissen/wiese.js';
 import { warte } from './werkzeug.js';
 import { figurName, gross } from '../sprache.js';
 
-// Zehn Figuren passen nicht in eine Reihe. Der Schaukasten zeigt sie auf zwei Seiten (?tiere=2), jeweils mit der Eule.
-export const SEITEN = [['dino', 'hase', 'baer', 'igel', 'fuchs'], ['katze', 'eichhoernchen', 'frosch', 'maus']];
+// Elf Figuren passen nicht in eine Reihe. Der Schaukasten zeigt sie auf zwei Seiten (?tiere=2), jeweils mit der Eule.
+export const SEITEN = [['dino', 'hase', 'baer', 'igel', 'fuchs'], ['katze', 'eichhoernchen', 'frosch', 'maus', 'smiley']];
 export const ALLE = ['eule', ...SEITEN.flat()];
 const ARTEN = ['teller', 'becher', 'loeffel'];
 

@@ -1,5 +1,6 @@
-// Die zehn Tiere der Eulentour (docs/tierprofile.md). Die Eule führt. Von den neun anderen wählen die Eltern
-// eines als Figur des Spielers; die übrigen acht kommen überall vor, als Gast oder als Nebenfigur.
+// Die elf Figuren der Eulentour (docs/tierprofile.md): die Eule, neun Tiere und das Smiley. Die Eule führt. Von
+// den zehn anderen wählen die Eltern eine als Figur des Spielers; die übrigen neun kommen überall vor, als Gast
+// oder als Nebenfigur. Das Smiley ist kein Tier, läuft im Code aber wie eines.
 // Rein: kein DOM, kein Speicher.
 
 // Unter diesem Namen läuft die Figur des Spielers durch alle Skripte. Welches Tier dahinter steht, sagt die
@@ -18,11 +19,12 @@ export const TIERE = {
   igel: { name: ['der Igel', 'den Igel', 'dem Igel', 'er'], hoehe: 156, wesen: 'bedächtig, genau, mag Ordnung', mag: 'Äpfel' },
   frosch: { name: ['der Frosch', 'den Frosch', 'dem Frosch', 'er'], hoehe: 140, wesen: 'fröhlich, unbekümmert, liebt Wasser', mag: 'den Teich' },
   maus: { name: ['die Maus', 'die Maus', 'der Maus', 'sie'], hoehe: 125, wesen: 'klein und mutig, fragt nach', mag: 'Käse' },
+  smiley: { name: ['das Smiley', 'das Smiley', 'dem Smiley', 'es'], hoehe: 110, wesen: 'lacht gern, immer gut gelaunt, trägt eine schwarze Sonnenbrille', mag: 'Witze' },
 };
 export const WAHL = Object.keys(TIERE);
 export const GROESSE = WAHL; // von groß nach klein
 // Von schwer nach leicht. Der Hase ist größer als die Katze, aber leichter.
-export const GEWICHT = ['baer', 'dino', 'fuchs', 'katze', 'hase', 'igel', 'eichhoernchen', 'frosch', 'maus'];
+export const GEWICHT = ['baer', 'dino', 'fuchs', 'katze', 'hase', 'igel', 'eichhoernchen', 'frosch', 'maus', 'smiley'];
 
 export const groesser = (a, b) => GROESSE.indexOf(tier(a)) < GROESSE.indexOf(tier(b));
 export const schwerer = (a, b) => GEWICHT.indexOf(tier(a)) < GEWICHT.indexOf(tier(b));

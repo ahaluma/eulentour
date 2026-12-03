@@ -6,7 +6,7 @@ import { STIMMEN, klingtAnders } from './stimmen.js';
 import { GAESTE } from './geschichte.js';
 
 export const FIGUREN = Object.keys(GAESTE);
-// Der Neubau (docs/tierprofile.md): neun Tiere. Eines ist der Spieler, die anderen acht kommen als Gast.
+// Der Neubau (docs/tierprofile.md): neun Tiere und das Smiley. Eines ist der Spieler, die anderen kommen als Gast.
 export const FIGUREN_NEUBAU = WAHL;
 // Wer mit dem Spieler mitkommen kann: jedes andere Tier, dessen Stimme sich in der Tonhöhe klar von seiner abhebt.
 export const gaesteNeubau = (spieler) => WAHL.filter((t) => t !== spieler && (!STIMMEN[spieler] || klingtAnders(t, spieler)));
