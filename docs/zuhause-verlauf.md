@@ -37,7 +37,7 @@ Die Eule, der Spieler als Figur und höchstens ein Gast. Beim Essen kommen ein o
 - **Die Küche:** rechts die Haustür mit Klingel, daneben die Garderobe. Hinten das Waschbecken, der Schrank mit Tellern und der Kühlschrank. Links der Ofen mit Arbeitsplatte. Vorn in der Mitte der Esstisch mit Stühlen, zwei Stühle stehen an der Wand.
 - **Der Tisch:** jeder Platz hat einen Teller, links davon liegt die Serviette, rechts der Löffel.
 - **Zum Backen:** die Rezeptkarte mit einer Ziffer und so vielen gemalten Eiern, der Eierkarton mit zwei Reihen zu je fünf Plätzen, die Schüssel, der Rührlöffel, die Kuchenform.
-- **Das Kinderzimmer:** hinten das Bett mit zwei Kissen, daneben das Regal. Vorn der Teppich. Drei Kisten mit einem Bild darauf: Autos, Bälle, Kuscheltiere. Die Formenbox mit Löchern für Kreis, Dreieck und Viereck. Fünf Bücher, jedes anders hoch. Ein Vorhang am Fenster.
+- **Das Kinderzimmer:** hinten ein Hochbett mit Leiter und zwei Kissen, unter dem Bett ein Vorhang; daneben das Regal. Vorn der Teppich. Drei Kisten mit einem Bild darauf: Autos, Bälle, Kuscheltiere. Die Formenbox mit Löchern für Kreis, Dreieck und Viereck. Fünf Bücher, jedes anders hoch. Ein Vorhang am Fenster.
 
 ## 2. H3 Kuchen backen
 
@@ -345,7 +345,23 @@ Nach dem letzten Vorhaben stehen alle in der Küche, und die Eule fragt, ob der 
 - Es liegen immer neun Spielsachen da, drei von jeder Sorte.
 - Formenbox, Bücher, Ball und Teddy werden in jedem Besuch alle weggeräumt, damit der Boden am Ende frei ist. Gefragt wird der Spieler beim Aufräumen höchstens zweimal; den Rest räumen Eule und Gast ohne Frage weg.
 - Der Teddy kann zwischen den Kissen, neben den Kissen oder vor dem Bett sitzen.
-- Es gibt vier Verstecke: hinter dem Vorhang, in der Kiste, hinter dem Zelt und hinter dem Bett. „Unter dem Bett“ und „zwischen den Kissen“ lassen sich mit einer ganzen Figur nicht zeigen. Statt „neben dem Regal“ steht ein Spielzelt im Zimmer.
+- Es gibt vier Verstecke: hinter dem Vorhang, in der Kiste, hinter dem Zelt und unter dem Hochbett (hinter seinem Vorhang; bis Dezember 2026 „hinter dem Bett“). „Unter dem Bett“ und „zwischen den Kissen“ lassen sich mit einer ganzen Figur nicht zeigen. Statt „neben dem Regal“ steht ein Spielzelt im Zimmer.
 - Die Eule zählt „Eins. Zwei. Drei.“, während der Gast in sein Versteck läuft. Wo er war, sagt der Gast selbst: „Ich war hinter dem Vorhang.“ Der Hinweis der Eule heißt „Ich sehe etwas hinter dem Vorhang.“, ohne Ohr oder Schwanz, weil nicht jedes Tier beides hat.
 - Nach dem Aufräumen kann auch gebacken werden. Dann kommen alle von links aus dem Flur in die Küche und waschen sich die Hände.
 - Deko im Zimmer, Wunsch vom 2. Dezember: ein Bild mit einer Prinzessin, ein Bild mit einem Einhorn, ein Schweinchen und eine Babypuppe im Regal. Es sind eigene Figuren, keine bekannten aus Film oder Handel.
+
+## Die Einrichtung des Kinderzimmers (Dezember 2026)
+
+Nach Fotos aus echten Kinderzimmern, aber nichts davon nachgebaut und ohne Marken (js/quer/kulissen/kinderzimmer.js). Das Geschlecht im Eltern-Blick wählt eine der zwei Fassungen, css/quer.css blendet die andere aus.
+
+| Wo | Für alle | Mädchen | Junge |
+| --- | --- | --- | --- |
+| Hochbett | Leiter, Kissen, Geländer, Vorhang darunter (Versteck) | oben ein Schloss mit zwei rosa Türmen, darunter ein Schminktisch mit Spiegel und Krone | oben ein Plüschdino, darunter eine Polizeistation mit Auto |
+| Wand | Weltkarte mit Eisbär und Elch, Kompass, zwei Heißluftballons, ein Adler | | |
+| Regal oben | | Krone, Frisierkopf, Perlenkette | Drehwürfel, Sammelkarten, Sportauto |
+| Regal unten | Hörbox, Kopfhörer, Telefon mit Wählscheibe, Dose mit Bildkarten | | |
+| Auf dem Regal | Plüschkänguru mit Baby im Beutel, Elefant und Löwe | | |
+| Links vorn | Platte mit Bausteinen | Puppenhaus | Flughafen mit Flugzeug und Tower |
+| Rechts vorn | | Pool mit Palme | Parkplatz mit Sportauto, Abschleppwagen und Bus |
+
+Ball und Teddy liegen jetzt oben auf dem Hochbett (auf dem Bett, zwischen, neben und vor den Kissen), unter dem Bett liegt der Ball am Boden. Die Kisten zeigen weiter Autos, Bälle und Kuscheltiere.

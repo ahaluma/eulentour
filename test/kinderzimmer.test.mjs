@@ -22,3 +22,13 @@ test('ohne Angabe die Mädchen-Deko, mit data-zimmer=junge die andere', () => {
   assert.match(css, /#quer\[data-zimmer=junge\] \.deko-maedchen\{display:none\}/);
   assert.match(css, /#quer\[data-zimmer=junge\] \.deko-junge\{display:inline\}/);
 });
+
+test('das Versteck unter dem Hochbett liegt hinter seinem Vorhang; Ball und Teddy liegen oben auf dem Bett', async () => {
+  const { HOCHBETT: H } = await import('../js/quer/kulissen/kinderzimmer.js');
+  const { VERSTECKE, BALL, TEDDY } = await import('../js/quer/kulissen/zuhause.js');
+  const v = VERSTECKE.find((x) => x.wo === 'unter dem Hochbett');
+  assert.ok(v && v.x > H.vorhang[0] && v.x < H.vorhang[1] && v.y > H.unter && v.y < H.boden);
+  for (const [x, y] of [BALL.auf, TEDDY.zwischen, TEDDY.neben]) assert.ok(x > H.x0 && x < H.x1 && y < H.liege, `${x} ${y}`);
+  assert.ok(TEDDY.zwischen[0] > H.kissen[0] && TEDDY.zwischen[0] < H.kissen[1] + 0.65);
+  assert.ok(BALL.unter[1] > H.unter && BALL.unter[0] > H.vorhang[1]);
+});
