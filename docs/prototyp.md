@@ -30,6 +30,7 @@ Dann `http://localhost:8000` öffnen. Auf dem Handy geht es am einfachsten über
 |---|---|
 | Start mit den Figuren der Kinder, Elternsperre, Elternbereich | gebaut |
 | Übersicht für Eltern: was das Kind lernt (UX 11) | gebaut, siehe unten |
+| Lernbericht für Eltern: Kennzahlen und Verlauf | gebaut, siehe unten |
 | Karte | gebaut, mit sieben Orten. Alle Orte außer dem Picknick erscheinen, sobald die Einstufung im Picknick vorbei ist. Die Eule steht neben dem Ort, den das Spiel als Nächstes vorschlägt, und der Ort leuchtet. Das Kind darf trotzdem jeden Ort wählen. |
 | Einführung der Antwortformen (UX 12) | gebaut, siehe unten |
 | Spielen ohne Netz | gebaut, siehe unten |
@@ -323,6 +324,20 @@ Im Elternbereich steht für jedes Kind, was es gerade lernt. Die Übersicht ist 
 - **Kann schon:** gemeistert, zum Aufklappen. Bei Fähigkeiten mit Zahlenräumen steht der größte gekonnte, etwa „zählt Dinge einzeln ab (bis 5)“.
 
 Jede der 39 Fähigkeiten hat dafür einen Satz in Alltagssprache (`js/uebersicht.js`). Es gibt keine Prozente und keine Noten. Was die Einstufung nur angenommen hat, steht ebenfalls unter „Kann schon“, bis das Spiel es anders sieht.
+
+## Lernbericht für Eltern
+
+Im Eltern-Blick stehen unter „Lernbericht“ vier Kacheln für die letzten sieben Tage: an wie vielen Tagen gespielt wurde, die Spielzeit in Minuten (mit der Woche davor verglichen), wie viele Aufgaben gelöst wurden und wie viele davon gleich beim ersten Versuch richtig waren („7 von 10“), und wie viele Lernschritte sicher sind. „Bericht mit Verlauf ansehen“ öffnet den ganzen Bericht (`js/bericht.js`):
+
+- **Stand je Bereich:** die Schätzung (`js/schaetzung.js`) für Zahlen und Mengen, Muster, Raum und Formen, Größen und Messen und die Begriffswörter, in Jahren auf Vierteljahre gerundet. Ein offener Punkt zeigt den Anfang, ein voller den Stand jetzt, ein helles Feld das Alter des Kindes. Bevor ein Bereich drei Antworten hat, steht dort „wird noch eingeordnet“.
+- **Entwicklung:** je Bereich eine kleine Linie über alle Spieltage, alle mit derselben Skala.
+- **Aufgaben je Tag:** die letzten 14 Tage, gleich richtig und mit zweitem Versuch oder Hilfe.
+- **Übliche Antwortzeit:** wie lange sich das Kind für eine sichere Antwort meist Zeit nimmt.
+- **Alle Zahlen als Tabelle**, zum Aufklappen.
+
+Jedes Zeichen in den Bildern zeigt beim Antippen oder Überfahren seinen Wert. Grundlage ist der Verlauf (`js/verlauf.js`): Nach jeder gewerteten Antwort schreibt das Spiel den Eintrag des Tages fort (Schätzung je Bereich, Tempo, Aufgaben, richtig beim ersten Versuch, Spielzeit, sichere Lernschritte). Als Spielzeit zählen nur Lücken unter drei Minuten zwischen zwei Antworten. Es bleiben höchstens 400 Spieltage, alles nur auf dem Gerät. Ein Kind, das schon vorher gespielt hat, bekommt den Verlauf ab seiner nächsten Antwort.
+
+Zum Ausprobieren mit Daten: `node werkzeuge/beispiel-bericht.mjs > stand.json` spielt drei Wochen mit einem Beispielkind. Den Inhalt der Datei in den Entwicklerwerkzeugen des Browsers mit `localStorage.setItem('eulentour-v3', …)` ablegen und die Seite neu laden. Das überschreibt das angelegte Kind.
 
 ## Spielen ohne Netz
 
