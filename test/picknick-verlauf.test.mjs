@@ -67,7 +67,7 @@ function spielkind({ plan = 'alles', fragen = 'zufall', saat = 1 } = {}) {
       return { ding: a[0].at(-1), ziel: `teller:${wer}`, ort: null };
     }
     if (buch.verteilt) buch.art ??= lageArt(lage);
-    buch.eingaben.push({ m, anSpieler: !o.ms, summe, gesagt: b.gesprochen.length, letzte: b.gesprochen.slice(-2).map((g) => g.text) });
+    buch.eingaben.push({ m, anSpieler: !o.ms, summe, gesagt: b.gesprochen.length, letzte: b.gesprochen.slice(-2).map((g) => g.text), bitte: b.gesprochen.slice(-2).some((g) => g.bitte) });
     if (fragen === 'nie' || (fragen === 'halb' && z() < 0.5)) return null;
     if (m === 'karten') return aus(a[0]);
     if (m === 'daumen') return z() < 0.5;
@@ -191,7 +191,7 @@ test('Jeder Satz des Picknicks steht wörtlich im freigegebenen Verlauf und häl
   for (const [k, liste] of neu) {
     assert.equal(liste.length, 1, k);
     assert.deepEqual(pruefeSatz(liste[0]), [], k);
-    const formen = Object.values(ESSEN).map((Essen) => glatt(fuelle(liste[0], { Essen, ruf: 'Hase', name: '[Spielername]', n: 4, m: 'fünf', d: 'zwei', Z: 'Vier', O: 'Zwei', u: 'zwei', einen: 'einen', einer: 'einer' })));
+    const formen = Object.values(ESSEN).map((Essen) => glatt(fuelle(liste[0], { Essen, ruf: 'Hase', name: '[Spielername]', du: '[Spielername]', n: 4, m: 'fünf', d: 'zwei', Z: 'Vier', O: 'Zwei', u: 'zwei', einen: 'einen', einer: 'einer' })));
     if (!BEUGUNG.includes(k)) assert.ok(formen.some((f) => verlauf.includes(f)), `${k}: ${formen[0]}`);
   }
   assert.deepEqual(pruefeRahmen(rahmen), []);
@@ -364,8 +364,10 @@ test('Q4: Der Spieler wird zwei- bis dreimal gefragt, das erste Mal mit Namen, n
     // Wartet das Spiel nach einem Tipp daneben noch einmal, ist das dieselbe Frage.
     const anIhn = buch.eingaben.filter((e, i, alle) => e.anSpieler && !(i && alle[i - 1].anSpieler && alle[i - 1].gesagt === e.gesagt));
     assert.equal(anIhn.length, pk.gefragt, ort);
-    // Die erste Frage an ihn trägt seinen Namen.
-    assert.ok(anIhn[0].letzte.some((t) => t.includes('Mia')), `${ort}: ${anIhn[0].letzte.join(' | ')}`);
+    // Jede Frage an ihn ist als Bitte an den Spieler markiert. Die erste trägt seinen Namen, wenn ein Gast
+    // mit am Tisch sitzt; ohne Gast sagt die Eule nur „du“ (N163).
+    assert.ok(anIhn.every((e) => e.bitte), ort);
+    assert.equal(anIhn[0].letzte.some((t) => t.includes('Mia')), saat % 11 !== 0, `${ort}: ${anIhn[0].letzte.join(' | ')}`);
     // Zwischen zwei Fragen an ihn sagt jemand etwas, bevor die nächste Frage fällt.
     for (const [i, e] of anIhn.entries()) if (i) assert.ok(e.gesagt - anIhn[i - 1].gesagt >= 2, `${ort}: ${e.letzte.join(' | ')}`);
     // Vor jeder Eingabe, also nach jeder Antwort davor, liegen auf Tellern und Tablett zusammen so viele wie am Anfang.

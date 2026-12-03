@@ -13,7 +13,7 @@ Der Tempofaktor gilt für alle Figuren gleich, damit ihre Stimmen unterscheidbar
 
 ## Was sich ändert und was nicht
 
-- **Gleich in allen Gruppen:** jede Bitte und jede Frage an das Kind, also die Mathe-Aufgaben. Sonst misst der Lernstand je Gruppe etwas anderes. Technisch: Ein Satz mit `?` oder `{name}`, ein Satz mit Anrede und jede `bitte` aus den Skripten des Picknicks hat keine Fassung.
+- **Gleich in allen Gruppen:** jede Bitte und jede Frage an das Kind, also die Mathe-Aufgaben. Sonst misst der Lernstand je Gruppe etwas anderes. Technisch: Ein Satz mit `?`, `{du}` (Bitte an das Kind) oder `{name}`, ein Satz mit Anrede und jede `bitte` aus den Skripten des Picknicks hat keine Fassung.
 - **Anders:** das Gespräch drumherum. Ankommen, Erzählen, Erklären, Rückmeldung, Humor, Abschied.
   - `klein`: nur was man gerade sieht, kurze Hauptsätze, das Ding beim Namen statt „es“ oder „sie“, Zahlen und Rechenwege eher weglassen als erklären.
   - `gross`: Begründungen („…, darum gehört sie hierhin“), kleine Erklärungen, Vergleiche und leiser Humor.

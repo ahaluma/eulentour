@@ -175,7 +175,7 @@ const AUFGABE = {
     const q = p + 3, weiter = () => huepfe(k, q);
     await fragePip(k, {
       satz: 'f.weiterZ', antwort: { art: 'tippen', ziele: blaetter(Math.max(0, p), Math.min(ENDE, p + 5)), richtig: q, sagt: (w) => (Number.isInteger(w) ? ['f.ichAuf', { Z: Z(w) }] : null) }, zaehlt: wertung(k, 'zaehlen', q), passt: async () => { await weiter(); await nickt(k); },
-      zeige: async () => { await k.b.zeigeTipp(`zahl:${q}`, 600); await sagt(k, 'eule', 'f.dann', { A: Z(q - 1), b: z(q) }); await weiter(); },
+      zeige: async () => { await k.b.zeigeTipp(`zahl:${q}`, 600); await sagt(k, 'eule', 'f.dann', { A: Z(q - 1), B: Z(q) }); await weiter(); },
     }, q);
   },
   // Stufe 1: Der Gast zählt, wie Pip hüpft, und verzählt sich manchmal: Er lässt eine Zahl aus.
@@ -199,9 +199,9 @@ const AUFGABE = {
     await sagt(k, 'eule', 'f.vorne');
     await alleSchauen(k, `blatt:${p}`);
     await fragePip(k, {
-      satz: 'f.groesser', mit: { zahl: z(p) }, antwort: { art: 'tippen', ziele: blaetter(Math.max(0, p - 3), oben).filter((x) => x.wert !== p), richtig: (w) => w > p, sagt: (w) => (Number.isInteger(w) ? ['f.istGroesser', { A: Z(w), b: z(p) }] : null) }, zaehlt: wertung(k, 'groesser', p),
+      satz: 'f.groesser', mit: { zahl: z(p) }, antwort: { art: 'tippen', ziele: blaetter(Math.max(0, p - 3), oben).filter((x) => x.wert !== p), richtig: (w) => w > p, sagt: (w) => (Number.isInteger(w) ? ['f.istGroesser', { A: Z(w), B: Z(p) }] : null) }, zaehlt: wertung(k, 'groesser', p),
       passt: async (w) => { await nickt(k); await fliegeKommt(k, w); await huepfe(k, w); await schnapp(k); },
-      zeige: async () => { await k.b.zeigeTipp(`zahl:${p + 1}`, 600); await sagt(k, 'eule', 'f.istGroesser', { A: Z(p + 1), b: z(p) }); await fliegeKommt(k, p + 1); await huepfe(k, p + 1); await schnapp(k); },
+      zeige: async () => { await k.b.zeigeTipp(`zahl:${p + 1}`, 600); await sagt(k, 'eule', 'f.istGroesser', { A: Z(p + 1), B: Z(p) }); await fliegeKommt(k, p + 1); await huepfe(k, p + 1); await schnapp(k); },
     }, p + 1);
   },
   // Stufe 1: Hinten summen Fliegen. Wo ist eine Zahl, die kleiner ist? Pip hüpft zurück.
@@ -209,9 +209,9 @@ const AUFGABE = {
     await sagt(k, 'eule', 'f.hinten');
     await alleSchauen(k, `blatt:${p}`);
     await fragePip(k, {
-      satz: 'f.kleiner', mit: { zahl: z(p) }, antwort: { art: 'tippen', ziele: blaetter(Math.max(1, p - 3), Math.min(ENDE - 1, p + 2)).filter((x) => x.wert !== p), richtig: (w) => w < p, sagt: (w) => (Number.isInteger(w) ? ['f.istKleiner', { A: Z(w), b: z(p) }] : null) }, zaehlt: wertung(k, 'kleiner', p),
+      satz: 'f.kleiner', mit: { zahl: z(p) }, antwort: { art: 'tippen', ziele: blaetter(Math.max(1, p - 3), Math.min(ENDE - 1, p + 2)).filter((x) => x.wert !== p), richtig: (w) => w < p, sagt: (w) => (Number.isInteger(w) ? ['f.istKleiner', { A: Z(w), B: Z(p) }] : null) }, zaehlt: wertung(k, 'kleiner', p),
       passt: async (w) => { await nickt(k); await fliegeKommt(k, w); await huepfe(k, w); await schnapp(k); },
-      zeige: async () => { await k.b.zeigeTipp(`zahl:${p - 1}`, 600); await sagt(k, 'eule', 'f.istKleiner', { A: Z(p - 1), b: z(p) }); await fliegeKommt(k, p - 1); await huepfe(k, p - 1); await schnapp(k); },
+      zeige: async () => { await k.b.zeigeTipp(`zahl:${p - 1}`, 600); await sagt(k, 'eule', 'f.istKleiner', { A: Z(p - 1), B: Z(p) }); await fliegeKommt(k, p - 1); await huepfe(k, p - 1); await schnapp(k); },
     }, p - 1);
   },
   // Stufe 1: Der Wind weht ein Blatt auf eine Seerose vor Pip. Welche Zahl ist darunter?

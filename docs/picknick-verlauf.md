@@ -98,12 +98,12 @@ Man sieht nur eine Wiese, einen Baum und am Rand den Mülleimer. Von links komme
 | A | G | „Hier ist eine schöne Stelle.“ |
 |  | S | „Lass uns hier sitzen.“ |
 |  | E | „Ja, hier bleiben wir.“ |
-| B | S | „Schaut, hier ist es schön.“ |
+| B | S | „Hier ist es schön.“ |
 |  | E | „Hier ist Platz für uns alle.“ |
 |  | G | „Dann bleiben wir hier.“ |
 | C | E | „Hier scheint die Sonne.“ |
 |  | G | „Hier will ich sitzen.“ |
-|  | S | „Ich auch.“ |
+|  | S | „Ich setze mich daneben.“ |
 | D | S | „Ich habe Hunger.“ |
 |  | G | „Ich auch. Hier ist eine gute Stelle.“ |
 |  | E | „Dann machen wir hier Picknick.“ |
@@ -133,7 +133,7 @@ Dann packt jeder aus: erst der Gast, dann der Spieler, dann die Eule.
 |  | S | holt Teller und Becher heraus | „Mein Becher ist auch dabei.“ |
 | B | S | holt Teller und Becher heraus | „Hier ist mein Teller.“ |
 |  | G | holt Teller und Becher heraus | „Meiner ist auch da.“ |
-| C | E | stellt ihren Teller hin | „Packt eure Sachen aus.“ |
+| C | E | stellt ihren Teller hin | „Jetzt packen wir aus.“ |
 |  | S | holt Teller und Becher heraus | „Ich bin schon fertig.“ |
 
 **Handgriff des Spielers:** Das Kind tippt auf seinen Rucksack, und Teller und Becher kommen heraus.
@@ -143,8 +143,8 @@ Zum Schluss schenkt die Eule ein, einem nach dem anderen.
 | Fassung | Wer | Sagt |
 | --- | --- | --- |
 | A | E | „Wer hat Durst?“ |
-|  | G | „Ich habe Durst.“ |
-|  | S | „Ich auch, bitte.“ |
+|  | S | „Ich habe Durst.“ |
+|  | G | „Ich auch, bitte.“ |
 | B | E | „Ich habe Apfelsaft dabei.“ |
 |  | S | „Den mag ich gern.“ |
 | C | G | „Ist der Saft für uns?“ |
@@ -158,7 +158,7 @@ Die Eule holt das leere Tablett aus dem Korb und legt es in die Mitte der Decke.
 | --- | --- | --- |
 | A | E | „Ich habe heute Kekse dabei.“ |
 |  | S | „Schön, ich liebe Kekse.“ |
-| B | E | „Schaut, was ich mitgebracht habe.“ |
+| B | E | „Ich habe etwas mitgebracht.“ |
 |  | G | „Weintrauben! Die mag ich am liebsten.“ |
 |  | S | „Ich auch.“ |
 | C | G | „Was ist in der Dose?“ |
@@ -170,7 +170,7 @@ Die Eule holt das leere Tablett aus dem Korb und legt es in die Mitte der Decke.
 
 ### Teil 4: Die erste Frage
 
-Die erste Mathefrage kommt, bevor verteilt wird. Sie zeigt, wie weit der Spieler schon zählt. Sie geht immer mit Namen an den Spieler.
+Die erste Mathefrage kommt, bevor verteilt wird. Sie zeigt, wie weit der Spieler schon zählt. Sie geht an den Spieler. „[Spielername],“ steht in den Tabellen dort, wo die Eule den Namen sagen kann: Sie sagt ihn nur, um Aufmerksamkeit zu holen, etwa bei der ersten Frage, wenn ein Gast dabei ist. Sonst sagt sie „du“ (N163).
 
 | Fassung | Wer | Sagt |
 | --- | --- | --- |
@@ -193,14 +193,14 @@ Nach den beiden unteren Zeilen merkt sich das Spiel für diesen Besuch: **nur kl
 
 | Fassung | Wer | Sagt |
 | --- | --- | --- |
-| A | G | „Ich liebe Kekse.“ |
-|  | E | „[Spielername], verteilen musst du.“ |
+| A | G | „Mir läuft schon das Wasser im Mund zusammen.“ |
+|  | E | „[Spielername], verteilst du sie?“ |
 |  | S | „Das mache ich gerne.“ |
 | B | G | „Wer verteilt heute?“ |
 |  | E | „[Spielername], teilst du heute aus?“ |
 |  | S | „Ja, gerne.“ |
 | C | E | „Ich habe sie mitgebracht.“ |
-|  | G | „[Spielername], dann verteilst du.“ |
+|  | G | „[Spielername], und du verteilst sie.“ |
 |  | S | „Gut, ich fange an.“ |
 
 Das Kind zieht Stücke einzeln vom Tablett auf die Teller, in beliebiger Reihenfolge und beliebig viele. Das ist frei, es gibt keine falsche Verteilung.
@@ -264,7 +264,7 @@ Einer hat deutlich mehr als ein anderer. Liegt noch etwas auf dem Tablett, kommt
 
 | Fassung | Wer | Sagt | Was das Kind tut |
 | --- | --- | --- | --- |
-| A | G | „Du hast viel mehr. [Spielername], gibst du mir noch einen?“ | zieht ein Stück vom Tablett oder vom eigenen Teller zum Gast |
+| A | G | „Du hast mehr als ich. [Spielername], gibst du mir noch einen?“ | zieht ein Stück vom Tablett oder vom eigenen Teller zum Gast |
 | B | E | „Hase hat nur zwei. [Spielername], gibst du Hase noch zwei?“ | zieht zwei Stück |
 | C | G | „Ich habe mehr als du. Ich gebe dir einen von meinem Teller.“ | nichts, der Gast legt ihn hinüber |
 | D | E | „Auf dem Tablett liegen noch drei. [Spielername], wer bekommt sie?“ | verteilt frei |
@@ -285,7 +285,7 @@ Die Eule oder der Gast schiebt die eigenen Stücke auf dem Teller auseinander, s
 | --- | --- | --- |
 | A | E | „Mein Teller sieht jetzt voll aus. Habe ich jetzt mehr?“ (an die Gruppe) |
 |  | G | „Nein, du hast immer noch fünf.“ |
-| B | E | „Schaut, jetzt liegen sie weit auseinander. [Spielername], habe ich jetzt mehr?“ |
+| B | E | „Jetzt liegen meine weit auseinander. [Spielername], habe ich jetzt mehr?“ |
 | C | G | „Ich habe meine anders hingelegt. Jetzt habe ich mehr.“ |
 |  | E | „[Spielername], stimmt das?“ |
 | D | G | schiebt alle eng zusammen: „Jetzt sind es ganz wenige.“ |
@@ -331,7 +331,7 @@ Am Ende steht immer eine Einigung, auch wenn nicht jeder gleich viele hat.
 | D | Rest auf dem Tablett | E | „Den Rest nehmen wir mit.“ |
 |  |  | S | „Den essen wir später.“ |
 
-Dann sagt einer „Guten Appetit.“, „Lasst es euch schmecken.“ oder „Jetzt wird gegessen.“ Alle essen nacheinander: erst der Gast, dann der Spieler, dann die Eule. Die Stücke verschwinden einzeln vom Teller. Das Kind tippt auf seinen Teller, damit seine Figur isst. Danach wischt sich jeder mit dem Papiertuch ab und legt es zerknüllt auf die Decke. Die Eule packt den Rest vom Tablett in die Dose.
+Dann sagt einer „Guten Appetit.“, „Jetzt lassen wir es uns schmecken.“ oder „Jetzt wird gegessen.“ Alle essen nacheinander: erst der Gast, dann der Spieler, dann die Eule. Die Stücke verschwinden einzeln vom Teller. Das Kind tippt auf seinen Teller, damit seine Figur isst. Danach wischt sich jeder mit dem Papiertuch ab und legt es zerknüllt auf die Decke. Die Eule packt den Rest vom Tablett in die Dose.
 
 Nach dem Essen ein Satz, der wechselt: „Das war lecker.“ (S), „Ich bin satt.“ (G), „Die waren süß.“ (S), „Schön war das.“ (E).
 
@@ -357,9 +357,9 @@ Dann die Papiertücher. Zwei oder drei liegen noch auf der Decke.
 
 | Fassung | Wer | Sagt | Was folgt |
 | --- | --- | --- | --- |
-| A | E | „Wer bringt die Tücher weg?“ | Das Kind zieht sie zum Mülleimer. Sonst G: „Ich bringe sie zum Mülleimer.“ |
-| B | G | „Da liegen noch Tücher.“ | S: „Die kommen in den Mülleimer.“ Das Kind zieht sie, sonst trägt die Figur sie hin |
-| C | S | „Ich bringe die Tücher weg.“ | Die Figur trägt sie hin. E: „Danke.“ |
+| A | E | „Wer bringt die Papiertücher weg?“ | Das Kind zieht sie zum Mülleimer. Sonst G: „Ich bringe sie zum Mülleimer.“ |
+| B | G | „Da liegen noch Papiertücher.“ | S: „Die kommen in den Mülleimer.“ Das Kind zieht sie, sonst trägt die Figur sie hin |
+| C | S | „Ich bringe die Papiertücher weg.“ | Die Figur trägt sie hin. E: „Danke.“ |
 
 Zuletzt rollt die Decke zusammen, wer sie mitgebracht hat: „Ich nehme die Decke wieder mit.“ oder „Die Decke rolle ich ein.“ Alle stehen dazu nacheinander auf.
 
@@ -374,7 +374,7 @@ Die Wiese sieht aus wie am Anfang. Alle setzen den Rucksack auf.
 | B | E | „Das war ein schönes Picknick.“ |
 |  | S | „Lass uns weitergehen.“ |
 | C | S | „Wohin gehen wir jetzt?“ |
-|  | E | „Kommt, wir schauen am Wegweiser.“ |
+|  | E | „Wir schauen am Wegweiser nach.“ |
 | D | G | „Ich muss jetzt nach Hause. Tschüss.“ |
 |  | S | „Bis bald, Hase.“ |
 |  | E | „Tschüss, Hase. Wir gehen auch weiter.“ |
@@ -396,20 +396,20 @@ So könnte ein Besuch von Anfang bis Ende klingen. Der Gast ist der Hase, es gib
 | 7 | Hase | holt Teller und Becher heraus | „Ich hole meinen Teller.“ |
 | 8 | Mia | holt Teller und Becher heraus (Kind tippt) | „Mein Becher ist auch dabei.“ |
 | 9 | Eule | schenkt ein | „Wer hat Durst?“ |
-| 10 | Hase | hält den Becher hin | „Ich habe Durst.“ |
-| 11 | Mia | hält den Becher hin | „Ich auch, bitte.“ |
+| 10 | Mia | hält den Becher hin | „Ich habe Durst.“ |
+| 11 | Hase | hält den Becher hin | „Ich auch, bitte.“ |
 | 12 | Eule | legt das Tablett hin, legt vierzehn Kekse darauf | „Ich habe heute Kekse dabei.“ |
 | 13 | Mia |  | „Schön, ich liebe Kekse.“ |
 | **14** | Eule | schaut Mia an | **„Mia, wie viele Kekse sind das?“** Das Kind wählt die Karte 14. Mia: „Vierzehn.“ |
 | 15 | Eule | nickt | „Das reicht für uns alle.“ |
-| 16 | Hase |  | „Ich liebe Kekse.“ |
-| 17 | Eule |  | „Mia, verteilen musst du.“ |
+| 16 | Hase |  | „Mir läuft schon das Wasser im Mund zusammen.“ |
+| 17 | Eule |  | „Verteilst du sie?“ (ohne Namen: Mia war eben schon dran) |
 | 18 | Mia |  | „Das mache ich gerne.“ |
 | 19 | Kind | verteilt: Mia sechs, Hase drei, Eule drei, zwei bleiben auf dem Tablett | Hase beim ersten Keks: „Danke.“ |
 | 20 | Hase | schaut auf Mias Teller, dann auf seinen | „Du hast aber viele.“ |
-| **21** | Eule |  | **„Mia, wer hat mehr, du oder Hase?“** Das Kind tippt auf Mias Teller. Mia: „Ich habe mehr.“ |
+| **21** | Eule |  | **„Wer hat mehr, du oder Hase?“** Das Kind tippt auf Mias Teller. Mia: „Ich habe mehr.“ |
 | 22 | Hase | schiebt seinen Teller neben Mias | „Du hast sechs, ich habe drei.“ |
-| 23 | Hase |  | „Du hast viel mehr. Mia, gibst du mir noch einen?“ |
+| 23 | Hase |  | „Du hast mehr als ich. Gibst du mir noch einen?“ |
 | 24 | Kind | zieht einen Keks vom Tablett zum Hasen | Hase: „Danke. Jetzt habe ich vier.“ |
 | 25 | Eule | schiebt ihre drei Kekse weit auseinander | „Mein Teller sieht jetzt voll aus. Habe ich jetzt mehr?“ |
 | 26 | Hase | wartet, schaut auf den Teller der Eule | „Ja, jetzt hast du mehr.“ |
@@ -419,12 +419,12 @@ So könnte ein Besuch von Anfang bis Ende klingen. Der Gast ist der Hase, es gib
 | 30 | Eule |  | „Den nehme ich. Dann habe ich auch vier.“ |
 | 31 | Hase |  | „Ich bin mit vier zufrieden. Gestern hatte ich mehr.“ (der zweite Satz nur, wenn es stimmt) |
 | 32 | Mia |  | „Dann essen wir jetzt.“ |
-| 33 | alle | essen nacheinander | Eule: „Lasst es euch schmecken.“ |
+| 33 | alle | essen nacheinander | Eule: „Jetzt lassen wir es uns schmecken.“ |
 | 34 | Mia | wischt sich ab | „Das war lecker.“ |
 | 35 | Eule | packt Tablett und Dose ein | „Jetzt räumen wir auf.“ |
 | 36 | Hase | packt ein | „Meine Sachen sind drin.“ |
 | 37 | Mia | packt ein (Kind tippt) | „Meine auch.“ |
-| 38 | Eule | zeigt auf die Tücher | „Wer bringt die Tücher weg?“ |
+| 38 | Eule | zeigt auf die Tücher | „Wer bringt die Papiertücher weg?“ |
 | 39 | Kind | zieht die Tücher zum Mülleimer | Eule: „Danke.“ |
 | 40 | Hase | rollt die Decke ein | „Ich nehme die Decke wieder mit.“ |
 | 41 | Hase | setzt den Rucksack auf | „Lass uns weitergehen.“ |

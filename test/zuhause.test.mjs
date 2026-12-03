@@ -22,13 +22,13 @@ import { MASS, BUECHER, GLAS } from '../js/quer/hausdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
 import { ALLGEMEIN } from '../js/skript/saetze.js';
 import { grussVon, merkeGruesse } from '../js/skript/gruss.js';
-import { attrappeQuer } from './hilfen.mjs';
+import { attrappeQuer, lies } from './hilfen.mjs';
 // Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
 const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
 const S = L.SPIELER;
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-const text = (b) => b.gesprochen.map((g) => g.text);
+const text = (b) => b.gesprochen.map((g) => lies(g));
 const ZAHLWORT = /\b(eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\b/iu;
 
 const zufaellig = (saat) => { const z = zufallMit(saat + 99); return (m, a) => {
@@ -415,7 +415,7 @@ test('H2 läuft mit jeder Frage durch; am Ende ist der Boden frei, die Bücher s
     assert.deepEqual(da(b, 'buch').sort((x, y) => x.hoch - y.hoch).map((d) => d.ort), [0, 1, 2, 3, 4].map((i) => `regal:${i}`), hier);
     assert.equal(da(b, 'spielball')[0].ort, 'ball:unter', hier);
     assert.equal(da(b, 'teddy')[0].ort, 'teddy:zwischen', hier);
-    assert.ok(txt.includes('Jetzt ist der Boden frei.') && txt.includes('Vom kleinsten zum größten.'), hier);
+    assert.ok(txt.includes('Jetzt ist der Boden frei.') && txt.includes('Jetzt stehen die Bücher vom kleinsten zum größten.'), hier);
     assert.ok(t.gefragt <= FRAGEN_MAX + 2, `${hier}: ${t.gefragt}`);
     // Gleiches Bild finden: ohne Gast immer; danach sind alle Karten wieder in der Dose.
     if (!gast) assert.ok(t.karten && txt.includes('Ein Bild ist auf beiden Karten.'), hier);
@@ -536,9 +536,9 @@ test('H2: Wer richtig einräumt, braucht keine Hilfe; was falsch liegt, legt der
     return null;
   };
   let x = await besuch('H2', { saat: 2, kind: 'alle', antwort: recht, lage: { kistenWie: 'selbst', boxWie: 'einwerfen', buchWie: 'ordnen', lageWie: 'ball', suchen: 'suchen', zuerstFrage: false, folgt: true } });
-  for (const s of ['Mia, räumst du die Spielsachen ein?', 'Mia, steckst du jeden Klotz in sein Loch?', 'Mia, stellst du sie vom kleinsten zum größten?', 'Mia, legst du den Ball unter das Bett?', 'Das ist unter dem Bett.', 'Mia, weißt du, wo unser Gast ist? Zeig es mir.', 'Du hast mich gefunden.']) assert.ok(x.txt.includes(s), s);
+  for (const s of ['Mia, räumst du die Spielsachen ein?', 'Mia, steckst du jeden Klotz in sein Loch?', 'Mia, stellst du sie vom kleinsten zum größten?', 'Mia, legst du den Ball unter das Bett?', 'Jetzt liegt der Ball unter dem Bett.', 'Mia, weißt du, wo unser Gast ist? Zeig es mir.', 'Du hast mich gefunden.']) assert.ok(x.txt.includes(s), s);
   for (const s of ['Den Rest räumen wir zusammen ein.', 'Hier passt er nicht hinein.', 'Dieses ist kleiner. Es kommt weiter nach links.', 'Hier bin ich.']) assert.ok(!x.txt.includes(s), s);
-  assert.ok(!x.txt.some((s) => /gehört hierhin/.test(s)));
+  assert.ok(!x.txt.some((s) => /gehört hierhin|kommt hier (hin|r)ein/.test(s)));
   assert.equal(x.b.rufe('packe').filter((a) => a[0].art === 'spielzeug').length, 9);
   // Der gedrehte Klotz dreht sich, bevor er hineinfällt.
   assert.equal(x.b.rufe('wandle').filter((a) => a[1] === 'klotz').length, 2);
@@ -548,9 +548,9 @@ test('H2: Wer richtig einräumt, braucht keine Hilfe; was falsch liegt, legt der
   const erste = (m, a) => (m === 'ziehe' ? { ding: a[0][0], ziel: a[1][0], ort: null } : null);
   x = await besuch('H2', { saat: 3, kind: ['kisten'], frage: { kisten: 'M1·Ma' }, antwort: erste, lage: { boxWie: 'ohne', buchWie: 'ordnen', lageWie: 'teddy', suchen: 'ohne', zuerstFrage: false, folgt: true } });
   assert.equal(x.t.kistenWie, 'selbst');
-  assert.equal(x.txt.filter((s) => /gehört hierhin\.$/.test(s)).length, 6);
+  assert.equal(x.txt.filter((s) => /gehört hierhin\.$|kommt hier (hin|r)ein\.$/.test(s)).length, 6);
   // Die Bücher stehen falsch: Die Eule vergleicht und stellt um. Der Teddy saß falsch: Er kommt zwischen die Kissen.
-  assert.ok(x.txt.includes('Dieses ist kleiner. Es kommt weiter nach links.') && x.txt.includes('Das ist zwischen den Kissen.'));
+  assert.ok(x.txt.includes('Dieses ist kleiner. Es kommt weiter nach links.') && x.txt.includes('Jetzt sitzt der Teddy zwischen den Kissen.'));
   // Die Eule rät das Versteck: Der Spieler prüft mit dem Daumen.
   x = await besuch('H2', { saat: 4, antwort: (m) => (m === 'daumen' ? true : null), lage: { suchen: 'raet', zuerstFrage: false, folgt: true } });
   assert.ok(x.txt.some((s) => /^Ich glaube, unser Gast ist /.test(s)) && x.txt.includes('Mia, stimmt das?'));
@@ -596,7 +596,7 @@ test('Ein Tag mit Zuhause: Wer das Haus wählt, geht hin; erst aufräumen oder b
     const kind = (m, a) => {
       if (m === 'tippe') { const w = a[0].includes('schild:zuhause') ? 'schild:zuhause' : a[0][Math.floor(z() * a[0].length)]; return w && typeof w === 'object' && 'wert' in w ? w.wert : w; }
       if (m === 'karten') return a[0][Math.floor(z() * a[0].length)];
-      if (m === 'daumen') { const s = b.gesprochen.at(-1).text; return s === 'Mia, gehen wir noch einmal raus?' ? !bleibt : s === 'Mia, spielst du mit mir im Baumhaus?' ? false : z() < 0.5; }
+      if (m === 'daumen') { const s = lies(b.gesprochen.at(-1)); return s === 'Mia, gehen wir noch einmal raus?' ? !bleibt : s === 'Mia, spielst du mit mir im Baumhaus?' ? false : z() < 0.5; }
       if (m === 'ziehe') return { ding: a[0].at(-1), ziel: a[1][Math.floor(z() * a[1].length)], ort: null };
       return true;
     };
@@ -623,7 +623,7 @@ test('Ein Tag mit Zuhause: Wer das Haus wählt, geht hin; erst aufräumen oder b
       paare.add(daheim.join('>'));
       assert.ok(['H2>H3', 'H2>H1', 'H3>H1'].includes(daheim.join('>')), hier);
       if (daheim[0] === 'H3') assert.ok(txt.includes('Er ist noch heiß. Wir decken solange den Tisch.'), hier);
-      if (daheim[0] === 'H2') assert.ok(txt.includes('Jetzt habe ich Hunger.') || txt.includes('Kommt, wir gehen in die Küche.'), hier);
+      if (daheim[0] === 'H2') assert.ok(txt.includes('Jetzt habe ich Hunger.') || txt.some((s) => /^Kommt?, wir gehen in die Küche\.$/.test(s)), hier);
     }
     assert.equal(txt.filter((s) => s === 'Mia, gehen wir noch einmal raus?').length >= 1, true, hier);
     if (bleibt) {

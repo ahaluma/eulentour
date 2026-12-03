@@ -6,7 +6,7 @@ import { nachAlter } from '../js/einstufung.js';
 import { spieleVorhaben } from '../js/skript/ablauf.js';
 import { TEICH, SPIELPLATZ, ZUHAUSE } from '../js/quer/tageslauf.js';
 import picknick, { SKRIPT as PK_SKRIPT } from '../js/stationen/picknick/verlauf.js';
-import { attrappeQuer } from './hilfen.mjs';
+import { attrappeQuer, lies } from './hilfen.mjs';
 
 const VERLAEUFE = { ...TEICH, ...SPIELPLATZ, ...ZUHAUSE, PK: { rahmen: picknick, skript: PK_SKRIPT } };
 export const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -38,6 +38,6 @@ export async function besuch(id, kind, { saat = 1, gast = 'hase', antwort = zufa
     inhalt, stand, tag, vorhaben, rollen: { raum: 10, schritte }, lauf: { gaeste: tag.gaeste }, buehne: b, skript, streng: true,
     rahmen: { ...rahmen, anfang: (l, be) => { lage = l; Object.assign(l, fest); rahmen.anfang(l, be); } }, jetzt: () => 1000, zufall: zufallMit(saat),
   });
-  return { r, b, lage, t: lage.t, txt: b.gesprochen.map((g) => g.text) };
+  return { r, b, lage, t: lage.t, txt: b.gesprochen.map((g) => lies(g)) };
 }
 

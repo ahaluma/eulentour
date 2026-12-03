@@ -2,7 +2,7 @@
 // der Gang, die müde Eule und der Heimweg. Die Regeln des Tages stehen in js/tag.js; diese Klasse gibt ihnen
 // das Bild und hat dafür dieselben Methoden wie js/wegweiser.js im alten Spiel.
 import { SPIELER } from '../../lernstand.js';
-import { satz, ALLGEMEIN } from '../../skript/saetze.js';
+import { satz, ALLGEMEIN, anDich } from '../../skript/saetze.js';
 import RAETSEL from '../../skript/raetsel-saetze.js';
 import { grussVon } from '../../skript/gruss.js';
 import saetze from './saetze.js';
@@ -19,9 +19,15 @@ export class Wegweiser {
     Object.assign(this, { b: buehne, stand, tag, zufall, frueh, inhalt, jetzt, grau: [], steht: false, daheim: false, kr: neueLage() });
     this.r = {
       b: buehne,
+      // Wie im Besuch (js/skript/ablauf.js, N163): Eine Bitte an den Spieler trägt {du}. Den Namen sagt die
+      // Eule nur, wenn sie zum zweiten Mal bittet, oder beim ersten Mal, wenn ein Gast dabeisteht.
       sagt: (wer, schluessel, mit = {}, bild = '') => {
-        const text = satz(schluessel, stand, zufall, { ...ALLGEMEIN, ...RAETSEL, ...saetze }, { name: stand.profil.name, ...werte(this.kr), ...mit });
-        return wer === 'eule' ? buehne.sag(text) : buehne.gastSagt(wer, text, bild);
+        const alle = { ...ALLGEMEIN, ...RAETSEL, ...saetze }, anSpieler = anDich(alle[schluessel]);
+        const name = anSpieler && (schluessel === 'wahl.nochmal' || (Boolean(this.kr.gast) && !this.angesprochen)) ? stand.profil.name : null;
+        if (anSpieler) this.angesprochen = true;
+        const text = satz(schluessel, stand, zufall, alle, { name: stand.profil.name, mehrere: Boolean(this.kr.gast), ...werte(this.kr), ...mit, ...(name ? { du: name } : {}) });
+        const marke = anSpieler ? { anSpieler } : undefined;
+        return wer === 'eule' ? buehne.sag(text, marke) : buehne.gastSagt(wer, text, bild, marke);
       },
     };
   }

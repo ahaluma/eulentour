@@ -100,7 +100,7 @@ Gehört dieser Schritt heute nicht dem Spieler, fragt die Eule den Gast, und der
 
 Der Spieler zieht ein Stück vom Brett zu einer Ente. Die Ente schnappt es, frisst und schwimmt ein Stück zurück in die zweite Reihe. So sieht man vorn, wer noch nichts hatte. Zieht der Spieler ein Stück zu einer Ente, die schon gefressen hat, frisst sie es auch. Es gibt kein falsches Füttern.
 
-Tut der Spieler 15 Sekunden nichts, hilft die Eule: „Ich helfe dir.“ Sie wirft je ein Stück zu den Enten, die noch vorn warten.
+Tut der Spieler 15 Sekunden nichts, hilft die Eule: „Ich helfe dir beim Füttern.“ Sie wirft je ein Stück zu den Enten, die noch vorn warten.
 
 Danach gibt es drei Ausgänge:
 
@@ -172,7 +172,7 @@ Die Enten schwimmen hinaus. Aus dem Schilf kommt eine Entenmutter mit drei bis f
 
 | Wer | Satz |
 | --- | --- |
-| S | „Schaut, Küken.“ |
+| S | „Schaut, da sind Küken.“ |
 | G | „Sie schwimmen alle hintereinander.“ |
 | E | „[Spielername], welches Küken ist das dritte?“ |
 
@@ -199,7 +199,7 @@ Viele Enten landen nacheinander, bis elf bis zwanzig auf dem Teich sind. Sie ord
 | A | E | „Das Brot ist alle.“ (faltet die Tüte) |
 | | G | „Die Enten sind satt.“ |
 | | S | „Tschüss, Enten.“ |
-| B | S | „Jetzt schwimmen sie wieder hinaus.“ |
+| B | S | „Jetzt schwimmen die Enten wieder hinaus.“ |
 | | E | „Sie haben genug. Die Tüte ist leer.“ |
 | | G | „Bis zum nächsten Mal, Enten.“ |
 
@@ -209,7 +209,7 @@ Die Enten schwimmen nacheinander nach hinten. Das Brotbrett kommt in den Korb. D
 
 | Fassung | Wer | Satz |
 | --- | --- | --- |
-| A | E | „Kommt, wir gehen weiter.“ |
+| A | E | „Zeit zum Weitergehen.“ |
 | B | G | „Das war schön. Wohin gehen wir jetzt?“ E „Zurück zum Wegweiser.“ |
 | C | S | „Ich komme bald wieder her.“ E „Dann gehen wir jetzt weiter.“ |
 
@@ -236,7 +236,7 @@ Alle kommen am Ufer an. Der Weg endet am Graben. Drüben blühen Blumen, und der
 | | E | „Der Graben ist zu breit zum Springen.“ |
 | | E | „Dort liegen Bretter. Eines legen wir hinüber.“ |
 | B | G | „Hier geht der Weg nicht weiter.“ |
-| | E | „Ich kann fliegen. Ihr braucht eine Brücke.“ |
+| | E | „Ich kann fliegen. Zu Fuß braucht man eine Brücke.“ |
 | | S | „Dort liegen Bretter.“ |
 
 ### Teil 2: Die Bretter ordnen
@@ -245,7 +245,7 @@ Der Gast und die Eule tragen die Bretter einzeln vom Stapel auf die Wiese. Sie l
 
 | Wer | Satz |
 | --- | --- |
-| E | „So sehen wir nicht, welches das längste ist.“ |
+| E | „Durcheinander sieht man nicht, welches das längste ist.“ |
 | E | „[Spielername], legst du sie der Länge nach hin?“ |
 
 - **Antwort:** Der Spieler zieht die Bretter auf drei Plätze untereinander, alle beginnen an derselben Linie.

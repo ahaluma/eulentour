@@ -27,7 +27,8 @@ export const auspacken = teil('auspacken', [
   }),
   alle(packeAus, { wer: nochNicht }),
   ...fassungen('saft', {
-    A: [{ wer: 'E' }, { wer: 'G' }, { wer: 'S' }],
+    // Erst der Spieler, dann der Gast: Ohne Gast bleibt kein „Ich auch“ ohne Vorgänger stehen.
+    A: [{ wer: 'E' }, { wer: 'S' }, { wer: 'G' }],
     B: [{ wer: 'E' }, { wer: 'S' }],
     C: [{ wer: 'G', ohne: 'S' }, { wer: 'E' }],
   }),

@@ -10,7 +10,7 @@ import { pruefeSkript } from '../js/skript/pruefer.js';
 import { pruefeSatz } from '../js/skript/saetze.js';
 import { skript, rahmenVon } from '../js/stationen/index.js';
 import { anzahl, haufen } from '../js/stationen/picknick/kekse.js';
-import { attrappeQuer } from './hilfen.mjs';
+import { attrappeQuer, lies } from './hilfen.mjs';
 
 export const KEKS_VORHABEN = ['P2a', 'P2b', 'P2c', 'P2d'].filter((id) => { try { skript(id); return true; } catch { return false; } });
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -150,7 +150,7 @@ test('P2a.hunger: Gibt der Spieler zu wenige, fragt die Eule „Wie viele fehlen
     const x = await besuch('P2a', { rollen: [kind('P2a.hunger', 'Z5·Ma', 5)], strategie: 'zweiter', raum: 5, saat, stand: structuredClone(stand) });
     const noch = x.r.ergebnisse.find((e) => e.schritt === 'P2a.noch');
     if (noch) folgen += 1;
-    if (noch) assert.ok(x.b.gesprochen.some((g) => /fehlen noch\?$/.test(g.text) && g.text.startsWith('Mia,')));
+    if (noch) assert.ok(x.b.gesprochen.some((g) => /fehlen noch\?$/.test(g.text) && g.bitte));
   }
   assert.ok(folgen > 0);
 });
@@ -160,14 +160,14 @@ test('P2a: Beim ersten Besuch läuft die Einstufung als Bitten der Eule, gewerte
   const a = await besuch('P2a', { strategie: 'passend', stand: L.leererStand('Mia', { alter: 5 }), raum: 5 });
   assert.equal(a.stand.profil.eingestuft, true);
   assert.deepEqual(a.r.ergebnisse, []);
-  const bitten = a.b.gesprochen.map((g) => g.text).filter((t) => /^Mia, .*(gibst du|möchte)/i.test(t));
+  const bitten = a.b.gesprochen.map((g) => lies(g)).filter((t) => /^Mia, .*(gibst du|möchte)/i.test(t));
   assert.equal(bitten.length, 3, bitten.join(' | '));
   assert.ok(/drei Kekse/.test(bitten[0]) && /fünf Kekse/.test(bitten[1]) && /acht Kekse/.test(bitten[2]), bitten.join(' | '));
   assert.ok(L.istAngenommen?.(a.stand, L.schluessel('Z5', 10)) ?? true);
   // Schon die erste Bitte gelingt nicht: Es bleibt bei einer, die Einstufung ist trotzdem abgeschlossen.
   const c = await besuch('P2a', { strategie: 'unpassend', stand: L.leererStand('Mia', { alter: 4 }), raum: 3 });
   assert.equal(c.stand.profil.eingestuft, true);
-  assert.equal(c.b.gesprochen.filter((g) => /^Mia, .*(gibst du|möchte)/i.test(g.text)).length >= 1, true);
+  assert.equal(c.b.gesprochen.filter((g) => /^Mia, .*(gibst du|möchte)/i.test(lies(g))).length >= 1, true);
   // Wer nur zuschaut, ist danach noch nicht eingestuft.
   const d = await besuch('P2a', { strategie: 'still', stand: L.leererStand('Mia', { alter: 4 }), raum: 3 });
   assert.equal(d.stand.profil.eingestuft, false);

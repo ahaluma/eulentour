@@ -145,7 +145,7 @@ async function hoere(k, z, f, bitte, { ohne } = {}) {
       if (anders > ANDERS_MAX) return { art: 'd' };
       await z.e(b, lage, f, wahl);
       if (!wiederholt || wahl.figur === 'eule') {
-        await b.sag(bitte, { ...f.mit, an: 'spieler' });
+        await b.sag(bitte, { ...f.mit, an: 'spieler', mitNamen: true });
         start = k.jetzt();
         nochmal += 1;
       }
@@ -213,8 +213,8 @@ async function alsSpieler(k, z, rolle, gast) {
     const nach = await stelleFolgefrage(k, folge);
     return fertig('b', { wahl, r: 0, folge: nach });
   }
-  // Sonst dieselbe Stelle noch einmal, in anderen Worten und mit der Folge vor Augen. Auch hier mit dem
-  // Namen: Wer antworten soll, wird immer beim Namen genannt.
+  // Sonst dieselbe Stelle noch einmal, in anderen Worten und mit der Folge vor Augen. Der Spieler hat eben
+  // geantwortet und schaut her: Die Eule sagt „du“, ohne Namen (N163).
   await b.raeumeAntworten();
   await b.sag(bitte, { ...f.mit, an: 'spieler' });
   const zweite = await hoere(k, z, f, bitte, { ohne: f.antwortart === 'karten' ? wahl : undefined });
@@ -249,7 +249,7 @@ export function folgefrage(k, rolle) {
   return null;
 }
 
-// Die Folgefrage als eigene Stelle: einmal gefragt, mit dem Namen, ohne weitere Nachfrage.
+// Die Folgefrage als eigene Stelle: einmal gefragt, ohne weitere Nachfrage.
 async function stelleFolgefrage(k, folge) {
   const { b, lage } = k;
   const z = k.skript.folgen[folge.id];

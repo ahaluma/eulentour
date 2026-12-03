@@ -25,13 +25,13 @@ import { spielplatzstelle, ort, RUTSCHE, TEICH, SCHLANGE_MAX, WEIT_MAX, WIPPE, E
 import { feldSeite, Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzung.js';
 import { MASS } from '../js/quer/spielplatzdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
-import { attrappeQuer } from './hilfen.mjs';
+import { attrappeQuer, lies } from './hilfen.mjs';
 // Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
 const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
 const S = L.SPIELER;
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-const text = (b) => b.gesprochen.map((g) => g.text);
+const text = (b) => b.gesprochen.map((g) => lies(g));
 const ZAHLWORT = /\b(eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\b/iu;
 
 const zufaellig = (saat) => { const z = zufallMit(saat + 99); return (m, a) => {
@@ -547,7 +547,7 @@ test('S2 Unterschied: Der Spieler hat mehr Kugeln; gefragt wird, wie viele mehr;
     const m = /^Du bekommst (\p{L}+) Kugeln\.$/u.exec(txt.find((s) => s.startsWith('Du bekommst'))), a = wort.indexOf(m[1]) + 1;
     const nur = txt.find((s) => s.startsWith('Ich möchte nur')), c = nur === 'Ich möchte nur eine Kugel.' ? 1 : 2;
     assert.ok(a > c && a <= 3, hier);
-    const als = gast ? 'unser Gast' : 'ich';
+    const als = gast ? figurName(gast) : 'ich';
     if (wie === 'erkennen') assert.ok(txt.includes(`Mia, wie viele Kugeln hast du mehr als ${als}?`), hier);
     if (wie === 'vorhersagen') assert.ok(txt.includes(`Mia, wie viele Kugeln bekommst du mehr als ${als}?`), hier);
     if (wie === 'pruefen') assert.ok(txt.includes('Mia, stimmt das?'), hier);
@@ -632,7 +632,7 @@ test('S4 läuft mit jedem Paar durch: Die Wippe folgt dem Gewicht, die Messlatte
     if (wippenFrage === 'Pr') assert.ok(txt.includes('Ich bin schwerer als du.') && txt.includes('Mia, stimmt das?'));
     if (n % 4 && txt.includes('Mia, reicht der Kopf bis an den Strich?')) assert.ok(!txt.includes(grossGenug(gast) ? 'Bis zum Strich fehlt noch ein Stück.' : 'Der Kopf reicht bis an den Strich.'), hier);
     // Im Sand: Der kleine Eimer schüttet viermal, der große zweimal. Am Ende hat jeder gleich viele Kuchen.
-    if (sandFrage === 'wieOft') assert.ok(txt.includes('Zwei Mal. Die Form ist voll.') && txt.includes('Vier Mal. Die Form ist voll.'), hier);
+    if (sandFrage === 'wieOft') assert.ok(txt.includes('Zwei Eimer. Die Form ist voll.') && txt.includes('Vier Eimer. Die Form ist voll.'), hier);
     assert.equal(b.dinge.filter((d) => d.art === 'sandkuchen' && String(d.ort).startsWith('teil:')).length, t.n);
     assert.deepEqual(t.verteilt, [t.n / 2, t.n / 2]);
     for (const [art, o] of [['form', 'form'], ['schaufel', 'schaufel']]) assert.equal(b.dinge.find((d) => d.art === art).ort, o);
@@ -703,9 +703,9 @@ test('Ein Tag mit Spielplatz: über die Brücke hin, zwei bis drei Geräte nache
     assert.equal(stationen[i - 1], 'bach', `Saat ${saat}: ${stationen}`);
     assert.equal(stationen[i + n], 'bach', `Saat ${saat}: ${stationen}`);
     assert.ok(txt.includes('Da ist wieder die Brücke.'));
-    if (d.gespielt.includes('W1')) mitBruecke += 1; else { heil += 1; assert.ok(txt.includes('Die Brücke ist noch heil.') || txt.includes('Kommt, über die Brücke.')); }
+    if (d.gespielt.includes('W1')) mitBruecke += 1; else { heil += 1; assert.ok(txt.includes('Die Brücke ist noch heil.') || txt.some((s) => /^Kommt?, über die Brücke\.$/.test(s))); }
     // Nach dem ersten Gerät geht es weiter, nach dem zweiten zurück zur Brücke.
-    assert.ok(txt.some((s) => /weiter\.$/.test(s) && s !== 'Schaut, der Eiswagen fährt weiter.'), `Saat ${saat}`);
+    assert.ok(txt.some((s) => /weiter\.$/.test(s) && !/^Schaut?, der Eiswagen fährt weiter\.$/.test(s)), `Saat ${saat}`);
     assert.equal(txt.filter((s) => /(zurück zur Brücke|Zurück über die Brücke|Zurück zur Brücke|gehen wir zurück)\.$/.test(s)).length, d.besucht.filter((p) => p === 'spielplatz').length, `Saat ${saat}`);
   }
   besetze('dino');

@@ -15,13 +15,13 @@ import { teichstelle, ort, WASSER, GRABEN } from '../js/quer/kulissen/teich.js';
 import { feldSeite, Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzung.js';
 import { MASS, BRETT_LAENGE } from '../js/quer/teichdinge.js';
 import { SCHNITTSTELLE } from '../js/quer/buehne.js';
-import { attrappeQuer } from './hilfen.mjs';
+import { attrappeQuer, lies } from './hilfen.mjs';
 // Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
 const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
 const S = L.SPIELER;
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-const text = (b) => b.gesprochen.map((g) => g.text);
+const text = (b) => b.gesprochen.map((g) => lies(g));
 const ZAHL = ['', 'Eins', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn'];
 
 // Antworten. passend: Karten nach dem, was zu zählen ist; Füttern: jede Ente einmal.
@@ -153,7 +153,7 @@ test('T1: Das Füttern zeigt, ob das Brot reicht: genau, zu wenig oder eines üb
   assert.ok(!x.b.rufe('packe').some((a) => a[1] === 'muell') && x.b.rufe('packe').some((a) => a[0].art === 'tuete' && a[1] === 'korb'));
   // Ohne Berührung hilft die Eule, und jede Ente bekommt etwas.
   x = await besuch('T1', { mehr: 0 });
-  assert.ok(x.txt.includes('Ich helfe dir.') && x.t.satt.length === x.t.n);
+  assert.ok(x.txt.includes('Ich helfe dir beim Füttern.') && x.t.satt.length === x.t.n);
   // Gehört der Schritt nicht dem Spieler, fragt die Eule den Gast.
   assert.ok(x.txt.includes('Reicht das Brot für alle Enten?') && x.txt.includes('Ich glaube, das reicht.') && !x.txt.includes('Mia, reicht das Brot für alle Enten?'));
 });
@@ -279,8 +279,8 @@ test('T1 Buchten, Vorhersagen (Z1): Die Enten kreisen über den Buchten; erst na
     const x = await besuch('T1', { saat, kind: ['mehr'], raum: [5, 10][saat % 2], frage: { mehr: 'Z1·Vo' }, antwort: (m, a) => (m === 'tippe' ? a[0][saat % 2] : null) });
     assert.equal(x.r.ende, 'fertig');
     const s = x.txt, q = s.indexOf('Mia, wo werden mehr Enten schwimmen?');
-    assert.ok(q > s.indexOf('Gleich landen sie in den Buchten.') && s.indexOf('Gleich landen sie in den Buchten.') > s.indexOf('Schaut, sie fliegen auf.'), s.join(' | '));
-    assert.ok(!s.includes('Mia, wo sind mehr Enten?') && s.slice(q).some((x) => x === 'Dort sind mehr.' || x === 'Hier werden mehr schwimmen.'));
+    assert.ok(q > s.indexOf('Gleich landen sie in den Buchten.') && s.indexOf('Gleich landen sie in den Buchten.') > s.findIndex((t) => /^Schaut?, sie fliegen auf\.$/.test(t)), s.join(' | '));
+    assert.ok(!s.includes('Mia, wo sind mehr Enten?') && s.slice(q).some((x) => x === 'In dieser Bucht sind mehr.' || x === 'Hier werden mehr schwimmen.'));
     // Vor der Frage ist noch keine Ente in einer Bucht gelandet; über der einen Bucht kreisen mindestens doppelt so viele.
     const vorher = x.b.rufe('schiebe').filter((a) => String(a[1]).startsWith('flug:'));
     const l = vorher.filter((a) => a[1].startsWith('flug:links')).length, r = vorher.length - l;

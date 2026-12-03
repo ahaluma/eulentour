@@ -99,7 +99,7 @@ Je Besuch kommt höchstens eine dieser Fassungen. Niemand urteilt, und der Name 
 
 Die Enten fliegen auf und kreisen über den zwei Buchten, über der einen mindestens doppelt so viele wie über der anderen.
 
-Gast: „Schaut, sie fliegen auf.“ Eule: „Gleich landen sie in den Buchten.“ „Mia, wo werden mehr Enten schwimmen?“ Der Spieler tippt eine Bucht an. Dann landen alle. Passt es: „Dort sind mehr.“ Sonst zählt die Eule beide Buchten und zeigt, wo mehr sind.
+Gast: „Schaut, sie fliegen auf.“ Eule: „Gleich landen sie in den Buchten.“ „Mia, wo werden mehr Enten schwimmen?“ Der Spieler tippt eine Bucht an. Dann landen alle. Passt es, nickt die Eule. Die Bucht mit mehr Enten leuchtet: „In dieser Bucht sind mehr.“ Sonst zählt die Eule beide Buchten und zeigt, wo mehr sind.
 
 ## 2. Z5 Prüfen: Die Eule legt Brot hin
 
