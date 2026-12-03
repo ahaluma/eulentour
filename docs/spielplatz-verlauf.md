@@ -72,7 +72,7 @@ Die Gruppe kommt von links. An der Leiter stehen drei bis fünf Tiere hintereina
 | Stell dich an | E | (zwei Kinder kamen zugleich, eines winkt die Figur vor) „[Spielername], stellst du dich an die dritte Stelle?“ | Der Spieler zieht seine Figur an eine Lücke in der Reihe. Sonst zählt die Eule vor, und die Figur geht mit |
 | ohne Frage | S | „Ich stelle mich hinten an.“ | |
 
-Danach stehen Gast und Spieler in der Reihe. Die Eule sitzt auf dem Geländer der Rutsche und schaut zu.
+Danach stehen Gast und Spieler in der Reihe. Die Eule stellt sich mit an („Ich stelle mich auch an.“), als Letzte der Gruppe, und fragt von ihrem Platz in der Reihe aus. Beim Vorrücken fliegt sie einen Platz weiter.
 
 ### Teil 3: Warten
 
@@ -90,14 +90,14 @@ Gehört dem Spieler kein Schritt, sprechen Eule und Gast dasselbe als Gespräch,
 
 ### Teil 4: Rutschen
 
-Der Gast ist dran, klettert hinauf und rutscht. Dann ist der Spieler der Erste.
+Der Gast ist dran, klettert hinauf und rutscht. Dann ist der Spieler der Erste, nach ihm die Eule: Sie sagt „Jetzt bin ich dran.“, fliegt auf den Turm und rutscht hinunter.
 
 | Wer | Satz |
 | --- | --- |
 | E | „Jetzt bist du der Erste.“ |
 | S | „Ich klettere hinauf.“ |
 
-Der Spieler tippt die Leiter an, die Figur klettert Sprosse für Sprosse. Oben tippt er die Rutschbahn an, die Figur rutscht hinunter. Ohne ihn klettert und rutscht sie nach kurzer Zeit von selbst. Wer mag, stellt sich noch einmal an: Die Eule fragt „[Spielername], möchtest du noch einmal?“ (Ja/Nein). Bei Ja rutscht die Figur ein zweites Mal, ohne Frage.
+Der Spieler tippt die Leiter an, die Figur klettert Sprosse für Sprosse. Oben tippt er die Rutschbahn an, die Figur rutscht hinunter. Ohne ihn klettert und rutscht sie nach kurzer Zeit von selbst. Wer mag, stellt sich noch einmal an: Sind alle aus der Gruppe unten, fragt die Eule „[Spielername], möchtest du noch einmal?“ (Ja/Nein). Bei Ja rutscht die Figur ein zweites Mal, ohne Frage.
 
 ### Teil 5: Weitergehen
 
