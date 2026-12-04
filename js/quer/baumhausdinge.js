@@ -1,5 +1,6 @@
 // Die Dinge im Baumhaus (docs/stationen.md): Kugelautomat, Memory, Perlen und die drei Kisten.
 // Jedes Bild ist SVG-Text um den Nullpunkt. Diese Datei fasst das DOM nicht an.
+import { tafelBild } from './tafel.js';
 const rand = '#2b1a10';
 export const KUGELFARBE = { blau: '#3d8bd3', rot: '#e23b36', gelb: '#f2c230' }, FARBEN = Object.keys(KUGELFARBE);
 const kugel = (i = 0, r = 13) => `<circle r="${r}" fill="${Object.values(KUGELFARBE)[i % 3]}" stroke="${rand}" stroke-opacity=".45" stroke-width="2.5"/><circle cx="${-r * 0.35}" cy="${-r * 0.35}" r="${r * 0.28}" fill="#fff" opacity=".6"/>`;
@@ -26,11 +27,21 @@ const bahn = (i = 5) => {
 const kiste = (i = 0) => `<ellipse cx="0" cy="30" rx="50" ry="6" fill="#0002"/><path d="M-50 -26 H50 L45 30 H-45Z" fill="#f6e3c1" stroke="#a9743c" stroke-width="4" stroke-linejoin="round"/><path d="M-50 -26 H50" stroke="#a9743c" stroke-width="7" stroke-linecap="round"/>
   <g transform="translate(0 4) scale(.8)">${[`<g transform="translate(-12 0)">${kugel(0)}</g><g transform="translate(12 0)">${kugel(1)}</g>`, `<g transform="scale(.7)">${karte(5)}</g>`, `<g transform="translate(-12 0)">${perle()}</g><g transform="translate(12 0)">${perle()}</g>`][i % 3]}</g>`;
 
+// Das Zeichen eines Spiels auf dem Schild seiner Tafel, in der Reihenfolge der Kisten: Kugeln, Karten, Perlen.
+const ZEICHEN = [
+  `<g transform="translate(-9 1)">${kugel(0, 5.5)}</g><g transform="translate(0 -2)">${kugel(1, 5.5)}</g><g transform="translate(9 1)">${kugel(2, 5.5)}</g>`,
+  `<g transform="translate(-6 0) rotate(-8) scale(.24)">${karte(3)}</g><g transform="translate(6 0) rotate(8) scale(.24)">${karte(3)}</g>`,
+  `<path d="M-15 0 H15" stroke="#8a6248" stroke-width="1.6" stroke-linecap="round"/>${[-10, -3.4, 3.2, 9.8].map((x) => `<g transform="translate(${x} 0)">${perle(3.6)}</g>`).join('')}`,
+];
+
 export const BILD = {
   bkugel: (i = 0) => kugel(i), perle: () => perle(), mkarte: (i = 0) => karte(i), kugeldose: (i = 0) => dose(i), kugelbahn: (i = 5) => bahn(i), spielekiste: (i = 0) => kiste(i),
   // Der Automat: eine Glaskugel auf einem Fuß mit Drehknopf und Auswurf. Der Nullpunkt ist die Mitte der Glaskugel.
-  automat: () => `<ellipse cx="0" cy="112" rx="62" ry="8" fill="#0002"/><path d="M-46 50 H46 L54 110 H-54Z" fill="#e2574c" stroke="#9c3330" stroke-width="4" stroke-linejoin="round"/><circle r="60" fill="#e8f6fd" fill-opacity=".8" stroke="#8fb4d0" stroke-width="5"/>
-    <path d="M-40 -28 Q-20 -50 8 -50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/><circle cy="76" r="15" fill="#f2c230" stroke="#a9843c" stroke-width="3"/><path d="M-9 76 H9" stroke="#a9843c" stroke-width="5" stroke-linecap="round"/>
+  // Die Tafel eines Spiels: i = { spiel, eule, ich }, spiel ist die Nummer der Kiste.
+  spieltafel: (i = {}) => tafelBild({ eule: i.eule ?? 0, ich: i.ich ?? 0, schild: ZEICHEN[i.spiel ?? 0] }),
+  // i: wie oft der Knopf schon gedreht wurde; jedes Mal steht der Griff ein Stück weiter.
+  automat: (i = 0) => `<ellipse cx="0" cy="112" rx="62" ry="8" fill="#0002"/><path d="M-46 50 H46 L54 110 H-54Z" fill="#e2574c" stroke="#9c3330" stroke-width="4" stroke-linejoin="round"/><circle r="60" fill="#e8f6fd" fill-opacity=".8" stroke="#8fb4d0" stroke-width="5"/>
+    <path d="M-40 -28 Q-20 -50 8 -50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/><circle cy="76" r="15" fill="#f2c230" stroke="#a9843c" stroke-width="3"/><path d="M-9 76 H9" stroke="#a9843c" stroke-width="5" stroke-linecap="round" transform="rotate(${(i % 4) * 45} 0 76)"/>
     <rect x="-20" y="96" width="40" height="14" rx="5" fill="#3a4148"/>`,
   // Die Schnur der Kette, i Perlen lang.
   schnur: (i = 5) => `<path d="M${-i * 19 - 16} 0 H${i * 19 + 16}" stroke="#8a6248" stroke-width="4" stroke-linecap="round"/><circle cx="${-i * 19 - 16}" r="5" fill="#8a6248"/><circle cx="${i * 19 + 16}" r="5" fill="#8a6248"/>`,
@@ -43,5 +54,5 @@ export const BILD = {
 
 // Halbe Breite und Höhe, für Ringe und Tippflächen.
 export const MASS = {
-  bkugel: [15, 15], perle: [14, 14], mkarte: [24, 30], kugeldose: [84, 36], kugelbahn: [100, 22], spielekiste: [52, 34], automat: [62, 90], schnur: [110, 8], decktuch: [130, 34], beutel: [32, 30], stern: [18, 18],
+  bkugel: [15, 15], perle: [14, 14], mkarte: [24, 30], kugeldose: [84, 36], kugelbahn: [100, 22], spielekiste: [52, 34], automat: [62, 90], spieltafel: [81, 64], schnur: [110, 8], decktuch: [130, 34], beutel: [32, 30], stern: [18, 18],
 };

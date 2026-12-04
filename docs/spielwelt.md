@@ -163,6 +163,7 @@ Ein Besuch am Teich ist meist ein Spieltag; bei einem AB-Muster kommt die erste 
   - *Kugelautomat*: Bälle in drei Farben (5 blaue für das Kind, 4 rote für die Eule, 3 gelbe für keinen), Ziel 5 oder 10.
   - *Memory*: 3 oder 6 Paare mit Würfelbildern; die Eule merkt sich Karten nur halb so gut wie nötig.
   - *Perlen klauen*: Kette mit 5 oder 10 Perlen; die Eule klaut 1 bis 2 (bis 4) und rät, wie viele das Kind geklaut hat.
+- **Die Eule spielt aktiv mit** (am Kugelautomaten dreht sie jedes zweite Mal selbst), und jedes Spiel hat seine eigene Kreidetafel mit Sternen für Eule und Spieler, wie das „Gleiche Bild“ im Kinderzimmer. Die Sterne bleiben über Tage.
 - **Schwierigkeit**: Dreijährige spielen immer leicht. Sonst wird es nach einem leichten Sieg schwer und nach einer schweren Niederlage wieder leicht.
 - Im Spiel zählen höchstens die Fragen der Schritte für den Lernstand; die übrigen Fragen sind ohne Urteil.
 

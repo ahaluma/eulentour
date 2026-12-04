@@ -20,6 +20,7 @@ export const KLEIN = {
   'pe.decke': ['Ich decke zu. Ich verstecke Perlen.'],
   'pe.kind': ['Du hast mehr Sterne.'],
   'pe.eule': ['Ich habe mehr Sterne.'],
+  'ta.du': ['Dein Stern kommt an die Tafel.'], 'ta.ich': ['Mein Stern kommt an die Tafel.'], 'ta.beide': ['Wir bekommen beide einen Stern.'],
   'ab.A1': ['Das war schön. Ich bin müde.'],
   'ab.B2': ['Wir schlafen jetzt. Bis morgen.'],
 };

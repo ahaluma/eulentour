@@ -150,7 +150,7 @@ export default {
 
   async aufbau(b, lage) {
     const t = lage.t;
-    await baue(b);
+    await baue(b, lage.t);
     for (let j = 0; j < 3; j += 1) t.kisten.push(await b.hole('spielekiste', `box:${j}`, { i: j }));
     for (const [i, [s, bild]] of ZEUG.entries()) { const d = await b.hole(ART[s], `zeug:${i}`, { i: bild }); d.sorte = s; t.zeug.push(d); }
   },
