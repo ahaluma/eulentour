@@ -32,7 +32,7 @@ import { TEICH, BACH, SPIELPLATZ, ZUHAUSE, BAUMHAUS, spieleTagQuer } from './tag
 import picknick, { VORHABEN as PICKNICK, SKRIPT as PICKNICK_SKRIPT } from '../stationen/picknick/verlauf.js';
 import { gruppeVon } from '../sprachgruppe.js';
 import { aendereAlter } from '../profil.js';
-import { zeigeSchulStart, zeigeSchulAnlegen, schulElternHtml, legeSchuleAn, probiereSchule } from '../schule/einstieg.js';
+import { zeigeSchulStart, schulElternHtml, legeSchuleAn, probiereSchule, SCHULALTER, SCHUL_HINWEIS, waehleSchule } from '../schule/einstieg.js';
 
 export const ALTER = [3, 4, 5, 6];
 export const MINUTEN = [5, 10, 15, 20];
@@ -187,13 +187,11 @@ export class Rahmen {
     start.innerHTML = `<form class="tafel" autocomplete="off"><h1>Eulentour</h1><p>Für Eltern: Wie heißt das Kind? Die Eule spricht es mit Namen an.</p>
       <div class="zweispaltig"><div><label for="name">Name des Kindes</label><input id="name" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false"></div>
       <div><span class="frage">Das Kind ist ein</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT), (w) => GESCHLECHT[w])}</div></div>
-      <div class="zweispaltig"><div><span class="frage">Alter</span>${knoepfe('alter', ALTER, (w) => w)}</div>
+      <div class="zweispaltig"><div><span class="frage">Alter</span>${knoepfe('alter', [...ALTER, ...SCHULALTER], (w) => w)}<p class="leise" id="schulHinweis" hidden>${SCHUL_HINWEIS}</p></div>
       <div><span class="frage">Spielzeit in Minuten</span>${knoepfe('minuten', MINUTEN, (w) => w)}</div></div>
       <span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}
-      <button class="gross" id="los" disabled>Los geht’s</button><button class="klein" type="button" id="selbst">Für Eltern: selbst spielen</button>
-      <button class="klein" type="button" id="schulkind">Für ein Schulkind: Mathe der dritten Klasse</button></form>`;
+      <button class="gross" id="los" disabled>Los geht’s</button><button class="klein" type="button" id="selbst">Für Eltern: selbst spielen</button></form>`;
     start.querySelector('#selbst').onclick = () => this.zeigeElternStart();
-    start.querySelector('#schulkind').onclick = () => zeigeSchulAnlegen(this, sauberName);
     const feld = start.querySelector('#name'), los = start.querySelector('#los');
     feld.oninput = () => { los.disabled = !sauberName(feld.value); };
     for (const k of start.querySelectorAll('.wahl button')) {
@@ -201,12 +199,14 @@ export class Rahmen {
         const art = k.parentElement.dataset.art;
         wahl[art] = art === 'tier' || art === 'geschlecht' ? k.dataset.wert : Number(k.dataset.wert);
         for (const g of k.parentElement.children) g.setAttribute('aria-pressed', String(g === k));
+        start.querySelector('#schulHinweis').hidden = wahl.alter < 7;
       };
     }
     start.querySelector('form').onsubmit = (e) => {
       e.preventDefault();
       const name = sauberName(feld.value);
       if (!name) return; // ohne Namen kein Start
+      if (wahl.alter >= 7) return waehleSchule(this, name, wahl.alter); // ab 7 Jahren: die Schule (js/schule/)
       this.legeAn(name, wahl.alter, wahl.minuten, wahl.tier, wahl.geschlecht);
       this.elternSpielen = false;
       this.beginne();
@@ -549,15 +549,15 @@ export class Rahmen {
     const knoepfe = (art, werte, text) => `<div class="wahl" data-art="${art}">${werte.map((w) => `<button type="button" data-wert="${w}" aria-pressed="${w === wahl[art]}">${text(w)}</button>`).join('')}</div>`;
     e.innerHTML = `${kopf}<form class="profil" autocomplete="off"><h3>Profil bearbeiten</h3>
       <label for="profilName">Name des Kindes</label><input id="profilName" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false">
-      <span class="frage">Alter</span>${knoepfe('alter', ALTER, (w) => w)}
-      <p class="leise" id="alterHinweis" hidden>Die Eule spricht dann passend zum Alter. Was ${p.name} schon gezeigt hat, bleibt; nur wo es noch kaum gespielt hat, beginnen die Aufgaben auf der neuen Stufe.</p>
+      <span class="frage">Alter</span>${knoepfe('alter', this.laeuft ? ALTER : [...ALTER, ...SCHULALTER], (w) => w)}
+      <p class="leise" id="schulHinweis" hidden>${SCHUL_HINWEIS} Der Lernstand der Eulenwelt wird dabei gelöscht.</p><p class="leise" id="alterHinweis" hidden>Die Eule spricht dann passend zum Alter. Was ${p.name} schon gezeigt hat, bleibt; nur wo es noch kaum gespielt hat, beginnen die Aufgaben auf der neuen Stufe.</p>
       <span class="frage">Spielzeit in Minuten</span>${knoepfe('minuten', MINUTEN, (w) => w)}
       <span class="frage">Das Kind ist ein</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT), (w) => GESCHLECHT[w])}
       <p class="leise">Das Geschlecht ändert nur die Bilder und Farben im Kinderzimmer.</p>
       <span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}
       <p class="leise">Das neue Tier gilt ab dem nächsten Besuch einer Station.</p>
       <div class="knoepfe"><button class="klein" type="button" id="abbrechen">Abbrechen</button><button class="gross" id="speichern">Speichern</button></div></form>`;
-    const feld = e.querySelector('#profilName'), speichern = e.querySelector('#speichern'), hinweis = e.querySelector('#alterHinweis');
+    const feld = e.querySelector('#profilName'), speichern = e.querySelector('#speichern'), hinweis = e.querySelector('#alterHinweis'), schul = e.querySelector('#schulHinweis');
     feld.value = p.name;
     feld.oninput = () => { speichern.disabled = !sauberName(feld.value); };
     for (const k of e.querySelectorAll('.wahl button')) {
@@ -565,7 +565,7 @@ export class Rahmen {
         const art = k.parentElement.dataset.art;
         wahl[art] = art === 'tier' || art === 'geschlecht' ? k.dataset.wert : Number(k.dataset.wert);
         for (const g of k.parentElement.children) g.setAttribute('aria-pressed', String(g === k));
-        hinweis.hidden = wahl.alter === p.alter;
+        hinweis.hidden = wahl.alter === p.alter || wahl.alter >= 7; schul.hidden = wahl.alter < 7;
       };
     }
     e.querySelector('#elternZu').onclick = () => { e.hidden = true; };
@@ -573,6 +573,7 @@ export class Rahmen {
     e.querySelector('form').onsubmit = (ev) => {
       ev.preventDefault();
       if (!sauberName(feld.value)) return;
+      if (wahl.alter >= 7) return waehleSchule(this, sauberName(feld.value), wahl.alter);
       this.aendereProfil({ name: feld.value, ...wahl });
       this.zeigeEltern();
     };

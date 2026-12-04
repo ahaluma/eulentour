@@ -7,6 +7,7 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 ### Schule
 
 - Neu: die [Schule](docs/schule.md), ein eigener Modus für Schulkinder der dritten Klasse. Im Klassenzimmer sitzen zehn Smileys, die Lehrerin schreibt zwei Seiten an die Tafel und bittet um Ruhe, wenn es laut wird; einmal je Stunde will sich jemand Bleistift oder Radiergummi leihen, und Nein ist erlaubt. Übungsseiten aus neun Aufgabentypen auf drei Niveaus, mit Ziffernblock, Korrektur und Note je Seite, je Typ und gesamt. Danach Pause mit Memory oder Doppelt allein auf Zeit, mit Rekorden. Eltern legen ein Schulkind beim Start an; `?quer=schule` spielt eine Stunde zum Ausprobieren.
+- Alter 7, 8 und 9 im Anlegen und unter „Profil bearbeiten“: Ab 7 Jahren geht es in die Schule. Der eigene Knopf für ein Schulkind entfällt.
 
 ### Darstellung
 

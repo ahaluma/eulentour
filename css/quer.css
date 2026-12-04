@@ -101,6 +101,8 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 #eltern .profil input:focus{outline:none;border-color:var(--gold)}
 #eltern .profil .leise{margin:4px 0 0}
 #eltern .profil .wahl.tiere svg{height:36px}
+#eltern .profil .wahl[data-art=alter]{gap:6px}
+#eltern .profil .wahl[data-art=alter] button{min-width:40px}
 #eltern .profil .knoepfe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
 #eltern .profil .knoepfe .gross,#eltern .profil .knoepfe .klein{margin:12px 0 0}
 #eltern #bearbeiten{margin:8px 0 0}
