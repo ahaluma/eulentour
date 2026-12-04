@@ -36,9 +36,13 @@ export function stufeFuer(stand) {
   const s = stand?.schaetzung?.bereiche?.zahl?.staerke ?? (Number.isFinite(stand?.profil?.alter) ? stand.profil.alter - 0.5 : 4);
   return s < 5.25 ? 1 : s < 6 ? 2 : 3;
 }
-// So viele stehen vor und hinter uns, je Stufe: [wenigstens, höchstens]. Die ganze Schlange hat höchstens LANG Plätze.
-const VORNE = { 1: [3, 4], 2: [3, 5], 3: [4, 5] }, HINTEN = [2, 3];
+// So viele stehen vor uns, je Stufe: [wenigstens, höchstens]. Hinter uns steht immer wenigstens einer, höchstens
+// HINTEN. Die ganze Schlange hat höchstens LANG Plätze.
+const VORNE = { 1: [3, 4], 2: [3, 5], 3: [4, 5] }, HINTEN = 3;
 export const LANG = 9;
+// So viele Tiere sind am Eiswagen, mit Spieler, Gast und Verkäufer: wenigstens TIERE_MIN, nie alle. Mit der
+// Eule sind es höchstens zehn Figuren. Die Zahl ist jedes Mal eine andere.
+export const TIERE_MIN = 5, TIERE_MAX = 9;
 // Was beim Bestellen gefragt werden kann.
 export const BESTELLEN = ['waffel', 'verteilen', 'vorhersagen', 'stapel', 'muster', 'mehr', 'ohne'];
 // Muster in der Theke (M4, M5): weiter, Lücke, vertauscht. Die Kerne sind länger als AB.
@@ -414,9 +418,8 @@ async function bestellen(k, lage) {
     else await sag(w, grussVon(w));
   }
   await sagt(k, t.V, 'e.gutenTag');
-  await sagt(k, 'eule', 'e.jederSorte');
-  // Jeder wählt seine Sorte selbst, der Reihe nach, wie sie anstehen. Der Spieler tippt seine an; es gibt kein
-  // Richtig und kein Falsch. Eule und Gast sagen ihre.
+  // Jeder wählt seine Sorte selbst, der Reihe nach, wie sie anstehen. Die Eule erklärt nichts, sie sagt nur ihre
+  // Sorte, wie der Gast. Der Spieler tippt seine an; es gibt kein Richtig und kein Falsch.
   for (const w of t.gruppe) {
     if (w === S) {
       await b.schaue(t.V, S);
@@ -538,10 +541,14 @@ export default {
     // Der Gast steht vor oder hinter den beiden.
     const zwei = zufall() < 0.5 ? ['eule', S] : [S, 'eule'], gruppe = !t.gast ? zwei : zufall() < 0.5 ? [t.gast, ...zwei] : [...zwei, t.gast];
     const von = ([a, c]) => a + Math.floor(zufall() * (c - a + 1));
-    let h = von(HINTEN), v = Math.min(von(VORNE[stufe]), LANG - gruppe.length - h);
-    const kinder = kinderFuer(t.gast, v + h + 1, zufall).filter((x) => x !== V).slice(0, v + h);
-    // Sind heute weniger Kinder da, wird es hinten kürzer, aber einer steht immer hinter uns.
-    if (kinder.length < v + h) { h = Math.max(1, kinder.length - v); v = kinder.length - h; }
+    // Wie viele Spielplatzkinder heute anstehen: so viele, dass zusammen mit unserer Gruppe und dem Verkäufer
+    // TIERE_MIN bis TIERE_MAX Tiere da sind. Vor uns stehen genug für die Fragen, hinter uns wenigstens einer.
+    const [vMin, vMax] = VORNE[stufe], wir = gruppe.filter((w) => w !== 'eule').length + 1;
+    const frei = kinderFuer(t.gast, LANG, zufall).filter((x) => x !== V);
+    const bis = Math.max(vMin + 1, Math.min(frei.length, TIERE_MAX - wir, LANG - gruppe.length));
+    const n = von([Math.min(bis, Math.max(vMin + 1, TIERE_MIN - wir)), bis]);
+    const h = von([Math.max(1, n - vMax), Math.min(HINTEN, n - vMin)]), v = n - h;
+    const kinder = frei.slice(0, n);
     // Die Fragen beim Warten: was dem Spieler heute gehört, zuerst, dann gemischt aus seiner Stufe. Zwei, wenn
     // S2.wievielte heute ihm gehört oder beim Bestellen nichts gefragt wird, sonst eine.
     const pool = mische(STUFEN[stufe], zufall), p = t.kind.get('S2.wievielte')?.perspektive;

@@ -58,8 +58,8 @@ Code: `js/stationen/spielplatz/`. Je Besuch zwei bis drei Vorhaben nacheinander;
 
 ### S2 „Eisstand“
 
-- Der Eiswagen kommt; der Verkäufer ist der Bär (ist er Spieler oder Gast, der Igel, sonst der Fuchs). Lange Schlange ohne Nummern, Fragen nach Stufe: wer ist der Erste, der Letzte, wie viele vor uns (Z11).
-- Bestellen: jeder wählt seine Sorte (offen), Waffeln für alle (Z5), Kugeln gerecht verteilen (Z12), wie viele Kugeln mehr (Z19), Muster der Kugeln (M3 bis M5). Auf der Bank essen.
+- Der Eiswagen kommt; der Verkäufer ist der Bär (ist er Spieler oder Gast, der Igel, sonst der Fuchs). Lange Schlange ohne Nummern, aber nie alle Tiere: Mit Spieler, Gast und Verkäufer sind es jedes Mal fünf bis neun, mit der Eule höchstens zehn Figuren. Fragen nach Stufe: wer ist der Erste, der Letzte, wie viele vor uns (Z11).
+- Bestellen: jeder wählt seine Sorte (offen); die Eule erklärt dabei nichts, sie nennt nur ihre eigene Sorte, Waffeln für alle (Z5), Kugeln gerecht verteilen (Z12), wie viele Kugeln mehr (Z19), Muster der Kugeln (M3 bis M5). Auf der Bank essen.
 - Erste Klasse: Verdoppeln, gerade und ungerade, Gruppen, Aufteilen, Rest (E5, E6, E14 bis E16), bezahlen (E10), Kaugummiglas: sicher, möglich, unmöglich (E13).
 - Ende: Alle haben ihr Eis gegessen, Servietten im Mülleimer, der Wagen fährt weiter.
 

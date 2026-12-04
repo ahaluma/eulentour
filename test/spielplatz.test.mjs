@@ -13,7 +13,7 @@ import saetze from '../js/stationen/spielplatz/saetze.js';
 import { EREIGNISSE } from '../js/stationen/spielplatz/S1.js';
 import { NAMEN, MUSTER as NAMENS_MUSTER, planeName, merkeName, froschname, phaseVon, ZWEIFEL_AB, AHNUNG_AB } from '../js/froschname.js';
 import { FRAGEN, ENDE, STUFEN as STUFEN_F, ORDNUNG, BEREICH, stufeFuer as stufeFrosch } from '../js/stationen/spielplatz/S3.js';
-import { STUFEN, LANG, stufeFuer, BESTELLEN, MEHR, MUSTER, verkaeufer } from '../js/stationen/spielplatz/S2.js';
+import { STUFEN, LANG, TIERE_MIN, TIERE_MAX, stufeFuer, BESTELLEN, MEHR, MUSTER, verkaeufer } from '../js/stationen/spielplatz/S2.js';
 import { SORTEN } from '../js/quer/spielplatzdinge.js';
 import { BAUTEN, SCHUETTEN, grossGenug } from '../js/stationen/spielplatz/S4.js';
 import { schwerer, GROESSE } from '../js/besetzung.js';
@@ -525,6 +525,9 @@ test('S2 läuft mit jeder Frage durch; am Ende ist alles Eis gegessen und der Wa
     const n = t.vorne.length + t.gruppe.length + t.hinten.length;
     assert.ok(n >= 6 && n <= LANG, `${hier}: ${n}`);
     assert.ok(t.vorne.length >= 2 && t.hinten.length >= 1, hier);
+    // Nie alle Tiere: mit Spieler, Gast und Verkäufer fünf bis neun, mit der Eule höchstens zehn Figuren.
+    const tiere = t.kinder.length + t.gruppe.length; // die Gruppe ohne Eule, dazu der Verkäufer
+    assert.ok(tiere >= TIERE_MIN && tiere <= TIERE_MAX, `${hier}: ${tiere}`);
     assert.equal(Math.abs(t.gruppe.indexOf('eule') - t.gruppe.indexOf(S)), 1, hier);
     assert.equal(t.gruppe.length, gast ? 3 : 2);
     assert.ok(!txt.some((x) => /Nummer|bitte\.$/.test(x) && x !== 'Der Nächste, bitte.'), hier);
@@ -534,6 +537,7 @@ test('S2 läuft mit jeder Frage durch; am Ende ist alles Eis gegessen und der Wa
     if (warten === 'werAn') assert.ok(txt.some((x) => /^Mia, wer steht an \p{L}+r Stelle\?$/u.test(x)), hier);
     // Eule und Gast wählen ihre Sorte selbst.
     assert.ok(txt.includes(`Ich nehme ${SORTEN[t.wahl.eule]}.`), hier);
+    assert.ok(!txt.some((x) => /sucht sich/.test(x)), hier);
     if (gast) assert.ok(txt.includes(`Ich nehme ${SORTEN[t.wahl[gast]]}.`), hier);
     assert.equal(b.dinge.filter((d) => ['eis', 'kugel', 'serviette', 'zettel', 'tafel', 'sorte'].includes(d.art) && !t.kinder.includes(d.traeger)).length, 0, `${hier}: ${b.dinge.map((d) => d.art)}`);
     assert.equal(b.rufe('packe').filter((a) => a[1] === 'muell').length, gast ? 3 : 2);
