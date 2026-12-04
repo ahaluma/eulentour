@@ -1,5 +1,5 @@
 // Einstufung: schnell und ohne Testgefühl den Startpunkt finden
-// (Konzept 21 und 24, E13, docs/bauplan.md Abschnitt 5).
+// (Konzept 21 und 24, E13, docs/architektur.md).
 import {
   alleSchluessel, alterVon, vorstufen, alleVorstufen, alleAbhaengigen,
   nimmAn, nimmZurueck, schluessel, teile,

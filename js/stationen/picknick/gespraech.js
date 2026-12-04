@@ -1,5 +1,5 @@
 // Welche Gespräche Teil 6 des Picknicks führt, wer gefragt wird und für welche Fähigkeit eine Antwort zählt
-// (docs/picknick-verlauf.md Teil 4 bis 6, docs/neubau.md Abschnitt 13.3 und 13.4). Rein: fasst kein DOM an.
+// (docs/stationen.md). Rein: fasst kein DOM an.
 import { SPIELER, schluessel, istOffen, istGemeistert } from '../../lernstand.js';
 import { verteilung } from './besuch.js';
 

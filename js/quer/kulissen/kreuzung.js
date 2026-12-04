@@ -1,4 +1,4 @@
-// Die Kreuzung mit dem Wegweiser (docs/neubau.md, Abschnitt 8 und 14). Hier beginnt und endet der Tag, und hier
+// Die Kreuzung mit dem Wegweiser (docs/stationen.md). Hier beginnt und endet der Tag, und hier
 // wird der Weg gewählt. Diese Datei fasst das DOM nicht an.
 //
 // Alle Orte stehen in Einheiten der Szene. Der Inhalt ist 20 Felder breit und 9 hoch; ein Feld hat die Seite Q.

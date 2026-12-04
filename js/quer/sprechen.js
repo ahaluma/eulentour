@@ -1,5 +1,5 @@
 // Sprachausgabe: jede Figur mit ihrer Stimme aus js/stimmen.js, alle mit derselben Stimme des Geräts
-// (docs/neubau.md, Abschnitt 9). Verbotene Laute kommen nie beim Lautsprecher an.
+// (docs/architektur.md). Verbotene Laute kommen nie beim Lautsprecher an.
 import { stimmeVon, waehleGeraetestimme, waehleSpielerstimme, TONHOEHE_SPIELER, TONHOEHE_EIGENE } from '../stimmen.js';
 import { SPIELER } from '../besetzung.js';
 import { VERBOTENE_LAUTE } from '../sprache.js';

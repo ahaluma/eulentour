@@ -22,7 +22,7 @@ export const GAESTE = {
   roboter: ['der Roboter', 'den Roboter', 'er'],
 };
 
-// Die Tiere des Neubaus (docs/tierprofile.md): Eines ist der Spieler, die anderen kommen als Gast. Das alte Spiel
+// Die Tiere des Neubaus (docs/spielwelt.md): Eines ist der Spieler, die anderen kommen als Gast. Das alte Spiel
 // behält bis Paket Q12 seine Liste oben.
 export const GAESTE_NEUBAU = Object.fromEntries(Object.entries(TIERE).map(([t, p]) => [t, [p.name[0], p.name[1], p.name[3]]]));
 const ALLE_GAESTE = { ...GAESTE, ...GAESTE_NEUBAU };

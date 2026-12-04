@@ -1,4 +1,4 @@
-// Eine Stelle: eine Zeile, an der statt der Eule der Spieler oder ein Gast dran sein kann (docs/neubau.md,
+// Eine Stelle: eine Zeile, an der statt der Eule der Spieler oder ein Gast dran sein kann (docs/architektur.md,
 // Abschnitt 6). Die Besetzung entscheidet, wer dran ist; danach läuft einer der Zweige a bis e des Skripts.
 // k ist der Besuch aus js/skript/ablauf.js: Bühne (k.b), Lage, Lernstand, Rollen, Wertung.
 import { merkeVorgemacht, istOffen, istGemeistert, schluessel } from '../lernstand.js';
@@ -229,7 +229,7 @@ async function alsSpieler(k, z, rolle, gast) {
   return fertig('c', { wahl, r: 0, art: 'h' });
 }
 
-// ---------- Die Nachfrage als Folgefrage (docs/umsetzung.md 5.7)
+// ---------- Die Nachfrage als Folgefrage (docs/lernmodell.md)
 
 // Die Folgefrage eines Schritts, wenn das Skript sie kennt und der Spieler ihre Fähigkeit erreicht: offen
 // oder gemeistert, im Raum des Laufs, und nicht heute schon in einem anderen Gewand gewertet.

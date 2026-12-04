@@ -1,4 +1,4 @@
-// Die Dinge an der Brücke über den Bach (docs/bach-verlauf.md) als SVG-Text. Der Nullpunkt jedes Bildes ist
+// Die Dinge an der Brücke über den Bach (docs/stationen.md) als SVG-Text. Der Nullpunkt jedes Bildes ist
 // seine Mitte, bei der Kiste der Boden. Ein Feld der Szene ist 60 breit. Diese Datei fasst das DOM nicht an.
 
 // Eine Latte des Geländers: 44 breit, 96 hoch. Ihr Bild steckt in einer Zahl:

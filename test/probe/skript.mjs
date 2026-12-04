@@ -1,4 +1,4 @@
-// Ein Probeskript nur für Tests (docs/neubau.md, Paket Q2): ein Rahmen mit Ankunft, Mitte und Abschied
+// Ein Probeskript nur für Tests (docs/architektur.md): ein Rahmen mit Ankunft, Mitte und Abschied
 // und ein Skript mit drei Zeilen und einer Stelle. Es geht um Teller: Jeder Gast braucht einen.
 // lage.spur merkt, welche Zweige liefen. schritt wählt, zu welchem Schritt des Inhalts die Stelle gehört.
 

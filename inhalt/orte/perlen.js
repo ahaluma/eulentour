@@ -1,4 +1,4 @@
-// Ort „Perlen fädeln“. Beschreibung: docs/situationen.md
+// Ort „Perlen fädeln“. Altlast des ersten Prototyps (docs/architektur.md, Altlasten)
 export default {
   "id": "perlen",
   "name": "Perlen fädeln",

@@ -1,4 +1,4 @@
-// T1 „Enten füttern“ nach dem freigegebenen Verlauf (docs/teich-verlauf.md, Abschnitt 2): ein durchgehender
+// T1 „Enten füttern“ nach dem freigegebenen Verlauf (docs/stationen.md): ein durchgehender
 // Besuch aus sieben Teilen in fester Reihenfolge. Mathe steckt in Teil 2 (erste Frage), Teil 3 und 4 (reicht
 // das Brot) und Teil 5 (Ereignisse auf dem Wasser, js/stationen/teich/ereignisse.js).
 //

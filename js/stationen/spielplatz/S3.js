@@ -1,4 +1,4 @@
-// S3 „Froschteich“ nach dem Verlauf (docs/spielplatz-verlauf.md, Abschnitt 4): ankommen, dem kleinen Frosch Pip
+// S3 „Froschteich“ nach dem Verlauf (docs/stationen.md): ankommen, dem kleinen Frosch Pip
 // über die Seerosen nach Hause helfen, ihn mit seiner Mama abtauchen sehen, weitergehen.
 //
 // Die Geschichte: Am Rand des Spielplatzes liegt ein kleiner Teich. Auf jeder Seerose steht eine Zahl, von null bis

@@ -1,4 +1,4 @@
-// Der Teich (docs/teich-verlauf.md) in zwei Formen: 'teich' für das Entenfüttern (T1) und 'graben' für den
+// Der Teich (docs/stationen.md) in zwei Formen: 'teich' für das Entenfüttern (T1) und 'graben' für den
 // Weg über den Graben (T2). Diese Datei fasst das DOM nicht an.
 //
 // Am Teich stehen die Figuren oben am Ufer und schauen auf das Wasser vor ihnen: So sehen sie die Enten, über

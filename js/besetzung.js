@@ -1,4 +1,4 @@
-// Die elf Figuren der Eulentour (docs/tierprofile.md): die Eule, neun Tiere und das Smiley. Die Eule führt. Von
+// Die elf Figuren der Eulentour (docs/spielwelt.md): die Eule, neun Tiere und das Smiley. Die Eule führt. Von
 // den zehn anderen wählen die Eltern eine als Figur des Spielers; die übrigen neun kommen überall vor, als Gast
 // oder als Nebenfigur. Das Smiley ist kein Tier, läuft im Code aber wie eines.
 // Rein: kein DOM, kein Speicher.

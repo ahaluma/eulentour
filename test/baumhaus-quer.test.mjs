@@ -1,4 +1,4 @@
-// Paket Q11 (docs/baumhaus-verlauf.md): das Baumhaus mit B1 „erst aufräumen“, B2 „spielen und danach“ und
+// Paket Q11 (docs/stationen.md): das Baumhaus mit B1 „erst aufräumen“, B2 „spielen und danach“ und
 // den drei Spielen. Gespielt wird auf der Attrappe, ohne Bild.
 import test from 'node:test';
 import assert from 'node:assert/strict';

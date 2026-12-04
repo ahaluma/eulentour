@@ -1,4 +1,4 @@
-// Der Stoff der ersten Klasse für begabte Kinder (docs/faehigkeiten.md, Abschnitt E): kleine Szenen, die eine
+// Der Stoff der ersten Klasse für begabte Kinder (docs/lernmodell.md): kleine Szenen, die eine
 // Station nur dann spielt, wenn die Auswahl der Welt dem Spieler den Schritt gibt. Sonst läuft die Station wie
 // immer. Es gibt keine Rechenzeichen und keine geschriebenen Aufgaben: Alles ist Handlung, und die Eule
 // sagt Zahlen nur als Wörter. k ist der Besuch aus js/skript/ablauf.js. Diese Datei fasst kein DOM an.

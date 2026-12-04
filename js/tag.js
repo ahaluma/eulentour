@@ -1,4 +1,4 @@
-// Ablauf eines Tages in der neuen Welt (docs/umsetzung.md 5.8, Paket 1d): morgens an der Kreuzung, dann
+// Ablauf eines Tages in der neuen Welt (docs/spielwelt.md): morgens an der Kreuzung, dann
 // abwechselnd die Wahl des Kindes und der Eule, an jedem Platz ein Vorhaben, bis das Kind heimgeht oder die
 // Eule müde wird. Die Regeln (welcher Gang als Nächstes kommt) sind rein und getestet; was auf der Bühne
 // geschieht, gibt der Aufrufer mit (js/quer/tageslauf.js; in Tests Attrappen).

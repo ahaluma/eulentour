@@ -1,4 +1,4 @@
-// Die Dinge und Tiere des Teichs (docs/teich-verlauf.md) als SVG-Text. Der Nullpunkt jedes Bildes ist seine
+// Die Dinge und Tiere des Teichs (docs/stationen.md) als SVG-Text. Der Nullpunkt jedes Bildes ist seine
 // Mitte, bei Tüte und Korb der Boden. Eine Ente ist etwa 70 breit, ein Platz auf dem Brotbrett 48. Diese
 // Datei fasst das DOM nicht an.
 export const PLATZ = 48;

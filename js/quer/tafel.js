@@ -1,4 +1,4 @@
-// Die Kreidetafel im Kinderzimmer (docs/zuhause-verlauf.md, „Gleiches Bild finden“) als SVG-Text. Der Nullpunkt
+// Die Kreidetafel im Kinderzimmer (docs/stationen.md, „Gleiches Bild finden“) als SVG-Text. Der Nullpunkt
 // ist ihre Mitte, ein Feld ist 60 breit. Holzrahmen, dunkelgrüne Schieferfläche mit Kreidespuren, unten die Ablage mit
 // Kreide und Schwamm. Zwei Spalten: links die Eule, rechts der Spieler, je mit einem runden Bild wie ein Magnet.
 // Darunter je gewonnenem Spiel ein Stern aus gelber Kreide, in Reihen zu fünf. Sind es mehr als zehn, kommt jeder

@@ -1,4 +1,4 @@
-// Das Picknick nach dem freigegebenen Verlauf (docs/picknick-verlauf.md, docs/neubau.md Abschnitt 13): was ein
+// Das Picknick nach dem freigegebenen Verlauf (docs/stationen.md): was ein
 // Besuch auslost, was er sich merkt und die Handgriffe, die in mehreren Teilen vorkommen. Die Lage unter
 // lage.pk ist die einzige Wahrheit über die Szene. Diese Datei fasst kein DOM an.
 import { SPIELER } from '../../lernstand.js';

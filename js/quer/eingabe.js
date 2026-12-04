@@ -1,4 +1,4 @@
-// Eingabe des Spielers: Karten, Daumen, Weiter, Tippen und Ziehen (docs/neubau.md, Abschnitt 3 und 4).
+// Eingabe des Spielers: Karten, Daumen, Weiter, Tippen und Ziehen (docs/architektur.md).
 // Jede Eingabe liefert die Wahl, null nach der Wartezeit, { figur: id }, wenn der Spieler eine Figur antippt,
 // oder { daneben: true }, wenn er daneben tippt oder ein Ding neben dem Ziel loslässt.
 import { svg, setze, ortVon, fliege, takt, dauer } from './werkzeug.js';

@@ -1,4 +1,4 @@
-// Prüft die Welt als Daten (docs/umsetzung.md, Paket 0a).
+// Prüft die Welt als Daten (docs/spielwelt.md).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inhalt } from '../inhalt/index.js';

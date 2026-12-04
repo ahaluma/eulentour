@@ -1,4 +1,4 @@
-// S4 „Wippe und Sandkasten“ nach dem freigegebenen Verlauf (docs/spielplatz-verlauf.md): ankommen, wippen, an
+// S4 „Wippe und Sandkasten“ nach dem freigegebenen Verlauf (docs/stationen.md): ankommen, wippen, an
 // der Messlatte messen, im Sand Kuchen backen, Kuchen verteilen, Sand abklopfen und weitergehen.
 //
 // Anlass: Die Wippe ist frei. Anfangszustand: Die Wippe steht waagrecht, im Sandkasten liegen Form, zwei Eimer

@@ -1,4 +1,4 @@
-// Das Begrüßungs-Rätsel (docs/gruss-raetsel.md): Einmal am Tag, wenn irgendwo jemand ankommt, raten alle, wie
+// Das Begrüßungs-Rätsel (docs/spielwelt.md): Einmal am Tag, wenn irgendwo jemand ankommt, raten alle, wie
 // gleich gegrüßt wird. Jedes Tier wechselt seine Grüße nach seinem Muster (js/grussmuster.js), auch die Figur
 // des Spielers. Zuerst findet das Kind sein eigenes Muster heraus, danach geht es meistens um den, der kommt:
 // „Ist das nicht der Bär?“

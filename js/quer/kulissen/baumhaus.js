@@ -1,4 +1,4 @@
-// Das Baumhaus der Eule (docs/baumhaus-verlauf.md). Diese Datei fasst das DOM nicht an.
+// Das Baumhaus der Eule (docs/stationen.md). Diese Datei fasst das DOM nicht an.
 //
 // Alle Orte stehen in Einheiten der Szene, 20 Felder breit und 9 hoch wie an der Kreuzung. Links steht das
 // Nest der Eule, daneben das Regal mit drei Fächern. Rechts ist die Luke mit der Leiter. Eule und Spieler

@@ -1,4 +1,4 @@
-// Ein Besuch an einer Station (docs/neubau.md, Abschnitte 5 und 6): Ankunft, Lagen und Abschied aus dem
+// Ein Besuch an einer Station (docs/architektur.md): Ankunft, Lagen und Abschied aus dem
 // Rahmen, dazwischen die ausführlichen Lagen des gewählten Vorhabens. Zeilen laufen streng nacheinander.
 // Der Ablauf fasst kein DOM an. Er spricht nur mit der Bühne (js/quer/buehne.js oder der Attrappe).
 import { merkeVorhaben } from '../tageszustand.js';

@@ -1,4 +1,4 @@
-// Wie im Picknick gefragt wird (docs/neubau.md, Abschnitt 13.4): eine Frage an den Spieler (mit „du“, den Namen
+// Wie im Picknick gefragt wird (docs/stationen.md): eine Frage an den Spieler (mit „du“, den Namen
 // setzt der Besuch nur für die Aufmerksamkeit ein), eine Frage an die ganze Runde, und was folgt, wenn die Antwort passt, nicht passt oder ausbleibt.
 // k ist der Besuch aus js/skript/ablauf.js. Niemand urteilt: Wer unsicher ist, zählt nach, und alle sehen es.
 import { SPIELER } from '../../../lernstand.js';

@@ -1,4 +1,4 @@
-// Lernstand Version 2 (docs/umsetzung.md 5.3, Paket 0b): Art und Gewand je Antwort, „sicher in zwei
+// Lernstand Version 2 (docs/architektur.md): Art und Gewand je Antwort, „sicher in zwei
 // Gewändern“, Umzug von Version 1. Die Tests in lernstand.test.mjs bleiben daneben unverändert.
 import test from 'node:test';
 import assert from 'node:assert/strict';

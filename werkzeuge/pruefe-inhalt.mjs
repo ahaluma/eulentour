@@ -119,7 +119,7 @@ export function pruefe(inhalt) {
   };
 }
 
-// Prüft die Welt (docs/welt.md, docs/umsetzung.md Paket 0a). Die Nummern stehen im Plan.
+// Prüft die Welt (docs/spielwelt.md). Die Nummern stehen im Plan.
 const BAUSTEINE = ['verteilen', 'reihe', 'bahn', 'nebeneinander'];
 const PLATZARTEN = ['kreuzung', 'ort', 'weg', 'geheim'];
 const PLATZHALTER = ['Gast', 'Gaeste'];
@@ -308,7 +308,7 @@ export function pruefeWelt(inhalt) {
   };
 }
 
-// Die Tabelle „Abdeckung des Fragenkatalogs“ für docs/welt.md, aus den Daten.
+// Die Tabelle „Abdeckung des Fragenkatalogs“ für docs/spielwelt.md, aus den Daten.
 export function abdeckung(inhalt) {
   const { gewaender } = pruefeWelt(inhalt);
   const zeilen = ['| Fähigkeit | Perspektiven (Katalog) | Vorhaben | Gewänder |', '| --- | --- | --- | --- |'];

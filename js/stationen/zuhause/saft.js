@@ -1,4 +1,4 @@
-// „Saft zum Essen“ in der Küche (docs/luecken-verlauf.md): Inhalt vergleichen. Nach dem Tischdecken stellt die
+// „Saft zum Essen“ in der Küche (docs/stationen.md): Inhalt vergleichen. Nach dem Tischdecken stellt die
 // Eule Gläser auf den Tisch. Je Besuch eine Fassung: erkennen (wo ist mehr), vorhersagen (wie hoch steht der
 // Saft im breiten Glas) oder prüfen (ist es nach dem Umschütten weniger). Danach wird der Saft getrunken.
 import { S, sagt, zaehltFuer, frage, FRAGEN_MAX, gleichzeitig } from './szene.js';

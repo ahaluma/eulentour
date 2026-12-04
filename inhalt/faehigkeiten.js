@@ -1,8 +1,8 @@
-// Fähigkeiten mit Vorstufen. Beschreibung: docs/faehigkeiten.md
+// Fähigkeiten mit Vorstufen. Beschreibung: docs/lernmodell.md
 // Die id einer Fähigkeit ändert sich nie, weil der Lernstand daran hängt.
 // art: konzept | ablauf | blick (siehe E25). alter: Startwert für die Einstufung,
 // als Zahl oder je Zahlenraum.
-// klasse: 1 heißt Stoff der ersten Klasse für begabte Kinder (docs/faehigkeiten.md, Abschnitt E). Diese
+// klasse: 1 heißt Stoff der ersten Klasse für begabte Kinder (docs/lernmodell.md). Diese
 // Fähigkeiten kommen nur in der neuen Welt vor, nicht in den Orten des alten Prototyps.
 export default [
   {

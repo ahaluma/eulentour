@@ -1,4 +1,4 @@
-// T1, Teil 5 „Zuschauen“ (docs/teich-verlauf.md): Zwei- oder dreimal geschieht etwas auf dem Wasser. Jedes
+// T1, Teil 5 „Zuschauen“ (docs/stationen.md): Zwei- oder dreimal geschieht etwas auf dem Wasser. Jedes
 // Ereignis ist eine vollständige Handlung: Erst geschieht es, dann sieht es jemand, dann fragt jemand, und am
 // Ende sieht man, wie es ist. Gehört der Schritt nicht dem Spieler, ist es ein Gespräch zwischen Eule und Gast.
 import { dreiKarten, gastZahl } from '../picknick/gespraech.js';

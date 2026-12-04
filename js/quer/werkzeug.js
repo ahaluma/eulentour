@@ -9,7 +9,7 @@ export function svg(tag, attrs = {}, inner = '') {
   return e;
 }
 
-// Die Schalter der Adresse (docs/neubau.md, Abschnitt 4): ?schnell lässt alle Wartezeiten auf 3 % schrumpfen,
+// Die Schalter der Adresse (docs/architektur.md): ?schnell lässt alle Wartezeiten auf 3 % schrumpfen,
 // ?seed=7 macht den Zufall fest, ?stumm schaltet die Sprachausgabe ab. ?geduld lässt im schnellen Lauf die
 // Wartezeit auf den Spieler ungekürzt, damit ein Bot in Ruhe ziehen kann. ?stelle=P1.becher&frage=Z8·Pr gibt dem
 // Spieler im einzelnen Besuch genau diese Stelle, ?gaeste=2 lädt so viele Gäste ein (?gaeste=0: Picknick ohne Gast).

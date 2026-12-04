@@ -1,4 +1,4 @@
-// Alle Sätze im Zuhause, nach docs/zuhause-verlauf.md. Der Name des Spielers steht nur in Fragen und Bitten an
+// Alle Sätze im Zuhause, nach docs/stationen.md. Der Name des Spielers steht nur in Fragen und Bitten an
 // ihn. Platzhalter: {name} der Spieler, {Z} eine Zahl am Satzanfang, {zahl}, {habe} und {rest} mitten im Satz,
 // {Essen} das Gericht, {wo} ein Ort mit Lagewort. a.* gehört zum Aufräumen, v.* zum Verstecken, b.* zum Backen,
 // t.* zum Essen am Tisch, z.* zu allen.
@@ -83,7 +83,7 @@ export default gruppiere({
   // Teil 3: Aufschlagen und rühren
   'b.wer': ['{du}Wer schlägt die Eier auf?'], 'b.ich': ['Ich schlage sie auf.'], 'b.duSchlaegst': ['{Gast} schlägt sie auf.'],
   'b.zweiDrin': ['Zwei sind schon drin.'], 'b.liegenNoch': ['{du}Wie viele Eier liegen noch da?'], 'b.liegen': ['Da liegen noch {zahl}.'], 'b.liegt1': ['Da liegt noch eins.'],
-  // Dazutun und Wegnehmen selbst machen (docs/plusminus-verlauf.md).
+  // Dazutun und Wegnehmen selbst machen (docs/stationen.md).
   'b.hierSind': ['Hier sind {zahl} Eier.'], 'b.holstDazu': ['{du}Holst du Eier dazu, bis es {zahl} sind?'],
   'b.legstBis': ['{du}Legst du Eier hinein, bis noch {zahl} liegen?'], 'b.legstBis1': ['{du}Legst du Eier hinein, bis noch eins liegt?'],
   'b.ichLege': ['Ich lege noch welche hinein.'],

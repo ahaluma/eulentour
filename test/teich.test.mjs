@@ -1,4 +1,4 @@
-// Paket Q6 (docs/teich-verlauf.md): der Teich mit T1 „Enten füttern“ und T2 „Über den Graben“.
+// Paket Q6 (docs/stationen.md): der Teich mit T1 „Enten füttern“ und T2 „Über den Graben“.
 // Gespielt wird auf der Attrappe, ohne Bild.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -239,7 +239,7 @@ test('T2: Der Spieler ordnet die Bretter und wählt das längste; beim nächsten
   assert.ok(kurz.txt.includes('Es ist zu kurz.') && kurz.r.ergebnisse.some((e) => e.schritt === 'T2.stock' && e.r === 0));
 });
 
-// ---------- Die neuen Fragearten (docs/luecken-verlauf.md, Teil 2)
+// ---------- Die neuen Fragearten (docs/stationen.md)
 
 test('T1 Brot, Prüfen (Z5): Die Eule sagt, wie viele sie hinlegt; stimmt es nicht, sagt sie es nach dem Zählen', async () => {
   for (const mehr of [-1, 0, 1]) for (const daumen of [true, false]) {

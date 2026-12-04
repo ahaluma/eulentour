@@ -1,6 +1,6 @@
 // Lernstand für den Eltern-Blick: was das Kind schon kann, woran es gerade übt und was als Nächstes kommt.
 // In Alltagssprache und pro Bereich, ohne Prozente oder Noten (UX-Leitfaden 11). Der Stoff der ersten
-// Klasse (klasse: 1, docs/faehigkeiten.md Abschnitt E) steht für sich, weil er nur über seine Vorstufen
+// Klasse (klasse: 1, docs/lernmodell.md) steht für sich, weil er nur über seine Vorstufen
 // freigeschaltet wird.
 import { schluessel, istGemeistert, istOffen, merktSelbst } from './lernstand.js';
 import { stufeZahl, unsichereWoerter } from './schaetzung.js';

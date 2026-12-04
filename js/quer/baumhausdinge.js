@@ -1,4 +1,4 @@
-// Die Dinge im Baumhaus (docs/baumhaus-verlauf.md): Kugelautomat, Memory, Perlen und die drei Kisten.
+// Die Dinge im Baumhaus (docs/stationen.md): Kugelautomat, Memory, Perlen und die drei Kisten.
 // Jedes Bild ist SVG-Text um den Nullpunkt. Diese Datei fasst das DOM nicht an.
 const rand = '#2b1a10';
 export const KUGELFARBE = { blau: '#3d8bd3', rot: '#e23b36', gelb: '#f2c230' }, FARBEN = Object.keys(KUGELFARBE);

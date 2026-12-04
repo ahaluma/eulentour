@@ -1,4 +1,4 @@
-// Die Dinge des Picknicks nach dem freigegebenen Verlauf (docs/neubau.md, Abschnitt 13) als SVG-Text.
+// Die Dinge des Picknicks nach dem freigegebenen Verlauf (docs/architektur.md) als SVG-Text.
 // Ein Platz auf Teller und Tablett ist 60 Einheiten breit (Q in js/quer/kulissen/picknick.js). Der Nullpunkt
 // jedes Dings ist seine Mitte, beim Becher und bei der Flasche der Boden. Diese Datei fasst das DOM nicht an.
 const Q = 60;

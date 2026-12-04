@@ -1,5 +1,5 @@
 // Lernstand: Was ein Kind sicher kann, was in Übung ist und was gemeistert ist.
-// Reine Rechenregeln ohne Bildschirm und ohne Speicher (docs/bauplan.md, Abschnitt 4).
+// Reine Rechenregeln ohne Bildschirm und ohne Speicher (docs/architektur.md).
 
 import { TIERE } from './besetzung.js';
 
@@ -93,7 +93,7 @@ export function neuerStand(profil) {
   return { version: VERSION, profil, sitzungen: [], stand: {}, tag: null, welt: neueWelt() };
 }
 
-// Der Neubau (docs/neubau.md, Abschnitt 7) beginnt immer mit einem leeren Stand der Version 3. Es gibt
+// Der Neubau (docs/architektur.md) beginnt immer mit einem leeren Stand der Version 3. Es gibt
 // keine Migration: Ein Stand mit anderer Version gilt für den Neubau als „kein Stand“ (istNeubauStand).
 // Das alte Spiel bleibt bis Paket Q12 bei VERSION 2 und zieheUm.
 export const VERSION_NEUBAU = 3;
@@ -132,12 +132,12 @@ export function merkeSatz(stand, schluesselSatz, nummer) {
   return e;
 }
 
-// Der Weltzustand, der über Tage bleibt (docs/umsetzung.md 5.4). Gefüllt wird er von js/tageszustand.js.
+// Der Weltzustand, der über Tage bleibt (docs/architektur.md). Gefüllt wird er von js/tageszustand.js.
 export function neueWelt() {
   return { bruecke: null, besuche: {}, kindWahlen: [], zuletzt: {}, laeufe: {}, wartet: {} };
 }
 
-// Version 1 wird Version 2 (docs/umsetzung.md 5.3): Jede Antwort bekommt das Gewand 'alt', die
+// Version 1 wird Version 2 (docs/architektur.md): Jede Antwort bekommt das Gewand 'alt', die
 // Sitzungs-IDs bleiben, Tageszustand und Weltzustand werden angelegt. Ein Stand der Version 2 bleibt,
 // wie er ist. Gibt den Stand zurück; er wird an Ort und Stelle geändert.
 export function zieheUm(stand) {

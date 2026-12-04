@@ -1,4 +1,4 @@
-// H2 „Kinderzimmer aufräumen“ nach dem freigegebenen Verlauf (docs/zuhause-verlauf.md): ins Zimmer gehen,
+// H2 „Kinderzimmer aufräumen“ nach dem freigegebenen Verlauf (docs/stationen.md): ins Zimmer gehen,
 // Spielsachen in die Kisten, Klötze in die Formenbox, Bücher ins Regal, Ball und Teddy an ihren Platz, danach
 // Verstecken spielen, manchmal „Gleiches Bild finden“ mit den Bildkarten aus der Dose, und hinausgehen.
 //

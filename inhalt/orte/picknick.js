@@ -1,4 +1,4 @@
-// Ort „Picknick“. Beschreibung: docs/situationen.md
+// Ort „Picknick“. Altlast des ersten Prototyps (docs/architektur.md, Altlasten)
 export default {
   "id": "picknick",
   "name": "Picknick",

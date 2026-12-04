@@ -2,7 +2,7 @@
 // Grüezi …). Die Sätze stehen in js/skript/saetze.js unter gruss.<tier> und tschuess.<tier>. Wer sich
 // trifft oder trennt, grüßt von selbst, auch die Figur des Spielers. Diese Datei fasst kein DOM an.
 //
-// Die Tiere wechseln ihre Grüße (js/grussmuster.js, docs/gruss-raetsel.md): Sie leihen sich die Wörter
+// Die Tiere wechseln ihre Grüße (js/grussmuster.js, docs/spielwelt.md): Sie leihen sich die Wörter
 // anderer Tiere nach ihrem eigenen Muster. Dafür braucht grussVon den Lernstand, den merkeGruesse setzt.
 // Ohne Lernstand grüßt jede Figur mit ihrem eigenen Wort. Die Eule grüßt immer gleich.
 import { tier } from '../besetzung.js';

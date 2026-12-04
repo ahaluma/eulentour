@@ -1,4 +1,4 @@
-// Baut die Zeilen eines Teils aus seinen Fassungen (docs/neubau.md, Abschnitt 13.6). Eine Fassung ist eine
+// Baut die Zeilen eines Teils aus seinen Fassungen (docs/stationen.md). Eine Fassung ist eine
 // Folge von Zeilen mit wechselnden Sprechern. Im Skript stehen die Kürzel E (Eule), S (Figur des Spielers)
 // und G (Gast). Die Regeln für Zeilen aus Abschnitt 5 gelten unverändert.
 import { SPIELER } from '../../../lernstand.js';

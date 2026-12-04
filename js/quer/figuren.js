@@ -1,4 +1,4 @@
-// Die elf Figuren des Neubaus (docs/tierprofile.md), gezeichnet wie in der Eulenwiese quer (docs/neubau.md, Abschnitt 3).
+// Die elf Figuren des Neubaus (docs/spielwelt.md), gezeichnet wie in der Eulenwiese quer (docs/architektur.md).
 // Jede hat die Teile atmen, kopf, lid und mund, die Eule dazu fl für die Flügel. Der Nullpunkt ist der Boden
 // unter der Figur. Diese Datei fasst das DOM nicht an: Sie liefert nur SVG als Text.
 import { STIMMEN } from '../stimmen.js';

@@ -36,7 +36,7 @@ export function menge(n, art, fall = 'wen') {
 export const mehrere = (art) => DING[art][2];
 export const jedes = (art) => DING[art][3];
 
-// ---------- Neubau (docs/neubau.md, Abschnitt 9)
+// ---------- Neubau (docs/architektur.md)
 
 // Laute und Ausrufe, die die Sprachausgabe buchstabiert. Sie kommen in keinem Satz vor.
 export const VERBOTENE_LAUTE = ['Mmh', 'Mhm', 'Hm', 'Hmm', 'Psst', 'Pst', 'Aha', 'Oh', 'Oha', 'Ah', 'Tja', 'Puh', 'Uff', 'Ui', 'Hui',

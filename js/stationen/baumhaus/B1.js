@@ -1,4 +1,4 @@
-// B1 „Baumhaus: erst aufräumen“ nach dem freigegebenen Verlauf (docs/baumhaus-verlauf.md): hinaufklettern,
+// B1 „Baumhaus: erst aufräumen“ nach dem freigegebenen Verlauf (docs/stationen.md): hinaufklettern,
 // Kugeln, Karten und Perlen in ihre Kisten, die Kisten an ihren Platz, dann ein Spiel und der Abschied.
 //
 // Anlass: Der Boden des Baumhauses liegt voll. Anfangszustand: Neun Dinge und drei Kisten liegen auf dem

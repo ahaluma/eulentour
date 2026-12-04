@@ -1,4 +1,4 @@
-// „Gleiches Bild finden“ im Kinderzimmer (docs/zuhause-verlauf.md): Die Eule spielt mit. Eule und Spieler kriechen
+// „Gleiches Bild finden“ im Kinderzimmer (docs/stationen.md): Die Eule spielt mit. Eule und Spieler kriechen
 // ins Zelt, drinnen geht ein Licht an, und die Ansicht kommt so nah, dass nur das Spiel zu sehen ist. Im Stapel
 // liegen 5, 7 oder 9 Bildkarten; vorher weiß man nicht, wie viele. Je zwei Karten liegen offen nebeneinander, genau
 // ein Bild ist auf beiden. Wer es

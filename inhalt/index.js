@@ -18,7 +18,7 @@ export function baueInhalt({ faehigkeiten, fragen, orte, woerter = [], welt = nu
   return { faehigkeiten, fragen, orte, woerter, faehigkeit, frage, ort, ...baueWelt(welt, faehigkeit) };
 }
 
-// Nachschlagetabellen der Welt (docs/umsetzung.md 5.1):
+// Nachschlagetabellen der Welt (docs/spielwelt.md):
 //   welt, platz[id], vorhaben[id], schritt[id] (mit Rückverweis vorhaben: die ID des Vorhabens),
 //   gewaender[faehigkeitId]: Menge der Gewänder, in denen die Fähigkeit vorkommt.
 //   gewaenderJe[lernschritt]: Menge der Gewänder, in denen der Lernschritt (Fähigkeit im Zahlenraum, etwa

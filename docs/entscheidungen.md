@@ -1,161 +1,127 @@
-# Entscheidungen aus der Recherche
-
-Dieses Dokument hält fest, welche Empfehlungen aus der [Recherche](research.md) für Eulentour gelten und wie die dort offenen Fragen entschieden sind. Es ergänzt das [Konzept](../KONZEPT.md) und ändert keinen seiner Punkte. Wo beide sich berühren, steht die Nummer des Konzeptpunkts in Klammern.
-
-Konkrete Zahlen wie Schwellen und Abstände legen wir erst beim Bau fest und prüfen sie mit simulierten Kindern. Hier steht, *was* gilt.
-
----
-
-## 1. Was gelernt wird
-
-**E1. Zahl und Menge ist der Kern.** Zählen, Anzahl, Vergleichen, Zerlegen und erste Rechenideen bekommen den größten Teil der Fragen und Orte. Begründung: stärkster Vorhersagewert für spätere Mathematik (Recherche, Abschnitt 4).
-
-**E2. Drei Ergänzungsbereiche kommen dazu, mit weniger Raum:** Muster, Raum und Form, Größen und Messen. Sie sind belegt und trainierbar, aber schwächer als der Zahlbegriff.
-
-**E3. Vorerst nicht dabei:** Daten und Zufall, Uhr und Kalender, geschriebene Rechenzeichen (+, −, =). Für 3- bis 6-Jährige gibt es dafür zu wenig Belege, oder es gehört in die Schule. Wir prüfen das wieder, wenn der Kern steht.
-
-**E4. Zahlenraum.** Der Kern reicht bis 10. Zählen bis 20 kommt als Erweiterung, wenn der Zahlenraum bis 10 sicher ist. Innerhalb des Kerns wird in Stufen erweitert: bis 3, bis 5, bis 10. Ein Kind kann in kleinen Zahlenräumen schon weiter sein als in großen, und das Spiel führt den Stand je Zahlenraum.
-
-**E5. Mathe-Sprache steckt in allem.** Es gibt eine feste Wortliste (etwa mehr, weniger, gleich viele, zusammen, übrig, vor, hinter, zwischen, länger, kürzer, schwerer), und die Eule benutzt immer dieselben Wörter für dasselbe. Die Liste entsteht mit den Fähigkeiten.
-
-**E6. Ziffern.** Zahlen erscheinen zuerst als Dinge, dann als Punktbilder (Würfel, Finger), zuletzt als Ziffern. Ziffern kommen erst, wenn die Anzahl im jeweiligen Zahlenraum sicher ist (Recherche 5.7).
-
----
-
-## 2. In welcher Reihenfolge
-
-**E7. Das Gerüst ist die gemeinsame Folge der drei Modelle** (Recherche 3.4):
-
-1. Mengen vergleichen ohne Zahl, kleine Mengen auf einen Blick erkennen, Zahlwortreihe aufsagen.
-2. Eins-zu-eins zählen, Zahlwort-Kenner-Stufen bis zum Kardinalprinzip.
-3. Reihenfolge und Größe von Zahlen, Mengen nach Anzahl vergleichen, „eins mehr“.
-4. Zerlegen und Zusammensetzen (Teil-Ganzes), strukturierte Erfassung.
-5. Dazutun und Wegnehmen, zuerst sichtbar, dann verdeckt.
-
-Die Fähigkeitenliste ordnet jede Fähigkeit einer dieser Stufen zu und nennt ihre Vorstufe (22).
-
-**E8. Die Ergänzungsbereiche haben eigene, kurze Lernpfade** nach Clements & Sarama und laufen parallel zum Kern. Sie warten nicht darauf, dass der Kern fertig ist.
-
----
-
-## 3. Die fünf Perspektiven
-
-Das Konzept sagt: Die Perspektiven sind verschiedene Denkschritte zum selben Konzept, Machen ist eine Handlung, die anderen sind Frageformen, die teils eine andere Szene brauchen (18). Sie sind so festgelegt:
-
-| Perspektive | Denkschritt | Beispiel Addition | Was die Szene braucht |
-|---|---|---|---|
-| **Machen** | Einen Zustand selbst herstellen. | „Leg Kekse dazu, damit es fünf sind.“ | Das Spiel erkennt den fertigen Zustand. |
-| **Erkennen** | Etwas Sichtbares bestimmen oder vergleichen. | „Zwei liegen da, die Eule legt drei dazu. Wie viele sind es jetzt?“ | Alles ist sichtbar. |
-| **Vorhersagen** | Ein Ergebnis denken, bevor man es sieht. | „Unter der Serviette sind zwei. Die Eule schiebt drei darunter. Wie viele sind es jetzt?“ | Das Ergebnis ist verdeckt und wird danach gezeigt. |
-| **Prüfen** | Eine Behauptung beurteilen. | „Die Eule sagt, es sind sechs. Stimmt das?“ | Die Eule liegt wirklich manchmal falsch. |
-| **Anwenden** | Das Konzept in einer neuen Lage nutzen. | „Drei Kinder kommen zum Picknick, zwei sind schon da. Wie viele Becher brauchen wir?“ | Eine andere Situation als beim Üben, wenn möglich an einem anderen Ort. |
-
-Begründung: Die Folge vom Handeln über das Sehen zum Denken ohne Sehen entspricht den Lernpfaden (Wahrnehmung, dann Vorstellung) und Bruners Stufen. Prüfen schult das Nachkontrollieren, Anwenden die Übertragung. Die Namen Machen, Prüfen und Anwenden stammen aus den bisherigen Lernmethoden; „Sehen“ heißt jetzt Erkennen, „Forschen“ heißt jetzt Vorhersagen, weil beides genauer sagt, was das Kind denkt.
-
-**E9. Reihenfolge der Perspektiven.** Machen und Erkennen kommen zuerst, Vorhersagen und Prüfen danach, Anwenden zuletzt.
-
-**E10. Wann eine Fähigkeit gemeistert ist.** Mindestens drei Perspektiven sind sicher, und eine davon ist Vorhersagen oder Anwenden. Diese beiden zeigen, dass das Kind das Konzept im Kopf hat und nicht nur abliest. So bleibt es schnell (4), ohne dass jede Fähigkeit alle fünf Perspektiven braucht.
-
-**E11. Ja/Nein zählt nie allein.** Prüfen ist die einzige Perspektive mit Ja/Nein. Sie zählt nur zusammen mit anderen sicheren Perspektiven, weil Raten hier zur Hälfte gelingt (19).
-
----
-
-## 4. Passend für jedes Kind
-
-**E12. Erfolgsquote.** Ziel sind etwa vier von fünf Fragen richtig (21). Das Spiel regelt nach, wenn ein Kind über einige Fragen hinweg deutlich darüber oder darunter liegt. Der Wert liegt im Bereich, den die Forschung für gutes Lernen nennt, und lässt der Lust etwas Vorrang (5).
-
-**E13. Einstufung ohne Testgefühl.** Das Alter setzt nur den Startpunkt (24). Danach stufen zwei kurze, natürliche Handlungen ein:
-- „Gib der Eule drei Kekse“ zeigt die Zahlwort-Kenner-Stufe.
-- „Wer hat mehr?“ zeigt den Mengenvergleich.
-
-Die ersten Aufgaben eines Kindes springen in großen Schritten, bis der Stand gefunden ist.
-
-**E14. Sicher heißt: auch später noch.** Eine Perspektive ist erst sicher, wenn das Kind sie mehrfach richtig gemacht hat, davon mindestens einmal in einer späteren Sitzung. Einmal richtig an einem Tag reicht nicht (Recherche 5.10).
-
-**E15. Wiederholen mit wachsendem Abstand.** Gemeistertes kommt nach immer längeren Pausen kurz wieder, meist als einzelne Frage in einem anderen Ort (25). Gelingt sie nicht, gilt die Fähigkeit wieder als „in Übung“, und die Eule macht sie nicht mehr selbst.
-
-**E16. Die Eule macht Gemeistertes selbst** (23), aber nicht immer: Sie lässt Platz für die Wiederholungen aus E15. So bleiben Aufgaben kurz, und Gelerntes geht trotzdem nicht verloren.
-
----
-
-## 5. Wie die Szenen und Rückmeldungen aussehen
-
-**E17. Nichts lenkt ab.** Keine Punkte, Sterne, Münzen oder Animationen, die nichts mit der Aufgabe zu tun haben (6, 14). Freude kommt aus der Szene selbst: Die Eule isst die Kekse, die Brücke trägt, die Kette ist fertig.
-
-**E18. Rückmeldung zeigt, warum.** Nach einer richtigen Antwort bestätigt die Eule kurz. Nach einer falschen zeigt sie die Lösung, etwa indem sie gemeinsam mit dem Kind nachzählt (20). Kein Tadel, kein langes Erklären. Seit 30.11.2026: Vor der Lösung gibt es bei drei Karten und bei Handlungen einen zweiten Versuch mit Hilfe; gewertet wird der erste. Die Lösung steht zusätzlich auf einem Schild, das die Eule hochhält.
-
-**E19. Eine gerade Zahlenreihe kommt ins Spiel.** Mindestens ein Ort hat eine gerade Bahn von 1 bis 10, auf der man mit Würfel oder Schritten vorankommt und beim Ziehen laut weiterzählt („fünf, sechs“), nicht vom Start an. Keine Kreisbahn. Begründung: Siegler & Ramani (Recherche 5.8).
-
-**E20. Kernkonzepte in mindestens zwei Orten** (16). Das gilt für alle Fähigkeiten aus Zahl und Menge. Die Perspektive Anwenden nutzt bevorzugt den zweiten Ort.
-
----
-
-## 6. Eltern
-
-**E21. Pro Ort ein Satz und ein Vorschlag.** Jeder Ort bekommt für Eltern einen Satz, warum das Mathematik ist, und einen Vorschlag für den Alltag, der keine Extrazeit kostet und nichts kaputt machen kann (9).
-
-**E22. Vorschläge sind direkte Zahlenarbeit.** Zählen, vergleichen, „Wie viele fehlen?“, statt allgemein „spielt Brettspiele“. Die Forschung zeigt bei direkter Zahlenarbeit mehr Wirkung.
-
----
-
-## 7. Sitzung
-
-**E23. Zehn Minuten bleiben das Maß** (7). Das liegt deutlich unter der WHO-Empfehlung von höchstens einer Stunde Bildschirmzeit am Tag für 3- bis 4-Jährige und reicht für ein bis zwei Orte.
-
----
-
-## 8. Nachträge aus dem Review vom 30.11.2026
-
-**E24. Bei zwei Möglichkeiten gilt eine strengere Schwelle.** Bei Ja/Nein und bei Auswahl aus zwei rät ein Kind zur Hälfte richtig. Eine solche Perspektive ist deshalb erst sicher, wenn vier der letzten fünf Antworten richtig sind, statt drei der letzten vier.
-
-**E25. Sechs Fähigkeiten brauchen kein Vorhersagen oder Anwenden.** Das sind die vier Abläufe Z3, Z4, Z21 und M2 und die zwei Blick-Fähigkeiten Z2 und Z13. Sie gelten als gemeistert, wenn alle ihre Perspektiven sicher sind. Das ergänzt E10.
-
-**E26. Anwenden kommt erst, wenn eine andere Perspektive der Fähigkeit sicher ist.** Das schärft E9. Sonst bekäme ein Kind in einem Ort, der eine Fähigkeit nur als Anwenden kennt, die schwerste Form zuerst.
-
-**E27. Auf der Zahlenbahn wird nie von eins an gezählt** (E19). Abzählen von eins an gehört zu den Würfelpunkten, den Keksen und den Perlen, nicht zum Ziehen.
-
----
-
-## 9. Nachträge aus der Simulation vom 30.11.2026
-
-Die drei Regeln beheben die Schwächen aus [simulation.md](simulation.md).
-
-**E28. Schnellprobe für Kinder, die schon weiter sind.** Liegt die Erfolgsquote der letzten zehn Antworten über 90 %, fragt das Spiel eine neue Fähigkeit gleich in der schwersten Form (Vorhersagen oder Anwenden; bei Abläufen und Blick-Fähigkeiten Machen oder Erkennen). Antwortet das Kind richtig, gilt die Fähigkeit als angenommen, und was darauf aufbaut, öffnet sich. In einer späteren Sitzung wird sie einmal nachgeprüft. Antwortet es falsch, zählt das als gewöhnliche falsche Antwort, und die Fähigkeit wird normal geübt. Eine Schnellprobe gibt es nur für Fähigkeiten, bei denen das Kind noch keinen Fehler gemacht hat. Das schärft E12 und E13. Ausgenommen sind Fragen, die als allererste Begegnung zu schwer sind; sie sind in `inhalt/fragen.js` mit `"probe": false` markiert (Begründung in [prototyp.md](prototyp.md)).
-
-**E29. Aus dem Alter wird nur angenommen, was zwei Jahre darunter liegt,** nicht ein Jahr. Eine falsche Annahme kostet das Kind einen Fehler, bevor das Spiel sie bemerkt. Eine fehlende Annahme kostet ein starkes Kind dank E28 nur eine Frage. Das schärft E13.
-
-**E30. Zweite Chance bei Wiederholungen.** Misslingt die Wiederholung einer gemeisterten Fähigkeit, kommt sie gleich noch einmal in einer anderen Lage. Gelingt sie dann, bleibt sie gemeistert, und der Abstand zur nächsten Wiederholung wächst diesmal nicht. Erst der zweite Fehler macht sie wieder offen. Für nur angenommene Fähigkeiten gilt das nicht: Dort genügt ein Fehler. Das schärft E15.
-
-**E31. Die Eule macht jede neue Fähigkeit einmal vor, bevor sie zum ersten Mal fragt.** Beispiel: Sie zählt drei Kekse laut ab und sagt „drei“, dann ist das Kind dran. So ist schon die erste Antwort kein Raten. Vorgemacht wird nur Neues, also nicht bei Schnellproben (E28), Nachprüfungen und Wiederholungen: Dort soll das Kind zeigen, was es kann. Fällt eine Fähigkeit zurück (E30), macht die Eule sie noch einmal vor. Das ergänzt Konzept 12 und E16.
-
-**E32. Jede Runde hat einen Anlass, und die Geschichten entstehen aus Bausteinen.** Ein Grund und ein Abschluss machen aus einer Folge von Fragen ein gemeinsames Vorhaben; das stützt die Lust (5) und die vertraute Vorgeschichte (13). Aus fünf Gästen, sechs Bausteinen und zwei Schlüssen je Ort werden 60 Geschichten. Die beiden Reihen wiederholen sich nach 5 und nach 6 Besuchen, dasselbe Paar kommt erst nach 30 wieder. Das Muster soll das Kind mit der Zeit entdecken, aber nicht sofort; Muster erkennen ist selbst Mathematik (M3 bis M7). Ab dem sechsten Besuch darf es manchmal raten, wer kommt, ohne Wertung. Die Geschichte kommt einmal je Runde, nie vor jeder Frage, damit das Tempo bleibt. Umsetzung: [UX-Leitfaden](ux-leitfaden.md) 10.
-
-**E33. Ein geheimes Baumhaus mit Spielen gegen die Eule.** Eine unvorhersehbare Überraschung hält die Neugier wach. Damit daraus kein Trick wird, der das Kind am Bildschirm hält (6), gelten feste Grenzen: Die Einladung kommt nur am Ende einer Sitzung, nach der ersten des Tages immer und danach mit einem Drittel Wahrscheinlichkeit, und es bleibt bei einem kurzen Spiel. Sie hängt nicht von richtigen Antworten ab, damit auch schwächere Kinder hinkommen. Nichts dort zählt für den Lernstand, es gibt keine Punkte und keine Sticker. Die Eule spielt nicht perfekt. Schnelligkeitsspiele gibt es nicht, weil Zeitdruck nicht zur Altersgruppe passt. Umsetzung: [UX-Leitfaden](ux-leitfaden.md) 10.
-
-**E34. Vor der ersten Aufgabe fragt die Eule, ob das Kind Lust hat.** Nach der Geschichte fragt sie an jedem Ort „Hast du Lust zu spielen?“. Das Kind entscheidet mit, ob es spielt, und darf ohne Folgen Nein sagen; dann geht es zur Karte (Lust, 5; nicht festhalten, 6). Ohne Antwort geht es weiter, damit ein zögerndes Kind nicht hängen bleibt. Am Picknick beginnt die Runde mit dem gemeinsamen Essen, weil ein Picknick so anfängt; danach geht der Gast, und die Decke ist frei für die Aufgaben. Umsetzung: [UX-Leitfaden](ux-leitfaden.md) 10.
-
----
-
-## 10. Die neue Welt (Entscheidungen vom 1.12.2026)
-
-Aus sieben Orten wird eine zusammenhängende Welt mit Kreuzung, Wegen und Vorhaben ([welt.md](welt.md), Bauplan in [umsetzung.md](umsetzung.md)). Diese Entscheidungen ändern das Konzept und frühere Entscheidungen. Sie gelten in der neuen Welt; der alte Prototyp folgt bis Schritt 4 den alten. Umgesetzt ab Paket 1d.
-
-**E35. Das Kind beendet den Tag, die Eule wird müde.** Das Zuhause ist ein Ort am Wegweiser; wer dort bleibt, beendet den Tag (vor Schritt 4 steht dort das Bild „heimgehen“). Das Zeitlimit der Eltern bleibt: Ist es erreicht, wird die Eule nach dem laufenden Vorhaben müde, weil sie ein Nachttier ist, frühestens nach dem zweiten Platz. Ersetzt E23 und Konzept 7.
-
-**E36. Anlass einmal, dann Bitten und echte Fragen.** Jedes Vorhaben beginnt mit ein bis zwei Sätzen Anlass. Danach bittet die Eule („Holst du die Teller?“) und stellt Fragen, deren Antwort sie oder ein Gast braucht, weiter kurz. Sie urteilt nicht: Statt „Das stimmt nicht“ zeigt die Welt, was ist. Ändert Konzept 12.
-
-**E37. Gäste und Rucksäcke wandern mit.** Jede Szene bleibt fest aufgebaut, aber die Gäste des Tages gehen von Ort zu Ort mit, kommen dazu oder gehen heim. Ändert Konzept 15 und Regel 5 der Situationen.
-
-**E38. Weg wählen und um Hilfe bitten zählen nicht.** Neben Machen und Antworten gibt es zwei Interaktionen ohne Wertung: am Wegweiser einen Weg wählen und mit einem zweiten Tipp auf die Eule um Hilfe bitten. Ergänzt Konzept 17.
-
-**E39. Kind und Eule wählen abwechselnd.** Das Kind wählt den ersten Weg, danach wechselt die Wahl streng. Die Eule nennt einen Wunsch aus der Welt und sagt immer „Nächstes Mal bist du dran.“; jede dritte Wahl bietet sie zwei Wege an. Nach einem Vorhaben geht es immer an einen anderen Platz. Ändert Konzept 24.
-
-**E40. Anlass je Tag und je Vorhaben; Nein heißt Zuschauen.** Der Tag beginnt an der Kreuzung mit dem Anlass des Tages, jedes Vorhaben mit seinem eigenen. Die Lust-Frage heißt „Machst du mit?“. Sagt das Kind Nein, macht die Eule das Vorhaben allein, und das Kind schaut zu, ohne Wertung. Ändert Konzept 32 und E34.
-
-**E41. Baumhaus nur beim Heimgehen.** Die Eule lädt nur ein, wenn das Kind heimgeht, nie wenn sie müde ist. Davor wird aufgeräumt, danach gibt es eine Aufgabe; im Spiel zählen höchstens zwei Fragen. Ändert Konzept 33 und E33.
-
-**E42. Sicher heißt auch: in zwei Gewändern.** Eine Fähigkeit ist erst sicher, wenn sie in zwei verschiedenen Vorhaben gelungen ist. Ergänzt E10 und E14.
-
-**E43. Fehler haben Folgen in der Welt.** Nach einem Fehler zeigt die Welt die Folge, dann kommt, wenn erreichbar, eine Folgefrage, dann ein zweiter Versuch, dann zerlegt die Eule, zuletzt löst sie. Das Lösungsschild bleibt für die letzte Stufe. Ändert E18.
-
-**E44. Gäste sind so alt wie das Kind, höchstens vier.** Im Zahlenraum bis 3 kommt ein Gast, bis 5 bis zu drei, nie mehr als vier. Am selben Platz läuft nie zweimal dieselbe Routine: Kommt ein Vorhaben wieder, dann mit anderem Anlass, anderen Gästen, anderen Zahlen oder anderen Schritten.
+# Entscheidungen
+
+Die tragenden Entscheidungen, wie sie heute im Code gelten. Jede hat eine Nummer (A1, A2 …), den Grund und, wo es eine gab, die frühere Kennung aus den alten Dokumenten. Code-Kommentare nennen teils noch diese früheren Kennungen (etwa „E31“, „D3“, „N163“, „Konzept 22“); die Tabelle am Ende führt sie hierher.
+
+Neue Entscheidungen kommen unten in ihrer Gruppe dazu, mit der nächsten freien Nummer. Wird eine ersetzt, bleibt sie mit dem Vermerk „ersetzt durch A…“ stehen.
+
+## Zweck und Grundsätze
+
+| Nr. | Entscheidung | Grund | früher |
+| --- | --- | --- | --- |
+| A1 | Lust geht vor Tempo. Keine Punkte, keine Belohnung für richtige Antworten, kein Lob als Urteil, keine Tricks, die am Bildschirm halten. | Lernen geht nur freiwillig. | Konzept 5, 6, E17 |
+| A2 | Ein Tag hat ein natürliches Ende: Das Kind geht heim, oder die Eule wird nach der Spielzeit der Eltern müde, frühestens nach dem zweiten Ort. | Bildschirmzeit ersetzen, nicht ausdehnen. | Konzept 7, E23, E35 |
+| A3 | Das Kind ist die Hauptfigur, eines von zehn Tieren, gewählt von den Eltern. Die Eule führt und ist Vorbild. | Identifikation; die Eule soll nicht im Mittelpunkt stehen. | Konzept 30, N101 |
+| A4 | Mathe steckt in Alltagssituationen einer kleinen Welt (Kreuzung, vier Orte, Bach, Baumhaus), nicht in einer Fragenliste. | Situationen, die ein Kind von sich aus versteht. | Konzept 13–15 |
+| A5 | Es gibt keine Frage „Machst du mit?“. Wer nichts tut, schaut zu; Nichtstun ist nie ein Fehler. | Druck vermeiden, ohne dass das Spiel stehen bleibt. | N9, E40 |
+| A6 | Rechenzeichen gibt es nicht; Zahlen bis zwölf sagt die Eule als Wort. | Vorschulalter; Handlung statt Notation. | E3, E6 |
+
+## Lernmodell
+
+| Nr. | Entscheidung | Grund | früher |
+| --- | --- | --- | --- |
+| A7 | Zahl und Menge ist der Kern; Muster, Raum und Form, Größen und Messen ergänzen mit eigenen kurzen Lernpfaden. Stoff der ersten Klasse kommt über Vorstufen dazu. | Stärkster Vorhersagewert für späteres Rechnen. | E1, E2, E7, E8 |
+| A8 | Zahlenräume 3, 5, 10 als eigene Lernschritte, Zählen bis 20 als eigene Fähigkeit. Der kleinere Raum ist Vorstufe des größeren. | Stufenweise erweitern. | E4 |
+| A9 | Eine Fähigkeit kommt erst, wenn ihre Vorstufen gemeistert sind. | Lernpfade. | Konzept 22 |
+| A10 | Fünf Perspektiven (Ma, Er, Vo, Pr, An). Reihenfolge: Ma und Er, dann Vo und Pr, dann An; Anwenden erst, wenn eine andere Perspektive sicher ist. | Verschiedene Denkschritte zum selben Konzept. | Konzept 18, E9, E26 |
+| A11 | Sicher heißt: 3 von 4 richtig (bei zwei Möglichkeiten 4 von 5), aus mindestens zwei Sitzungen, nicht langsam. Eine Sitzung ist ein Kalendertag. | Raten und Tagesform ausschließen. | E14, E24, D4 |
+| A12 | Gemeistert: bei Konzepten drei sichere Perspektiven, darunter Vo oder An; Prüfen zählt nur mit zwei anderen. Abläufe und Blick-Fähigkeiten brauchen alle ihre Perspektiven. | Vo und An zeigen, dass das Konzept im Kopf ist; Ja/Nein zählt nie allein. | E10, E11, E25 |
+| A13 | Gemeistert heißt auch: in zwei Gewändern gelungen (höchstens so viele, wie gebaut sind). Die Keks-Vorhaben teilen sich ein Gewand. | Übertragung in eine andere Situation. | D2, D3 |
+| A14 | Wiederholen nach 2, 7, 21, 60 Tagen; zweite Chance beim ersten Fehler; selbst korrigiert bleibt gemeistert. | Behalten ohne Frust über Vertipper. | Konzept 25, E15, E30, D6 |
+| A15 | Die erste Antwort zählt immer. Danach wird nur vermerkt, wie es weiterging: selbst korrigiert (`k`) oder mit Hilfe (`h`). Hat die Eule vorgemacht, zählt die Antwort nicht. | Eindeutige Wertung. | D5, Konzept 12 |
+| A16 | Die Eule macht jede neue Fähigkeit einmal vor. | Schon die erste Frage soll gelingen können. | E31 |
+| A17 | Schnellprobe bei über 90 % richtig: die schwerste Form gleich, bei Erfolg angenommen und später nachgeprüft. | Kinder, die weiter sind, nicht langweilen. | E28 |
+| A18 | Aus dem Alter wird nur Kern angenommen, der mindestens zwei Jahre darunter liegt. | Eine fehlende Annahme kostet weniger als eine falsche. | E13, E29 |
+| A19 | Mitlernende Schätzung nach Elo je Bereich, Start Alter minus ½ Jahr. Ziel beim Einordnen: Hälfte; danach etwa vier von fünf. | Schnell einordnen ohne Testgefühl, danach Erfolg erleben. | Konzept 21, E12 |
+| A20 | Die Antwortzeit zählt: Eine richtige, aber langsame Antwort zählt nicht für „sicher“ und wertet die Schätzung leicht ab; das Tempo des Kindes ist sein eigener Median. | Sicherheit zeigt sich auch im Tempo, gemessen am Kind selbst. | – |
+| A21 | Begriffe („mehr“, „hinter“ …) sind ein eigener Bereich und zählen nur, wenn die Mathematik dahinter leicht ist. | Wort und Menge auseinanderhalten. | E5 |
+| A22 | Was lange wartet (vier Spieltage), kommt vor allem anderen. | Sonst erreicht die Auswahl manche Lernschritte nie. | – |
+
+## Welt und Tag
+
+| Nr. | Entscheidung | Grund | früher |
+| --- | --- | --- | --- |
+| A23 | Kind und Eule wählen den Weg abwechselnd, das Kind zuerst; die Eule nennt einen Wunsch und „Nächstes Mal bist du dran.“, bei jeder dritten Wahl zwei Wege. Den Weg wählen zählt nicht. | Mitbestimmung, ohne dass die Eule Lücken verliert. | Konzept 17, 24, E38, E39, D9 |
+| A24 | Ein Tag hat höchstens einen Gast, an einem von vier Tagen keinen. Er geht den ganzen Tag mit oder geht sichtbar heim. | Gespräche bleiben überschaubar, niemand verschwindet ohne Grund. | N82, E37 |
+| A25 | Ein Gast unterscheidet sich in der Tonhöhe deutlich vom Spieler. | Am Klang hören, wer spricht. | N104 |
+| A26 | Je Lauf ein Zahlenraum; höchstens drei gewertete Schritte für das Kind, höchstens fünf Schritte im Lauf; den Rest macht die Eule. | Kurze Vorhaben, klare Schwierigkeit. | D7, D8, E16 |
+| A27 | Abwechslung: Zwillinge nie am selben Tag, das zuletzt an einem Platz gespielte Vorhaben gesperrt, ein neuer Lauf unterscheidet sich in zwei Dingen, Fassungen nie zweimal hintereinander. | Neu klingen, ohne die feste Szene zu verlieren. | D16 |
+| A28 | Der Weg zum Spielplatz führt über die Brücke. Sie ist kaputt, wenn W1 dem Kind etwas bietet und P5 heute nicht lief; je Besuch ist ein Teil kaputt. | Eine Wegstation, die Muster, Formen und Messen bündelt. | D15, N98, N108 |
+| A29 | Spielplatz: zwei bis drei Vorhaben je Besuch. Zuhause: eines oder zwei, das Essen zuletzt; am Ende „Gehen wir noch einmal raus?“. | Natürlicher Ablauf. | N105, N113–N115 |
+| A30 | Das Baumhaus steht an keinem Schild. Einladung beim Heimgehen: nach dem ersten Spiel des Tages immer, sonst ein Drittel; nie wenn die Eule müde ist; nie abhängig von Leistung. | Überraschung ohne Belohnungstrick. | Konzept 33, E33 |
+| A31 | Wiederkehrendes folgt entdeckbaren Mustern: wechselnde Grüße mit Begrüßungs-Rätsel, Namen des Froschbabys. | Muster sind selbst Mathe. | Konzept 32, E32 |
+| A32 | Vollständige Handlungen: Ändert sich eine Anzahl, sieht man warum (jemand kommt vorbei, eine Ente landet). Nichts erscheint aus dem Nichts. Jede Station hat feste Anfangs- und Endzustände. | Die Situation erklärt die Frage. | N20, N81 |
+
+## Darstellung und Sprache
+
+| Nr. | Entscheidung | Grund | früher |
+| --- | --- | --- | --- |
+| A33 | Nur Querformat; hochkant dreht CSS das Bild. Eine Szene füllt den Bildschirm. | Ein Bild für alle Geräte. | N2 |
+| A34 | Ablauf getrennt: erst die Eule, dann ist das Kind dran, dann eine kurze Rückmeldung. Vorher reagiert nichts auf Tippen. | Klarheit für kleine Kinder. | Konzept 20 |
+| A35 | Ziehen und Tippen sind gleichwertig; daneben ist kein Fehler; jede Bewegung wird einmal vorgezeigt. Daumen runter ist grau, nie rot. | Motorik soll nicht über Mathe entscheiden. | N8, N22 |
+| A36 | Eine Sprechblase nur für Antworten auf Rechenfragen; sonst spricht die Figur ohne Blase. | Ruhiges Bild, die Antwort bleibt sichtbar. | N157 |
+| A37 | Die Figur des Spielers sagt die Antwort des Kindes selbst; wer gefragt hat, wiederholt sie nicht. | Das Kind hört seine Antwort; keine Echos. | N156 |
+| A38 | Bitte an das Kind mit „du“; den Namen nur, um Aufmerksamkeit zu holen. Hinter dem Namen wird das erste Wort klein. | Wie Eltern und Erzieher sprechen. | N163, N26, ersetzt N38 |
+| A39 | Jede Figur hat eine eigene Stimme aus Tonhöhe und Tempo einer Gerätestimme. | Funktioniert auf jedem Gerät. | N12 |
+| A40 | Keine Laute und Ausrufe in gesprochenen Sätzen; Satzregeln werden getestet. | Sprachausgabe klingt sonst falsch, Kinder brauchen klare Sätze. | N13, N17 |
+| A41 | Vier Sprachgruppen nur nach Alter; Bitten sind in allen Gruppen wörtlich gleich. | Verständlich für jedes Alter, ohne die Aufgabe zu ändern. | – |
+| A42 | Ist ein Gast da, übernimmt er Sätze der Eule, bis beide etwa gleich viel reden. | Die Eule soll nicht dominieren. | N165 |
+
+## Technik und Daten
+
+| Nr. | Entscheidung | Grund | früher |
+| --- | --- | --- | --- |
+| A43 | Statisches HTML, CSS, JS ohne Server, ohne Abhängigkeiten, ohne Build. | Günstig, robust, überall lauffähig. | Konzept 26, 27 |
+| A44 | Alles bleibt auf dem Gerät; kein Konto, kein Tracking. | Datenschutz für Kinder. | Konzept 28, 31 |
+| A45 | Ein Lernstand, Version 3, unter `eulentour-v3`; alte Stände werden nicht migriert. Ein Kind je Gerät, Eltern mit getrenntem Stand. | Einfach; der erste Prototyp war ein Versuch. | N5, N15, N23 |
+| A46 | Rechenkern rein, Skripte ohne DOM, Bühne mit fester Schnittstelle und Attrappe für Tests. | Testbar ohne Browser. | N1, N6 |
+| A47 | Ohne Netz spielbar: Service Worker mit vollständiger, getesteter Dateiliste; Schriften lokal. | Spielen im Auto, im Urlaub, ohne Datenvolumen. | N11 |
+| A48 | Der Code ist die einzige Wahrheit. Die Dokumente beschreiben den Code und werden mit ihm geändert. Freigegebene Verläufe und Bauplanungen sind in die Stationen eingeflossen und liegen nur noch in der Git-Geschichte. | Doku und Code liefen auseinander. | – |
+
+## Frühere Kennungen
+
+Kennungen in Code-Kommentaren und ihre heutige Entscheidung. „Konzept n“ und „UX n“ meinen das alte Konzept und den alten UX-Leitfaden, „E“ die alten Entscheidungen aus der Recherche, „D“ die Entscheidungen des Umsetzungsplans, „N“ die des Neubaus. Wo „E“ vor einer Zahl von 1 bis 16 eine Fähigkeit meint (Stoff der ersten Klasse), ergibt sich das aus dem Zusammenhang.
+
+| früher | heute |
+| --- | --- |
+| Konzept 5, 6 | A1 |
+| Konzept 12 | A15, [Sprache](sprache.md) |
+| Konzept 16 | jede Frage hat eine Situation (`npm run pruefe`) |
+| Konzept 21 | A19 |
+| Konzept 22 | A9 |
+| Konzept 31 | A44, A45 |
+| UX 10 | A30, A31 |
+| UX-Leitfaden 11 | [Elternbereich](elternbereich.md#grundsätze) |
+| E1, E2, E7, E8 | A7 |
+| E3, E6 | A6 |
+| E4 | A8 |
+| E5 | A21, Mathe-Wortliste |
+| E9, E26 | A10 |
+| E10, E11, E25 | A12 |
+| E12 | A19 |
+| E13, E29 | A18 |
+| E14, E24 | A11 |
+| E15, E30 | A14 |
+| E16 | A26 |
+| E19 | Zahlenbahn: die Seerosen im Froschteich, die Bretter der Brücke |
+| E20 | Kernkonzepte in mindestens zwei Situationen |
+| E21 | Satz und Vorschlag für Eltern je Vorhaben ([Elternbereich](elternbereich.md#offene-punkte)) |
+| E28 | A17 |
+| E31 | A16 |
+| D1, D11 | erledigt: der erste Prototyp ist entfernt, die Keks-Einstufung läuft nicht mehr im Tag |
+| D2, D3 | A13 |
+| D4 | A11 |
+| D5 | A15 |
+| D6 | A14 |
+| D7 | A26 |
+| D9 | A23 |
+| D14 | ein beendeter Tag geht am nächsten Kalendertag weiter ([Spielwelt](spielwelt.md#ein-tag)) |
+| D15 | A28 |
+| D16 | A27 |
+| N1 | A46 |
+| N2 | A33 |
+| N26 | A38 |
+| N71 | Sätze des Picknicks sind für Zahl, Sprecher und Zeitpunkt gebeugt |
+| N156 | A37 |
+| N157 | A36 |
+| N163 | A38 |
+| N165 | A42 |

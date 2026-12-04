@@ -76,7 +76,7 @@ export function kleineWelt(aendere = () => {}) {
   return baueInhalt({ faehigkeiten: k.faehigkeiten, fragen: k.fragen, orte: k.orte, welt: kopie });
 }
 
-// ---------- Neubau: die Attrappe der Bühne im Querformat (docs/neubau.md, Abschnitt 4)
+// ---------- Neubau: die Attrappe der Bühne im Querformat (docs/architektur.md)
 
 // Hat genau die Methoden aus SCHNITTSTELLE in js/quer/buehne.js. Sie erledigt jede Bewegung sofort, schreibt
 // jeden Aufruf ins Protokoll und liefert Antworten aus einer Liste. Dazu führt sie ein kleines Modell der

@@ -1,4 +1,4 @@
-// Paket Q7 (docs/bach-verlauf.md): der Bach mit W1 „Brücke bauen“. Gespielt wird auf der Attrappe, ohne Bild.
+// Paket Q7 (docs/stationen.md): der Bach mit W1 „Brücke bauen“. Gespielt wird auf der Attrappe, ohne Bild.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inhalt } from '../inhalt/index.js';

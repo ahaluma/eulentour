@@ -1,4 +1,4 @@
-/* Der Neubau im Querformat (docs/neubau.md, Abschnitt 3): ein Bilderbuch zum Mitspielen, warm und ruhig.
+/* Der Neubau im Querformat (docs/architektur.md): ein Bilderbuch zum Mitspielen, warm und ruhig.
    Die Szene füllt den ganzen Bildschirm, es gibt keinen Streifen. Maße und Farben aus der Eulenwiese quer. */
 @font-face{font-family:Fredoka;src:url(../schrift/fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 @font-face{font-family:Nunito;src:url(../schrift/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}

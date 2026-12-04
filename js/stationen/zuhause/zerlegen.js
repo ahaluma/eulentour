@@ -1,4 +1,4 @@
-// „Eier aus zwei Kartons“ beim Backen (docs/luecken-verlauf.md): Zerlegen. Das Rezept braucht n Eier, und sie
+// „Eier aus zwei Kartons“ beim Backen (docs/stationen.md): Zerlegen. Das Rezept braucht n Eier, und sie
 // kommen aus zwei Kartons. Je Besuch eine Fassung: machen (anders holen als die Eule), erkennen (wie viele sind
 // es zusammen), vorhersagen (wie viele aus dem anderen Karton) oder prüfen (stimmt, was der Gast sagt).
 // Am Ende liegen genau n Eier in der Reihe auf dem Tisch.
@@ -7,7 +7,7 @@ import { S, Z, z, sagt, ichSage, zaehle, zaehltFuer, frage, karten } from './sze
 
 export const ZERLEGEN = ['machen', 'erkennen', 'vorhersagen', 'pruefen'];
 // tauschen: eine zweite Fassung für Vorhersagen. Erst drei und zwei, dann andersherum zwei und drei: Wie viele
-// sind es dann? Es sind wieder gleich viele (Tauschaufgabe ohne Zeichen, docs/plusminus-verlauf.md).
+// sind es dann? Es sind wieder gleich viele (Tauschaufgabe ohne Zeichen, docs/stationen.md).
 const PERSPEKTIVE = { machen: 'Ma', erkennen: 'Er', vorhersagen: 'Vo', pruefen: 'Pr', tauschen: 'Vo' };
 export const zerlegenFuer = (perspektive) => ZERLEGEN.find((w) => PERSPEKTIVE[w] === perspektive) ?? 'machen';
 

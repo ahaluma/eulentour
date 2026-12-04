@@ -1,4 +1,4 @@
-// P2a Kekse für alle (docs/skripte/P2.md). Das Vorhaben ersetzt die Kurzform „kekse“ des Rahmens durch fünf
+// P2a Kekse für alle (docs/stationen.md). Das Vorhaben ersetzt die Kurzform „kekse“ des Rahmens durch fünf
 // Lagen: Die Eule hat Hunger, sie zeigt eine Zahl mit den Federn, wer hat mehr, gerecht teilen, gleich viele.
 // In jeder Lage werden die Kekse am Ende gegessen, so beginnt die nächste mit leeren Tellern.
 //

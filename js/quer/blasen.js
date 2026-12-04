@@ -1,4 +1,4 @@
-// Sprechen auf der Bühne (docs/neubau.md, Abschnitte 3 und 13.2, N157): Eine Sprechblase gibt es nur, wenn
+// Sprechen auf der Bühne (docs/entscheidungen.md, N157): Eine Sprechblase gibt es nur, wenn
 // jemand eine Rechenfrage beantwortet. Dann steht die Antwort darin (Bildblase: Zahl als Punktbild oder Ziffer,
 // Daumen, Ding). Sonst spricht die Figur ohne Blase. Dazu die Denkblase und die Blase oben links für den Lauf
 // ohne Ton.

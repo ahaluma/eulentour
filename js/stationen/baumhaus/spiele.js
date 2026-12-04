@@ -1,4 +1,4 @@
-// Die drei Spiele im Baumhaus auf der neuen Bühne (docs/baumhaus-verlauf.md, Abschnitt 6): Kugelautomat,
+// Die drei Spiele im Baumhaus auf der neuen Bühne (docs/stationen.md): Kugelautomat,
 // Memory und Perlen verstecken. Die Regeln stehen in js/baumhaus.js und bleiben, wie sie sind. Jedes Spiel
 // liefert 'kind', 'eule' oder 'gleich' und merkt in der Lage, was danach auf dem Teppich liegt (t.rest).
 // Die Fragen mitten im Spiel zählen nicht für den Lernstand, außer q.zaehlt nennt einen Schritt.

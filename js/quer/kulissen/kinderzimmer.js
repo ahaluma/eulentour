@@ -1,4 +1,4 @@
-// Die Einrichtung des Kinderzimmers (docs/zuhause-verlauf.md, H2). Diese Datei malt nur und fasst das DOM nicht an.
+// Die Einrichtung des Kinderzimmers (docs/stationen.md, H2). Diese Datei malt nur und fasst das DOM nicht an.
 //
 // Links steht ein Hochbett mit Leiter. Unter dem Bett hängt ein Vorhang, dahinter kann man sich verstecken; daneben
 // steht beim Mädchen ein Schminktisch, beim Jungen eine Polizeistation. Oben auf dem Bett steht ein Prinzessinnenschloss

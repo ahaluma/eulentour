@@ -1,4 +1,4 @@
-// Wer einen Satz sagt, wenn Gäste da sind (docs/neubau.md, N165). Die Eule soll nicht mehr reden als ein Gast:
+// Wer einen Satz sagt, wenn Gäste da sind (docs/entscheidungen.md, N165). Die Eule soll nicht mehr reden als ein Gast:
 // Mit einem Gast reden beide etwa gleich viel, mit mehreren Gästen teilt sich das Gespräch auf alle auf. Der
 // Anteil des Spielers bleibt, wie er ist: Seine Antworten und die Bitten an ihn ändern sich nicht.
 //

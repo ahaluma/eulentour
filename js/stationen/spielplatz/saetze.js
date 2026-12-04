@@ -1,4 +1,4 @@
-// Alle Sätze auf dem Spielplatz, nach docs/spielplatz-verlauf.md. Der Name des Spielers steht nur in Fragen und
+// Alle Sätze auf dem Spielplatz, nach docs/stationen.md. Der Name des Spielers steht nur in Fragen und
 // Bitten an ihn. Platzhalter: {name} der Spieler, {Z} und {Y} Zahlen am Satzanfang, {zahl} mitten im Satz, {te} eine Ordnungszahl („dritte“),
 // {ter} „dritter“, {Wer} eine Figur („Der Hase“). r.* gehört zur Rutsche, h.* zum Hüpfkästchen,
 // e.* zum Eiswagen, w.* zu Wippe und Sandkasten. {Sorte} ist eine Eissorte.

@@ -1,4 +1,4 @@
-// Der Spielplatz (docs/spielplatz-verlauf.md). Diese Datei fasst das DOM nicht an.
+// Der Spielplatz (docs/stationen.md). Diese Datei fasst das DOM nicht an.
 //
 // Alle Orte stehen in Einheiten der Szene. Der Inhalt ist 20 Felder breit und 9 hoch wie an der Kreuzung,
 // unten bleibt die Leiste für Karten, Daumen und Weiter frei. Die Gruppe kommt von links, von der Brücke.
@@ -27,7 +27,7 @@ export const TEICH = { ab: 1.5, breit: 1.7, n: 10, y: 6.45, rx: 0.76, ry: 0.4, w
 // Der Eiswagen steht bei WAGEN, seine Theke liegt auf THEKE. Der Verkäufer steht dahinter, die Schlange links davor.
 export const EISWAGEN = { x: 14.6, y: 7.2, theke: 5.47, hinter: { x: 15.7, y: 6.45 }, schlange: 11.0, schritt: 1.25, bank: [6.6, 8.2, 9.8], muell: 11.7 };
 // Die Wippe steht bei x; die Sitze sind ARM Felder vom Bock entfernt. Die Messlatte hat ihren Strich zwischen
-// Katze und Eichhörnchen (docs/tierprofile.md): 177 von 250.
+// Katze und Eichhörnchen (docs/spielwelt.md): 177 von 250.
 export const WIPPE = { x: 6.0, y: 7.2, arm: 2.3, hoch: 0.85, kipp: 0.37, latte: 10.6, boden: 7.1, strich: 177 };
 export const SAND = { x0: 12.9, x1: 19.5, y0: 5.9, y1: 7.55 };
 export const blattX = (n) => TEICH.ab + n * TEICH.breit;

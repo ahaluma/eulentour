@@ -1,4 +1,4 @@
-// Die neue Spielwelt als Daten. Vorgabe: docs/welt.md, Format: docs/umsetzung.md Abschnitt 5.1.
+// Die neue Spielwelt als Daten. Beschreibung: docs/spielwelt.md
 // Die IDs von Plätzen, Vorhaben und Schritten ändern sich nie, weil der Lernstand an ihnen hängt.
 //
 // Ein Vorhaben:
@@ -67,11 +67,11 @@ export default {
     },
 
     // ——— Picknickwiese ———
-    // Das Picknick nach dem freigegebenen Verlauf (docs/picknick-verlauf.md, docs/neubau.md Abschnitt 13).
+    // Das Picknick nach dem freigegebenen Verlauf (docs/stationen.md, docs/architektur.md).
     // Es ersetzt P1, P2a bis P2d und P4. Die tragen „alt“ und werden im Tag nicht mehr gespielt; einzeln
     // laufen P1 und P2a bis P2d noch unter ?quer=<ID>. PK trägt „neu“.
     // sekunden: so lange dauert der Besuch ohne die Fragen. Offen ist, welche Stationen die Fragen
-    // übernehmen, die nur das alte Picknick hatte (docs/neubau.md, Offene Punkte).
+    // übernehmen, die nur das alte Picknick hatte (docs/stationen.md).
     {
       id: 'PK', name: 'Picknick', platz: 'picknick', gewand: 'picknick', zwilling: ['H1'], neu: true,
       raeume: [3, 5, 10], gaeste: [0, 1], sekunden: 150,

@@ -1,4 +1,4 @@
-// Die Dinge im Zuhause (docs/zuhause-verlauf.md) als SVG-Text. Der Nullpunkt jedes Bildes ist seine Mitte.
+// Die Dinge im Zuhause (docs/stationen.md) als SVG-Text. Der Nullpunkt jedes Bildes ist seine Mitte.
 // Ein Feld der Szene ist 60 breit. Diese Datei fasst das DOM nicht an.
 import { tafelBild } from './tafel.js';
 

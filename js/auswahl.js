@@ -1,5 +1,5 @@
 // Auswahl: Welche Frage kommt als Nächstes? Liest Inhalt und Lernstand und
-// schreibt nichts (docs/bauplan.md, Abschnitt 6).
+// schreibt nichts (docs/architektur.md).
 import { RANG, schluessel, istOffen, istSicher, ruht, brauchtVormachen } from './lernstand.js';
 
 export const QUOTE_FENSTER = 10;

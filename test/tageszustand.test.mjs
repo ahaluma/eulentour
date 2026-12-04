@@ -1,4 +1,4 @@
-// Tageszustand und Weltzustand (docs/umsetzung.md 5.4, Paket 0c).
+// Tageszustand und Weltzustand (docs/spielwelt.md).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../js/lernstand.js';

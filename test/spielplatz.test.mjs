@@ -1,4 +1,4 @@
-// Paket Q8, Teil 1 (docs/spielplatz-verlauf.md): der Spielplatz mit S1 „Rutsche“ und S3 „Froschteich“.
+// Paket Q8, Teil 1 (docs/stationen.md): der Spielplatz mit S1 „Rutsche“ und S3 „Froschteich“.
 // Gespielt wird auf der Attrappe, ohne Bild.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -714,7 +714,7 @@ test('Ein Tag mit Spielplatz: über die Brücke hin, zwei bis drei Geräte nache
   assert.deepEqual(Object.keys(geraete).sort(), ['S1', 'S2', 'S3', 'S4'], JSON.stringify(geraete));
 });
 
-// ---------- Das Begrüßungs-Rätsel (docs/gruss-raetsel.md): Es kann auch am Eiswagen kommen.
+// ---------- Das Begrüßungs-Rätsel (docs/spielwelt.md): Es kann auch am Eiswagen kommen.
 test('S2: Ist heute das Rätsel dran, rät das Kind, wie der Verkäufer grüßt, oder wie es ihn selbst grüßt', async () => {
   for (const [selbst, um] of [[0, 'selbst'], [2, 'gast']]) {
     const stand = mittel(L.leererStand('Mia', { alter: 6 }));

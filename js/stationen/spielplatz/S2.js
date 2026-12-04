@@ -1,4 +1,4 @@
-// S2 „Eiswagen“ nach dem freigegebenen Verlauf (docs/spielplatz-verlauf.md): Der Eiswagen kommt, anstellen und
+// S2 „Eiswagen“ nach dem freigegebenen Verlauf (docs/stationen.md): Der Eiswagen kommt, anstellen und
 // warten, bestellen, auf der Bank essen, weitergehen.
 //
 // Anlass: Es ist heiß, der Eiswagen kommt. Anfangszustand: Die Gruppe wartet links außerhalb des Bildes, der

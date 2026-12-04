@@ -1,4 +1,4 @@
-// Alle Sätze im Baumhaus (docs/baumhaus-verlauf.md). {name} ist der Spielername und steht nur in Fragen und
+// Alle Sätze im Baumhaus (docs/stationen.md). {name} ist der Spielername und steht nur in Fragen und
 // Bitten an ihn. {Z} ist eine Zahl am Satzanfang, {zahl} eine Zahl im Satz. an.* und ab.* gehören zu Kommen
 // und Gehen, r.* und k.* zum Aufräumen, w.* zur Wahl des Spiels, d.* zum Gespräch danach, ku.* zum
 // Kugelautomaten, me.* zum Memory, pe.* zu den Perlen.

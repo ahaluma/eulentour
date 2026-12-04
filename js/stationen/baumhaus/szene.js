@@ -1,4 +1,4 @@
-// Was beide Besuche im Baumhaus gemeinsam haben (docs/baumhaus-verlauf.md): die Lage, das Hinaufklettern,
+// Was beide Besuche im Baumhaus gemeinsam haben (docs/stationen.md): die Lage, das Hinaufklettern,
 // die Kiste des Spiels und der Abschied. k ist der Besuch aus js/skript/ablauf.js. Diese Datei fasst kein
 // DOM an.
 import { SPIELER } from '../../lernstand.js';

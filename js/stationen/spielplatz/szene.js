@@ -1,4 +1,4 @@
-// Was die Besuche auf dem Spielplatz gemeinsam haben (docs/spielplatz-verlauf.md): die Lage, die Nebenfiguren
+// Was die Besuche auf dem Spielplatz gemeinsam haben (docs/stationen.md): die Lage, die Nebenfiguren
 // und der Weg hinaus. k ist der Besuch aus js/skript/ablauf.js. Diese Datei fasst kein DOM an.
 import { SPIELER } from '../../lernstand.js';
 import { andere } from '../../besetzung.js';

@@ -1,4 +1,4 @@
-// Paket Q5 (docs/neubau.md, Abschnitt 8 und 14): die Kreuzung, K1 und der ganze Tag unter ?quer.
+// Paket Q5 (docs/stationen.md): die Kreuzung, K1 und der ganze Tag unter ?quer.
 // Gespielt wird auf der Attrappe, ohne Bild.
 import test from 'node:test';
 import assert from 'node:assert/strict';

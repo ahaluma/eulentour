@@ -1,4 +1,4 @@
-// Die Kreuzung zwischen den Vorhaben (docs/neubau.md, Abschnitt 8): der Morgen ohne K1, die Wahl des Wegs,
+// Die Kreuzung zwischen den Vorhaben (docs/stationen.md): der Morgen ohne K1, die Wahl des Wegs,
 // der Gang, die müde Eule und der Heimweg. Die Regeln des Tages stehen in js/tag.js; diese Klasse gibt ihnen
 // das Bild und hat dafür dieselben Methoden wie js/wegweiser.js im alten Spiel.
 import { SPIELER } from '../../lernstand.js';
@@ -202,7 +202,7 @@ export class Wegweiser {
     await this.b.geste('eule', 'gaehnen');
   }
 
-  // Die Eule lädt ins Baumhaus ein (docs/baumhaus-verlauf.md, Abschnitt 2). Liefert, ob der Spieler mitkommt.
+  // Die Eule lädt ins Baumhaus ein (docs/stationen.md). Liefert, ob der Spieler mitkommt.
   async einladen() {
     const { b, r } = this;
     await b.schaue('eule', S);

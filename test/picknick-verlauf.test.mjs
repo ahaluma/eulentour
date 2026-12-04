@@ -1,8 +1,7 @@
-// Pakete Q3 neu und Q4 (docs/neubau.md, Abschnitt 13): das Picknick nach dem freigegebenen Verlauf.
+// Das Picknick PK (docs/stationen.md#picknickwiese-pk-picknick).
 // Gespielt wird auf der Attrappe, von der leeren Wiese bis zur leeren Wiese.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { inhalt } from '../inhalt/index.js';
 import * as L from '../js/lernstand.js';
 import { nachAlter } from '../js/einstufung.js';
@@ -178,21 +177,16 @@ test('Die neuen Dinge haben ein Bild und ein Maß; Teller haben zehn Plätze, da
 
 // ---------- Sätze
 
-test('Jeder Satz des Picknicks steht wörtlich im freigegebenen Verlauf und hält die Regeln für Sätze', () => {
-  // Zahlen stehen im Verlauf als Beispiele (vier, vierzehn, zwei …). Verglichen wird ohne sie und ohne Satzanfang.
-  const ZAHLEN = /\b(eins|einen|einer|eine|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|dreizehn|vierzehn)\b/giu;
-  const glatt = (t) => t.replace(ZAHLEN, '#').toLowerCase();
-  const verlauf = glatt(readFileSync(new URL('../docs/picknick-verlauf.md', import.meta.url), 'utf8'));
-  // Diese Sätze sind Beugungen eines Satzes aus dem Verlauf: für eine andere Zahl, einen anderen Sprecher
-  // oder einen länger zurückliegenden Besuch (docs/neubau.md, Entscheidung N71).
-  const BEUGUNG = ['6c.ich', 'irrt.ist', 'einigen.C1b', 'frage.gruppe', '6f.jeder', '6c.gleich', '6f.uebrig', '6a.zahl', 'zaehlen.zahl', '6e.immer'];
+test('Jeder Satz des Picknicks hält die Regeln für Sätze und füllt alle Platzhalter', () => {
   const neu = Object.entries(saetze).filter(([k]) => istNeu(k));
   assert.ok(neu.length >= 140, String(neu.length));
   for (const [k, liste] of neu) {
     assert.equal(liste.length, 1, k);
     assert.deepEqual(pruefeSatz(liste[0]), [], k);
-    const formen = Object.values(ESSEN).map((Essen) => glatt(fuelle(liste[0], { Essen, ruf: 'Hase', name: '[Spielername]', du: '[Spielername]', n: 4, m: 'fünf', d: 'zwei', Z: 'Vier', O: 'Zwei', u: 'zwei', einen: 'einen', einer: 'einer' })));
-    if (!BEUGUNG.includes(k)) assert.ok(formen.some((f) => verlauf.includes(f)), `${k}: ${formen[0]}`);
+    for (const Essen of Object.values(ESSEN)) {
+      const satz = fuelle(liste[0], { Essen, ruf: 'Hase', name: '[Spielername]', du: '[Spielername]', n: 4, m: 'fünf', d: 'zwei', Z: 'Vier', O: 'Zwei', u: 'zwei', einen: 'einen', einer: 'einer' });
+      assert.ok(!/[{}]/.test(satz), `${k}: ${satz}`);
+    }
   }
   assert.deepEqual(pruefeRahmen(rahmen), []);
 });

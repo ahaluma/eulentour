@@ -1,4 +1,4 @@
-// Ein ganzer Tag im Neubau (docs/neubau.md, Abschnitt 8 und Paket Q5): Die Regeln aus js/tag.js treiben ihn,
+// Ein ganzer Tag im Neubau (docs/architektur.md): Die Regeln aus js/tag.js treiben ihn,
 // die Kreuzung und die gebauten Stationen geben ihm das Bild. Gebaut sind die Kreuzung mit K1, das
 // Picknick, der Teich, die Brücke über den Bach, der Spielplatz und die Küche zu Hause.
 import { beginneTag, angefangen, spieleTag } from '../tag.js';
@@ -24,16 +24,16 @@ import { waehleVorhaben } from '../weltwahl.js';
 import { Wegweiser } from '../stationen/kreuzung/wegweiser.js';
 import { merkeGruesse } from '../skript/gruss.js';
 
-// Die Besuche am Teich nach ihrem Verlauf (docs/teich-verlauf.md).
+// Die Besuche am Teich nach ihrem Verlauf (docs/stationen.md).
 export const TEICH = { T1: { rahmen: enten, skript: T1_SKRIPT }, T2: { rahmen: graben, skript: T2_SKRIPT } };
-// Die Brücke über den Bach (docs/bach-verlauf.md). Sie liegt auf dem Weg zum Spielplatz, hin und zurück.
+// Die Brücke über den Bach (docs/stationen.md). Sie liegt auf dem Weg zum Spielplatz, hin und zurück.
 export const BACH = { W1: { rahmen: bruecke, skript: W1_SKRIPT } };
-// Der Spielplatz (docs/spielplatz-verlauf.md): Je Besuch gibt es zwei bis drei Vorhaben nacheinander.
+// Der Spielplatz (docs/stationen.md): Je Besuch gibt es zwei bis drei Vorhaben nacheinander.
 export const SPIELPLATZ = { S1: { rahmen: rutsche, skript: S1_SKRIPT }, S2: { rahmen: eiswagen, skript: S2_SKRIPT }, S3: { rahmen: huepfen, skript: S3_SKRIPT }, S4: { rahmen: wippe, skript: S4_SKRIPT } };
-// Das Zuhause (docs/zuhause-verlauf.md): ein oder zwei Vorhaben je Besuch. Erst wird aufgeräumt, dann gebacken,
+// Das Zuhause (docs/stationen.md): ein oder zwei Vorhaben je Besuch. Erst wird aufgeräumt, dann gebacken,
 // und das Essen kommt immer zuletzt.
 export const ZUHAUSE = { H1: { rahmen: essen, skript: H1_SKRIPT }, H2: { rahmen: aufraeumen, skript: H2_SKRIPT }, H3: { rahmen: backen, skript: H3_SKRIPT } };
-// Das Baumhaus (docs/baumhaus-verlauf.md) steht an keinem Schild: Die Eule lädt am Ende des Tages dorthin ein.
+// Das Baumhaus (docs/stationen.md) steht an keinem Schild: Die Eule lädt am Ende des Tages dorthin ein.
 export const BAUMHAUS = { B1: { rahmen: erstAufraeumen, skript: B1_SKRIPT }, B2: { rahmen: spielenUndDanach, skript: B2_SKRIPT } };
 export const JE_BESUCH = { spielplatz: [2, 3], zuhause: [1, 2] };
 export const ZULETZT = { zuhause: ['H3', 'H1'] };

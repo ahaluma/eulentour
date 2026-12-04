@@ -1,4 +1,4 @@
-// Vier Sprachgruppen nach dem Alter des Kindes (docs/sprachgruppen.md). Die Gruppe kommt nur aus dem Alter,
+// Vier Sprachgruppen nach dem Alter des Kindes (docs/sprache.md). Die Gruppe kommt nur aus dem Alter,
 // nie aus der Mathe-Einstufung. Vorbild sind die Sendungen, die Kinder in diesem Alter am liebsten schauen.
 //
 //   klein   unter 4 Jahren   wie Peppa Wutz, Sandmännchen, Sendung mit dem Elefanten

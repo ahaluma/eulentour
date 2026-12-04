@@ -1,4 +1,4 @@
-// Das Picknick nach dem freigegebenen Verlauf (docs/picknick-verlauf.md, docs/neubau.md Abschnitt 13): ein
+// Das Picknick nach dem freigegebenen Verlauf (docs/stationen.md): ein
 // durchgehender Besuch aus Teilen in fester Reihenfolge, von der leeren Wiese bis zur leeren Wiese. Jeder
 // Teil hat mehrere Fassungen. Mathe steckt in Teil 4 (erste Frage) und Teil 6 (Gespräch über die Verteilung);
 // dazwischen verteilt der Spieler frei.

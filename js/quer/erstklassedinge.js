@@ -1,4 +1,4 @@
-// Die Dinge für den Stoff der ersten Klasse (docs/faehigkeiten.md, Abschnitt E) als SVG-Text. Der Nullpunkt
+// Die Dinge für den Stoff der ersten Klasse (docs/lernmodell.md) als SVG-Text. Der Nullpunkt
 // jedes Bildes ist seine Mitte. Diese Datei fasst das DOM nicht an.
 
 const zahl = (i, farbe, groesse = 30) => `<text x="0" y="${Math.round(groesse * 0.36)}" text-anchor="middle" font-size="${groesse}" font-weight="800" fill="${farbe}" style="font-family:inherit">${i}</text>`;

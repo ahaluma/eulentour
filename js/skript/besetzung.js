@@ -1,4 +1,4 @@
-// Wer an einer Stelle dran ist (docs/neubau.md, Abschnitt 6). Rein: fasst kein DOM an.
+// Wer an einer Stelle dran ist (docs/architektur.md). Rein: fasst kein DOM an.
 import { brauchtVormachen } from '../lernstand.js';
 
 export const BESETZUNG = ['eule', 'gast', 'vormachen', 'spieler', 'gastPrueft'];

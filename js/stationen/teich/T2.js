@@ -1,4 +1,4 @@
-// T2 „Über den Graben“ nach dem freigegebenen Verlauf (docs/teich-verlauf.md, Abschnitt 3): ankommen, die
+// T2 „Über den Graben“ nach dem freigegebenen Verlauf (docs/stationen.md): ankommen, die
 // Bretter nach der Länge legen, eines hinüberlegen, hinübergehen und drüben weitergehen.
 //
 // Anlass: Der Weg endet am Graben, drüben geht er weiter. Anfangszustand: Drei Bretter liegen auf dem Stapel;

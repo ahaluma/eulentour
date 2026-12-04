@@ -1,4 +1,4 @@
-// H3 „Kuchen backen“ nach dem freigegebenen Verlauf (docs/zuhause-verlauf.md): hereinkommen und Hände waschen,
+// H3 „Kuchen backen“ nach dem freigegebenen Verlauf (docs/stationen.md): hereinkommen und Hände waschen,
 // Eier nach dem Rezept holen, aufschlagen und rühren, der Kuchen kommt in den Ofen und wieder heraus.
 //
 // Anlass: Heute wird gebacken. Anfangszustand: Alle warten vor der Tür; auf dem Tisch liegen Rezept, Eierkarton

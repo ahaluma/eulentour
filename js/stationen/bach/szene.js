@@ -1,4 +1,4 @@
-// Was alle Teile des Besuchs an der Brücke gemeinsam haben (docs/bach-verlauf.md): die Lage, die Wörter für
+// Was alle Teile des Besuchs an der Brücke gemeinsam haben (docs/stationen.md): die Lage, die Wörter für
 // Farben, Köpfe und Plätze, und die Wege über Treppe und Brücke. k ist der Besuch aus js/skript/ablauf.js.
 // Diese Datei fasst kein DOM an.
 import { SPIELER } from '../../lernstand.js';

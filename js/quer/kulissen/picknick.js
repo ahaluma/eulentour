@@ -1,4 +1,4 @@
-// Die Picknickstelle nach dem freigegebenen Verlauf (docs/neubau.md, Abschnitt 13.2): erst eine weite Wiese,
+// Die Picknickstelle nach dem freigegebenen Verlauf (docs/stationen.md): erst eine weite Wiese,
 // dann nah nur noch Decke, Teller und Tablett. Diese Datei fasst das DOM nicht an.
 //
 // Alle Orte stehen in Einheiten der Szene. Ein Platz auf Teller oder Tablett ist ein Quadrat mit der Seite Q.

@@ -1,4 +1,4 @@
-// Tageszustand und Weltzustand der neuen Welt (docs/umsetzung.md 5.4). Rein: kein DOM, kein Speicher.
+// Tageszustand und Weltzustand der neuen Welt (docs/spielwelt.md). Rein: kein DOM, kein Speicher.
 // stand.tag gilt für einen Kalendertag, stand.welt bleibt über Tage (angelegt in js/lernstand.js).
 import { tagVon, neueWelt, istOffen, VERSION_NEUBAU } from './lernstand.js';
 import { WAHL } from './besetzung.js';
@@ -6,7 +6,7 @@ import { STIMMEN, klingtAnders, klingtAndersAlsKind, TONHOEHE_SPIELER } from './
 import { GAESTE } from './geschichte.js';
 
 export const FIGUREN = Object.keys(GAESTE);
-// Der Neubau (docs/tierprofile.md): neun Tiere und das Smiley. Eines ist der Spieler, die anderen kommen als Gast.
+// Der Neubau (docs/spielwelt.md): neun Tiere und das Smiley. Eines ist der Spieler, die anderen kommen als Gast.
 export const FIGUREN_NEUBAU = WAHL;
 // Wer mit dem Spieler mitkommen kann: jedes andere Tier, dessen Stimme sich in der Tonhöhe klar von seiner abhebt.
 // Steht im Profil Junge oder Mädchen, spricht die Figur mit dieser Tonhöhe (js/stimmen.js), dann gilt der Abstand dazu.

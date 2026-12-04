@@ -1,4 +1,4 @@
-// Alle Sätze an der Brücke, nach docs/bach-verlauf.md. Der Name des Spielers steht nur in Fragen und Bitten an
+// Alle Sätze an der Brücke, nach docs/stationen.md. Der Name des Spielers steht nur in Fragen und Bitten an
 // ihn. Platzhalter: {name} der Spieler, {n} und {Z} Zahlen, {f} eine Farbe („rot“), {F} dieselbe groß,
 // {fe} „rote“, {fen} „roten“, {kopf} ein Kopf („rund“), {te} eine Ordnungszahl („dritte“), {ten} „dritten“.
 import { gruppiere } from '../../skript/saetze.js';

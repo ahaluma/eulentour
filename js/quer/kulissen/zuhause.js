@@ -1,4 +1,4 @@
-// Das Zuhause (docs/zuhause-verlauf.md): die Küche mit dem großen Tisch. Diese Datei fasst das DOM nicht an.
+// Das Zuhause (docs/stationen.md): die Küche mit dem großen Tisch. Diese Datei fasst das DOM nicht an.
 //
 // Alle Orte stehen in Einheiten der Szene. Der Inhalt ist 20 Felder breit und 9 hoch wie an der Kreuzung,
 // unten bleibt die Leiste für Karten, Daumen und Weiter frei. Das Zuhause liegt links von der Kreuzung: Die

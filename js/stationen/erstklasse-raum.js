@@ -1,4 +1,4 @@
-// Der Stoff der ersten Klasse, Teil Raum und Form (docs/faehigkeiten.md, Abschnitt E): Symmetrie (E7), Körper
+// Der Stoff der ersten Klasse, Teil Raum und Form (docs/lernmodell.md): Symmetrie (E7), Körper
 // (E8) und Wege (E9). Wie in erstklasse.js spielt eine Station eine Szene nur, wenn die Auswahl der Welt dem
 // Spieler den Schritt heute gibt. k ist der Besuch aus js/skript/ablauf.js. Diese Datei fasst kein DOM an.
 import { sagt, alleSchauen, schautAuf, frage, gastOder } from './teich/szene.js';

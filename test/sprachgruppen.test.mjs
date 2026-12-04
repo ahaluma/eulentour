@@ -1,4 +1,4 @@
-// Vier Sprachgruppen nach dem Alter (js/sprachgruppe.js, docs/sprachgruppen.md): unter 4, 4, 5, ab 6.
+// Vier Sprachgruppen nach dem Alter (js/sprachgruppe.js, docs/sprache.md): unter 4, 4, 5, ab 6.
 // Die Bitten an das Kind sind in allen Gruppen gleich, nur das Gespräch drumherum ändert sich.
 import test from 'node:test';
 import assert from 'node:assert/strict';

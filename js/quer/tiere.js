@@ -1,5 +1,5 @@
 // Dinge, die sich von selbst bewegen: Enten schwimmen und fliegen, ein Brett wird geschoben
-// (docs/teich-verlauf.md). Gehört zur Schnittstelle der Bühne.
+// (docs/stationen.md). Gehört zur Schnittstelle der Bühne.
 import { setze, ortVon, dauer, warte, svg } from './werkzeug.js';
 import { RUECKEN } from './figuren.js';
 

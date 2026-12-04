@@ -1,4 +1,4 @@
-// Paket Q10 (docs/zuhause-verlauf.md): die Küche mit H3 „Kuchen backen“ und H1 „Essen“, das Kinderzimmer mit
+// Paket Q10 (docs/stationen.md): die Küche mit H3 „Kuchen backen“ und H1 „Essen“, das Kinderzimmer mit
 // H2 „Aufräumen“ und dem Verstecken.
 // Gespielt wird auf der Attrappe, ohne Bild.
 import test from 'node:test';
@@ -673,7 +673,7 @@ test('Ein Tag mit Zuhause: Wer das Haus wählt, geht hin; erst aufräumen oder b
   assert.ok(paare.size >= 2, [...paare].join());
 });
 
-// ---------- Das Begrüßungs-Rätsel (docs/gruss-raetsel.md): Es kann auch kommen, wenn es an der Tür klingelt.
+// ---------- Das Begrüßungs-Rätsel (docs/spielwelt.md): Es kann auch kommen, wenn es an der Tür klingelt.
 test('H1: Klingelt Besuch und ist heute das Rätsel dran, rät das Kind zuerst seinen eigenen Gruß', async () => {
   let gesehen = 0;
   for (let saat = 1; saat <= 12; saat += 1) {

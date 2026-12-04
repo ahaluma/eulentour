@@ -1,4 +1,4 @@
-// Prüft ein Skript und seinen Rahmen, ohne sie zu spielen (docs/neubau.md, Abschnitt 5). Die Regeln 1 bis 3
+// Prüft ein Skript und seinen Rahmen, ohne sie zu spielen (docs/architektur.md). Die Regeln 1 bis 3
 // (eine Figur je Zeile, keine leere Reaktion, erst sehen und dann sagen) sieht man erst beim Laufen: Die
 // erzwingt spieleVorhaben in js/skript/ablauf.js. Hier steht, was man am Skript selbst ablesen kann.
 import { FIGUREN_NEUBAU } from '../tageszustand.js';
@@ -58,7 +58,7 @@ export function pruefeRahmen(rahmen) {
     if (!Array.isArray(teil.zeilen)) { maengel.push(`Rahmen ${teil.id}: Die Zeilen fehlen.`); continue; }
     for (const z of teil.zeilen) {
       const melde = (text) => maengel.push(`Rahmen ${teil.id} Zeile ${z.nr ?? '?'}: ${text}`);
-      // Ein Gespräch läuft als Ganzes im Skript der Station (docs/neubau.md, Abschnitt 13.4).
+      // Ein Gespräch läuft als Ganzes im Skript der Station (docs/architektur.md).
       if (z.gespraech) {
         if (!istFn(z.gespraech)) melde('„gespraech“ ist keine Funktion');
         for (const feld of Object.keys(z)) if (!['nr', 'wenn', 'gespraech'].includes(feld)) melde(`unbekanntes Feld „${feld}“`);

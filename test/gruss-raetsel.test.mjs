@@ -1,4 +1,4 @@
-// Wechselnde Grüße und das Begrüßungs-Rätsel (docs/gruss-raetsel.md): Jedes Tier hat ein festes Muster, nach
+// Wechselnde Grüße und das Begrüßungs-Rätsel (docs/spielwelt.md): Jedes Tier hat ein festes Muster, nach
 // dem es sich die Grüße anderer Tiere leiht. Am Morgen rät man, wie der Gast auf der Bank heute grüßt.
 import test from 'node:test';
 import assert from 'node:assert/strict';

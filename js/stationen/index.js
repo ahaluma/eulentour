@@ -1,4 +1,4 @@
-// Sammelt die Skripte aller Stationen (docs/neubau.md, Abschnitt 4). GEBAUT nennt die Vorhaben, die es im
+// Sammelt die Skripte aller Stationen (docs/stationen.md). GEBAUT nennt die Vorhaben, die es im
 // Neubau schon gibt. Jedes Vorhaben spielt im Rahmen seiner Station.
 import picknick from './picknick/rahmen.js';
 import P1 from './picknick/P1.js';

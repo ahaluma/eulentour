@@ -1,4 +1,4 @@
-// H1 „Essen zu Hause“ nach dem freigegebenen Verlauf (docs/zuhause-verlauf.md): hereinkommen und Hände waschen,
+// H1 „Essen zu Hause“ nach dem freigegebenen Verlauf (docs/stationen.md): hereinkommen und Hände waschen,
 // Tisch decken, es klingelt, alle setzen sich, essen, abräumen.
 //
 // Anlass: Es gibt Essen, und Besuch kommt. Anfangszustand: Alle warten vor der Tür (nach dem Backen stehen sie

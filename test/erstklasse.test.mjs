@@ -1,4 +1,4 @@
-// Der Stoff der ersten Klasse (docs/faehigkeiten.md, Abschnitt E): Die Szenen laufen nur, wenn der Spieler den
+// Der Stoff der ersten Klasse (docs/lernmodell.md): Die Szenen laufen nur, wenn der Spieler den
 // Schritt heute hat, jede Perspektive wird gefragt und gewertet, und die Stationen enden wie immer.
 // Gespielt wird auf der Attrappe, ohne Bild.
 import test from 'node:test';

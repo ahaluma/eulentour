@@ -1,4 +1,4 @@
-// Auswahl in der Welt (docs/umsetzung.md 5.5, Paket 0c).
+// Auswahl in der Welt (docs/spielwelt.md).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../js/lernstand.js';

@@ -1,4 +1,4 @@
-// Der Stoff der ersten Klasse, Teil Alltag (docs/faehigkeiten.md, Abschnitt E): Geld (E10), Uhr (E11),
+// Der Stoff der ersten Klasse, Teil Alltag (docs/lernmodell.md): Geld (E10), Uhr (E11),
 // Strichliste (E12) und sicher, möglich, unmöglich (E13). Wie in erstklasse.js spielt eine Station eine Szene
 // nur, wenn die Auswahl der Welt dem Spieler den Schritt heute gibt. Diese Datei fasst kein DOM an.
 import { Z, sagt, nickt, alleSchauen, schautAuf, frage, gastOder } from './teich/szene.js';

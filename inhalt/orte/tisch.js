@@ -1,4 +1,4 @@
-// Ort „Tisch decken“. Beschreibung: docs/situationen.md
+// Ort „Tisch decken“. Altlast des ersten Prototyps (docs/architektur.md, Altlasten)
 export default {
   "id": "tisch",
   "name": "Tisch decken",

@@ -1,4 +1,4 @@
-// Die Enten auf dem Teich (docs/teich-verlauf.md): Handgriffe, die Bühne und Lage zusammen ändern. Die Lage
+// Die Enten auf dem Teich (docs/stationen.md): Handgriffe, die Bühne und Lage zusammen ändern. Die Lage
 // unter lage.t ist die einzige Wahrheit: t.enten sind die Enten auf dem Wasser, t.brot die Brotstücke auf dem
 // Brotbrett (zehn Plätze). Diese Datei fasst kein DOM an.
 export const SCHWIMM_MS = 1100;

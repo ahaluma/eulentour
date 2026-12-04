@@ -1,4 +1,4 @@
-// Was die Besuche im Zuhause gemeinsam haben (docs/zuhause-verlauf.md): die Lage, die Haustür, das
+// Was die Besuche im Zuhause gemeinsam haben (docs/stationen.md): die Lage, die Haustür, das
 // Händewaschen und die Frage am Ende, ob der Spieler zu Hause bleibt. k ist der Besuch aus
 // js/skript/ablauf.js. Diese Datei fasst kein DOM an.
 import { SPIELER } from '../../lernstand.js';

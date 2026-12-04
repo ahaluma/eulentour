@@ -1,4 +1,4 @@
-// Paket „Tiere“ (docs/tierprofile.md): zehn Figuren mit Profil. Eines der neun Tiere ist der Spieler,
+// Paket „Tiere“ (docs/spielwelt.md): zehn Figuren mit Profil. Eines der neun Tiere ist der Spieler,
 // die anderen kommen als Gast. Gespielt wird auf der Attrappe, ohne Bild.
 import test from 'node:test';
 import assert from 'node:assert/strict';

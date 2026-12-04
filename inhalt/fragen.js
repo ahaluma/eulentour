@@ -1,4 +1,4 @@
-// Fragen pro Fähigkeit und Perspektive. Beschreibung: docs/fragen.md
+// Fragen pro Fähigkeit und Perspektive. Beschreibung: docs/lernmodell.md
 // antwort: H Handlung, A3 Auswahl aus drei, A2 Auswahl aus zwei, JN Ja/Nein.
 // satz ist die Vorlage mit Platzhaltern; der Ort füllt sie.
 export default [

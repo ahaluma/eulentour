@@ -1,5 +1,5 @@
 // Die Lage am Tisch der Picknickwiese und was die Eule dort mit Dingen tut. Rahmen und Skripte der Wiese
-// teilen sich diese Hilfen. Die Lage ist die einzige Wahrheit über die Szene (docs/neubau.md, Abschnitt 5).
+// teilen sich diese Hilfen. Die Lage ist die einzige Wahrheit über die Szene (docs/stationen.md).
 import { SPIELER } from '../../lernstand.js';
 
 export const GESCHIRR = ['teller', 'becher', 'loeffel'];

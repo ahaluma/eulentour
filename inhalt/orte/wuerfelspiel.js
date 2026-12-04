@@ -1,4 +1,4 @@
-// Ort „Würfelspiel“. Beschreibung: docs/situationen.md
+// Ort „Würfelspiel“. Altlast des ersten Prototyps (docs/architektur.md, Altlasten)
 export default {
   "id": "wuerfelspiel",
   "name": "Würfelspiel",

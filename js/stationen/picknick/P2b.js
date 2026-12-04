@@ -1,4 +1,4 @@
-// P2b Naschen und Nachschub (docs/skripte/P2.md). Vier Lagen: einer kommt dazu, die Eule nascht, Nachschub
+// P2b Naschen und Nachschub (docs/stationen.md). Vier Lagen: einer kommt dazu, die Eule nascht, Nachschub
 // aus der Dose, weiterzählen unter der Serviette. Zum Schluss bekommt jeder einen Keks, und alle essen.
 //
 // Anlass: Die Eule nascht, und in der Dose ist Nachschub. Anfangszustand: Alle sitzen am gedeckten Tisch, die

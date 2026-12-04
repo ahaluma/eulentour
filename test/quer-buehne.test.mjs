@@ -1,4 +1,4 @@
-// Paket Q1 des Neubaus (docs/neubau.md): die Bühne im Querformat. Geprüft wird hier alles, was ohne Browser
+// Paket Q1 des Neubaus (docs/architektur.md): die Bühne im Querformat. Geprüft wird hier alles, was ohne Browser
 // geht: Bilder, Maße, Orte, Filter, Eingabe-Rechnung, Start und die Attrappe. Das Bild selbst zeigen die
 // Bildschirmfotos des Schaukastens (?quer=buehne).
 import test from 'node:test';

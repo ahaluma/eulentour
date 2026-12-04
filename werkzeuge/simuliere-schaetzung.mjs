@@ -3,7 +3,7 @@
 // Einordnung, danach vier von fünf). Gemessen wird, wie weit die Schätzung nach n Antworten vom wahren Stand
 // entfernt ist.
 //   node werkzeuge/simuliere-schaetzung.mjs        Tabelle auf der Konsole
-//   node werkzeuge/simuliere-schaetzung.mjs --md   schreibt zusätzlich docs/simulation-schaetzung.md
+//   node werkzeuge/simuliere-schaetzung.mjs --md   schreibt zusätzlich docs/berichte/simulation-schaetzung.md
 // Das Kind-Modell ist eine Annahme, keine Messung: Antworten folgen derselben Kurve wie die Schätzung, dazu
 // Raten bei Karten (ein Drittel) und Ja/Nein (die Hälfte), Flüchtigkeit und eine Antwortzeit, die mit der
 // Unsicherheit wächst. Die wahre Stärke weicht je Bereich bis zu einem Jahr vom Alter ab.
@@ -90,4 +90,4 @@ const fest = tabelle(false);
 const wachsend = tabelle(true);
 const text = `# Simulation der mitlernenden Schätzung\n\nErzeugt mit \`node werkzeuge/simuliere-schaetzung.mjs --md\`. Das Kind-Modell ist eine Annahme, keine Messung.\n\n${alsMd('Kind lernt nicht dazu', fest)}\n${alsMd('Kind lernt dazu (ein Hundertstel Jahr je Antwort)', wachsend)}`;
 console.log(text);
-if (process.argv.includes('--md')) writeFileSync(new URL('../docs/simulation-schaetzung.md', import.meta.url), text);
+if (process.argv.includes('--md')) writeFileSync(new URL('../docs/berichte/simulation-schaetzung.md', import.meta.url), text);

@@ -1,4 +1,4 @@
-// Teil 3a des Besuchs an der Brücke (docs/bach-verlauf.md): Im Boden fehlen Bretter. Messen, das passende
+// Teil 3a des Besuchs an der Brücke (docs/stationen.md): Im Boden fehlen Bretter. Messen, das passende
 // Brett wählen, einbauen. Auf der Brücke arbeitet die Eule, denn sie kann zum Loch fliegen. Der Gast holt
 // die Bretter aus der Kiste und reicht sie an. Diese Datei fasst kein DOM an.
 import { werteAntwort } from '../picknick/teile/fragen.js';

@@ -1,4 +1,4 @@
-// Welche Formulierung kommt, wie der Name hineinkommt und wie lang ein Satz ist (docs/neubau.md,
+// Welche Formulierung kommt, wie der Name hineinkommt und wie lang ein Satz ist (docs/architektur.md,
 // Abschnitt 9). Rein: fasst kein DOM an. Die Sätze selbst stehen je Station in js/stationen/<platz>/saetze.js;
 // hier stehen nur die wenigen, die der Ablauf an jeder Station braucht.
 import { merkeSatz } from '../lernstand.js';
@@ -20,7 +20,7 @@ export const ALLGEMEIN = {
 export const WOERTER_MAX = 10;
 export const SAETZE_MAX = 2;
 
-// ---------- Sprachgruppen (js/sprachgruppe.js, docs/sprachgruppen.md)
+// ---------- Sprachgruppen (js/sprachgruppe.js, docs/sprache.md)
 // Die Sätze in saetze.js sind die der mittleren Gruppe. Eine Station gibt mit gruppiere() Fassungen für die
 // kleine und die große Gruppe dazu, je Schlüssel eine eigene Liste. Gemerkt wird die Liste der mittleren
 // Gruppe selbst (nicht ihr Schlüssel): So findet die Fassung auch dann zu ihr, wenn eine Station die Sätze

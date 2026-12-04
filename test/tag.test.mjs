@@ -1,4 +1,4 @@
-// Der Ablauf eines Tages (docs/umsetzung.md 5.8, Paket 1d) mit Attrappen für Bühne, Eule, Wegweiser und
+// Der Ablauf eines Tages (docs/spielwelt.md) mit Attrappen für Bühne, Eule, Wegweiser und
 // Vorhaben: Wer wählt, wohin es geht, wann die Eule müde wird und wann der Tag endet.
 import test from 'node:test';
 import assert from 'node:assert/strict';

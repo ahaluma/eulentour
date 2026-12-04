@@ -1,4 +1,4 @@
-// Der Schaukasten unter ?quer=buehne (docs/neubau.md, Paket Q1): jede Figur, jede Geste, jedes Ding, jeder
+// Der Schaukasten unter ?quer=buehne (docs/architektur.md): jede Figur, jede Geste, jedes Ding, jeder
 // Knopf und je Figur ein Probesatz in ihrer Stimme. Er benutzt nur die Schnittstelle der Bühne.
 // ?zeige=dinge startet eine Vorführung gleich, für Bildschirmfotos.
 import { GESTEN } from './buehne.js';

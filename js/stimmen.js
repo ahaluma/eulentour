@@ -1,4 +1,4 @@
-// Eine eigene Stimme je Figur (docs/neubau.md, Abschnitt 9). Sie entsteht nur aus Tonhöhe und Sprechtempo,
+// Eine eigene Stimme je Figur (docs/architektur.md). Sie entsteht nur aus Tonhöhe und Sprechtempo,
 // damit es auch auf Geräten mit einer einzigen deutschen Stimme klappt. Die Werte stehen nur hier.
 import { mitSpieler } from './besetzung.js';
 

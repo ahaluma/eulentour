@@ -1,4 +1,4 @@
-// Alle Sätze der Kreuzung (docs/neubau.md, Abschnitt 9 und 14; docs/skripte/K1.md). Der Name des Spielers
+// Alle Sätze der Kreuzung (docs/stationen.md). Der Name des Spielers
 // steht nur in Fragen und Bitten an ihn. Platzhalter: {name} der Spieler, {ruf} der Gast des Tages, {p} wer
 // vorbeikommt, {n} und {Z} eine Zahl, {zum} und {Zum} das Ziel („zum Teich“), {seite} links oder rechts.
 import { gruppiere } from '../../skript/saetze.js';

@@ -1,4 +1,4 @@
-// P2d Zwei Teller für später (docs/skripte/P2.md). Die Eule stellt zwei Teller vorn auf die Decke. Auf ihnen
+// P2d Zwei Teller für später (docs/stationen.md). Die Eule stellt zwei Teller vorn auf die Decke. Auf ihnen
 // liegen zusammen immer gleich viele Kekse, nur anders verteilt. Vier Lagen: anders legen, wie viele kommen
 // auf den anderen, die Eule rechnet zusammen, wie viele sind es zusammen.
 //

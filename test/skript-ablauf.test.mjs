@@ -1,4 +1,4 @@
-// Paket Q2 des Neubaus (docs/neubau.md, Abschnitte 5 und 6): der Ablauf eines Besuchs ohne Bild. Gespielt
+// Paket Q2 des Neubaus (docs/architektur.md): der Ablauf eines Besuchs ohne Bild. Gespielt
 // wird das Probeskript aus test/probe/skript.mjs auf der Attrappe der Bühne.
 import test from 'node:test';
 import assert from 'node:assert/strict';

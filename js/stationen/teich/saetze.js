@@ -1,4 +1,4 @@
-// Alle Sätze des Teichs, wörtlich nach docs/teich-verlauf.md. Der Name des Spielers steht nur in Fragen und
+// Alle Sätze des Teichs, wörtlich nach docs/stationen.md. Der Name des Spielers steht nur in Fragen und
 // Bitten an ihn. Platzhalter: {name} der Spieler, {n} und {Z} Zahlen, {a} und {b} zwei Teilmengen,
 // {te} eine Ordnungszahl („dritte“).
 import ERSTE_KLASSE from '../erstklasse-saetze.js';

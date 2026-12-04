@@ -2,7 +2,7 @@
 import { zieheUm, istNeubauStand, VERSION_NEUBAU } from './lernstand.js';
 
 const NAME = 'eulentour';
-// Unter diesem Namen bleibt eine Kopie, wenn das Laden etwas nicht versteht (docs/umsetzung.md, Abschnitt 8).
+// Unter diesem Namen bleibt eine Kopie, wenn das Laden etwas nicht versteht (docs/architektur.md).
 export const ALT = 'eulentour-alt';
 
 export function leer() {
@@ -45,7 +45,7 @@ export function speichere(daten, lager = globalThis.localStorage) {
   }
 }
 
-// ---------- Neubau (docs/neubau.md, Abschnitt 7): eigener Schlüssel, der alte wird nie gelesen.
+// ---------- Neubau (docs/architektur.md): eigener Schlüssel, der alte wird nie gelesen.
 
 export const NAME_NEUBAU = 'eulentour-v3';
 

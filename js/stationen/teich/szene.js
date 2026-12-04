@@ -1,4 +1,4 @@
-// Was beide Besuche am Teich gemeinsam haben (docs/teich-verlauf.md): die Lage, das Sprechen, das Fragen und
+// Was beide Besuche am Teich gemeinsam haben (docs/stationen.md): die Lage, das Sprechen, das Fragen und
 // das Zählen. k ist der Besuch aus js/skript/ablauf.js. Diese Datei fasst kein DOM an.
 import { SPIELER } from '../../lernstand.js';
 import { gross, zahl } from '../../sprache.js';

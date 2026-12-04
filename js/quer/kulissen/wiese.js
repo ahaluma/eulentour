@@ -1,4 +1,4 @@
-// Die Wiese: Hintergrund und Anordnung (docs/neubau.md, Abschnitt 3). Alle Maße stammen aus der Eulenwiese
+// Die Wiese: Hintergrund und Anordnung (docs/stationen.md). Alle Maße stammen aus der Eulenwiese
 // quer. Diese Datei fasst das DOM nicht an.
 
 // Die Anordnung. Jede Station hat dieselben Bänder: oben Himmel, in der Mitte die Reihe, unten der Vorrat.

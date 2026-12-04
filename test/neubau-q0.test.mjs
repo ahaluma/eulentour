@@ -1,4 +1,4 @@
-// Paket Q0 des Neubaus (docs/neubau.md): Lernstand Version 3, Figuren, verbotene Laute, Stimmen.
+// Paket Q0 des Neubaus (docs/architektur.md): Lernstand Version 3, Figuren, verbotene Laute, Stimmen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';

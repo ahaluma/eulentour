@@ -1,4 +1,4 @@
-// Wechselnde Grüße (docs/gruss-raetsel.md): Jedes Tier grüßt und verabschiedet sich nicht immer gleich. Es
+// Wechselnde Grüße (docs/spielwelt.md): Jedes Tier grüßt und verabschiedet sich nicht immer gleich. Es
 // leiht sich die Wörter anderer Tiere aus und wechselt nach einem eigenen Muster, das beim ersten Spiel fest
 // verteilt wird und dann bleibt: der Bär etwa „Servus, Servus, Moin moin“ (AAB, das Moin moin vom Frosch).
 // Daraus entsteht das Begrüßungs-Rätsel an der Kreuzung: Wie grüßt er heute?

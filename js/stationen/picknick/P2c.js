@@ -1,4 +1,4 @@
-// P2c Kekse vor Krümel verstecken (docs/skripte/P2.md). Vier Lagen: Die Kekse des Spielers kommen unter die
+// P2c Kekse vor Krümel verstecken (docs/stationen.md). Vier Lagen: Die Kekse des Spielers kommen unter die
 // Serviette, ein paar schauen heraus, die Eule nimmt sie zu sich, und ein kurzer Blick unter die Serviette.
 // Die Kekse bleiben von Lage zu Lage liegen. Zum Schluss ist Krümel weg, jeder bekommt einen Keks, alle essen.
 //

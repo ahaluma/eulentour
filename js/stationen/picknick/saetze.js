@@ -1,4 +1,4 @@
-// Alle Sätze der Picknickwiese (docs/neubau.md, Abschnitt 9). Der erste Satz jeder Liste ist der einfachste.
+// Alle Sätze der Picknickwiese (docs/stationen.md). Der erste Satz jeder Liste ist der einfachste.
 // Den Namen des Spielers vor einer Bitte setzt der Ablauf selbst an. Platzhalter: js/skript/saetze.js.
 import { gruppiere } from '../../skript/saetze.js';
 import { KLEIN, GROSS, SCHULE } from './saetze-alter.js';
@@ -212,7 +212,7 @@ export default gruppiere({
   'P2d.zusammen.Er': ['Wie viele Kekse sind es zusammen?', 'Wie viele liegen auf beiden Tellern?'],
   'P2d.fuerSpaeter': ['Die Teller bleiben für später stehen.', 'Die sind für unsere Freunde.'],
 
-  // ---------- Das Picknick nach dem freigegebenen Verlauf (docs/picknick-verlauf.md). Jeder Satz steht dort
+  // ---------- Das Picknick nach dem freigegebenen Verlauf (docs/stationen.md). Jeder Satz steht dort
   // wörtlich; test/picknick-verlauf.test.mjs vergleicht. Schlüssel: Teil, Fassung, Zeile.
   // {Essen} ist „Kekse“ oder „Weintrauben“, {ruf} der Gast in der Anrede („Hase“).
   'ankommen.A1': ['Hier ist eine schöne Stelle.'], 'ankommen.A2': ['Lass uns hier sitzen.'], 'ankommen.A3': ['Ja, hier bleiben wir.'],

@@ -1,4 +1,4 @@
-// Was das Kind antippt, sagt seine Figur selbst, mit ihrer Stimme (docs/neubau.md, N156): „Vier.“ „Ja.“
+// Was das Kind antippt, sagt seine Figur selbst, mit ihrer Stimme (docs/entscheidungen.md, N156): „Vier.“ „Ja.“
 // „Auf meinem Teller liegen vier.“ Wer gefragt hat, reagiert erst danach und wiederholt die Antwort nicht:
 // Er nickt, zeigt hin oder sagt etwas Neues dazu. Rein bis auf sagtAntwort, das nur die Bühne aufruft.
 // Die Bilder für die Bildblase gibt die Station mit (bilder: { zahl(n), daumen(hoch) }), denn js/skript kennt

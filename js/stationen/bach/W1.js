@@ -1,4 +1,4 @@
-// W1 „Brücke bauen“ nach dem freigegebenen Verlauf (docs/bach-verlauf.md): ankommen und sehen, was fehlt, die
+// W1 „Brücke bauen“ nach dem freigegebenen Verlauf (docs/stationen.md): ankommen und sehen, was fehlt, die
 // Kiste öffnen, reparieren (Boden, Geländer oder Treppe), ausprobieren und hinübergehen, weitergehen.
 //
 // Anlass: Das Hochwasser hat ein Stück der Brücke mitgenommen. Anfangszustand: Ein Teil ist kaputt, die

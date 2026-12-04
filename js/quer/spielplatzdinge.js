@@ -1,4 +1,4 @@
-// Die Dinge auf dem Spielplatz (docs/spielplatz-verlauf.md) als SVG-Text. Der Nullpunkt jedes Bildes ist seine
+// Die Dinge auf dem Spielplatz (docs/stationen.md) als SVG-Text. Der Nullpunkt jedes Bildes ist seine
 // Mitte. Ein Feld der Szene ist 60 breit. Diese Datei fasst das DOM nicht an.
 
 // Die drei Sorten: Erdbeere, Vanille, Schokolade.

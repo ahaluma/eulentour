@@ -1,4 +1,4 @@
-// Ort „Spielplatz“. Beschreibung: docs/situationen.md
+// Ort „Spielplatz“. Altlast des ersten Prototyps (docs/architektur.md, Altlasten)
 export default {
   "id": "spielplatz",
   "name": "Spielplatz",

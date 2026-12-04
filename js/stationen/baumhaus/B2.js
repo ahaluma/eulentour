@@ -1,4 +1,4 @@
-// B2 „Baumhaus: spielen und danach“ nach dem freigegebenen Verlauf (docs/baumhaus-verlauf.md):
+// B2 „Baumhaus: spielen und danach“ nach dem freigegebenen Verlauf (docs/stationen.md):
 // hinaufklettern, das Spiel aussuchen, spielen, kurz darüber reden, wegräumen und der Abschied.
 //
 // Anlass: Die Eule lädt zu einem Spiel ein. Anfangszustand: Die drei Kisten stehen im Regal, Eule und Spieler

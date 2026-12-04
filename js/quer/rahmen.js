@@ -1,4 +1,4 @@
-// Der Rahmen um die Bühne (docs/neubau.md, Abschnitt 3): Start mit Namen, drei Papierknöpfe, Vollbild,
+// Der Rahmen um die Bühne (docs/architektur.md): Start mit Namen, drei Papierknöpfe, Vollbild,
 // Drehen im Hochformat (css/quer.css) und der Eltern-Blick als Seitenleiste.
 import { Buehne } from './buehne.js';
 import { Sprecher } from './sprechen.js';

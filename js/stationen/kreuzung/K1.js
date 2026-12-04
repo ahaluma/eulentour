@@ -1,4 +1,4 @@
-// K1 „Wer kommt mit?“ (docs/skripte/K1.md): der Morgen an der Kreuzung. Eule und Spieler kommen an, der Gast
+// K1 „Wer kommt mit?“ (docs/stationen.md): der Morgen an der Kreuzung. Eule und Spieler kommen an, der Gast
 // des Tages wartet auf der Bank. Dann kommt jemand vorbei, fragt nach dem Weg und geht wieder. Dabei wird
 // gezählt, wer da ist, und gezeigt, wo links und rechts ist.
 //
@@ -173,7 +173,7 @@ async function weg(k, lage) {
 
 // K1.geht: Er geht weiter. Jetzt ist einer weniger da.
 // Vorhersagen (Z17·Vo): Bevor er geht, fragt die Eule, wie viele sie dann sind. Danach sagt sie, dass einer
-// kam und einer ging und es wieder so viele sind wie vorher (Umkehrung, docs/plusminus-verlauf.md).
+// kam und einer ging und es wieder so viele sind wie vorher (Umkehrung, docs/stationen.md).
 async function geht(k, lage) {
   const r = regie(k), { b } = k, kr = lage.kr, P = kr.p, seite = SCHILDER[lage.ziel].zeigt;
   const vorher = fragtSpieler(lage, 'K1.geht') && lage.gehtWie === 'Vo';

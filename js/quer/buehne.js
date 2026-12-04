@@ -1,4 +1,4 @@
-// Die Bühne im Querformat (docs/neubau.md, Abschnitt 3 und 4): eine Szene, die den Bildschirm füllt, mit
+// Die Bühne im Querformat (docs/architektur.md): eine Szene, die den Bildschirm füllt, mit
 // Ebenen, Figuren, Dingen, Blasen und Eingabe. Skripte benutzen nur die Methoden unter „Schnittstelle“.
 // Die Bühne kennt weder Lernstand noch Auswahl. Für Tests gibt es die Attrappe in test/hilfen.mjs.
 import { svg, setze, ortVon, fliege, laufe, hopse, warte, takt, dauer } from './werkzeug.js';

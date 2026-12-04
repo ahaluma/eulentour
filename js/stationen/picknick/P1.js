@@ -1,4 +1,4 @@
-// P1 Decken für alle (docs/skripte/P1.md). Das Vorhaben ersetzt die Kurzform „tisch“ des Rahmens durch fünf
+// P1 Decken für alle (docs/stationen.md). Das Vorhaben ersetzt die Kurzform „tisch“ des Rahmens durch fünf
 // Lagen: Teller holen, Teller zählen, Becher, noch jemand kommt, Löffel. Jede Lage hat eine Stelle, an der
 // statt der Eule der Spieler dran sein kann.
 //

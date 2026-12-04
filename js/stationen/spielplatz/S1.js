@@ -1,4 +1,4 @@
-// S1 „Rutsche“ nach dem freigegebenen Verlauf (docs/spielplatz-verlauf.md): ankommen, hinten anstellen, warten
+// S1 „Rutsche“ nach dem freigegebenen Verlauf (docs/stationen.md): ankommen, hinten anstellen, warten
 // und vorrücken, rutschen, weitergehen.
 //
 // Anlass: Alle wollen rutschen. Anfangszustand: Drei oder vier Spielplatzkinder stehen in der Schlange, die

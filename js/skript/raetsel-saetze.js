@@ -1,4 +1,4 @@
-// Die Sätze des Begrüßungs-Rätsels (js/stationen/raetsel.js, docs/gruss-raetsel.md). Das Rätsel kann an jeder
+// Die Sätze des Begrüßungs-Rätsels (js/stationen/raetsel.js, docs/spielwelt.md). Das Rätsel kann an jeder
 // Station kommen, an der jemand ankommt; deshalb gelten die Sätze überall (js/skript/ablauf.js mischt sie dazu).
 // {gast} wessen Gruß erraten wird, {er} sein Fürwort, {wort} ein Grußwort („Moin moin“), {a} {b} {c} die Wörter
 // seines Musters, {B} und {Bdem} das Tier, dem das Wort {b} gehört, {naechstes} sein Wort beim nächsten Mal.

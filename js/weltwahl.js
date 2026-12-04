@@ -1,4 +1,4 @@
-// Auswahl in der Welt (docs/umsetzung.md 5.5): wer welchen Schritt macht, welches Vorhaben an einem Platz
+// Auswahl in der Welt (docs/spielwelt.md): wer welchen Schritt macht, welches Vorhaben an einem Platz
 // läuft und wohin die Eule geht. Rein: liest Inhalt, Lernstand und Tageszustand, schreibt nichts.
 // Baut auf js/auswahl.js auf: Ein Vorhaben wird als „Ort“ im alten Sinn dargestellt (alsOrt), dann
 // gelten alle bisherigen Regeln (offen, sicher, ruht, Wiederholung, Nachprüfung, Rang, Schnellprobe).

@@ -1,8 +1,8 @@
-// Simulierte Kinder spielen Tage in der neuen Welt (docs/umsetzung.md, Paket 0d). Das zeigt vor dem ersten
+// Simulierte Kinder spielen Tage in der Welt (docs/testen.md, Simulationen). Das zeigt vor dem ersten
 // Bild, ob die Regeln aus js/weltwahl.js und js/tageszustand.js tragen: ob die Eule jede Lücke erreicht,
 // ob der Platz wechselt, ob sich nichts wiederholt und ob ein Kind irgendwo festhängt.
 //   node werkzeuge/simuliere-welt.mjs          Prüfung und Tabelle auf der Konsole, Fehler beenden mit 1
-//   node werkzeuge/simuliere-welt.mjs --md     schreibt zusätzlich docs/simulation-welt.md
+//   node werkzeuge/simuliere-welt.mjs --md     schreibt zusätzlich docs/berichte/simulation-welt.md
 //
 // Das Kind-Modell kommt aus werkzeuge/kindmodell.mjs und ist eine Annahme, keine Messung. Gerechnet wird
 // mit allen 23 Vorhaben als gebaut und mit dem Stand jedes Bauschritts (STAENDE).
@@ -98,7 +98,7 @@ export function simuliereWelt(kind, startwert = 1, optionen = {}) {
   const annahmen = optionen.annahmen ?? ANNAHMEN;
   const wa = { ...WELT_ANNAHMEN, ...optionen.welt };
   // Ohne Angabe gelten die 23 Vorhaben, auf die die Welt abgestimmt ist. Das neue Picknick (PK, „neu“) ist
-  // noch nicht dabei: Welche Stationen die Fragen des alten Picknicks übernehmen, ist offen (docs/neubau.md).
+  // noch nicht dabei: Welche Stationen die Fragen des alten Picknicks übernehmen, ist offen (docs/stationen.md).
   const gebaut = optionen.gebaut ?? new Set(inhalt.welt.vorhaben.filter((v) => !v.neu).map((v) => v.id));
   const gewaender = W.gebauteGewaender(inhalt, gebaut);
   const vorliebe = VORLIEBEN[optionen.vorliebe ?? 'gemischt'];
@@ -142,7 +142,7 @@ export function simuliereWelt(kind, startwert = 1, optionen = {}) {
       if (spielbar) fehler(`${platz}: ${v.id} zweimal hintereinander, obwohl ein anderes spielbar war`);
     }
     const letzter = stand.welt.laeufe[v.id];
-    if (letzter && W.unterschiede(lauf, letzter) < 2) fehler(`${v.id}: Lauf gleicht dem letzten (D16)`);
+    if (letzter && W.unterschiede(lauf, letzter) < 2) fehler(`${v.id}: Lauf gleicht dem letzten (A27)`);
     // Abbruch 5: ein Vorhaben ohne Schritt des Kindes (und ohne offenen Teil).
     const kindSchritte = r.schritte.filter((s) => s.wer === 'kind');
     if (!kindSchritte.length && !(v.offen ?? []).length) fehler(`${v.id} läuft ohne Schritt des Kindes`);
@@ -362,9 +362,9 @@ function bericht({ zeilen, fehler }) {
   const z = [];
   z.push('# Simulation der neuen Welt');
   z.push('');
-  z.push('Erzeugt mit `node werkzeuge/simuliere-welt.mjs --md` (Paket 0d, [umsetzung.md](umsetzung.md)), mit festem Zufall. Jedes der sieben Kinder aus [simulation.md](simulation.md) spielt je Stand drei Mal, einmal mit gemischter Vorliebe (zu 60 % der Lieblingsort, die Picknickwiese) und einmal **treu** (wählt immer die Wiese, wenn es darf). Die Zahlen sind Mediane. Die Kinder sind ein Rechenmodell; die Simulation zeigt, ob die Regeln zusammenpassen, nicht wie schnell echte Kinder lernen. Das Tempo ist vorerst kein Ziel.');
+  z.push('Erzeugt mit `node werkzeuge/simuliere-welt.mjs --md` mit festem Zufall. Jedes der sieben Kinder aus `werkzeuge/kindmodell.mjs` ([Testen](../testen.md#simulationen)) spielt je Stand drei Mal, einmal mit gemischter Vorliebe (zu 60 % der Lieblingsort, die Picknickwiese) und einmal **treu** (wählt immer die Wiese, wenn es darf). Die Zahlen sind Mediane. Die Kinder sind ein Rechenmodell; die Simulation zeigt, ob die Regeln zusammenpassen, nicht wie schnell echte Kinder lernen. Das Tempo ist vorerst kein Ziel.');
   z.push('');
-  z.push(fehler.length ? `**${fehler.length} Läufe sind abgebrochen:**\n\n${fehler.map((f) => `- ${f}`).join('\n')}` : '**Kein Lauf ist abgebrochen.** Geprüft wird in jedem Lauf: kein Festhängen (30 Tage nichts Neues), jede offene erreichbare Fähigkeit kommt binnen 15 Spieltagen als Schritt des Kindes, keine Zwillinge und keine Fähigkeit in zwei Gewändern an einem Tag, nie zweimal derselbe Platz hintereinander, kein Vorhaben ohne Schritt des Kindes, keine Wiederholung am Platz nach D16.');
+  z.push(fehler.length ? `**${fehler.length} Läufe sind abgebrochen:**\n\n${fehler.map((f) => `- ${f}`).join('\n')}` : '**Kein Lauf ist abgebrochen.** Geprüft wird in jedem Lauf: kein Festhängen (30 Tage nichts Neues), jede offene erreichbare Fähigkeit kommt binnen 15 Spieltagen als Schritt des Kindes, keine Zwillinge und keine Fähigkeit in zwei Gewändern an einem Tag, nie zweimal derselbe Platz hintereinander, kein Vorhaben ohne Schritt des Kindes, keine Wiederholung am Platz ([Entscheidung A27](../entscheidungen.md#welt-und-tag)).');
   z.push('');
   z.push('„Kern“ ist der Teil der Kernfähigkeiten, der mit den gebauten Vorhaben erreichbar ist. „Tage“ und „Antworten“ zählen bis dieser Kern gemeistert ist (zwei Gewänder, wo zwei gebaut sind).');
   for (const stand of [...new Set(zeilen.map((x) => x.stand))]) {
@@ -391,7 +391,7 @@ function bericht({ zeilen, fehler }) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const ergebnis = auswertungWelt();
   console.table(ergebnis.zeilen.map((x) => ({ stand: x.stand, vorliebe: x.vorliebe, kind: x.kind.slice(0, 22), kern: x.kern, tage: x.tage, antworten: x.antworten, richtig: pz(x.richtig), kind_anteil: pz(x.anteilKind), sek: Math.round(x.sekunden) })));
-  if (process.argv.includes('--md')) writeFileSync(new URL('../docs/simulation-welt.md', import.meta.url), bericht(ergebnis));
+  if (process.argv.includes('--md')) writeFileSync(new URL('../docs/berichte/simulation-welt.md', import.meta.url), bericht(ergebnis));
   if (ergebnis.fehler.length) {
     for (const f of ergebnis.fehler) console.error(`✗ ${f}`);
     console.error(`${ergebnis.fehler.length} Läufe abgebrochen.`);

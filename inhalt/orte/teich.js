@@ -1,4 +1,4 @@
-// Ort „Teich im Park“. Beschreibung: docs/situationen.md
+// Ort „Teich im Park“. Altlast des ersten Prototyps (docs/architektur.md, Altlasten)
 export default {
   "id": "teich",
   "name": "Teich im Park",

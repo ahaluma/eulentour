@@ -1,4 +1,4 @@
-// Teil 3c des Besuchs an der Brücke (docs/bach-verlauf.md): Die vier Pfosten der Treppe liegen im Gras. Sie
+// Teil 3c des Besuchs an der Brücke (docs/stationen.md): Die vier Pfosten der Treppe liegen im Gras. Sie
 // kommen der Höhe nach an ihre Plätze. Diese Datei fasst kein DOM an.
 import { werteAntwort } from '../picknick/teile/fragen.js';
 import { S, aus, sagt, alleSchauen, schautAuf, zaehltFuer, frage, rolle } from './szene.js';

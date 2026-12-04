@@ -1,4 +1,4 @@
-// Der Rahmen der Picknickwiese (docs/neubau.md, Abschnitt 5): Er trägt jeden Besuch von der Ankunft bis zum
+// Der Rahmen der Picknickwiese (docs/stationen.md): Er trägt jeden Besuch von der Ankunft bis zum
 // Abschied. Jede Lage steht hier in einer Kurzform, in der die Eule alles selbst tut. Das gewählte Vorhaben
 // ersetzt eine davon durch seine ausführlichen Lagen.
 //

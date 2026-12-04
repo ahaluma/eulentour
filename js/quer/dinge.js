@@ -1,4 +1,4 @@
-// Bilder der Dinge, Tabletts, Dose, Karten und Knöpfe als SVG-Text (docs/neubau.md, Abschnitt 3).
+// Bilder der Dinge, Tabletts, Dose, Karten und Knöpfe als SVG-Text (docs/architektur.md).
 // Diese Datei fasst das DOM nicht an. Alle Maße und Farben stammen aus der Eulenwiese quer, die drei runden
 // Knöpfe in der Form des ersten Prototyps: Daumen und Weiter.
 

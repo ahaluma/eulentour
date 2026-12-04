@@ -1,4 +1,4 @@
-// Teil 3b des Besuchs an der Brücke (docs/bach-verlauf.md): Im Geländer fehlen Latten. Je nach Lernstand kommt
+// Teil 3b des Besuchs an der Brücke (docs/stationen.md): Im Geländer fehlen Latten. Je nach Lernstand kommt
 // eine von neun Fassungen. In jeder zieht der Spieler Latten in die Lücken oder tippt eine an. Auf der Brücke
 // arbeitet die Eule, denn sie kann hinfliegen. Der Gast holt die Latten aus der Kiste. Diese Datei fasst kein
 // DOM an.

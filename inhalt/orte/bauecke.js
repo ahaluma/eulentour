@@ -1,4 +1,4 @@
-// Ort „Bauecke“. Beschreibung: docs/situationen.md
+// Ort „Bauecke“. Altlast des ersten Prototyps (docs/architektur.md, Altlasten)
 export default {
   "id": "bauecke",
   "name": "Bauecke",

@@ -1,4 +1,4 @@
-// Der Bach mit der Brücke (docs/bach-verlauf.md). Diese Datei fasst das DOM nicht an.
+// Der Bach mit der Brücke (docs/stationen.md). Diese Datei fasst das DOM nicht an.
 //
 // Alle Orte stehen in Einheiten der Szene. Der Inhalt ist 20 Felder breit und 9 hoch wie an der Kreuzung,
 // unten bleibt die Leiste für Karten, Daumen und Weiter frei. Die Gruppe kommt von links, von der Wiese.
