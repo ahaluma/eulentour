@@ -1,0 +1,122 @@
+/* Die Schule (docs/schule.md): Klassenzimmer, Heft mit Ziffernblock, Pause. Der Raum ist immer 16 zu 9 und
+   so groß wie möglich; Größen rechnen in cqh, damit alles mit dem Raum wächst. */
+#schule{position:absolute;inset:0;z-index:2;background:linear-gradient(#f1e6cf 50%,#c99a6b 50%);display:grid;place-items:center;container-type:size;font-family:Nunito,ui-rounded,system-ui,sans-serif;color:#2b1a10}
+#quer.schulmodus #ton{display:none}
+#schule .raum{position:relative;width:min(100cqw,177.78cqh);aspect-ratio:16/9;overflow:hidden;container-type:size}
+#schule .klassenzimmer text{font-family:Fredoka,ui-rounded,system-ui,sans-serif}
+#schule .klassenzimmer{position:absolute;inset:0;width:100%;height:100%;display:block}
+#schule .kind .mund,#schule .lehrerin .mund{transform-box:fill-box;transform-origin:center}
+#schule .redet .mund{animation:schulmund .25s 6 alternate}
+@keyframes schulmund{to{transform:scaleY(.4)}}
+#schule .lehrerin{transition:transform 1s ease-in-out}
+#schule #meinPlatz{cursor:pointer}
+#schule #meinPlatz.lockt .heft{animation:schullockt 1s infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes schullockt{to{transform:translate(0px,40px) scale(1.15)}}
+#blasen{position:absolute;inset:0;pointer-events:none}
+#blasen .blase{position:absolute;transform:translate(-30%,-100%);background:#fff;border-radius:2.4cqh;padding:1.2cqh 1.8cqh;font:600 2.7cqh/1.25 Fredoka,ui-rounded,system-ui,sans-serif;max-width:34cqw;box-shadow:0 .5cqh 0 #0002;pointer-events:auto;animation:schulblase .2s}
+#blasen .blase.rechts{transform:translate(-80%,-100%)}
+#blasen .blase b{color:#2f6f9f;margin-right:.4em}
+#blasen .blase.lehrerin{background:#fff8e1;border:.3cqh solid #c0392b}
+#blasen .blase.lehrerin b{color:#c0392b}
+#blasen .blase.hinweis{background:#ffd23f;transform:translate(-50%,0)}
+#blasen .klingel{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-4deg);font:700 9cqh/1 Fredoka,system-ui,sans-serif;color:#c0392b;background:#fff;padding:2cqh 4cqh;border-radius:3cqh;animation:schulwackel .15s 10 alternate}
+@keyframes schulwackel{to{transform:translate(-50%,-50%) rotate(4deg)}}
+@keyframes schulblase{from{opacity:0;transform:translate(-30%,-90%)}}
+#schule .reihe{display:flex;gap:1.2cqh;margin-top:1cqh;flex-wrap:wrap}
+#schule .reihe button,#schule .abgeben{appearance:none;border:.3cqh solid #2f6f9f;background:#fff;color:#2f6f9f;border-radius:1.6cqh;font:600 2.8cqh/1 Fredoka,system-ui,sans-serif;padding:1.4cqh 2.4cqh;cursor:pointer;min-height:6cqh}
+#schule .abgeben,#schule .reihe button:first-child{background:#2f6f9f;color:#fff}
+
+/* Das Heft: links das Blatt, rechts Flüstern und Ziffernblock. */
+#heft{position:absolute;left:1.5cqw;top:2cqh;bottom:2cqh;width:64cqw;overflow:auto;background:#fff;border-radius:1.4cqh;box-shadow:0 1cqh 3cqh #0006;
+  background-image:linear-gradient(#e8eef8 .2cqh,transparent .2cqh);background-size:100% 4.6cqh;-webkit-overflow-scrolling:touch;user-select:none}
+#heft .blatt{padding:2.4cqh 3cqh 4cqh 7cqh;border-left:.4cqh solid #f2a0a0;min-height:100%}
+#heft header{display:flex;gap:2cqh;align-items:baseline;font:700 3.2cqh/1.2 Fredoka,system-ui,sans-serif;color:#2f6f9f;margin-bottom:2cqh}
+#heft header .seitenzahl{background:#2f6f9f;color:#fff;border-radius:1cqh;padding:.4cqh 1.4cqh}
+#heft .sterne{color:#e0a21c;margin-left:auto}
+#heft .aufgabe{display:grid;grid-template-columns:5cqh 1fr 7cqh;gap:1.6cqh;padding:1.6cqh 0;border-bottom:.2cqh dashed #c9d6ea}
+#heft .nr{width:4.6cqh;height:4.6cqh;border:.3cqh solid #2b1a10;border-radius:50%;display:grid;place-items:center;font:700 2.6cqh/1 Fredoka,system-ui,sans-serif}
+#heft .titel{margin:0 0 1.2cqh;font:600 2.8cqh/1.3 Nunito,system-ui,sans-serif}
+#heft .teile{display:grid;gap:1.2cqh}
+#heft .teile.spalten{grid-template-columns:repeat(auto-fill,minmax(26cqh,1fr))}
+#heft .teil{display:flex;align-items:center;flex-wrap:wrap;gap:.8cqh;font:500 3cqh/1.3 Fredoka,system-ui,sans-serif}
+#heft .teil.satz{flex-wrap:nowrap}#heft .teil.satz>span:first-child{flex:1 1 auto}
+#heft .feld{appearance:none;min-width:11cqh;height:5.6cqh;border:.3cqh solid #9fb4d4;border-radius:1cqh;background:#f7faff;font:600 3.2cqh/1 Fredoka,system-ui,sans-serif;color:#1d3f73;padding:0 1cqh;cursor:pointer}
+#heft .feld.aktiv{border-color:#f2b23a;background:#fff8e1;box-shadow:0 0 0 .5cqh #ffd23f88}
+#heft .feld.gut{border-color:#5fae3a;background:#eef9e6}
+#heft .feld.falsch{border-color:#c0392b;background:#fdecea;text-decoration:line-through}
+#heft .rot{color:#c0392b;font:600 3cqh/1 'Fredoka',system-ui,sans-serif;transform:rotate(-3deg);display:inline-block}
+#heft .chips{display:flex;flex-wrap:wrap;gap:.8cqh}
+#heft .chip{appearance:none;border:.3cqh solid #9fb4d4;background:#fff;border-radius:3cqh;padding:.6cqh 1.4cqh;font:600 2.8cqh/1 Fredoka,system-ui,sans-serif;color:#1d3f73}
+#heft .chip.gut{border-color:#5fae3a;background:#eef9e6}
+#heft .chip.falsch{border-color:#c0392b;background:#fdecea;text-decoration:line-through}
+#heft .punkte{font:700 3.2cqh/1 Fredoka,system-ui,sans-serif;color:#c0392b;text-align:right}
+#heft .punkte small{font-size:.65em;display:block}
+#heft .strahl{width:100%;max-width:90cqh;display:block;margin:.6cqh 0 1.4cqh;font-family:Fredoka,system-ui,sans-serif}
+#heft .stellen{width:30cqh;display:block;margin:.6cqh 0 1.4cqh;font-family:Fredoka,system-ui,sans-serif}
+#heft .schriftlich{display:inline-block;font:600 4cqh/1.2 'Courier New',ui-monospace,monospace;margin:.4cqh 0 1cqh;background:repeating-linear-gradient(90deg,#e8eef8 0 .2cqh,transparent .2cqh 4.4cqh)}
+#heft .schriftlich .zeile{display:flex}
+#heft .schriftlich .zeile span{width:4.4cqh;text-align:center}
+#heft .schriftlich .strich{border-top:.4cqh solid #2b1a10;margin-top:.4cqh}
+#heft footer{margin-top:2.4cqh;display:flex;gap:2cqh;align-items:center;flex-wrap:wrap;font-size:2.6cqh}
+#heft .ergebnis{display:flex;align-items:center;gap:2cqh;flex:1;font:600 3cqh/1.2 Fredoka,system-ui,sans-serif;color:#c0392b}
+#heft .ergebnis .note{width:8cqh;height:8cqh;border:.5cqh solid #c0392b;border-radius:50%;display:grid;place-items:center;font-size:5cqh;transform:rotate(-6deg)}
+#heft .ergebnis .kommentar{font-style:italic;transform:rotate(-2deg)}
+
+#seitenleiste{position:absolute;right:1.5cqw;top:2cqh;bottom:2cqh;width:31cqw;display:flex;flex-direction:column;gap:1.6cqh}
+#fluester{flex:1;display:flex;flex-direction:column;gap:1cqh;overflow:hidden}
+#fluester .fluester{background:#fff;border-radius:1.6cqh;padding:1cqh 1.4cqh;display:grid;grid-template-columns:6cqh 1fr;gap:1cqh;align-items:center;font:600 2.3cqh/1.25 Fredoka,system-ui,sans-serif;box-shadow:0 .4cqh 0 #0003;animation:schulblase .2s}
+#fluester .fluester b{color:#2f6f9f;margin-right:.3em}
+#fluester .fluester.lehrerin{background:#fff8e1;border:.3cqh solid #c0392b}
+#fluester .fluester.lehrerin b{color:#c0392b}
+#fluester .kopf svg{width:6cqh;height:6cqh;display:block}
+#fluester .reihe{grid-column:1/-1;margin-top:0}
+#tasten{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqh;flex:none}
+#tasten button{appearance:none;height:9.5cqh;border-radius:1.6cqh;border:none;background:#fffdf8;box-shadow:0 .6cqh 0 #0004;font:700 4.4cqh/1 Fredoka,system-ui,sans-serif;color:#2b1a10;cursor:pointer;touch-action:manipulation}
+#tasten button:active{transform:translateY(.4cqh);box-shadow:0 .2cqh 0 #0004}
+#tasten button.ok{background:#2f6f9f;color:#fff;font-size:3cqh}
+#tasten button.weg{background:#f3e3d0}
+#tasten .note-gross{grid-column:1/-1;background:#fff;border-radius:2cqh;display:grid;justify-items:center;padding:2cqh;color:#c0392b;font:700 3cqh/1.2 Fredoka,system-ui,sans-serif}
+#tasten .note-gross span{font-size:14cqh;line-height:1}
+
+/* Karte für Pause, Spiele und Schluss. */
+#karte{position:absolute;inset:0;display:grid;place-items:center;background:#0007;padding:2cqh}
+#karte .pausenwahl{background:#fff8e8;border-radius:3cqh;padding:3cqh 4cqh;width:min(90cqw,120cqh);text-align:center;font-size:2.8cqh;max-height:96cqh;overflow:auto}
+#karte h2{font:700 6cqh/1.1 Fredoka,system-ui,sans-serif;margin:0 0 1cqh;color:#5a3a22}
+#karte p{margin:.6cqh 0}
+#karte p.gross{font:700 9cqh/1 Fredoka,system-ui,sans-serif;color:#2f6f9f}
+#karte .leise{color:#7a6a55;font-size:2.4cqh}
+#karte .spiele{display:grid;grid-template-columns:1fr 1fr;gap:3cqh;margin-top:2cqh}
+#karte .spiele button{appearance:none;border:.4cqh solid #e7d6b8;background:#fff;border-radius:3cqh;padding:3cqh;display:grid;gap:1cqh;cursor:pointer;font:500 2.6cqh/1.2 Nunito,system-ui,sans-serif;color:#2b1a10}
+#karte .spiele .titel{font:700 5cqh/1 Fredoka,system-ui,sans-serif;color:#2f6f9f}
+#karte .spiele .rekord{color:#c0392b;font-weight:800}
+#karte .reihe{justify-content:center}
+#karte table.noten{margin:2cqh auto;border-collapse:collapse;font-size:2.8cqh}
+#karte table.noten td{padding:.8cqh 1.6cqh;border-bottom:.2cqh solid #e7d6b8;text-align:left}
+#karte table.noten .note{font:700 4cqh/1 Fredoka,system-ui,sans-serif;color:#c0392b}
+#karte .spielfeld{background:#2f5d46;border-radius:3cqh;padding:2cqh;width:min(94cqw,150cqh);height:94cqh;display:flex;flex-direction:column;gap:2cqh}
+#karte .anzeige{display:flex;gap:4cqh;justify-content:center;color:#fff;font:700 4cqh/1 Fredoka,system-ui,sans-serif}
+#karte .memory{flex:1;display:grid;grid-template-columns:repeat(4,17cqh);grid-auto-rows:17cqh;gap:2cqh;justify-content:center;align-content:center}
+#karte .mkarte{appearance:none;border:none;border-radius:1.6cqh;background:#8cc152;box-shadow:0 .6cqh 0 #0004;cursor:pointer;padding:0;display:grid;place-items:center;
+  background-image:radial-gradient(circle,#b6dd84 20%,transparent 22%);background-size:3cqh 3cqh}
+#karte .mkarte .vorn{display:none;width:80%;height:80%}
+#karte .mkarte .vorn svg{width:100%;height:100%}
+#karte .mkarte.auf{background:#fffaf0}
+#karte .mkarte.auf .vorn{display:block}
+#karte .mkarte.paar{background:#fff1b8;opacity:.75}
+#karte .doppelt{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4cqh;align-items:center}
+#karte .dkarte{position:relative;aspect-ratio:1;max-height:76cqh;justify-self:center;width:100%;max-width:76cqh;border-radius:50%;background:#fffaf0;box-shadow:0 .8cqh 0 #0004}
+#karte .dbild{appearance:none;position:absolute;width:24%;height:24%;border:none;background:none;padding:0;cursor:pointer}
+#karte .dbild svg{width:100%;height:100%}
+#karte .dbild.daneben{animation:schulnein .1s 4 alternate}
+@keyframes schulnein{to{margin-left:1cqh}}
+
+/* Das Notenheft, im Eltern-Blick und als Karte. */
+.notenheft table{width:100%;border-collapse:collapse;margin:4px 0 10px}
+.notenheft th,.notenheft td{text-align:left;padding:4px 6px;border-bottom:1px solid #eee}
+.notenheft .note{font-weight:800;color:#c0392b}
+.notenheft .sterne{color:#e0a21c;white-space:nowrap}
+.notenheft .gesamt{font:700 20px/1.2 Fredoka,system-ui,sans-serif}
+.notenheft .gesamt .note{font-size:30px;margin-left:8px}
+#karte .notenheft{text-align:left;font-size:2.4cqh}
+@media (prefers-reduced-motion:reduce){#schule *{animation:none!important;transition:none!important}}
+.tafel.breit{width:min(860px,100%);max-height:96vh;overflow:auto}

@@ -6,7 +6,7 @@
 // Schrank. Vorn steht der Tisch; die Figuren stehen oder sitzen dahinter und sehen, was darauf liegt.
 import { MASSSTAB } from '../figuren.js';
 import { SPIELER } from '../../besetzung.js';
-import { GLAS } from '../hausdinge.js';
+import { GLAS, EI } from '../hausdinge.js';
 import { Q, BREITE, ausschnitte, kopfHoehe } from './kreuzung.js';
 import { hinten as zimmerHinten, vorn as zimmerVorn } from './kinderzimmer.js';
 import { bildPlatz, bildRadius, bildRmax, zweiKarten } from '../bildkarte.js';
@@ -19,10 +19,12 @@ export const TISCH = { x0: 2.6, x1: 17.4, y0: 5.35, y1: 7.5, sitz: [4.4, 7.2, 10
 export const PLAETZE = TISCH.sitz.length;
 // Die Rückwand von links nach rechts.
 export const KUECHE = { kuehl: 1.6, ofen: 3.8, becken: 6.2, schrank: 8.6, schrankSchritt: 0.65, teller: 6, wand: [0.75, 1.95], tuer: 18.6, boden: 4.5 };
-// Die zwei Eierkartons auf dem Tisch (ihre Mitte) und die Reihe der geholten Eier.
 // Die Gläser stehen vorn auf dem Tisch, zwischen den Tellern: zwei nebeneinander und rechts das breite.
 export const SAFT = { x: [7.9, 9.4, 11.2], boden: 7.4, giess: 4.9 };
-export const BACKEN = { karton: [[6.3, 6.15], [9.7, 6.15]], ab: 5.0, schritt: 0.55, rezept: [3.6, 6.2], schuessel: [13.2, 6.35], form: [15.9, 6.4] };
+// Beim Backen: Rezept, die zwei Eierkartons (ihre Mitte), die Reihe der geholten Eier davor (ab: das erste Ei,
+// y: ihre Höhe) und die Schüssel. Alles bis auf die Form passt in die nahe Ansicht 'eier'. schritt: der Abstand
+// zweier Plätze im Karton, so groß wie die Eier (EI in hausdinge.js).
+export const BACKEN = { karton: [[7.1, 5.95], [11.15, 5.95]], ab: 4.7, y: 7.25, schritt: (33 * EI) / 60, rezept: [4.4, 6.0], schuessel: [12.6, 7.15], form: [15.9, 6.4] };
 
 // Das Kinderzimmer (Einrichtung in kinderzimmer.js): hinten Hochbett, Regal und Fenster, rechts die Tür zur Küche. Die Gruppe steht bei STEH;
 // vorn liegt der Teppich mit den Spielsachen. VERSTECKE: wo sich jemand verstecken kann, mit dem Lagewort.
@@ -115,10 +117,11 @@ export function ort(o, b) {
   if (a === 'herd') return feld(K.ofen, 1.92, 0.7, 0.4);
   if (a === 'an') return feld({ kuehl: K.kuehl + 0.5, ofen: K.ofen, schrank: 10.2 }[x], K.boden, 0.6, 0.3);
   if (a === 'muell') return feld(18.7, 6.9, 0.5, 0.5);
-  if (a === 'k') { const [cx, cy] = B.karton[i], j = Number(y); return feld(cx - 1.1 + (j % 5) * B.schritt, cy - 0.217 + Math.floor(j / 5) * B.schritt, 0.26, 0.28); }
-  if (a === 'karton') return feld(...B.karton[i], 1.55, 0.75);
-  if (a === 'ab') return feld(B.ab + i * B.schritt, 7.0, 0.26, 0.28);
-  if (a === 'ablage') return feld(B.ab + 2.5, 7.0, 3.0, 0.4);
+  // Ein Platz im Karton: die Mulde im Bild des Kartons (eikarton in hausdinge.js), die Tippfläche so groß wie das Ei.
+  if (a === 'k') { const [cx, cy] = B.karton[i], j = Number(y); return feld(cx + (B.schritt * ((j % 5) - 2)), cy + (B.schritt * (Math.floor(j / 5) - 0.4)), B.schritt / 2, B.schritt * 0.52); }
+  if (a === 'karton') return feld(...B.karton[i], 1.55 * EI, 0.75 * EI);
+  if (a === 'ab') return feld(B.ab + i * B.schritt, B.y, B.schritt / 2, B.schritt * 0.52);
+  if (a === 'ablage') return feld(B.ab + 4.5 * B.schritt, B.y, 5 * B.schritt + 0.3, 0.4);
   if (a === 'glas') return feld(SAFT.x[i], SAFT.boden - GLAS.h[Number(y)] / 2 / Q, Math.max(0.5, GLAS.b[Number(y)] / 2 / Q + 0.1), GLAS.h[Number(y)] / 2 / Q);
   if (a === 'giess') return feld(SAFT.x[i] - 0.5, SAFT.giess, 0.4, 1.0);
   if (a === 'strich') {
@@ -240,9 +243,10 @@ export function male(L) {
 }
 
 // Beim Sortieren kommt der Bereich nah heran, damit das Ziehen leichter fällt. Beim Backen kommen die
-// Eierkartons nah heran wie das Tablett beim Picknick ('eier': Rezept, Kartons, Eier und Schüssel). x: die Mitte in Feldern,
+// Eierkartons so nah heran, dass nur noch der Tisch mit Rezept, Kartons, Eiern und Schüssel zu sehen ist ('eier'),
+// damit ein Kinderfinger ein einzelnes Ei trifft. x: die Mitte in Feldern,
 // oben: die obere Kante, f: wie stark vergrößert wird. Die Leiste unten bleibt frei.
-export const NAH = { kisten: { x: 6.4, oben: 9, f: 1.7 }, box: { x: 12.8, oben: 9, f: 2.1 }, buecher: { x: 8.5, oben: 1.4, f: 1.8 }, saft: { x: 9.4, oben: 9, f: 1.25 }, karten: { x: 9.5, oben: 9, f: 1.45 }, tafel: { x: 11.0, oben: 0, f: 2.3 }, eier: { x: 8.6, oben: 9, f: 1.4 }, zelt: { x: ZELT.x, mitte: ZELT.mitte, f: ZELT.f } };
+export const NAH = { kisten: { x: 6.4, oben: 9, f: 1.7 }, box: { x: 12.8, oben: 9, f: 2.1 }, buecher: { x: 8.5, oben: 1.4, f: 1.8 }, saft: { x: 9.4, oben: 9, f: 1.25 }, karten: { x: 9.5, oben: 9, f: 1.45 }, tafel: { x: 11.0, oben: 0, f: 2.3 }, eier: { x: 8.6, oben: 9, f: 2.0 }, zelt: { x: ZELT.x, mitte: ZELT.mitte, f: ZELT.f } };
 export function zimmerAusschnitte(breite, hoehe) {
   const a = ausschnitte(breite, hoehe), [x0, y0, b, h] = a.nah, zwischen = (v, min, max) => Math.max(min, Math.min(max, v));
   for (const [name, n] of Object.entries(NAH)) {
