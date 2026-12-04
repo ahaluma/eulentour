@@ -38,9 +38,9 @@ export const Tiere = {
   },
 
   // Das Ding gleitet zum Ort und liegt dann dort. bogen: so hoch steigt es unterwegs (Flug). s: Dort ist es
-  // so groß. Endet erst, wenn es angekommen ist.
+  // so groß; ohne s so groß, wie der Ort sagt (gross), sonst bleibt die Größe. Endet erst, wenn es angekommen ist.
   async schiebe(ding, ort, { ms = 900, bogen = 0, s = null } = {}) {
-    const von = ortVon(ding), p = this.ort(ort), gross = s ?? von.s;
+    const von = ortVon(ding), p = this.ort(ort), gross = s ?? p.gross ?? von.s;
     this.wende(ding, p.x);
     this.gibFrei(ding);
     setze(ding, p.x, p.y, gross);

@@ -36,8 +36,9 @@ test('das Versteck unter dem Hochbett liegt hinter seinem Vorhang; Ball und Tedd
 
 test('Gleiches Bild finden: Je zwei Karten nacheinander haben genau ein Bild gemeinsam, alle Bilder liegen auf ihrer Karte', async () => {
   const { kartenFolge, gemeinsam } = await import('../js/stationen/zuhause/bildspiel.js');
-  const { BILDCHEN, MASS } = await import('../js/quer/hausdinge.js');
-  const { ort, zimmerstelle, KARTEN, BILD_S } = await import('../js/quer/kulissen/zuhause.js');
+  const { BILDCHEN } = await import('../js/quer/hausdinge.js');
+  const { ort, zimmerstelle } = await import('../js/quer/kulissen/zuhause.js');
+  const { FLAECHE } = await import('../js/quer/bildkarte.js');
   const { dingBild } = await import('../js/quer/dinge.js');
   let a = 7;
   const zufall = () => (a = (a * 16807) % 2147483647) / 2147483647;
@@ -58,7 +59,7 @@ test('Gleiches Bild finden: Je zwei Karten nacheinander haben genau ein Bild gem
   const b = { L: zimmerstelle('hase').LAYOUT };
   for (const n of [4, 6]) for (let c = 0; c < 2; c += 1) for (let j = 0; j < n; j += 1) {
     const p = ort(`bild:${c}:${n}:${j}`, b), k = ort(`karte:${c}`, b);
-    assert.ok(Math.hypot(p.x - k.x, p.y - k.y) + MASS.bildchen[0] * BILD_S(n) <= KARTEN.r * 60, `${n} ${c} ${j}`);
+    assert.ok(Math.hypot(p.x - k.x, p.y - k.y) + p.rx <= FLAECHE * k.rx + 1e-9, `${n} ${c} ${j}`);
   }
   assert.ok(ort('dose', b));
 });
