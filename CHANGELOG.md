@@ -23,6 +23,7 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Spielwelt
 
+- Wegweiser: Wer an der Kreuzung nach dem Weg fragt, lobt den Wegweiser nicht mehr („ohne Wegweiser wäre ich verloren“), denn er kann ihn ja nicht lesen. Mit fünf Jahren läuft er stattdessen im Kreis, ab sechs kommt er schon zum dritten Mal vorbei.
 - Baumhaus: Die Eule spielt in allen drei Spielen selbst mit, wie beim „Gleichen Bild“ zu Hause. Am Kugelautomaten dreht jeder abwechselnd am Knopf (der Spieler fängt an), beim Memory sagt die Eule, wann sie dran ist, und überlegt kurz. Jedes Spiel hat seine eigene Kreidetafel an der Wand zwischen Regal und Fenster, mit dem Zeichen des Spiels auf einem Holzschild. Nach jedem Spiel fliegt die Eule hin, die Ansicht kommt nah heran, und wer gewonnen hat, bekommt einen Stern; bei gleich vielen bekommen beide einen. Die Sterne bleiben über Tage (`stand.welt.baumhaus.tafeln`).
 - Muster zeigen sich langsam. Das Froschbaby: Die Eule nennt seinen Namen, als wüsste sie es genau, und sagt nie, dass sie ihn sich ausdenkt. Nach ein paar Besuchen zweifeln die anderen, dann fällt ihnen auf, dass Namen wiederkommen, dann vermuten sie ein Muster. Erst danach wird gefragt, wie er heute heißt.
 - Begrüßungs-Rätsel: Am Anfang grüßt jeder mit seinem eigenen Wort, und es gibt kein Rätsel. Erst fällt jemandem ein geliehenes Wort auf, dann, wenn das Muster zweimal ganz zu hören war, vermuten alle ein Muster. Erst danach wird geraten.
