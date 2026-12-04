@@ -80,8 +80,8 @@ export function strahlGezaehlt({ zaehle, ...strahl }) {
 
 // Rechenstrich: start, Sprünge mit op. gesucht 'ziel': vor der Lösung steht am Ende „?“; gesucht 'sprung': am letzten Bogen.
 export function sprung({ start, op, spruenge, ziel = null }, stufe = 3) {
-  const gesucht = ziel != null ? 'sprung' : 'ziel', b = 760, x0 = 50, y = 84;
-  const breite = spruenge.map((d) => 40 + Math.sqrt(d) * 9), summe = breite.reduce((p, q) => p + q, 0), k = Math.min(1, (b - 2 * x0) / summe);
+  const gesucht = ziel != null ? 'sprung' : 'ziel', x0 = 50, y = 84;
+  const breite = spruenge.map((d) => 70 + Math.sqrt(d) * 9), summe = breite.reduce((p, q) => p + q, 0), k = Math.min(1, 660 / summe), b = 2 * x0 + summe * k;
   const rechts = op === '+';
   let x = rechts ? x0 : b - x0, wert = start;
   let s = `<path d="M${x0 - 20} ${y}H${b - x0 + 20}" stroke="${D}" stroke-width="3"/>${punkt(x, y, wert)}`;

@@ -16,10 +16,10 @@ Für starke Rechner der dritten Klasse. Die Aufgaben richten sich am [Hamburger 
 
 1. **Klassenzimmer.** Zehn Smileys sitzen an ihren Tischen (`MITSCHUELER` in `js/schule/klasse.js`), jeder mit eigenem Aussehen und eigener Art: Fiete vergisst alles, Ida weiß alles, Kerem hat Hunger, Lotta malt heimlich, Ben ist müde, Malia spielt Fußball, Jonte macht Witze, Yusuf sammelt Karten, Pia flüstert, Emil zählt die Minuten. Der Platz des Spielers ist vorn in der Mitte, mit Heft.
 2. **Tafel.** Die Lehrerin (Frau Brandt) geht zur Tafel, schreibt Datum und zwei Seiten an, sagt sie und setzt sich an den Computer. Mehr tut sie nicht.
-3. **Gemurmel.** Ab und zu sagt ein Mitschüler etwas (drei Sätze je Kind). Jeder Satz macht es lauter, mit der Zeit wird es leiser. Ab der Grenze bittet die Lehrerin um Ruhe, danach ist es 45 Sekunden still (`LAERM`). Ist das Heft offen, steht das Gemurmel oben rechts über dem Ziffernblock.
-4. **Leihen.** Einmal je Stunde fragt jemand nach Bleistift oder Radiergummi, meist der Sitznachbar. „Ja, hier“ und „Nein“ sind beide in Ordnung. Das Spiel merkt sich je Kind die letzte Antwort (`schule.leihen`) und lässt es beim nächsten Mal darauf anspielen. Wer etwas geliehen hat, gibt es am Ende der Stunde zurück.
-5. **Zwei Übungsseiten.** Ein Tipp auf das Heft öffnet die Seite: links das Blatt, rechts ein Ziffernblock (eine echte Tastatur geht auch). Abgeben fragt einmal nach, wenn Felder leer sind.
-6. **Korrektur.** Richtiges grün, Falsches durchgestrichen mit der richtigen Zahl in Rot daneben, Punkte je Aufgabe am Rand, unten Punkte, Note und ein kurzer Satz der Lehrerin.
+3. **Gemurmel.** Ab und zu sagt ein Mitschüler etwas (drei Sätze je Kind). Jeder Satz macht es lauter, mit der Zeit wird es leiser. Ab der Grenze bittet die Lehrerin um Ruhe, danach ist es 45 Sekunden still (`LAERM`). Beim Lösen ist Ruhe: Solange das Heft offen ist, sagt niemand etwas.
+4. **Leihen.** Einmal je Stunde, zwischen den beiden Seiten, fragt jemand nach Bleistift oder Radiergummi, meist der Sitznachbar. „Ja, hier“ und „Nein“ sind beide in Ordnung. Das Spiel merkt sich je Kind die letzte Antwort (`schule.leihen`) und lässt es beim nächsten Mal darauf anspielen. Wer etwas geliehen hat, gibt es am Ende der Stunde zurück.
+5. **Zwei Übungsseiten.** Ein Tipp auf das Heft öffnet die Seite: links das Blatt, rechts ein Ziffernblock (eine echte Tastatur geht auch). Jede Antwort wird mit „Prüfen“ sofort geprüft, siehe [Hilfen](#hilfen). Sind alle Teile erledigt, kommt „Fertig“.
+6. **Wertung.** Punkte je Aufgabe am Rand, unten Punkte, Note und ein kurzer Satz der Lehrerin.
 7. **Pause.** Es klingelt. Das Kind spielt ein Spiel allein auf Zeit: Memory (8 Paare) oder Doppelt (10 Runden, genau ein Bild auf beiden Karten, jeder falsche Tipp kostet 2 Sekunden; die Karten sind so groß wie möglich, und die Bilder liegen wie bei „Gleiches Bild finden“, `js/quer/bildkarte.js`). Bestzeit, die letzten 20 Zeiten und Fehler werden gespeichert.
 8. **Schluss.** Die Lehrerin verabschiedet sich, die Noten der Stunde stehen auf einer Karte, dazu „Notenheft“ und „Noch eine Stunde“.
 
@@ -44,7 +44,21 @@ Für starke Rechner der dritten Klasse. Die Aufgaben richten sich am [Hamburger 
 - **Je Seite:** nach Punkten. Ab 95 % eine 1, ab 80 % eine 2, ab 65 % eine 3, ab 50 % eine 4, ab 25 % eine 5, sonst eine 6 (`SCHLUESSEL` in `js/schule/noten.js`).
 - **Je Aufgabentyp:** Durchschnitt der letzten fünf Seiten dieses Typs, eine Stelle nach dem Komma.
 - **Gesamt:** Durchschnitt der Typen, sodass jeder Typ gleich zählt.
-- Bei „Alle Möglichkeiten“ zählt jede gefundene Zahl einen Punkt, jede falsche zieht einen ab.
+- **Je Teil nach Versuchen:** richtig im 1. Versuch 1 Punkt, im 2. ½, im 3. ¼, nach der Lösung 0 (`PUNKTE` in `js/schule/hilfen.js`). Bei „Alle Möglichkeiten“ zählt jede Zahl der Liste einen Punkt, mal derselbe Faktor.
+
+## Hilfen
+
+Es gibt keinen Hilfeknopf. Jede Antwort wird sofort geprüft; richtig wird grün und fest.
+
+1. Nach dem 1. Fehlversuch steht unter der Aufgabe **Hilfe 1**: der Weg, ohne Ergebnis. Erkennt das Spiel einen typischen Fehler, steht davor ein gezielter Satz, etwa „Lies nochmal: Gefragt ist der Nachbarzehner, nicht der Nachbarhunderter“, „Übertrag vergessen?“ oder „Fast. Du liegst um eins daneben“.
+2. Nach dem 2. kommt **Hilfe 2**: der erste Schritt mit den echten Zahlen der Aufgabe, der letzte bleibt offen. Dazu, wo Zahlen allein nicht reichen, ein Bild.
+3. Nach dem 3. steht die **Lösung**: der kurze Rechenweg in einer Zeile, am Ende das Ergebnis. Der Teil ist dann erledigt.
+
+Die Texte stehen nicht bei jeder Aufgabe, sondern je Rechenart (gut 50, `HILFEN` in `js/schule/hilfen.js`). Jeder Teil einer Aufgabe trägt in `teil.hilfe` seine Rechenart und seine Zahlen, die Vorlagen setzen sie ein. Effizient und knapp: kein Lob, kein Gerede, nur Mathematik.
+
+Die Bilder (`js/schule/hilfbilder.js`): Hunderterplatten, Zehnerstangen und Einerwürfel für Stellenwerte und Bündeln, ein kurzer Zahlenstrahl für Nachbarn, Runden und Mitte, der Zahlenstrahl der Aufgabe mit gezählten Schritten, der Rechenstrich mit Sprüngen für Plus, Minus und Ergänzen, die Stellentafel mit rotem Übertrag für schriftliches Rechnen, ein Punktefeld für Mal und Geteilt (der Rest rot daneben), Plättchen in der Stellentafel für „Alle Möglichkeiten“. Vor der Lösung steht am letzten Schritt „?“.
+
+Tests (`test/schule-hilfen.test.mjs`): Jede Rechenart hat alle drei Stufen, Hilfe 1 nennt nie das Ergebnis, die Lösung endet mit ihm, typische Fehler werden erkannt.
 
 ## Was die Lehrerin auswählt
 
@@ -52,7 +66,7 @@ Für starke Rechner der dritten Klasse. Die Aufgaben richten sich am [Hamburger 
 
 ## Notenheft und Eltern-Blick
 
-Das Notenheft zeigt Gesamtnote, Note, Niveau und Seiten je Typ, die letzten zehn Seiten und die Rekorde der Pause. Das Kind sieht es selbst (Start und Schluss der Stunde), die Eltern im Eltern-Blick, dazu Daten sichern, neu beginnen und löschen wie sonst auch.
+Das Notenheft zeigt Gesamtnote, Note, Niveau, Seiten und den Anteil richtiger Antworten im 1. Versuch je Typ, die letzten zehn Seiten und die Rekorde der Pause. Das Kind sieht es selbst (Start und Schluss der Stunde), die Eltern im Eltern-Blick, dazu Daten sichern, neu beginnen und löschen wie sonst auch.
 
 ## Ton
 
@@ -63,7 +77,7 @@ Trocken, frech, aus dem Schulalltag einer dritten Klasse, mit eigenen Figuren, N
 ```js
 daten.schule = { version: 1, name, klasse: 3, angelegt,
   niveau: { stellen: 3, … },                       // je Typ 1 bis 3
-  seiten: [{ typ, nr, niveau, punkte, max, note, datum }],   // höchstens 300
+  seiten: [{ typ, nr, niveau, punkte, max, note, datum, erste }],   // höchstens 300; erste: Anteil im 1. Versuch
   stunden, leihen: { Fiete: { ja, nein, zuletzt } },
   spiele: { memory: { zeiten: [{ ms, fehler, zuege, datum }], best, gespielt }, doppelt: { … } } }
 ```
@@ -75,9 +89,11 @@ daten.schule = { version: 1, name, klasse: 3, angelegt,
 | `js/schule/aufgaben.js` | Aufgabentypen, Seiten bauen, werten (rein) |
 | `js/schule/noten.js` | Stand, Noten, Wahl der Seiten, Rekorde (rein) |
 | `js/schule/klasse.js` | Mitschüler, Lehrerin, Sätze, Lärm, Leihen (rein) |
+| `js/schule/hilfen.js` | Hilfe 1, Hilfe 2, Lösung je Rechenart, Fehler erkennen, Punkte nach Versuchen (rein) |
+| `js/schule/hilfbilder.js` | Bilder der Hilfen als SVG-Text |
 | `js/schule/spiele.js` | Karten für Memory und Doppelt (rein) |
 | `js/schule/bilder.js` | Smileys, Klassenzimmer, Zahlenstrahl, Stellentafel als SVG-Text |
 | `js/schule/schule.js` | Bild und Bedienung einer Stunde, Notenheft |
 | `js/schule/einstieg.js` | Anlegen, Start und Eltern-Blick im Rahmen |
 | `css/schule.css` | Aussehen; der Raum ist immer 16 zu 9, Größen in `cqh` |
-| `test/schule.test.mjs` | Tests der reinen Teile |
+| `test/schule.test.mjs`, `test/schule-hilfen.test.mjs` | Tests der reinen Teile und der Hilfen |

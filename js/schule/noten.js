@@ -39,7 +39,8 @@ export const istSchule = (s) => Boolean(s && typeof s === 'object' && s.version 
 export function typStand(schule, typ) {
   const seiten = schule.seiten.filter((s) => s.typ === typ);
   const letzte = seiten.slice(-NOTE_AUS);
-  return { seiten: seiten.length, note: schnitt(letzte.map((s) => s.note)), niveau: schule.niveau[typ] ?? TYPEN[typ].start, zuletzt: seiten.at(-1)?.datum ?? null };
+  const mitErste = letzte.filter((s) => s.erste != null);
+  return { seiten: seiten.length, note: schnitt(letzte.map((s) => s.note)), erste: mitErste.length ? mitErste.reduce((a, s) => a + s.erste, 0) / mitErste.length : null, niveau: schule.niveau[typ] ?? TYPEN[typ].start, zuletzt: seiten.at(-1)?.datum ?? null };
 }
 
 // Die Gesamtnote: der Durchschnitt der Noten aller geübten Typen. So zählt jeder Typ gleich viel, egal wie oft
@@ -68,9 +69,9 @@ export function waehleSeiten(schule, zufall) {
 export const seitenNummer = (schule, typ) => TYPEN[typ].buch + ((schule.niveau[typ] ?? 1) - 1) * 2 + (typStand(schule, typ).seiten % 2);
 
 // Eine fertige Seite ins Notenheft. Danach steigt oder sinkt das Niveau des Typs.
-export function verbucheSeite(schule, { typ, nr, niveau, punkte, max }, datum) {
+export function verbucheSeite(schule, { typ, nr, niveau, punkte, max, erste }, datum) {
   const n = note(punkte, max);
-  schule.seiten.push({ typ, nr, niveau, punkte, max, note: n, datum });
+  schule.seiten.push({ typ, nr, niveau, punkte, max, note: n, datum, ...(erste != null ? { erste: Math.round(erste * 100) / 100 } : {}) });
   if (schule.seiten.length > SEITEN_MAX) schule.seiten.splice(0, schule.seiten.length - SEITEN_MAX);
   const anteil = punkte / max, alt = schule.niveau[typ] ?? TYPEN[typ].start;
   if (anteil >= HOCH) schule.niveau[typ] = Math.min(NIVEAUS.at(-1), alt + 1);

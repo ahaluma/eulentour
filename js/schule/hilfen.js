@@ -486,3 +486,23 @@ export function pruefe(teil, eingabe) {
   }
   return { richtig: eingabe !== '' && eingabe != null && Number(eingabe) === teil.antwort };
 }
+
+// Wertet eine Seite nach Versuchen. stand[a][i] = { fehlversuche, richtig } für jeden Teil.
+// Liefert { punkte, max, erste, aufgaben: [{ punkte, max, teile: [{ punkte, max, fehlversuche, richtig }] }] };
+// erste ist der Anteil der Teile, die beim ersten Versuch stimmten.
+export function werteVersuche(seite, stand) {
+  let punkte = 0, max = 0, erste = 0, anzahl = 0;
+  const aufgaben = seite.aufgaben.map((auf, a) => {
+    const teile = auf.teile.map((t, i) => {
+      const s = stand?.[a]?.[i] ?? { fehlversuche: 3, richtig: false }, m = t.art === 'alle' ? t.antwort.length : 1;
+      anzahl += 1;
+      if (s.richtig && !s.fehlversuche) erste += 1;
+      return { punkte: punkteFuer(s.fehlversuche, s.richtig, m), max: m, fehlversuche: s.fehlversuche, richtig: s.richtig };
+    });
+    const p = teile.reduce((x, y) => x + y.punkte, 0), m = teile.reduce((x, y) => x + y.max, 0);
+    punkte += p;
+    max += m;
+    return { punkte: p, max: m, teile };
+  });
+  return { punkte, max, erste: anzahl ? erste / anzahl : 0, aufgaben };
+}

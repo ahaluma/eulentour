@@ -49,6 +49,18 @@
 #heft .chip{appearance:none;border:.3cqh solid #9fb4d4;background:#fff;border-radius:3cqh;padding:.6cqh 1.4cqh;font:600 2.8cqh/1 Fredoka,system-ui,sans-serif;color:#1d3f73}
 #heft .chip.gut{border-color:#5fae3a;background:#eef9e6}
 #heft .chip.falsch{border-color:#c0392b;background:#fdecea;text-decoration:line-through}
+#heft .feld.loesung{border-color:#c0392b;background:#fff;color:#c0392b}
+#heft .feld.wackelt{animation:schulnein .08s 4 alternate;border-color:#c0392b}
+#heft .pruefen{appearance:none;border:.3cqh solid #2f6f9f;background:#2f6f9f;color:#fff;border-radius:1cqh;padding:.8cqh 1.6cqh;font:600 2.6cqh/1 Fredoka,system-ui,sans-serif;cursor:pointer}
+#heft .hilfen{display:grid;gap:1cqh;margin-top:1.2cqh}
+#heft .hilfe{border-left:.6cqh solid #f2b23a;background:#fff8e1;border-radius:0 1cqh 1cqh 0;padding:1cqh 1.6cqh;font:500 2.6cqh/1.35 Nunito,system-ui,sans-serif;color:#2b1a10}
+#heft .hilfe p{margin:0}
+#heft .hilfe.stufe3{border-color:#c0392b;background:#fdecea}
+#heft .hilfe .marke{font:700 2.4cqh/1 Fredoka,system-ui,sans-serif;color:#b7791f;margin-right:.6cqh}
+#heft .hilfe.stufe3 .marke{color:#c0392b}
+#heft .hilfe em{font-style:normal;font-weight:700}
+#heft .hilfe svg.hbild,#heft .hilfe svg.stellen{display:block;max-width:100%;height:auto;max-height:18cqh;margin-top:1cqh}
+#heft .hilfe svg.stellen{display:inline-block;width:20cqh;margin-right:1cqh}
 #heft .punkte{font:700 3.2cqh/1 Fredoka,system-ui,sans-serif;color:#c0392b;text-align:right}
 #heft .punkte small{font-size:.65em;display:block}
 #heft .strahl{width:100%;max-width:90cqh;display:block;margin:.6cqh 0 1.4cqh;font-family:Fredoka,system-ui,sans-serif}
