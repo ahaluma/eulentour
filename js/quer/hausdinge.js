@@ -1,6 +1,7 @@
 // Die Dinge im Zuhause (docs/stationen.md) als SVG-Text. Der Nullpunkt jedes Bildes ist seine Mitte.
 // Ein Feld der Szene ist 60 breit. Diese Datei fasst das DOM nicht an.
 import { tafelBild } from './tafel.js';
+import { TABLETT } from './picknickdinge.js';
 
 const ei = '<ellipse cx="0" cy="5" rx="11" ry="4" fill="#0002"/><path d="M0 -14 Q11 -13 11 1 Q11 12 0 12 Q-11 12 -11 1 Q-11 -13 0 -14Z" fill="#fbf1dc" stroke="#c9a877" stroke-width="2.5"/><path d="M-5 -6 q3 -5 7 -4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
 const klein = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="6.5" fill="#fbf1dc" stroke="#c9a877" stroke-width="1.5"/>`;
@@ -132,11 +133,12 @@ export const BILD = {
   bildkarte: () => bildkarte, kartenruecken: () => kartenRuecken, bildchen: (i = 0) => bildchen(i), kartenstapel: (i = 0) => kartenstapel(i), zeltlicht: () => zeltlicht, zeltinnen, tafel: (i) => tafelBild(i ?? {}),
   ei: () => ei,
   eischale: () => '<path d="M-10 4 L-6 -3 L-2 3 L2 -4 L6 3 L10 -2 Q10 12 0 12 Q-10 12 -10 4Z" fill="#fbf1dc" stroke="#c9a877" stroke-width="2.5" stroke-linejoin="round"/>',
-  // Der Eierkarton mit zwei Reihen zu fünf Plätzen. Die Eier liegen als eigene Dinge darin.
+  // Der Eierkarton mit zwei Reihen zu fünf Plätzen, gefärbt wie das Tablett beim Picknick. Die Eier liegen als
+  // eigene Dinge darin.
   eikarton: () => {
     let mulden = '';
-    for (let j = 0; j < 10; j += 1) mulden += `<ellipse cx="${-66 + (j % 5) * 33}" cy="${-13 + Math.floor(j / 5) * 33}" rx="13" ry="12" fill="#a99a80"/>`;
-    return `<rect x="-90" y="-37" width="180" height="82" rx="12" fill="#c9bba0" stroke="#8f8068" stroke-width="3"/>${mulden}`;
+    for (let j = 0; j < 10; j += 1) mulden += `<ellipse cx="${-66 + (j % 5) * 33}" cy="${-13 + Math.floor(j / 5) * 33}" rx="13.5" ry="12.5" fill="${TABLETT.dunkel}" opacity=".45"/>`;
+    return `<rect x="-90" y="-32" width="180" height="82" rx="12" fill="#0002"/><rect x="-89" y="-36" width="178" height="80" rx="12" fill="${TABLETT.hell}" stroke="${TABLETT.rand}" stroke-width="4"/>${mulden}`;
   },
   rezept: (i = 0) => rezept(i),
   schuessel: (i = 0) => schuessel(i),

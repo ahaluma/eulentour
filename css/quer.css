@@ -54,8 +54,8 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 /* Jeder Knopf, der auf den Spieler wartet, pulsiert sanft. Ruft er, leuchtet er kräftig. */
 #antworten:not(.zeigt) .kreis{animation:wink 1s ease-in-out infinite}
 #antworten:not(.zeigt) .karte{animation:schein 1s ease-in-out infinite}
-@keyframes wink{50%{transform:scale(1.09);box-shadow:0 0 0 calc(var(--knopf)*.07) #FFD23Fcc}}
-@keyframes schein{50%{border-color:var(--gold);box-shadow:0 5px 0 var(--kartenrand),0 0 0 6px #FFD23Fcc}}
+@keyframes wink{50%{transform:scale(1.12);box-shadow:0 0 0 calc(var(--knopf)*.09) #FFD23Fcc}}
+@keyframes schein{50%{transform:scale(1.04);border-color:var(--gold);box-shadow:0 5px 0 var(--kartenrand),0 0 0 8px #FFD23Fcc}}
 #antworten:not(.zeigt) .kreis.ruft{box-shadow:0 0 0 calc(var(--knopf)*.12) #FFD23F;animation:ruf .8s ease-in-out infinite}
 @keyframes ruf{50%{transform:scale(1.14);box-shadow:0 0 0 calc(var(--knopf)*.22) #FFD23Fcc}}
 
@@ -165,16 +165,17 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 .fig{cursor:pointer}
 /* Eine Regel für alles, was der Spieler bewegen oder antippen soll: nur leicht hervorheben, wie bei den Keksen.
    Ein Ding, das schon daliegt, pulsiert selbst sanft (.lockt). Wo kein Ding ist (ein Platz, ein Vorrat), zeigt ein
-   dünner, ruhiger Ring die Stelle. Kein Blinken, keine kräftigen gelben Ringe. Gewählt: etwas größer, ohne Puls. */
-.ring{fill:none;stroke:#fff8dc;stroke-width:3;stroke-opacity:.6;animation:ruhig 2.4s ease-in-out infinite;pointer-events:none}
+   Ring die Stelle. Kein Blinken, keine kräftigen gelben Ringe. Gewählt: etwas größer, ohne Puls.
+   Der Puls ist deutlich genug, dass ein Kind ihn ohne Suchen sieht (Ding 7 %, Ring dicker und heller). */
+.ring{fill:none;stroke:#fff8dc;stroke-width:3.5;stroke-opacity:.7;animation:ruhig 2s ease-in-out infinite;pointer-events:none}
 .ring.gewaehlt{stroke:var(--ring);stroke-opacity:.9;stroke-width:4;animation:none}
-@keyframes ruhig{50%{stroke-opacity:.9}}
-.ding.lockt>g{animation:sanft 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-.ding.lockt.gewaehlt>g{animation:none;transform:scale(1.08)}
+@keyframes ruhig{50%{stroke-opacity:1;stroke-width:6}}
+.ding.lockt>g{animation:sanft 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.ding.lockt.gewaehlt>g{animation:none;transform:scale(1.1)}
 /* Gleiches Bild finden: Dort stehen gar keine Ringe, die Bilder und Karten pulsieren selbst. */
 .ring.leise{stroke:none;animation:none}
-#szene.leise .ding[data-art=bildchen]>g,#szene.leise .ding[data-art=bildkarte]>g{animation:sanft 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes sanft{50%{transform:scale(1.035)}}
+#szene.leise .ding[data-art=bildchen]>g,#szene.leise .ding[data-art=bildkarte]>g{animation:sanft 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes sanft{50%{transform:scale(1.07)}}
 /* Im Zelt: Das Innere blendet weich ein, wenn die Ansicht schon nah ist. */
 .ding[data-art=zeltinnen]{animation:blasauf .7s ease-out}
 .leuchten{fill:var(--ring);opacity:.55;animation:leucht .9s ease-in-out;pointer-events:none}

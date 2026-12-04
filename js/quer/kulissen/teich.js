@@ -8,10 +8,22 @@
 // unten bleibt die Leiste für Karten, Daumen und Weiter frei.
 import { MASSSTAB } from '../figuren.js';
 import { SPIELER } from '../../besetzung.js';
-import { Q, BREITE, ausschnitte, kopfHoehe } from './kreuzung.js';
+import { Q, BREITE, ausschnitte as alleAusschnitte, kopfHoehe } from './kreuzung.js';
 import { PLATZ, BRETT_LAENGE } from '../teichdinge.js';
 
-export { ausschnitte };
+
+// Wenn Brot auf dem Brett liegt, kommt die Ansicht nah heran wie beim Picknick: Brett, Enten und Figuren
+// bleiben zu sehen, das Brett wird groß genug zum Ziehen. x und mitte: die Mitte in Feldern, f: wie stark
+// vergrößert wird. 'brot' beim Füttern, 'buchten' beim gerechten Verteilen (dort braucht es beide Buchten).
+export const NAH = { brot: { x: 7.8, mitte: 3.7, f: 1.4 }, buchten: { x: 8.8, mitte: 4.4, f: 1.3 } };
+export function ausschnitte(breite, hoehe) {
+  const a = alleAusschnitte(breite, hoehe), [x0, y0, b, h] = a.nah, zwischen = (v, min, max) => Math.max(min, Math.min(max, v));
+  for (const [name, n] of Object.entries(NAH)) {
+    const nb = b / n.f, nh = h / n.f;
+    a[name] = [zwischen(n.x * Q - nb / 2, x0, x0 + b - nb), zwischen(n.mitte * Q - nh / 2, y0, y0 + h - nh), nb, nh];
+  }
+  return a;
+}
 const BODEN = 7.3, OBEN = 3.55, HOR = 1.5;
 // Der Maßstab dieser Kulisse; wie groß ein Tier darin steht, sagt sein Profil (MASSSTAB).
 const MASS = (wer) => 0.7 * (MASSSTAB[wer] ?? 1);

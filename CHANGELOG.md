@@ -4,6 +4,11 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ## Unveröffentlicht
 
+### Darstellung
+
+- Brotbrett am Teich und Eierkartons beim Backen haben jetzt die Farben des Picknick-Tabletts. Wenn das Kind damit arbeitet, fährt die Ansicht heran wie beim Picknick.
+- Alles, was das Kind antippen oder ziehen kann, pulsiert etwas stärker: Dinge, Ringe, Knöpfe und Karten.
+
 ### Datenmodell
 
 - Review der Steuerung, drei Korrekturen: (1) Ein freier Schritt mit Gekonntem prüft jetzt nach, seine Antwort kommt in den Wissensstand (zählt nicht für die Wahl). So kann das Spielen korrigieren, was Alter oder eine einzelne Ankerantwort annehmen. (2) Bei gleich langem Warten kommt jetzt das dem Alter Nächste zuerst, nicht mehr die Reihenfolge der Daten. (3) Der Zahlenraum eines Laufs ohne Raum kommt aus dem Wissensstand, nicht mehr aus dem alten Lernstand; vom alten Lernstand liest das Spiel nur noch, ob schon vorgemacht wurde. Doku: `modell.md` sagt jetzt, dass das Spiel mit der Steuerung wählt; `zeige-steuerung.mjs` weist darauf hin, dass Setup, Formulierung und Fragen am Weg im Spiel noch nicht laufen.

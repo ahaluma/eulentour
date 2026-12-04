@@ -207,6 +207,8 @@ async function zweiKartons(k, t) {
 
 async function eier(k, lage) {
   const t = lage.t, n = t.n;
+  // Wie beim Picknick fährt die Ansicht an Kartons und Eier heran; nach dem Aufschlagen wieder hinaus.
+  await k.b.ansicht('eier');
   await alleSchauen(k, 'rezept');
   await sagt(k, 'eule', 'b.rezept');
   if (t.knapp) { await knapp(k, t); await schautAuf(k); return; }
@@ -272,6 +274,7 @@ async function aufschlagen(k, lage) {
   await b.pause(600);
   await b.wandle(t.schuessel, 'schuessel', { i: 2 });
   await sagt(k, 'eule', 'b.ruehren3');
+  await b.ansicht('weit');
   await schautAuf(k);
 }
 
@@ -354,8 +357,10 @@ async function eierImKarton(k, t) {
   const p1 = rolle(k, 'H3.zehner'), p2 = rolle(k, 'H3.zehn');
   if (!p1 && !p2) return;
   await sagt(k, 'eule', 'b.warten');
+  await k.b.ansicht('eier');
   if (p2) await zehnerfreunde(k, t, p2);
   if (p1 && rolle(k, 'H3.zehner')) await zehner(k, t, p1);
+  await k.b.ansicht('weit');
   await schautAuf(k);
 }
 
