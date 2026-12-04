@@ -47,6 +47,16 @@ export function bildPlatz(n, j) {
   const w = (Math.PI * 2 / (n - 1)) * (j - 1) - Math.PI / 2;
   return [Math.cos(w) * 0.92, Math.sin(w) * 0.92];
 }
+// Wie groß die Tippfläche eines Bildes höchstens sein darf: die halbe Strecke zum nächsten Bild auf der Karte.
+// Sonst deckt die Fläche des Nachbarn das Bild zu, und ein Tipp auf das gleiche Bild zählt als ein anderes.
+export function bildRmax(n) {
+  let d = Infinity;
+  for (let i = 0; i < n; i += 1) for (let j = i + 1; j < n; j += 1) {
+    const [a, b] = [bildPlatz(n, i), bildPlatz(n, j)];
+    d = Math.min(d, Math.hypot(a[0] - b[0], a[1] - b[1]));
+  }
+  return d / 2;
+}
 export const BALL = { auf: [3.65, 1.58], unter: [3.35, 4.0], neben: [6.4, 4.25] }, TEDDY = { zwischen: [2.42, 1.5], neben: [1.15, 1.5], vor: [2.42, 2.0] };
 
 // Die Anordnung. gast und besuch: die Figuren auf den Plätzen 2 bis 4. form: 'kueche' oder 'zimmer'.
@@ -136,7 +146,7 @@ function zimmerOrt(o) {
   if (a === 'ball') return x ? feld(...BALL[x], 0.6, 0.5) : feld(16.0, 5.5, 0.5, 0.5);
   if (a === 'teddy') return x ? feld(...TEDDY[x], 0.6, 0.55) : feld(16.3, 6.6, 0.5, 0.55);
   if (a === 'karte') return feld(KARTEN.x[i], KARTEN.y, KARTEN.r, KARTEN.r);
-  if (a === 'bild') { const [, c, n, j] = String(o).split(':').map(Number), [dx, dy] = bildPlatz(n, j), r = (24 * BILD_S(n)) / 60; return feld(KARTEN.x[c] + dx, KARTEN.y + dy, r, r); }
+  if (a === 'bild') { const [, c, n, j] = String(o).split(':').map(Number), [dx, dy] = bildPlatz(n, j), r = (24 * BILD_S(n)) / 60; return { ...feld(KARTEN.x[c] + dx, KARTEN.y + dy, r, r), rmax: bildRmax(n) * Q }; }
   if (a === 'dose') return feld(...KARTEN.dose, 0.4, 0.35);
   if (a === 'stapel') return feld(...KARTEN.stapel, 0.5, 0.45);
   if (a === 'sieg') { const j = Number(String(o).split(':')[2]); return feld(SIEG.x[i] + (j % SIEG.je) * SIEG.schritt, SIEG.y + Math.floor(j / SIEG.je) * SIEG.schritt, SIEG.r, SIEG.r); }
