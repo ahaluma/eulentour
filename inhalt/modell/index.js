@@ -16,6 +16,10 @@ import vorhaben from './vorhaben.js';
 import gedaechtnis from './gedaechtnis.js';
 import anker from './anker.js';
 import gelegenheiten from './gelegenheiten.js';
+import formulierungenJe from './formulierungen/index.js';
+import begriffe, { begriffeIn } from './begriffe.js';
+import { JE_PERSPEKTIVE, AUSNAHMEN, FIGUREN } from './figuren.js';
+import stationssaetze from './stationssaetze.js';
 
 export const EREIGNIS_ARTEN = ['handlung', 'frage', 'antwort'];
 export const WER = ['eule', 'gast', 'kind', 'nebenfigur'];
@@ -24,6 +28,20 @@ const ARTEN = ['konzept', 'ablauf', 'blick'];
 const WOZU = ['richtung', 'glaubwuerdig', 'muster', 'abwechslung'];
 
 const nachId = (liste) => Object.fromEntries(liste.map((x) => [x.id, x]));
+
+// Der Schlüssel einer Frage für Formulierungen und Figuren: Familie (mit Teil) und Perspektive, ohne Zahlenraum.
+export const basisVon = (q) => `${q.faehigkeit.replace(/-(3|5|10)$/, '')}·${q.perspektive}`;
+
+// Hängt an jede Frage ihre Formulierungen, Figuren und Begriffe an.
+export function ergaenzeFragen(fragen, { formulierungen = {}, begriffe: liste = [] } = {}) {
+  return fragen.map((q) => {
+    const basis = basisVon(q);
+    const fig = { ...JE_PERSPEKTIVE[q.perspektive], ...(AUSNAHMEN[basis] ?? {}) };
+    const form = formulierungen[basis] ?? {};
+    const erste = form.mittel?.[0] ?? q.katalog;
+    return { ...q, basis, formulierungen: form, ...fig, begriffe: begriffeIn(liste, erste) };
+  });
+}
 
 export function baueModell(daten) {
   const m = { ...daten };
@@ -46,6 +64,8 @@ export function baueModell(daten) {
   // Frage → Ereignisse, in denen sie vorkommen kann (die Situation erlaubt sie)
   m.ereignisseJe = {};
   for (const v of daten.vorhaben) for (const e of v.ereignisse) for (const q of e.fragen) (m.ereignisseJe[q] ??= []).push(e.id);
+  // Ereignis → die echten Sätze der Station dazu (station:schluessel), soweit der Code sie verrät
+  m.saetzeJe = daten.stationssaetze ?? {};
   return m;
 }
 
@@ -61,6 +81,28 @@ export function formulierungen(frage, gruppe = 'mittel') {
 export function alleVorstufen(m, id, gesehen = new Set()) {
   for (const v of m.faehigkeit[id]?.vorstufen ?? []) if (!gesehen.has(v)) { gesehen.add(v); alleVorstufen(m, v, gesehen); }
   return gesehen;
+}
+
+// Satzregeln je Altersgruppe (docs/sprache.md): Wörter je Satz, Sätze am Stück, keine Laute, kein „oder?“,
+// keine verneinte Frage. Platzhalter zählen als ein Wort.
+// Eine Frage darf aus Anlass, Bitte und „Stimmt das?“ bestehen, darum ein Satz mehr als „Sätze am Stück“.
+export const GRENZEN = { klein: { woerter: 6, saetze: 3 }, mittel: { woerter: 10, saetze: 3 }, gross: { woerter: 12, saetze: 4 }, schule: { woerter: 14, saetze: 4 } };
+const PLATZHALTER = ['D', 'F', 'Wer', 'n', 'm', 'k', 'Ort', 'Versteck', 'Reihe', 'Farbe', 'Form', 'Zahl'];
+export function pruefeSatz(satz, gruppe) {
+  const fehler = [];
+  const g = GRENZEN[gruppe];
+  const saetze = satz.split(/(?<=[.!?])\s+/).filter(Boolean);
+  if (g && saetze.length > g.saetze) fehler.push(`mehr als ${g.saetze} Sätze.`);
+  for (const t of saetze) {
+    const n = t.split(/\s+/).filter((w) => /[\p{L}\d{]/u.test(w)).length;
+    if (g && n > g.woerter) fehler.push(`${n} Wörter in einem Satz (höchstens ${g.woerter}).`);
+  }
+  for (const p of satz.match(/\{[^}]*\}/g) ?? []) if (!PLATZHALTER.includes(p.slice(1, -1))) fehler.push(`unbekannter Platzhalter ${p}.`);
+  if (/, oder\?$/.test(satz)) fehler.push('„oder?“ am Ende.');
+  if (/^(Sind|Ist|Hat|Haben|Kann|Gibt) [^?]*\bnicht\b[^?]*\?/.test(satz)) fehler.push('verneinte Frage.');
+  if (/\b(Oh|Aha|Hm+|Juhu|Hurra|Toll|Super|Prima|Richtig|Falsch)\b/.test(satz)) fehler.push('Laut oder Urteil.');
+  if (/[„“]/.test(satz)) fehler.push('Anführungszeichen.');
+  return fehler;
 }
 
 // Prüft das Modell. Gibt { fehler, hinweise } zurück: Fehler brechen es, Hinweise sind Lücken im Inhalt.
@@ -104,11 +146,33 @@ export function pruefeModell(m) {
     if (q.id !== `${q.faehigkeit}·${q.perspektive}`) fehler.push(`Frage ${q.id}: ID muss „Fähigkeit·Perspektive“ sein.`);
     if (!f.perspektiven.includes(q.perspektive)) fehler.push(`Frage ${q.id}: ${q.faehigkeit} hat keine Perspektive ${q.perspektive}.`);
     if (!ANTWORTEN.includes(q.antwort)) fehler.push(`Frage ${q.id}: unbekannte Antwortform ${q.antwort}.`);
-    if (!q.formulierungen?.mittel?.length) fehler.push(`Frage ${q.id}: Formulierung für „mittel“ fehlt.`);
-    for (const g of Object.keys(q.formulierungen ?? {})) {
-      if (!gruppen.has(g)) fehler.push(`Frage ${q.id}: unbekannte Altersgruppe ${g}.`);
-      else if (!q.formulierungen[g].length) fehler.push(`Frage ${q.id}: leere Liste für ${g}.`);
+    for (const g of Object.keys(q.formulierungen ?? {})) if (!gruppen.has(g)) fehler.push(`Frage ${q.id}: unbekannte Altersgruppe ${g}.`);
+    for (const g of gruppen) if ((q.formulierungen?.[g]?.length ?? 0) < 2) fehler.push(`Frage ${q.id}: für „${g}“ fehlen Formulierungen (mindestens zwei).`);
+    for (const w of q.fragt ?? []) if (!FIGUREN.includes(w)) fehler.push(`Frage ${q.id}: unbekannte Figur ${w}.`);
+    if (!q.fragt?.length) fehler.push(`Frage ${q.id}: keine Figur, die fragt.`);
+    if (q.perspektive === 'Pr' && !q.behauptet?.length) fehler.push(`Frage ${q.id}: keine Figur, die behauptet.`);
+
+  }
+
+  // Formulierungen: gleich schwer (dieselben Begriffe), passend zur Altersgruppe, nach den Satzregeln (docs/sprache.md)
+  const basen = new Set(m.fragen.map((q) => q.basis));
+  for (const b of Object.keys(m.formulierungenJe ?? {})) if (!basen.has(b)) fehler.push(`Formulierungen ${b}: keine Frage dazu.`);
+  for (const [basis, je] of Object.entries(m.formulierungenJe ?? {})) {
+    const q = m.fragen.find((x) => x.basis === basis);
+    if (!q) continue;
+    for (const [g, liste] of Object.entries(je)) for (const satz of liste) {
+      for (const f of pruefeSatz(satz, g)) fehler.push(`Formulierung ${basis} (${g}): ${f} „${satz}“`);
+      const b = begriffeIn(m.begriffe ?? [], satz).join(', ');
+      if (b !== q.begriffe.join(', ')) fehler.push(`Formulierung ${basis} (${g}): Begriffe [${b}] statt [${q.begriffe.join(', ')}] „${satz}“`);
+      if (q.perspektive === 'Pr' && !satz.includes('{Wer}')) fehler.push(`Formulierung ${basis} (${g}): Prüfen braucht {Wer}, wer behauptet. „${satz}“`);
     }
+  }
+
+  // Sätze der Stationen: nur zu Ereignissen, die es gibt
+  const ereignisIds = new Set(m.vorhaben.flatMap((v) => v.ereignisse.map((e) => e.id)));
+  for (const [id, l] of Object.entries(m.saetzeJe ?? {})) {
+    if (!ereignisIds.has(id)) fehler.push(`Stationssätze: Ereignis ${id} gibt es nicht.`);
+    for (const s of l) if (!/^[a-z]+:[\w.]+$/.test(s)) fehler.push(`Stationssätze ${id}: ${s} ist kein station:schluessel.`);
   }
 
   // Stationen, Setups, Stellschrauben
@@ -182,8 +246,8 @@ export function pruefeModell(m) {
 }
 
 export const modell = baueModell({
-  faehigkeiten, familien, fragen, perspektiven, stationen, vorhaben, gedaechtnis, anker, gelegenheiten,
-  querwege: QUERWEGE, ueberall: UEBERALL,
+  faehigkeiten, familien, fragen: ergaenzeFragen(fragen, { formulierungen: formulierungenJe, begriffe }), begriffe, formulierungenJe, perspektiven, stationen, vorhaben, gedaechtnis, anker, gelegenheiten,
+  querwege: QUERWEGE, ueberall: UEBERALL, stationssaetze,
 });
 
 export default modell;
