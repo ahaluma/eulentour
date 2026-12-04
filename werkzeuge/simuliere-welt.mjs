@@ -3,6 +3,7 @@
 // ob der Platz wechselt, ob sich nichts wiederholt und ob ein Kind irgendwo festhängt.
 //   node werkzeuge/simuliere-welt.mjs          Prüfung und Tabelle auf der Konsole, Fehler beenden mit 1
 //   node werkzeuge/simuliere-welt.mjs --md     schreibt zusätzlich docs/berichte/simulation-welt.md
+//   node werkzeuge/simuliere-welt.mjs --teil=2/4   nur der zweite von vier Teilen (GitHub verteilt so auf vier Rechner)
 //
 // Das Kind-Modell kommt aus werkzeuge/kindmodell.mjs und ist eine Annahme, keine Messung. Gerechnet wird
 // mit allen 23 Vorhaben als gebaut und mit dem Stand jedes Bauschritts (STAENDE).
@@ -350,13 +351,17 @@ function median(werte) {
 }
 
 // Alle Kinder, alle Vorlieben, alle Bauschritte.
-export function auswertungWelt(laeufe = 3) {
+// teil { nr, von }: nur jede von-te Zeile ab nr (1 bis von), damit die Prüfung auf GitHub die Arbeit auf mehrere
+// Rechner verteilen kann. Zusammen ergeben alle Teile genau die ganze Simulation.
+export function auswertungWelt(laeufe = 3, teil = { nr: 1, von: 1 }) {
   const staende = [...Object.keys(STAENDE).map((n) => [n, gebautBis(n)]), ['alle 23 gebaut', null]];
   const zeilen = [];
   const fehler = [];
+  let zeile = 0;
   for (const [name, gebaut] of staende) {
     for (const vorliebe of ['gemischt', 'treu']) {
       for (const kind of KINDER) {
+        if (zeile++ % teil.von !== teil.nr - 1) continue;
         const e = Array.from({ length: laeufe }, (_, i) => simuliereWelt(kind, i + 1, { gebaut: gebaut ?? undefined, vorliebe }));
         for (const x of e) if (x.fehler) fehler.push(`[${name}, ${vorliebe}] ${x.fehler}`);
         const m = (f) => median(e.map(f));
@@ -417,8 +422,18 @@ function bericht({ zeilen, fehler }) {
   return `${z.join('\n')}\n`;
 }
 
+// --teil=2/4: nur der zweite von vier Teilen (für die Prüfung auf GitHub, nicht zusammen mit --md).
+function teilAusArgumenten() {
+  const a = process.argv.find((x) => x.startsWith('--teil='));
+  if (!a) return { nr: 1, von: 1 };
+  const [nr, von] = a.slice(7).split('/').map(Number);
+  if (!(von >= 1 && nr >= 1 && nr <= von)) throw new Error(`--teil=${a.slice(7)}: erwartet nr/von, etwa 2/4`);
+  if (von > 1 && process.argv.includes('--md')) throw new Error('--md braucht die ganze Simulation, ohne --teil');
+  return { nr, von };
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const ergebnis = auswertungWelt();
+  const ergebnis = auswertungWelt(3, teilAusArgumenten());
   console.table(ergebnis.zeilen.map((x) => ({ stand: x.stand, vorliebe: x.vorliebe, kind: x.kind.slice(0, 22), kern: x.kern, tage: x.tage, antworten: x.antworten, richtig: pz(x.richtig), kind_anteil: pz(x.anteilKind), sek: Math.round(x.sekunden) })));
   if (process.argv.includes('--md')) writeFileSync(new URL('../docs/berichte/simulation-welt.md', import.meta.url), bericht(ergebnis));
   if (ergebnis.fehler.length) {
