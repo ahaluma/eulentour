@@ -12,6 +12,7 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Darstellung
 
+- Kuchen backen: Die Schüssel kommt jetzt zuerst zur Spüle, bevor die Eule fragt, was schwerer zu tragen ist. So liegen nur noch Rezept und Eierkarton auf dem Tisch, und die Frage ist eindeutig.
 - Gleiches Bild finden: Die zwei runden Karten im Zelt sind so groß, wie der Bildschirm es erlaubt (auf dem Handy quer füllen sie die Höhe über der Leiste, auf dem Tablet die Breite), und die Bilder darauf etwas größer. Die gewonnenen Karten liegen kleiner am Rand oder oben. Die Auslegung steht in `js/quer/bildkarte.js`, damit auch „Doppelt“ in der Schule dieselben Karten nutzen kann.
 - Backen: Beim Eierzählen fährt die Ansicht viel näher an den Tisch heran, und Eier und Eierkartons sind größer. Ein Ei ist jetzt etwa doppelt so breit wie vorher und lässt sich mit dem Finger leicht greifen.
 - Gleiches Bild finden: Ein Tipp auf das gemeinsame Bild reicht, egal auf welcher Karte. Bisher deckten die Tippflächen der Nachbarbilder das Bild teilweise zu (besonders das Bild in der Mitte bei sechs Bildern), sodass ein Tipp darauf als anderes Bild zählte.

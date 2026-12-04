@@ -98,7 +98,7 @@ Code: `js/stationen/zuhause/`. Das Zuhause ist das Haus des Spielers („Komm, w
 
 ### H3 „Eier für den Kuchen“ (Kuchen backen)
 
-- Hereinkommen, Hände waschen, Eier nach dem Rezept holen (Z5, Z20), wie viele noch im Karton (Z6, Z13), zwei in die Schüssel (Z17), reichen die Eier (Z8; Folgefrage: wie viele fehlen), ein neuer Karton (Z16), Eier aus zwei Kartons (Z14, auch als Tauschaufgabe ohne Zeichen), alle zählen (Z21), was ist schwerer zu tragen (G3).
+- Hereinkommen, Hände waschen, Eier nach dem Rezept holen (Z5, Z20), wie viele noch im Karton (Z6, Z13), zwei in die Schüssel (Z17), reichen die Eier (Z8; Folgefrage: wie viele fehlen), ein neuer Karton (Z16), Eier aus zwei Kartons (Z14, auch als Tauschaufgabe ohne Zeichen), alle zählen (Z21), was ist schwerer zu tragen (G3; die Schüssel ist dann schon an der Spüle, auf dem Tisch liegen nur Rezept und Eierkarton).
 - Erste Klasse: ein voller und ein halber Karton (E1), wie viele bis voll (E2), der Kuchen braucht eine Stunde (E11).
 - Der Kuchen kommt in den Ofen und wieder heraus. Folgt das Essen, bleiben alle da.
 

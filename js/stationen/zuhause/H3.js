@@ -405,20 +405,23 @@ async function ofen(k, lage) {
   await eierImKarton(k, t);
   // Erste Klasse (E11): die Küchenuhr, während der Kuchen bäckt.
   await uhr(k, { e11: 'H3.uhr', ort: { x: 6.3 * 60, y: 1.3 * 60 }, dauer: 'ek.uhr.kuchen' });
-  // Gewicht (G3): Beim Aufräumen fragt die Eule, was schwerer zu tragen ist, der Eierkarton oder das Rezept.
+  // Aufräumen: Zuerst kommt die Schüssel zum Waschbecken. Dann liegen nur noch Rezept und Eierkarton auf dem
+  // Tisch, und die Frage, was schwerer zu tragen ist, hat genau diese zwei Dinge zur Wahl.
+  await b.nimm(S, t.schuessel);
+  await b.geheZu(S, 'becken');
+  await b.packe(t.schuessel, 'spuele', { ms: 300 });
+  await b.geheZu(S, 'am:1');
+  t.schuessel = null;
+  // Gewicht (G3): Die Eule fragt, was schwerer zu tragen ist, der Eierkarton oder das Rezept.
   await schwerer(k, t);
-  // Aufräumen: Rezept und Eier kommen weg, die Schüssel zum Waschbecken.
+  // Danach kommen Rezept und Eier weg.
   await b.packe(t.rezept, 'an:schrank', { ms: 300 });
   for (const karton of t.kartons.filter(Boolean)) {
     await gleichzeitig(k, karton.eier.filter(Boolean), (d) => b.packe(d, 'kuehl', { ms: 60 }), 40);
     await b.packe(karton.ding, 'kuehl', { ms: 300 });
   }
   t.kartons = [];
-  await b.nimm(S, t.schuessel);
-  await b.geheZu(S, 'becken');
-  await b.packe(t.schuessel, 'spuele', { ms: 300 });
-  await b.geheZu(S, 'am:1');
-  Object.assign(t, { rezept: null, schuessel: null });
+  t.rezept = null;
   await b.wandle(licht, 'ofenlicht', { i: 1 });
   await alleSchauen(k, 'ofen');
   await sagt(k, 'G', 'b.ofen3', {}, S);

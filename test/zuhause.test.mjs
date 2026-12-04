@@ -213,14 +213,16 @@ test('H3 Zerlegen: Die Eier kommen aus zwei Kartons; am Ende liegen genau so vie
 test('H3 Gewicht: Beim Aufräumen ist der Eierkarton schwerer als das Rezept; wer es behauptet, liegt manchmal falsch', async () => {
   for (const schwer of ['tragen', 'pruefen']) for (let saat = 1; saat <= 16; saat += 1) {
     const gast = saat % 3 ? 'baer' : null, recht = saat % 2 === 1, hier = `${schwer} ${saat}`;
-    let ziele = null, sagte = null;
+    let ziele = null, sagte = null, ohneSchuessel = null;
     const { r, t, txt } = await besuch('H3', { saat, gast, kind: ['schwer'], frage: { schwer: schwer === 'pruefen' ? 'G3·Pr' : 'G3·An' }, antwort: (m, a, lage) => {
-      if (schwer === 'tragen' && m === 'tippe' && a[0].length === 2 && lage.t.rezept && a[0].includes(lage.t.rezept)) { ziele = a[0]; return recht ? a[0][1] : a[0][0]; }
-      if (schwer === 'pruefen' && m === 'daumen' && !sagte) { sagte = true; return true; }
+      if (schwer === 'tragen' && m === 'tippe' && a[0].length === 2 && lage.t.rezept && a[0].includes(lage.t.rezept)) { ohneSchuessel = !lage.t.schuessel; ziele = a[0]; return recht ? a[0][1] : a[0][0]; }
+      if (schwer === 'pruefen' && m === 'daumen' && !sagte) { ohneSchuessel = !lage.t.schuessel; sagte = true; return true; }
       return null;
     } });
     assert.equal(r.ende, 'fertig', hier);
     assert.equal(t.schwer, schwer);
+    // Die Schüssel ist schon an der Spüle: Auf dem Tisch liegen nur Rezept und Eierkarton zum Vergleichen.
+    assert.equal(ohneSchuessel, true, hier);
     const ich = txt.indexOf('Ich trage das Schwere.');
     assert.ok(ich > 0 && txt.at(-1) !== 'Ich trage das Schwere.', hier);
     if (schwer === 'tragen') {
