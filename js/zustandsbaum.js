@@ -29,7 +29,8 @@ export function situation(modell, zm, z) {
     for (const q of liste) {
       const f = modell.faehigkeit[modell.frage[q].faehigkeit];
       // Ohne Zahlenraum geht die Frage immer; mit Zahlenraum nur im passenden. Zählen bis 20 (Z21) braucht 20.
-      if (f.zahlenraum === null ? (f.id !== 'Z21' || raum === 20) : f.zahlenraum === raum) fragen.push(q);
+      // passt(z, f): das Zustandsmodell kann weitere Fähigkeiten ausschließen (etwa längere Muster nur bei drei Farben).
+      if ((f.zahlenraum === null ? (f.id !== 'Z21' || raum === 20) : f.zahlenraum === raum) && (zm.passt?.(z, f) ?? true)) fragen.push(q);
     }
   }
   return { ereignisse: ereignisse.map((e) => e.id), fragen };
@@ -104,8 +105,10 @@ export function pruefeZustaende(modell, zustandsmodelle) {
     if (!v) { fehler.push(`Zustandsmodell ${zm.vorhaben}: unbekanntes Vorhaben.`); continue; }
     const ids = new Set(v.ereignisse.map((e) => e.id));
     for (const e of zm.ereignisse) if (e.art === 'frage' && !ids.has(e.id)) fehler.push(`Zustandsmodell ${zm.vorhaben}: Frage-Ereignis ${e.id} fehlt in vorhaben.js.`);
-    const schraube = Object.fromEntries(modell.station[v.station].setup.stellschrauben.map((s) => [s.id, s]));
-    const gesehen = new Set();
+    // Vorhaben, die überall vorkommen, haben kein eigenes Setup; für sie gelten nur die Gäste.
+    const setup = v.station ? modell.station[v.station].setup.stellschrauben : [{ id: 'gaeste', von: 0, bis: 4 }];
+    const schraube = Object.fromEntries(setup.map((s) => [s.id, s]));
+    const gesehen = new Set(), gefragt = new Set();
     for (const p of zm.proben) {
       for (const [k, w] of Object.entries(p)) {
         const s = schraube[k];
@@ -116,8 +119,12 @@ export function pruefeZustaende(modell, zustandsmodelle) {
       const r = pruefeBaum(modell, zm, b);
       fehler.push(...r.fehler);
       for (const e of r.ereignisse) gesehen.add(e);
+      for (const n of b.knoten.values()) for (const q of n.fragen) gefragt.add(q);
     }
-    for (const e of v.ereignisse) if (!e.nurFolge && !gesehen.has(e.id)) hinweise.push(`Zustandsmodell ${zm.vorhaben}: Ereignis ${e.id} kommt in keinem Zustand vor.`);
+    for (const e of v.ereignisse) if (!gesehen.has(e.id)) hinweise.push(`Zustandsmodell ${zm.vorhaben}: Ereignis ${e.id} kommt in keinem Zustand vor.`);
+    // Jede Frage, die das Vorhaben nennt, muss sich in mindestens einer Situation stellen lassen.
+    const nie = v.ereignisse.flatMap((e) => e.fragen).filter((q) => !gefragt.has(q));
+    if (nie.length) hinweise.push(`Zustandsmodell ${zm.vorhaben}: nie möglich: ${[...new Set(nie)].join(', ')}.`);
   }
   return { fehler, hinweise };
 }

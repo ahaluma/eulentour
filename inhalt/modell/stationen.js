@@ -112,7 +112,7 @@ export default [
         zahlenraum([3, 5, 10]),
         gaeste(0, 0),
         { id: 'paare', was: 'Paare im Memory', werte: [3, 6], lernstand: true, gedaechtnis: true },
-        { id: 'kugeln', was: 'Kugeln im Automaten', von: 5, bis: 10, lernstand: true },
+        { id: 'kugeln', was: 'Kugeln im Automaten', von: 3, bis: 10, lernstand: true },
       ],
       vorhaben: ['B1', 'B2'],
     },

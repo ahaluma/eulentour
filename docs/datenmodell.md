@@ -17,7 +17,7 @@ Wie das [Modell](modell.md) als Daten aussieht. Alles liegt in `inhalt/modell/`,
 | `gedaechtnis.js` | was die Welt sich merkt und wann sie es vergisst | Punkt 4, 5, 6 |
 | `anker.js` | Ankerleitern | Punkt 11 |
 | `gelegenheiten.js` | Schafe, Vögel, Kühe am Weg | Punkt 12 |
-| `zustaende/` | Zustandsmodelle der Vorhaben, bisher das Picknick | Punkt 2, 3, 5 |
+| `zustaende/` | Zustandsmodelle aller 18 Vorhaben | Punkt 2, 3, 5 |
 | `index.js` | `baueModell`, `pruefeModell`, `formulierungen`, `alleVorstufen` | |
 
 `npm run pruefe` prüft das Datenmodell und die Zustandsmodelle mit, `test/modell.test.mjs` und `test/zustandsbaum.test.mjs` testen sie. `node werkzeuge/zeichne-modell.mjs` erzeugt die Bilder neu; ein Test meldet, wenn sie veraltet sind.
@@ -74,7 +74,7 @@ Die alten Vorhaben P1, P2a bis P2d und P4 sind nicht übernommen, sie laufen im 
 
 ## Zustände in einem Vorhaben
 
-Ein **Zustandsmodell** (`inhalt/modell/zustaende/`) beschreibt, was in einem Vorhaben gerade *ist*, und wie Ereignisse es ändern. Bisher gibt es eines, für das Picknick (`picknick.js`), nachgebaut nach dem laufenden Spiel.
+Ein **Zustandsmodell** (`inhalt/modell/zustaende/`) beschreibt, was in einem Vorhaben gerade *ist*, und wie Ereignisse es ändern. Jedes der 18 Vorhaben hat eines. Das Picknick hat ein eigenes (`picknick.js`), nachgebaut nach dem laufenden Spiel; die übrigen nutzen den Baustein `ablauf.js` (siehe unten).
 
 | Teil | Bedeutung | Picknick |
 | --- | --- | --- |
@@ -98,7 +98,24 @@ Ein **Zustandsmodell** (`inhalt/modell/zustaende/`) beschreibt, was in einem Vor
 
 Was das Zusammenführen bringt, zeigt das Picknick: Mit 15 Stück und einem Gast gibt es rund 65 000 genaue Zustände, zusammengeführt 161, im Bild 7. Die 161 sind für jede Probe gleich, der Baum wächst also nicht mit den Zahlen ([Bild und Zahlen](modell-bilder.md#pk-picknick)).
 
-Die anderen Vorhaben bekommen ihr Zustandsmodell nach demselben Muster.
+### Vorhaben mit fester Reihenfolge (`ablauf.js`)
+
+Alle Vorhaben außer dem Picknick folgen einer ihrer Reihenfolgen, wie im Spiel (`js/weltwahl.js`). `ablauf({ … })` baut daraus ein Zustandsmodell; jede Datei in `zustaende/` beschreibt nur noch die **Welt** des Vorhabens und was sich an ihr ändert:
+
+| Angabe | Bedeutung | Beispiel Enten füttern (T1) |
+| --- | --- | --- |
+| `start(p)` | die Welt aus den Stellschrauben | `{ enten, brot }` |
+| `wenn` | Bedingung je Ereignis | Küken nur ab drei Enten, die große Schar nur ab elf |
+| `dann` | Wirkung je Ereignis, eine Liste, wenn mehreres möglich ist | Enten landen oder fliegen weg: −1, +1, +2 |
+| `zahlVon`, `zahl` | die Zahl der Frage, also ihr Zahlenraum | die Zahl der Enten; die Schar immer bis 20 |
+| `lage` | wann zwei Welten gleich sind | der Zahlenraum der Enten |
+| `passt` | Fähigkeiten, die die Welt nicht hergibt | AB-Muster nur bei zwei Farben, längere Muster nur bei drei (P5, W1) |
+
+Der Baustein regelt den Rest wie im Spiel: An jeder Stelle wird das Ereignis gespielt, wenn es geht, oder übersprungen (`weiter`). Höchstens fünf Ereignisse je Lauf (**Begrenzen**), Nötiges (`noetig`) wird nie übersprungen. Was eine Reihenfolge nicht nennt, kommt danach. Nach einer Frage mit Folgefrage geht es auf zwei Wegen weiter, die sich an der nächsten Stelle wieder treffen (**Zusammenführen**). Hat ein Vorhaben Abschnitte (die Brücke: Boden, Geländer, Treppe), wählt der Anfang einen davon.
+
+**Was die Prüfung meldet:** Ein Ereignis, das in keinem Zustand vorkommt, und eine Frage, die sich in keiner Situation stellen lässt. So hat das Zustandsmodell gezeigt, dass „Wer hat mehr Paare?“ im Baumhaus nie im Zahlenraum 10 gefragt werden kann, weil das Memory höchstens sechs Paare hat; diese Fragen sind aus B2 entfernt. Und die Kugeln im Automaten beginnen jetzt bei drei, damit „Eine Kugel fehlt“ auch bis 3 geht.
+
+Größe und Bild jedes Baums stehen in [Bilder des Datenmodells](modell-bilder.md#zustandsbäume-der-vorhaben).
 
 ## Gedächtnis der Welt
 
@@ -132,4 +149,4 @@ Schafe, Vögel und Kühe, jeweils mit den Wegen, an denen sie stehen können (`k
 | Einstufung nur nach Alter | Ankerleitern und Ankerprobe |
 | – | Gelegenheiten am Weg |
 
-Die nächsten Schritte: Zustandsmodelle für die übrigen Vorhaben, dann das Spiel auf dieses Modell umstellen: Lernstand je Fähigkeit statt je Lernschritt (mit `frueher` übersetzt), Auswahl über `ereignisseJe`, Stellschrauben aus dem Lernstand, und die Ankerprobe am Anfang und an den Gelegenheiten am Weg.
+Der nächste Schritt ist, das Spiel auf dieses Modell umzustellen: Lernstand je Fähigkeit statt je Lernschritt (mit `frueher` übersetzt), Auswahl über `ereignisseJe`, Stellschrauben aus dem Lernstand, und die Ankerprobe am Anfang und an den Gelegenheiten am Weg.

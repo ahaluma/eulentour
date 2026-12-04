@@ -2,7 +2,8 @@
 // Erzeugt aus den bisherigen Daten (inhalt/faehigkeiten.js, inhalt/fragen.js, inhalt/welt.js) und danach von Hand gepflegt.
 // Beschreibung: docs/modell.md und docs/datenmodell.md
 // Ereignis-Felder wie die Schritte in inhalt/welt.js; fragen nennt jetzt Fragen des neuen Modells.
-// Die IDs sind dieselben wie im bisherigen Spiel.
+// Die IDs sind dieselben wie im bisherigen Spiel. Von Hand geändert: B2.paare und B2.mehr ohne Zahlenraum 10
+// (das Memory hat höchstens sechs Paare; gefunden vom Zustandsmodell).
 export default [
   {
     id: "K1",
@@ -430,8 +431,8 @@ export default [
     offen: [{"id":"B2.spiel","satz":"Welches Spiel spielen wir?"}],
     ende: "wegraeumen",
     ereignisse: [
-      {"id":"B2.paare","was":"Wer hat mehr Paare?","fragen":["Z8-mehr-3·Er","Z8-weniger-3·Er","Z8-gleich-3·Er","Z8-mehr-5·Er","Z8-weniger-5·Er","Z8-gleich-5·Er","Z8-mehr-10·Er","Z8-weniger-10·Er","Z8-gleich-10·Er"],"baustein":"verteilen"},
-      {"id":"B2.mehr","was":"Wie viele Paare mehr?","fragen":["Z19-3·Er","Z19-5·Er","Z19-10·Er"],"baustein":"verteilen"},
+      {"id":"B2.paare","was":"Wer hat mehr Paare?","fragen":["Z8-mehr-3·Er","Z8-weniger-3·Er","Z8-gleich-3·Er","Z8-mehr-5·Er","Z8-weniger-5·Er","Z8-gleich-5·Er"],"baustein":"verteilen"},
+      {"id":"B2.mehr","was":"Wie viele Paare mehr?","fragen":["Z19-3·Er","Z19-5·Er"],"baustein":"verteilen"},
       {"id":"B2.geklaut","was":"Wie viele Perlen hat die Eule geklaut?","fragen":["Z17-3·Vo","Z17-5·Vo","Z17-10·Vo"],"baustein":"verteilen"},
       {"id":"B2.zurueck","was":"Die Kugeln kommen zurück in den Automaten.","fragen":["Z5-3·Ma","Z5-5·Ma","Z5-10·Ma"],"baustein":"verteilen","folge":"B2.fehlt"},
       {"id":"B2.fehlt","was":"Der Automat ist nicht voll. Wie viele fehlen?","fragen":["Z15-3·An","Z15-5·An","Z15-10·An"],"baustein":"verteilen","nurFolge":true},
