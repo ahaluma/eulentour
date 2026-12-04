@@ -56,7 +56,7 @@ Neue Stationen nutzen das Verlauf-Format ([Architektur](docs/architektur.md#zwei
 
 ## Prüfliste für jeden Pull Request
 
-- [ ] `npm run pruefe`, `npm test` und `npm run simuliere:welt` sind grün (laufen auch in GitHub Actions).
+- [ ] `npm run pruefe`, `npm test` und `npm run simuliere:welt` sind grün (laufen auch in GitHub Actions, die Simulation dort auf vier Rechner verteilt).
 - [ ] Im Browser ausprobiert, wenn sich etwas Sichtbares oder Hörbares ändert; bei Bildern ein Bildschirmfoto im Pull Request.
 - [ ] Keine Punkte, keine Belohnung für richtige Antworten, kein Druck. Nichtstun ist kein Fehler.
 - [ ] Sätze halten die Satzregeln, neue Bitten haben zwei Formulierungen.
