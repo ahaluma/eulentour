@@ -3,6 +3,8 @@
 import { inhalt as standardInhalt } from '../inhalt/index.js';
 import { alleSchluessel, vorstufen, teile } from '../js/lernstand.js';
 import { modell, pruefeModell } from '../inhalt/modell/index.js';
+import zustandsmodelle from '../inhalt/modell/zustaende/index.js';
+import { pruefeZustaende } from '../js/zustandsbaum.js';
 
 const PERSPEKTIVEN = ['Ma', 'Er', 'Vo', 'Pr', 'An'];
 const ANTWORTEN = ['H', 'A3', 'A2', 'JN'];
@@ -345,8 +347,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (process.argv.includes('--abdeckung')) console.log(abdeckung(standardInhalt));
   const neu = pruefeModell(modell);
   console.log(`Datenmodell: ${modell.faehigkeiten.length} Fähigkeiten in ${modell.familien.length} Familien, ${modell.fragen.length} Fragen, ${modell.stationen.length} Stationen, ${modell.vorhaben.length} Vorhaben.`);
-  for (const h of neu.hinweise) console.log(`  Hinweis: ${h}`);
-  const alle = [...fehler, ...welt.fehler, ...neu.fehler.map((f) => `Datenmodell: ${f}`)];
+  const zust = pruefeZustaende(modell, zustandsmodelle);
+  console.log(`Zustandsmodelle: ${zustandsmodelle.map((z) => z.vorhaben).join(', ')}.`);
+  for (const h of [...neu.hinweise, ...zust.hinweise]) console.log(`  Hinweis: ${h}`);
+  const alle = [...fehler, ...welt.fehler, ...neu.fehler.map((f) => `Datenmodell: ${f}`), ...zust.fehler];
   if (alle.length) {
     for (const f of alle) console.error(`✗ ${f}`);
     console.error(`${alle.length} Fehler.`);

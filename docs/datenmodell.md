@@ -1,6 +1,6 @@
 # Datenmodell
 
-Wie das [Modell](modell.md) als Daten aussieht. Alles liegt in `inhalt/modell/`, gebaut und geprüft von `inhalt/modell/index.js`. Die Einstufung über Ankerfähigkeiten rechnet `js/ankerprobe.js`.
+Wie das [Modell](modell.md) als Daten aussieht. Alles liegt in `inhalt/modell/`, gebaut und geprüft von `inhalt/modell/index.js`. Die Einstufung über Ankerfähigkeiten rechnet `js/ankerprobe.js`, den Zustandsbaum eines Vorhabens `js/zustandsbaum.js`. Bilder des Abhängigkeitsnetzes und der Zustandsbäume stehen in [Bilder des Datenmodells](modell-bilder.md).
 
 **Stand:** Das Datenmodell ist vollständig und geprüft, aber das Spiel liest es noch nicht. Der Tag, die Auswahl und der Lernstand laufen weiter über `inhalt/index.js` ([Lernmodell](lernmodell.md), [Spielwelt](spielwelt.md)). Jede Fähigkeit und jede Frage trägt `frueher`, damit der Umbau den bisherigen Lernstand übersetzen kann.
 
@@ -17,9 +17,10 @@ Wie das [Modell](modell.md) als Daten aussieht. Alles liegt in `inhalt/modell/`,
 | `gedaechtnis.js` | was die Welt sich merkt und wann sie es vergisst | Punkt 4, 5, 6 |
 | `anker.js` | Ankerleitern | Punkt 11 |
 | `gelegenheiten.js` | Schafe, Vögel, Kühe am Weg | Punkt 12 |
+| `zustaende/` | Zustandsmodelle der Vorhaben, bisher das Picknick | Punkt 2, 3, 5 |
 | `index.js` | `baueModell`, `pruefeModell`, `formulierungen`, `alleVorstufen` | |
 
-`npm run pruefe` prüft das Datenmodell mit, `test/modell.test.mjs` testet es.
+`npm run pruefe` prüft das Datenmodell und die Zustandsmodelle mit, `test/modell.test.mjs` und `test/zustandsbaum.test.mjs` testen sie. `node werkzeuge/zeichne-modell.mjs` erzeugt die Bilder neu; ein Test meldet, wenn sie veraltet sind.
 
 ## Fähigkeiten und Familien
 
@@ -32,6 +33,7 @@ Wie das [Modell](modell.md) als Daten aussieht. Alles liegt in `inhalt/modell/`,
 - **Eine Fähigkeit ist das Kleinste.** Jeder bisherige Lernschritt (`Z5@3`) ist eine eigene Fähigkeit (`Z5-3`). `zahlenraum` beschreibt sie nur noch, es ist keine eigene Ebene mehr.
 - **Getrennt, was getrennt gekonnt wird.** „Mengen grob vergleichen“ (Z1) ist jetzt *mehr erkennen* und *weniger erkennen*. „Mengen genau vergleichen“ (Z8) ist *mehr*, *weniger* und *gleich viele erkennen*. „Eins mehr, eins weniger“ (Z9) ist *eins mehr* und *eins weniger*. Die Weniger-Fassung beginnt ein halbes Jahr später, wie das Wort „weniger“ in der Schätzung der Begriffe.
 - **Abhängigkeiten** zeigen direkt auf Fähigkeiten. Wo eine Vorstufe nur einen Teil braucht, steht nur der: Dazutun braucht *eins mehr*, Wegnehmen *eins weniger*.
+- **Abhängigkeitsnetz:** Die Vorstufen bilden ein Netz, keinen Baum, denn eine Fähigkeit kann mehrere Vorstufen haben. Die Prüfung schließt Kreise aus. Das Bild zeigt je Bereich nur die direkten Pfeile ([Bilder](modell-bilder.md#abhängigkeitsnetz-der-fähigkeiten)).
 - **Familien** sind die bisherigen Fähigkeiten (Z1 bis Z21, M, R, G, E) mit Bereich und Stufe. Sie ordnen nur für Menschen, etwa im Elternbereich, und haben keinen eigenen Lernstand.
 
 ## Fragen
@@ -70,6 +72,34 @@ Die Laufzeit-Begriffe Zustand, Situation und Ereignis (mit den Arten `handlung`,
 
 Die alten Vorhaben P1, P2a bis P2d und P4 sind nicht übernommen, sie laufen im Spiel schon nicht mehr.
 
+## Zustände in einem Vorhaben
+
+Ein **Zustandsmodell** (`inhalt/modell/zustaende/`) beschreibt, was in einem Vorhaben gerade *ist*, und wie Ereignisse es ändern. Bisher gibt es eines, für das Picknick (`picknick.js`), nachgebaut nach dem laufenden Spiel.
+
+| Teil | Bedeutung | Picknick |
+| --- | --- | --- |
+| `start(stellschrauben)` | der Anfangszustand aus den Werten der Stellschrauben | Tablett mit `stuecke`, leere Teller für Kind, Eule und Gast |
+| Zustand | wenige Größen, nur was für Fragen zählt | `teil`, `tablett`, `teller`, `gespraeche` |
+| Ereignis `wenn(z)` | Bedingung: geht das Ereignis in diesem Zustand? | „Wer hat mehr?“ nur, wenn nicht alle gleich viele haben und nichts übrig ist |
+| Ereignis `dann(z)` | Wirkung: der neue Zustand, oder alle möglichen, wenn das Kind frei handelt | Geben: der mit den wenigsten bekommt eines |
+| Ereignis `zahl(z)` | die Zahl der Frage; sie wählt den Zahlenraum | drei Stück auf dem Teller: Fragen bis 3 |
+| `notausgang` | geht auch, wenn sonst nichts mehr möglich ist | essen, auch nach nur einem Gespräch |
+| `schluessel(z)` | wann zwei Zustände für die Welt gleich sind (Zusammenführen) | Teil, Lage, Gast, welche Gespräche schon waren |
+| `bild(z)` | gröber, für das Bild | Teil und Lage |
+| `proben` | Werte der Stellschrauben, mit denen das Werkzeug den Baum abläuft | 4, 6, 9, 12, 15 Stück, mit und ohne Gast |
+
+`js/zustandsbaum.js` rechnet daraus:
+
+- `situation(modell, zm, z)`: welche Ereignisse möglich sind und welche Fragen des Modells sich darin stellen lassen, schon im passenden Zahlenraum. So bestimmt die Situation, welche Fähigkeiten sich zeigen lassen.
+- `baum(modell, zm, start)`: läuft alle Wege ab und führt gleiche Zustände zusammen.
+- `pruefeBaum`: keine Sackgasse, kein Kreis, jeder Weg endet, nicht mehr Fragen als erlaubt (Begrenzen).
+
+**Treffpunkte** sind die Wechsel des Teils (anfang → verteilen → reden → ende): Jeder Weg kommt dort an, egal was vorher geschah. Die Antwort auf eine Frage verzweigt nie, denn `dann` hängt nicht von ihr ab. Wer gefragt wird, das Kind oder die Runde, entscheidet das Spiel beim Laufen; der Baum beschreibt nur die Welt.
+
+Was das Zusammenführen bringt, zeigt das Picknick: Mit 15 Stück und einem Gast gibt es rund 65 000 genaue Zustände, zusammengeführt 161, im Bild 7. Die 161 sind für jede Probe gleich, der Baum wächst also nicht mit den Zahlen ([Bild und Zahlen](modell-bilder.md#pk-picknick)).
+
+Die anderen Vorhaben bekommen ihr Zustandsmodell nach demselben Muster.
+
 ## Gedächtnis der Welt
 
 Zwölf Einträge, jeder mit `wozu` (`richtung`, `glaubwuerdig`, `muster`, `abwechslung`) und einer Regel zum **Vergessen**: `{ behalten: n }` (nur die letzten n), `{ tage: n }` oder `'nie'`. `heute` nennt, wo der Eintrag im bisherigen Lernstand liegt. Neu und noch ohne Platz im Lernstand sind `stellschrauben` (letzte Werte), `gelegenheiten` und `anker` (Stand der Einstufung).
@@ -102,4 +132,4 @@ Schafe, Vögel und Kühe, jeweils mit den Wegen, an denen sie stehen können (`k
 | Einstufung nur nach Alter | Ankerleitern und Ankerprobe |
 | – | Gelegenheiten am Weg |
 
-Der nächste Schritt ist, das Spiel auf dieses Modell umzustellen: Lernstand je Fähigkeit statt je Lernschritt (mit `frueher` übersetzt), Auswahl über `ereignisseJe`, Stellschrauben aus dem Lernstand, und die Ankerprobe am Anfang und an den Gelegenheiten am Weg.
+Die nächsten Schritte: Zustandsmodelle für die übrigen Vorhaben, dann das Spiel auf dieses Modell umstellen: Lernstand je Fähigkeit statt je Lernschritt (mit `frueher` übersetzt), Auswahl über `ereignisseJe`, Stellschrauben aus dem Lernstand, und die Ankerprobe am Anfang und an den Gelegenheiten am Weg.
