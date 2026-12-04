@@ -21,6 +21,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 - Muster zeigen sich langsam. Das Froschbaby: Die Eule nennt seinen Namen, als wüsste sie es genau, und sagt nie, dass sie ihn sich ausdenkt. Nach ein paar Besuchen zweifeln die anderen, dann fällt ihnen auf, dass Namen wiederkommen, dann vermuten sie ein Muster. Erst danach wird gefragt, wie er heute heißt.
 - Begrüßungs-Rätsel: Am Anfang grüßt jeder mit seinem eigenen Wort, und es gibt kein Rätsel. Erst fällt jemandem ein geliehenes Wort auf, dann, wenn das Muster zweimal ganz zu hören war, vermuten alle ein Muster. Erst danach wird geraten.
 
+### Eltern
+
+- Eltern, die selbst spielen, können jetzt ihr Geschlecht angeben (Frau, Mann oder nichts). Es wirkt wie beim Kind: Tonhöhe der eigenen Figur und Einrichtung des Kinderzimmers.
+
 ### Darstellung
 
 - Die Antwortblase zeigt nur die Antwort, ohne Bild der Figur; die Spitze zeigt, wer spricht.
