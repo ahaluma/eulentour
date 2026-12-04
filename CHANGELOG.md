@@ -6,6 +6,7 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Darstellung
 
+- Gleiches Bild finden: Die zwei runden Karten im Zelt sind so groß, wie der Bildschirm es erlaubt (auf dem Handy quer füllen sie die Höhe über der Leiste, auf dem Tablet die Breite), und die Bilder darauf etwas größer. Die gewonnenen Karten liegen kleiner am Rand oder oben. Die Auslegung steht in `js/quer/bildkarte.js`, damit auch „Doppelt“ in der Schule dieselben Karten nutzen kann.
 - Gleiches Bild finden: Ein Tipp auf das gemeinsame Bild reicht, egal auf welcher Karte. Bisher deckten die Tippflächen der Nachbarbilder das Bild teilweise zu (besonders das Bild in der Mitte bei sechs Bildern), sodass ein Tipp darauf als anderes Bild zählte.
 - Brotbrett am Teich und Eierkartons beim Backen haben jetzt die Farben des Picknick-Tabletts. Wenn das Kind damit arbeitet, fährt die Ansicht heran wie beim Picknick.
 - Alles, was das Kind antippen oder ziehen kann, pulsiert etwas stärker: Dinge, Ringe, Knöpfe und Karten.
