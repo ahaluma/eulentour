@@ -79,6 +79,14 @@ Neue Entscheidungen kommen unten in ihrer Gruppe dazu, mit der nächsten freien 
 | A48 | Der Code ist die einzige Wahrheit. Die Dokumente beschreiben den Code und werden mit ihm geändert. Freigegebene Verläufe und Bauplanungen sind in die Stationen eingeflossen und liegen nur noch in der Git-Geschichte. | Doku und Code liefen auseinander. | – |
 | A50 | Eltern können alles löschen und eine Sicherung als Datei herunterladen und wieder laden. Das Spiel bittet den Browser, die Daten dauerhaft zu behalten, nur auf Knopfdruck. | Ohne Konto auf einem Server ist eine Datei die einzige Sicherung, die das Leeren des Browsers übersteht. Die Daten verlassen das Gerät nur, wenn die Eltern die Datei selbst weitergeben. | – |
 
+## Schule
+
+| Nr. | Entscheidung | Grund | früher |
+| --- | --- | --- | --- |
+| A51 | Die Schule ist ein eigener Modus für Schulkinder ab Klasse 3 mit eigenem Stand (`daten.schule`). Dort gibt es Rechenzeichen, Punkte und Noten je Seite, je Aufgabentyp und gesamt; A1, A5 und A6 gelten nur in der Welt der Eule. | Ein Drittklässler will wissen, wo er steht, wie in der Schule; die Welt für Drei- bis Sechsjährige bleibt davon unberührt. | – |
+| A52 | Übungsseiten werden aus dem Zufall gebaut, ein Typ je Seite; das Niveau steigt ab 90 % und sinkt unter 60 %. Die Lehrerin nimmt zuerst den schwächsten Typ, dann einen neuen oder lange nicht geübten. | Immer neue Aufgaben, und Übung dort, wo sie fehlt. | – |
+| A53 | Die Pause hat Spiele allein auf Zeit mit Rekord, ohne Mitspieler. | Der eigene Rekord ist für ein Schulkind Ansporn genug. | – |
+
 ## Frühere Kennungen
 
 Kennungen in Code-Kommentaren und ihre heutige Entscheidung. „Konzept n“ und „UX n“ meinen das alte Konzept und den alten UX-Leitfaden, „E“ die alten Entscheidungen aus der Recherche, „D“ die Entscheidungen des Umsetzungsplans, „N“ die des Neubaus. Wo „E“ vor einer Zahl von 1 bis 16 eine Fähigkeit meint (Stoff der ersten Klasse), ergibt sich das aus dem Zusammenhang.

@@ -61,6 +61,7 @@ docs/         Dokumentation
 | [Testen](docs/testen.md) | Inhaltsprüfung, Tests, Simulationen, Prüfen im Browser |
 | [Entscheidungen](docs/entscheidungen.md) | Die tragenden Entscheidungen mit Grund, und was frühere Kennungen im Code meinen |
 | [Berichte](docs/berichte/) | Erzeugte Ergebnisse der Simulationen |
+| [Schule](docs/schule.md) | Der Modus „Klasse 3“: Klassenzimmer mit Smileys, Übungsseiten mit Noten, Pause mit Spielen auf Zeit |
 | [Mitmachen](CONTRIBUTING.md) | Arbeitsweise, Regeln für Code und Sätze, eine Station bauen, Prüfliste |
 | [Änderungen](CHANGELOG.md) | Was sich wann geändert hat |
 

@@ -18,7 +18,7 @@
 #blasen .blase b{color:#2f6f9f;margin-right:.4em}
 #blasen .blase.lehrerin{background:#fff8e1;border:.3cqh solid #c0392b}
 #blasen .blase.lehrerin b{color:#c0392b}
-#blasen .blase.hinweis{background:#ffd23f;transform:translate(-50%,-100%)}
+#blasen .blase.hinweis{background:#ffd23f;transform:translate(-50%,0)}
 #blasen .klingel{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-4deg);font:700 9cqh/1 Fredoka,system-ui,sans-serif;color:#c0392b;background:#fff;padding:2cqh 4cqh;border-radius:3cqh;animation:schulwackel .15s 10 alternate}
 @keyframes schulwackel{to{transform:translate(-50%,-50%) rotate(4deg)}}
 @keyframes schulblase{from{opacity:0;transform:translate(-30%,-90%)}}

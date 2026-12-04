@@ -211,7 +211,7 @@ export class Schule {
     p.classList.add('lockt');
     const hinweis = document.createElement('div');
     hinweis.className = 'blase hinweis';
-    Object.assign(hinweis.style, Schule.ort([MEIN_PLATZ[0], MEIN_PLATZ[1] - 40]));
+    Object.assign(hinweis.style, Schule.ort([MEIN_PLATZ[0], MEIN_PLATZ[1] + 190]));
     hinweis.textContent = 'Tippe auf dein Heft.';
     this.$('#blasen').append(hinweis);
     return new Promise((fertig) => {
