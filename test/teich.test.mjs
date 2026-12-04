@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inhalt } from '../inhalt/index.js';
+import { modell } from '../inhalt/modell/index.js';
 import * as L from '../js/lernstand.js';
 import { nachAlter } from '../js/einstufung.js';
 import { spieleVorhaben } from '../js/skript/ablauf.js';
@@ -304,4 +305,20 @@ test('T1 Küken, Vorhersagen (Z7): Die Anzahl ist bekannt; erst nach der Antwort
     const e = x.r.ergebnisse.filter((y) => y.schritt === 'T1.auseinander');
     assert.deepEqual(e.map((y) => y.key.split('@')[0]), ['Z7']);
   }
+});
+
+test('T1: Jede gewertete Antwort landet auch im Wissensstand der Steuerung', async () => {
+  let gewertet = 0, eingetragen = 0;
+  const fehlt = new Set();
+  for (let saat = 1; saat <= 90; saat += 1) {
+    const schritt = ['landen', 'schilf', 'tauchen', 'mehr', 'zerlegen', 'buchten', 'kueken', 'auseinander', 'schar'][saat % 9];
+    const { r, stand } = await besuch('T1', { saat, kind: [schritt], raum: 10, antwort: zufaellig(saat) });
+    gewertet += r.ergebnisse.length;
+    const n = Object.values(stand.wissen ?? {}).reduce((s, a) => s + a.length, 0);
+    eingetragen += n;
+    if (n < r.ergebnisse.length) for (const e of r.ergebnisse) fehlt.add(`${e.schritt} ${e.key}·${e.perspektive}`);
+    for (const [f, a] of Object.entries(stand.wissen ?? {})) for (const x of a) assert.ok(modell.fragenJe[f].includes(`${f}·${x.p}`), `${f}·${x.p}`);
+  }
+  assert.ok(gewertet > 0);
+  assert.equal(eingetragen, gewertet, [...fehlt].join(', '));
 });

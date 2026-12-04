@@ -12,6 +12,7 @@
 //
 // Das Kind ist überall dasselbe kleine Objekt: { alter, anker, wissen }.
 import { formulierungen, alleVorstufen } from '../inhalt/modell/index.js';
+import { begriffeIn } from '../inhalt/modell/begriffe.js';
 import zustandsmodelle from '../inhalt/modell/zustaende/index.js';
 import { baum } from './zustandsbaum.js';
 import { neueProbe, fertig, naechsteStufe, merkeAntwort } from './ankerprobe.js';
@@ -102,6 +103,30 @@ export function merkeWissen(m, wissen, frageId, richtig, tag) {
   const q = m.frage[frageId];
   const alt = wissen[q.faehigkeit] ?? [];
   return { ...wissen, [q.faehigkeit]: [...alt, { r: richtig ? 1 : 0, p: q.perspektive, tag }].slice(-MERKEN) };
+}
+
+// Welche Frage des neuen Modells eine Antwort im laufenden Spiel war. Die Stationen melden noch den bisherigen
+// Lernschritt (key 'Z8@5') und die Perspektive. Daraus folgt die Fähigkeit (über frueher) und damit die Frage.
+// Wo der bisherige Lernschritt geteilt wurde (mehr, weniger, gleich viele), entscheiden die Begriffe im gesagten
+// Satz. Nennt der Satz keinen („Wer hat die meisten?“, „Stimmt das?“), gilt „mehr“, die Grundform.
+// null, wenn es die Frage im Modell nicht gibt.
+export function frageAusFrueher(m, { key, perspektive, text = '' }) {
+  const passend = (m.ausFrueher[key] ?? []).map((f) => `${f}·${perspektive}`).filter((q) => m.frage[q]);
+  if (passend.length <= 1) return passend[0] ?? null;
+  const gesagt = new Set(begriffeIn(m.begriffe, text));
+  const treffer = passend.filter((q) => m.frage[q].begriffe.length && m.frage[q].begriffe.every((b) => gesagt.has(b)));
+  if (treffer.length === 1) return treffer[0];
+  return passend.find((q) => m.frage[q].faehigkeit.includes('-mehr')) ?? passend[0];
+}
+
+// Trägt eine gewertete Antwort des laufenden Spiels in Wissensstand und Ankerprobe des Lernstands ein
+// (stand.wissen, stand.anker). Gibt die Frage zurück, oder null, wenn es sie im Modell nicht gibt.
+export function merkeImStand(m, stand, { key, perspektive, richtig, text, tag }) {
+  const q = frageAusFrueher(m, { key, perspektive, text });
+  if (!q) return null;
+  stand.wissen = merkeWissen(m, stand.wissen ?? {}, q, richtig, tag);
+  stand.anker = merkeAnker(m, stand.anker ?? {}, q, richtig);
+  return q;
 }
 
 // Was das Kind kann (Set von Fähigkeits-IDs). Drei Quellen, jede spätere ist stärker als die frühere:

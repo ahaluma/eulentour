@@ -2,7 +2,7 @@
 
 Wie das Spiel nach dem [Modell](modell.md) entscheidet, wohin die Eule geht, was dort bereitsteht, welche Frage das Kind bekommt und wie sie klingt. Der Code steht in `js/steuerung.js` und liest nur das [Datenmodell](datenmodell.md) (`inhalt/modell/`).
 
-**Stand:** Die Steuerung ist gebaut und getestet, das Spiel ruft sie aber noch nicht auf. Der Tag läuft weiter über `js/weltwahl.js` und `js/auswahl.js` ([Lernmodell](lernmodell.md#auswahl)). `node werkzeuge/zeige-steuerung.mjs` zeigt, was sie für ausgedachte Kinder über mehrere Besuche wählt und wie sich Ankerprobe und Wissensstand dabei füllen.
+**Stand:** Die Steuerung ist gebaut und getestet. Das Spiel füllt schon ihren Wissensstand und ihre Ankerprobe, wählt aber noch nicht mit ihr. Der Tag läuft weiter über `js/weltwahl.js` und `js/auswahl.js` ([Lernmodell](lernmodell.md#auswahl)). `node werkzeuge/zeige-steuerung.mjs` zeigt, was sie für ausgedachte Kinder über mehrere Besuche wählt und wie sich Ankerprobe und Wissensstand dabei füllen.
 
 ## Grundlage
 
@@ -24,7 +24,9 @@ Der Wissensstand ist bewusst einfach. Je Fähigkeit gibt es vier Zustände (`wie
 | wackelt | die letzten zwei Antworten falsch |
 | übt | alles andere |
 
-`merkeWissen` trägt jede gewertete Antwort ein, auch die auf Ankerfragen. Wiederholen nach Tagen, Gewänder und die Schätzung des bisherigen Lernstands ([Lernmodell](lernmodell.md#der-lernstand)) gibt es hier noch nicht.
+`merkeWissen` trägt eine Antwort ein, auch die auf Ankerfragen.
+
+**Gespeichert** werden Wissensstand und Ankerprobe im Lernstand des Kindes (`stand.wissen`, `stand.anker`, [Architektur](architektur.md#der-lernstand-version-3)). Beide beginnen leer; einen früheren Lernstand übersetzen wir nicht, denn das Spiel ist noch nicht öffentlich. Jede gewertete Antwort im laufenden Spiel kommt hinein (`merkeImStand`, aufgerufen aus `werte` in `js/skript/ablauf.js`). Die Stationen melden dabei noch den bisherigen Lernschritt (`Z8@5`) und die Perspektive; `frageAusFrueher` macht daraus die Frage des Modells. Wo der Lernschritt geteilt wurde (mehr, weniger, gleich viele), entscheiden die Begriffe im gesagten Satz; nennt er keinen („Wer hat die meisten?“, „Stimmt das?“), gilt „mehr“. Eine Antwort auf eine Ankerfrage rückt auch die Ankerprobe weiter, egal wo sie gestellt wurde. Wiederholen nach Tagen, Gewänder und die Schätzung des bisherigen Lernstands ([Lernmodell](lernmodell.md#der-lernstand)) gibt es hier noch nicht.
 
 Wie alles Rechnende ist die Steuerung rein: Sie bekommt Modell, Kind, Gedächtnis, `jetzt` und `zufall` hereingereicht und schreibt nichts.
 
@@ -81,6 +83,6 @@ Alter + Ankerprobe + Wissensstand ──► 1 koennen ──► 2 ziele ──�
 
 ## Was noch fehlt
 
-- Das Spiel ruft die Steuerung noch nicht auf; die Stationen fragen weiter mit ihren eigenen Sätzen.
-- Der Wissensstand wird noch nicht gespeichert, und der bisherige Lernstand (`Z5@3` …) ist noch nicht in ihn übersetzt (über `frueher`).
+- Das Spiel wählt noch nicht mit der Steuerung; Tag und Stationen wählen und fragen weiter auf die bisherige Art.
+- Bei einer Prüfen-Frage zu mehr oder weniger steht die Behauptung im Satz davor, nicht im „Stimmt das?“. Solche Antworten zählen darum für „mehr“, bis die Stationen die Frage des Modells selbst melden.
 - Für die Gelegenheiten am Weg gibt es noch keine Bilder.

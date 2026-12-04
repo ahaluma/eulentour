@@ -109,6 +109,9 @@ export function leererStand(name, { alter = null, angelegt = null, tier = 'dino'
     profil: { name: sauber, figur: tier, alter, angelegt, eingestuft: false, gezeigt: { schritte: {}, bewegungen: {} } },
     saetze: {},
     sitzungen: [], stand: {}, tag: null, welt: neueWelt(),
+    // Für die Steuerung (js/steuerung.js, docs/steuerung.md): die letzten Antworten je Fähigkeit des neuen
+    // Datenmodells und der Stand der Ankerprobe. Beide beginnen leer; ältere Stände bekommen sie beim ersten Eintrag.
+    wissen: {}, anker: {},
   };
 }
 

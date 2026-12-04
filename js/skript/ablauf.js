@@ -3,6 +3,8 @@
 // Der Ablauf fasst kein DOM an. Er spricht nur mit der Bühne (js/quer/buehne.js oder der Attrappe).
 import { merkeVorhaben } from '../tageszustand.js';
 import { werte } from '../lernstand.js';
+import { merkeImStand } from '../steuerung.js';
+import { modell } from '../../inhalt/modell/index.js';
 import { rechneEin, rechneBegriff, erwartungFuer, hatSchaetzung, LANGSAM } from '../schaetzung.js';
 import { anrede } from '../sprache.js';
 import { ALLGEMEIN, satz, anDich } from './saetze.js';
@@ -301,6 +303,8 @@ export class Besuch {
       const p = erwartungFuer(inhalt, stand, rolle.key);
       rechneBegriff(stand, { text: this.uhr.text, p, richtig, antwortart: zeit.antwortart, jetzt });
     }
+    // Dieselbe Antwort für die Steuerung, auf den Fragen des neuen Datenmodells (docs/steuerung.md).
+    if (rolle.key) merkeImStand(modell, stand, { key: rolle.key, perspektive, richtig, text: this.uhr?.text ?? '', tag: tag.datum });
     this.uhr = null;
     const s = rechneEin(inhalt, stand, { key: rolle.key, richtig, art, ...zeit, jetzt });
     werte(inhalt, stand, {
