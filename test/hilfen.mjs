@@ -1,5 +1,6 @@
 // Ein kleiner Inhalt für Tests, damit die Regeln einzeln prüfbar sind.
 import { baueInhalt } from '../inhalt/index.js';
+import { MUSTER as GRUSS_MUSTER, AHNUNG_MAL, VERDACHT_MAL } from '../js/grussmuster.js';
 
 export function kleinerInhalt() {
   const f = (id, perspektiven, mehr = {}) => ({
@@ -249,4 +250,12 @@ export function attrappeQuer(antworten = []) {
     };
   }
   return b;
+}
+
+// Für Tests des Begrüßungs-Rätsels: Jedes Tier hat sein Muster schon zweimal ganz gegrüßt, und Ahnung und
+// Verdacht sind schon gewesen. Dann ist heute das Rätsel selbst dran.
+export function raetselBereit(stand, raetsel = {}) {
+  for (const e of Object.values(stand.gruesse.tiere)) e.n.gruss = 2 * GRUSS_MUSTER[e.muster].folge.length;
+  stand.gruesse.raetsel = { tag: null, chancen: { tag: null, n: 0 }, selbst: 0, ahnung: AHNUNG_MAL, verdacht: VERDACHT_MAL, ...raetsel };
+  return stand;
 }

@@ -6,7 +6,7 @@ Zu jedem Vorhaben gehört ein Satz für Eltern („Warum ist das Mathe?“) und 
 
 Gemeinsam für alle Stationen:
 
-- Wer ankommt und geht, grüßt mit seinem eigenen Wort ([Spielwelt](spielwelt.md#wechselnde-grüße-und-das-begrüßungs-rätsel)). Einmal am Tag kommt dabei das Begrüßungs-Rätsel.
+- Wer ankommt und geht, grüßt mit seinem eigenen Wort ([Spielwelt](spielwelt.md#wechselnde-grüße-und-das-begrüßungs-rätsel)). Höchstens einmal am Tag fällt dabei jemandem ein geliehenes Wort auf, später ein Muster; erst danach kommt das Begrüßungs-Rätsel.
 - Das Kind wird je Besuch meist zwei- bis dreimal gefragt. Folgefragen zählen nicht mit.
 - Gehört ein Schritt nicht dem Kind, macht ihn die Eule oder er wird zum Gespräch zwischen Eule und Gast. Ist ein Gast da, übernimmt er Sätze der Eule, bis beide etwa gleich viel reden.
 - Szenen zum Stoff der ersten Klasse (Zahlen bis 20, Symmetrie, Körper, Wege, Geld, Uhr, Strichliste, Zufall, Gruppen) spielt eine Station nur, wenn die Auswahl dem Kind den Schritt heute gibt. Sonst läuft die Station wie immer. Code: `js/stationen/erstklasse*.js`.
@@ -65,7 +65,7 @@ Code: `js/stationen/spielplatz/`. Je Besuch zwei bis drei Vorhaben nacheinander;
 
 ### S3 „Froschteich“
 
-- Ein kleiner Teich am Rand des Spielplatzes. Auf jeder Seerose steht eine Zahl von 0 bis 10. Das Froschbaby kennt die Zahlen noch nicht und wohnt auf der Zehn bei seiner Mama. Es heißt jedes Mal anders ([Froschbaby](spielwelt.md#das-froschbaby)).
+- Ein kleiner Teich am Rand des Spielplatzes. Auf jeder Seerose steht eine Zahl von 0 bis 10. Das Froschbaby kennt die Zahlen noch nicht und wohnt auf der Zehn bei seiner Mama. Es heißt jedes Mal anders; die Eule tut, als wüsste sie es genau, die anderen zweifeln erst und vermuten dann ein Muster ([Froschbaby](spielwelt.md#das-froschbaby)).
 - Stufe 1 (Vorschule): eine Zahl finden und lesen (Z20), der Reihe nach zählen (Z3), größer und kleiner (Z10), ein Blatt deckt eine Zahl zu (Z18). Stufe 2 (erste Klasse): Sprünge nach vorne und zurück vorhersagen oder prüfen (Z10, Z17), wie viele Sprünge zur Fliege (Z15), bis zur Zehn (E2), Steine am Ufer bis 20 (E3, E4). Keine Rechenzeichen: „drei Blätter nach vorne“.
 - Ende: Pip taucht mit seiner Mama ab.
 

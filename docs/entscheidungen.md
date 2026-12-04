@@ -48,7 +48,7 @@ Neue Entscheidungen kommen unten in ihrer Gruppe dazu, mit der nächsten freien 
 | A28 | Der Weg zum Spielplatz führt über die Brücke. Sie ist kaputt, wenn W1 dem Kind etwas bietet und P5 heute nicht lief; je Besuch ist ein Teil kaputt. | Eine Wegstation, die Muster, Formen und Messen bündelt. | D15, N98, N108 |
 | A29 | Spielplatz: zwei bis drei Vorhaben je Besuch. Zuhause: eines oder zwei, das Essen zuletzt; am Ende „Gehen wir noch einmal raus?“. | Natürlicher Ablauf. | N105, N113–N115 |
 | A30 | Das Baumhaus steht an keinem Schild. Einladung beim Heimgehen: nach dem ersten Spiel des Tages immer, sonst ein Drittel; nie wenn die Eule müde ist; nie abhängig von Leistung. | Überraschung ohne Belohnungstrick. | Konzept 33, E33 |
-| A31 | Wiederkehrendes folgt entdeckbaren Mustern: wechselnde Grüße mit Begrüßungs-Rätsel, Namen des Froschbabys. | Muster sind selbst Mathe. | Konzept 32, E32 |
+| A31 | Wiederkehrendes folgt entdeckbaren Mustern: wechselnde Grüße mit Begrüßungs-Rätsel, Namen des Froschbabys. Ein Muster wird nie vorgegeben: Erst muss es oft genug zu hören gewesen sein, dann fällt den Figuren etwas auf, dann vermuten sie ein Muster, erst danach wird geraten. Die Eule gibt nie zu, dass sie sich die Namen des Froschbabys ausdenkt. | Muster sind selbst Mathe. Wer ein Muster selbst aus Beobachtungen vermutet, lernt mehr, als wer es gesagt bekommt. | Konzept 32, E32 |
 | A32 | Vollständige Handlungen: Ändert sich eine Anzahl, sieht man warum (jemand kommt vorbei, eine Ente landet). Nichts erscheint aus dem Nichts. Jede Station hat feste Anfangs- und Endzustände. | Die Situation erklärt die Frage. | N20, N81 |
 
 ## Darstellung und Sprache

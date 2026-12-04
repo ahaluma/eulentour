@@ -130,11 +130,25 @@ Wer welchen Schritt macht, entscheidet die Auswahl ([Lernmodell](lernmodell.md#a
 
 ### Wechselnde Grüße und das Begrüßungs-Rätsel
 
-Jedes Tier leiht sich Grußwörter anderer Tiere und wechselt nach einem eigenen Muster (AB, AAB, ABB oder ABC), etwa der Bär „Servus, Servus, Moin moin“. Die Muster werden beim ersten Spiel fest verteilt; für Kinder unter vier gibt es mehr AB-Muster. Einmal am Tag, wenn irgendwo jemand ankommt, raten alle, wie gleich gegrüßt wird: Oben steht die Reihe der Gesichter, deren Wörter zuletzt kamen, das Kind tippt ein Gesicht, die Figur des Spielers sagt die Vermutung, dann wird wirklich gegrüßt. Zuerst geht es um das eigene Muster des Spielers, danach meist um den, der kommt. Wer ein Muster zweimal selbst vorhergesagt hat, hat es geknackt, und das Tier bekommt ein neues. Das Rätsel übt Muster fortsetzen (M3, M5). Code: `js/grussmuster.js`, `js/stationen/raetsel.js`.
+Jedes Tier leiht sich Grußwörter anderer Tiere und wechselt nach einem eigenen Muster (AB, AAB, ABB oder ABC), etwa der Bär „Servus, Servus, Moin moin“. Die Muster werden beim ersten Spiel fest verteilt; für Kinder unter vier gibt es mehr AB-Muster. Am Anfang hat noch niemand gegrüßt: Jedes Tier fängt mit seinem eigenen Wort an, und es gibt kein Rätsel. Das Muster zeigt sich langsam, höchstens ein Schritt am Tag, an irgendeiner Station, an der jemand ankommt:
+
+1. **Ahnung** (zweimal): Wer grüßt, sagt ein geliehenes Wort, und jemandem fällt es auf: „Moin moin sagt doch sonst der Frosch.“ – „Das Wort gefällt mir.“ Von einem Muster spricht noch niemand.
+2. **Verdacht** (zweimal): Das Muster dieses Tiers war zweimal ganz zu hören. Die Eule liest die Reihe der letzten Grüße vor, jemand sagt: „Ich glaube, da steckt ein Muster drin.“ Wer gegrüßt hat, verrät nichts.
+3. **Rätsel**: Erst jetzt, und nur bei einem Tier, dessen Muster zweimal ganz zu hören war, raten alle, wie gleich gegrüßt wird: Oben steht die Reihe der Gesichter, deren Wörter zuletzt kamen, das Kind tippt ein Gesicht, die Figur des Spielers sagt die Vermutung, dann wird wirklich gegrüßt. Zuerst geht es um das eigene Muster des Spielers, danach meist um den, der kommt. Wer ein Muster zweimal selbst vorhergesagt hat, hat es geknackt, und das Tier bekommt ein neues, das man erst wieder zweimal ganz hören muss. Ein Spielstand, in dem schon geraten wurde, überspringt Ahnung und Verdacht. Das Rätsel übt Muster fortsetzen (M3, M5). Code: `js/grussmuster.js`, `js/stationen/raetsel.js`.
 
 ### Das Froschbaby
 
-Am Froschteich auf dem Spielplatz gibt die Eule dem kleinen Frosch bei jedem Besuch einen Namen, nach einem Muster aus zwei oder drei von sieben Namen (Pip, Lilo, Fips, Quaki, Mo, Kiki, Bobo). Hat das Kind ein Muster zweimal ganz gehört, fragt die Eule: „Heißt er heute Lilo?“ Nach zwei richtigen Vorhersagen ist es geknackt, und neue Namen kommen. Code: `js/froschname.js`.
+Am Froschteich auf dem Spielplatz nennt die Eule den kleinen Frosch bei jedem Besuch beim Namen, nach einem Muster aus zwei oder drei von sieben Namen (Pip, Lilo, Fips, Quaki, Mo, Kiki, Bobo); das erste Muster ist immer AB. Sie tut, als wüsste sie es genau, und sagt nie, dass sie sich die Namen ausdenkt. Das Baby kann nichts dazu sagen, es quakt nur. Was die anderen (der Gast, ohne Gast die Figur des Spielers) dazu sagen, ändert sich über die Besuche:
+
+| Besuch | Phase | Was geschieht |
+| --- | --- | --- |
+| 1–2 | sicher | „Das ist Pip.“ – „Hallo, Pip.“ Niemand fragt nach. |
+| 3–4 | Zweifel | „Heißt er wirklich Lilo? Letztes Mal hieß er Pip.“ – „Heute heißt er Lilo. Ganz bestimmt.“ |
+| 5 | Ahnung | „Pip hieß er doch schon einmal.“ Von einem Muster ist noch keine Rede. |
+| ab 6 | Verdacht | Sobald das Muster zweimal ganz zu hören war: Die Eule liest vor, wie sie ihn zuletzt genannt hat, die anderen sagen: „Ich glaube, die Namen kommen nach einem Muster.“ |
+| danach | Raten | Der Gast (ohne Gast die Eule) fragt: „Heißt er heute Lilo?“ Die anderen sagen das Muster („Einmal Pip, einmal Lilo. So nennt die Eule ihn.“), die Eule bleibt dabei: „Er hat eben mehrere Namen.“ |
+
+Ein Besuch am Teich ist meist ein Spieltag; bei einem AB-Muster kommt die erste Frage frühestens beim siebten Besuch. Nach zwei richtigen Vorhersagen ist das Muster geknackt („Dann heißt er ab jetzt anders.“), und neue Namen kommen. Beim neuen Muster zweifeln die anderen gleich, und nach einem Verdacht wird wieder gefragt. Ein Spielstand, in dem schon gefragt wurde, fragt weiter. Code: `js/froschname.js`.
 
 ### Geschichten aus Bausteinen
 
