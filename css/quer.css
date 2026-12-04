@@ -104,6 +104,12 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 #eltern .profil .knoepfe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
 #eltern .profil .knoepfe .gross,#eltern .profil .knoepfe .klein{margin:12px 0 0}
 #eltern #bearbeiten{margin:8px 0 0}
+#eltern .knoepfe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}
+#eltern .knoepfe .klein{margin:4px 0 0}
+#eltern #dauerhaftKnopf,#eltern #zuruecksetzen,#eltern #kontoLoeschen,#eltern #neuesKind{margin:4px 0 0}
+#eltern .rueckfrage{margin-top:12px;padding:12px 14px;background:#fbf6ec;border-radius:12px}
+#eltern .rueckfrage .gross{margin:12px 0 0;font-size:18px;min-height:50px;padding:10px 20px}
+.gross.gefahr{border-color:#a8322a;background:#f08a7e;color:#4a0f0a;box-shadow:0 5px 0 #a8322a}
 #eltern .lernstand .bereich{margin:10px 0 0;padding:8px 10px;background:#fbf6ec;border-radius:10px}
 #eltern h4{font:700 15px/1.2 Fredoka,ui-rounded,system-ui,sans-serif;margin:0 0 4px}
 #eltern .lernstand .titel{font-weight:600;margin:6px 0 2px}
