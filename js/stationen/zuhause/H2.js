@@ -252,7 +252,7 @@ async function verstecken(k, lage_) {
   // nachgeschaut, beim letzten Mal ist der Gast da. Beim Raten kann die Vermutung der Eule eines der leeren sein.
   const n = lage_.versuche ?? versuche(k.zufall), falsch = leer(v).slice(0, n - 1);
   const meint = t.suchen === 'raet' && k.zufall() >= 0.5 ? falsch.pop() : v;
-  await sagt(k, 'eule', 'v.woIst');
+  await sagt(k, 'eule', 'v.woIst', { gast: G });
   for (const i of falsch) {
     await b.fliegeZu('eule', `bei:${i}`);
     await sagt(k, 'eule', 'v.niemand');
@@ -273,9 +273,9 @@ async function verstecken(k, lage_) {
   };
   const zaehlt = (schritt, q) => (t.suchen === 'ohne' ? null : wertung(k, schritt, [['R1', q], ['R2', q]], 0));
   if (t.suchen === 'suchen') {
-    await frage(k, { fragt: 'eule', satz: 'v.wo', antwort: { art: 'tippen', ziele: plaetze, richtig: v, sagt: 'v.ichDort' }, zaehlt: zaehlt('H2.wo', 'Er'), passt: gefunden, zeige: daneben });
+    await frage(k, { fragt: 'eule', satz: 'v.wo', mit: { gast: G }, antwort: { art: 'tippen', ziele: plaetze, richtig: v, sagt: 'v.ichDort' }, zaehlt: zaehlt('H2.wo', 'Er'), passt: gefunden, zeige: daneben });
   } else if (t.suchen === 'raet') {
-    await sagt(k, 'eule', 'v.glaube', { wo: VERSTECKE[meint].wo });
+    await sagt(k, 'eule', 'v.glaube', { wo: VERSTECKE[meint].wo, gast: G });
     await frage(k, { fragt: 'eule', satz: 'stimmt', antwort: { art: 'daumen', richtig: meint === v }, zaehlt: zaehlt('H2.stimmt', 'Pr'), passt: async () => {
       // Die Eule schaut dort nach, wo sie es vermutet hat. War es falsch, fliegt sie zum richtigen Versteck.
       await b.fliegeZu('eule', `bei:${meint}`);
