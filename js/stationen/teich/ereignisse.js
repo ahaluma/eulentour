@@ -190,6 +190,7 @@ async function buchten(k, t, schritt) {
 async function gerecht(k, t, links, rechts) {
   const { b } = k, p = k.zufall() < 0.5 ? 2 : 4, im = { links: [], rechts: [] };
   await sagt(k, 'eule', 'buchten.noch', { n: p });
+  await b.ansicht('buchten');
   for (let i = 0; i < p; i += 1) await legeBrot(b, t);
   await b.schaue('eule', S);
   await sagt(k, 'eule', 'buchten.gerecht');
@@ -227,6 +228,7 @@ async function gerecht(k, t, links, rechts) {
   }
   // Die Enten fressen, was in ihrer Bucht schwimmt.
   await gleichzeitig(k, [['links', links], ['rechts', rechts]].flatMap(([seite, enten]) => im[seite].map((d, i) => [d, enten[i % enten.length]])), ([d, e]) => b.packe(d, e, { ms: 500 }));
+  await b.ansicht('weit');
 }
 
 // ---------- 5e Die Küken

@@ -1,6 +1,8 @@
 // Die Dinge und Tiere des Teichs (docs/stationen.md) als SVG-Text. Der Nullpunkt jedes Bildes ist seine
 // Mitte, bei Tüte und Korb der Boden. Eine Ente ist etwa 70 breit, ein Platz auf dem Brotbrett 48. Diese
 // Datei fasst das DOM nicht an.
+import { feld, TABLETT } from './picknickdinge.js';
+
 export const PLATZ = 48;
 // Die drei Bretter am Graben: halbe Länge in Einheiten der Szene.
 export const BRETT_LAENGE = [42, 66, 100];
@@ -23,13 +25,8 @@ export const BILD = {
   // Im Flug: die Flügel sind ausgebreitet.
   enteflug: () => `<path d="M-24 4 Q-28 -8 -8 -8 H14 Q28 -8 34 -16 Q34 0 24 6 Q14 12 -6 12 Q-20 12 -24 4Z" fill="#fffdf8"/><path d="M-6 -6 Q4 -40 30 -44 Q22 -22 14 -4Z" fill="#e7e0d2"/><circle cx="-20" cy="-12" r="11" fill="#fffdf8"/><path d="M-29 -12 L-42 -9 L-29 -5Z" fill="#f2a23a"/><circle cx="-23" cy="-15" r="2.4" fill="#2b1a10"/>`,
   brot: () => '<path d="M-13 -6 Q-14 -13 -4 -12 Q6 -15 12 -9 Q16 -2 12 8 Q4 13 -8 11 Q-16 6 -13 -6Z" fill="#e9c58f" stroke="#b9853f" stroke-width="2.4"/><path d="M-6 -4 l4 3 M3 1 l5 -2 M-3 6 l3 -1" stroke="#c79a5e" stroke-width="2" stroke-linecap="round"/>',
-  // Das Brotbrett: zehn Plätze in zwei Reihen zu fünf.
-  brotbrett: () => {
-    const b = 5 * PLATZ, h = 2 * PLATZ;
-    let p = '';
-    for (let i = 0; i < 10; i += 1) p += `<circle cx="${-b / 2 + ((i % 5) + 0.5) * PLATZ}" cy="${-h / 2 + (Math.floor(i / 5) + 0.5) * PLATZ}" r="${PLATZ * 0.38}" fill="#c79a5e" opacity=".35"/>`;
-    return `<rect x="${-b / 2}" y="${-h / 2 + 5}" width="${b}" height="${h}" rx="12" fill="#0002"/><rect x="${-b / 2 + 2}" y="${-h / 2 + 2}" width="${b - 4}" height="${h - 4}" rx="12" fill="#e9c58f" stroke="#a9743c" stroke-width="4"/>${p}`;
-  },
+  // Das Brotbrett: zehn Plätze in zwei Reihen zu fünf, gefärbt wie das Tablett beim Picknick.
+  brotbrett: () => feld(5, 2, TABLETT.rand, TABLETT.hell, TABLETT.dunkel, PLATZ),
   tuete: () => '<ellipse cx="0" cy="2" rx="22" ry="5" fill="#0002"/><path d="M-18 0 L-16 -44 L-8 -50 L0 -44 L8 -50 L16 -44 L18 0Z" fill="#d8b98a" stroke="#a9743c" stroke-width="3" stroke-linejoin="round"/><path d="M-10 -26 H10 M-10 -16 H10" stroke="#a9743c" stroke-width="2" opacity=".6"/>',
   tueteleer: () => '<path d="M-20 -4 L-16 -14 L16 -12 L20 -2 L14 4 L-16 5Z" fill="#d8b98a" stroke="#a9743c" stroke-width="3" stroke-linejoin="round"/><path d="M-10 -6 L8 -4" stroke="#a9743c" stroke-width="2" opacity=".6"/>',
   brett: (i = 0) => brett(BRETT_LAENGE[i] ?? BRETT_LAENGE[0]),

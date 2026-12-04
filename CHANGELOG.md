@@ -4,6 +4,11 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ## Unveröffentlicht
 
+### Darstellung
+
+- Brotbrett am Teich und Eierkartons beim Backen haben jetzt die Farben des Picknick-Tabletts. Wenn das Kind damit arbeitet, fährt die Ansicht heran wie beim Picknick.
+- Alles, was das Kind antippen oder ziehen kann, pulsiert etwas stärker: Dinge, Ringe, Knöpfe und Karten.
+
 ### Datenmodell
 
 - Review der Steuerung, drei Korrekturen: (1) Ein freier Schritt mit Gekonntem prüft jetzt nach, seine Antwort kommt in den Wissensstand (zählt nicht für die Wahl). So kann das Spielen korrigieren, was Alter oder eine einzelne Ankerantwort annehmen. (2) Bei gleich langem Warten kommt jetzt das dem Alter Nächste zuerst, nicht mehr die Reihenfolge der Daten. (3) Der Zahlenraum eines Laufs ohne Raum kommt aus dem Wissensstand, nicht mehr aus dem alten Lernstand; vom alten Lernstand liest das Spiel nur noch, ob schon vorgemacht wurde. Doku: `modell.md` sagt jetzt, dass das Spiel mit der Steuerung wählt; `zeige-steuerung.mjs` weist darauf hin, dass Setup, Formulierung und Fragen am Weg im Spiel noch nicht laufen.
@@ -21,6 +26,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 - Baumhaus: Die Eule spielt in allen drei Spielen selbst mit, wie beim „Gleichen Bild“ zu Hause. Am Kugelautomaten dreht jeder abwechselnd am Knopf (der Spieler fängt an), beim Memory sagt die Eule, wann sie dran ist, und überlegt kurz. Jedes Spiel hat seine eigene Kreidetafel an der Wand zwischen Regal und Fenster, mit dem Zeichen des Spiels auf einem Holzschild. Nach jedem Spiel fliegt die Eule hin, die Ansicht kommt nah heran, und wer gewonnen hat, bekommt einen Stern; bei gleich vielen bekommen beide einen. Die Sterne bleiben über Tage (`stand.welt.baumhaus.tafeln`).
 - Muster zeigen sich langsam. Das Froschbaby: Die Eule nennt seinen Namen, als wüsste sie es genau, und sagt nie, dass sie ihn sich ausdenkt. Nach ein paar Besuchen zweifeln die anderen, dann fällt ihnen auf, dass Namen wiederkommen, dann vermuten sie ein Muster. Erst danach wird gefragt, wie er heute heißt.
 - Begrüßungs-Rätsel: Am Anfang grüßt jeder mit seinem eigenen Wort, und es gibt kein Rätsel. Erst fällt jemandem ein geliehenes Wort auf, dann, wenn das Muster zweimal ganz zu hören war, vermuten alle ein Muster. Erst danach wird geraten.
+
+### Eltern
+
+- Eltern, die selbst spielen, können jetzt ihr Geschlecht angeben (Frau, Mann oder nichts). Es wirkt wie beim Kind: Tonhöhe der eigenen Figur und Einrichtung des Kinderzimmers.
 
 ### Darstellung
 

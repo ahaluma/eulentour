@@ -218,9 +218,10 @@ export function male(L) {
   return L?.form === 'zimmer' ? { welt: zimmerwand(), sitze: '', vorn: zimmervorn() } : { welt: wand(), sitze: '', vorn: tisch() };
 }
 
-// Beim Sortieren kommt der Bereich nah heran, damit das Ziehen leichter fällt. x: die Mitte in Feldern,
+// Beim Sortieren kommt der Bereich nah heran, damit das Ziehen leichter fällt. Beim Backen kommen die
+// Eierkartons nah heran wie das Tablett beim Picknick ('eier': Rezept, Kartons, Eier und Schüssel). x: die Mitte in Feldern,
 // oben: die obere Kante, f: wie stark vergrößert wird. Die Leiste unten bleibt frei.
-export const NAH = { kisten: { x: 6.4, oben: 9, f: 1.7 }, box: { x: 12.8, oben: 9, f: 2.1 }, buecher: { x: 8.5, oben: 1.4, f: 1.8 }, saft: { x: 9.4, oben: 9, f: 1.25 }, karten: { x: 9.5, oben: 9, f: 1.45 }, tafel: { x: 11.0, oben: 0, f: 2.3 }, zelt: { x: ZELT.x, mitte: ZELT.mitte, f: ZELT.f } };
+export const NAH = { kisten: { x: 6.4, oben: 9, f: 1.7 }, box: { x: 12.8, oben: 9, f: 2.1 }, buecher: { x: 8.5, oben: 1.4, f: 1.8 }, saft: { x: 9.4, oben: 9, f: 1.25 }, karten: { x: 9.5, oben: 9, f: 1.45 }, tafel: { x: 11.0, oben: 0, f: 2.3 }, eier: { x: 8.6, oben: 9, f: 1.4 }, zelt: { x: ZELT.x, mitte: ZELT.mitte, f: ZELT.f } };
 export function zimmerAusschnitte(breite, hoehe) {
   const a = ausschnitte(breite, hoehe), [x0, y0, b, h] = a.nah, zwischen = (v, min, max) => Math.max(min, Math.min(max, v));
   for (const [name, n] of Object.entries(NAH)) {
