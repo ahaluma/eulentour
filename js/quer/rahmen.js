@@ -37,6 +37,8 @@ export const MINUTEN = [5, 10, 15, 20];
 export const NAME_LAENGE = 20;
 // Das Geschlecht steuert nur, wie das Kinderzimmer aussieht (css/quer.css). Ohne Angabe bleibt es wie bisher.
 export const GESCHLECHT = { maedchen: 'Mädchen', junge: 'Junge' };
+// Dasselbe für Eltern, die selbst spielen: gespeichert wie beim Kind, damit Stimme und Zimmer gleich wirken.
+export const GESCHLECHT_ELTERN = { maedchen: 'Frau', junge: 'Mann' };
 
 // Der Name, wie ihn die Eule sagt: ohne Leerraum am Rand, höchstens 20 Zeichen, nur Buchstaben, Bindestrich
 // und Leerzeichen. Leer heißt: kein Start. Rein.
@@ -218,7 +220,7 @@ export class Rahmen {
 
   // ---------- Elternmodus: Eltern spielen selbst, zum Ausprobieren
 
-  // Der Start für Eltern: Name, Tier und die Stufe der Aufgaben. Die Eule spricht immer wie mit
+  // Der Start für Eltern: Name, Geschlecht, Tier und die Stufe der Aufgaben. Die Eule spricht immer wie mit
   // Sechsjährigen (Sprachgruppe „gross“). Ohne Zeitlimit, und die Eltern wählen jeden Weg selbst.
   zeigeElternStart(neu = !this.daten.eltern) {
     const start = this.$('#start'), alt = this.daten.eltern?.stand.profil;
@@ -232,11 +234,12 @@ export class Rahmen {
       start.querySelector('#zurueck').onclick = () => this.zeigeStart();
       return;
     }
-    const wahl = { alter: alt?.alter ?? 6, tier: alt?.figur ?? 'dino' };
+    const wahl = { alter: alt?.alter ?? 6, tier: alt?.figur ?? 'dino', geschlecht: alt?.geschlecht ?? null };
     const knoepfe = (art, werte, text) => `<div class="wahl" data-art="${art}">${werte.map((w) => `<button type="button" data-wert="${w}" aria-pressed="${w === wahl[art]}">${text(w)}</button>`).join('')}</div>`;
     start.innerHTML = `<form class="tafel" autocomplete="off"><h1>Eltern spielen</h1><p>Ohne Zeitlimit. Du wählst jeden Weg selbst. Die Eule spricht wie mit Sechsjährigen. Der Lernstand des Kindes bleibt unberührt.</p>
       <div class="zweispaltig"><div><label for="name">Dein Name im Spiel</label><input id="name" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false"></div>
-      <div><span class="frage">Aufgaben wie für</span>${knoepfe('alter', ALTER, (w) => `${w} J.`)}</div></div>
+      <div><span class="frage">Du bist</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT_ELTERN), (w) => GESCHLECHT_ELTERN[w])}</div></div>
+      <span class="frage">Aufgaben wie für</span>${knoepfe('alter', ALTER, (w) => `${w} J.`)}
       <span class="frage">Welches Tier bist du?</span>${tierwahl(wahl.tier)}
       <button class="gross" id="los" disabled>Los geht’s</button><button class="klein" type="button" id="zurueck">Zurück</button></form>`;
     const feld = start.querySelector('#name'), los = start.querySelector('#los');
@@ -246,7 +249,7 @@ export class Rahmen {
     for (const k of start.querySelectorAll('.wahl button')) {
       k.onclick = () => {
         const art = k.parentElement.dataset.art;
-        wahl[art] = art === 'tier' ? k.dataset.wert : Number(k.dataset.wert);
+        wahl[art] = art === 'tier' || art === 'geschlecht' ? k.dataset.wert : Number(k.dataset.wert);
         for (const g of k.parentElement.children) g.setAttribute('aria-pressed', String(g === k));
       };
     }
@@ -255,15 +258,16 @@ export class Rahmen {
       e.preventDefault();
       const name = sauberName(feld.value);
       if (!name) return;
-      this.legeElternAn(name, wahl.alter, wahl.tier);
+      this.legeElternAn(name, wahl.alter, wahl.tier, wahl.geschlecht);
       this.spieleAlsEltern();
     };
   }
 
   // Ein eigener Stand für die Eltern, getrennt vom Kind (daten.eltern). alter stuft nur die Aufgaben ein;
-  // die Sprache ist immer die ab sechs Jahren.
-  legeElternAn(name, alter = 6, tier = 'dino', heute = new Date()) {
+  // die Sprache ist immer die ab sechs Jahren. Das Geschlecht wirkt wie beim Kind auf Stimme und Kinderzimmer.
+  legeElternAn(name, alter = 6, tier = 'dino', geschlecht = null, heute = new Date()) {
     const stand = leererStand(name, { alter, tier, angelegt: heute.toISOString().slice(0, 10) });
+    if (GESCHLECHT_ELTERN[geschlecht]) stand.profil.geschlecht = geschlecht;
     stand.profil.sprache = 'schule';
     stand.profil.eltern = true;
     nachAlter(inhalt, stand, alter);

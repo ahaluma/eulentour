@@ -58,7 +58,7 @@ Jedes Zeichen in den Bildern trägt einen Hinweis zum Antippen. `node werkzeuge/
 
 Eltern können das Spiel ausprobieren, ohne den Lernstand des Kindes zu berühren:
 
-- eigener Spielstand unter `daten.eltern`, mit eigenem Namen, Tier und „Aufgaben wie für“ 3 bis 6 Jahre,
+- eigener Spielstand unter `daten.eltern`, mit eigenem Namen, Geschlecht (Frau, Mann oder nichts; wirkt wie beim Kind nur auf Tonhöhe der Spielerfigur und Kinderzimmer), Tier und „Aufgaben wie für“ 3 bis 6 Jahre,
 - die Eule spricht immer wie mit Sechsjährigen,
 - kein Zeitlimit, die Eule wird nie müde, die Eltern wählen jeden Weg selbst,
 - ist überall alles gespielt, beginnt die Runde von vorn; am Ende lädt die Eule immer ins Baumhaus ein,
