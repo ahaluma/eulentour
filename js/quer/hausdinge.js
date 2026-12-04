@@ -3,6 +3,11 @@
 import { tafelBild } from './tafel.js';
 import { TABLETT } from './picknickdinge.js';
 
+// Eier und Eierkartons sind größer gezeichnet als die übrigen Dinge, damit Kinderfinger ein einzelnes Ei
+// sicher treffen. Die Plätze im Karton (BACKEN in kulissen/zuhause.js) rechnen mit demselben Maß.
+export const EI = 1.35;
+const gross = (svg) => `<g transform="scale(${EI})">${svg}</g>`;
+
 const ei = '<ellipse cx="0" cy="5" rx="11" ry="4" fill="#0002"/><path d="M0 -14 Q11 -13 11 1 Q11 12 0 12 Q-11 12 -11 1 Q-11 -13 0 -14Z" fill="#fbf1dc" stroke="#c9a877" stroke-width="2.5"/><path d="M-5 -6 q3 -5 7 -4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
 const klein = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="6.5" fill="#fbf1dc" stroke="#c9a877" stroke-width="1.5"/>`;
 
@@ -131,14 +136,14 @@ export const BILD = {
   spielball: () => ballBild('#f25f5c', 24),
   teddy: () => `<g transform="scale(1.6)">${tierchen('#b98a5a')}</g>`,
   bildkarte: () => bildkarte, kartenruecken: () => kartenRuecken, bildchen: (i = 0) => bildchen(i), kartenstapel: (i = 0) => kartenstapel(i), zeltlicht: () => zeltlicht, zeltinnen, tafel: (i) => tafelBild(i ?? {}),
-  ei: () => ei,
-  eischale: () => '<path d="M-10 4 L-6 -3 L-2 3 L2 -4 L6 3 L10 -2 Q10 12 0 12 Q-10 12 -10 4Z" fill="#fbf1dc" stroke="#c9a877" stroke-width="2.5" stroke-linejoin="round"/>',
+  ei: () => gross(ei),
+  eischale: () => gross('<path d="M-10 4 L-6 -3 L-2 3 L2 -4 L6 3 L10 -2 Q10 12 0 12 Q-10 12 -10 4Z" fill="#fbf1dc" stroke="#c9a877" stroke-width="2.5" stroke-linejoin="round"/>'),
   // Der Eierkarton mit zwei Reihen zu fünf Plätzen, gefärbt wie das Tablett beim Picknick. Die Eier liegen als
   // eigene Dinge darin.
   eikarton: () => {
     let mulden = '';
     for (let j = 0; j < 10; j += 1) mulden += `<ellipse cx="${-66 + (j % 5) * 33}" cy="${-13 + Math.floor(j / 5) * 33}" rx="13.5" ry="12.5" fill="${TABLETT.dunkel}" opacity=".45"/>`;
-    return `<rect x="-90" y="-32" width="180" height="82" rx="12" fill="#0002"/><rect x="-89" y="-36" width="178" height="80" rx="12" fill="${TABLETT.hell}" stroke="${TABLETT.rand}" stroke-width="4"/>${mulden}`;
+    return gross(`<rect x="-90" y="-32" width="180" height="82" rx="12" fill="#0002"/><rect x="-89" y="-36" width="178" height="80" rx="12" fill="${TABLETT.hell}" stroke="${TABLETT.rand}" stroke-width="4"/>${mulden}`);
   },
   rezept: (i = 0) => rezept(i),
   schuessel: (i = 0) => schuessel(i),
@@ -164,6 +169,6 @@ export const BILD = {
 // Halbe Breite und Höhe, für Ringe und Tippflächen.
 export const MASS = {
   spielzeug: [26, 22], spielkiste: [54, 34], klotz: [22, 22], formenbox: [92, 38], buch: [16, 50], spielball: [28, 28], teddy: [30, 34], bildkarte: [70, 70], kartenruecken: [70, 70], bildchen: [24, 24], kartenstapel: [70, 74], zeltlicht: [50, 80], zeltinnen: [480, 300], tafel: [81, 57],
-  ei: [15, 17], eischale: [14, 12], eikarton: [92, 44], rezept: [42, 54], schuessel: [54, 30], backform: [56, 34], kuchenstueck: [20, 16], topf: [58, 40],
+  ei: [15 * EI, 17 * EI], eischale: [14 * EI, 12 * EI], eikarton: [92 * EI, 44 * EI], rezept: [42, 54], schuessel: [54, 30], backform: [56, 34], kuchenstueck: [20, 16], topf: [58, 40],
   saftglas: [40, 62], tellervoll: [50, 19], mundtuch: [18, 18], stuhl: [36, 48], tuer: [54, 100], strahl: [14, 26], ofenlicht: [42, 26],
 };
