@@ -262,8 +262,9 @@ function kindNachSteuerung(inhalt, stand, vorhaben, zufall, anderesGewand) {
     const perspektive = modell.frage[k.q].perspektive;
     return {
       id: k.schritt.id, wer: 'kind', frage: modell.frage[k.q].frueher, key: k.key, art: 'neu', modellFrage: k.q,
-      // Vormachen nach dem Wissensstand: Die Eule macht vor, solange das Kind zu dieser Fähigkeit noch keine Antwort hat.
-      vormachen: !k.anker && wieSteht(stand.wissen, k.faehigkeit) === 'neu',
+      // Vormachen nur, solange das Kind zu dieser Fähigkeit keine Antwort hat und die Eule sie noch nicht vorgemacht hat
+      // (das Merkzeichen „vorgemacht“ steht noch im alten Lernstand, js/skript/besetzung.js prüft es auch).
+      vormachen: !k.anker && wieSteht(stand.wissen, k.faehigkeit) === 'neu' && brauchtVormachen(stand, k.key),
       grund: k.anker ? 'anker' : 'ziel', wert: (k.anker ? WERT.anker : WERT.ziel) + (wartet(k.faehigkeit) ? WERT.wartet : 0),
       fehlerDerEule: perspektive === 'Pr' ? zufall() < 0.5 : false,
     };

@@ -91,7 +91,7 @@ Alter + Ankerprobe + Wissensstand ──► 1 koennen ──► 2 ziele ──�
 
 ## Was noch fehlt
 
-- Der alte Lernstand (`js/lernstand.js` mit `auswahl.js`, `schaetzung.js`, `einstufung.js`) wird noch mitgeschrieben, entscheidet aber an keinem Platz der Steuerung mehr mit: Vormachen gilt, solange das Kind zur Fähigkeit keine Antwort im Wissensstand hat, und den Zahlenraum eines Laufs ohne Raum bestimmt `lernschritt`. Er kommt in einem eigenen Schritt weg.
+- Der alte Lernstand (`js/lernstand.js` mit `auswahl.js`, `schaetzung.js`, `einstufung.js`) wird noch mitgeschrieben, entscheidet aber an keinem Platz der Steuerung mehr mit: Den Zahlenraum eines Laufs ohne Raum bestimmt `lernschritt`. Nur das Merkzeichen, ob die Eule einen Lernschritt schon vorgemacht hat (`vorgemacht`), liest das Spiel noch dort. Er kommt in einem eigenen Schritt weg.
 - Stellschrauben und Formulierung wählen die Stationen noch selbst; `plane`, `waehleVorhaben`, `waehleSetup`, `waehleFrage`, `formuliere`, `waehleGelegenheit` und `merkePlan` ruft das Spiel noch nicht auf. Das Spiel wählt über `js/weltwahl.js`. `werkzeuge/zeige-steuerung.mjs` zeigt diese noch nicht verbundenen Teile mit und sagt das am Anfang.
 - Bei einer Prüfen-Frage zu mehr oder weniger steht die Behauptung im Satz davor, nicht im „Stimmt das?“. Solche Antworten zählen darum für „mehr“, bis die Stationen die Frage des Modells selbst melden.
 - Für die Gelegenheiten am Weg gibt es noch keine Bilder.
