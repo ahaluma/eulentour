@@ -210,7 +210,8 @@ async function tag({ stand = neuerStand(), ziel = 'picknick', saat = 1, datum = 
 test('Ein ganzer Tag: Kreuzung, Wegwahl, Picknick, Teich, zurück, müde Eule, „Bis morgen“', async () => {
   let mitGast = 0, mitK1 = 0, heimGegangen = 0, daheim = 0;
   const besuche = {};
-  for (let saat = 1; saat <= 40; saat += 1) {
+  // 60 Tage: Dass der Gast nach dem Picknick heimgeht, ist selten (etwa jeder zehnte müde Tag).
+  for (let saat = 1; saat <= 60; saat += 1) {
     const { ende, b, stand } = await tag({ saat, stumm: saat % 5 === 0 });
     const t = text(b), d = stand.tag;
     assert.ok(d.beendet && d.neubau);

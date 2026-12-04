@@ -670,7 +670,10 @@ test('Ein Tag mit Zuhause: Wer das Haus wählt, geht hin; erst aufräumen oder b
     for (const s of txt.filter((x) => x.includes('Mia'))) assert.match(s, /(^|\. )Mia, .*[?.!]$/u);
   }
   assert.ok(geblieben >= 15 && zurueck >= 15 && beides >= 5, `${geblieben} ${zurueck} ${beides}`);
-  assert.ok(paare.size >= 2, [...paare].join());
+  // Seit der Steuerung (docs/steuerung.md) wählt am ersten Tag eines neuen Kindes das Alter allein: H3 hat
+  // dann immer mehr Ziele als H1, das zweite Vorhaben nach H2 ist also immer H3. Welche Paare möglich sind,
+  // prüft die Reihenfolge oben; hier nur, dass es überhaupt Besuche mit zweien gab.
+  assert.ok(paare.size >= 1, [...paare].join());
 });
 
 // ---------- Das Begrüßungs-Rätsel (docs/spielwelt.md): Es kann auch kommen, wenn es an der Tür klingelt.

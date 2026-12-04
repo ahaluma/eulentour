@@ -6,8 +6,8 @@
 //
 // Das Kind-Modell kommt aus werkzeuge/kindmodell.mjs und ist eine Annahme, keine Messung. Gerechnet wird
 // mit allen 23 Vorhaben als gebaut und mit dem Stand jedes Bauschritts (STAENDE).
-import { merkeImStand } from '../js/steuerung.js';
-import { modell as datenmodell } from '../inhalt/modell/index.js';
+import { merkeImStand, koennen, offene, kindVon, wieSteht, lernschritt } from '../js/steuerung.js';
+import { modell as datenmodell, alleVorstufen as alleVorstufenNeu } from '../inhalt/modell/index.js';
 import { writeFileSync } from 'node:fs';
 import { inhalt as standardInhalt } from '../inhalt/index.js';
 import {
@@ -50,11 +50,28 @@ export const VORLIEBEN = {
   treu: (wege, lieblingsort) => (wege.includes(lieblingsort) ? lieblingsort : [...wege].sort()[0]),
 };
 
-// Der Zahlenraum, in dem das Kind gerade lernt: Er bestimmt, wie viele Gäste kommen.
+// Der Zahlenraum, in dem das Kind gerade lernt: Er bestimmt, wie viele Gäste kommen (wie tagesRaum in js/tag.js).
 function aktuellerRaum(stand) {
-  if (!istGemeistert(stand, 'Z5@3')) return 3;
-  if (!istGemeistert(stand, 'Z5@5')) return 5;
+  if (lernschritt(stand, 'Z5@3') !== 'gekonnt') return 3;
+  if (lernschritt(stand, 'Z5@5') !== 'gekonnt') return 5;
   return 10;
+}
+
+// Die Fähigkeiten des Datenmodells, die mit den gebauten Vorhaben gefragt werden können: Ihre Frage steht in
+// einem Ereignis eines gebauten Vorhabens (nicht im Baumhaus), und der bisherige Schritt kennt sie. Dazu
+// müssen auch alle Vorstufen erreichbar sein.
+export function erreichbarNeu(inhalt, gebaut) {
+  const da = new Set();
+  for (const id of gebaut) {
+    const v = inhalt.vorhaben[id];
+    if (inhalt.platz[v.platz]?.art === 'geheim') continue;
+    for (const e of datenmodell.vorhabenNach[id]?.ereignisse ?? []) {
+      const s = inhalt.schritt[e.id];
+      if (!s || s.nurFolge) continue;
+      for (const q of e.fragen) if (s.fragen.includes(datenmodell.frage[q].frueher)) da.add(datenmodell.frage[q].faehigkeit);
+    }
+  }
+  return new Set([...da].filter((f) => [...alleVorstufenNeu(datenmodell, f)].every((v) => da.has(v))));
 }
 
 // Die Lernschritte, die mit den gebauten Vorhaben gemeistert werden können: Schritte, die von selbst
@@ -106,8 +123,9 @@ export function simuliereWelt(kind, startwert = 1, optionen = {}) {
   const vorliebe = VORLIEBEN[optionen.vorliebe ?? 'gemischt'];
   const zufall = zufallsquelle(startwert);
   const modell = neuesKind(inhalt, kind, zufall, annahmen);
-  const ziel = erreichbar(inhalt, gebaut);
-  const kern = modell.schluessel.filter((k) => inhalt.faehigkeit[teile(k).id].kern && ziel.has(k));
+  // Ziel ist der erreichbare Kern des Datenmodells: Das Kind kann ihn nach der Steuerung (docs/steuerung.md).
+  const ziel = erreichbarNeu(inhalt, gebaut);
+  const kern = datenmodell.faehigkeiten.filter((f) => f.kern && ziel.has(f.id)).map((f) => f.id);
   const orte = inhalt.welt.plaetze.filter((p) => p.art === 'ort' && inhalt.welt.vorhaben.some((v) => v.platz === p.id && gebaut.has(v.id))).map((p) => p.id);
   const lieblingsort = optionen.lieblingsort ?? (orte.includes('picknick') ? 'picknick' : orte[0]);
 
@@ -122,13 +140,14 @@ export function simuliereWelt(kind, startwert = 1, optionen = {}) {
   };
   const fehler = (text) => { throw new Abbruch(`${kind.name}, Tag ${e.tage}: ${text}`); };
   const ctxVon = (tag, jetzt) => ({ sitzung: tag.datum, jetzt, zufall, gebaut });
-  const kernFertig = () => kern.every((k) => istGemeistert(stand, k) && !stand.stand[k].angenommen);
-  const erreichbarImRaum = (key) => istOffen(inhalt, stand, key) || istGemeistert(stand, key);
+  const kann = () => koennen(datenmodell, kindVon(stand));
+  const kernFertig = () => { const k = kann(); return kern.every((f) => k.has(f)); };
+  const erreichbarImRaum = (key) => Boolean(lernschritt(stand, key));
 
   let jetzt = new Date(2027, 0, 4, 9).getTime();
   let tageOhneNeues = 0;
   let neuHeute = false;
-  const offenSeit = new Map(); // Abbruch 2: erreichbarer, offener Lernschritt → Tage ohne Kind-Schritt
+  const offenSeit = new Map(); // Abbruch 2: erreichbare, offene Fähigkeit → Tage ohne Kind-Schritt
   const letztesAmPlatz = {};
 
   // Ein Vorhaben an einem Platz spielen.
@@ -155,7 +174,7 @@ export function simuliereWelt(kind, startwert = 1, optionen = {}) {
     for (const s of r.schritte) {
       if (s.wer === 'eule') { sekunden += wa.sekundenEule; e.euleSchritte += 1; continue; }
       e.kindSchritte += 1;
-      offenSeit.delete(s.key);
+      if (s.modellFrage) offenSeit.delete(datenmodell.frage[s.modellFrage].faehigkeit);
       const perspektive = s.frage.split('·')[1];
       if (s.art === 'frei') { e.freie += 1; sekunden += modell.antworte(s.key, perspektive).sekunden; continue; }
       if (s.vormachen) {
@@ -195,10 +214,13 @@ export function simuliereWelt(kind, startwert = 1, optionen = {}) {
       }
       const w2 = werte(inhalt, stand, { key: s.key, perspektive, richtig: a.richtig, sitzung, jetzt, probe: s.art === 'probe', gewand: v.gewand, art, gebaut: gewaender });
       // Wie js/skript/ablauf.js: dieselbe Antwort für die Steuerung (docs/steuerung.md).
-      merkeImStand(datenmodell, stand, { key: s.key, perspektive, richtig: a.richtig, tag: sitzung });
+      const vorher = s.modellFrage ? wieSteht(stand.wissen, datenmodell.frage[s.modellFrage].faehigkeit) : null;
+      merkeImStand(datenmodell, stand, { frage: s.modellFrage, key: s.key, perspektive, richtig: a.richtig, tag: sitzung });
+      // Neu ist ein Tag, an dem das Kind etwas zum ersten Mal versucht oder etwas sicher wird.
+      if (s.modellFrage && (vorher === 'neu' || (vorher !== 'sicher' && wieSteht(stand.wissen, datenmodell.frage[s.modellFrage].faehigkeit) === 'sicher'))) neuHeute = true;
       ergebnisse.unshift({ schritt: s.id, key: s.key, perspektive, r: a.richtig ? 1 : 0, art });
       zaehle(a.richtig);
-      if (s.art === 'neu' || w2.ereignis === 'angenommen') neuHeute = true;
+      if (w2.ereignis === 'angenommen') neuHeute = true;
     }
     T.merkeVorhaben(tag, v, ergebnisse);
     T.merkeLauf(stand.welt, v, platz, lauf);
@@ -291,8 +313,9 @@ export function simuliereWelt(kind, startwert = 1, optionen = {}) {
       for (const [id, g] of gewandJe) if (g.size > 1) fehler(`${id} heute in ${[...g].join(' und ')} gewertet`);
 
       // Abbruch 2: eine offene, erreichbare Fähigkeit kommt lange nicht als Kind-Schritt.
+      const offenHeute = new Set(offene(datenmodell, kann()).map((f) => f.id));
       for (const k of kern) {
-        if (istOffen(inhalt, stand, k)) offenSeit.set(k, (offenSeit.get(k) ?? 0) + 1);
+        if (offenHeute.has(k)) offenSeit.set(k, (offenSeit.get(k) ?? 0) + 1);
         else offenSeit.delete(k);
       }
       for (const [k, n] of offenSeit) if (n >= wa.lueckeTage) fehler(`${k} ist seit ${n} Tagen offen und kam nie als Schritt des Kindes`);
@@ -316,7 +339,8 @@ export function simuliereWelt(kind, startwert = 1, optionen = {}) {
   e.fertig = kernFertig();
   if (!e.fehler && !e.fertig) e.fehler = `${kind.name}: nach ${e.tage} Tagen ist der erreichbare Kern nicht gemeistert`;
   e.kern = kern.length;
-  e.gemeistert = kern.filter((k) => istGemeistert(stand, k) && !stand.stand[k].angenommen).length;
+  const k = kann();
+  e.gemeistert = kern.filter((f) => k.has(f)).length;
   return e;
 }
 

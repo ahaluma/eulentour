@@ -13,7 +13,7 @@ import { spieleVorhaben } from '../js/skript/ablauf.js';
 import kreuzung, { SKRIPT } from '../js/stationen/kreuzung/K1.js';
 import { wort } from '../js/stationen/raetsel.js';
 import RAETSEL from '../js/skript/raetsel-saetze.js';
-import { attrappeQuer, lies, raetselBereit } from './hilfen.mjs';
+import { attrappeQuer, lies, raetselBereit, kann } from './hilfen.mjs';
 
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const neuerStand = (alter = 5) => { const s = L.leererStand('Mia', { alter }); s.profil.sprache = 'mittel'; nachAlter(inhalt, s, alter); return s; };
@@ -195,7 +195,7 @@ async function morgenMitRaetsel({ antwort = 'heute', saat = 1, alter = 5, muster
   raetselBereit(stand, { chancen: { tag: '2026-12-02', n: 5 }, selbst: um === 'gast' ? 2 : 0, ...vorher });
   if (n != null) stand.gruesse.tiere[wer].n.gruss = n;
   if (um === 'gast') delete stand.gruesse.tiere[ich];
-  if (offen) for (const k of ['M1', 'M2']) L.eintrag(stand, k).gemeistert = true;
+  if (offen) { for (const k of ['M1', 'M2']) L.eintrag(stand, k).gemeistert = true; kann(stand, 'M1', 'M2'); }
   // Was heute dran ist, steht erst fest, wenn gefragt wird: Vorher hat der Spieler vielleicht schon die Eule begrüßt.
   let heute = naechstesWort(stand.gruesse, wer);
   const tippt = (karten) => { heute = naechstesWort(stand.gruesse, wer); return karten[antwort === 'heute' ? karten.indexOf(heute) : karten.findIndex((x) => x !== heute)]; };

@@ -4,15 +4,16 @@
 // geschieht, gibt der Aufrufer mit (js/quer/tageslauf.js; in Tests Attrappen).
 import { heute, merkeWeg, merkeLauf, merkeWarten, zaehleZeit, istMuede, gaesteFuer } from './tageszustand.js';
 import { waehleVorhaben, waehleWeg, kindWege, wegUeber, brueckeKaputt, gebauteGewaender } from './weltwahl.js';
-import { istGemeistert, neueWelt } from './lernstand.js';
+import { neueWelt } from './lernstand.js';
+import { lernschritt } from './steuerung.js';
 import { waehleGeschichte } from './geschichte.js';
 import { ladeEin, tagVon } from './baumhaus.js';
 
 // Der Zahlenraum, in dem das Kind gerade lernt: Er bestimmt, wie viele Gäste kommen (wie in
-// werkzeuge/simuliere-welt.mjs).
+// werkzeuge/simuliere-welt.mjs). Bis es „Anzahl geben bis 3“ kann, 3; bis „bis 5“, 5; sonst 10 (Steuerung).
 export function tagesRaum(stand) {
-  if (!istGemeistert(stand, 'Z5@3')) return 3;
-  if (!istGemeistert(stand, 'Z5@5')) return 5;
+  if (lernschritt(stand, 'Z5@3') !== 'gekonnt') return 3;
+  if (lernschritt(stand, 'Z5@5') !== 'gekonnt') return 5;
   return 10;
 }
 

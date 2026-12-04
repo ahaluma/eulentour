@@ -10,99 +10,99 @@ Erzeugt mit `node werkzeuge/simuliere-welt.mjs --md` mit festem Zufall. Jedes de
 
 | Kind | Vorliebe | Kern | Tage | Antworten | je Tag | richtig | Anteil Kind | Sekunden je Vorhaben | Folgefragen | Brücke kaputt | Besuche |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 3 Jahre, Anfang, lernt mittel | gemischt | 28 | 126 | 451 | 3.7 | 84 % | 21 % | 53 | 0 | 0 | picknick 597 |
-| 3 Jahre, Anfang, lernt langsam | gemischt | 28 | 141 | 530 | 3.8 | 75 % | 21 % | 53 | 0 | 0 | picknick 687 |
-| 4 Jahre, altersgemäß, lernt mittel | gemischt | 28 | 93 | 396 | 4.2 | 85 % | 23 % | 53 | 0 | 0 | picknick 498 |
-| 4 Jahre, weit voraus, lernt schnell | gemischt | 28 | 62 | 323 | 4.9 | 94 % | 27 % | 53 | 1 | 0 | picknick 370 |
-| 5 Jahre, altersgemäß, lernt mittel | gemischt | 28 | 66 | 313 | 5.0 | 90 % | 26 % | 53 | 2 | 0 | picknick 357 |
-| 5 Jahre, wenig Vorerfahrung, lernt langsam | gemischt | 28 | 133 | 520 | 3.9 | 77 % | 24 % | 57 | 2 | 0 | picknick 660 |
-| 6 Jahre, altersgemäß, lernt schnell | gemischt | 28 | 42 | 247 | 5.9 | 96 % | 29 % | 57 | 0 | 0 | picknick 228 |
-| 3 Jahre, Anfang, lernt mittel | treu | 28 | 124 | 454 | 4.1 | 84 % | 22 % | 53 | 0 | 0 | picknick 598 |
-| 3 Jahre, Anfang, lernt langsam | treu | 28 | 150 | 563 | 3.8 | 74 % | 21 % | 53 | 1 | 0 | picknick 718 |
-| 4 Jahre, altersgemäß, lernt mittel | treu | 28 | 99 | 396 | 3.9 | 85 % | 24 % | 53 | 0 | 0 | picknick 518 |
-| 4 Jahre, weit voraus, lernt schnell | treu | 28 | 59 | 272 | 5.0 | 93 % | 26 % | 53 | 1 | 0 | picknick 332 |
-| 5 Jahre, altersgemäß, lernt mittel | treu | 28 | 69 | 330 | 4.8 | 91 % | 26 % | 53 | 0 | 0 | picknick 365 |
-| 5 Jahre, wenig Vorerfahrung, lernt langsam | treu | 28 | 128 | 499 | 4.0 | 75 % | 24 % | 56 | 1 | 0 | picknick 637 |
-| 6 Jahre, altersgemäß, lernt schnell | treu | 28 | 55 | 273 | 5.0 | 96 % | 28 % | 56 | 0 | 0 | picknick 272 |
+| 3 Jahre, Anfang, lernt mittel | gemischt | 10 | 51 | 50 | 0.9 | 64 % | 8 % | 44 | 0 | 0 | picknick 252 |
+| 3 Jahre, Anfang, lernt langsam | gemischt | 10 | 68 | 63 | 0.9 | 57 % | 8 % | 44 | 0 | 0 | picknick 337 |
+| 4 Jahre, altersgemäß, lernt mittel | gemischt | 10 | 21 | 21 | 1.0 | 65 % | 11 % | 53 | 0 | 0 | picknick 120 |
+| 4 Jahre, weit voraus, lernt schnell | gemischt | 10 | 13 | 13 | 1.0 | 100 % | 16 % | 53 | 0 | 0 | picknick 67 |
+| 5 Jahre, altersgemäß, lernt mittel | gemischt | 10 | 18 | 18 | 1.0 | 94 % | 16 % | 53 | 0 | 0 | picknick 92 |
+| 5 Jahre, wenig Vorerfahrung, lernt langsam | gemischt | 10 | 31 | 31 | 1.0 | 61 % | 13 % | 47 | 0 | 0 | picknick 155 |
+| 6 Jahre, altersgemäß, lernt schnell | gemischt | 10 | 12 | 16 | 1.3 | 94 % | 18 % | 57 | 0 | 0 | picknick 62 |
+| 3 Jahre, Anfang, lernt mittel | treu | 10 | 50 | 46 | 1.0 | 61 % | 8 % | 44 | 0 | 0 | picknick 258 |
+| 3 Jahre, Anfang, lernt langsam | treu | 10 | 65 | 63 | 1.0 | 53 % | 8 % | 44 | 0 | 0 | picknick 327 |
+| 4 Jahre, altersgemäß, lernt mittel | treu | 10 | 24 | 24 | 1.0 | 63 % | 11 % | 53 | 0 | 0 | picknick 123 |
+| 4 Jahre, weit voraus, lernt schnell | treu | 10 | 13 | 13 | 1.0 | 100 % | 17 % | 53 | 0 | 0 | picknick 65 |
+| 5 Jahre, altersgemäß, lernt mittel | treu | 10 | 20 | 20 | 1.0 | 85 % | 16 % | 53 | 0 | 0 | picknick 112 |
+| 5 Jahre, wenig Vorerfahrung, lernt langsam | treu | 10 | 44 | 44 | 1.0 | 55 % | 13 % | 47 | 0 | 0 | picknick 215 |
+| 6 Jahre, altersgemäß, lernt schnell | treu | 10 | 12 | 16 | 1.3 | 94 % | 18 % | 57 | 0 | 0 | picknick 62 |
 
 ## Schritte 1–2
 
 | Kind | Vorliebe | Kern | Tage | Antworten | je Tag | richtig | Anteil Kind | Sekunden je Vorhaben | Folgefragen | Brücke kaputt | Besuche |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 3 Jahre, Anfang, lernt mittel | gemischt | 39 | 135 | 757 | 5.6 | 84 % | 23 % | 57 | 1 | 0 | picknick 674, teich 270 |
-| 3 Jahre, Anfang, lernt langsam | gemischt | 39 | 163 | 799 | 4.9 | 76 % | 23 % | 57 | 4 | 0 | picknick 786, teich 315 |
-| 4 Jahre, altersgemäß, lernt mittel | gemischt | 39 | 104 | 652 | 6.0 | 86 % | 27 % | 57 | 1 | 0 | picknick 579, teich 232 |
-| 4 Jahre, weit voraus, lernt schnell | gemischt | 39 | 67 | 455 | 6.8 | 93 % | 28 % | 57 | 2 | 0 | picknick 335, teich 134 |
-| 5 Jahre, altersgemäß, lernt mittel | gemischt | 39 | 91 | 514 | 5.5 | 87 % | 26 % | 57 | 4 | 0 | picknick 455, teich 183 |
-| 5 Jahre, wenig Vorerfahrung, lernt langsam | gemischt | 39 | 152 | 821 | 5.8 | 75 % | 25 % | 57 | 2 | 0 | picknick 749, teich 300 |
-| 6 Jahre, altersgemäß, lernt schnell | gemischt | 39 | 56 | 367 | 7.0 | 95 % | 28 % | 57 | 0 | 0 | picknick 251, teich 101 |
-| 3 Jahre, Anfang, lernt mittel | treu | 39 | 131 | 723 | 5.6 | 84 % | 24 % | 57 | 1 | 0 | picknick 643, teich 257 |
-| 3 Jahre, Anfang, lernt langsam | treu | 39 | 169 | 848 | 5.1 | 74 % | 23 % | 57 | 6 | 0 | picknick 870, teich 349 |
-| 4 Jahre, altersgemäß, lernt mittel | treu | 39 | 116 | 666 | 5.6 | 85 % | 25 % | 57 | 1 | 0 | picknick 583, teich 233 |
-| 4 Jahre, weit voraus, lernt schnell | treu | 39 | 70 | 434 | 6.2 | 93 % | 28 % | 57 | 1 | 0 | picknick 356, teich 143 |
-| 5 Jahre, altersgemäß, lernt mittel | treu | 39 | 93 | 495 | 5.5 | 89 % | 26 % | 57 | 0 | 0 | picknick 451, teich 181 |
-| 5 Jahre, wenig Vorerfahrung, lernt langsam | treu | 39 | 160 | 863 | 5.6 | 74 % | 25 % | 57 | 2 | 0 | picknick 780, teich 313 |
-| 6 Jahre, altersgemäß, lernt schnell | treu | 39 | 59 | 376 | 6.4 | 96 % | 28 % | 57 | 1 | 0 | picknick 308, teich 123 |
+| 3 Jahre, Anfang, lernt mittel | gemischt | 26 | 70 | 139 | 2.0 | 62 % | 13 % | 50 | 0 | 0 | picknick 342, teich 137 |
+| 3 Jahre, Anfang, lernt langsam | gemischt | 26 | 93 | 168 | 2.0 | 55 % | 12 % | 50 | 0 | 0 | picknick 455, teich 182 |
+| 4 Jahre, altersgemäß, lernt mittel | gemischt | 26 | 61 | 115 | 1.9 | 63 % | 15 % | 53 | 0 | 0 | picknick 327, teich 131 |
+| 4 Jahre, weit voraus, lernt schnell | gemischt | 26 | 32 | 84 | 2.7 | 90 % | 19 % | 57 | 0 | 0 | picknick 157, teich 63 |
+| 5 Jahre, altersgemäß, lernt mittel | gemischt | 26 | 33 | 83 | 2.3 | 86 % | 19 % | 57 | 0 | 0 | picknick 170, teich 68 |
+| 5 Jahre, wenig Vorerfahrung, lernt langsam | gemischt | 26 | 88 | 157 | 2.3 | 48 % | 16 % | 53 | 0 | 0 | picknick 375, teich 150 |
+| 6 Jahre, altersgemäß, lernt schnell | gemischt | 26 | 24 | 66 | 2.6 | 95 % | 19 % | 59 | 0 | 0 | picknick 127, teich 51 |
+| 3 Jahre, Anfang, lernt mittel | treu | 26 | 86 | 157 | 2.0 | 60 % | 13 % | 53 | 0 | 0 | picknick 422, teich 169 |
+| 3 Jahre, Anfang, lernt langsam | treu | 26 | 98 | 194 | 2.0 | 51 % | 13 % | 53 | 0 | 0 | picknick 493, teich 197 |
+| 4 Jahre, altersgemäß, lernt mittel | treu | 26 | 51 | 98 | 1.9 | 68 % | 15 % | 53 | 0 | 0 | picknick 285, teich 114 |
+| 4 Jahre, weit voraus, lernt schnell | treu | 26 | 31 | 84 | 2.7 | 94 % | 19 % | 53 | 0 | 0 | picknick 155, teich 62 |
+| 5 Jahre, altersgemäß, lernt mittel | treu | 26 | 37 | 86 | 2.2 | 80 % | 19 % | 57 | 0 | 0 | picknick 188, teich 75 |
+| 5 Jahre, wenig Vorerfahrung, lernt langsam | treu | 26 | 99 | 166 | 1.7 | 50 % | 15 % | 53 | 0 | 0 | picknick 492, teich 197 |
+| 6 Jahre, altersgemäß, lernt schnell | treu | 26 | 23 | 65 | 2.7 | 95 % | 19 % | 62 | 0 | 0 | picknick 120, teich 48 |
 
 ## Schritte 1–3
 
 | Kind | Vorliebe | Kern | Tage | Antworten | je Tag | richtig | Anteil Kind | Sekunden je Vorhaben | Folgefragen | Brücke kaputt | Besuche |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 3 Jahre, Anfang, lernt mittel | gemischt | 51 | 128 | 997 | 7.6 | 83 % | 26 % | 62 | 1 | 0 | picknick 696, teich 255, bach 75 |
-| 3 Jahre, Anfang, lernt langsam | gemischt | 51 | 156 | 1118 | 7.2 | 74 % | 25 % | 62 | 6 | 0 | picknick 824, teich 307, bach 87 |
-| 4 Jahre, altersgemäß, lernt mittel | gemischt | 51 | 111 | 897 | 8.1 | 85 % | 28 % | 63 | 2 | 0 | picknick 622, teich 230, bach 64 |
-| 4 Jahre, weit voraus, lernt schnell | gemischt | 51 | 76 | 599 | 8.5 | 94 % | 28 % | 59 | 0 | 0 | picknick 434, teich 155, bach 35 |
-| 5 Jahre, altersgemäß, lernt mittel | gemischt | 51 | 106 | 772 | 7.4 | 88 % | 27 % | 62 | 2 | 0 | picknick 576, teich 205, bach 54 |
-| 5 Jahre, wenig Vorerfahrung, lernt langsam | gemischt | 51 | 154 | 1198 | 7.1 | 72 % | 26 % | 63 | 7 | 0 | picknick 849, teich 318, bach 79 |
-| 6 Jahre, altersgemäß, lernt schnell | gemischt | 51 | 51 | 503 | 9.1 | 95 % | 30 % | 62 | 1 | 0 | picknick 310, teich 112, bach 28 |
-| 3 Jahre, Anfang, lernt mittel | treu | 51 | 145 | 980 | 7.1 | 83 % | 25 % | 59 | 2 | 0 | picknick 786, teich 277, bach 70 |
-| 3 Jahre, Anfang, lernt langsam | treu | 51 | 161 | 1178 | 7.1 | 74 % | 25 % | 62 | 4 | 0 | picknick 891, teich 326, bach 92 |
-| 4 Jahre, altersgemäß, lernt mittel | treu | 51 | 104 | 792 | 7.6 | 85 % | 26 % | 59 | 1 | 0 | picknick 622, teich 223, bach 62 |
-| 4 Jahre, weit voraus, lernt schnell | treu | 51 | 77 | 576 | 7.6 | 94 % | 28 % | 59 | 0 | 0 | picknick 417, teich 144, bach 32 |
-| 5 Jahre, altersgemäß, lernt mittel | treu | 51 | 76 | 617 | 8.1 | 88 % | 28 % | 59 | 2 | 0 | picknick 498, teich 174, bach 37 |
-| 5 Jahre, wenig Vorerfahrung, lernt langsam | treu | 51 | 147 | 1181 | 7.8 | 72 % | 27 % | 63 | 4 | 0 | picknick 868, teich 320, bach 76 |
-| 6 Jahre, altersgemäß, lernt schnell | treu | 51 | 83 | 589 | 7.2 | 94 % | 27 % | 62 | 1 | 0 | picknick 437, teich 150, bach 28 |
+| 3 Jahre, Anfang, lernt mittel | gemischt | 37 | 76 | 211 | 3.0 | 62 % | 14 % | 53 | 0 | 0 | picknick 463, teich 145, bach 20 |
+| 3 Jahre, Anfang, lernt langsam | gemischt | 37 | 93 | 275 | 2.8 | 51 % | 14 % | 53 | 0 | 0 | picknick 615, teich 197, bach 31 |
+| 4 Jahre, altersgemäß, lernt mittel | gemischt | 37 | 61 | 202 | 3.2 | 64 % | 16 % | 53 | 0 | 0 | picknick 396, teich 127, bach 17 |
+| 4 Jahre, weit voraus, lernt schnell | gemischt | 37 | 30 | 126 | 4.0 | 92 % | 20 % | 57 | 0 | 0 | picknick 180, teich 60, bach 13 |
+| 5 Jahre, altersgemäß, lernt mittel | gemischt | 37 | 39 | 136 | 3.5 | 82 % | 22 % | 63 | 0 | 0 | picknick 216, teich 77, bach 13 |
+| 5 Jahre, wenig Vorerfahrung, lernt langsam | gemischt | 37 | 104 | 300 | 2.7 | 49 % | 18 % | 63 | 0 | 0 | picknick 637, teich 214, bach 24 |
+| 6 Jahre, altersgemäß, lernt schnell | gemischt | 37 | 26 | 96 | 3.9 | 94 % | 23 % | 63 | 0 | 0 | picknick 148, teich 51, bach 6 |
+| 3 Jahre, Anfang, lernt mittel | treu | 37 | 62 | 187 | 3.1 | 59 % | 14 % | 53 | 0 | 0 | picknick 406, teich 129, bach 17 |
+| 3 Jahre, Anfang, lernt langsam | treu | 37 | 86 | 271 | 3.5 | 53 % | 15 % | 53 | 0 | 0 | picknick 598, teich 189, bach 24 |
+| 4 Jahre, altersgemäß, lernt mittel | treu | 37 | 68 | 177 | 2.8 | 65 % | 17 % | 63 | 0 | 0 | picknick 391, teich 123, bach 13 |
+| 4 Jahre, weit voraus, lernt schnell | treu | 37 | 30 | 126 | 3.8 | 91 % | 20 % | 57 | 0 | 0 | picknick 185, teich 61, bach 13 |
+| 5 Jahre, altersgemäß, lernt mittel | treu | 37 | 33 | 121 | 4.0 | 81 % | 22 % | 63 | 0 | 0 | picknick 177, teich 63, bach 10 |
+| 5 Jahre, wenig Vorerfahrung, lernt langsam | treu | 37 | 81 | 239 | 3.0 | 51 % | 20 % | 63 | 0 | 0 | picknick 488, teich 166, bach 20 |
+| 6 Jahre, altersgemäß, lernt schnell | treu | 37 | 24 | 94 | 4.0 | 95 % | 22 % | 63 | 0 | 0 | picknick 138, teich 48, bach 6 |
 
 ## Schritte 1–4
 
 | Kind | Vorliebe | Kern | Tage | Antworten | je Tag | richtig | Anteil Kind | Sekunden je Vorhaben | Folgefragen | Brücke kaputt | Besuche |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 3 Jahre, Anfang, lernt mittel | gemischt | 60 | 169 | 1293 | 7.7 | 83 % | 27 % | 57 | 2 | 55 | zuhause 153, picknick 448, spielplatz 243, teich 204, bach 34 |
-| 3 Jahre, Anfang, lernt langsam | gemischt | 60 | 212 | 1620 | 7.6 | 72 % | 28 % | 62 | 5 | 72 | zuhause 205, picknick 576, spielplatz 301, teich 273, bach 32 |
-| 4 Jahre, altersgemäß, lernt mittel | gemischt | 60 | 141 | 1170 | 8.1 | 84 % | 28 % | 57 | 3 | 45 | zuhause 147, picknick 398, spielplatz 219, teich 191, bach 27 |
-| 4 Jahre, weit voraus, lernt schnell | gemischt | 60 | 92 | 810 | 8.3 | 93 % | 30 % | 57 | 1 | 31 | zuhause 86, picknick 240, spielplatz 139, teich 109, bach 17 |
-| 5 Jahre, altersgemäß, lernt mittel | gemischt | 60 | 119 | 979 | 8.2 | 87 % | 29 % | 57 | 2 | 38 | zuhause 107, picknick 310, spielplatz 174, teich 150, bach 17 |
-| 5 Jahre, wenig Vorerfahrung, lernt langsam | gemischt | 60 | 207 | 1561 | 7.5 | 73 % | 28 % | 59 | 6 | 66 | zuhause 195, picknick 559, spielplatz 307, teich 262, bach 34 |
-| 6 Jahre, altersgemäß, lernt schnell | gemischt | 60 | 88 | 643 | 7.9 | 95 % | 29 % | 57 | 0 | 24 | zuhause 74, picknick 199, spielplatz 118, teich 97, bach 10 |
-| 3 Jahre, Anfang, lernt mittel | treu | 60 | 144 | 1308 | 8.9 | 82 % | 27 % | 57 | 4 | 45 | zuhause 45, picknick 591, spielplatz 257, teich 195, bach 29 |
-| 3 Jahre, Anfang, lernt langsam | treu | 60 | 180 | 1574 | 8.7 | 74 % | 27 % | 59 | 4 | 61 | zuhause 55, picknick 714, spielplatz 319, teich 237, bach 28 |
-| 4 Jahre, altersgemäß, lernt mittel | treu | 60 | 136 | 1189 | 8.6 | 83 % | 28 % | 57 | 3 | 53 | zuhause 39, picknick 536, spielplatz 243, teich 173, bach 16 |
-| 4 Jahre, weit voraus, lernt schnell | treu | 60 | 79 | 735 | 9.1 | 92 % | 29 % | 57 | 1 | 27 | zuhause 25, picknick 325, spielplatz 144, teich 109, bach 8 |
-| 5 Jahre, altersgemäß, lernt mittel | treu | 60 | 115 | 972 | 8.3 | 86 % | 28 % | 57 | 2 | 34 | zuhause 36, picknick 450, spielplatz 193, teich 149, bach 16 |
-| 5 Jahre, wenig Vorerfahrung, lernt langsam | treu | 60 | 169 | 1595 | 9.3 | 69 % | 28 % | 62 | 6 | 65 | zuhause 56, picknick 668, spielplatz 301, teich 207, bach 28 |
-| 6 Jahre, altersgemäß, lernt schnell | treu | 60 | 71 | 657 | 9.3 | 94 % | 29 % | 57 | 1 | 25 | zuhause 29, picknick 298, spielplatz 129, teich 93, bach 8 |
+| 3 Jahre, Anfang, lernt mittel | gemischt | 52 | 86 | 355 | 3.9 | 60 % | 23 % | 63 | 0 | 11 | zuhause 89, picknick 220, spielplatz 117, teich 118, bach 11 |
+| 3 Jahre, Anfang, lernt langsam | gemischt | 52 | 125 | 493 | 4.2 | 49 % | 24 % | 63 | 0 | 13 | zuhause 127, picknick 321, spielplatz 163, teich 163, bach 17 |
+| 4 Jahre, altersgemäß, lernt mittel | gemischt | 52 | 69 | 285 | 4.1 | 65 % | 23 % | 53 | 0 | 8 | zuhause 77, picknick 194, spielplatz 108, teich 108, bach 9 |
+| 4 Jahre, weit voraus, lernt schnell | gemischt | 52 | 32 | 175 | 5.1 | 91 % | 24 % | 53 | 0 | 6 | zuhause 33, picknick 90, spielplatz 54, teich 52, bach 5 |
+| 5 Jahre, altersgemäß, lernt mittel | gemischt | 52 | 35 | 187 | 5.3 | 80 % | 26 % | 63 | 0 | 5 | zuhause 37, picknick 86, spielplatz 49, teich 48, bach 3 |
+| 5 Jahre, wenig Vorerfahrung, lernt langsam | gemischt | 52 | 90 | 408 | 4.5 | 48 % | 25 % | 63 | 0 | 12 | zuhause 95, picknick 214, spielplatz 118, teich 120, bach 14 |
+| 6 Jahre, altersgemäß, lernt schnell | gemischt | 52 | 25 | 127 | 5.1 | 91 % | 26 % | 57 | 0 | 1 | zuhause 27, picknick 63, spielplatz 35, teich 34, bach 4 |
+| 3 Jahre, Anfang, lernt mittel | treu | 52 | 98 | 389 | 3.8 | 56 % | 23 % | 53 | 0 | 15 | zuhause 30, picknick 409, spielplatz 162, teich 160, bach 7 |
+| 3 Jahre, Anfang, lernt langsam | treu | 52 | 125 | 484 | 3.7 | 50 % | 23 % | 53 | 0 | 16 | zuhause 30, picknick 552, spielplatz 222, teich 222, bach 9 |
+| 4 Jahre, altersgemäß, lernt mittel | treu | 52 | 72 | 295 | 4.1 | 64 % | 23 % | 53 | 0 | 9 | zuhause 18, picknick 319, spielplatz 131, teich 126, bach 4 |
+| 4 Jahre, weit voraus, lernt schnell | treu | 52 | 34 | 176 | 5.1 | 90 % | 25 % | 57 | 0 | 7 | zuhause 13, picknick 140, spielplatz 56, teich 52, bach 3 |
+| 5 Jahre, altersgemäß, lernt mittel | treu | 52 | 38 | 185 | 5.1 | 79 % | 25 % | 62 | 0 | 4 | zuhause 18, picknick 142, spielplatz 52, teich 52, bach 3 |
+| 5 Jahre, wenig Vorerfahrung, lernt langsam | treu | 52 | 86 | 434 | 4.8 | 49 % | 24 % | 63 | 0 | 11 | zuhause 33, picknick 362, spielplatz 136, teich 142, bach 10 |
+| 6 Jahre, altersgemäß, lernt schnell | treu | 52 | 26 | 124 | 4.8 | 93 % | 25 % | 57 | 0 | 3 | zuhause 10, picknick 105, spielplatz 40, teich 39, bach 2 |
 
 ## alle 23 gebaut
 
 | Kind | Vorliebe | Kern | Tage | Antworten | je Tag | richtig | Anteil Kind | Sekunden je Vorhaben | Folgefragen | Brücke kaputt | Besuche |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 3 Jahre, Anfang, lernt mittel | gemischt | 60 | 169 | 1293 | 7.7 | 83 % | 27 % | 57 | 2 | 55 | zuhause 153, picknick 448, spielplatz 243, teich 204, bach 34 |
-| 3 Jahre, Anfang, lernt langsam | gemischt | 60 | 212 | 1620 | 7.6 | 72 % | 28 % | 62 | 5 | 72 | zuhause 205, picknick 576, spielplatz 301, teich 273, bach 32 |
-| 4 Jahre, altersgemäß, lernt mittel | gemischt | 60 | 141 | 1170 | 8.1 | 84 % | 28 % | 57 | 3 | 45 | zuhause 147, picknick 398, spielplatz 219, teich 191, bach 27 |
-| 4 Jahre, weit voraus, lernt schnell | gemischt | 60 | 92 | 810 | 8.3 | 93 % | 30 % | 57 | 1 | 31 | zuhause 86, picknick 240, spielplatz 139, teich 109, bach 17 |
-| 5 Jahre, altersgemäß, lernt mittel | gemischt | 60 | 119 | 979 | 8.2 | 87 % | 29 % | 57 | 2 | 38 | zuhause 107, picknick 310, spielplatz 174, teich 150, bach 17 |
-| 5 Jahre, wenig Vorerfahrung, lernt langsam | gemischt | 60 | 207 | 1561 | 7.5 | 73 % | 28 % | 59 | 6 | 66 | zuhause 195, picknick 559, spielplatz 307, teich 262, bach 34 |
-| 6 Jahre, altersgemäß, lernt schnell | gemischt | 60 | 88 | 643 | 7.9 | 95 % | 29 % | 57 | 0 | 24 | zuhause 74, picknick 199, spielplatz 118, teich 97, bach 10 |
-| 3 Jahre, Anfang, lernt mittel | treu | 60 | 144 | 1308 | 8.9 | 82 % | 27 % | 57 | 4 | 45 | zuhause 45, picknick 591, spielplatz 257, teich 195, bach 29 |
-| 3 Jahre, Anfang, lernt langsam | treu | 60 | 180 | 1574 | 8.7 | 74 % | 27 % | 59 | 4 | 61 | zuhause 55, picknick 714, spielplatz 319, teich 237, bach 28 |
-| 4 Jahre, altersgemäß, lernt mittel | treu | 60 | 136 | 1189 | 8.6 | 83 % | 28 % | 57 | 3 | 53 | zuhause 39, picknick 536, spielplatz 243, teich 173, bach 16 |
-| 4 Jahre, weit voraus, lernt schnell | treu | 60 | 79 | 735 | 9.1 | 92 % | 29 % | 57 | 1 | 27 | zuhause 25, picknick 325, spielplatz 144, teich 109, bach 8 |
-| 5 Jahre, altersgemäß, lernt mittel | treu | 60 | 115 | 972 | 8.3 | 86 % | 28 % | 57 | 2 | 34 | zuhause 36, picknick 450, spielplatz 193, teich 149, bach 16 |
-| 5 Jahre, wenig Vorerfahrung, lernt langsam | treu | 60 | 169 | 1595 | 9.3 | 69 % | 28 % | 62 | 6 | 65 | zuhause 56, picknick 668, spielplatz 301, teich 207, bach 28 |
-| 6 Jahre, altersgemäß, lernt schnell | treu | 60 | 71 | 657 | 9.3 | 94 % | 29 % | 57 | 1 | 25 | zuhause 29, picknick 298, spielplatz 129, teich 93, bach 8 |
+| 3 Jahre, Anfang, lernt mittel | gemischt | 52 | 86 | 355 | 3.9 | 60 % | 23 % | 63 | 0 | 11 | zuhause 89, picknick 220, spielplatz 117, teich 118, bach 11 |
+| 3 Jahre, Anfang, lernt langsam | gemischt | 52 | 125 | 493 | 4.2 | 49 % | 24 % | 63 | 0 | 13 | zuhause 127, picknick 321, spielplatz 163, teich 163, bach 17 |
+| 4 Jahre, altersgemäß, lernt mittel | gemischt | 52 | 69 | 285 | 4.1 | 65 % | 23 % | 53 | 0 | 8 | zuhause 77, picknick 194, spielplatz 108, teich 108, bach 9 |
+| 4 Jahre, weit voraus, lernt schnell | gemischt | 52 | 32 | 175 | 5.1 | 91 % | 24 % | 53 | 0 | 6 | zuhause 33, picknick 90, spielplatz 54, teich 52, bach 5 |
+| 5 Jahre, altersgemäß, lernt mittel | gemischt | 52 | 35 | 187 | 5.3 | 80 % | 26 % | 63 | 0 | 5 | zuhause 37, picknick 86, spielplatz 49, teich 48, bach 3 |
+| 5 Jahre, wenig Vorerfahrung, lernt langsam | gemischt | 52 | 90 | 408 | 4.5 | 48 % | 25 % | 63 | 0 | 12 | zuhause 95, picknick 214, spielplatz 118, teich 120, bach 14 |
+| 6 Jahre, altersgemäß, lernt schnell | gemischt | 52 | 25 | 127 | 5.1 | 91 % | 26 % | 57 | 0 | 1 | zuhause 27, picknick 63, spielplatz 35, teich 34, bach 4 |
+| 3 Jahre, Anfang, lernt mittel | treu | 52 | 98 | 389 | 3.8 | 56 % | 23 % | 53 | 0 | 15 | zuhause 30, picknick 409, spielplatz 162, teich 160, bach 7 |
+| 3 Jahre, Anfang, lernt langsam | treu | 52 | 125 | 484 | 3.7 | 50 % | 23 % | 53 | 0 | 16 | zuhause 30, picknick 552, spielplatz 222, teich 222, bach 9 |
+| 4 Jahre, altersgemäß, lernt mittel | treu | 52 | 72 | 295 | 4.1 | 64 % | 23 % | 53 | 0 | 9 | zuhause 18, picknick 319, spielplatz 131, teich 126, bach 4 |
+| 4 Jahre, weit voraus, lernt schnell | treu | 52 | 34 | 176 | 5.1 | 90 % | 25 % | 57 | 0 | 7 | zuhause 13, picknick 140, spielplatz 56, teich 52, bach 3 |
+| 5 Jahre, altersgemäß, lernt mittel | treu | 52 | 38 | 185 | 5.1 | 79 % | 25 % | 62 | 0 | 4 | zuhause 18, picknick 142, spielplatz 52, teich 52, bach 3 |
+| 5 Jahre, wenig Vorerfahrung, lernt langsam | treu | 52 | 86 | 434 | 4.8 | 49 % | 24 % | 63 | 0 | 11 | zuhause 33, picknick 362, spielplatz 136, teich 142, bach 10 |
+| 6 Jahre, altersgemäß, lernt schnell | treu | 52 | 26 | 124 | 4.8 | 93 % | 25 % | 57 | 0 | 3 | zuhause 10, picknick 105, spielplatz 40, teich 39, bach 2 |
 
 ## Abwechslung in 20 Tagen
 
 Verschiedene Läufe (Vorhaben, Anlass und Schritte des Kindes) je Platz für das Kind „4 Jahre, altersgemäß, lernt mittel“ mit allen 23 Vorhaben:
 
-kreuzung 6, picknick 42, bach 12, spielplatz 25, zuhause 14, teich 14.
+kreuzung 6, picknick 32, teich 17, bach 11, zuhause 15, spielplatz 25.

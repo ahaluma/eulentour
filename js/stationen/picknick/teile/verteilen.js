@@ -1,6 +1,7 @@
 // Teil 4 und Teil 5 des Verlaufs: die erste Frage („Wie viele sind das?“) und das freie Verteilen. Der Spieler
 // zieht Stücke einzeln vom Tablett auf die Teller. Es gibt keine falsche Verteilung.
-import { istGemeistert, SPIELER as S } from '../../../lernstand.js';
+import { SPIELER as S } from '../../../lernstand.js';
+import { lernschritt } from '../../../steuerung.js';
 import { anzahl, stuecke, legeStueck } from '../besuch.js';
 import { dreiKarten, wertungZaehlen, wertung } from '../gespraech.js';
 import { behauptung } from '../../erstklasse.js';
@@ -17,7 +18,7 @@ const DANK = ['dank.A1', 'dank.B1', 'dank.C1'];
 async function ersteFrage(k, lage) {
   const pk = lage.pk, n = pk.menge, dinge = stuecke(lage, 'tablett'), f = pk.fassung.frage;
   // Das Spiel weiß aus einem früheren Besuch, dass der Spieler noch nicht so weit zählt.
-  const anGruppe = Boolean(pk.merk.klein) && !istGemeistert(k.stand, 'Z4@10');
+  const anGruppe = Boolean(pk.merk.klein) && lernschritt(k.stand, 'Z4@10') !== 'gekonnt';
   const fragt = !anGruppe && 'CD'.includes(f) ? pk.gast : 'eule';
   const zeige = async (wahl) => {
     if (!anGruppe) await sagt(k, 'eule', wahl == null ? 'frage.mal' : 'frage.mit');

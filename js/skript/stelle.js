@@ -1,7 +1,8 @@
 // Eine Stelle: eine Zeile, an der statt der Eule der Spieler oder ein Gast dran sein kann (docs/architektur.md,
 // Abschnitt 6). Die Besetzung entscheidet, wer dran ist; danach läuft einer der Zweige a bis e des Skripts.
 // k ist der Besuch aus js/skript/ablauf.js: Bühne (k.b), Lage, Lernstand, Rollen, Wertung.
-import { merkeVorgemacht, istOffen, istGemeistert, schluessel } from '../lernstand.js';
+import { merkeVorgemacht, schluessel } from '../lernstand.js';
+import { lernschritt } from '../steuerung.js';
 import { merkeBitte } from '../schaetzung.js';
 import { besetzung, waehleGast, gastAntwort, gastDenkt, STILL_BIS_ZUSCHAUEN } from './besetzung.js';
 
@@ -242,7 +243,7 @@ export function folgefrage(k, rolle) {
     const f = inhalt.faehigkeit[frage.split('·')[0]];
     if (f.zahlenraeume.length && !f.zahlenraeume.includes(rollen.raum)) continue;
     const key = schluessel(f.id, f.zahlenraeume.length ? rollen.raum : null);
-    if (!istOffen(inhalt, stand, key) && !istGemeistert(stand, key)) continue;
+    if (!lernschritt(stand, key)) continue;
     if (tag.geuebt?.[f.id] && tag.geuebt[f.id] !== vorhaben.gewand) continue;
     return { id, frage, key };
   }

@@ -10,7 +10,7 @@ import { pruefeSkript } from '../js/skript/pruefer.js';
 import { pruefeSatz } from '../js/skript/saetze.js';
 import { skript, rahmenVon } from '../js/stationen/index.js';
 import { anzahl, haufen } from '../js/stationen/picknick/kekse.js';
-import { attrappeQuer, lies } from './hilfen.mjs';
+import { attrappeQuer, lies, kannAusser } from './hilfen.mjs';
 
 export const KEKS_VORHABEN = ['P2a', 'P2b', 'P2c', 'P2d'].filter((id) => { try { skript(id); return true; } catch { return false; } });
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -145,6 +145,7 @@ test('P2a.hunger: Gibt der Spieler zu wenige, fragt die Eule „Wie viele fehlen
   const stand = L.leererStand('Mia', { alter: 6 });
   stand.profil.eingestuft = true;
   for (const key of L.alleSchluessel(inhalt)) L.nimmAn(stand, key);
+  kannAusser(stand);
   let folgen = 0;
   for (let saat = 1; saat <= 12; saat += 1) {
     const x = await besuch('P2a', { rollen: [kind('P2a.hunger', 'Z5·Ma', 5)], strategie: 'zweiter', raum: 5, saat, stand: structuredClone(stand) });

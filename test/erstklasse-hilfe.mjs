@@ -6,7 +6,7 @@ import { nachAlter } from '../js/einstufung.js';
 import { spieleVorhaben } from '../js/skript/ablauf.js';
 import { TEICH, SPIELPLATZ, ZUHAUSE } from '../js/quer/tageslauf.js';
 import picknick, { SKRIPT as PK_SKRIPT } from '../js/stationen/picknick/verlauf.js';
-import { attrappeQuer, lies } from './hilfen.mjs';
+import { attrappeQuer, lies, kannAusser } from './hilfen.mjs';
 
 const VERLAEUFE = { ...TEICH, ...SPIELPLATZ, ...ZUHAUSE, PK: { rahmen: picknick, skript: PK_SKRIPT } };
 export const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -34,6 +34,7 @@ export async function besuch(id, kind, { saat = 1, gast = 'hase', antwort = zufa
   // Alles außer den gefragten Fähigkeiten gilt als gemeistert, damit diese offen sind.
   const gefragt = new Set(Object.values(kind).map((x) => x.split('·')[0]));
   for (const key of L.alleSchluessel(inhalt)) if (!gefragt.has(L.teile(key).id)) stand.stand[key] = { perspektiven: {}, gemeistert: true, angenommen: true, wiederholung: { stufe: -1, faellig: 9e15 } };
+  kannAusser(stand, gefragt);
   const r = await spieleVorhaben({
     inhalt, stand, tag, vorhaben, rollen: { raum: 10, schritte }, lauf: { gaeste: tag.gaeste }, buehne: b, skript, streng: true,
     rahmen: { ...rahmen, anfang: (l, be) => { lage = l; Object.assign(l, fest); rahmen.anfang(l, be); } }, jetzt: () => 1000, zufall: zufallMit(saat),

@@ -17,7 +17,7 @@ import { baumhausstelle, ort, BAUM, PLATZ } from '../js/quer/kulissen/baumhaus.j
 import { Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzung.js';
 import { MASS } from '../js/quer/baumhausdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
-import { attrappeQuer, lies } from './hilfen.mjs';
+import { attrappeQuer, lies, kann as kannAuch } from './hilfen.mjs';
 // Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
 const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
@@ -40,6 +40,7 @@ async function besuch(id, { saat = 1, kind = [], antwort = stumm, raum = 5, frag
   const stand = mittel(L.leererStand('Mia', { alter }));
   nachAlter(inhalt, stand, alter);
   for (const key of kann) L.nimmAn(stand, key);
+  kannAuch(stand, ...kann);
   let lage;
   const rahmen = BAUMHAUS[id].rahmen, vorhaben = inhalt.vorhaben[id], b = attrappeQuer(Array.from({ length: 900 }, () => (m, a) => antwort(m, a, lage, b)));
   const eigen = kind === 'alle' ? vorhaben.schritte.map((s) => s.id) : kind.map((x) => `${id}.${x}`);

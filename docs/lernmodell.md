@@ -208,6 +208,8 @@ Die Auswahl liest Inhalt, Lernstand und Tag und schreibt nichts. Sie hat drei Eb
 
 ### 1. Wer welchen Schritt macht (`rollen`)
 
+> Seit dem Umbau auf das neue Modell wählt `rollen` die Schritte des Kindes an allen Plätzen nach der [Steuerung](steuerung.md#wie-ein-vorhaben-seine-schritte-bekommt). Die Regeln hier gelten nur noch für Vorhaben ohne Eintrag im Modell und verschwinden mit dem alten Lernstand.
+
 1. **Kandidaten** je Lernschritt und Perspektive, die der Ort bietet: `neu` (offen, Perspektive nicht sicher, ruht nicht), `wiederholung` (fällig), `nachpruefung` (angenommen und fällig), bei hoher Quote dazu `probe`, dazu Perspektiven, die sicher sind, aber noch in einem zweiten Gewand gelingen müssen. Fähigkeiten, die heute schon in einem anderen Gewand gewertet wurden, fallen weg.
 2. **Rangfolge:** zuerst, was schon mindestens **vier Spieltage wartet** (das am längsten Wartende zuerst); dann die Art (Wiederholung vor Nachprüfung vor Neuem; bei hoher Quote die Probe zuerst); bei niedriger Quote (unter 70 %) die leichtere Perspektive; dann der **Abstand zum Ziel der Schätzung** (Hälfte beim Einordnen, vier von fünf danach); dann die Stufe (bei hoher Quote die höchste zuerst); dann ein Gewand, in dem es noch nicht gelang; dann ein anderer Schritt als beim letzten Mal; zuletzt Zufall.
 3. Das Kind bekommt **bis zu drei Schritte** im selben Zahlenraum, mit verschiedenen Fähigkeiten (an der Brücke im selben Teil). Den Zahlenraum des Laufs legt der wichtigste Schritt des Kindes fest.

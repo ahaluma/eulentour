@@ -2,7 +2,15 @@
 
 Wie das Spiel nach dem [Modell](modell.md) entscheidet, wohin die Eule geht, was dort bereitsteht, welche Frage das Kind bekommt und wie sie klingt. Der Code steht in `js/steuerung.js` und liest nur das [Datenmodell](datenmodell.md) (`inhalt/modell/`).
 
-**Stand:** Die Steuerung ist gebaut und getestet. Das Spiel füllt schon ihren Wissensstand und ihre Ankerprobe, wählt aber noch nicht mit ihr. Der Tag läuft weiter über `js/weltwahl.js` und `js/auswahl.js` ([Lernmodell](lernmodell.md#auswahl)). `node werkzeuge/zeige-steuerung.mjs` zeigt, was sie für ausgedachte Kinder über mehrere Besuche wählt und wie sich Ankerprobe und Wissensstand dabei füllen.
+**Stand:** Das Spiel wählt mit der Steuerung, an allen Plätzen und in den Vorhaben, die überall laufen. `rollen` in `js/weltwahl.js` holt sich die Ziele des Kindes (`ziele`, `fragenZu`) und sucht in den Schritten des Vorhabens die, deren Ereignis die Frage stellen kann (`kindNachSteuerung`). Die Stationen werten über den Wissensstand (`lernschritt`: offen oder gekonnt), nicht mehr über den bisherigen Lernstand. Stationen, Vorhaben und Wege wählt weiter `js/weltwahl.js`, aber nach dem Wert dieser Schritte.
+
+### Wie ein Vorhaben seine Schritte bekommt
+
+1. Zuerst die Ankerfragen, dann die Ziele; was schon `WARTEN` Spieltage wartet (`stand.welt.wartet`, je Fähigkeit, gezählt in `merkeWarten`), kommt vor allen anderen Zielen.
+2. Ein Schritt passt, wenn sein Ereignis im Modell die Frage stellen kann, der Zahlenraum zum Vorhaben passt und die Fähigkeit heute nicht schon in einem anderen Gewand gewertet wurde.
+3. Bis zu drei Schritte, alle im selben Zahlenraum und Teil, jeder mit einer anderen Fähigkeit.
+4. Passt kein Ziel, gibt es einen freien Schritt ohne Wertung, am liebsten mit etwas, das das Kind schon kann. Kein Vorhaben läuft ohne Schritt des Kindes.
+5. Der Wert eines Schrittes (Anker 4, Ziel 2, wartet +5) entscheidet, welches Vorhaben und welcher Weg gewinnt. `node werkzeuge/zeige-steuerung.mjs` zeigt, was sie für ausgedachte Kinder über mehrere Besuche wählt und wie sich Ankerprobe und Wissensstand dabei füllen.
 
 ## Grundlage
 
@@ -26,7 +34,7 @@ Der Wissensstand ist bewusst einfach. Je Fähigkeit gibt es vier Zustände (`wie
 
 `merkeWissen` trägt eine Antwort ein, auch die auf Ankerfragen.
 
-**Gespeichert** werden Wissensstand und Ankerprobe im Lernstand des Kindes (`stand.wissen`, `stand.anker`, [Architektur](architektur.md#der-lernstand-version-3)). Beide beginnen leer; einen früheren Lernstand übersetzen wir nicht, denn das Spiel ist noch nicht öffentlich. Jede gewertete Antwort im laufenden Spiel kommt hinein (`merkeImStand`, aufgerufen aus `werte` in `js/skript/ablauf.js`). Die Stationen melden dabei noch den bisherigen Lernschritt (`Z8@5`) und die Perspektive; `frageAusFrueher` macht daraus die Frage des Modells. Wo der Lernschritt geteilt wurde (mehr, weniger, gleich viele), entscheiden die Begriffe im gesagten Satz; nennt er keinen („Wer hat die meisten?“, „Stimmt das?“), gilt „mehr“. Eine Antwort auf eine Ankerfrage rückt auch die Ankerprobe weiter, egal wo sie gestellt wurde. Wiederholen nach Tagen, Gewänder und die Schätzung des bisherigen Lernstands ([Lernmodell](lernmodell.md#der-lernstand)) gibt es hier noch nicht.
+**Gespeichert** werden Wissensstand und Ankerprobe im Lernstand des Kindes (`stand.wissen`, `stand.anker`, [Architektur](architektur.md#der-lernstand-version-3)). Beide beginnen leer; einen früheren Lernstand übersetzen wir nicht, denn das Spiel ist noch nicht öffentlich. Jede gewertete Antwort im laufenden Spiel kommt hinein (`merkeImStand`, aufgerufen aus `werte` in `js/skript/ablauf.js`). Ein Schritt, den die Steuerung gewählt hat, trägt die Frage des Modells mit (`modellFrage`), und die gilt. Sonst melden die Stationen den bisherigen Lernschritt (`Z8@5`) und die Perspektive; `frageAusFrueher` macht daraus die Frage des Modells. Wo der Lernschritt geteilt wurde (mehr, weniger, gleich viele), entscheiden die Begriffe im gesagten Satz; nennt er keinen („Wer hat die meisten?“, „Stimmt das?“), gilt „mehr“. Eine Antwort auf eine Ankerfrage rückt auch die Ankerprobe weiter, egal wo sie gestellt wurde. Wiederholen nach Tagen, Gewänder und die Schätzung des bisherigen Lernstands ([Lernmodell](lernmodell.md#der-lernstand)) gibt es hier noch nicht.
 
 Wie alles Rechnende ist die Steuerung rein: Sie bekommt Modell, Kind, Gedächtnis, `jetzt` und `zufall` hereingereicht und schreibt nichts.
 
@@ -45,7 +53,7 @@ Alter + Ankerprobe + Wissensstand ──► 1 koennen ──► 2 ziele ──�
 
 ### 2. Was als Nächstes dran ist (`ziele`)
 
-- **Ziele** sind offene Fähigkeiten (nicht gekonnt, alle Vorstufen gekonnt). Zuerst kommt, was das Kind schon übt, damit es dranbleibt. Danach Neues nach Alter, das jüngste zuerst, und nur bis ein Jahr über dem Alter (`ZIEL_VORAUS`); gibt es keine, alle offenen.
+- **Ziele** sind offene Fähigkeiten (nicht gekonnt, alle Vorstufen gekonnt). Zuerst kommt, was das Kind schon übt, damit es dranbleibt. Danach Neues nach Alter, das jüngste zuerst, und nur bis ein Jahr über dem Alter (`ZIEL_VORAUS`); gibt es keine, alle offenen. Was gerade wackelt, kommt zuletzt und ruht so, bis Neues dran war.
 - Innerhalb einer Fähigkeit kommen zuerst die Perspektiven, in denen das Kind noch keine richtige Antwort hat, dann die leichteren (Machen und Erkennen vor Vorhersagen und Prüfen, Anwenden zuletzt).
 - **Ankerfragen:** Für jede Leiter, deren Grenze noch nicht feststeht, die Frage zur nächsten Stufe. Die erste Stufe passt zum Alter (die schwerste, die das Alter erwarten lässt). Danach geht es eine Stufe hoch oder runter, nicht in die Mitte ([A49](entscheidungen.md#lernmodell)): Eine Dreijährige, die bis 3 zählt, bekommt als Nächstes „bis 5“, nicht „bis 10“. Ohne Alter fragt sie die Mitte wie `js/ankerprobe.js`. Bei vier Stufen sind es so oder so höchstens drei Fragen.
 
@@ -83,6 +91,8 @@ Alter + Ankerprobe + Wissensstand ──► 1 koennen ──► 2 ziele ──�
 
 ## Was noch fehlt
 
-- Das Spiel wählt noch nicht mit der Steuerung; Tag und Stationen wählen und fragen weiter auf die bisherige Art.
+- Der alte Lernstand (`js/lernstand.js` mit `auswahl.js`, `schaetzung.js`, `einstufung.js`) wird noch mitgeschrieben, entscheidet aber nichts mehr. Er kommt in einem eigenen Schritt weg.
+- Stellschrauben und Formulierung wählen die Stationen noch selbst; `waehleSetup` und `formuliere` ruft das Spiel noch nicht auf.
+- Zu Hause redet die Eule mit Gast etwas mehr als vorher (1,31 statt 1,06 Wörter je Wort des Gastes); die Grenze im Test ist dafür auf 1,35 gerückt. Mehr Sätze für den Gast zu Hause fehlen noch.
 - Bei einer Prüfen-Frage zu mehr oder weniger steht die Behauptung im Satz davor, nicht im „Stimmt das?“. Solche Antworten zählen darum für „mehr“, bis die Stationen die Frage des Modells selbst melden.
 - Für die Gelegenheiten am Weg gibt es noch keine Bilder.

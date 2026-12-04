@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import * as L from '../js/lernstand.js';
 import * as T from '../js/tageszustand.js';
 import { kleineWelt } from './hilfen.mjs';
+import { koennen, offene, kindVon, merkeWissen } from '../js/steuerung.js';
+import { modell } from '../inhalt/modell/index.js';
 
 const inhalt = kleineWelt();
 const zufallAus = (start) => { let x = start; return () => ((x = (x * 16807) % 2147483647) / 2147483647); };
@@ -88,22 +90,21 @@ test('Ganze Zwillinge sind am selben Tag gesperrt', () => {
   assert.deepEqual([...T.ausgeschlossen(inhalt, T.heute(s, MORGEN + L.TAG, zufallAus(2)))], [], 'am nächsten Tag wieder frei');
 });
 
-test('Wartende Lernschritte: zählen je Spieltag hoch, ein Schritt des Kindes setzt zurück, eine Folgefrage nicht (Paket 0d)', () => {
+test('Wartende Fähigkeiten: zählen je Spieltag hoch, eine gewertete Antwort setzt zurück (Paket 0d, nach der Steuerung)', () => {
   const s = neu();
-  const gebaut = new Set(['E1', 'E2', 'N1', 'N2', 'U']);
+  const gebaut = new Set(modell.vorhaben.map((v) => v.gewand));
   let tag = T.neuerTag(s, MORGEN, zufallAus(1));
   T.merkeWarten(inhalt, s, tag, gebaut);
-  assert.equal(s.welt.wartet.A, 1);
-  assert.equal(s.welt.wartet['C@3'], 1);
-  assert.equal(s.welt.wartet.B, undefined, 'B ist noch nicht offen');
+  const offen = offene(modell, koennen(modell, kindVon(s))).map((f) => f.id).filter((f) => s.welt.wartet[f]);
+  assert.ok(offen.length >= 2, 'offene Fähigkeiten warten');
+  const [a, b] = offen;
+  assert.equal(s.welt.wartet[a], 1);
   tag = T.neuerTag(s, MORGEN + L.TAG, zufallAus(2));
-  T.merkeVorhaben(tag, inhalt.vorhaben.E1, [
-    { schritt: 'E1.a', key: 'A', perspektive: 'Ma', r: 1 },
-    { schritt: 'E1.f', key: 'C@3', perspektive: 'Ma', r: 1, folge: true },
-  ]);
+  const q = modell.fragen.find((x) => x.faehigkeit === a).id;
+  s.wissen = merkeWissen(modell, s.wissen ?? {}, q, false, tag.datum);
   T.merkeWarten(inhalt, s, tag, gebaut);
-  assert.equal(s.welt.wartet.A, undefined);
-  assert.equal(s.welt.wartet['C@3'], 2);
+  assert.equal(s.welt.wartet[a], undefined, 'heute gefragt');
+  assert.equal(s.welt.wartet[b], 2);
   // Ohne gebautes Gewand wartet nichts.
   T.merkeWarten(inhalt, s, tag, new Set());
   assert.deepEqual(s.welt.wartet, {});

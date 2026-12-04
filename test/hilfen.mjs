@@ -1,4 +1,6 @@
 // Ein kleiner Inhalt für Tests, damit die Regeln einzeln prüfbar sind.
+import { modell as datenmodell } from '../inhalt/modell/index.js';
+import { alleAbhaengigen } from '../js/steuerung.js';
 import { baueInhalt } from '../inhalt/index.js';
 import { MUSTER as GRUSS_MUSTER, AHNUNG_MAL, VERDACHT_MAL } from '../js/grussmuster.js';
 
@@ -257,5 +259,25 @@ export function attrappeQuer(antworten = []) {
 export function raetselBereit(stand, raetsel = {}) {
   for (const e of Object.values(stand.gruesse.tiere)) e.n.gruss = 2 * GRUSS_MUSTER[e.muster].folge.length;
   stand.gruesse.raetsel = { tag: null, chancen: { tag: null, n: 0 }, selbst: 0, ahnung: AHNUNG_MAL, verdacht: VERDACHT_MAL, ...raetsel };
+  return stand;
+}
+
+// Für die Steuerung (docs/steuerung.md): Das Kind kann sicher alles außer den genannten Familien (etwa 'Z8')
+// und allem, was auf ihnen aufbaut. So sind die genannten Fähigkeiten offen, wenn ihre Vorstufen gekonnt sind.
+export function kannAusser(stand, ausser = []) {
+  const familien = new Set(ausser);
+  const nicht = new Set();
+  for (const f of datenmodell.faehigkeiten) if (familien.has(f.familie)) { nicht.add(f.id); for (const a of alleAbhaengigen(datenmodell, f.id)) nicht.add(a); }
+  const sicher = [{ r: 1, p: 'Er', tag: 'a' }, { r: 1, p: 'Er', tag: 'b' }, { r: 1, p: 'Er', tag: 'b' }];
+  stand.wissen ??= {};
+  for (const f of datenmodell.faehigkeiten) if (!nicht.has(f.id)) stand.wissen[f.id] = sicher;
+  return stand;
+}
+
+// Das Kind kann diese Fähigkeiten sicher: neue IDs ('Z15-5') oder bisherige Lernschritte ('Z15@5', 'M3').
+export function kann(stand, ...ids) {
+  const sicher = [{ r: 1, p: 'Er', tag: 'a' }, { r: 1, p: 'Er', tag: 'b' }, { r: 1, p: 'Er', tag: 'b' }];
+  stand.wissen ??= {};
+  for (const id of ids) for (const f of datenmodell.faehigkeit[id] ? [id] : datenmodell.ausFrueher[id] ?? []) stand.wissen[f] = sicher;
   return stand;
 }
