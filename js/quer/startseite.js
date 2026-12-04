@@ -1,0 +1,130 @@
+// Die Startseite (docs/elternbereich.md#startseite): nur die Kinder dieses Geräts und „Eltern“. Ein Tipp auf ein
+// Kind startet sein Spiel, ein Schulkind kommt in sein Klassenzimmer. Alles andere, auch das Anlegen, liegt hinter
+// „Eltern“. Dazu das Formular zum Anlegen und der Start für Eltern, die selbst spielen.
+import { TIERE, WAHL } from '../besetzung.js';
+import { FIG } from './figuren.js';
+import { gross } from '../sprache.js';
+import { istSchulkind, nameVon, figurVon, KINDER_MAX } from '../kinder.js';
+import { SCHULALTER, SCHUL_HINWEIS, waehleSchule } from '../schule/einstieg.js';
+
+export const ALTER = [3, 4, 5, 6];
+export const MINUTEN = [5, 10, 15, 20];
+export const NAME_LAENGE = 20;
+// Das Geschlecht steuert, wie das Kinderzimmer aussieht (css/quer.css), und beim Schulkind sein Tier in der
+// Eulenwelt (js/kinder.js). Ohne Angabe bleibt das Zimmer wie bisher.
+export const GESCHLECHT = { maedchen: 'Mädchen', junge: 'Junge' };
+// Dasselbe für Eltern, die selbst spielen: gespeichert wie beim Kind, damit Stimme und Zimmer gleich wirken.
+export const GESCHLECHT_ELTERN = { maedchen: 'Frau', junge: 'Mann' };
+
+// Der Name, wie ihn die Eule sagt: ohne Leerraum am Rand, höchstens 20 Zeichen, nur Buchstaben, Bindestrich
+// und Leerzeichen. Leer heißt: kein Start. Rein.
+export function sauberName(text) {
+  return String(text ?? '').replace(/[^\p{L}\- ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, NAME_LAENGE).trim();
+}
+
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const figurSvg = (tier) => `<svg viewBox="-110 -256 220 262" aria-hidden="true">${FIG[tier]()}</svg>`;
+
+// Die zehn Figuren zur Wahl als Bildknöpfe. Die Eule steht nicht dabei: Sie führt.
+export const tierwahl = (gewaehlt) => `<div class="wahl tiere" data-art="tier">${WAHL.map((t) => `<button type="button" data-wert="${t}" aria-pressed="${t === gewaehlt}" aria-label="${gross(TIERE[t].name[0].split(' ')[1])}">${figurSvg(t)}</button>`).join('')}</div>`;
+
+// Knöpfe für eine Wahl. wahl hält, was gerade gewählt ist; ein Tipp ändert es und ruft danach.
+export function wahlKnoepfe(wahl, art, werte, text) {
+  return `<div class="wahl" data-art="${art}">${werte.map((w) => `<button type="button" data-wert="${w}" aria-pressed="${w === wahl[art]}">${text(w)}</button>`).join('')}</div>`;
+}
+export function verdrahteWahl(wurzel, wahl, danach = () => {}) {
+  for (const k of wurzel.querySelectorAll('.wahl button')) {
+    k.onclick = () => {
+      const art = k.parentElement.dataset.art;
+      wahl[art] = art === 'tier' || art === 'geschlecht' ? k.dataset.wert : Number(k.dataset.wert);
+      for (const g of k.parentElement.children) g.setAttribute('aria-pressed', String(g === k));
+      danach(art);
+    };
+  }
+}
+
+// Zwei Erwachsene als Zeichen für den Elternbereich, im Strich der Papierknöpfe.
+const ELTERN_ZEICHEN = `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#5a3a22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="17" cy="14" r="6"/><path d="M6 40c0-8 5-14 11-14s11 6 11 14"/><circle cx="33" cy="17" r="5"/><path d="M27 29c2-2 4-3 6-3 5 0 9 5 9 12"/></svg>`;
+
+// Die Startseite: je Kind eine Karte mit seiner Figur und seinem Namen, dazu die Karte „Eltern“.
+export function zeigeAuswahl(r) {
+  const start = r.$('#start'), kinder = r.daten.profile;
+  start.hidden = false;
+  r.wurzel.classList.remove('schulmodus');
+  const karte = (k, i) => `<button class="kind" data-i="${i}"><span class="bild">${figurSvg(figurVon(k))}</span><b>${esc(nameVon(k))}</b>${istSchulkind(k) ? `<small>Schule, Klasse ${k.schule.klasse}</small>` : ''}</button>`;
+  start.innerHTML = `<div class="tafel auswahl"><h1>Eulentour</h1>
+    ${kinder.length ? '<p>Wer spielt?</p>' : '<p>Noch kein Kind angelegt. Eltern legen es unter „Eltern“ an.</p>'}
+    <div class="kinder">${kinder.map(karte).join('')}<button class="kind eltern" id="elternKarte"><span class="bild">${ELTERN_ZEICHEN}</span><b>Eltern</b></button></div></div>`;
+  for (const k of start.querySelectorAll('.kind[data-i]')) k.onclick = () => r.waehle(kinder[Number(k.dataset.i)]);
+  start.querySelector('#elternKarte').onclick = () => r.zeigeEltern(null);
+}
+
+// Ein Kind anlegen. Ab 7 Jahren wird es ein Schulkind; dann gelten Tier und Spielzeit erst in der Vorschule.
+export function zeigeAnlegen(r) {
+  const start = r.$('#start');
+  start.hidden = false;
+  r.$('#eltern').hidden = true;
+  if (r.daten.profile.length >= KINDER_MAX) return zeigeAuswahl(r);
+  const wahl = { alter: 4, minuten: r.daten.einstellungen.minuten, tier: 'dino', geschlecht: null };
+  const knoepfe = (art, werte, text) => wahlKnoepfe(wahl, art, werte, text);
+  start.innerHTML = `<form class="tafel" autocomplete="off"><h1>Kind anlegen</h1><p>Für Eltern: Wie heißt das Kind? Die Eule spricht es mit Namen an.</p>
+      <div class="zweispaltig"><div><label for="name">Name des Kindes</label><input id="name" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false"></div>
+      <div><span class="frage">Das Kind ist ein</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT), (w) => GESCHLECHT[w])}</div></div>
+      <div class="zweispaltig"><div><span class="frage">Alter</span>${knoepfe('alter', [...ALTER, ...SCHULALTER], (w) => w)}<p class="leise" id="schulHinweis" hidden>${SCHUL_HINWEIS}</p></div>
+      <div><span class="frage">Spielzeit in Minuten</span>${knoepfe('minuten', MINUTEN, (w) => w)}</div></div>
+      <span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}
+      <button class="gross" id="los" disabled>Los geht’s</button>${r.daten.profile.length ? '<button class="klein" type="button" id="zurueck">Zurück</button>' : ''}</form>`;
+  const feld = start.querySelector('#name'), los = start.querySelector('#los');
+  feld.oninput = () => { los.disabled = !sauberName(feld.value); };
+  verdrahteWahl(start, wahl, () => { start.querySelector('#schulHinweis').hidden = wahl.alter < 7; });
+  const zurueck = start.querySelector('#zurueck');
+  if (zurueck) zurueck.onclick = () => zeigeAuswahl(r);
+  start.querySelector('form').onsubmit = (e) => {
+    e.preventDefault();
+    const name = sauberName(feld.value);
+    if (!name) return; // ohne Namen kein Start
+    if (wahl.alter >= 7) return waehleSchule(r, name, wahl.alter, wahl.geschlecht); // ab 7 Jahren: die Schule (js/schule/)
+    r.legeAn(name, wahl.alter, wahl.minuten, wahl.tier, wahl.geschlecht);
+    r.elternSpielen = false;
+    r.beginne();
+  };
+}
+
+// Der Start für Eltern: Name, Geschlecht, Tier und die Stufe der Aufgaben. Die Eule spricht immer wie mit
+// Sechsjährigen (Sprachgruppe „schule“). Ohne Zeitlimit, und die Eltern wählen jeden Weg selbst.
+export function zeigeElternStart(r, neu = !r.daten.eltern) {
+  const start = r.$('#start'), alt = r.daten.eltern?.stand.profil;
+  start.hidden = false;
+  r.$('#eltern').hidden = true;
+  r.wurzel.classList.remove('schulmodus');
+  if (!neu) {
+    start.innerHTML = `<div class="tafel"><h1>Eltern spielen</h1><p>Ohne Zeitlimit. Du wählst jeden Weg selbst. Der Lernstand der Kinder bleibt unberührt.</p>
+        <button class="gross" id="los">Weiter als ${esc(alt.name)}</button><button class="klein" id="anderes">Neu beginnen</button><button class="klein" id="zurueck">Zurück</button></div>`;
+    start.querySelector('#los').onclick = () => r.spieleAlsEltern();
+    start.querySelector('#anderes').onclick = () => zeigeElternStart(r, true);
+    start.querySelector('#zurueck').onclick = () => r.zeigeStart();
+    return;
+  }
+  const wahl = { alter: alt?.alter ?? 6, tier: alt?.figur ?? 'dino', geschlecht: alt?.geschlecht ?? null };
+  const knoepfe = (art, werte, text) => wahlKnoepfe(wahl, art, werte, text);
+  start.innerHTML = `<form class="tafel" autocomplete="off"><h1>Eltern spielen</h1><p>Ohne Zeitlimit. Du wählst jeden Weg selbst. Die Eule spricht wie mit Sechsjährigen. Der Lernstand der Kinder bleibt unberührt.</p>
+      <div class="zweispaltig"><div><label for="name">Dein Name im Spiel</label><input id="name" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false"></div>
+      <div><span class="frage">Du bist</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT_ELTERN), (w) => GESCHLECHT_ELTERN[w])}</div></div>
+      <span class="frage">Aufgaben wie für</span>${knoepfe('alter', ALTER, (w) => `${w} J.`)}
+      <span class="frage">Welches Tier bist du?</span>${tierwahl(wahl.tier)}
+      <button class="gross" id="los" disabled>Los geht’s</button><button class="klein" type="button" id="zurueck">Zurück</button></form>`;
+  const feld = start.querySelector('#name'), los = start.querySelector('#los');
+  feld.value = alt?.name ?? '';
+  los.disabled = !sauberName(feld.value);
+  feld.oninput = () => { los.disabled = !sauberName(feld.value); };
+  verdrahteWahl(start, wahl);
+  start.querySelector('#zurueck').onclick = () => r.zeigeStart();
+  start.querySelector('form').onsubmit = (e) => {
+    e.preventDefault();
+    const name = sauberName(feld.value);
+    if (!name) return;
+    r.legeElternAn(name, wahl.alter, wahl.tier, wahl.geschlecht);
+    r.spieleAlsEltern();
+  };
+}

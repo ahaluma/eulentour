@@ -1,6 +1,6 @@
 # Elternbereich
 
-Was Eltern sehen und einstellen können. Abgeleitet aus `js/quer/rahmen.js`, `js/uebersicht.js`, `js/bericht.js`, `js/verlauf.js` und `js/profil.js`.
+Was Eltern sehen und einstellen können. Abgeleitet aus `js/quer/rahmen.js`, `js/quer/startseite.js`, `js/quer/elternblick.js`, `js/kinder.js`, `js/uebersicht.js`, `js/bericht.js`, `js/verlauf.js` und `js/profil.js`.
 
 ## Grundsätze
 
@@ -9,9 +9,25 @@ Was Eltern sehen und einstellen können. Abgeleitet aus `js/quer/rahmen.js`, `js
 - **Alles bleibt auf dem Gerät.** Es gibt kein Konto auf einem Server. Eltern können eine Sicherung als Datei herunterladen.
 - **Schätzung, kein Test.** Der Bericht sagt das ausdrücklich.
 
+## Startseite
+
+Die Startseite zeigt nur die Kinder des Geräts und „Eltern“: je Kind eine Karte mit seiner Figur und seinem Namen (beim Schulkind darunter „Schule, Klasse 3“), daneben eine Karte „Eltern“ mit zwei Erwachsenen. Ohne Kind steht dort nur „Eltern“.
+
+- **Ein Kind der Eulenwelt antippen:** Sein Tag beginnt sofort.
+- **Ein Schulkind antippen:** Es kommt ins Klassenzimmer mit „Los geht’s“, „Notenheft“, dem Link „Zur Eule (Vorschule)“ und „Zur Startseite“ ([Schule](schule.md)).
+- **Eltern:** öffnet den Eltern-Blick mit allen Kindern. Dort wird auch angelegt.
+
+Nach „Bis morgen“ führt „Zur Startseite“ zurück, damit das nächste Kind spielen kann.
+
+## Kinder
+
+Auf einem Gerät können bis zu sechs Kinder spielen (`KINDER_MAX` in `js/kinder.js`). Jedes hat seinen eigenen Lernstand und seine eigene Spielzeit. Ein Kind ab 7 Jahren ist ein Schulkind: Es hat sein Notenheft der Schule und, sobald es zum ersten Mal bei der Eule spielt, einen eigenen Lernstand in der Eulenwelt (die Vorschule). Beides wird getrennt gemessen: Was es bei der Eule spielt, zählt nicht für die Noten, und die Noten nicht für den Lernbericht.
+
+Ein Schulkind wählt kein Tier. In der Vorschule bekommt es eins, das zum Geschlecht passt: ein Mädchen die Katze, ein Junge den Fuchs, ohne Angabe das Smiley wie im Klassenzimmer (`TIER_FUER_SCHULKIND`). Die Aufgaben beginnen dort auf der Stufe von Sechsjährigen, und die Eule spricht wie mit Schulkindern.
+
 ## Anlegen
 
-Beim ersten Start füllen Eltern ein Formular aus:
+Im Eltern-Blick „Kind hinzufügen“ öffnet ein Formular:
 
 | Feld | Werte | Wirkung |
 | --- | --- | --- |
@@ -21,35 +37,53 @@ Beim ersten Start füllen Eltern ein Formular aus:
 | Spielzeit | 5, 10, 15, 20 Minuten | danach wird die Eule müde |
 | Tier | eines von zehn | die Figur des Kindes |
 
-Es gibt ein Kind je Gerät. „Neues Kind anlegen“ ersetzt das bisherige samt Lernstand.
+Ein neues Kind kommt zu den anderen dazu; die bisherigen bleiben.
 
-Beim Alter gibt es neben 3 bis 6 auch 7, 8 und 9 Jahre. Ab 7 geht es in die Schule (Mathe der dritten Klasse, ohne Eule); Tier und Spielzeit gelten dort nicht. Das geht beim Anlegen und unter „Profil bearbeiten“; dort wird der Lernstand der Eulenwelt ersetzt, und während ein Tag läuft, gibt es nur 3 bis 6. Der Eltern-Blick zeigt dann das Notenheft statt des Lernberichts ([Schule](schule.md)).
+Beim Alter gibt es neben 3 bis 6 auch 7, 8 und 9 Jahre. Ab 7 wird es ein Schulkind und kommt gleich ins Klassenzimmer (Mathe der dritten Klasse, ohne Eule); das Tier gilt dann nicht, die Spielzeit nur für die Vorschule ([Schule](schule.md)).
 
 ## Der Eltern-Blick
+
+Hinter der Karte „Eltern“ auf der Startseite und dem Papierknopf unten rechts. Auf der Startseite zeigt er alle Kinder; während ein Kind spielt, gleich dessen Seite, mit „Alle Kinder“ zurück zur Übersicht.
+
+### Alle Kinder
+
+1. **Kinder**: je Kind eine Zeile mit Figur, Name, Alter und Eulenwelt oder Schule (dazu „Vorschule“, wenn das Schulkind schon bei der Eule war). Ein Tipp öffnet die Seite des Kindes.
+2. **Kind hinzufügen** (nur ohne laufendes Spiel, höchstens sechs Kinder).
+3. **Selbst spielen** (nur ohne laufendes Spiel): Elternmodus, siehe unten.
+4. **Daten sichern**: dauerhaft speichern und Sicherung als Datei mit allen Kindern, siehe unten.
+5. **Konto löschen** (nur ohne laufendes Spiel).
+
+### Die Seite eines Kindes
+
+Für ein Kind der Eulenwelt:
 
 1. **Profil**: Name, Alter, Tier, Geschlecht, Spielzeit, mit „Profil bearbeiten“.
 2. **Lernbericht, kurz**: vier Kacheln (siehe unten) und ein Knopf zum ganzen Bericht.
 3. **Was das Kind gerade lernt**: je Bereich (Zahlen und Mengen, Muster, Raum und Formen, Größen und Messen) „Übt gerade“, „Kommt als Nächstes“ (höchstens drei) und aufklappbar „Kann schon“, jeweils als Satz nach „Ihr Kind …“. Im Bereich Zahlen steht dazu die Stufe aus der Schätzung als Satz (etwa „Zählt und vergleicht Mengen bis zehn.“). Der Stoff der ersten Klasse steht als eigener Abschnitt; er kommt von selbst, sobald die Grundlagen sicher sind. Darunter, wenn vorhanden: wie oft das Kind eine Antwort selbst verbessert hat, und welche Wörter es noch nicht sicher versteht („mehr“, „hinter“ …).
-4. **Selbst spielen** (nur wenn gerade kein Tag läuft): Elternmodus, siehe unten.
-5. **Daten sichern**: dauerhaft speichern und Sicherung als Datei, siehe unten.
-6. **Neu beginnen**: ein neues Kind mit leerem Lernstand (nur wenn gerade kein Tag läuft).
-7. **Löschen**: Lernstand zurücksetzen oder Konto löschen (nur wenn gerade kein Tag läuft).
+4. **Löschen** (nicht, während dieses Kind spielt): Lernstand zurücksetzen oder das Kind entfernen.
+
+Für ein Schulkind: Profil mit Alter, Modus, Geschlecht und Stunden, das Notenheft, darunter getrennt „Vorschule in der Eulenwelt“ mit Lernbericht und Lernstand wie oben (oder „Noch nicht gespielt“), und Löschen.
 
 ### Profil bearbeiten
 
-Dieselben Felder wie beim Anlegen. Gespeichert wird erst mit „Speichern“.
+Dieselben Felder wie beim Anlegen, beim Schulkind ohne Tier. Gespeichert wird erst mit „Speichern“.
 
 - **Alter ändern:** Die Eule spricht dann passend zum neuen Alter. Was das Kind selbst gezeigt hat, bleibt. Nur in Bereichen, in denen es noch kaum geantwortet hat (weniger als drei Antworten), rücken Schätzung und Annahmen um den Altersunterschied mit.
 - **Tier ändern:** gilt ab dem nächsten Besuch einer Station. War das neue Tier heute Gast, kommt heute keiner mehr mit.
+- **Alter ab 7 für ein Kind der Eulenwelt:** Es wird ein Schulkind mit leerem Notenheft. Sein Lernstand und sein Tier bleiben als Vorschule.
+- **Alter unter 7 für ein Schulkind:** Es wird ein Kind der Eulenwelt. Das Notenheft wird gelöscht, die Vorschule wird sein Lernstand.
+- **Geschlecht eines Schulkinds ändern:** Das Tier in der Vorschule wechselt mit.
+- Während ein Kind spielt, gibt es für es nur die Alter seiner Art (3 bis 6 oder 7 bis 9).
 
 ## Daten sichern und löschen
 
 Abgeleitet aus `js/quer/elterndaten.js` und `js/speicher.js`. Alles liegt im `localStorage` des Browsers unter `eulentour-v3`.
 
 - **Dauerhaft speichern:** Der Abschnitt sagt, ob der Browser die Daten dauerhaft behält (`navigator.storage.persisted()`). Wenn nicht, bittet „Dauerhaft speichern“ darum (`persist()`). Der Browser entscheidet selbst: Chrome stimmt meist zu, wenn das Spiel auf dem Home-Bildschirm liegt oder oft gespielt wird; Firefox fragt nach. Dauerhaft heißt nur, dass der Browser nicht von sich aus löscht, etwa wenn der Speicher knapp wird oder Safari das Spiel wochenlang nicht gesehen hat. Wer die Browserdaten löscht, löscht auch die Eulentour.
-- **Sicherung herunterladen:** eine Datei `eulentour-<Name>-<Datum>.json` mit allem: Kind, Spielstand der Eltern, Einstellungen. Geht auch, während ein Tag läuft.
+- **Sicherung herunterladen:** eine Datei `eulentour-<Namen>-<Datum>.json` mit allem: alle Kinder, Spielstand der Eltern, Einstellungen. Geht auch, während ein Tag läuft.
 - **Sicherung laden:** nur ohne laufenden Tag, auch wenn noch kein Kind angelegt ist. Eine Datei, die nicht von der Eulentour stammt oder kein Kind enthält, wird abgelehnt. Vor dem Laden fragt der Eltern-Blick nach, denn die Sicherung ersetzt alles auf dem Gerät.
-- **Lernstand zurücksetzen:** Das Kind beginnt mit leerem Lernstand wie beim Anlegen, eingestuft nach seinem Alter. Name, Alter, Tier, Geschlecht und Spielzeit bleiben, der Spielstand der Eltern auch.
+- **Lernstand zurücksetzen:** Das Kind beginnt mit leerem Lernstand wie beim Anlegen, eingestuft nach seinem Alter. Name, Alter, Tier, Geschlecht und Spielzeit bleiben, die anderen Kinder und der Spielstand der Eltern auch. Beim Schulkind beginnen Notenheft und Vorschule neu.
+- **Kind entfernen:** löscht ein Kind mit allem, was es gespielt hat. Die anderen bleiben.
 - **Konto löschen:** löscht alles, was die Eulentour im Browser abgelegt hat (`eulentour-v3`, den Stand des alten Spiels und dessen Kopie `eulentour-alt`). Danach kommt der Start wie beim ersten Mal.
 
 Jede Löschung und das Laden fragen einmal in der Seitenleiste nach, mit „Abbrechen“ und einem roten Knopf.
@@ -87,4 +121,3 @@ Eltern können das Spiel ausprobieren, ohne den Lernstand des Kindes zu berühre
 ## Offene Punkte
 
 - Jedes Vorhaben hat in `inhalt/welt.js` einen Satz für Eltern („Beim Picknick verteilt Ihr Kind selbst …“) und einen Vorschlag für den Alltag („Lassen Sie Ihr Kind beim Essen austeilen …“). Der Eltern-Blick zeigt sie noch nicht an.
-- Mehrere Kinder je Gerät gibt es nicht.
