@@ -7,6 +7,8 @@ import { svg, ortVon, warte, dauer } from './werkzeug.js';
 import { KOPF_H, stempel } from './figuren.js';
 import { punkte3 } from './dinge.js';
 
+export const BLASE_B = 112;
+
 export const Sprechen = {
   zeigeBlase(wer, text) {
     this.blase.querySelector('.wer svg').innerHTML = `<g transform="scale(1.1)">${stempel(wer)}</g>`;
@@ -40,7 +42,7 @@ export const Sprechen = {
   },
 
   // Eine andere Figur spricht, auch die des Spielers. bild: Der Satz beantwortet eine Rechenfrage. Dann zeigt
-  // eine Bildblase neben dem Kopf die Antwort (links ihr Stempel, rechts das Bild) und bleibt, bis jemand anderes
+  // eine Bildblase neben dem Kopf die Antwort (nur das Bild, ohne die Figur) und bleibt, bis jemand anderes
   // spricht oder stille() ruft. Ohne bild gibt es keine Blase.
   async gastSagt(wer, satz, bild = '') {
     if (!bild) {
@@ -55,24 +57,26 @@ export const Sprechen = {
     await warte(500);
   },
 
+  // Die Bildblase zeigt nur die Antwort (oder in der Denkblase die Punkte), ohne Bild der Figur: Wer spricht,
+  // sieht man an der Spitze, die auf den Kopf zeigt. BLASE_B: ihre Breite in eigenen Einheiten.
   // Die Bildblase steht neben dem Kopf, so hoch, dass sie dem Nachbarn nicht das Gesicht verdeckt. Ganz
   // rechts steht sie links von der Figur. spitze: wohin sie zeigt, in ihren eigenen Einheiten.
   blasenOrt(wer) {
     const { x, y, s } = ortVon(this.figur(wer)), bs = this.L.bs;
-    const links = x + 60 * s + 200 * bs > this.L.breite - 10;
-    const o = { x: links ? x - 60 * s - 200 * bs : x + 60 * s, y: y - 200 * s - 48 * bs, links, bs };
+    const links = x + 60 * s + BLASE_B * bs > this.L.breite - 10;
+    const o = { x: links ? x - 60 * s - BLASE_B * bs : x + 60 * s, y: y - 200 * s - 48 * bs, links, bs };
     o.spitze = { x: (x + (links ? -24 : 24) * s - o.x) / bs, y: (y - KOPF_H[wer] * s + 6 - o.y) / bs };
     return o;
   },
 
   bildBlase(wer, inhalt, denken) {
     const o = this.blasenOrt(wer), { x: tx, y: ty } = o.spitze;
-    const [a, b] = o.links ? [186, 150] : [14, 50];
+    const [a, b] = o.links ? [BLASE_B - 14, BLASE_B - 50] : [14, 50];
     const spitze = `<path d="M${a} 30 L${tx} ${ty} L${b} 46Z" fill="#fff"/>`;
-    const fuss = o.links ? 190 : 10, auf = (t) => `cx="${fuss + (tx - fuss) * t}" cy="${50 + (ty - 50) * t}"`;
+    const fuss = o.links ? BLASE_B - 10 : 10, auf = (t) => `cx="${fuss + (tx - fuss) * t}" cy="${50 + (ty - 50) * t}"`;
     const wolke = `<circle ${auf(0.2)} r="10" fill="#fff"/><circle ${auf(0.62)} r="7" fill="#fff"/>`;
     const g = svg('g', { class: 'bildblase', transform: `translate(${o.x} ${o.y}) scale(${o.bs})` },
-      `${denken ? wolke : spitze}<rect x="0" y="-48" width="200" height="96" rx="${denken ? 46 : 30}" fill="#fff"/><g transform="translate(40 0)">${stempel(wer)}</g><g transform="translate(130 0)">${inhalt}</g>`);
+      `${denken ? wolke : spitze}<rect x="0" y="-48" width="${BLASE_B}" height="96" rx="${denken ? 46 : 30}" fill="#fff"/><g transform="translate(${BLASE_B / 2} 0)">${inhalt}</g>`);
     this.e.blasen.append(g);
     return g;
   },

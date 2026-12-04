@@ -126,7 +126,7 @@ Zehn Figuren, gezeichnet wie in der Eulenwiese quer (`FIG`): die Eule und neun T
 ### Sprechen
 
 - Die Eule spricht in der Blase oben links: Text und Sprachausgabe zugleich.
-- Gäste sprechen in einer Bildblase über ihrem Kopf: links ihr Stempel, rechts ein Bild (Zahl, Daumen, Keks), dazu die Sprachausgabe in ihrer Stimmlage. Denkt ein Gast nach, zeigt eine Denkblase drei hüpfende Punkte.
+- Gäste sprechen in einer Bildblase über ihrem Kopf: nur die Antwort als Bild (Zahl, Daumen, Keks), ohne Stempel der Figur, dazu die Sprachausgabe in ihrer Stimmlage. Denkt ein Gast nach, zeigt eine Denkblase drei hüpfende Punkte.
 
 ### Knöpfe für richtig, falsch und weiter
 
