@@ -52,3 +52,23 @@ test('Das Kind gewinnt etwa sechs von zehn Spielen, ob es schnell oder langsam i
     assert.ok(anteil >= 0.5 && anteil <= 0.72, `${alter} Jahre, ${kindMs} ms: ${anteil}`);
   }
 });
+
+// Ein Tipp auf das gleiche Bild zählt, egal auf welcher Karte. Dafür darf keine Tippfläche ein Nachbarbild
+// zudecken: Der Mittelpunkt jedes Bildes und sein ganzes Bild gehören nur zu seiner eigenen Fläche.
+test('Jedes Bild auf beiden Karten lässt sich treffen, ohne dass der Nachbar zählt', async () => {
+  const { ort } = await import('../js/quer/kulissen/zuhause.js');
+  const { tippRadius } = await import('../js/quer/eingabe.js');
+  const b = { L: { form: 'zimmer' } };
+  for (const n of [4, 6]) for (const px of [0.3, 1, 3]) {
+    const flaechen = [];
+    for (const c of [0, 1]) for (let j = 0; j < n; j += 1) {
+      const z = ort(`bild:${c}:${n}:${j}`, b);
+      flaechen.push({ x: z.x, y: z.y, bild: z.rx, r: tippRadius(z.rx, px, z.rmax) });
+    }
+    for (const f of flaechen) assert.ok(f.r >= f.bild, `n=${n}: Fläche kleiner als das Bild`);
+    for (let i = 0; i < flaechen.length; i += 1) for (let j = i + 1; j < flaechen.length; j += 1) {
+      const a = flaechen[i], o = flaechen[j];
+      assert.ok(Math.hypot(a.x - o.x, a.y - o.y) >= a.r + o.r - 1e-9, `n=${n}, px=${px}: Flächen ${i} und ${j} überdecken sich`);
+    }
+  }
+});
