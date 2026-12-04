@@ -123,7 +123,7 @@ test('B1 läuft mit jeder Frage und jedem Spiel durch; am Ende ist aufgeräumt, 
     pruefeGespraech(b, txt, hier);
     assert.ok(txt.includes('Der Boden liegt voll. So können wir hier nicht spielen.') && txt.includes('Die Kisten kommen ins Regal.') && txt.includes('Jetzt ist Platz. Wir spielen.'), hier);
     // Am Ende liegt nichts mehr auf dem Teppich: nur die drei Kisten stehen noch da.
-    assert.deepEqual(b.dinge.map((d) => d.art), ['spielekiste', 'spielekiste', 'spielekiste'], hier);
+    assert.deepEqual(b.dinge.map((d) => d.art), ['spieltafel', 'spieltafel', 'spieltafel', 'spielekiste', 'spielekiste', 'spielekiste'], hier);
     assert.equal(t.kisten[SPIELE.indexOf(spiel)].ort, `fach:${SPIELE.indexOf(spiel)}`, hier);
     for (const d of t.kisten) assert.ok(/^fach:|^platz:unter$/.test(d.ort), `${hier}: ${d.ort}`);
     assert.ok(['kind', 'eule', 'gleich'].includes(t.ausgang), hier);
@@ -173,8 +173,10 @@ test('Kugelautomat: Wer zuerst seine Dose voll hat, ist als Erstes fertig; die E
   const enden = new Set();
   for (let saat = 1; saat <= 30; saat += 1) {
     const ziel = saat % 2 ? 5 : 10, x = await besuch('B1', { saat, antwort: (m, a) => (m === 'tippe' ? a[0][0] : m === 'karten' ? a[0][0] : null), lage: { spiel: 'kugeln', kistenWie: 'ohne', regalWie: 'ohne', fehlen: 0, ziel } });
-    const dreh = x.b.rufe('tippe').filter((a) => a[0][0] === 'knopf').length, raus = x.b.rufe('schiebe').filter((a) => a[1] === 'auswurf').length;
+    // Abwechselnd dreht jeder am Knopf: Der Spieler fängt an, die Eule dreht jedes zweite Mal selbst.
+    const dreh = x.b.rufe('wandle').filter((a) => a[1] === 'automat').length, raus = x.b.rufe('schiebe').filter((a) => a[1] === 'auswurf').length;
     assert.equal(dreh, raus, 'je Dreh fällt eine Kugel heraus');
+    assert.equal(x.b.rufe('tippe').filter((a) => a[0][0] === 'knopf').length, Math.ceil(dreh / 2), 'der Spieler dreht jedes zweite Mal');
     const blau = x.txt.filter((s) => /^(Blau\. Die ist für dich|Eine blaue\. Die bekommst du)\.$/.test(s)).length, rot = x.txt.filter((s) => /^(Rot\. Die ist für mich|Eine rote\. Die bekomme ich)\.$/.test(s)).length;
     assert.equal(Math.max(blau, rot), ziel, `Saat ${saat}`);
     assert.equal(x.t.ausgang, blau === ziel ? 'kind' : 'eule');
@@ -226,6 +228,40 @@ test('Perlen verstecken: zwei Runden; wer es trifft, bekommt einen Stern; die Eu
   }
 });
 
+test('Nach jedem Spiel malt die Eule einen Stern an die Tafel des Spiels; bei gleich vielen bekommen beide einen', async () => {
+  const gesehen = new Set();
+  for (const spiel of SPIELE) for (let saat = 1; saat <= 8; saat += 1) {
+    const x = await besuch('B2', { saat, antwort: zufaellig(saat), lage: { spiel } }), i = SPIELE.indexOf(spiel), hier = `${spiel} ${saat}`;
+    const tafeln = x.stand.welt.baumhaus.tafeln, a = x.t.ausgang;
+    gesehen.add(a);
+    assert.deepEqual(tafeln[spiel], { eule: a === 'kind' ? 0 : 1, ich: a === 'eule' ? 0 : 1 }, hier);
+    for (const anderes of SPIELE.filter((s) => s !== spiel)) assert.deepEqual(tafeln[anderes], { eule: 0, ich: 0 }, hier);
+    // Die Ansicht kommt nah an die Tafel und wieder zurück; die Tafel zeigt danach die neuen Sterne.
+    assert.deepEqual(x.b.rufe('ansicht').map((r) => r[0]), [`tafel:${i}`, 'weit'], hier);
+    const neu = x.b.rufe('wandle').filter((r) => r[1] === 'spieltafel');
+    assert.equal(neu.length, 1, hier);
+    assert.deepEqual(neu[0][2].i, { spiel: i, ...tafeln[spiel] }, hier);
+    const satz = a === 'gleich' ? /beide|jeden von uns/ : a === 'kind' ? /Dein Stern|male dir/ : /Mein Stern|male mir/;
+    assert.ok(x.txt.some((t) => satz.test(t)), hier);
+  }
+  assert.ok(gesehen.has('kind') && gesehen.has('eule'), [...gesehen].join());
+});
+
+test('Die Tafeln hängen nebeneinander an der Wand, über den Köpfen; jede zeigt das Zeichen ihres Spiels', () => {
+  const k = baumhausstelle(), b = { L: k.LAYOUT };
+  for (let i = 0; i < 3; i += 1) {
+    const p = ort(`tafel:${i}`, b);
+    assert.ok(p.x - p.rx > ort('fach:2', b).x + 0.6 * Q && p.x + p.rx < ort('fenster', b).x, `tafel:${i}`);
+    if (i) assert.ok(ort(`tafel:${i - 1}`, b).x + p.rx < p.x - p.rx, 'die Tafeln überlappen nicht');
+    for (const o of [`tafel:${i}:0`, `tafel:${i}:1`, `vorTafel:${i}`]) assert.ok(ort(o, b), o);
+    const a = k.ausschnitte(800, 360)[`tafel:${i}`];
+    assert.ok(a && a[0] <= p.x - p.rx && a[0] + a[2] >= p.x + p.rx && a[1] <= p.y - p.ry && a[1] + a[3] >= p.y + p.ry, `Ansicht tafel:${i}`);
+  }
+  const bilder = [0, 1, 2].map((spiel) => dingBild('spieltafel', { spiel, eule: 2, ich: 3 }));
+  assert.equal(new Set(bilder).size, 3, 'jede Tafel hat ihr eigenes Zeichen');
+  assert.ok(dingBild('automat', 1) !== dingBild('automat', 0), 'der Knopf dreht sich');
+});
+
 // ---------- B2 Spielen und danach
 
 test('B2 läuft mit jedem Spiel durch; der Spieler sucht das Spiel aus; danach wird geredet und weggeräumt', async () => {
@@ -239,7 +275,7 @@ test('B2 läuft mit jedem Spiel durch; der Spieler sucht das Spiel aus; danach w
     pruefeGespraech(b, txt, hier);
     assert.ok(txt.includes('Mia, welches Spiel spielen wir?'), hier);
     assert.ok(SPIELE.includes(t.spiel) && (!spiel || t.spiel === spiel), hier);
-    assert.deepEqual(b.dinge.map((d) => d.ort), ['fach:0', 'fach:1', 'fach:2'], hier);
+    assert.deepEqual(b.dinge.map((d) => d.ort), ['tafel:0', 'tafel:1', 'tafel:2', 'fach:0', 'fach:1', 'fach:2'], hier);
     assert.ok(txt.includes('Wir räumen das Spiel in die Kiste.') && txt.includes('Alles ist wieder an seinem Platz.'), hier);
     assert.equal(b.wo[S], 'luke:unten', hier);
     assert.ok(t.gefragt <= FRAGEN_MAX, `${hier}: ${t.gefragt}`);

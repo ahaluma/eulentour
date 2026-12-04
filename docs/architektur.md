@@ -152,6 +152,7 @@ Laden verzeiht: Was `ladeNeubau` nicht versteht, gilt als „kein Stand“, und 
          muede, beendet, verlauf, ohneAntwort, neubau },
   welt: { besuche, kindWahlen, zuletzt, laeufe, wartet, bruecke,
           bach, teich, spielplatz, zuhause, picknick, kreuzung, baumhaus, froschname, geschichte },
+          // baumhaus: { fassungen, tafeln: { kugeln: { eule, ich }, memory: { … }, perlen: { … } } }
   gruesse: { tiere: { … Muster und Zähler je Tier … }, raetsel: { tag, heute, chancen, selbst, ahnung, verdacht } },
   saetze: { '<Schlüssel>': { n, zuletzt } },
   wissen: { 'Z6-5': [{ r: 1, p: 'Er', tag: '2026-12-04' }, …] },   // Steuerung: die letzten 8 Antworten je Fähigkeit

@@ -122,6 +122,8 @@ Code: `js/stationen/baumhaus/`, Regeln in `js/baumhaus.js`. Beschreibung der Spi
 
 - **B1:** hinaufklettern, Kugeln, Karten und Perlen in ihre Kisten (M1), die Kisten ins Regal und unter das Bett (R1, R2), eine Kugel fehlt (Z15), ein Spiel, Abschied.
 - **B2:** hinaufklettern, das Spiel aussuchen, spielen, danach reden: wer hat mehr Paare, wie viele mehr (Z8, Z19), wie viele Perlen hat die Eule geklaut (Z17·Vo), die Kugeln zurück in den Automaten (Z5; Folgefrage: wie viele fehlen), wegräumen, die Leiter hinunter.
+- **Die Eule spielt mit**, wie beim „Gleichen Bild finden“ zu Hause: Am Kugelautomaten dreht jeder abwechselnd am Knopf, der Spieler fängt an; beim Memory deckt sie abwechselnd selbst zwei Karten auf; bei den Perlen versteckt sie und rät.
+- **Tafeln:** An der Wand zwischen Regal und Fenster hängen drei Kreidetafeln, eine je Spiel in der Reihenfolge der Kisten, mit dem Zeichen des Spiels auf einem Holzschild. Links sammelt die Eule Sterne, rechts der Spieler. Am Ende jedes Spiels fliegt die Eule zur Tafel des Spiels, die Ansicht kommt nah heran, und wer gewonnen hat, bekommt einen Stern; bei gleich vielen beide. Volle Zehner kommen in einen Sternbeutel wie im Kinderzimmer. Gewertet wird nichts.
 
 ## Eine Station ausprobieren
 

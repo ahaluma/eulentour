@@ -1,11 +1,13 @@
 // Die drei Spiele im Baumhaus auf der neuen Bühne (docs/stationen.md): Kugelautomat,
-// Memory und Perlen verstecken. Die Regeln stehen in js/baumhaus.js und bleiben, wie sie sind. Jedes Spiel
-// liefert 'kind', 'eule' oder 'gleich' und merkt in der Lage, was danach auf dem Teppich liegt (t.rest).
+// Memory und Perlen verstecken. Die Regeln stehen in js/baumhaus.js und bleiben, wie sie sind. Die Eule spielt
+// in jedem Spiel selbst mit, wie beim „Gleichen Bild“ zu Hause, und am Ende kommt ein Stern an die Tafel des
+// Spiels. Jedes Spiel liefert 'kind', 'eule' oder 'gleich' und merkt in der Lage, was danach auf dem Teppich
+// liegt (t.rest).
 // Die Fragen mitten im Spiel zählen nicht für den Lernstand, außer q.zaehlt nennt einen Schritt.
 import { KUGELN, restKarten, kugelZiel, merkeKugeln, memoryPaare, merkeMemory, eulenzug, ketteLaenge, merkePerlen, klauHoechstens, euleRaet } from '../../baumhaus.js';
 import { FARBEN } from '../../quer/baumhausdinge.js';
 import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
-import { S, Z, z, aus, sagt, alleSchauen, schautAuf, mische } from './szene.js';
+import { S, Z, z, aus, sagt, alleSchauen, schautAuf, mische, sternAnDieTafel } from './szene.js';
 
 // So lange wartet die Eule im Spiel auf einen Zug. Kommt keiner, zieht sie für den Spieler.
 export const ZUG_MS = 15000;
@@ -25,8 +27,9 @@ async function frageZahl(k, satz, n, max, zaehlt = null) {
 
 // ---------- Der Kugelautomat
 
-// Blau gehört dem Spieler, Rot der Eule, Gelb keinem. Der Spieler tippt auf den Knopf, eine Kugel fällt
-// heraus und rollt in die passende Dose. Für jede Kugel kommt eine neue in den Automaten.
+// Blau gehört dem Spieler, Rot der Eule, Gelb keinem. Abwechselnd dreht jeder am Knopf, der Spieler fängt an.
+// Eine Kugel fällt heraus und rollt in die passende Dose, egal wer gedreht hat. Für jede Kugel kommt eine neue in
+// den Automaten.
 export async function kugeln(k) {
   const { b, zufall } = k, t = k.lage.t, ziel = t.ziel ?? kugelZiel(t.haus, t.alter);
   const farben = mische(FARBEN.flatMap((f) => Array(KUGELN[f]).fill(f)), zufall), dose = { kind: [], eule: [] };
@@ -37,12 +40,21 @@ export async function kugeln(k) {
   await alleSchauen(k, 'automat');
   await sagt(k, 'eule', 'ku.an1');
   await sagt(k, 'eule', 'ku.an2', { zahl: z(ziel) });
-  let gefragt = 0, wer = null;
+  let gefragt = 0, wer = null, dreh = 0;
   for (let runde = 0; runde < 400 && !wer; runde += 1) {
-    if (runde === 0) { await b.schaue('eule', S); await sagt(k, 'eule', 'ku.dreh'); }
-    const tipp = await b.tippe(['knopf'], { ms: ZUG_MS });
-    await b.raeumeAntworten();
-    if (tipp != null) k.tag.ohneAntwort = 0;
+    if (runde % 2 === 0) {
+      // Der Spieler ist dran. Tippt er nicht, dreht die Eule für ihn.
+      if (runde === 0) { await b.schaue('eule', S); await sagt(k, 'eule', 'ku.dreh'); } else if (runde < 6) { await b.schaue('eule', S); await sagt(k, 'eule', 'ku.duDran'); }
+      const tipp = await b.tippe(['knopf'], { ms: ZUG_MS });
+      await b.raeumeAntworten();
+      if (tipp != null) k.tag.ohneAntwort = 0;
+    } else {
+      // Die Eule ist dran: Sie schaut auf den Knopf und dreht selbst.
+      await b.schaue('eule', 'knopf');
+      if (runde < 4 || zufall() < 0.25) await sagt(k, 'eule', 'ku.ichDran');
+      await b.pause(400);
+    }
+    await b.wandle(automat, 'automat', { i: (dreh += 1) });
     const i = Math.floor(zufall() * drin.length), farbe = farben[i], kugel = drin[i], hat = WEM[farbe];
     await b.schiebe(kugel, 'auswurf', { ms: 450 });
     await sagt(k, 'eule', `ku.${farbe}`);
@@ -64,6 +76,7 @@ export async function kugeln(k) {
   await sagt(k, 'eule', `ku.${wer}`);
   if (Math.abs(dose.kind.length - dose.eule.length) === 1) await sagt(k, S, 'ku.knapp');
   merkeKugeln(t.haus, wer);
+  await sternAnDieTafel(k, wer);
   return wer;
 }
 
@@ -86,6 +99,7 @@ export async function memory(k) {
     const wer = zug % 2 === 0 ? 'kind' : 'eule', zu = karten.map((_, i) => i).filter((i) => !gefunden.has(i));
     let a, c;
     if (wer === 'kind') {
+      if (zug > 0 && zug < 6) await sagt(k, 'eule', 'me.duDran');
       // Tippt der Spieler nicht, deckt die Eule für ihn eine Karte auf.
       const waehle = async (frei) => { const w = await b.tippe(frei.map((i) => dinge[i]), { ms: ZUG_MS }); await b.raeumeAntworten(); if (w != null && dinge.includes(w)) { k.tag.ohneAntwort = 0; return dinge.indexOf(w); } return aus(frei, zufall); };
       a = await waehle(zu);
@@ -93,7 +107,10 @@ export async function memory(k) {
       c = await waehle(zu.filter((i) => i !== a));
       await b.wandle(dinge[c], 'mkarte', { i: karten[c] });
     } else {
+      // Die Eule ist dran. Sie überlegt kurz und deckt dann selbst zwei Karten auf.
       [a, c] = eulenzug(karten, zu, gesehen, zufall);
+      if (zug < 4 || zufall() < 0.25) await sagt(k, 'eule', 'me.ichDran');
+      await b.geste('eule', 'denken');
       await b.schaue('eule', dinge[a]);
       await b.wandle(dinge[a], 'mkarte', { i: karten[a] });
       await b.pause(500);
@@ -119,6 +136,7 @@ export async function memory(k) {
   await sagt(k, 'eule', 'me.stand', { deins: paarText(hat.kind.length), meins: paarText(hat.eule.length) });
   await sagt(k, 'eule', `me.${ausgang}`);
   merkeMemory(t.haus, ausgang);
+  await sternAnDieTafel(k, ausgang);
   return ausgang;
 }
 
@@ -192,6 +210,7 @@ export async function perlen(k, { zaehlt = null } = {}) {
   await sagt(k, 'eule', 'pe.stand', { deins: sternText(sterne.kind.length), meins: sternText(sterne.eule.length) });
   await sagt(k, 'eule', `pe.${ausgang}`);
   merkePerlen(t.haus, ausgang);
+  await sternAnDieTafel(k, ausgang);
   return ausgang;
 }
 

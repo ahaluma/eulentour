@@ -5,7 +5,7 @@ import { SPIELER } from '../../lernstand.js';
 import { SPIELE } from '../../baumhaus.js';
 import { waehleFassung as waehle } from '../picknick/besuch.js';
 import { dreiKarten } from '../picknick/gespraech.js';
-import { baumhausstelle } from '../../quer/kulissen/baumhaus.js';
+import { baumhausstelle, TAFELN } from '../../quer/kulissen/baumhaus.js';
 import { sagt, schautAuf, gleichzeitig } from '../teich/szene.js';
 import { grussVon } from '../../skript/gruss.js';
 
@@ -16,11 +16,17 @@ export { mische } from '../spielplatz/szene.js';
 export { SPIELE };
 export const FASSUNGEN = { hinauf: 'AB', abschied: 'AB' };
 
-// Was das Spiel sich über das Baumhaus merkt.
+// Was das Spiel sich über das Baumhaus merkt, auch die Sterne an den drei Tafeln: je Spiel { eule, ich }.
 export function gedaechtnis(stand) {
   stand.welt.baumhaus ??= { fassungen: {} };
-  return stand.welt.baumhaus;
+  const merk = stand.welt.baumhaus;
+  merk.tafeln ??= {};
+  for (const spiel of SPIELE) merk.tafeln[spiel] ??= { eule: 0, ich: 0 };
+  return merk;
 }
+
+// Was die Tafel eines Spiels zeigt: sein Zeichen und die Sterne der Eule und des Spielers.
+export const tafelWert = (t, spiel) => ({ spiel: SPIELE.indexOf(spiel), eule: t.merk.tafeln[spiel].eule, ich: t.merk.tafeln[spiel].ich });
 
 // Die Lage eines Besuchs. Im Baumhaus sind nur Eule und Spieler.
 export function neueLage(lage, besuch) {
@@ -29,15 +35,16 @@ export function neueLage(lage, besuch) {
   const fassung = Object.fromEntries(Object.entries(FASSUNGEN).map(([teil, alle]) => [teil, waehle(merk, teil, [...alle], besuch.zufall)]));
   return {
     gast: null, da: ['eule', SPIELER], merk, kind, fassung, gefragt: 0, raum: besuch.rollen.raum ?? 5, haus: (besuch.stand.profil.baumhaus ??= {}), alter: besuch.stand.profil.alter ?? 5,
-    kisten: [], kiste: null, spiel: null, ausgang: null, gespielt: false, weg: false, unten: false,
+    kisten: [], tafeln: [], kiste: null, spiel: null, ausgang: null, gespielt: false, weg: false, unten: false,
   };
 }
 
 export const karten = (k, n, max = Math.max(5, n + 2)) => dreiKarten(n, k.zufall, { min: 1, max });
 
-// Die Kulisse mit Eule und Spieler. Beide sind noch draußen.
-export async function baue(b) {
+// Die Kulisse mit Eule und Spieler. Beide sind noch draußen. An der Wand hängen die drei Tafeln.
+export async function baue(b, t) {
   await b.zeigeStation(baumhausstelle());
+  for (const [i, spiel] of SPIELE.entries()) t.tafeln.push(await b.hole('spieltafel', `tafel:${i}`, { i: tafelWert(t, spiel), s: TAFELN.s }));
   await b.setzeFigur('eule', 'eule', { draussen: 'rechts' });
   await b.setzeFigur(SPIELER, 'spieler', { draussen: 'rechts' });
 }
@@ -74,6 +81,25 @@ export async function raeumeWeg(k, dinge) {
   await gleichzeitig(k, dinge, (d) => b.packe(d, 'kiste', { ms: 300 }), 50);
   await b.schiebe(t.kiste, `fach:${SPIELE.indexOf(t.spiel)}`, { ms: 700, bogen: 60 });
   t.weg = true;
+}
+
+// Nach jedem Spiel kommt ein Stern an seine Tafel, wie beim „Gleichen Bild“ zu Hause: Die Eule fliegt hin und malt
+// ihn in die Spalte dessen, der gewonnen hat. Bei gleich vielen bekommen beide einen. ausgang: 'kind', 'eule', 'gleich'.
+export async function sternAnDieTafel(k, ausgang) {
+  const { b } = k, t = k.lage.t, spiel = t.spiel, i = SPIELE.indexOf(spiel), werte = t.merk.tafeln[spiel];
+  const wer = ausgang === 'kind' ? ['ich'] : ausgang === 'eule' ? ['eule'] : ['eule', 'ich'];
+  for (const w of wer) werte[w] += 1;
+  k.sichere?.();
+  await b.fliegeZu('eule', `vorTafel:${i}`);
+  await b.schaue(SPIELER, `tafel:${i}`);
+  await b.schaue('eule', `tafel:${i}`);
+  await b.ansicht(`tafel:${i}`);
+  if (t.tafeln[i]) await b.wandle(t.tafeln[i], 'spieltafel', { i: tafelWert(t, spiel) });
+  for (const w of wer) await b.leuchte(`tafel:${i}:${w === 'eule' ? 0 : 1}`);
+  await sagt(k, 'eule', wer.length > 1 ? 'ta.beide' : wer[0] === 'eule' ? 'ta.ich' : 'ta.du');
+  await b.ansicht('weit');
+  await b.fliegeZu('eule', 'steh:0');
+  await schautAuf(k);
 }
 
 // Der Spieler klettert hinunter, die Eule setzt sich in ihr Nest.

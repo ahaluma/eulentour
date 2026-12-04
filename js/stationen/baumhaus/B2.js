@@ -116,7 +116,7 @@ export default {
   },
 
   async aufbau(b, lage) {
-    await baue(b);
+    await baue(b, lage.t);
     for (let j = 0; j < 3; j += 1) lage.t.kisten.push(await b.hole('spielekiste', `fach:${j}`, { i: j }));
   },
 

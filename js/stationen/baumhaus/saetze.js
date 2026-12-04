@@ -1,7 +1,7 @@
 // Alle Sätze im Baumhaus (docs/stationen.md). {name} ist der Spielername und steht nur in Fragen und
 // Bitten an ihn. {Z} ist eine Zahl am Satzanfang, {zahl} eine Zahl im Satz. an.* und ab.* gehören zu Kommen
 // und Gehen, r.* und k.* zum Aufräumen, w.* zur Wahl des Spiels, d.* zum Gespräch danach, ku.* zum
-// Kugelautomaten, me.* zum Memory, pe.* zu den Perlen.
+// Kugelautomaten, me.* zum Memory, pe.* zu den Perlen, ta.* zum Stern an der Tafel.
 import { gruppiere } from '../../skript/saetze.js';
 import { KLEIN, GROSS, SCHULE } from './saetze-alter.js';
 
@@ -37,6 +37,7 @@ export default gruppiere({
   'ab.B1': ['Es wird schon dunkel.'], 'ab.B2': ['Dann schlafen wir jetzt. Bis morgen.'],
   // ---------- Der Kugelautomat
   'ku.an1': ['Blau ist für dich. Rot ist für mich.'], 'ku.an2': ['Wessen Dose zuerst {zahl} Kugeln hat, ist als Erstes fertig.'], 'ku.dreh': ['{du}Drehst du am Knopf?'],
+  'ku.ichDran': ['Jetzt drehe ich.', 'Ich bin dran.'], 'ku.duDran': ['Jetzt bist du dran.', 'Du bist wieder dran.'],
   'ku.blau': ['Blau. Die ist für dich.', 'Eine blaue. Die bekommst du.'], 'ku.rot': ['Rot. Die ist für mich.', 'Eine rote. Die bekomme ich.'], 'ku.gelb': ['Gelb. Die ist für keinen.', 'Eine gelbe. Die zählt nicht.'],
   'ku.noch': ['{du}Wie viele Kugeln brauchst du noch?'], 'ku.leer1': ['Ein Platz ist noch leer.'], 'ku.leer': ['{Z} Plätze sind noch leer.'],
   // Wer vorn liegt: Die Eule sagt, was geschehen ist. Liegt sie selbst vorn, freut sie sich leise.
@@ -44,7 +45,8 @@ export default gruppiere({
   'ku.eule': ['Meine Dose ist voll. Das war Zufall.', 'Meine Dose ist voll. Ich hatte Glück.', 'Dieses Mal war ich schneller als du.'], 'ku.knapp': ['Das war knapp.'],
   // ---------- Memory. {deins} und {meins}: „ein Paar“, „zwei Paare“.
   'me.an': ['Wir suchen zwei gleiche Karten.'], 'me.fang': ['{du}Fängst du an?'], 'me.dein': ['Zwei gleiche. Das Paar gehört dir.'], 'me.mein': ['Zwei gleiche. Das Paar gehört mir.'],
-  'me.verschieden': ['Die sind verschieden.'], 'me.stand': ['Du hast {deins}. Ich habe {meins}.'],
+  'me.verschieden': ['Die sind verschieden.'],
+  'me.ichDran': ['Jetzt bin ich dran.', 'Ich decke zwei Karten auf.'], 'me.duDran': ['Jetzt bist du dran.', 'Du bist wieder dran.'], 'me.stand': ['Du hast {deins}. Ich habe {meins}.'],
   'me.kind': ['Du hast mehr Paare gefunden.', 'Du hast dir mehr Karten gemerkt.'], 'me.eule': ['Dieses Mal hatte ich Glück.', 'Dieses Mal habe ich mehr gefunden.'], 'me.gleich': ['Wir haben gleich viele Paare.'],
   // ---------- Perlen verstecken. {deins} und {meins}: „einen Stern“, „zwei Sterne“.
   'pe.an': ['An der Kette sind {zahl} Perlen.'], 'pe.decke': ['Ich decke sie zu und verstecke welche.'], 'pe.wieder': ['Ich verstecke wieder welche.'],
@@ -53,4 +55,7 @@ export default gruppiere({
   'pe.es0': ['Alle Perlen sind noch da.'], 'pe.es1': ['Es war eine Perle.'], 'pe.es': ['Es waren {zahl} Perlen.'], 'pe.stern.eule': ['Der Stern ist für mich.'],
   'pe.stand': ['Du hast {deins}. Ich habe {meins}.'],
   'pe.kind': ['Du hast mehr Sterne gesammelt.', 'Du hast genauer hingeschaut.'], 'pe.eule': ['Dieses Mal hatte ich Glück.', 'Dieses Mal habe ich mehr gesammelt.'], 'pe.gleich': ['Wir haben gleich viele Sterne.'],
+  // ---------- Der Stern an der Tafel des Spiels
+  'ta.du': ['Dein Stern kommt an die Tafel.', 'Ich male dir einen Stern an die Tafel.'], 'ta.ich': ['Mein Stern kommt an die Tafel.', 'Ich male mir einen Stern an die Tafel.'],
+  'ta.beide': ['Wir bekommen beide einen Stern.', 'Für jeden von uns kommt ein Stern an die Tafel.'],
 }, { klein: KLEIN, gross: GROSS, schule: SCHULE });

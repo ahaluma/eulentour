@@ -60,8 +60,10 @@ function sterne(cx, n) {
   return s;
 }
 
-// werte: { eule, ich }: die Sterne. Das Bild rechts zeigt die Figur, die gerade spielt.
-export function tafelBild({ eule = 0, ich = 0 } = {}) {
+// werte: { eule, ich }: die Sterne. Das Bild rechts zeigt die Figur, die gerade spielt. schild: ein kleines Bild
+// (SVG-Text um den Nullpunkt, etwa 20 breit), das auf einem Holzschild oben am Rahmen hängt. So sieht man im
+// Baumhaus, zu welchem Spiel eine Tafel gehört.
+export function tafelBild({ eule = 0, ich = 0, schild = '' } = {}) {
   const { b, h } = TAFEL_PX, x0 = -b / 2, y0 = -h / 2, r = 7;
   const holz = '#a7743f', dunkel = '#6b4422', hell = '#c99a63';
   const maserung = [-48, -20, 14, 40].map((x) => `M${x} ${y0 + 1.6} q8 1.2 16 0`).join(' ') + [-50, 6, 30].map((x) => `M${x} ${-y0 - 4.6} q10 1.4 20 0`).join(' ');
@@ -83,5 +85,12 @@ export function tafelBild({ eule = 0, ich = 0 } = {}) {
   <rect x="${x0 + 3}" y="${-y0 - 7}" width="${b - 6}" height="7" rx="2" fill="${hell}" stroke="${dunkel}" stroke-width="1.5"/>
   <rect x="-52" y="${-y0 - 10.5}" width="15" height="3.6" rx="1.6" fill="#f6f4ee" stroke="#cfcac0" stroke-width=".6"/>
   <rect x="-33" y="${-y0 - 10.2}" width="11" height="3.4" rx="1.6" fill="#f6dc6a" stroke="#cfb54a" stroke-width=".6" transform="rotate(-4 -27 ${-y0 - 8.5})"/>
-  <rect x="34" y="${-y0 - 14}" width="24" height="7.5" rx="2" fill="#7d5a3c" stroke="#55391f" stroke-width="1"/><rect x="34" y="${-y0 - 8.6}" width="24" height="2.6" rx="1" fill="#e9e4da"/>`;
+  <rect x="34" y="${-y0 - 14}" width="24" height="7.5" rx="2" fill="#7d5a3c" stroke="#55391f" stroke-width="1"/><rect x="34" y="${-y0 - 8.6}" width="24" height="2.6" rx="1" fill="#e9e4da"/>${schild ? holzschild(y0, schild) : ''}`;
+}
+
+// Das Holzschild oben in der Mitte des Rahmens, mit einer Schnur an einem Nagel.
+function holzschild(y0, bild) {
+  return `<path d="M-13 ${y0 - 4} L0 ${y0 - 17} L13 ${y0 - 4}" fill="none" stroke="#6b4422" stroke-width="1.4"/><circle cy="${y0 - 17}" r="2.2" fill="#9aa3a8" stroke="#5f6770" stroke-width=".8"/>
+  <rect x="-19" y="${y0 - 8}" width="38" height="20" rx="5" fill="#e9c98f" stroke="#6b4422" stroke-width="2"/><path d="M-15 ${y0 - 3} q7 1 14 0 M2 ${y0 + 8} q6 1 12 0" fill="none" stroke="#b98a5a" stroke-width=".9"/>
+  <g transform="translate(0 ${y0 + 2})">${bild}</g>`;
 }

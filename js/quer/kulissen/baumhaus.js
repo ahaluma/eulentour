@@ -14,6 +14,9 @@ export const BAUM = { mitte: 10.95, steh: [9.7, 12.2], boden: 4.55, fach: [5.3, 
 // Wo die Dinge der drei Spiele liegen. Die Seite der Eule ist links, die des Spielers rechts.
 export const SEITE = { eule: 6.9, kind: 15.0 };
 // Wohin eine Kiste kommen kann, mit dem Lagewort.
+// Die drei Tafeln an der Wand zwischen Regal und Fenster, eine je Spiel in der Reihenfolge der Kisten. Sie sind
+// halb so groß wie die Tafel im Kinderzimmer (s); für den Stern kommt die Ansicht 'tafel:1' nah heran (f).
+export const TAFELN = { x: [9.55, 11.15, 12.75], y: 1.42, s: 0.5, b: 1.35, h: 0.94, f: 3.4 };
 export const PLATZ = { unter: [2.2, 4.3], auf: [6.55, 0.72], neben: [15.5, 4.9], zwischen: [6.55, 3.22], vor: [6.55, 4.75], hinter: [2.2, 2.75] };
 
 export function anordnung() {
@@ -33,6 +36,7 @@ const feld = (x, y, rx = 0.6, ry = 0.5) => ({ x: x * Q, y: y * Q, rx: rx * Q, ry
 //   'automat', 'knopf', 'auswurf', 'auto:7'  eine Kugel im Glas   'dose:kind', 'dose:kind:3:5'  ein Platz in der Dose mit fünf   'bahn:5', 'bahn:5:2'
 //   'm:3:4'  eine Memorykarte bei drei Spalten   'paar:eule:2'  ein gewonnenes Paar   'reihe:kind:1', 'reihe:kind'
 //   'kette:5', 'kette:5:2'  die Kette mit fünf Perlen   'beutel:eule'   'stern:kind:1'
+//   'tafel:2'  die Tafel des dritten Spiels   'tafel:2:1'  ihre Spalte des Spielers (0: der Eule)   'vorTafel:2'  wo die Eule beim Malen fliegt
 export function ort(o) {
   const B = BAUM, [a, x, y] = String(o).split(':'), i = Number(x), j = Number(y);
   if (a === 'steh') return feld(B.steh[i], B.boden, 0.6, 0.3);
@@ -54,12 +58,14 @@ export function ort(o) {
   if (a === 'reihe') return y == null ? feld(B.mitte, x === 'eule' ? 5.8 : 7.0, 3.6, 0.55) : feld(8.0 + j * 1.15, x === 'eule' ? 5.8 : 7.0, 0.5, 0.5);
   if (a === 'kette') return y == null ? feld(B.mitte, 6.4, i * 0.34 + 0.5, 0.5) : feld(B.mitte + (j - (i - 1) / 2) * 0.64, 6.4, 0.3, 0.35);
   if (a === 'beutel') return feld(SEITE[x], 6.3, 0.6, 0.55);
+  if (a === 'tafel') { const T = TAFELN, tx = T.x[i]; return y == null ? feld(tx, T.y, T.b / 2, T.h / 2) : feld(tx + (j ? 0.31 : -0.31), T.y + 0.1, 0.31, 0.3); }
+  if (a === 'vorTafel') return feld(TAFELN.x[i] + (i === 2 ? 2.5 : -2.5), 3.1, 0.6, 0.3);
   if (a === 'stern') return feld(SEITE[x] - 0.6 + j * 0.6, 7.3, 0.3, 0.3);
   return null;
 }
 
 // Automat, Dosen, Bahn, Schnur und Kisten liegen unter den Kugeln, Karten und Perlen.
-export const EBENE = { automat: 'kisten', kugeldose: 'kisten', kugelbahn: 'kisten', schnur: 'kisten', spielekiste: 'kisten', beutel: 'kisten' };
+export const EBENE = { spieltafel: 'sitze', automat: 'kisten', kugeldose: 'kisten', kugelbahn: 'kisten', schnur: 'kisten', spielekiste: 'kisten', beutel: 'kisten' };
 
 const holz = '#b98a5a', holzRand = '#8a6248', boden = '#d2a878';
 const dielen = () => { let d = ''; for (let y = WAND + 0.9; y < 9; y += 0.9) d += `M-6000 ${y * Q} H6000 `; return d; };
@@ -105,6 +111,13 @@ export function male() {
   return { welt: wand(), sitze: '', vorn: vorn() };
 }
 
+// Die weite Ansicht wie an der Kreuzung und je Tafel eine nahe, in der die Tafel groß in der Mitte hängt.
+export function baumhausAusschnitte(breite, hoehe) {
+  const a = ausschnitte(breite, hoehe), [x0, y0, b, h] = a.nah, nb = b / TAFELN.f, nh = h / TAFELN.f, zwischen = (v, min, max) => Math.max(min, Math.min(max, v));
+  for (const [i, x] of TAFELN.x.entries()) a[`tafel:${i}`] = [zwischen(x * Q - nb / 2, x0, x0 + b - nb), zwischen(TAFELN.y * Q - nh / 2, y0, y0 + h - nh), nb, nh];
+  return a;
+}
+
 export function baumhausstelle() {
-  return { id: 'baumhaus', LAYOUT: anordnung(), male, ort, EBENE, kopfHoehe, ausschnitte };
+  return { id: 'baumhaus', LAYOUT: anordnung(), male, ort, EBENE, kopfHoehe, ausschnitte: baumhausAusschnitte };
 }
