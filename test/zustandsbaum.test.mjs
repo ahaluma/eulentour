@@ -59,3 +59,39 @@ test('docs/modell-bilder.md ist aktuell', () => {
   const datei = fs.readFileSync(new URL('../docs/modell-bilder.md', import.meta.url), 'utf8');
   assert.equal(datei, erzeuge(), 'neu erzeugen: node werkzeuge/zeichne-modell.mjs');
 });
+
+// ---------- Vorhaben mit fester Reihenfolge (ablauf.js)
+const zmVon = (id) => zustandsmodelle.find((z) => z.vorhaben === id);
+
+test('jedes Vorhaben hat ein Zustandsmodell', () => {
+  assert.deepEqual(zustandsmodelle.map((z) => z.vorhaben).sort(), modell.vorhaben.map((v) => v.id).sort());
+});
+
+test('Ablauf: eine Folgefrage führt an die nächste Stelle zurück (Zusammenführen)', () => {
+  const zm = zmVon('T1');
+  const b = baum(modell, zm, zm.start({ enten: 5, brot: 4 }), { schluessel: zm.bild });
+  const nachBrot = b.kanten.filter((k) => k.von === 'brot (1)').map((k) => k.nach);
+  assert.ok(nachBrot.includes('fehlt (1)'));
+  const nachFehlt = b.kanten.filter((k) => k.von === 'fehlt (1)').map((k) => k.nach);
+  const direkt = b.kanten.filter((k) => k.von === 'brot (1)' && k.ereignis === 'T1.brot' && k.nach !== 'fehlt (1)').map((k) => k.nach);
+  assert.deepEqual(nachFehlt, direkt);
+});
+
+test('Ablauf: Nötiges wird nie übersprungen, und höchstens fünf Ereignisse je Lauf', () => {
+  const zm = zmVon('H1');
+  const b = baum(modell, zm, zm.start({ gaeste: 2, stuehle: 3 }));
+  assert.ok(!b.kanten.some((k) => k.ereignis === 'H1.weiter' && b.knoten.get(k.von).beispiel.pos === 0 && b.knoten.get(k.von).ereignisse.includes('H1.teller')));
+  for (const n of b.knoten.values()) assert.ok(n.beispiel.gespielt <= 5);
+});
+
+test('Ablauf: was eine Reihenfolge nicht nennt, kommt danach (wie im Spiel)', () => {
+  const zm = zmVon('S2');
+  const b = baum(modell, zm, zm.start({ schlange: 5, kugeln: 4, gaeste: 1 }));
+  assert.ok(pruefeBaum(modell, zm, b).ereignisse.has('S2.glas'));
+});
+
+test('Ablauf: die Welt wählt den Zahlenraum der Frage', () => {
+  const zm = zmVon('K1');
+  const z = { ...zm.start({ gaeste: 1 }), teil: 'lauf', reihe: 0, pos: 0 };
+  assert.deepEqual(situation(modell, zm, z).fragen, ['Z6-3·Er']);
+});

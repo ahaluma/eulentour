@@ -61,6 +61,24 @@ export function tabelle(m, zm) {
   return z.join('\n');
 }
 
+// Eine Zeile je Vorhaben, über alle Proben.
+export function uebersicht(m) {
+  const z = ['| Vorhaben | Proben | Zustände ohne Zusammenführen (größte Probe) | zusammengeführt | im Bild | längster Weg | Fragen auf einem Weg | Fähigkeiten |', '| --- | --- | --- | --- | --- | --- | --- | --- |'];
+  for (const zm of zustandsmodelle) {
+    let roh = 0, knoten = 0, tiefe = 0, fragen = 0;
+    const faeh = new Set(), bild = new Set();
+    for (const p of zm.proben) {
+      const b = baum(m, zm, zm.start(p)), r = pruefeBaum(m, zm, b);
+      roh = Math.max(roh, b.roh); knoten = Math.max(knoten, b.knoten.size); tiefe = Math.max(tiefe, r.tiefe); fragen = Math.max(fragen, r.fragen);
+      for (const f of r.faehigkeiten) faeh.add(f);
+      for (const k of baum(m, zm, zm.start(p), { schluessel: zm.bild }).knoten.keys()) bild.add(k);
+    }
+    const v = m.vorhabenNach[zm.vorhaben];
+    z.push(`| [${v.id} ${v.name}](#${`${v.id} ${v.name}`.toLowerCase().replace(/[^a-z0-9äöüß -]/g, '').replace(/ /g, '-')}) | ${zm.proben.length} | ${roh} | ${knoten} | ${bild.size} | ${tiefe} | höchstens ${fragen} | ${faeh.size} |`);
+  }
+  return z.join('\n');
+}
+
 // Welche Fähigkeiten sich in welcher Lage zeigen lassen (über alle Proben).
 export function jeLage(m, zm) {
   const lagen = new Map();
@@ -68,8 +86,8 @@ export function jeLage(m, zm) {
     const s = lagen.get(n.schluessel) ?? lagen.set(n.schluessel, new Set()).get(n.schluessel);
     for (const q of n.fragen) s.add(m.frage[q].faehigkeit);
   }
-  const z = ['| Lage | Fähigkeiten, die sich zeigen lassen |', '| --- | --- |'];
-  for (const [l, s] of lagen) z.push(`| ${l} | ${[...s].sort().join(', ') || '–'} |`);
+  const z = [`| ${zm.vorhaben === 'PK' ? 'Lage' : 'Stelle'} | Fähigkeiten, die sich zeigen lassen |`, '| --- | --- |'];
+  for (const [l, s] of lagen) if (s.size || zm.vorhaben === 'PK') z.push(`| ${zm.bildNamen?.[l] ?? l} | ${[...s].sort().join(', ') || '–'} |`);
   return z.join('\n');
 }
 
@@ -84,13 +102,13 @@ export function erzeuge(m = modell) {
     'Ein Pfeil führt von einer Vorstufe zu der Fähigkeit, die sie braucht. Gezeigt sind nur direkte Pfeile: Folgt eine Vorstufe schon über einen anderen Weg, fehlt ihr eigener Pfeil. Grau sind Vorstufen aus einem anderen Bereich.',
   ];
   for (const b of BEREICHE) teile.push('', `### ${b.name}`, '', netz(m, b.id));
-  teile.push('', '## Zustandsbäume der Vorhaben');
+  teile.push('', '## Zustandsbäume der Vorhaben', '', uebersicht(m), '',
+    'Das Picknick hat ein eigenes Zustandsmodell; sein Bild zeigt Lagen (gleich oder nicht gleich viele auf den Tellern, Rest auf dem Tablett oder nicht). Die übrigen Vorhaben folgen einer festen Reihenfolge (`ablauf.js`); ihr Bild zeigt die Ereignisse, „weiter“ heißt übersprungen. Die Tabelle unter jedem Bild nennt, welche Fähigkeiten sich wo zeigen lassen.');
   for (const zm of zustandsmodelle) {
     const v = m.vorhabenNach[zm.vorhaben];
-    teile.push('', `### ${v.id} ${v.name}`, '',
-      'Das Bild führt alle Zustände mit derselben Lage zusammen (gleich oder nicht gleich viele auf den Tellern, Rest auf dem Tablett oder nicht). Ein Pfeil zurück in dieselbe Lage ist ein Gespräch, das die Lage nicht ändert.',
-      '', zustandsbild(m, zm), '',
-      'So bleibt der Baum klein: Die genauen Zahlen wachsen mit den Stellschrauben, die zusammengeführten Zustände nicht.', '', tabelle(m, zm), '', jeLage(m, zm));
+    teile.push('', `### ${v.id} ${v.name}`, '', zustandsbild(m, zm), '');
+    if (zm.vorhaben === 'PK') teile.push('So bleibt der Baum klein: Die genauen Zahlen wachsen mit den Stellschrauben, die zusammengeführten Zustände nicht.', '', tabelle(m, zm), '');
+    teile.push(jeLage(m, zm));
   }
   return teile.join('\n') + '\n';
 }
