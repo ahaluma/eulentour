@@ -20,7 +20,7 @@ Für starke Rechner der dritten Klasse. Die Aufgaben richten sich am [Hamburger 
 4. **Leihen.** Einmal je Stunde fragt jemand nach Bleistift oder Radiergummi, meist der Sitznachbar. „Ja, hier“ und „Nein“ sind beide in Ordnung. Das Spiel merkt sich je Kind die letzte Antwort (`schule.leihen`) und lässt es beim nächsten Mal darauf anspielen. Wer etwas geliehen hat, gibt es am Ende der Stunde zurück.
 5. **Zwei Übungsseiten.** Ein Tipp auf das Heft öffnet die Seite: links das Blatt, rechts ein Ziffernblock (eine echte Tastatur geht auch). Abgeben fragt einmal nach, wenn Felder leer sind.
 6. **Korrektur.** Richtiges grün, Falsches durchgestrichen mit der richtigen Zahl in Rot daneben, Punkte je Aufgabe am Rand, unten Punkte, Note und ein kurzer Satz der Lehrerin.
-7. **Pause.** Es klingelt. Das Kind spielt ein Spiel allein auf Zeit: Memory (8 Paare) oder Doppelt (10 Runden, genau ein Bild auf beiden Karten, jeder falsche Tipp kostet 2 Sekunden). Bestzeit, die letzten 20 Zeiten und Fehler werden gespeichert.
+7. **Pause.** Es klingelt. Das Kind spielt ein Spiel allein auf Zeit: Memory (8 Paare) oder Doppelt (10 Runden, genau ein Bild auf beiden Karten, jeder falsche Tipp kostet 2 Sekunden; die Karten sind so groß wie möglich, und die Bilder liegen wie bei „Gleiches Bild finden“, `js/quer/bildkarte.js`). Bestzeit, die letzten 20 Zeiten und Fehler werden gespeichert.
 8. **Schluss.** Die Lehrerin verabschiedet sich, die Noten der Stunde stehen auf einer Karte, dazu „Notenheft“ und „Noch eine Stunde“.
 
 ## Aufgabentypen
