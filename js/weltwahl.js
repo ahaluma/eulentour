@@ -213,9 +213,9 @@ export function rollen(inhalt, stand, tag, vorhaben, ctx = {}) {
 function kindNachSteuerung(inhalt, stand, vorhaben, zufall, anderesGewand) {
   const z = ziele(modell, { alter: stand.profil?.alter ?? null, anker: stand.anker ?? {}, wissen: stand.wissen ?? {} });
   // Was schon WARTEN Spieltage wartet (stand.welt.wartet, js/tageszustand.js), kommt vor allen anderen Zielen,
-  // das am längsten Wartende zuerst (wie bisher Regel 2).
+  // das am längsten Wartende zuerst (wie bisher Regel 2), bei gleich langem Warten das dem Alter nächste.
   const wartet = (f) => { const n = stand.welt?.wartet?.[f] ?? 0; return n >= WARTEN ? n : 0; };
-  const lange = Object.keys(stand.welt?.wartet ?? {}).filter((f) => wartet(f) && modell.faehigkeit[f]).sort((a, b) => wartet(b) - wartet(a));
+  const lange = Object.keys(stand.welt?.wartet ?? {}).filter((f) => wartet(f) && modell.faehigkeit[f]).sort((a, b) => wartet(b) - wartet(a) || modell.faehigkeit[a].alter - modell.faehigkeit[b].alter);
   const zielReihe = [...lange, ...z.faehigkeiten.filter((f) => !lange.includes(f))];
   const reihe = [...z.ankerfragen.map((q) => ({ q, anker: true })), ...zielReihe.flatMap((f) => fragenZu(modell, f, z.wissen).map((q) => ({ q, anker: false })))];
   const ereignis = Object.fromEntries((modell.vorhabenNach[vorhaben.id]?.ereignisse ?? []).map((e) => [e.id, new Set(e.fragen)]));

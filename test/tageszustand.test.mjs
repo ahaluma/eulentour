@@ -110,22 +110,14 @@ test('Wartende Fähigkeiten: zählen je Spieltag hoch, eine gewertete Antwort se
   assert.deepEqual(s.welt.wartet, {});
 });
 
-test('Wartende Fähigkeiten: nur Ziele nah am Alter, nichts, was wackelt (Review der Steuerung)', () => {
+test('Wartende Fähigkeiten: was wackelt, wartet nicht, es ruht (Review der Steuerung)', () => {
   const s = neu();
-  s.profil.alter = 3;
-  // Zählt schon bis 10: Offen wären auch Fähigkeiten weit über dem Alter (etwa Z20, ab 5½).
-  s.anker = { zaehlen: { unten: 2, oben: 3 }, zahlwortreihe: { unten: 2, oben: 3 } };
   const gebaut = new Set(modell.vorhaben.map((v) => v.gewand));
-  const ziel = ziele(modell, kindVon(s)).faehigkeiten;
-  const tag = T.neuerTag(s, MORGEN, zufallAus(1));
-  const q = modell.fragen.find((x) => x.faehigkeit === ziel[0]).id;
+  const f = ziele(modell, kindVon(s)).faehigkeiten[0];
+  const q = modell.fragen.find((x) => x.faehigkeit === f).id;
   s.wissen = merkeWissen(modell, merkeWissen(modell, {}, q, false, '2026-11-01'), q, false, '2026-11-01');
-  assert.equal(wieSteht(s.wissen, ziel[0]), 'wackelt');
-  T.merkeWarten(inhalt, s, tag, gebaut);
-  for (const f of Object.keys(s.welt.wartet)) {
-    assert.ok(ziel.includes(f), `${f} ist kein Ziel`);
-    assert.ok(modell.faehigkeit[f].alter <= 3 + 1, `${f} liegt zu weit über dem Alter`);
-  }
-  assert.equal(s.welt.wartet[ziel[0]], undefined, 'was wackelt, ruht');
-  assert.equal(s.welt.wartet.Z20, undefined);
+  assert.equal(wieSteht(s.wissen, f), 'wackelt');
+  T.merkeWarten(inhalt, s, T.neuerTag(s, MORGEN, zufallAus(1)), gebaut);
+  assert.equal(s.welt.wartet[f], undefined);
+  assert.ok(Object.keys(s.welt.wartet).length, 'anderes wartet weiter');
 });

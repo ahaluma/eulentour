@@ -1,7 +1,7 @@
 // Tageszustand und Weltzustand der neuen Welt (docs/spielwelt.md). Rein: kein DOM, kein Speicher.
 // stand.tag gilt für einen Kalendertag, stand.welt bleibt über Tage (angelegt in js/lernstand.js).
 import { tagVon, neueWelt, VERSION_NEUBAU } from './lernstand.js';
-import { kindVon, ziele, wieSteht } from './steuerung.js';
+import { koennen, offene, kindVon, wieSteht } from './steuerung.js';
 import { modell } from '../inhalt/modell/index.js';
 import { WAHL } from './besetzung.js';
 import { STIMMEN, klingtAnders, klingtAndersAlsKind, TONHOEHE_SPIELER } from './stimmen.js';
@@ -75,8 +75,8 @@ export function merkeVorhaben(tag, vorhaben, ergebnisse = []) {
   }
 }
 
-// Am Ende eines Spieltags: Wie viele Spieltage wartet jedes Ziel der Steuerung (docs/steuerung.md) schon
-// darauf, gefragt zu werden? Was wackelt, wartet nicht, es ruht. Gezählt werden nur Fähigkeiten, die ein Vorhaben in
+// Am Ende eines Spieltags: Wie viele Spieltage wartet jede offene Fähigkeit (nach der Steuerung,
+// docs/steuerung.md) schon darauf, gefragt zu werden? Was wackelt, wartet nicht, es ruht. Gezählt werden nur Fähigkeiten, die ein Vorhaben in
 // einem gebauten Gewand fragen kann. js/weltwahl.js holt lange Wartende nach vorn (nachgetragen in Paket 0d:
 // sonst kamen manche Fähigkeiten nie dran). gebaut: die Menge der gebauten Gewänder.
 export function merkeWarten(inhalt, stand, tag, gebaut) {
@@ -86,9 +86,10 @@ export function merkeWarten(inhalt, stand, tag, gebaut) {
   const moeglich = new Set();
   for (const v of modell.vorhaben) if (gebaut.has(v.gewand)) for (const e of v.ereignisse) for (const q of e.fragen) moeglich.add(modell.frage[q].faehigkeit);
   const wartet = {};
-  // Nur, was in den Zielen der Steuerung steht (nah am Alter) und nicht gerade wackelt: Wackelndes ruht.
+  // Jede offene Fähigkeit, auch über dem Alter (sonst käme sie nie dran), aber nichts, was gerade wackelt:
+  // Wackelndes ruht.
   const kind = kindVon(stand);
-  for (const f of ziele(modell, kind).faehigkeiten) {
+  for (const { id: f } of offene(modell, koennen(modell, kind))) {
     if (!moeglich.has(f) || dran.has(f) || wieSteht(kind.wissen, f) === 'wackelt') continue;
     wartet[f] = (vorher[f] ?? 0) + 1;
   }
