@@ -40,7 +40,14 @@ export const GAST_KANN = {
     'b.ofen1', 'b.ofen4', 'b.heissWarten', 'b.heissTisch', 'b.kartonSchwer', 'b.ruehren3', 'b.an.A1', 'b.an.B3',
     'b.fuerJeden', 'b.eierDrin', 'k.regel', 'k.wer', 'k.wette', 'k.dose', 'k.zelt', 'k.los', 'k.spaeter',
     'sa.breiter', 'sa.hoeher', 'sa.hier', 't.schrank', 't.jederTeller', 't.eckig', 't.tellerRund', 't.appetit',
-    'a.zu.0', 'z.raus'],
+    'a.zu.0', 'z.raus',
+    // Mehr für den Gast zu Hause (dort redete die Eule mit Gast zu viel): was er beim Aufräumen, Backen und
+    // Tischdecken sieht, ohne von sich zu reden.
+    'a.passtHier', 'a.passtNicht', 'a.jetztPasst', 'a.vergleiche', 'a.kleiner', 'a.box', 'a.klotzOhne', 'a.buecher',
+    'a.ballOhne', 'a.teddyOhne', 'a.ohne1', 'a.ohne2', 'a.zu.1', 'a.zu.2', 'a.frei', 'a.spielen', 'a.ab.B1',
+    'b.nichtVoll', 'b.neuerKarton', 'b.reichenNein', 'b.genug', 'b.alleDrin', 'b.zweiDrin', 'b.kartonIst',
+    'b.gutGeworden', 'b.warten', 'b.ofen3', 't.platzLeer', 't.stuehleJa', 't.ohneStuhl', 't.loeffelRechts',
+    't.jetztRechts', 't.alleRechtsJa', 't.kuchenGut'],
   // Die Aufgaben der ersten Klasse an jeder Station
   alle: ['ek.koerper.kloetze', 'ek.koerper.spielsachen'],
 };

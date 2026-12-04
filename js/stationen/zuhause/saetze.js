@@ -17,8 +17,8 @@ export default gruppiere({
   'z.bleiben': ['Dann bleiben wir zu Hause.'], 'z.heim': ['Dann gehe ich jetzt nach Hause.'], 'z.bisMorgenGast': ['Komm gut nach Hause.'], 'z.schlafGut': ['Du bist müde. Schlaf gut.'], 'z.bisMorgen': ['Ich schlafe mich jetzt aus. Bis morgen.'],
 
   // ---------- H2 Kinderzimmer aufräumen, Teil 1
-  'a.an.A1': ['Hier liegt alles auf dem Boden.'], 'a.an.A2': ['Da kann man gar nicht spielen.'], 'a.an.A3': ['Wir räumen zusammen auf. Das geht schnell.'],
-  'a.an.B1': ['Mein Zimmer ist unordentlich.'], 'a.an.B2': ['Wir helfen dir.'], 'a.an.B3': ['Ich fange bei den Autos an.'],
+  'a.an.A1': ['Hier liegt alles auf dem Boden.'], 'a.an.A2': ['Da kann man gar nicht spielen. {Hilfst du|Helft ihr} mir beim Aufräumen?'], 'a.an.A3': ['Klar. Zusammen geht das schnell.'],
+  'a.an.B1': ['Mein Zimmer ist unordentlich. {Hilfst du|Helft ihr} mir beim Aufräumen?'], 'a.an.B2': ['Wir helfen dir.'], 'a.an.B3': ['Ich fange bei den Autos an.'],
   'a.zuerst': ['{du}Was räumen wir zuerst auf?'], 'a.damit': ['Damit fangen wir an.'],
   // Teil 2: In die Kisten
   'a.jedes': ['Jedes Ding hat seine Kiste.'], 'a.raeumst': ['{du}Räumst du die Spielsachen ein?'],

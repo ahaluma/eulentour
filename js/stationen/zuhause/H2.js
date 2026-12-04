@@ -34,10 +34,12 @@ async function ankommen(k, lage) {
   const { b } = k, t = lage.t;
   await kommHerein(k, t.da, steh(t));
   await alleSchauen(k, 'zeug:2');
+  // Es ist das Zimmer des Spielers: Seine Figur bittet um Hilfe, die anderen sagen zu. (Im Baumhaus, dem Haus
+  // der Eule, sagt die Eule, dass erst aufgeräumt wird.)
   if (t.fassung.ankommen === 'A') {
     await sagt(k, 'G', 'a.an.A1');
     await sagt(k, S, 'a.an.A2');
-    await sagt(k, 'eule', 'a.an.A3');
+    await sagt(k, 'G', 'a.an.A3');
   } else {
     await sagt(k, S, 'a.an.B1');
     await sagt(k, 'eule', 'a.an.B2');

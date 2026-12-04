@@ -93,6 +93,5 @@ Alter + Ankerprobe + Wissensstand ──► 1 koennen ──► 2 ziele ──�
 
 - Der alte Lernstand (`js/lernstand.js` mit `auswahl.js`, `schaetzung.js`, `einstufung.js`) wird noch mitgeschrieben, entscheidet aber nichts mehr. Er kommt in einem eigenen Schritt weg.
 - Stellschrauben und Formulierung wählen die Stationen noch selbst; `waehleSetup` und `formuliere` ruft das Spiel noch nicht auf.
-- Zu Hause redet die Eule mit Gast etwas mehr als vorher (1,31 statt 1,06 Wörter je Wort des Gastes); die Grenze im Test ist dafür auf 1,35 gerückt. Mehr Sätze für den Gast zu Hause fehlen noch.
 - Bei einer Prüfen-Frage zu mehr oder weniger steht die Behauptung im Satz davor, nicht im „Stimmt das?“. Solche Antworten zählen darum für „mehr“, bis die Stationen die Frage des Modells selbst melden.
 - Für die Gelegenheiten am Weg gibt es noch keine Bilder.
