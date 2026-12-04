@@ -80,7 +80,7 @@ async function zeigeDauerhaft(e) {
 
 // Die Sicherung als Datei, benannt nach Kind und Tag, damit mehrere Sicherungen auseinanderzuhalten sind.
 function ladeHerunter(r, jetzt = new Date()) {
-  const name = r.profil?.stand.profil.name ?? 'kind';
+  const name = r.profil?.stand.profil.name ?? r.daten.schule?.name ?? 'kind';
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([sicherungText(r.daten, jetzt)], { type: 'application/json' }));
   a.download = `eulentour-${name.replace(/\s+/g, '-')}-${jetzt.toISOString().slice(0, 10)}.json`;
@@ -96,7 +96,7 @@ function frageSicherung(r, e, kopf, text) {
     r.hinweis('Diese Datei ist keine Sicherung der Eulentour.');
     return;
   }
-  const name = daten.profile[0].stand.profil.name, bisher = r.profil?.stand.profil.name;
+  const name = daten.profile[0]?.stand.profil.name ?? daten.schule.name, bisher = r.profil?.stand.profil.name ?? r.daten.schule?.name;
   frage(r, e, kopf, {
     titel: 'Sicherung laden?',
     text: `Die Sicherung enthält ${name}.${bisher ? ` Alles, was jetzt auf diesem Gerät liegt, auch der Lernstand von ${bisher}, wird dabei ersetzt.` : ''}`,

@@ -1,0 +1,83 @@
+# Schule (Modus „Klasse 3“)
+
+Eine eigene Station für Schulkinder ab der dritten Klasse: Mathe üben im Klassenzimmer, mit Noten. Sie ist getrennt von der Welt der Eule: eigenes Profil, eigener Stand (`daten.schule`), keine Eule, keine Tiere. Abgeleitet aus `js/schule/`.
+
+## Für wen
+
+Für starke Rechner der dritten Klasse. Die Aufgaben richten sich am [Hamburger Bildungsplan Mathematik Grundschule (2022)](https://epub.sub.uni-hamburg.de/epub/volltexte/2023/144943/pdf/mathematik_gs_2022.pdf) aus, Zahlenraum bis 1000 und etwas darüber. Schwerpunkte sind, was bei starken Kindern oft noch hakt: Aufgaben genau lesen, Zahlenstrahl mit ungewohnter Skala, systematisch alle Möglichkeiten finden.
+
+## Anlegen und Start
+
+- Beim Anlegen wählen Eltern „Für ein Schulkind: Mathe der dritten Klasse“ und geben einen Namen ein. Es gibt ein Kind je Gerät: Ein Schulkind ersetzt ein Kind der Eulenwelt und umgekehrt.
+- Der Start zeigt das Klassenzimmer mit „Los geht’s“ und „Notenheft“.
+- Zum Ausprobieren: `?quer=schule` spielt eine Stunde, ohne Schulkind mit einem Probestand, der nicht gespeichert wird.
+
+## Eine Stunde
+
+1. **Klassenzimmer.** Zehn Smileys sitzen an ihren Tischen (`MITSCHUELER` in `js/schule/klasse.js`), jeder mit eigenem Aussehen und eigener Art: Fiete vergisst alles, Ida weiß alles, Kerem hat Hunger, Lotta malt heimlich, Ben ist müde, Malia spielt Fußball, Jonte macht Witze, Yusuf sammelt Karten, Pia flüstert, Emil zählt die Minuten. Der Platz des Spielers ist vorn in der Mitte, mit Heft.
+2. **Tafel.** Die Lehrerin (Frau Brandt) geht zur Tafel, schreibt Datum und zwei Seiten an, sagt sie und setzt sich an den Computer. Mehr tut sie nicht.
+3. **Gemurmel.** Ab und zu sagt ein Mitschüler etwas (drei Sätze je Kind). Jeder Satz macht es lauter, mit der Zeit wird es leiser. Ab der Grenze bittet die Lehrerin um Ruhe, danach ist es 45 Sekunden still (`LAERM`). Ist das Heft offen, steht das Gemurmel oben rechts über dem Ziffernblock.
+4. **Leihen.** Einmal je Stunde fragt jemand nach Bleistift oder Radiergummi, meist der Sitznachbar. „Ja, hier“ und „Nein“ sind beide in Ordnung. Das Spiel merkt sich je Kind die letzte Antwort (`schule.leihen`) und lässt es beim nächsten Mal darauf anspielen. Wer etwas geliehen hat, gibt es am Ende der Stunde zurück.
+5. **Zwei Übungsseiten.** Ein Tipp auf das Heft öffnet die Seite: links das Blatt, rechts ein Ziffernblock (eine echte Tastatur geht auch). Abgeben fragt einmal nach, wenn Felder leer sind.
+6. **Korrektur.** Richtiges grün, Falsches durchgestrichen mit der richtigen Zahl in Rot daneben, Punkte je Aufgabe am Rand, unten Punkte, Note und ein kurzer Satz der Lehrerin.
+7. **Pause.** Es klingelt. Das Kind spielt ein Spiel allein auf Zeit: Memory (8 Paare) oder Doppelt (10 Runden, genau ein Bild auf beiden Karten, jeder falsche Tipp kostet 2 Sekunden). Bestzeit, die letzten 20 Zeiten und Fehler werden gespeichert.
+8. **Schluss.** Die Lehrerin verabschiedet sich, die Noten der Stunde stehen auf einer Karte, dazu „Notenheft“ und „Noch eine Stunde“.
+
+## Aufgabentypen
+
+`js/schule/aufgaben.js` baut jede Seite neu aus dem Zufall. Eine Seite hat einen Typ und ein Niveau (ein bis drei Sterne) und bis zu fünf Aufgaben mit mehreren Teilen.
+
+| Typ | Inhalt | Start |
+| --- | --- | --- |
+| Stellenwerte und Bündeln | Zahl aus H, Z, E, auch gebündelt (16H 4Z 21E) und durcheinander; Umrechnen; Zahlwörter; wie viele Zehner insgesamt | ★★★ |
+| Nachbarn, Runden, Mitte | Vorgänger, Nachfolger, Nachbarzehner und -hunderter, Runden, Mitte; auf drei Sternen gemischt, damit man genau liest | ★★★ |
+| Zahlenstrahl | Ausschnitt mit 20 Strichen, Schrittgröße 1 bis 50, Pfeile ablesen; Schrittgröße bestimmen | ★★ |
+| Plus und Minus im Kopf | bis 1000, Ergänzen, Platzhalter, geschickt rechnen | ★★ |
+| Schriftlich addieren | zwei oder drei Zahlen untereinander, mit Übertrag; Überschlag | ★★ |
+| Mal und Geteilt | Einmaleins, Platzhalter, Teilen mit Rest, Zehnereinmaleins, zerlegen | ★★ |
+| Zahlenrätsel | Bedingungen an H, Z, E („doppelt so viele Zehner“), Zahl denken, Ziffernkarten | ★★ |
+| Alle Möglichkeiten finden | Ziffernkarten, Plättchen in der Stellentafel, ein Plättchen wegnehmen | ★★ |
+| Sachaufgaben | Geld in Cent, Längen in Zentimetern, Teilen in Gruppen; ab drei Sternen mit einer Angabe zu viel | ★★ |
+
+## Noten
+
+- **Je Seite:** nach Punkten. Ab 95 % eine 1, ab 80 % eine 2, ab 65 % eine 3, ab 50 % eine 4, ab 25 % eine 5, sonst eine 6 (`SCHLUESSEL` in `js/schule/noten.js`).
+- **Je Aufgabentyp:** Durchschnitt der letzten fünf Seiten dieses Typs, eine Stelle nach dem Komma.
+- **Gesamt:** Durchschnitt der Typen, sodass jeder Typ gleich zählt.
+- Bei „Alle Möglichkeiten“ zählt jede gefundene Zahl einen Punkt, jede falsche zieht einen ab.
+
+## Was die Lehrerin auswählt
+
+`waehleSeiten`: Die erste Seite ist der Typ mit der schlechtesten Note ab 2,5, sonst der am längsten nicht geübte. Die zweite ist ein Typ, der noch nie dran war, sonst einer der zwei am längsten nicht geübten. Nach einer Seite mit mindestens 90 % steigt das Niveau des Typs, unter 60 % sinkt es. Die Seitenzahl kommt aus dem Kapitel des Typs und dem Niveau, wie in einem Schulbuch.
+
+## Notenheft und Eltern-Blick
+
+Das Notenheft zeigt Gesamtnote, Note, Niveau und Seiten je Typ, die letzten zehn Seiten und die Rekorde der Pause. Das Kind sieht es selbst (Start und Schluss der Stunde), die Eltern im Eltern-Blick, dazu Daten sichern, neu beginnen und löschen wie sonst auch.
+
+## Ton
+
+Trocken, frech, aus dem Schulalltag einer dritten Klasse, mit eigenen Figuren, Namen und Sprüchen. Die Satzregeln der Eulenwelt für Drei- bis Sechsjährige (keine Rechenzeichen, Zahlen als Wort, keine Wertung) gelten hier nicht, die Liste der verbotenen Laute schon.
+
+## Daten
+
+```js
+daten.schule = { version: 1, name, klasse: 3, angelegt,
+  niveau: { stellen: 3, … },                       // je Typ 1 bis 3
+  seiten: [{ typ, nr, niveau, punkte, max, note, datum }],   // höchstens 300
+  stunden, leihen: { Fiete: { ja, nein, zuletzt } },
+  spiele: { memory: { zeiten: [{ ms, fehler, zuege, datum }], best, gespielt }, doppelt: { … } } }
+```
+
+## Code
+
+| Datei | Inhalt |
+| --- | --- |
+| `js/schule/aufgaben.js` | Aufgabentypen, Seiten bauen, werten (rein) |
+| `js/schule/noten.js` | Stand, Noten, Wahl der Seiten, Rekorde (rein) |
+| `js/schule/klasse.js` | Mitschüler, Lehrerin, Sätze, Lärm, Leihen (rein) |
+| `js/schule/spiele.js` | Karten für Memory und Doppelt (rein) |
+| `js/schule/bilder.js` | Smileys, Klassenzimmer, Zahlenstrahl, Stellentafel als SVG-Text |
+| `js/schule/schule.js` | Bild und Bedienung einer Stunde, Notenheft |
+| `js/schule/einstieg.js` | Anlegen, Start und Eltern-Blick im Rahmen |
+| `css/schule.css` | Aussehen; der Raum ist immer 16 zu 9, Größen in `cqh` |
+| `test/schule.test.mjs` | Tests der reinen Teile |

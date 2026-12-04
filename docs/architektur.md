@@ -19,6 +19,7 @@ js/                Rechenkern und Tag, rein: lernstand, einstufung, schaetzung, 
                    stimmen, sprache, sprachgruppe, bericht, uebersicht, speicher
 js/skript/         Ablauf eines Besuchs, Besetzung einer Stelle, Sätze, Grüße, Redeanteil, Prüfer, rein
 js/stationen/      je Platz ein Ordner mit Rahmen, Skripten, Szene-Hilfen und Sätzen; erstklasse*.js, raetsel.js
+js/schule/         die Schule (Modus „Klasse 3“): Aufgaben, Noten, Klasse, Spiele rein; schule.js und einstieg.js mit DOM
 js/quer/           alles mit DOM: Bühne, Eingabe, Blasen, Sprecher, Figuren, Dinge, Kulissen, Rahmen, Tageslauf
 werkzeuge/         Inhaltsprüfung, Simulationen, Redeanteile, Beispielbericht, Symbol
 test/              node --test; hilfen.mjs enthält die Attrappe der Bühne
@@ -134,6 +135,7 @@ Laden verzeiht: Was `ladeNeubau` nicht versteht, gilt als „kein Stand“, und 
 { version: 3,
   profile: [{ stand }],            // ein Kind je Gerät
   eltern: { stand } | null,        // Spielstand im Elternmodus, getrennt vom Kind
+  schule: { … } | null,            // das Schulkind (docs/schule.md); ersetzt das Kind der Eulenwelt
   einstellungen: { minuten: 10, untertitel: false, zeitlimit: true, lautstaerke: 1 } }
 ```
 
@@ -173,6 +175,7 @@ Einen alten Stand migriert das Spiel nicht: Ein Stand mit anderer Version gilt a
 | Schalter | Wirkung |
 | --- | --- |
 | `?quer=<ID>` | einen Besuch einzeln spielen: `picknick`, `T1`, `T2`, `W1`, `S1`–`S4`, `H1`–`H3`, `B1`, `B2`, `P1`, `P2a`–`P2d` |
+| `?quer=schule` | eine Stunde in der Schule ([Schule](schule.md)); ohne Schulkind mit einem Probestand, der nicht bleibt |
 | `?quer=buehne` | Schaukasten: jede Figur, Geste, jedes Ding und je Figur ein Probesatz (`&zeige=dinge`, `&tiere=2`) |
 | `?stelle=<Schritt>&frage=<Variante>` | genau diese Stelle gehört dem Spieler, etwa `?quer=T1&stelle=T1.landen&frage=Z16·Vo` |
 | `?gaeste=<n>`, `?gast=<tier>` | so viele Gäste, oder dieser Gast; `?gaeste=0` ohne Gast |
@@ -183,7 +186,7 @@ Einen alten Stand migriert das Spiel nicht: Ein Stand mit anderer Version gilt a
 | `?stumm` | ohne Sprachausgabe, Sätze stehen zum Lesen da |
 | `?ohnevorrat` | ohne Service Worker |
 
-Mit `?schnell`, `?quer=buehne` oder `?stelle` hängt der Rahmen als `globalThis.eulentour` an der Seite, damit ein Bot ihn steuern kann.
+Mit `?schnell`, `?quer=buehne`, `?quer=schule` oder `?stelle` hängt der Rahmen als `globalThis.eulentour` an der Seite, damit ein Bot ihn steuern kann.
 
 ## Altlasten
 

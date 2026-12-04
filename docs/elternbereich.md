@@ -23,6 +23,8 @@ Beim ersten Start füllen Eltern ein Formular aus:
 
 Es gibt ein Kind je Gerät. „Neues Kind anlegen“ ersetzt das bisherige samt Lernstand.
 
+Für ein Schulkind der dritten Klasse gibt es im Start „Für ein Schulkind: Mathe der dritten Klasse“: nur ein Name, dann geht es ins Klassenzimmer. Der Eltern-Blick zeigt dann das Notenheft statt des Lernberichts ([Schule](schule.md)).
+
 ## Der Eltern-Blick
 
 1. **Profil**: Name, Alter, Tier, Geschlecht, Spielzeit, mit „Profil bearbeiten“.
