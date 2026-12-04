@@ -8,7 +8,7 @@ Für starke Rechner der dritten Klasse. Die Aufgaben richten sich am [Hamburger 
 
 ## Anlegen und Start
 
-- Beim Anlegen wählen Eltern „Für ein Schulkind: Mathe der dritten Klasse“ und geben einen Namen ein. Es gibt ein Kind je Gerät: Ein Schulkind ersetzt ein Kind der Eulenwelt und umgekehrt.
+- Beim Anlegen oder unter „Profil bearbeiten“ wählen Eltern ein Alter von 7, 8 oder 9 Jahren; dann geht es mit dem Namen ins Klassenzimmer. Es gibt ein Kind je Gerät: Ein Schulkind ersetzt ein Kind der Eulenwelt und umgekehrt.
 - Der Start zeigt das Klassenzimmer mit „Los geht’s“ und „Notenheft“.
 - Zum Ausprobieren: `?quer=schule` spielt eine Stunde, ohne Schulkind mit einem Probestand, der nicht gespeichert wird.
 

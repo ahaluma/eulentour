@@ -7,10 +7,13 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 ### Schule
 
 - Neu: die [Schule](docs/schule.md), ein eigener Modus für Schulkinder der dritten Klasse. Im Klassenzimmer sitzen zehn Smileys, die Lehrerin schreibt zwei Seiten an die Tafel und bittet um Ruhe, wenn es laut wird; einmal je Stunde will sich jemand Bleistift oder Radiergummi leihen, und Nein ist erlaubt. Übungsseiten aus neun Aufgabentypen auf drei Niveaus, mit Ziffernblock, Korrektur und Note je Seite, je Typ und gesamt. Danach Pause mit Memory oder Doppelt allein auf Zeit, mit Rekorden. Eltern legen ein Schulkind beim Start an; `?quer=schule` spielt eine Stunde zum Ausprobieren.
+- Alter 7, 8 und 9 im Anlegen und unter „Profil bearbeiten“: Ab 7 Jahren geht es in die Schule. Der eigene Knopf für ein Schulkind entfällt.
 
 ### Darstellung
 
 - Kuchen backen: Die Schüssel kommt jetzt zuerst zur Spüle, bevor die Eule fragt, was schwerer zu tragen ist. So liegen nur noch Rezept und Eierkarton auf dem Tisch, und die Frage ist eindeutig.
+- Gleiches Bild finden: Die zwei runden Karten im Zelt sind so groß, wie der Bildschirm es erlaubt (auf dem Handy quer füllen sie die Höhe über der Leiste, auf dem Tablet die Breite), und die Bilder darauf etwas größer. Die gewonnenen Karten liegen kleiner am Rand oder oben. Die Auslegung steht in `js/quer/bildkarte.js`, damit auch „Doppelt“ in der Schule dieselben Karten nutzen kann.
+- Backen: Beim Eierzählen fährt die Ansicht viel näher an den Tisch heran, und Eier und Eierkartons sind größer. Ein Ei ist jetzt etwa doppelt so breit wie vorher und lässt sich mit dem Finger leicht greifen.
 - Gleiches Bild finden: Ein Tipp auf das gemeinsame Bild reicht, egal auf welcher Karte. Bisher deckten die Tippflächen der Nachbarbilder das Bild teilweise zu (besonders das Bild in der Mitte bei sechs Bildern), sodass ein Tipp darauf als anderes Bild zählte.
 - Brotbrett am Teich und Eierkartons beim Backen haben jetzt die Farben des Picknick-Tabletts. Wenn das Kind damit arbeitet, fährt die Ansicht heran wie beim Picknick.
 - Alles, was das Kind antippen oder ziehen kann, pulsiert etwas stärker: Dinge, Ringe, Knöpfe und Karten.

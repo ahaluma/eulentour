@@ -7,33 +7,23 @@ import { Schule, notenheftHtml } from './schule.js';
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const heute = (d = new Date()) => d.toISOString().slice(0, 10);
 
-export function legeSchuleAn(r, name, jetzt = new Date()) {
-  r.daten.schule = neueSchule(name, { klasse: 3, angelegt: heute(jetzt) });
+// Im Anlegen und im Profil gibt es neben 3 bis 6 auch 7, 8 und 9 Jahre: Diese Kinder kommen in die Schule.
+export const SCHULALTER = [7, 8, 9];
+export const SCHUL_HINWEIS = 'Ab 7 Jahren geht es in die Schule: Mathe der dritten Klasse im Klassenzimmer, mit Noten, ohne Eule. Tier und Spielzeit gelten dort nicht.';
+
+export function legeSchuleAn(r, name, jetzt = new Date(), alter = null) {
+  r.daten.schule = neueSchule(name, { klasse: 3, angelegt: heute(jetzt), alter });
   r.daten.profile = [];
   r.daten.eltern = null;
   r.sichere();
   return r.daten.schule;
 }
 
-// Das Formular für Eltern: nur der Name. Die Klasse ist in der ersten Version immer die dritte.
-export function zeigeSchulAnlegen(r, sauberName) {
-  const start = r.$('#start');
-  start.hidden = false;
-  start.innerHTML = `<form class="tafel" autocomplete="off"><h1>Schule</h1><p>Für Eltern: Ein Schulkind übt Mathe der dritten Klasse im Klassenzimmer, mit Noten. Ohne Eule und ohne Tiere.</p>
-    <label for="name">Name des Kindes</label><input id="name" maxlength="20" enterkeyhint="done" autocapitalize="words" spellcheck="false">
-    <span class="frage">Klasse</span><div class="wahl"><button type="button" aria-pressed="true">3</button></div>
-    <p class="leise">Auf diesem Gerät gibt es ein Kind. Ein Kind der Eulenwelt wird dabei ersetzt.</p>
-    <button class="gross" id="los" disabled>Los geht’s</button><button class="klein" type="button" id="zurueck">Zurück</button></form>`;
-  const feld = start.querySelector('#name'), los = start.querySelector('#los');
-  feld.oninput = () => { los.disabled = !sauberName(feld.value); };
-  start.querySelector('#zurueck').onclick = () => r.zeigeStart(true);
-  start.querySelector('form').onsubmit = (e) => {
-    e.preventDefault();
-    const name = sauberName(feld.value);
-    if (!name) return;
-    legeSchuleAn(r, name);
-    spieleSchule(r);
-  };
+// Aus dem Formular mit einem Alter ab 7: ein Schulkind anlegen und gleich ins Klassenzimmer.
+export function waehleSchule(r, name, alter) {
+  legeSchuleAn(r, name, new Date(), alter);
+  r.$('#eltern').hidden = true;
+  return spieleSchule(r);
 }
 
 // Der Start eines Schulkinds: weiter in die nächste Stunde oder ins Notenheft.
@@ -88,7 +78,7 @@ export async function spieleSchule(r) {
 // Der Eltern-Blick eines Schulkinds: Notenheft, Daten sichern, neu beginnen, löschen.
 export function schulElternHtml(r, e, kopf, datenHtml) {
   const s = r.daten.schule;
-  e.innerHTML = `${kopf}<table><tr><th>Name</th><td>${esc(s.name)}</td></tr><tr><th>Modus</th><td>Schule, Klasse ${s.klasse}</td></tr><tr><th>Stunden</th><td>${s.stunden}</td></tr><tr><th>Seiten</th><td>${s.seiten.length}</td></tr></table>
+  e.innerHTML = `${kopf}<table><tr><th>Name</th><td>${esc(s.name)}</td></tr>${s.alter ? `<tr><th>Alter</th><td>${s.alter} Jahre</td></tr>` : ''}<tr><th>Modus</th><td>Schule, Klasse ${s.klasse}</td></tr><tr><th>Stunden</th><td>${s.stunden}</td></tr><tr><th>Seiten</th><td>${s.seiten.length}</td></tr></table>
     <h3>Notenheft</h3>${notenheftHtml(s)}
     ${datenHtml({ name: s.name }, r.laeuft)}`;
   e.querySelector('#elternZu').onclick = () => { e.hidden = true; };

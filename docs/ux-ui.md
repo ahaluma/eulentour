@@ -62,7 +62,7 @@ Einheitlich und gut sichtbar: Dinge, die das Kind anfassen kann, pulsieren selbs
 
 ## Tabletts und Eierkartons
 
-Jedes Feld mit Plätzen sieht aus wie das Tablett beim Picknick: hellgrün-blau mit dunklem Rand und runden Platzhaltern (`TABLETT` in `js/quer/picknickdinge.js`). Das gilt für das Brotbrett am Teich und die Eierkartons beim Backen. Wo das Kind mit einem solchen Feld arbeitet, fährt die Ansicht heran wie beim Picknick: am Teich beim Füttern (`brot`) und beim gerechten Verteilen (`buchten`), in der Küche beim Eierholen bis zum Aufschlagen und bei den Fragen zu den Kartons (`eier`).
+Jedes Feld mit Plätzen sieht aus wie das Tablett beim Picknick: hellgrün-blau mit dunklem Rand und runden Platzhaltern (`TABLETT` in `js/quer/picknickdinge.js`). Das gilt für das Brotbrett am Teich und die Eierkartons beim Backen. Wo das Kind mit einem solchen Feld arbeitet, fährt die Ansicht heran wie beim Picknick: am Teich beim Füttern (`brot`) und beim gerechten Verteilen (`buchten`), in der Küche beim Eierholen bis zum Aufschlagen und bei den Fragen zu den Kartons (`eier`). Die Küche fährt dabei doppelt so nah heran (nur noch der Tisch mit Rezept, Kartons, Eiern und Schüssel), und Eier und Kartons sind 1,35-mal so groß wie die übrigen Dinge (`EI` in `js/quer/hausdinge.js`). So ist ein Ei auf dem Handy quer etwa 40 Pixel breit und seine Tippfläche etwa 60, auf dem Tablet etwa 50 und 75.
 
 ## Rückmeldung
 
