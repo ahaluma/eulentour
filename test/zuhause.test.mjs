@@ -210,6 +210,19 @@ test('H3 Zerlegen: Die Eier kommen aus zwei Kartons; am Ende liegen genau so vie
   }
 });
 
+test('H3 Eier: Gleich nach dem Eierzählen fährt die Ansicht wieder hinaus; aufgeschlagen wird in der weiten Ansicht', async () => {
+  for (let saat = 1; saat <= 12; saat += 1) for (const kind of [[], ['noch']]) {
+    const hier = `${saat} ${kind}`;
+    const { r, b } = await besuch('H3', { saat, raum: 10, kind, antwort: zufaellig(saat), lage: { knapp: false, folgt: false } });
+    assert.equal(r.ende, 'fertig', hier);
+    const p = b.protokoll, erstesAufschlagen = p.findIndex((e) => e.m === 'schiebe' && e.a[1] === 'schuessel');
+    assert.ok(erstesAufschlagen > 0, hier);
+    const ansichten = p.slice(0, erstesAufschlagen).filter((e) => e.m === 'ansicht').map((e) => e.a[0]);
+    assert.deepEqual(ansichten.slice(-2), ['eier', 'weit'], hier);
+    assert.equal(b.ansichtName, 'weit', hier);
+  }
+});
+
 test('H3 Gewicht: Beim Aufräumen ist der Eierkarton schwerer als das Rezept; wer es behauptet, liegt manchmal falsch', async () => {
   for (const schwer of ['tragen', 'pruefen']) for (let saat = 1; saat <= 16; saat += 1) {
     const gast = saat % 3 ? 'baer' : null, recht = saat % 2 === 1, hier = `${schwer} ${saat}`;

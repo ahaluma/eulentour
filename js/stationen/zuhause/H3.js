@@ -207,12 +207,12 @@ async function zweiKartons(k, t) {
 
 async function eier(k, lage) {
   const t = lage.t, n = t.n;
-  // Wie beim Picknick fährt die Ansicht an Kartons und Eier heran; nach dem Aufschlagen wieder hinaus.
+  // Wie beim Picknick fährt die Ansicht an Kartons und Eier heran; gleich nach dem Eierzählen wieder hinaus.
   await k.b.ansicht('eier');
   await alleSchauen(k, 'rezept');
   await sagt(k, 'eule', 'b.rezept');
-  if (t.knapp) { await knapp(k, t); await schautAuf(k); return; }
-  if (t.zerlegen) { await zerlegen(k, t, neuerKarton); await schautAuf(k); return; }
+  if (t.knapp) { await knapp(k, t); await k.b.ansicht('weit'); await schautAuf(k); return; }
+  if (t.zerlegen) { await zerlegen(k, t, neuerKarton); await k.b.ansicht('weit'); await schautAuf(k); return; }
   if (t.holen === 'holen') await spielerHolt(k, t);
   else {
     const braucht = () => sagt(k, 'eule', 'b.brauchen', { zahl: z(n) });
@@ -238,6 +238,7 @@ async function eier(k, lage) {
     }
   }
   if (t.zweiter && t.gefragt < FRAGEN_MAX) await zweiKartons(k, t);
+  await k.b.ansicht('weit');
   await schautAuf(k);
 }
 
@@ -255,7 +256,13 @@ async function aufschlagen(k, lage) {
   await sagt(k, wer, 'b.ich');
   await alleSchauen(k, 'schuessel');
   const alle = t.ab.length;
-  const legt = t.kind.has('H3.schuessel') && t.kind.get('H3.schuessel').perspektive === 'Ma' && t.gefragt < FRAGEN_MAX && await inDieSchuessel(k, t);
+  // Aufgeschlagen wird in der weiten Ansicht. Nur für eine Frage zu den Eiern an der Schüssel fährt sie kurz heran.
+  let legt = false;
+  if (t.kind.has('H3.schuessel') && t.kind.get('H3.schuessel').perspektive === 'Ma' && t.gefragt < FRAGEN_MAX && t.ab.length >= 3) {
+    await b.ansicht('eier');
+    legt = await inDieSchuessel(k, t);
+    await b.ansicht('weit');
+  }
   while (t.ab.length) {
     const d = t.ab.shift();
     await b.schiebe(d, 'schuessel', { ms: 320, bogen: 40 });
@@ -264,8 +271,10 @@ async function aufschlagen(k, lage) {
     await b.packe(d, 'muell', { ms: 320 });
     const rest = t.ab.length;
     if (!legt && alle - rest === 2 && rest && t.kind.has('H3.schuessel') && t.gefragt < FRAGEN_MAX) {
+      await b.ansicht('eier');
       await sagt(k, 'G', 'b.zweiDrin');
       await frage(k, { fragt: 'eule', satz: 'b.liegenNoch', antwort: { art: 'karten', karten: karten(k, rest), richtig: rest, zaehlen: [...t.ab], sagt: ichSage('b.liegen', 'b.liegt1') }, zaehlt: zaehltFuer(k, 'H3.schuessel', rest, ([, q]) => q === 'An'), passt: () => nickt(k), zeige: () => (rest === 1 ? sagt(k, 'eule', 'b.liegt1') : sagt(k, 'eule', 'b.liegen', { zahl: z(rest) })) });
+      await b.ansicht('weit');
       await alleSchauen(k, 'schuessel');
     }
   }
@@ -274,7 +283,6 @@ async function aufschlagen(k, lage) {
   await b.pause(600);
   await b.wandle(t.schuessel, 'schuessel', { i: 2 });
   await sagt(k, 'eule', 'b.ruehren3');
-  await b.ansicht('weit');
   await schautAuf(k);
 }
 
