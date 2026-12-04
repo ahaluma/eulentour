@@ -6,9 +6,10 @@
 // Schrank. Vorn steht der Tisch; die Figuren stehen oder sitzen dahinter und sehen, was darauf liegt.
 import { MASSSTAB } from '../figuren.js';
 import { SPIELER } from '../../besetzung.js';
-import { GLAS } from '../hausdinge.js';
+import { GLAS, EI } from '../hausdinge.js';
 import { Q, BREITE, ausschnitte, kopfHoehe } from './kreuzung.js';
 import { hinten as zimmerHinten, vorn as zimmerVorn } from './kinderzimmer.js';
+import { bildPlatz, bildRadius, bildRmax, zweiKarten } from '../bildkarte.js';
 
 export { ausschnitte };
 const WAND = 3.7;
@@ -18,10 +19,12 @@ export const TISCH = { x0: 2.6, x1: 17.4, y0: 5.35, y1: 7.5, sitz: [4.4, 7.2, 10
 export const PLAETZE = TISCH.sitz.length;
 // Die Rückwand von links nach rechts.
 export const KUECHE = { kuehl: 1.6, ofen: 3.8, becken: 6.2, schrank: 8.6, schrankSchritt: 0.65, teller: 6, wand: [0.75, 1.95], tuer: 18.6, boden: 4.5 };
-// Die zwei Eierkartons auf dem Tisch (ihre Mitte) und die Reihe der geholten Eier.
 // Die Gläser stehen vorn auf dem Tisch, zwischen den Tellern: zwei nebeneinander und rechts das breite.
 export const SAFT = { x: [7.9, 9.4, 11.2], boden: 7.4, giess: 4.9 };
-export const BACKEN = { karton: [[6.3, 6.15], [9.7, 6.15]], ab: 5.0, schritt: 0.55, rezept: [3.6, 6.2], schuessel: [13.2, 6.35], form: [15.9, 6.4] };
+// Beim Backen: Rezept, die zwei Eierkartons (ihre Mitte), die Reihe der geholten Eier davor (ab: das erste Ei,
+// y: ihre Höhe) und die Schüssel. Alles bis auf die Form passt in die nahe Ansicht 'eier'. schritt: der Abstand
+// zweier Plätze im Karton, so groß wie die Eier (EI in hausdinge.js).
+export const BACKEN = { karton: [[7.1, 5.95], [11.15, 5.95]], ab: 4.7, y: 7.25, schritt: (33 * EI) / 60, rezept: [4.4, 6.0], schuessel: [12.6, 7.15], form: [15.9, 6.4] };
 
 // Das Kinderzimmer (Einrichtung in kinderzimmer.js): hinten Hochbett, Regal und Fenster, rechts die Tür zur Küche. Die Gruppe steht bei STEH;
 // vorn liegt der Teppich mit den Spielsachen. VERSTECKE: wo sich jemand verstecken kann, mit dem Lagewort.
@@ -30,33 +33,39 @@ export const VERSTECKE = [{ wo: 'hinter dem Vorhang', x: 16.3, y: 4.3 }, { wo: '
 // Ball und Teddy: auf, unter und neben dem Hochbett; zwischen, neben und vor den Kissen oben auf dem Bett.
 // Gleiches Bild finden spielen Eule und Spieler im Zelt. Drinnen ist ein Licht, und die Ansicht ZELT kommt so nah,
 // dass nur das Spiel zu sehen ist: Ein Bild aus dem Zeltinneren deckt dann alles andere ab. Darin liegen die zwei
-// großen Bildkarten nebeneinander, die Bilder in festen Plätzen: vier im Quadrat oder sechs (fünf im Kreis und eines
-// in der Mitte). Der Stapel liegt unten zwischen den Karten. Die Dose steht unten im Regal.
+// runden Bildkarten nebeneinander, so groß, wie es der Bildschirm über der Leiste erlaubt (js/quer/bildkarte.js).
+// Wer eine Runde gewinnt, legt die Karte klein in seine Reihe: die Eule links, der Spieler rechts, in einem
+// Streifen am Rand oder, wenn das größere Karten gibt, oben. Der Stapel liegt unten zwischen den Karten. Die Dose
+// steht unten im Regal.
 export const ZELT = { x: 11.0, boden: 4.62, mitte: 3.0, f: 2.0 };
-export const KARTEN = { x: [9.25, 12.75], y: 2.65, r: 1.5, dose: [9.85, 3.5], stapel: [11.0, 4.0] };
-// So groß sind Karten und Bilder im Zelt (die Karte ist 70 breit, ein Bild 24).
-export const KARTE_S = (KARTEN.r * 60) / 70;
-export const BILD_S = (n) => (n > 4 ? 1.1 : 1.4);
-// Wer eine Runde gewinnt, legt die Karte klein in seine Reihe: die Eule links, der Spieler rechts, zwei je Reihe.
-export const SIEG = { x: [6.55, 14.75], y: 1.1, schritt: 0.68, je: 2, r: 0.3 };
+export const KARTEN = { dose: [9.85, 3.5], rand: 0.12, mitte: 0.25, stapel: [0.47, 0.5] };
+// Die gewonnenen Karten: Radius, Abstand, zwei nebeneinander im Randstreifen. Höchstens neun Karten
+// (der größte Stapel in js/stationen/zuhause/bildspiel.js) können bei einem liegen.
+export const SIEG = { r: 0.22, schritt: 0.48, je: 2, hoechstens: 9 };
+// So groß sind die Bilder gezeichnet: Karte und Kartenrücken mit Radius 70, ein Bild mit Radius 24.
+const KARTE_R = 70, BILD_R = 24;
+
+// Wie das Spiel im Zelt auf einem Bildschirm von breite × hoehe Pixeln liegt, in Feldern: Radius r und Mitte der
+// zwei Karten, der Stapel und die Plätze der gewonnenen Karten. Rein.
+export function zeltSpiel(breite = 1600, hoehe = 720) {
+  const a = zimmerAusschnitte(breite, hoehe), [x0, y0, b0, h0] = a.zelt.map((v) => v / Q), leiste = (a.leiste * h0) / hoehe;
+  const flaeche = { x: x0, y: y0, b: b0, h: h0 - leiste }, S = SIEG, rand = KARTEN.rand;
+  const seite = 2 * S.r + (S.je - 1) * S.schritt + rand;
+  const jeReiheOben = Math.max(1, Math.floor((b0 / 2 - rand - 2 * S.r) / S.schritt) + 1);
+  const reihenOben = Math.ceil(S.hoechstens / jeReiheOben), oben = 2 * S.r + (reihenOben - 1) * S.schritt + rand;
+  const { r, karten, streifen } = zweiKarten(flaeche, { rand, mitte: KARTEN.mitte, seite, oben });
+  const unten = flaeche.y + flaeche.h - rand - KARTEN.stapel[1];
+  const stapel = [(karten[0][0] + karten[1][0]) / 2, Math.min(karten[0][1] + 0.9 * r, unten)];
+  const je = streifen === 'oben' ? jeReiheOben : S.je;
+  const sieg = (w, j) => {
+    const dx = rand + S.r + (j % je) * S.schritt, y = y0 + rand + S.r + Math.floor(j / je) * S.schritt;
+    return [w ? x0 + b0 - dx : x0 + dx, y];
+  };
+  return { r, karten, stapel, sieg, streifen };
+}
 // Die Tafel an der Wand zwischen Regal und Fenster (Mitte, Breite, Höhe in Feldern).
 export const TAFEL = { x: 11.8, y: 1.16, b: 2.7, h: 1.88 };
-export function bildPlatz(n, j) {
-  if (n <= 4) return [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]][j];
-  if (j === 0) return [0, 0];
-  const w = (Math.PI * 2 / (n - 1)) * (j - 1) - Math.PI / 2;
-  return [Math.cos(w) * 0.92, Math.sin(w) * 0.92];
-}
-// Wie groß die Tippfläche eines Bildes höchstens sein darf: die halbe Strecke zum nächsten Bild auf der Karte.
-// Sonst deckt die Fläche des Nachbarn das Bild zu, und ein Tipp auf das gleiche Bild zählt als ein anderes.
-export function bildRmax(n) {
-  let d = Infinity;
-  for (let i = 0; i < n; i += 1) for (let j = i + 1; j < n; j += 1) {
-    const [a, b] = [bildPlatz(n, i), bildPlatz(n, j)];
-    d = Math.min(d, Math.hypot(a[0] - b[0], a[1] - b[1]));
-  }
-  return d / 2;
-}
+const zeltVon = (b) => { const g = b.szene?.getBoundingClientRect?.(); return zeltSpiel(g?.width || 1600, g?.height || 720); };
 export const BALL = { auf: [3.65, 1.58], unter: [3.35, 4.0], neben: [6.4, 4.25] }, TEDDY = { zwischen: [2.42, 1.5], neben: [1.15, 1.5], vor: [2.42, 2.0] };
 
 // Die Anordnung. gast und besuch: die Figuren auf den Plätzen 2 bis 4. form: 'kueche' oder 'zimmer'.
@@ -82,7 +91,7 @@ const feld = (x, y, rx = 0.6, ry = 0.5) => ({ x: x * Q, y: y * Q, rx: rx * Q, ry
 //   'rezept', 'schuessel', 'form'
 //   'glas:1:2'  ein Glas der Form 2 auf Platz 1   'giess:2'  über dem Glas auf Platz 2   'strich:0'  ein Strich am breiten Glas
 export function ort(o, b) {
-  if (b.L.form === 'zimmer') { const p = zimmerOrt(o); if (p) return p; }
+  if (b.L.form === 'zimmer') { const p = zimmerOrt(o, b); if (p) return p; }
   const T = TISCH, K = KUECHE, B = BACKEN, [a, x, y] = String(o).split(':'), i = Number(x);
   if (a === 'am') return feld(T.sitz[i], T.am, 0.6, 0.3);
   if (a === 'hinter') return feld(T.sitz[i], T.hinter, 0.6, 0.3);
@@ -108,10 +117,11 @@ export function ort(o, b) {
   if (a === 'herd') return feld(K.ofen, 1.92, 0.7, 0.4);
   if (a === 'an') return feld({ kuehl: K.kuehl + 0.5, ofen: K.ofen, schrank: 10.2 }[x], K.boden, 0.6, 0.3);
   if (a === 'muell') return feld(18.7, 6.9, 0.5, 0.5);
-  if (a === 'k') { const [cx, cy] = B.karton[i], j = Number(y); return feld(cx - 1.1 + (j % 5) * B.schritt, cy - 0.217 + Math.floor(j / 5) * B.schritt, 0.26, 0.28); }
-  if (a === 'karton') return feld(...B.karton[i], 1.55, 0.75);
-  if (a === 'ab') return feld(B.ab + i * B.schritt, 7.0, 0.26, 0.28);
-  if (a === 'ablage') return feld(B.ab + 2.5, 7.0, 3.0, 0.4);
+  // Ein Platz im Karton: die Mulde im Bild des Kartons (eikarton in hausdinge.js), die Tippfläche so groß wie das Ei.
+  if (a === 'k') { const [cx, cy] = B.karton[i], j = Number(y); return feld(cx + (B.schritt * ((j % 5) - 2)), cy + (B.schritt * (Math.floor(j / 5) - 0.4)), B.schritt / 2, B.schritt * 0.52); }
+  if (a === 'karton') return feld(...B.karton[i], 1.55 * EI, 0.75 * EI);
+  if (a === 'ab') return feld(B.ab + i * B.schritt, B.y, B.schritt / 2, B.schritt * 0.52);
+  if (a === 'ablage') return feld(B.ab + 4.5 * B.schritt, B.y, 5 * B.schritt + 0.3, 0.4);
   if (a === 'glas') return feld(SAFT.x[i], SAFT.boden - GLAS.h[Number(y)] / 2 / Q, Math.max(0.5, GLAS.b[Number(y)] / 2 / Q + 0.1), GLAS.h[Number(y)] / 2 / Q);
   if (a === 'giess') return feld(SAFT.x[i] - 0.5, SAFT.giess, 0.4, 1.0);
   if (a === 'strich') {
@@ -133,7 +143,7 @@ export function ort(o, b) {
 //   'zelt'  das Zelt   'zelt:0'  wo die Eule hineinkriecht (1: der Spieler)   'zeltlicht'   'zeltinnen'  das Bild von innen
 //   'tafel'  die Tafel an der Wand   'tafel:1'  die Spalte des Spielers   'vorTafel'  wo die Eule beim Malen fliegt
 //   'ball', 'ball:unter', 'teddy', 'teddy:zwischen'   'versteck:2'  zum Antippen   'in:2'  wer dort steckt   'bei:2'  wer dort nachschaut
-function zimmerOrt(o) {
+function zimmerOrt(o, b) {
   const Z = ZIMMER, [a, x] = String(o).split(':'), i = Number(x);
   if (a === 'steh') return feld(Z.steh[i], Z.boden, 0.6, 0.3);
   if (a === 'zeug') return feld(3.2 + (i % 5) * 1.5 + (i >= 5 ? 0.7 : 0), i >= 5 ? 6.15 : 5.45, 0.45, 0.4);
@@ -145,11 +155,15 @@ function zimmerOrt(o) {
   if (a === 'regal') return feld(Z.regal + i * Z.buchSchritt, 2.6, 0.32, 0.6);
   if (a === 'ball') return x ? feld(...BALL[x], 0.6, 0.5) : feld(16.0, 5.5, 0.5, 0.5);
   if (a === 'teddy') return x ? feld(...TEDDY[x], 0.6, 0.55) : feld(16.3, 6.6, 0.5, 0.55);
-  if (a === 'karte') return feld(KARTEN.x[i], KARTEN.y, KARTEN.r, KARTEN.r);
-  if (a === 'bild') { const [, c, n, j] = String(o).split(':').map(Number), [dx, dy] = bildPlatz(n, j), r = (24 * BILD_S(n)) / 60; return { ...feld(KARTEN.x[c] + dx, KARTEN.y + dy, r, r), rmax: bildRmax(n) * Q }; }
+  // Karten, Bilder und gewonnene Karten sagen auch, wie groß sie dort sind (gross), passend zum Bildschirm.
+  if (a === 'karte') { const z = zeltVon(b); return { ...feld(...z.karten[i], z.r, z.r), gross: (z.r * Q) / KARTE_R }; }
+  if (a === 'bild') {
+    const [, c, n, j] = String(o).split(':').map(Number), z = zeltVon(b), [dx, dy] = bildPlatz(n, j), r = bildRadius(n) * z.r;
+    return { ...feld(z.karten[c][0] + dx * z.r, z.karten[c][1] + dy * z.r, r, r), rmax: bildRmax(n) * z.r * Q, gross: (r * Q) / BILD_R };
+  }
   if (a === 'dose') return feld(...KARTEN.dose, 0.4, 0.35);
-  if (a === 'stapel') return feld(...KARTEN.stapel, 0.5, 0.45);
-  if (a === 'sieg') { const j = Number(String(o).split(':')[2]); return feld(SIEG.x[i] + (j % SIEG.je) * SIEG.schritt, SIEG.y + Math.floor(j / SIEG.je) * SIEG.schritt, SIEG.r, SIEG.r); }
+  if (a === 'stapel') return feld(...zeltVon(b).stapel, ...KARTEN.stapel);
+  if (a === 'sieg') { const j = Number(String(o).split(':')[2]); return { ...feld(...zeltVon(b).sieg(i, j), SIEG.r, SIEG.r), gross: (SIEG.r * Q) / KARTE_R }; }
   if (a === 'zelt') return x ? feld(ZELT.x + (i ? 0.45 : -0.45), ZELT.boden, 0.6, 0.3) : feld(ZELT.x, ZELT.boden - 1.3, 0.9, 1.3);
   if (a === 'zeltlicht') return feld(ZELT.x, ZELT.boden, 0.9, 1.3);
   if (a === 'zeltinnen') return feld(ZELT.x, ZELT.mitte, 8, 5);
@@ -229,9 +243,10 @@ export function male(L) {
 }
 
 // Beim Sortieren kommt der Bereich nah heran, damit das Ziehen leichter fällt. Beim Backen kommen die
-// Eierkartons nah heran wie das Tablett beim Picknick ('eier': Rezept, Kartons, Eier und Schüssel). x: die Mitte in Feldern,
+// Eierkartons so nah heran, dass nur noch der Tisch mit Rezept, Kartons, Eiern und Schüssel zu sehen ist ('eier'),
+// damit ein Kinderfinger ein einzelnes Ei trifft. x: die Mitte in Feldern,
 // oben: die obere Kante, f: wie stark vergrößert wird. Die Leiste unten bleibt frei.
-export const NAH = { kisten: { x: 6.4, oben: 9, f: 1.7 }, box: { x: 12.8, oben: 9, f: 2.1 }, buecher: { x: 8.5, oben: 1.4, f: 1.8 }, saft: { x: 9.4, oben: 9, f: 1.25 }, karten: { x: 9.5, oben: 9, f: 1.45 }, tafel: { x: 11.0, oben: 0, f: 2.3 }, eier: { x: 8.6, oben: 9, f: 1.4 }, zelt: { x: ZELT.x, mitte: ZELT.mitte, f: ZELT.f } };
+export const NAH = { kisten: { x: 6.4, oben: 9, f: 1.7 }, box: { x: 12.8, oben: 9, f: 2.1 }, buecher: { x: 8.5, oben: 1.4, f: 1.8 }, saft: { x: 9.4, oben: 9, f: 1.25 }, karten: { x: 9.5, oben: 9, f: 1.45 }, tafel: { x: 11.0, oben: 0, f: 2.3 }, eier: { x: 8.6, oben: 9, f: 2.0 }, zelt: { x: ZELT.x, mitte: ZELT.mitte, f: ZELT.f } };
 export function zimmerAusschnitte(breite, hoehe) {
   const a = ausschnitte(breite, hoehe), [x0, y0, b, h] = a.nah, zwischen = (v, min, max) => Math.max(min, Math.min(max, v));
   for (const [name, n] of Object.entries(NAH)) {

@@ -9,7 +9,6 @@
 // wird sie etwas schneller, nach jeder, die sie gewinnt, langsamer. Manchmal nennt sie ein falsches Bild. Wie schnell
 // sie zuletzt war, merkt sich das Spiel für den nächsten Besuch. Gewertet wird nichts.
 import { BILDCHEN } from '../../quer/hausdinge.js';
-import { KARTE_S, BILD_S } from '../../quer/kulissen/zuhause.js';
 import { S, sagt, alleSchauen, schautAuf, mische } from './szene.js';
 
 // So viele Karten können im Stapel liegen. Immer ungerade, damit es kein Unentschieden gibt.
@@ -64,16 +63,15 @@ export function eulenRunde(ms, zufall, vorsprung = 0) {
   return { ms: Math.round(ms * (0.8 + 0.45 * zufall())), irrt: zufall() < irrt };
 }
 
-const MINI = 0.26;
-
-// Eine Karte kommt vom Stapel auf Platz c und zeigt ihre Bilder. Liefert { karte, dinge, bilder }.
+// Eine Karte kommt vom Stapel auf Platz c und zeigt ihre Bilder. Liefert { karte, dinge, bilder }. Wie groß Karte
+// und Bilder dort sind, sagt die Kulisse: so groß, wie der Bildschirm es erlaubt.
 async function legeKarte(k, c, bilder) {
   const { b } = k, n = bilder.length;
   const karte = await b.hole('kartenruecken', 'stapel', { s: 0.4 });
-  await b.schiebe(karte, `karte:${c}`, { ms: 400, bogen: 40, s: KARTE_S });
+  await b.schiebe(karte, `karte:${c}`, { ms: 400, bogen: 40 });
   await b.wandle(karte, 'bildkarte', { i: 0 });
   const dinge = [];
-  for (let j = 0; j < n; j += 1) dinge.push(await b.hole('bildchen', `bild:${c}:${n}:${j}`, { i: bilder[j], s: BILD_S(n) }));
+  for (let j = 0; j < n; j += 1) dinge.push(await b.hole('bildchen', `bild:${c}:${n}:${j}`, { i: bilder[j] }));
   return { karte, dinge, bilder };
 }
 
@@ -88,7 +86,7 @@ async function gibKarte(k, sp, wer, kt) {
   const { b } = k, w = wer === 'eule' ? 0 : 1, c = sp.liegt.indexOf(kt);
   for (const d of kt.dinge) await b.packe(d, `karte:${c}`, { ms: 80 });
   await b.wandle(kt.karte, 'kartenruecken');
-  await b.schiebe(kt.karte, `sieg:${w}:${sp.reihe[wer].length}`, { ms: 450, bogen: 50, s: MINI });
+  await b.schiebe(kt.karte, `sieg:${w}:${sp.reihe[wer].length}`, { ms: 450, bogen: 50 });
   sp.reihe[wer].push(kt.karte);
 }
 

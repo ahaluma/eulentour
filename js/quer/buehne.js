@@ -471,9 +471,10 @@ export class Buehne {
   }
 
   // Ein Ding kommt aus einem Behälter hervor: Es erscheint am Ort (Rucksack, Korb, Dose) und liegt dann
-  // dort, bis jemand es legt oder nimmt. i wählt die Farbe, s die Größe. Liefert das Ding.
-  async hole(art, ort, { i = 0, s = 1 } = {}) {
-    const p = this.ort(ort), d = this.neuesDing(art, i, p.x, p.y, s);
+  // dort, bis jemand es legt oder nimmt. i wählt die Farbe, s die Größe; ohne s die Größe, die der Ort nennt
+  // (gross), sonst 1. Liefert das Ding.
+  async hole(art, ort, { i = 0, s } = {}) {
+    const p = this.ort(ort), d = this.neuesDing(art, i, p.x, p.y, s ?? p.gross ?? 1);
     this.ebeneVon(art).append(d);
     await warte(150);
     return d;
