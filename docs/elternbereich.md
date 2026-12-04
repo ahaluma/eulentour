@@ -23,7 +23,7 @@ Beim ersten Start füllen Eltern ein Formular aus:
 
 Es gibt ein Kind je Gerät. „Neues Kind anlegen“ ersetzt das bisherige samt Lernstand.
 
-Für ein Schulkind der dritten Klasse gibt es im Start „Für ein Schulkind: Mathe der dritten Klasse“: nur ein Name, dann geht es ins Klassenzimmer. Der Eltern-Blick zeigt dann das Notenheft statt des Lernberichts ([Schule](schule.md)).
+Beim Alter gibt es neben 3 bis 6 auch 7, 8 und 9 Jahre. Ab 7 geht es in die Schule (Mathe der dritten Klasse, ohne Eule); Tier und Spielzeit gelten dort nicht. Das geht beim Anlegen und unter „Profil bearbeiten“; dort wird der Lernstand der Eulenwelt ersetzt, und während ein Tag läuft, gibt es nur 3 bis 6. Der Eltern-Blick zeigt dann das Notenheft statt des Lernberichts ([Schule](schule.md)).
 
 ## Der Eltern-Blick
 
