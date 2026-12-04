@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import * as L from '../js/lernstand.js';
 import * as T from '../js/tageszustand.js';
 import { kleineWelt } from './hilfen.mjs';
-import { koennen, offene, kindVon, merkeWissen, ziele, wieSteht } from '../js/steuerung.js';
+import { koennen, offene, kindVon, merkeWissen } from '../js/steuerung.js';
 import { modell } from '../inhalt/modell/index.js';
 
 const inhalt = kleineWelt();
@@ -110,14 +110,3 @@ test('Wartende Fähigkeiten: zählen je Spieltag hoch, eine gewertete Antwort se
   assert.deepEqual(s.welt.wartet, {});
 });
 
-test('Wartende Fähigkeiten: was wackelt, wartet nicht, es ruht (Review der Steuerung)', () => {
-  const s = neu();
-  const gebaut = new Set(modell.vorhaben.map((v) => v.gewand));
-  const f = ziele(modell, kindVon(s)).faehigkeiten[0];
-  const q = modell.fragen.find((x) => x.faehigkeit === f).id;
-  s.wissen = merkeWissen(modell, merkeWissen(modell, {}, q, false, '2026-11-01'), q, false, '2026-11-01');
-  assert.equal(wieSteht(s.wissen, f), 'wackelt');
-  T.merkeWarten(inhalt, s, T.neuerTag(s, MORGEN, zufallAus(1)), gebaut);
-  assert.equal(s.welt.wartet[f], undefined);
-  assert.ok(Object.keys(s.welt.wartet).length, 'anderes wartet weiter');
-});

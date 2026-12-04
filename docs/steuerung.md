@@ -6,7 +6,7 @@ Wie das Spiel nach dem [Modell](modell.md) entscheidet, wohin die Eule geht, was
 
 ### Wie ein Vorhaben seine Schritte bekommt
 
-1. Zuerst die Ankerfragen, dann die Ziele; was schon `WARTEN` Spieltage wartet (`stand.welt.wartet`, je Fähigkeit, gezählt in `merkeWarten`), kommt vor allen anderen Zielen. Was wackelt, wartet nicht, es ruht. Bei gleich langem Warten kommt das zuerst, was dem Alter am nächsten liegt.
+1. Zuerst die Ankerfragen, dann die Ziele; was schon `WARTEN` Spieltage wartet (`stand.welt.wartet`, je Fähigkeit, gezählt in `merkeWarten`), kommt vor allen anderen Zielen. Bei gleich langem Warten kommt das zuerst, was dem Alter am nächsten liegt. Auch Wackelndes und Fähigkeiten über dem Alter warten mit; Wackelndes ruht also nur, bis es `WARTEN` Spieltage gewartet hat. Ohne das käme manches nie dran (`npm run simuliere:welt` prüft das).
 2. Ein Schritt passt, wenn sein Ereignis im Modell die Frage stellen kann, der Zahlenraum zum Vorhaben passt und die Fähigkeit heute nicht schon in einem anderen Gewand gewertet wurde.
 3. Bis zu drei Schritte, alle im selben Zahlenraum und Teil, jeder mit einer anderen Fähigkeit.
 4. Passt kein Ziel, gibt es einen freien Schritt, am liebsten mit etwas, das das Kind schon kann. Ein solcher Schritt **prüft nach** (`nachpruefen`): Die Antwort kommt in den Wissensstand, zählt aber nicht für die Wahl. So bestätigt oder korrigiert das Spielen, was Alter oder Ankerprobe annehmen; zwei Fehler machen eine Fähigkeit wieder wackelig und damit wieder zum Ziel. Findet sich auch dafür nichts, hat das Kind in diesem Vorhaben keinen Schritt; die Wahl des Vorhabens zieht dann eines mit Schritt vor.
