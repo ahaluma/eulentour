@@ -109,3 +109,4 @@ test('Wartende Fähigkeiten: zählen je Spieltag hoch, eine gewertete Antwort se
   T.merkeWarten(inhalt, s, tag, new Set());
   assert.deepEqual(s.welt.wartet, {});
 });
+

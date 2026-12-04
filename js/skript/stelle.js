@@ -187,7 +187,8 @@ async function alsSpieler(k, z, rolle, gast) {
     return fertig('hilfe');
   }
   const { wahl } = erste;
-  const zaehlt = !frei && rolle?.wer === 'kind' && rolle.key && rolle.art !== 'frei';
+  // Ein freier Schritt zählt nicht, außer er prüft Gekonntes nach (nachpruefen, js/weltwahl.js).
+  const zaehlt = !frei && rolle?.wer === 'kind' && rolle.key && (rolle.art !== 'frei' || rolle.nachpruefen);
   const zeit = { ms: erste.ms, antwortart: f.antwortart, zuege: f.zuege };
   if (zaehlt) merkeBitte(k.stand, erste.nochmal);
   const wertung = (richtig, art) => { if (zaehlt) k.werte(rolle, ctx.perspektive, richtig, art, false, zeit); };

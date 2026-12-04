@@ -86,9 +86,11 @@ export function merkeWarten(inhalt, stand, tag, gebaut) {
   const moeglich = new Set();
   for (const v of modell.vorhaben) if (gebaut.has(v.gewand)) for (const e of v.ereignisse) for (const q of e.fragen) moeglich.add(modell.frage[q].faehigkeit);
   const wartet = {};
-  for (const f of offene(modell, koennen(modell, kindVon(stand)))) {
-    if (!moeglich.has(f.id) || dran.has(f.id)) continue;
-    wartet[f.id] = (vorher[f.id] ?? 0) + 1;
+  // Jede offene Fähigkeit, auch über dem Alter und auch was wackelt: Sonst käme manches nie dran (die
+  // Simulation prüft das). Wackelndes ruht so nur, bis es WARTEN Spieltage wartet.
+  for (const { id: f } of offene(modell, koennen(modell, kindVon(stand)))) {
+    if (!moeglich.has(f) || dran.has(f)) continue;
+    wartet[f] = (vorher[f] ?? 0) + 1;
   }
   welt.wartet = wartet;
   return wartet;

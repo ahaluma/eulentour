@@ -347,3 +347,23 @@ test('Ist die Brücke kaputt, kann die Eule zum Bach führen (Paket 0d)', () => 
   }
   assert.fail('in keinem Stand war die Brücke kaputt');
 });
+
+test('Steuerung: Vormachen nach dem Wissensstand, freie Schritte mit Gekonntem prüfen nach (Review der Steuerung)', async () => {
+  const { modell } = await import('../inhalt/modell/index.js');
+  const { merkeWissen } = await import('../js/steuerung.js');
+  const tag = { datum: '2026-12-04', gespielt: [], besucht: [], geuebt: {}, gaeste: ['a', 'b', 'c'], verlauf: [] };
+  // Vormachen, solange das Kind zur Fähigkeit keine Antwort hat; danach nicht mehr, egal was der alte Lernstand sagt.
+  const s = neu(3);
+  const ziel = kind(W.rollen(echt, s, tag, echt.vorhaben.PK, { zufall: () => 0.3 })).find((x) => x.grund === 'ziel');
+  assert.ok(ziel, 'ein Ziel im Picknick');
+  assert.equal(ziel.vormachen, true);
+  s.wissen = merkeWissen(modell, {}, ziel.modellFrage, false, tag.datum);
+  const danach = kind(W.rollen(echt, s, tag, echt.vorhaben.PK, { zufall: () => 0.3 })).find((x) => x.modellFrage === ziel.modellFrage);
+  if (danach) assert.equal(danach.vormachen, false);
+  // Ein Sechsjähriger hat im Baumhaus (B1) kein Ziel: Der freie Schritt mit Gekonntem prüft nach.
+  const frei = kind(W.rollen(echt, neu(6), tag, echt.vorhaben.B1, { zufall: () => 0.3 }));
+  assert.equal(frei.length, 1);
+  assert.equal(frei[0].art, 'frei');
+  assert.equal(frei[0].nachpruefen, true);
+  assert.equal(frei[0].wert, 0, 'zählt nicht für die Wahl');
+});

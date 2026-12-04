@@ -1,5 +1,6 @@
 // Zeigt, was die Steuerung (js/steuerung.js, docs/steuerung.md) wählt: für Kinder verschiedenen Alters und
 // Könnens ein paar Besuche hintereinander, mit Station, Vorhaben, Setup, Fragen und Formulierung.
+// Achtung: Setup, Formulierung und Fragen am Weg laufen im Spiel noch nicht (docs/steuerung.md, „Was noch fehlt“).
 // Es antwortet ein ausgedachtes Kind: richtig, wenn der Zahlenraum der Frage höchstens seine Zahl ist und die
 // Fähigkeit höchstens ein halbes Jahr über seinem Alter liegt. Jede Antwort geht in den Wissensstand.
 //
@@ -82,6 +83,8 @@ export function zeige({ alter, bis, besuche = 3, saat = 1, schreibe = console.lo
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [alter, bis, besuche] = process.argv.slice(2).map(Number);
+  console.log('Hinweis: Setup, Formulierung und Fragen am Weg wählt hier die Steuerung (plane). Das Spiel ruft diese Teile noch nicht auf;');
+  console.log('es wählt die Schritte des Kindes über js/weltwahl.js. Siehe docs/steuerung.md, „Was noch fehlt“.');
   if (alter) zeige({ alter, bis: bis || 5, besuche: besuche || 6 });
   else for (const [a, b] of [[3, 3], [4, 5], [5, 10], [6, 20]]) zeige({ alter: a, bis: b, besuche: 6 });
 }
