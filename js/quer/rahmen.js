@@ -32,6 +32,7 @@ import { TEICH, BACH, SPIELPLATZ, ZUHAUSE, BAUMHAUS, spieleTagQuer } from './tag
 import picknick, { VORHABEN as PICKNICK, SKRIPT as PICKNICK_SKRIPT } from '../stationen/picknick/verlauf.js';
 import { gruppeVon } from '../sprachgruppe.js';
 import { aendereAlter } from '../profil.js';
+import { zeigeSchulStart, zeigeSchulAnlegen, schulElternHtml, legeSchuleAn, probiereSchule } from '../schule/einstieg.js';
 
 export const ALTER = [3, 4, 5, 6];
 export const MINUTEN = [5, 10, 15, 20];
@@ -165,9 +166,12 @@ export class Rahmen {
     b.stelleVorrat('keks', 0);
   }
 
-  zeigeStart(neu = !this.profil) {
+  zeigeStart(neu = !this.profil && !this.daten.schule) {
     const start = this.$('#start');
     start.hidden = false;
+    this.wurzel.classList.remove('schulmodus');
+    // Ein Schulkind (Modus „Klasse 3“, js/schule/) beginnt im Klassenzimmer statt bei der Eule.
+    if (!neu && this.daten.schule) return zeigeSchulStart(this);
     if (!neu) {
       const name = this.profil.stand.profil.name;
       start.innerHTML = `<div class="tafel"><h1>Eulentour</h1><p>Die Eule wartet schon.</p>
@@ -186,8 +190,10 @@ export class Rahmen {
       <div class="zweispaltig"><div><span class="frage">Alter</span>${knoepfe('alter', ALTER, (w) => w)}</div>
       <div><span class="frage">Spielzeit in Minuten</span>${knoepfe('minuten', MINUTEN, (w) => w)}</div></div>
       <span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}
-      <button class="gross" id="los" disabled>Los geht’s</button><button class="klein" type="button" id="selbst">Für Eltern: selbst spielen</button></form>`;
+      <button class="gross" id="los" disabled>Los geht’s</button><button class="klein" type="button" id="selbst">Für Eltern: selbst spielen</button>
+      <button class="klein" type="button" id="schulkind">Für ein Schulkind: Mathe der dritten Klasse</button></form>`;
     start.querySelector('#selbst').onclick = () => this.zeigeElternStart();
+    start.querySelector('#schulkind').onclick = () => zeigeSchulAnlegen(this, sauberName);
     const feld = start.querySelector('#name'), los = start.querySelector('#los');
     feld.oninput = () => { los.disabled = !sauberName(feld.value); };
     for (const k of start.querySelectorAll('.wahl button')) {
@@ -214,6 +220,7 @@ export class Rahmen {
     nachAlter(inhalt, stand, alter);
     starteSchaetzung(stand, alter, heute.getTime());
     this.daten.profile = [{ stand }];
+    this.daten.schule = null; // ein Kind je Gerät
     this.daten.einstellungen.minuten = minuten;
     this.sichere();
     return stand;
@@ -473,6 +480,10 @@ export class Rahmen {
     const kopf = `<button class="papier zu" id="elternZu" aria-label="Schließen">${zeichen('<path d="M6 6l12 12M18 6L6 18"/>', 2.6)}</button>
       <h2>Eltern-Blick</h2><p class="leise">Das Kind sieht davon nichts.</p>`;
     if (p && bearbeiten) return this.zeigeProfilForm(e, kopf, p);
+    if (!p && this.daten.schule) {
+      schulElternHtml(this, e, kopf, datenHtml);
+      return verdrahteDaten(this, e, kopf, { name: this.daten.schule.name });
+    }
     e.innerHTML = `${kopf}
       ${p ? `<table><tr><th>Name</th><td>${p.name}</td></tr><tr><th>Alter</th><td>${p.alter} Jahre</td></tr><tr><th>Tier</th><td>${gross(TIERE[p.figur].name[0].split(' ')[1])}</td></tr><tr><th>Geschlecht</th><td>${GESCHLECHT[p.geschlecht] ?? 'nicht gewählt'}</td></tr><tr><th>Spielzeit</th><td>${this.daten.einstellungen.minuten} Minuten</td></tr></table>
       <button class="klein" id="bearbeiten">Profil bearbeiten</button>
@@ -497,6 +508,7 @@ export class Rahmen {
 
   // Der Lernstand beginnt neu wie beim Anlegen; Name, Alter, Tier, Geschlecht und Spielzeit bleiben.
   setzeZurueck(heute = new Date()) {
+    if (!this.profil && this.daten.schule) return legeSchuleAn(this, this.daten.schule.name, heute);
     const p = this.profil?.stand.profil;
     if (!p) return null;
     return this.legeAn(p.name, p.alter, this.daten.einstellungen.minuten, p.figur, p.geschlecht, heute);
@@ -570,13 +582,14 @@ export class Rahmen {
 export async function starte() {
   const r = new Rahmen();
   if ('serviceWorker' in navigator && !new URLSearchParams(location.search).has('ohnevorrat')) navigator.serviceWorker.register('sw.js').catch(() => {});
-  if (r.s.schnell || r.s.quer === 'buehne' || r.s.stelle) globalThis.eulentour = r;
+  if (r.s.schnell || r.s.quer === 'buehne' || r.s.quer === 'schule' || r.s.stelle) globalThis.eulentour = r;
   if (r.s.quer === 'buehne') {
     const { Schaukasten } = await import('./schaukasten.js');
     r.schau = new Schaukasten(r);
     return r;
   }
   r.ruhebild();
+  if (r.s.quer === 'schule') return probiereSchule(r);
   r.zeigeStart();
   return r;
 }

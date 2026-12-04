@@ -1,0 +1,179 @@
+// Die Schule (docs/schule.md): Aufgaben, Noten, Wahl der Seiten, Lärm, Leihen und Pausenspiele.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { TYP_IDS, NIVEAUS, baueSeite, werteSeite, werteTeil, zahlwort, plaettchenZahlen, ziffernZahlen, strahlAufgabe } from '../js/schule/aufgaben.js';
+import { note, neueSchule, istSchule, verbucheSeite, verbucheSpiel, waehleSeiten, typStand, gesamtNote, seitenNummer, schnitt } from '../js/schule/noten.js';
+import { NAMEN, GEMURMEL, neuerLaerm, sagtWas, darfReden, LAERM, bitte, antworte } from '../js/schule/klasse.js';
+import { memoryKarten, doppeltKarten, gemeinsam, MEMORY_PAARE, DOPPELT } from '../js/schule/spiele.js';
+
+const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+
+test('Zahlwörter wie in der Arbeit', () => {
+  assert.equal(zahlwort(512), 'fünfhundertzwölf');
+  assert.equal(zahlwort(958), 'neunhundertachtundfünfzig');
+  assert.equal(zahlwort(703), 'siebenhundertdrei');
+  assert.equal(zahlwort(101), 'einhunderteins');
+  assert.equal(zahlwort(1000), 'eintausend');
+  assert.equal(zahlwort(21), 'einundzwanzig');
+});
+
+test('Plättchen und Ziffernkarten: alle Möglichkeiten', () => {
+  assert.deepEqual(plaettchenZahlen(3).sort((a, b) => a - b), [102, 111, 120, 201, 210, 300]);
+  assert.equal(plaettchenZahlen(4).length, 10);
+  assert.deepEqual(ziffernZahlen([2, 0, 7]), [207, 270, 702, 720]);
+  assert.equal(ziffernZahlen([3, 5, 8]).length, 6);
+});
+
+test('Jede Seite jedes Typs auf jedem Niveau ist lösbar und hat ganze Zahlen als Antwort', () => {
+  for (let saat = 1; saat <= 60; saat += 1) {
+    for (const typ of TYP_IDS) for (const niveau of NIVEAUS) {
+      const zufall = zufallMit(saat * 31 + niveau), seite = baueSeite(typ, niveau, zufall);
+      assert.ok(seite.aufgaben.length >= 2 && seite.aufgaben.length <= 5, `${typ} ${niveau}`);
+      for (const a of seite.aufgaben) {
+        assert.ok(a.titel && a.teile.length, `${typ} ${niveau}: leere Aufgabe`);
+        for (const t of a.teile) {
+          const werte = t.art === 'alle' ? t.antwort : [t.antwort];
+          for (const w of werte) assert.ok(Number.isInteger(w) && w >= 0, `${typ} ${niveau}: ${t.text} → ${w}`);
+          assert.ok(!/undefined|NaN|null/.test(t.text + a.titel), `${typ} ${niveau}: ${a.titel} ${t.text}`);
+        }
+      }
+      // Wer alles richtig hat, bekommt eine 1.
+      const richtig = seite.aufgaben.map((a) => a.teile.map((t) => t.antwort));
+      const w = werteSeite(seite, richtig);
+      assert.equal(w.punkte, w.max);
+      assert.equal(note(w.punkte, w.max), 1);
+      assert.equal(werteSeite(seite, []).punkte, 0);
+    }
+  }
+});
+
+test('Rechnungen stimmen: Kopfrechnen, Schriftlich, Einmaleins nachgerechnet', () => {
+  const rechne = (text) => {
+    const m = text.match(/^(\d+) ([+−·:]) (\d+)$/);
+    if (!m) return null;
+    const [, x, op, y] = m;
+    return { '+': +x + +y, '−': x - y, '·': x * y, ':': x / y }[op];
+  };
+  for (let saat = 1; saat <= 40; saat += 1) for (const typ of ['kopf', 'schriftlich', 'einmaleins']) for (const niveau of NIVEAUS) {
+    for (const a of baueSeite(typ, niveau, zufallMit(saat)).aufgaben) for (const t of a.teile) {
+      const r = rechne(t.text);
+      if (r != null) assert.equal(t.antwort, r, t.text);
+      const drei = t.text.match(/^(\d+) \+ (\d+) \+ (\d+)$/);
+      if (drei) assert.equal(t.antwort, +drei[1] + +drei[2] + +drei[3]);
+    }
+  }
+});
+
+test('Der Zahlenstrahl bleibt im Zahlenraum und die Pfeile treffen Teilstriche', () => {
+  for (let saat = 1; saat <= 200; saat += 1) for (const niveau of NIVEAUS) {
+    const a = strahlAufgabe(zufallMit(saat), niveau), b = a.bild;
+    assert.ok(b.start >= 0 && b.start + b.striche * b.schritt <= 1000, JSON.stringify(b));
+    assert.equal(new Set(b.pfeile.map(([i]) => i)).size, 3);
+    for (const [i] of b.pfeile) assert.ok(!b.beschriftet.some(([j]) => j === i));
+  }
+});
+
+test('Alle Möglichkeiten: richtige zählen, falsche ziehen ab', () => {
+  const teil = { art: 'alle', antwort: [102, 111, 120, 201, 210, 300] };
+  assert.deepEqual(werteTeil(teil, [300, 111, 201, 210]).punkte, 4);
+  assert.deepEqual(werteTeil(teil, [300, 111, 201, 210]).fehlt, [102, 120]);
+  assert.equal(werteTeil(teil, [300, 999]).punkte, 0);
+  assert.equal(werteTeil(teil, [300, 300, 111]).punkte, 2);
+});
+
+test('Notenschlüssel: 59,5 von 65 ist eine 2', () => {
+  assert.equal(note(59.5, 65), 2);
+  assert.equal(note(62, 65), 1);
+  assert.equal(note(10, 10), 1);
+  assert.equal(note(8, 10), 2);
+  assert.equal(note(13, 20), 3);
+  assert.equal(note(1, 2), 4);
+  assert.equal(note(1, 4), 5);
+  assert.equal(note(0, 4), 6);
+  assert.equal(schnitt([1, 2, 2]), 1.7);
+});
+
+test('Noten je Typ und gesamt, Niveau steigt und sinkt', () => {
+  const s = neueSchule('Test', { angelegt: '2026-12-04' });
+  assert.ok(istSchule(s));
+  assert.equal(s.niveau.strahl, 2);
+  verbucheSeite(s, { typ: 'strahl', nr: 22, niveau: 2, punkte: 10, max: 10 }, '2026-12-04');
+  assert.equal(s.niveau.strahl, 3);
+  verbucheSeite(s, { typ: 'strahl', nr: 24, niveau: 3, punkte: 5, max: 10 }, '2026-12-04');
+  assert.equal(s.niveau.strahl, 2);
+  assert.equal(typStand(s, 'strahl').note, 2.5); // 1 und 4
+  verbucheSeite(s, { typ: 'kopf', nr: 30, niveau: 2, punkte: 8, max: 10 }, '2026-12-04');
+  assert.equal(gesamtNote(s), 2.3); // (2,5 + 2) / 2
+});
+
+test('Die Lehrerin wählt zwei verschiedene Seiten, zuerst die schwächste', () => {
+  const s = neueSchule('Test', { angelegt: '2026-12-01' }), zufall = zufallMit(3);
+  const [a, b] = waehleSeiten(s, zufall);
+  assert.notEqual(a, b);
+  verbucheSeite(s, { typ: 'raetsel', nr: 52, niveau: 2, punkte: 4, max: 10 }, '2026-12-02');
+  verbucheSeite(s, { typ: 'kopf', nr: 28, niveau: 2, punkte: 10, max: 10 }, '2026-12-02');
+  for (let i = 0; i < 20; i += 1) {
+    const [x, y] = waehleSeiten(s, zufall);
+    assert.equal(x, 'raetsel');
+    assert.notEqual(y, 'raetsel');
+  }
+  assert.ok(seitenNummer(s, 'kopf') >= 28);
+});
+
+test('Nach einigen Stunden kommt jeder Typ dran', () => {
+  const s = neueSchule('Test', { angelegt: '2026-12-01' }), zufall = zufallMit(9), gesehen = new Set();
+  for (let tag = 1; tag <= 12; tag += 1) {
+    for (const typ of waehleSeiten(s, zufall)) {
+      gesehen.add(typ);
+      verbucheSeite(s, { typ, nr: 1, niveau: 2, punkte: 9, max: 10 }, `2026-12-${String(tag).padStart(2, '0')}`);
+    }
+  }
+  assert.equal(gesehen.size, TYP_IDS.length);
+});
+
+test('Lärm: ab drei Sätzen kurz hintereinander bittet die Lehrerin um Ruhe, danach ist Stille', () => {
+  const l = neuerLaerm();
+  assert.equal(sagtWas(l, 0), false);
+  assert.equal(sagtWas(l, 5000), false);
+  assert.equal(sagtWas(l, 9000), true);
+  assert.equal(darfReden(l, 20000), false);
+  assert.equal(darfReden(l, 9000 + LAERM.stilleMs), true);
+  // Langsam geredet wird es nie zu laut.
+  const leise = neuerLaerm();
+  for (let t = 0; t < 600000; t += 40000) assert.equal(sagtWas(leise, t), false);
+});
+
+test('Jeder Mitschüler hat drei Sätze; Leihen merkt sich Ja und Nein', () => {
+  assert.equal(NAMEN.length, 10);
+  for (const n of NAMEN) assert.equal(GEMURMEL[n].length, 3, n);
+  const leihen = {}, zufall = zufallMit(4);
+  const b = bitte(zufall, leihen, 'Fiete');
+  assert.ok(NAMEN.includes(b.wer) && b.satz);
+  antworte(zufall, leihen, b.wer, false);
+  assert.equal(leihen[b.wer].zuletzt, 'nein');
+  antworte(zufall, leihen, b.wer, true);
+  assert.deepEqual(leihen[b.wer], { ja: 1, nein: 1, zuletzt: 'ja' });
+});
+
+test('Memory hat acht Paare; bei Doppelt teilen zwei Karten genau ein Bild', () => {
+  const m = memoryKarten(zufallMit(1));
+  assert.equal(m.length, 2 * MEMORY_PAARE);
+  for (const b of new Set(m)) assert.equal(m.filter((x) => x === b).length, 2);
+  for (let saat = 1; saat < 50; saat += 1) {
+    const k = doppeltKarten(zufallMit(saat));
+    assert.equal(k.length, DOPPELT.runden + 1);
+    for (let i = 1; i < k.length; i += 1) {
+      assert.equal(new Set(k[i]).size, DOPPELT.jeKarte);
+      assert.equal(gemeinsam(k[i - 1], k[i]).length, 1);
+    }
+  }
+});
+
+test('Rekorde der Pausenspiele', () => {
+  const s = neueSchule('Test', { angelegt: '2026-12-01' });
+  assert.equal(verbucheSpiel(s, 'memory', { ms: 60000, fehler: 9, zuege: 17 }, 'x').rekord, true);
+  assert.equal(verbucheSpiel(s, 'memory', { ms: 70000, fehler: 5, zuege: 13 }, 'x').rekord, false);
+  assert.equal(verbucheSpiel(s, 'memory', { ms: 50000, fehler: 7, zuege: 15 }, 'x').rekord, true);
+  assert.equal(s.spiele.memory.best.ms, 50000);
+  assert.equal(s.spiele.memory.gespielt, 3);
+});

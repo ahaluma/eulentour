@@ -1,0 +1,529 @@
+// Die Schule im Browser (docs/schule.md): Klassenzimmer, Tafel, Übungsseiten mit Ziffernblock, Korrektur mit
+// Note, Bleistift-Frage, „Ruhe bitte“, Pause mit Memory oder Doppelt auf Zeit und das Notenheft. Alles, was
+// gerechnet oder gemerkt wird, steht in den reinen Modulen daneben; hier ist nur das Bild und die Bedienung.
+import { TYPEN, TYP_IDS, baueSeite, werteSeite } from './aufgaben.js';
+import { waehleSeiten, seitenNummer, verbucheSeite, verbucheSpiel, typStand, gesamtNote, alsText, NOTENWORT, sekunden } from './noten.js';
+import { MITSCHUELER, LEHRERIN, neuerLaerm, sagtWas, darfReden, naechsterSprecher, gemurmel, bitte, antworte, lehrerinSagt, korrektur, zurueckGeben } from './klasse.js';
+import { klassenzimmer, kopf, zahlenstrahl, stellentafel, PLAETZE, MEIN_PLATZ, LEHRERIN_PULT, LEHRERIN_TAFEL, NACHBAR } from './bilder.js';
+import { memoryKarten, doppeltKarten, gemeinsam, doppeltZeit, DOPPELT } from './spiele.js';
+import { BILD } from '../quer/hausdinge.js';
+
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const heute = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const sterne = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
+const bildchen = (i) => `<svg viewBox="-28 -28 56 56" aria-hidden="true">${BILD.bildchen(i)}</svg>`;
+
+export class Schule {
+  // wurzel: das Element, in das die Schule zeichnet. schule: der Stand (daten.schule). tempo: 1 oder 0,03.
+  constructor(wurzel, schule, { sichere = () => {}, zufall = Math.random, tempo = 1, jetzt = () => Date.now() } = {}) {
+    this.schule = schule;
+    this.sichere = sichere;
+    this.zufall = zufall;
+    this.tempo = tempo;
+    this.jetzt = jetzt;
+    this.el = document.createElement('div');
+    this.el.id = 'schule';
+    wurzel.append(this.el);
+  }
+
+  warte(ms) {
+    return new Promise((r) => { this.uhr = setTimeout(r, ms * this.tempo); });
+  }
+
+  $(w) {
+    return this.el.querySelector(w);
+  }
+
+  weg() {
+    this.stoppeGemurmel();
+    clearTimeout(this.bitteUhr);
+    this.el.remove();
+  }
+
+  // ---------- Klassenzimmer
+
+  zeigeKlasse() {
+    this.el.innerHTML = `<div class="raum">${klassenzimmer(new Date(this.jetzt()))}<div id="blasen"></div>
+      <div id="heft" hidden></div><div id="seitenleiste" hidden><div id="fluester"></div><div id="tasten"></div></div>
+      <div id="karte" hidden></div></div>`;
+    this.laerm = neuerLaerm();
+  }
+
+  // Wo etwas in der Szene liegt, in Prozent des Raums (die Szene ist immer 16 zu 9).
+  static ort([x, y]) {
+    return { left: `${(x / 1600) * 100}%`, top: `${(y / 900) * 100}%` };
+  }
+
+  // Eine Sprechblase über einem Smiley in der Klasse. Ist das Heft offen, flüstert es in der Seitenleiste.
+  blase(name, text, { ms = 4200, knoepfe = null } = {}) {
+    const lehrerin = name === LEHRERIN.name;
+    const heftOffen = !this.$('#heft').hidden;
+    this.zeigeMund(name);
+    if (heftOffen) return this.fluester(name, text, { ms, knoepfe });
+    const i = MITSCHUELER.findIndex((m) => m.name === name);
+    const [x, y, s] = lehrerin ? (this.lehrerinAnTafel ? LEHRERIN_TAFEL : LEHRERIN_PULT) : PLAETZE[i];
+    const b = document.createElement('div');
+    b.className = `blase${lehrerin ? ' lehrerin' : ''}${x > 1100 ? ' rechts' : ''}`;
+    Object.assign(b.style, Schule.ort([x, y - 52 * s]));
+    b.innerHTML = `<b>${esc(name)}</b> ${esc(text)}`;
+    if (knoepfe) b.append(this.knopfReihe(knoepfe));
+    this.$('#blasen').append(b);
+    if (!knoepfe) setTimeout(() => b.remove(), ms * Math.max(this.tempo, 0.2));
+    return b;
+  }
+
+  fluester(name, text, { ms, knoepfe }) {
+    const f = document.createElement('div');
+    f.className = `fluester${name === LEHRERIN.name ? ' lehrerin' : ''}`;
+    f.innerHTML = `<span class="kopf">${kopf(name)}</span><span><b>${esc(name)}</b> ${esc(text)}</span>`;
+    if (knoepfe) f.append(this.knopfReihe(knoepfe));
+    const liste = this.$('#fluester');
+    liste.prepend(f);
+    while (liste.children.length > 3) liste.lastChild.remove();
+    if (!knoepfe) setTimeout(() => f.remove(), ms * 1.6 * Math.max(this.tempo, 0.2));
+    return f;
+  }
+
+  knopfReihe(knoepfe) {
+    const r = document.createElement('div');
+    r.className = 'reihe';
+    for (const [text, tun] of knoepfe) {
+      const k = document.createElement('button');
+      k.type = 'button';
+      k.textContent = text;
+      k.onclick = tun;
+      r.append(k);
+    }
+    return r;
+  }
+
+  zeigeMund(name) {
+    const g = name === LEHRERIN.name ? this.$('#lehrerin') : this.$(`.kind[data-name="${name}"]`);
+    if (!g) return;
+    g.classList.add('redet');
+    setTimeout(() => g.classList.remove('redet'), 1600);
+  }
+
+  // Die Lehrerin geht zur Tafel, schreibt die Seiten an, sagt sie und setzt sich an den Computer.
+  async tafel(nrA, nrB) {
+    const l = this.$('#lehrerin'), t = this.$('#tafeltext');
+    const geh = ([x, y, s]) => { l.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
+    geh(LEHRERIN_TAFEL);
+    this.lehrerinAnTafel = true;
+    await this.warte(1100);
+    const d = new Date(this.jetzt());
+    const zeilen = [`${d.getDate()}.${d.getMonth() + 1}.  Mathe`, `Seite ${nrA}`, `Seite ${nrB}`];
+    t.innerHTML = '';
+    for (const [i, z] of zeilen.entries()) {
+      const span = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+      span.setAttribute('x', i ? 540 : 500);
+      span.setAttribute('dy', i ? 74 : 0);
+      t.append(span);
+      for (const zeichen of z) {
+        span.textContent += zeichen;
+        await this.warte(70);
+      }
+    }
+    this.blase(LEHRERIN.name, lehrerinSagt(this.zufall, 'tafel', { a: nrA, b: nrB }), { ms: 5000 });
+    await this.warte(2600);
+    geh(LEHRERIN_PULT);
+    this.lehrerinAnTafel = false;
+    await this.warte(1000);
+  }
+
+  // Ab und zu sagt jemand etwas. Wird es zu laut, bittet die Lehrerin um Ruhe.
+  starteGemurmel() {
+    this.stoppeGemurmel();
+    let vorher = null;
+    const schritt = () => {
+      const jetzt = this.jetzt();
+      if (darfReden(this.laerm, jetzt) && !this.ruhig) {
+        const wer = naechsterSprecher(this.zufall, vorher);
+        vorher = wer;
+        this.blase(wer, gemurmel(this.zufall, wer));
+        if (sagtWas(this.laerm, jetzt)) setTimeout(() => this.blase(LEHRERIN.name, lehrerinSagt(this.zufall, 'ruhe')), 1800 * Math.max(this.tempo, 0.2));
+      }
+      // Mal kurz hintereinander, mal lange nichts: So wird es manchmal laut.
+      const pause = this.zufall() < 0.35 ? 3000 + this.zufall() * 4000 : 12000 + this.zufall() * 20000;
+      this.gemurmelUhr = setTimeout(schritt, pause * this.tempo);
+    };
+    this.gemurmelUhr = setTimeout(schritt, 4000 * this.tempo);
+  }
+
+  stoppeGemurmel() {
+    clearTimeout(this.gemurmelUhr);
+  }
+
+  // Einmal in der Stunde will sich jemand etwas leihen. Ja und Nein sind beide in Ordnung.
+  planeBitte(nachMs) {
+    clearTimeout(this.bitteUhr);
+    this.bitteUhr = setTimeout(() => {
+      if (this.$('#heft').hidden) return this.planeBitte(5000);
+      const b = bitte(this.zufall, this.schule.leihen, NACHBAR);
+      const blase = this.blase(b.wer, b.satz, {
+        knoepfe: [['Ja, hier', () => this.leihe(b, true, blase)], ['Nein', () => this.leihe(b, false, blase)]],
+      });
+    }, nachMs * this.tempo);
+  }
+
+  leihe(b, ja, blase) {
+    blase.remove();
+    this.blase(b.wer, antworte(this.zufall, this.schule.leihen, b.wer, ja));
+    if (ja) this.geliehen = b;
+    this.sichere();
+  }
+
+  // ---------- Eine Stunde
+
+  async stunde() {
+    this.zeigeKlasse();
+    this.geliehen = null;
+    const [a, b] = waehleSeiten(this.schule, this.zufall);
+    const seiten = [a, b].map((typ) => ({ typ, niveau: this.schule.niveau[typ], nr: seitenNummer(this.schule, typ) }));
+    if (seiten[1].nr === seiten[0].nr) seiten[1].nr += 1;
+    await this.warte(800);
+    await this.tafel(seiten[0].nr, seiten[1].nr);
+    this.starteGemurmel();
+    // Die Bitte kommt irgendwann während der ersten oder zweiten Seite.
+    this.planeBitte(30000 + this.zufall() * 120000);
+    const ergebnisse = [];
+    for (const s of seiten) {
+      await this.zumHeft();
+      const seite = baueSeite(s.typ, s.niveau, this.zufall, s.nr);
+      const w = await this.spieleSeite(seite);
+      const n = verbucheSeite(this.schule, { typ: s.typ, nr: s.nr, niveau: s.niveau, punkte: w.punkte, max: w.max }, heute(new Date(this.jetzt())));
+      this.sichere();
+      await this.zeigeKorrektur(seite, w, n);
+      ergebnisse.push({ ...s, ...w, note: n });
+    }
+    clearTimeout(this.bitteUhr);
+    this.stoppeGemurmel();
+    this.schule.stunden += 1;
+    this.sichere();
+    await this.klingel();
+    await this.pause();
+    return this.schluss(ergebnisse);
+  }
+
+  // Der eigene Platz leuchtet; ein Tipp darauf öffnet das Heft.
+  zumHeft() {
+    const p = this.$('#meinPlatz');
+    p.classList.add('lockt');
+    const hinweis = document.createElement('div');
+    hinweis.className = 'blase hinweis';
+    Object.assign(hinweis.style, Schule.ort([MEIN_PLATZ[0], MEIN_PLATZ[1] - 40]));
+    hinweis.textContent = 'Tippe auf dein Heft.';
+    this.$('#blasen').append(hinweis);
+    return new Promise((fertig) => {
+      p.onclick = () => {
+        p.onclick = null;
+        p.classList.remove('lockt');
+        hinweis.remove();
+        fertig();
+      };
+    });
+  }
+
+  // ---------- Übungsseite
+
+  // Zeigt die Seite, nimmt Eingaben an und liefert die Wertung, sobald abgegeben ist.
+  spieleSeite(seite) {
+    this.seite = seite; // für Tests und Bildschirmfotos
+    const heft = this.$('#heft'), leiste = this.$('#seitenleiste');
+    heft.hidden = false;
+    leiste.hidden = false;
+    this.$('#blasen').innerHTML = '';
+    // eingaben[a][t]: Text bei 'zahl', Liste bei 'alle'.
+    const eingaben = seite.aufgaben.map((a) => a.teile.map((t) => (t.art === 'alle' ? [] : '')));
+    const felder = [];
+    const teilHtml = (a, i, t) => {
+      const id = `f-${a}-${i}`;
+      felder.push({ a, i, id, art: t.art });
+      if (t.art === 'alle') return `<div class="teil alle"><span>${esc(t.text)}:</span><span class="chips" data-chips="${id}"></span><button class="feld" id="${id}" type="button" aria-label="Zahl eingeben"></button></div>`;
+      const feld = `<button class="feld" id="${id}" type="button" aria-label="Antwort"></button>${t.einheit ? ` <span class="einheit">${esc(t.einheit)}</span>` : ''}`;
+      if (t.text.includes('?')) {
+        const [vor, nach] = t.text.split('?');
+        return `<div class="teil"><span>${esc(vor)}</span>${feld}<span>${esc(nach)}</span></div>`;
+      }
+      if (/^\d+ [+−·:] \d+( [+−·:] \d+)?$/.test(t.text)) return `<div class="teil rechnung"><span>${esc(t.text)} =</span>${feld}</div>`;
+      return `<div class="teil satz"><span>${esc(t.text)}</span>${feld}</div>`;
+    };
+    const bildHtml = (b) => {
+      if (!b) return '';
+      if (b.art === 'strahl') return zahlenstrahl(b);
+      if (b.art === 'tafel') return stellentafel(b);
+      if (b.art === 'schriftlich') {
+        const breite = Math.max(...b.zahlen.map((z) => String(z).length)) + 1;
+        const zeile = (z, op = '') => `<div class="zeile">${(op + String(z).padStart(breite - op.length, ' ')).split('').map((c) => `<span>${c === ' ' ? '' : c}</span>`).join('')}</div>`;
+        return `<div class="schriftlich">${b.zahlen.map((z, i) => zeile(z, i ? '+' : '')).join('')}<div class="strich"></div></div>`;
+      }
+      return '';
+    };
+    heft.innerHTML = `<div class="blatt"><header><span class="seitenzahl">Seite ${seite.nr}</span><span>${esc(TYPEN[seite.typ].name)}</span><span class="sterne" title="Niveau">${sterne(seite.niveau)}</span></header>
+      ${seite.aufgaben.map((auf, a) => `<section class="aufgabe" data-a="${a}"><div class="nr">${a + 1}</div><div class="inhalt"><p class="titel">${esc(auf.titel)}</p>${bildHtml(auf.bild)}
+        <div class="teile${auf.teile.length > 2 && auf.teile.every((t) => t.text.length < 22) ? ' spalten' : ''}">${auf.teile.map((t, i) => teilHtml(a, i, t)).join('')}</div></div>
+        <div class="punkte" data-punkte="${a}"></div></section>`).join('')}
+      <footer><button type="button" id="abgeben" class="abgeben">Abgeben</button><span id="abgebenFrage"></span></footer></div>`;
+    heft.scrollTop = 0;
+
+    let aktiv = 0;
+    const feldEl = (f) => heft.querySelector(`#${f.id}`);
+    const zeichne = () => {
+      for (const [k, f] of felder.entries()) {
+        const el = feldEl(f), w = eingaben[f.a][f.i];
+        el.classList.toggle('aktiv', k === aktiv);
+        if (f.art === 'alle') {
+          el.textContent = this.alleNeu ?? '';
+          heft.querySelector(`[data-chips="${f.id}"]`).innerHTML = w.map((z, j) => `<button type="button" class="chip" data-j="${j}">${z}</button>`).join('');
+          for (const c of heft.querySelectorAll(`[data-chips="${f.id}"] .chip`)) c.onclick = () => { w.splice(Number(c.dataset.j), 1); zeichne(); };
+        } else el.textContent = w;
+      }
+      const f = felder[aktiv];
+      this.$('#tasten [data-t="ok"]').textContent = f?.art === 'alle' ? 'Dazu' : 'Weiter';
+    };
+    const zeige = () => feldEl(felder[aktiv])?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    for (const [k, f] of felder.entries()) feldEl(f).onclick = () => { this.alleNeu = ''; aktiv = k; zeichne(); };
+
+    const taste = (t) => {
+      const f = felder[aktiv];
+      if (!f) return;
+      if (f.art === 'alle') {
+        const liste = eingaben[f.a][f.i];
+        if (t === 'ok') {
+          if (this.alleNeu) { if (!liste.includes(Number(this.alleNeu))) liste.push(Number(this.alleNeu)); this.alleNeu = ''; }
+        } else if (t === 'weg') this.alleNeu = (this.alleNeu ?? '').slice(0, -1);
+        else if ((this.alleNeu ?? '').length < 4) this.alleNeu = (this.alleNeu ?? '') + t;
+      } else if (t === 'ok') {
+        aktiv = Math.min(felder.length - 1, aktiv + 1);
+        this.alleNeu = '';
+        zeige();
+      } else if (t === 'weg') eingaben[f.a][f.i] = eingaben[f.a][f.i].slice(0, -1);
+      else if (eingaben[f.a][f.i].length < 5) eingaben[f.a][f.i] += t;
+      zeichne();
+    };
+    this.zeigeTasten(taste);
+    this.alleNeu = '';
+    zeichne();
+
+    return new Promise((fertig) => {
+      const abgeben = () => {
+        const leer = felder.filter((f) => (f.art === 'alle' ? !eingaben[f.a][f.i].length : eingaben[f.a][f.i] === '')).length;
+        const frage = heft.querySelector('#abgebenFrage');
+        if (leer && !frage.dataset.gefragt) {
+          frage.dataset.gefragt = '1';
+          frage.textContent = `Noch ${leer} ${leer === 1 ? 'Feld ist' : 'Felder sind'} leer. Nochmal tippen zum Abgeben.`;
+          return;
+        }
+        this.tastatur = null;
+        const w = werteSeite(seite, eingaben.map((r) => r.map((x) => (Array.isArray(x) ? x : x === '' ? null : Number(x)))));
+        fertig({ ...w, eingaben });
+      };
+      heft.querySelector('#abgeben').onclick = abgeben;
+    });
+  }
+
+  // Der Ziffernblock rechts. Auch eine echte Tastatur geht.
+  zeigeTasten(taste) {
+    const t = this.$('#tasten');
+    t.innerHTML = `${['7', '8', '9', '4', '5', '6', '1', '2', '3', 'weg', '0', 'ok'].map((k) => `<button type="button" data-t="${k}" class="${k === 'ok' ? 'ok' : k === 'weg' ? 'weg' : ''}">${k === 'weg' ? '⌫' : k === 'ok' ? 'Weiter' : k}</button>`).join('')}`;
+    for (const k of t.querySelectorAll('button')) k.onclick = () => taste(k.dataset.t);
+    this.tastatur = (e) => {
+      if (/^\d$/.test(e.key)) taste(e.key);
+      else if (e.key === 'Backspace') taste('weg');
+      else if (e.key === 'Enter') taste('ok');
+    };
+    if (!this.tastenHoerer) {
+      this.tastenHoerer = (e) => this.tastatur?.(e);
+      document.addEventListener('keydown', this.tastenHoerer);
+    }
+  }
+
+  // Die Korrektur: Haken und Kreuze, die richtige Zahl daneben, Punkte je Aufgabe und die Note.
+  async zeigeKorrektur(seite, w, n) {
+    const heft = this.$('#heft');
+    for (const [a, auf] of seite.aufgaben.entries()) {
+      const wa = w.aufgaben[a];
+      heft.querySelector(`[data-punkte="${a}"]`).innerHTML = `<span>${String(wa.punkte).replace('.', ',')}</span><small>/ ${wa.max}</small>`;
+      for (const [i, t] of auf.teile.entries()) {
+        const el = heft.querySelector(`#f-${a}-${i}`), wt = wa.teile[i];
+        el.disabled = true;
+        el.classList.remove('aktiv');
+        if (t.art === 'alle') {
+          el.remove();
+          const chips = heft.querySelector(`[data-chips="f-${a}-${i}"]`);
+          for (const c of chips.querySelectorAll('.chip')) {
+            c.disabled = true;
+            c.classList.add(t.antwort.includes(Number(c.textContent)) ? 'gut' : 'falsch');
+          }
+          if (wt.fehlt.length) chips.insertAdjacentHTML('beforeend', `<span class="rot">${wt.fehlt.join(', ')} ${wt.fehlt.length === 1 ? 'fehlt' : 'fehlen'}</span>`);
+        } else {
+          el.classList.add(wt.punkte ? 'gut' : 'falsch');
+          if (!wt.punkte) el.insertAdjacentHTML('afterend', `<span class="rot">${t.antwort}</span>`);
+        }
+      }
+    }
+    const f = heft.querySelector('footer');
+    f.innerHTML = `<div class="ergebnis"><span>${String(w.punkte).replace('.', ',')} von ${w.max} Punkten</span><span class="note" title="${NOTENWORT[n]}">${n}</span>
+      <span class="kommentar">${esc(korrektur(this.zufall, n))}</span></div><button type="button" class="abgeben" id="weiter">Weiter</button>`;
+    f.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    this.$('#tasten').innerHTML = `<div class="note-gross"><small>Seite ${seite.nr}</small><span>${n}</span><small>${NOTENWORT[n]}</small></div>`;
+    await new Promise((r) => { f.querySelector('#weiter').onclick = r; });
+    heft.hidden = true;
+    this.$('#seitenleiste').hidden = true;
+  }
+
+  // ---------- Pause
+
+  async klingel() {
+    const k = document.createElement('div');
+    k.className = 'klingel';
+    k.textContent = 'Es klingelt!';
+    this.$('#blasen').append(k);
+    this.blase(LEHRERIN.name, lehrerinSagt(this.zufall, 'pause'));
+    await this.warte(2200);
+    k.remove();
+  }
+
+  // Ein Spiel allein, auf Zeit. Danach zurück in die Klasse.
+  async pause() {
+    const karte = this.$('#karte');
+    karte.hidden = false;
+    const best = (s) => this.schule.spiele[s]?.best;
+    karte.innerHTML = `<div class="pausenwahl"><h2>Pause</h2><p>Ein Spiel, allein und auf Zeit.</p><div class="spiele">
+      <button type="button" data-spiel="memory"><span class="titel">Memory</span><span>8 Paare finden</span><span class="rekord">${best('memory') ? `Rekord ${sekunden(best('memory').ms)}` : 'Noch kein Rekord'}</span></button>
+      <button type="button" data-spiel="doppelt"><span class="titel">Doppelt</span><span>Das gleiche Bild finden, ${DOPPELT.runden} Runden</span><span class="rekord">${best('doppelt') ? `Rekord ${sekunden(best('doppelt').ms)}` : 'Noch kein Rekord'}</span></button></div></div>`;
+    const spiel = await new Promise((r) => { for (const b of karte.querySelectorAll('[data-spiel]')) b.onclick = () => r(b.dataset.spiel); });
+    const ergebnis = spiel === 'memory' ? await this.memory(karte) : await this.doppelt(karte);
+    const { rekord, vorher } = verbucheSpiel(this.schule, spiel, ergebnis, heute(new Date(this.jetzt())));
+    this.sichere();
+    const zeiten = this.schule.spiele[spiel].zeiten.slice(-5).reverse();
+    karte.innerHTML = `<div class="pausenwahl"><h2>${rekord ? 'Neuer Rekord!' : 'Geschafft'}</h2>
+      <p class="gross">${sekunden(ergebnis.ms)}</p><p>${spiel === 'memory' ? `${ergebnis.zuege} Züge, ${ergebnis.fehler} ohne Paar` : `${ergebnis.fehler} Fehler (je 2 s dazu)`}</p>
+      <p>${rekord && vorher ? `Alter Rekord: ${sekunden(vorher.ms)}` : !rekord ? `Rekord: ${sekunden(this.schule.spiele[spiel].best.ms)}` : ''}</p>
+      <p class="leise">Zuletzt: ${zeiten.map((z) => sekunden(z.ms)).join(' · ')}</p>
+      <button type="button" class="abgeben" id="zurueck">Zurück in die Klasse</button></div>`;
+    await new Promise((r) => { karte.querySelector('#zurueck').onclick = r; });
+    karte.hidden = true;
+  }
+
+  // Memory: 16 Karten, zwei aufdecken, bei einem Paar bleiben sie offen. Die Zeit läuft ab dem ersten Tipp.
+  memory(karte) {
+    const karten = memoryKarten(this.zufall);
+    karte.innerHTML = `<div class="spielfeld"><div class="anzeige"><span>Memory</span><span id="zeit">0,0 s</span><span id="zuege">0 Züge</span></div>
+      <div class="memory">${karten.map((b, i) => `<button type="button" class="mkarte" data-i="${i}"><span class="vorn">${bildchen(b)}</span></button>`).join('')}</div></div>`;
+    return new Promise((fertig) => {
+      let start = null, offen = [], paare = 0, zuege = 0, fehler = 0, sperre = false;
+      const anzeige = setInterval(() => { if (start) karte.querySelector('#zeit').textContent = sekunden(this.jetzt() - start); }, 100);
+      for (const k of karte.querySelectorAll('.mkarte')) {
+        k.onclick = () => {
+          if (sperre || k.classList.contains('auf')) return;
+          start ??= this.jetzt();
+          k.classList.add('auf');
+          offen.push(k);
+          if (offen.length < 2) return;
+          zuege += 1;
+          karte.querySelector('#zuege').textContent = `${zuege} ${zuege === 1 ? 'Zug' : 'Züge'}`;
+          const [a, b] = offen;
+          offen = [];
+          if (karten[a.dataset.i] === karten[b.dataset.i]) {
+            a.classList.add('paar');
+            b.classList.add('paar');
+            paare += 1;
+            if (paare === karten.length / 2) {
+              clearInterval(anzeige);
+              setTimeout(() => fertig({ ms: this.jetzt() - start, fehler, zuege }), 500 * this.tempo);
+            }
+          } else {
+            fehler += 1;
+            sperre = true;
+            setTimeout(() => { a.classList.remove('auf'); b.classList.remove('auf'); sperre = false; }, 800 * this.tempo);
+          }
+        };
+      }
+    });
+  }
+
+  // Doppelt: Zwei Karten, genau ein Bild ist auf beiden. Tippen auf das Bild, dann kommt die nächste Karte.
+  doppelt(karte) {
+    const folge = doppeltKarten(this.zufall);
+    let runde = 0, fehler = 0, start = null;
+    karte.innerHTML = `<div class="spielfeld"><div class="anzeige"><span>Doppelt</span><span id="zeit">0,0 s</span><span id="runde"></span><span id="fehler">0 Fehler</span></div>
+      <div class="doppelt"><div class="dkarte" id="links"></div><div class="dkarte" id="rechts"></div></div></div>`;
+    const lage = [[0, -58], [55, -18], [34, 47], [-34, 47], [-55, -18], [0, 0]];
+    const zeichne = (el, bilder) => {
+      el.innerHTML = bilder.map((b, j) => `<button type="button" class="dbild" data-b="${b}" style="left:${50 + lage[j][0] * 0.62}%;top:${50 + lage[j][1] * 0.62}%;transform:translate(-50%,-50%) rotate(${Math.floor(this.zufall() * 360)}deg)">${bildchen(b)}</button>`).join('');
+    };
+    return new Promise((fertig) => {
+      const anzeige = setInterval(() => { if (start) karte.querySelector('#zeit').textContent = sekunden(this.jetzt() - start); }, 100);
+      const neueRunde = () => {
+        karte.querySelector('#runde').textContent = `Runde ${runde + 1} von ${DOPPELT.runden}`;
+        zeichne(karte.querySelector('#links'), folge[runde]);
+        zeichne(karte.querySelector('#rechts'), folge[runde + 1]);
+        const richtig = gemeinsam(folge[runde], folge[runde + 1])[0];
+        for (const b of karte.querySelectorAll('.dbild')) {
+          b.onclick = () => {
+            start ??= this.jetzt();
+            if (Number(b.dataset.b) === richtig) {
+              runde += 1;
+              if (runde === DOPPELT.runden) {
+                clearInterval(anzeige);
+                const ms = this.jetzt() - start;
+                return fertig({ ms: doppeltZeit(ms, fehler), fehler });
+              }
+              neueRunde();
+            } else {
+              fehler += 1;
+              karte.querySelector('#fehler').textContent = `${fehler} Fehler`;
+              b.classList.add('daneben');
+              setTimeout(() => b.classList.remove('daneben'), 400);
+            }
+          };
+        }
+      };
+      // Die Uhr beginnt sofort: Beim ersten Bild sieht man ja schon beide Karten.
+      start = this.jetzt();
+      neueRunde();
+    });
+  }
+
+  // ---------- Schluss und Notenheft
+
+  async schluss(ergebnisse) {
+    this.zeigeKlasse();
+    await this.warte(500);
+    if (this.geliehen) {
+      this.blase(this.geliehen.wer, zurueckGeben(this.zufall));
+      await this.warte(2600);
+    }
+    this.blase(LEHRERIN.name, lehrerinSagt(this.zufall, 'ende'));
+    await this.warte(1800);
+    const karte = this.$('#karte');
+    karte.hidden = false;
+    karte.innerHTML = `<div class="pausenwahl"><h2>Stunde vorbei</h2>
+      <table class="noten">${ergebnisse.map((e) => `<tr><td>Seite ${e.nr}</td><td>${esc(TYPEN[e.typ].name)}</td><td>${String(e.punkte).replace('.', ',')} / ${e.max}</td><td class="note">${e.note}</td></tr>`).join('')}</table>
+      <p>Gesamtnote bisher: <b>${alsText(gesamtNote(this.schule))}</b></p>
+      <div class="reihe"><button type="button" id="notenheft">Notenheft</button><button type="button" class="abgeben" id="nochmal">Noch eine Stunde</button></div></div>`;
+    return new Promise((r) => {
+      karte.querySelector('#nochmal').onclick = () => r('nochmal');
+      karte.querySelector('#notenheft').onclick = () => r('notenheft');
+    });
+  }
+}
+
+// Das Notenheft: Gesamtnote, Noten je Aufgabentyp, die letzten Seiten und die Rekorde der Pause. Für das Kind und
+// für die Eltern gleich.
+export function notenheftHtml(schule) {
+  const typen = TYP_IDS.map((t) => ({ t, ...typStand(schule, t) }));
+  const spiel = (s, name) => {
+    const x = schule.spiele[s] ?? { zeiten: [] };
+    return `<tr><td>${name}</td><td>${x.best ? sekunden(x.best.ms) : '–'}</td><td>${x.gespielt ?? 0}</td><td>${x.zeiten.slice(-5).reverse().map((z) => sekunden(z.ms)).join(' · ') || '–'}</td></tr>`;
+  };
+  return `<div class="notenheft"><p class="gesamt">Gesamtnote <span class="note">${alsText(gesamtNote(schule))}</span></p>
+    <h3>Je Aufgabentyp</h3><table><tr><th>Thema</th><th>Niveau</th><th>Seiten</th><th>Note</th></tr>
+    ${typen.map((x) => `<tr><td>${esc(TYPEN[x.t].name)}</td><td class="sterne">${sterne(x.niveau)}</td><td>${x.seiten}</td><td class="note">${alsText(x.note)}</td></tr>`).join('')}</table>
+    <h3>Letzte Seiten</h3>${schule.seiten.length ? `<table><tr><th>Tag</th><th>Seite</th><th>Thema</th><th>Punkte</th><th>Note</th></tr>
+    ${schule.seiten.slice(-10).reverse().map((s) => `<tr><td>${s.datum.split('-').reverse().slice(0, 2).join('.')}.</td><td>${s.nr}</td><td>${esc(TYPEN[s.typ].name)}</td><td>${String(s.punkte).replace('.', ',')} / ${s.max}</td><td class="note">${s.note}</td></tr>`).join('')}</table>` : '<p>Noch keine Seite.</p>'}
+    <h3>Pause</h3><table><tr><th>Spiel</th><th>Rekord</th><th>Gespielt</th><th>Zuletzt</th></tr>${spiel('memory', 'Memory')}${spiel('doppelt', 'Doppelt')}</table>
+    <p class="leise">Note je Thema: Durchschnitt der letzten fünf Seiten. Gesamtnote: Durchschnitt der Themen. Notenschlüssel: ab 95 % eine 1, ab 80 % eine 2, ab 65 % eine 3, ab 50 % eine 4, ab 25 % eine 5.</p></div>`;
+}
+
