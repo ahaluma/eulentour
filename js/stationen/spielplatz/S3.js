@@ -343,22 +343,30 @@ async function ankommen(k) {
   await schautAuf(k);
 }
 
-// Wie heißt das Froschbaby heute (js/froschname.js)? Die Eule nennt es jedes Mal anders, nach einem Muster.
-// Kennt das Kind das Muster schon, fragt die Eule, ob er heute so heißt. Die anderen zweifeln; das Baby kann
-// es nicht sagen, es quakt nur.
+// Wie heißt das Froschbaby heute (js/froschname.js)? Die Eule nennt ihn jedes Mal anders, nach einem Muster,
+// und tut, als wüsste sie es genau. Was die anderen dazu sagen, hängt von der Phase ab: erst nichts, dann
+// Zweifel, dann fällt ihnen auf, dass die Namen wiederkommen, dann der Verdacht auf ein Muster. Erst danach
+// wird gefragt, ob er heute so heißt. Das Baby kann es nicht sagen, es quakt nur.
+// Sätze mit 'G' sagt der Gast, ohne Gast die Figur des Spielers.
 async function wieHeisstEr(k) {
-  const { b } = k, t = k.lage.t, plan = t.name;
+  const { b } = k, t = k.lage.t, plan = t.name, phase = plan.phase ?? (plan.raten ? 'raten' : plan.vorher ? 'zweifel' : 'sicher');
   const [a, b2, c] = plan.namen, namen = { a, b: b2 ?? a, c: c ?? a };
+  const liesVor = async (verlauf) => {
+    await sagt(k, 'eule', 'f.name.zuletzt');
+    for (const wer of verlauf) { await b.zeigeTipp('pip:0', 250); await sagt(k, 'eule', 'f.name.einer', { wer }); }
+  };
   let richtig = false;
   await b.schaue('eule', S);
-  if (plan.raten) {
-    await sagt(k, 'eule', 'f.name.mal');
-    await sagt(k, 'eule', 'f.name.zuletzt');
-    for (const wer of plan.raten.verlauf) { await b.zeigeTipp('pip:0', 250); await sagt(k, 'eule', 'f.name.einer', { wer }); }
+  if (phase === 'raten') {
+    // Alle vermuten ein Muster. Die Eule liest die letzten Namen vor, gefragt wird das Kind.
+    const fragt = t.gast ?? 'eule';
+    await sagt(k, 'G', 'f.name.malSehen', {}, S);
+    await liesVor(plan.raten.verlauf);
     const kandidat = plan.raten.kandidat, start = k.jetzt?.() ?? 0;
     t.erwartet = kandidat === plan.heute;
-    await sagt(k, 'eule', 'f.name.frage', { kandidat });
-    await alleSchauen(k, S, 'eule');
+    await b.schaue(fragt, S);
+    await sagt(k, fragt, 'f.name.frage', { kandidat });
+    await alleSchauen(k, S, fragt);
     const wahl = await hoere(k, { art: 'daumen' });
     await b.raeumeAntworten();
     if (wahl != null) {
@@ -367,23 +375,40 @@ async function wieHeisstEr(k) {
     }
     await schautAuf(k);
     await sagt(k, 'eule', 'f.name.heute');
-    if (richtig) await sagt(k, 'eule', 'f.name.gewusst');
-    await sagt(k, 'eule', `f.name.${plan.muster}`, namen);
-    await sagt(k, 'G', 'f.name.wirklich', {}, S);
+    if (richtig) await sagt(k, fragt, 'f.name.gewusst');
+    // Das Muster sagen die anderen; die Eule bleibt dabei, dass er eben so heißt.
+    await sagt(k, 'G', `f.name.${plan.muster}`, namen, S);
+    await sagt(k, 'eule', 'f.name.mal');
   } else {
     await sagt(k, 'eule', 'f.name.heisst');
-    if (plan.vorher && plan.vorher !== plan.heute) {
-      await sagt(k, 'G', 'f.name.zweifel', { vorher: plan.vorher }, S);
+    if (phase === 'sicher') {
+      await sagt(k, 'G', 'f.name.hallo', {}, S);
+    } else if (phase === 'zweifel') {
+      // Kennt die Eule seinen Namen wirklich?
+      if (plan.vorher && plan.vorher !== plan.heute) {
+        await sagt(k, 'G', 'f.name.zweifel', { vorher: plan.vorher }, S);
+        await sagt(k, 'eule', 'f.name.sicher');
+      } else {
+        await sagt(k, 'G', 'f.name.woher', {}, S);
+        await sagt(k, 'eule', 'f.name.sieht');
+      }
+      if (t.gast) await sagt(k, S, 'f.name.fragen');
+    } else if (phase === 'ahnung') {
+      // Der Name ist nicht neu. Noch denkt niemand an ein Muster.
+      await sagt(k, 'G', 'f.name.ahnung', {}, S);
       await sagt(k, 'eule', 'f.name.sicher');
     } else {
-      await sagt(k, 'G', 'f.name.woher', {}, S);
-      await sagt(k, 'eule', 'f.name.ausgedacht');
+      // Verdacht: Die Namen kommen immer wieder. Die Eule liest vor, wie sie ihn zuletzt genannt hat.
+      await sagt(k, 'G', 'f.name.immerWieder', {}, S);
+      await liesVor(plan.verlauf);
+      await sagt(k, 'G', 'f.name.verdacht', {}, S);
+      await sagt(k, 'eule', 'f.name.sicher');
+      await sagt(k, t.gast ? S : 'eule', 'f.name.aufpassen');
     }
-    await sagt(k, t.gast ? S : 'eule', t.gast ? 'f.name.fragen' : 'f.name.wirklich');
   }
   await b.geste('eule', 'stutzen');
   await sagt(k, 'eule', 'f.name.quak');
-  t.geknackt = merkeName(k.stand, { heute: plan.heute, richtig }, k.zufall);
+  t.geknackt = merkeName(k.stand, { heute: plan.heute, richtig, phase }, k.zufall);
   if (t.geknackt) {
     await sagt(k, 'G', 'f.name.geknackt', {}, S);
     await b.geste('eule', 'huepfen');

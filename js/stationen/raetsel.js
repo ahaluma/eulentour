@@ -1,5 +1,6 @@
 // Das Begrüßungs-Rätsel (docs/spielwelt.md): Einmal am Tag, wenn irgendwo jemand ankommt, raten alle, wie
-// gleich gegrüßt wird. Jedes Tier wechselt seine Grüße nach seinem Muster (js/grussmuster.js), auch die Figur
+// gleich gegrüßt wird. Am Anfang gibt es kein Rätsel: Erst fällt jemandem ein geliehenes Wort auf (Ahnung),
+// später, wenn ein Muster zweimal ganz zu hören war, vermuten alle ein Muster (Verdacht). Erst dann wird geraten. Jedes Tier wechselt seine Grüße nach seinem Muster (js/grussmuster.js), auch die Figur
 // des Spielers. Zuerst findet das Kind sein eigenes Muster heraus, danach geht es meistens um den, der kommt:
 // „Ist das nicht der Bär?“
 //
@@ -16,7 +17,7 @@ import { figurName } from '../sprache.js';
 import { stempel } from '../quer/figuren.js';
 import { ALLGEMEIN } from '../skript/saetze.js';
 import { grussVon } from '../skript/gruss.js';
-import { planeRaetsel, wortarten, raetselAn, merkeSelbst, knacke } from '../grussmuster.js';
+import { planeRaetsel, wortarten, raetselAn, merkeSelbst, knacke, naechstesWort, zuletzt, stufeHeute, merkeAufgefallen, MUSTER, VORHER_RUNDEN } from '../grussmuster.js';
 
 const S = SPIELER;
 
@@ -27,8 +28,8 @@ export const wort = (wer) => ALLGEMEIN[`gruss.${wer}`][0].replace(/[.!]+$/u, '')
 export const regieVon = (k) => ({ b: k.b, sagt: (wer, s, mit, bild = '') => (wer === 'eule' ? k.b.sag(s, mit) : k.b.gastSagt(wer, s, bild, mit)) });
 export const spielVon = (k) => ({ inhalt: k.inhalt, stand: k.stand, datum: k.tag?.datum, jetzt: () => k.jetzt(), zufall: k.zufall });
 
-// Kommt hier heute das Rätsel? kommt: wer ankommt; ich: ob der Spieler hier grüßt. Liefert 'gast',
-// 'selbst' oder null.
+// Kommt hier heute das Rätsel (oder, davor, Ahnung oder Verdacht)? kommt: wer ankommt; ich: ob der Spieler
+// hier grüßt. Liefert 'gast', 'selbst' oder null.
 export function raetselHier(spiel, kommt, { ich = true } = {}) {
   if (!spiel?.stand?.gruesse) return null;
   return raetselAn(spiel.stand, spiel.datum, spiel.zufall, { kommt, ich: ich ? tier(S) : null });
@@ -53,13 +54,70 @@ export function werteRaetsel(spiel, faehigkeit, richtig, zeit) {
   return true;
 }
 
+// Noch kein Rätsel: Wer grüßt, sagt ein geliehenes Wort, und jemandem fällt es auf. Liefert true, wenn es
+// wirklich ein geliehenes Wort war (sonst ist es ein gewöhnlicher Gruß und zählt nicht).
+async function ahnung(r, { wer, ziel, selbst, spiel }) {
+  const { b, sagt } = r, t = tier(wer), heute = naechstesWort(spiel.stand.gruesse, t);
+  await b.schaue(wer, ziel);
+  await b.geste(wer, 'winken');
+  await sagt(wer, grussVon(wer), {});
+  if (heute === t) return false;
+  // Wem es auffällt: wen er grüßt, beim Gast mal die Eule.
+  const merkt = selbst ? ziel : spiel.zufall() < 0.5 ? S : 'eule';
+  const w = { gast: wer, er: figurName(wer, 'er'), wort: wort(heute), von: figurName(heute) };
+  await b.schaue(merkt, wer);
+  await b.geste(merkt, 'stutzen');
+  await sagt(merkt, 'raetsel.ahnung', w);
+  await b.schaue(wer, merkt);
+  await sagt(wer, selbst ? 'raetsel.ahnungAntwortDu' : 'raetsel.ahnungAntwort', w);
+  if (merkt !== 'eule') await sagt('eule', 'raetsel.ahnungEule', w);
+  return true;
+}
+
+// Noch kein Rätsel: Wer grüßt, hat sein Muster schon zweimal ganz hören lassen. Die Eule liest die Reihe vor,
+// jemand vermutet ein Muster. Wer gegrüßt hat, verrät nichts.
+async function verdacht(r, { wer, ziel, selbst, spiel }) {
+  const { b, sagt } = r, t = tier(wer), g = spiel.stand.gruesse;
+  await b.schaue(wer, ziel);
+  await b.geste(wer, 'winken');
+  await sagt(wer, grussVon(wer), {});
+  const verlauf = zuletzt(g, t, VORHER_RUNDEN * MUSTER[g.tiere[t].muster].folge.length);
+  const w = { gast: wer, er: figurName(wer, 'er') };
+  const vermutet = selbst ? ziel : S;
+  await b.schaue('eule', S);
+  await sagt(selbst ? ziel : 'eule', selbst ? 'raetsel.verdachtMalDu' : 'raetsel.verdachtMal', w);
+  await b.zeigeReihe(verlauf);
+  await sagt('eule', selbst ? 'raetsel.duZuletzt' : 'raetsel.zuletzt', w);
+  for (const [i, x] of verlauf.entries()) {
+    await b.zeigeTipp(`gruss:${i}`, 300);
+    await sagt('eule', `gruss.${x}`, w);
+  }
+  await b.schaue(vermutet, wer);
+  await sagt(vermutet, selbst ? 'raetsel.verdachtDu' : 'raetsel.verdacht', w);
+  await b.schaue(wer, vermutet);
+  await sagt(wer, selbst ? 'raetsel.geheimDu' : 'raetsel.geheim', w);
+  await b.schaue('eule', S);
+  await sagt('eule', 'raetsel.aufpassen', w);
+  await b.raeumeReihe();
+}
+
 // Spielt das Rätsel um wer: den, der ankommt, oder SPIELER (dann ist gegenueber der, den er grüßt).
 // Am Ende hat wer gegrüßt und sein Muster erklärt; was danach kommt (zurückgrüßen, hinsetzen), macht die
 // Station. Hat das Kind das Muster jetzt zum zweiten Mal vorhergesagt, ist es geknackt, und wer gegrüßt hat,
-// denkt sich ein neues aus. Liefert { wahl, richtig, gewertet, plan, geknackt }.
+// denkt sich ein neues aus. Vor dem ersten Rätsel spielt es stattdessen Ahnung oder Verdacht (stufe).
+// Liefert { wahl, richtig, gewertet, plan, geknackt, stufe }.
 export async function gruessRaetsel(r, { wer, gegenueber = null, spiel }) {
   const { b, sagt } = r, zufall = spiel.zufall, stand = spiel.stand, gruesse = stand.gruesse;
-  const selbst = wer === S, t = tier(wer), plan = planeRaetsel(spiel.inhalt, stand, t, zufall);
+  const selbst = wer === S, t = tier(wer);
+  // Vor dem ersten Rätsel: erst Ahnung, dann Verdacht.
+  const stufe = stufeHeute(stand, spiel.datum);
+  if (stufe !== 'raetsel') {
+    const ziel = selbst ? gegenueber : S;
+    const gespielt = stufe === 'ahnung' ? await ahnung(r, { wer, ziel, selbst, spiel }) : (await verdacht(r, { wer, ziel, selbst, spiel }), true);
+    if (gespielt) merkeAufgefallen(stand, stufe);
+    return { wahl: null, richtig: false, gewertet: false, plan: null, geknackt: false, stufe };
+  }
+  const plan = planeRaetsel(spiel.inhalt, stand, t, zufall);
   const [a, b2, c] = wortarten(gruesse, t);
   const w = (mehr = {}) => ({
     gast: wer, er: figurName(wer, 'er'), wort: wort(plan.heute), naechstes: wort(plan.danach),
@@ -148,5 +206,5 @@ export async function gruessRaetsel(r, { wer, gegenueber = null, spiel }) {
     await b.geste(wer, 'nicken');
   }
   await b.raeumeReihe();
-  return { wahl, richtig, gewertet, plan, geknackt };
+  return { wahl, richtig, gewertet, plan, geknackt, stufe };
 }

@@ -42,7 +42,7 @@ Eine mitlernende Schätzung (nach dem Elo-Verfahren) ordnet das Kind je Bereich 
 
 ### Geschichten aus Bausteinen, Muster zum Entdecken
 
-Jeder Tag und jedes Vorhaben hat einen kurzen Anlass. Hinter Wiederkehrendem steckt ein Muster, das ein Kind mit der Zeit entdecken kann: Jedes Tier wechselt seine Grüße nach einem eigenen Muster („Servus, Servus, Moin moin“), und das Froschbaby am Teich heißt jedes Mal anders, nach einem Muster aus sieben Namen. Wer das Muster vorhersagt, übt Muster fortsetzen, ohne dass es eine Aufgabe ist.
+Jeder Tag und jedes Vorhaben hat einen kurzen Anlass. Hinter Wiederkehrendem steckt ein Muster, das ein Kind mit der Zeit entdecken kann: Jedes Tier wechselt seine Grüße nach einem eigenen Muster („Servus, Servus, Moin moin“), und das Froschbaby am Teich heißt jedes Mal anders, nach einem Muster aus sieben Namen. Gesagt wird das Muster nie: Erst fällt den Figuren über mehrere Tage etwas auf, dann vermuten sie ein Muster, und erst dann wird geraten. Wer das Muster vorhersagt, übt Muster fortsetzen, ohne dass es eine Aufgabe ist.
 
 ### Das geheime Baumhaus
 

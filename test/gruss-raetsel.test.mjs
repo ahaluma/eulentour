@@ -6,14 +6,14 @@ import { inhalt } from '../inhalt/index.js';
 import * as L from '../js/lernstand.js';
 import { nachAlter } from '../js/einstufung.js';
 import { WAHL } from '../js/besetzung.js';
-import { MUSTER, verteileGruesse, wortVon, naechstesWort, sprich, zuletzt, planeRaetsel, raetselAn, knacke, GEKNACKT_NEU, SELBST_GELOEST } from '../js/grussmuster.js';
+import { MUSTER, verteileGruesse, wortVon, naechstesWort, sprich, zuletzt, planeRaetsel, raetselAn, knacke, stufeFuer, GEKNACKT_NEU, SELBST_GELOEST, AHNUNG_MAL, VERDACHT_MAL } from '../js/grussmuster.js';
 import { merkeGruesse, grussVon } from '../js/skript/gruss.js';
 import { pruefeSatz } from '../js/skript/saetze.js';
 import { spieleVorhaben } from '../js/skript/ablauf.js';
 import kreuzung, { SKRIPT } from '../js/stationen/kreuzung/K1.js';
 import { wort } from '../js/stationen/raetsel.js';
 import RAETSEL from '../js/skript/raetsel-saetze.js';
-import { attrappeQuer, lies } from './hilfen.mjs';
+import { attrappeQuer, lies, raetselBereit } from './hilfen.mjs';
 
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const neuerStand = (alter = 5) => { const s = L.leererStand('Mia', { alter }); s.profil.sprache = 'mittel'; nachAlter(inhalt, s, alter); return s; };
@@ -35,7 +35,8 @@ test('Jedes Tier bekommt ein festes Muster; geliehen wird nie das eigene Wort un
       assert.ok(MUSTER[e.muster], e.muster);
       assert.equal(e.mit.length, new Set(MUSTER[e.muster].folge).size - 1);
       assert.ok(!e.mit.includes(t) && new Set(e.mit).size === e.mit.length, `${t}: ${e.mit}`);
-      assert.ok(e.n.gruss >= 2 * MUSTER[e.muster].folge.length, 'es gibt schon etwas zum Erinnern');
+      assert.deepEqual(e.n, { gruss: 0, tschuess: 0 }, 'am Anfang hat noch niemand gegrüßt: Jeder fängt mit seinem eigenen Wort an');
+      assert.equal(naechstesWort(g, t), t);
     }
     const ab = Object.values(g.tiere).filter((e) => e.muster === 'AB').length;
     assert.ok(saat % 2 ? ab >= 6 : ab === 3, `unter 4 mehr AB-Muster: ${ab}`);
@@ -94,6 +95,7 @@ test('Das Rätsel: zwei ganze Runden zum Erinnern, das heutige Wort ist immer zu
 test('Das Rätsel kommt einmal am Tag, irgendwo; zuerst geht es um den Spieler selbst', () => {
   const stand = neuerStand();
   verteileGruesse(stand, zufallMit(2));
+  raetselBereit(stand);
   const nie = () => 0.99, immer = () => 0;
   assert.equal(raetselAn(stand, 'd1', immer, { kommt: null, ich: 'dino' }), null, 'ohne jemanden, der kommt, kein Rätsel');
   // Bis das Kind sein eigenes Muster zweimal vorhergesagt hat, geht es um den Spieler; ohne ihn zählt die Ankunft nicht.
@@ -111,6 +113,44 @@ test('Das Rätsel kommt einmal am Tag, irgendwo; zuerst geht es um den Spieler s
   assert.equal(raetselAn(stand, 'd4', () => 0.1, { kommt: 'baer', ich: 'dino' }), 'selbst');
 });
 
+test('Am Anfang kein Rätsel: erst eine Ahnung bei einem geliehenen Wort, dann ein Verdacht, wenn das Muster zweimal ganz zu hören war', () => {
+  const stand = neuerStand(), immer = () => 0;
+  verteileGruesse(stand, zufallMit(5));
+  Object.assign(stand.gruesse.tiere.dino, { muster: 'AB', mit: ['frosch'] });
+  const g = stand.gruesse, an = (datum) => raetselAn(stand, datum, immer, { kommt: 'baer', ich: 'dino' });
+  // Das erste Mal grüßt der Dino mit seinem eigenen Wort: Da fällt niemandem etwas auf.
+  assert.equal(an('d1'), null);
+  sprich(g, 'dino');
+  // Jetzt kommt das geliehene Wort: Jemandem fällt es auf.
+  assert.equal(an('d1'), 'selbst');
+  assert.equal(g.raetsel.heute, 'ahnung');
+  // Solange nicht genug aufgefallen ist, geht es nur bei geliehenen Wörtern weiter, einmal am Tag.
+  sprich(g, 'dino');
+  g.raetsel.ahnung = 1;
+  assert.equal(an('d2'), null, 'heute sagt er sein eigenes Wort');
+  sprich(g, 'dino');
+  assert.equal(an('d2'), 'selbst');
+  g.raetsel.ahnung = AHNUNG_MAL;
+  // Der Verdacht braucht das Muster zweimal ganz: bei AB vier Grüße.
+  assert.equal(g.tiere.dino.n.gruss, 3);
+  assert.equal(an('d3'), null);
+  sprich(g, 'dino');
+  assert.equal(an('d3'), 'selbst');
+  assert.equal(g.raetsel.heute, 'verdacht');
+  g.raetsel.verdacht = VERDACHT_MAL;
+  assert.equal(stufeFuer(g, 'dino'), 'raetsel');
+  assert.equal(an('d4'), 'selbst');
+  assert.equal(g.raetsel.heute, 'raetsel');
+  // Wer schon früher geraten hat (ein Stand ohne Ahnung und Verdacht), rät weiter.
+  const alt = neuerStand();
+  verteileGruesse(alt, zufallMit(5));
+  raetselBereit(alt, { tag: 'd0', selbst: 1 });
+  delete alt.gruesse.raetsel.ahnung;
+  delete alt.gruesse.raetsel.verdacht;
+  assert.equal(raetselAn(alt, 'd1', immer, { kommt: 'baer', ich: 'dino' }), 'selbst');
+  assert.equal(alt.gruesse.raetsel.heute, 'raetsel');
+});
+
 test('Ein geknacktes Muster wird durch ein neues ersetzt, auch beim Spieler', () => {
   for (let saat = 1; saat <= 20; saat += 1) {
     const stand = neuerStand(), z = zufallMit(saat);
@@ -122,7 +162,7 @@ test('Ein geknacktes Muster wird durch ein neues ersetzt, auch beim Spieler', ()
     assert.notEqual(neu.muster, alt.muster);
     assert.deepEqual(neu.frueher, [alt.muster]);
     assert.ok(!neu.mit.includes('baer') && neu.mit.length === new Set(MUSTER[neu.muster].folge).size - 1);
-    assert.equal(neu.n.gruss, 2 * MUSTER[neu.muster].folge.length, 'es gibt gleich wieder etwas zum Erinnern');
+    assert.equal(neu.n.gruss, 0, 'das neue Muster muss man erst wieder hören');
   }
 });
 
@@ -145,14 +185,15 @@ test('„Ist das nicht der Bär?“ ist ein Ausruf, keine verneinte Frage; ander
 
 // K1 am Morgen mit dem Rätsel. antwort: 'heute' (die passende Karte), 'anders' oder null.
 //   um: 'gast' (der Bär auf der Bank) oder 'selbst' (der Spieler rät seinen eigenen Gruß)
-async function morgenMitRaetsel({ antwort = 'heute', saat = 1, alter = 5, muster = 'AB', offen = true, um = 'gast', geknackt = 0 } = {}) {
+async function morgenMitRaetsel({ antwort = 'heute', saat = 1, alter = 5, muster = 'AB', offen = true, um = 'gast', geknackt = 0, vorher = {}, n = null } = {}) {
   const stand = neuerStand(alter);
   merkeGruesse(stand, zufallMit(saat));
   const ich = stand.profil.figur, wer = um === 'gast' ? 'baer' : ich;
   Object.assign(stand.gruesse.tiere[wer], { muster, mit: muster === 'ABC' ? ['frosch', 'katze'] : ['frosch'], geknackt });
   // Das Rätsel kommt heute gleich am Morgen. Um den Gast geht es erst, wenn das Kind sein Muster kennt;
   // damit es sicher um den Bären geht, hat der Spieler in diesem Test kein Muster.
-  stand.gruesse.raetsel = { tag: null, chancen: { tag: '2026-12-02', n: 5 }, selbst: um === 'gast' ? 2 : 0 };
+  raetselBereit(stand, { chancen: { tag: '2026-12-02', n: 5 }, selbst: um === 'gast' ? 2 : 0, ...vorher });
+  if (n != null) stand.gruesse.tiere[wer].n.gruss = n;
   if (um === 'gast') delete stand.gruesse.tiere[ich];
   if (offen) for (const k of ['M1', 'M2']) L.eintrag(stand, k).gemeistert = true;
   // Was heute dran ist, steht erst fest, wenn gefragt wird: Vorher hat der Spieler vielleicht schon die Eule begrüßt.
@@ -222,4 +263,24 @@ test('K1: Zum zweiten Mal vorhergesagt, ist das Geheimnis geknackt, und der Bär
   assert.notEqual(stand.gruesse.tiere.baer.muster, 'AB');
   assert.deepEqual(stand.gruesse.tiere.baer.frueher, ['AB']);
   assert.ok(!text.some((t) => /beim nächsten Mal/u.test(t)), 'nach dem Knacken sagt die Eule nichts voraus');
+});
+
+test('K1: Vor dem ersten Rätsel fällt erst ein geliehenes Wort auf, später vermuten alle ein Muster; geraten wird noch nicht', async () => {
+  for (let saat = 1; saat <= 6; saat += 1) {
+    // Ahnung: Der Bär (AB, Moin moin vom Frosch) sagt heute das geliehene Wort.
+    const a = await morgenMitRaetsel({ saat, n: 1, vorher: { ahnung: 0, verdacht: 0 } });
+    assert.equal(a.r.ende, 'fertig');
+    assert.equal(a.b.rufe('gesichter').length, 0, 'noch kein Rätsel');
+    assert.ok(a.text.some((t) => /^(eule|ich): (Moin moin sagt doch sonst der Frosch|So grüßt doch sonst der Frosch)\./u.test(t)), a.text.join('\n'));
+    assert.ok(!a.text.some((t) => /Muster/u.test(t)), 'von einem Muster spricht noch niemand');
+    assert.equal(a.stand.gruesse.raetsel.ahnung, 1);
+    // Verdacht: Das Muster war zweimal ganz zu hören. Die Eule liest die Reihe vor, jemand vermutet ein Muster.
+    const v = await morgenMitRaetsel({ saat, n: 4, vorher: { verdacht: 0 } });
+    assert.equal(v.b.rufe('gesichter').length, 0, 'noch kein Rätsel');
+    assert.ok(v.text.some((t) => /^ich: (Ich glaube, da steckt ein Muster drin|Vielleicht grüßt er nach einem Muster)\./u.test(t)), v.text.join('\n'));
+    assert.ok(v.text.some((t) => /^baer: (Das ist mein Geheimnis|Das verrate ich nicht)\./u.test(t)));
+    assert.equal(v.b.reihe, null, 'die Reihe ist wieder weg');
+    assert.equal(v.stand.gruesse.raetsel.verdacht, 1);
+    assert.equal(v.stand.stand.M3, undefined, 'nichts gewertet');
+  }
 });

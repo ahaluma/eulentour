@@ -6,6 +6,20 @@
 import { gruppiere } from './saetze.js';
 
 export default gruppiere({
+  // ---------- Vor dem ersten Rätsel. Ahnung: Jemand grüßt mit einem geliehenen Wort, {von} sagt es sonst.
+  'raetsel.ahnung': ['{wort} sagt doch sonst {von}.', 'So grüßt doch sonst {von}.'],
+  'raetsel.ahnungAntwort': ['Das Wort gefällt mir.', 'Das habe ich mir ausgeliehen.'],
+  'raetsel.ahnungAntwortDu': ['Das ist mir so herausgerutscht.', 'Das Wort gefällt mir.'],
+  'raetsel.ahnungEule': ['Ich grüße immer gleich.', 'Das Wort klingt lustig.'],
+  // Verdacht: Das Muster war zweimal ganz zu hören. Noch wird nicht geraten.
+  'raetsel.verdachtMal': ['{Gast} grüßt nicht immer gleich.', '{Gast} grüßt mal so und mal so.'],
+  'raetsel.verdachtMalDu': ['Du grüßt nicht immer gleich.', 'Du grüßt mal so und mal so.'],
+  'raetsel.verdacht': ['Ich glaube, da steckt ein Muster drin.', 'Vielleicht grüßt {er} nach einem Muster.'],
+  'raetsel.verdachtDu': ['Ich glaube, da steckt ein Muster drin.', 'Vielleicht grüßt du nach einem Muster.'],
+  'raetsel.geheim': ['Das ist mein Geheimnis.', 'Das verrate ich nicht.'],
+  'raetsel.geheimDu': ['Das passiert mir einfach so.', 'Das merke ich gar nicht.'],
+  'raetsel.aufpassen': ['Beim nächsten Mal hören wir genau hin.', 'Beim nächsten Mal passen wir gut auf.'],
+
   // ---------- Jemand kommt: Wie grüßt er heute?
   'raetsel.wer': ['Ist das nicht {gast}?', 'Ist das da drüben nicht {gast}?'],
   'raetsel.ja': ['Ja, da ist {gast}.', 'Stimmt, da ist {gast}.'],
@@ -41,6 +55,13 @@ export default gruppiere({
   'raetsel.naechstesDu': ['Dann sagst du beim nächsten Mal {naechstes}.', 'Beim nächsten Mal kommt bei dir {naechstes}.'],
 }, {
   klein: {
+    'raetsel.ahnung': ['Das sagt sonst {von}.'],
+    'raetsel.ahnungAntwortDu': ['Das kam einfach so.'],
+    'raetsel.verdachtMal': ['{Gast} grüßt mal so, mal so.'],
+    'raetsel.verdachtMalDu': ['Du grüßt mal so, mal so.'],
+    'raetsel.verdacht': ['Das ist ein Muster.'],
+    'raetsel.verdachtDu': ['Das ist ein Muster.'],
+    'raetsel.aufpassen': ['Wir passen gut auf.'],
     'raetsel.mal': ['{Gast} grüßt mal so, mal so.'],
     'raetsel.zuletzt': ['So hat {er} gegrüßt.'],
     'raetsel.eule': ['Vielleicht sagt {er} Kikeriki.', 'Vielleicht brummt {er} nur.'],

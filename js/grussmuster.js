@@ -1,7 +1,9 @@
 // Wechselnde Grüße (docs/spielwelt.md): Jedes Tier grüßt und verabschiedet sich nicht immer gleich. Es
 // leiht sich die Wörter anderer Tiere aus und wechselt nach einem eigenen Muster, das beim ersten Spiel fest
 // verteilt wird und dann bleibt: der Bär etwa „Servus, Servus, Moin moin“ (AAB, das Moin moin vom Frosch).
-// Daraus entsteht das Begrüßungs-Rätsel an der Kreuzung: Wie grüßt er heute?
+// Am Anfang grüßt jedes Tier mit seinem eigenen Wort. Erst wenn man es oft genug gehört hat, fällt jemandem
+// etwas auf (Ahnung), dann vermuten alle ein Muster (Verdacht), und erst danach kommt das Begrüßungs-Rätsel:
+// Wie grüßt er heute?
 // Rein: kein DOM. Der Stand liegt in stand.gruesse und bleibt auf dem Gerät.
 import { WAHL } from './besetzung.js';
 import { alterVon } from './lernstand.js';
@@ -21,8 +23,8 @@ export const VERTEILUNG = {
   sonst: ['AB', 'AB', 'AB', 'AAB', 'AAB', 'ABB', 'ABB', 'ABC', 'ABC', 'AAB'],
 };
 export const ARTEN = ['gruss', 'tschuess'];
-// So oft hat jedes Tier schon vor dem ersten Spiel gegrüßt, in ganzen Runden seines Musters: Dann gibt es von
-// Anfang an etwas, woran man sich erinnern kann.
+// So viele ganze Runden seines Musters muss man ein Tier grüßen gehört haben, bevor jemand ein Muster vermutet
+// und bevor geraten wird. Gezählt wird ab dem ersten Spiel: Vorher hat niemand gegrüßt.
 export const VORHER_RUNDEN = 2;
 
 const aus = (liste, zufall) => liste[Math.min(liste.length - 1, Math.floor(zufall() * liste.length))];
@@ -48,11 +50,11 @@ export function verteileGruesse(stand, zufall = Math.random) {
   const tiere = {};
   for (const [i, t] of WAHL.entries()) {
     if (!fehlt.includes(t)) { tiere[t] = alt[t]; continue; }
-    const m = muster[i], laenge = MUSTER[m].folge.length, mit = [];
+    const m = muster[i], mit = [];
     const brauche = new Set(MUSTER[m].folge).size - 1;
     while (mit.length < brauche) mit.push(aus(WAHL.filter((x) => x !== t && !mit.includes(x)), zufall));
-    const start = VORHER_RUNDEN * laenge;
-    tiere[t] = { muster: m, mit, n: { gruss: start + Math.floor(zufall() * laenge), tschuess: start + Math.floor(zufall() * laenge) } };
+    // Jedes Tier fängt mit seinem eigenen Wort an; geliehene Wörter kommen erst im Lauf des Spiels.
+    tiere[t] = { muster: m, mit, n: { gruss: 0, tschuess: 0 } };
   }
   stand.gruesse = { tiere };
   return stand.gruesse;
@@ -127,28 +129,69 @@ export function planeRaetsel(inhalt, stand, tier, zufall = Math.random) {
 
 // So oft muss das Kind sein eigenes Muster vorhersagen, bevor es um die anderen geht.
 export const SELBST_GELOEST = 2;
-// Die Chance an jeder Ankunft, solange das Rätsel heute noch nicht kam. Spätestens an der dritten kommt es.
+// Die Chance an jeder Ankunft, solange heute noch nichts kam. Spätestens an der dritten kommt es.
 export const CHANCE = 0.4, SPAETESTENS = 3;
+// Bevor geraten wird, muss es so oft aufgefallen sein: erst ein geliehenes Wort (Ahnung), dann ein Muster (Verdacht).
+// Beides kommt wie das Rätsel höchstens einmal am Tag; so vergehen einige Spieltage bis zum ersten Rätsel.
+export const AHNUNG_MAL = 2, VERDACHT_MAL = 2;
 
-// Ist an dieser Ankunft das Rätsel dran, und um wen geht es? Einmal am Tag, an irgendeiner Station, an der
-// jemand ankommt. Zuerst geht es um die Figur des Spielers, bis das Kind ihr Muster zweimal vorhergesagt hat;
-// danach meistens um den, der ankommt, und jedes vierte Mal noch einmal um den Spieler.
+// Ist das Muster dieses Tiers zwei ganze Runden lang zu hören gewesen?
+export const genugGehoert = (gruesse, tier) => {
+  const e = gruesse?.tiere?.[tier];
+  return Boolean(e) && (e.n?.gruss ?? 0) >= VORHER_RUNDEN * MUSTER[e.muster].folge.length;
+};
+
+// Was kommt bei diesem Tier heute dran? 'ahnung', solange noch nicht genug aufgefallen ist und es gleich ein
+// geliehenes Wort sagt; 'verdacht', wenn sein Muster zweimal ganz zu hören war; danach 'raetsel'. Sonst null.
+export function stufeFuer(gruesse, tier) {
+  const r = gruesse.raetsel ?? {}, e = gruesse.tiere?.[tier];
+  if (!e) return null;
+  if ((r.ahnung ?? 0) < AHNUNG_MAL) return e.n.gruss >= 1 && naechstesWort(gruesse, tier) !== tier ? 'ahnung' : null;
+  if (!genugGehoert(gruesse, tier)) return null;
+  return (r.verdacht ?? 0) < VERDACHT_MAL ? 'verdacht' : 'raetsel';
+}
+
+// Ist an dieser Ankunft heute etwas dran (Ahnung, Verdacht oder Rätsel), und um wen geht es? Einmal am Tag, an
+// irgendeiner Station, an der jemand ankommt. Zuerst geht es um die Figur des Spielers, bis das Kind ihr Muster
+// zweimal vorhergesagt hat; danach meistens um den, der ankommt, und jedes vierte Mal noch einmal um den Spieler.
 //   kommt   wer gerade ankommt (oder null)
 //   ich     das Tier des Spielers, wenn er hier grüßt (sonst null)
-// Liefert 'gast', 'selbst' oder null. Gibt es hier niemanden, um den es gehen kann, zählt die Ankunft nicht.
+// Liefert 'gast', 'selbst' oder null; was genau dran ist, steht danach in stand.gruesse.raetsel.heute.
+// Gibt es hier niemanden, um den es gehen kann, oder ist für ihn noch nichts dran, zählt die Ankunft nicht.
 export function raetselAn(stand, datum, zufall, { kommt = null, ich = null } = {}) {
   const g = stand?.gruesse;
   if (!g?.tiere || !kommt || !datum) return null;
-  const r = (g.raetsel ??= { tag: null, chancen: { tag: null, n: 0 }, selbst: 0 });
+  const r = (g.raetsel ??= { tag: null, chancen: { tag: null, n: 0 }, selbst: 0, ahnung: 0, verdacht: 0 });
+  // Ein Stand von früher: Wer schon geraten hat, rät weiter wie gewohnt.
+  if (r.ahnung == null) {
+    const frueher = r.tag != null || (r.selbst ?? 0) > 0;
+    r.ahnung = frueher ? AHNUNG_MAL : 0;
+    r.verdacht = frueher ? VERDACHT_MAL : 0;
+  }
   if (r.tag === datum) return null;
   const gast = Boolean(g.tiere[kommt]), selbst = Boolean(ich && g.tiere[ich]);
   const um = (r.selbst ?? 0) < SELBST_GELOEST ? (selbst ? 'selbst' : null) : gast && (!selbst || zufall() >= 0.25) ? 'gast' : selbst ? 'selbst' : null;
   if (!um) return null;
+  const stufe = stufeFuer(g, um === 'selbst' ? ich : kommt);
+  if (!stufe) return null;
   if (r.chancen.tag !== datum) r.chancen = { tag: datum, n: 0 };
   r.chancen.n += 1;
   if (r.chancen.n < SPAETESTENS && zufall() >= CHANCE) return null;
   r.tag = datum;
+  r.heute = stufe;
   return um;
+}
+
+// Was heute dran ist: 'ahnung', 'verdacht' oder 'raetsel' (auch, wenn es nicht über raetselAn kam).
+export const stufeHeute = (stand, datum) => {
+  const r = stand?.gruesse?.raetsel;
+  return r?.tag === datum && r.heute ? r.heute : 'raetsel';
+};
+
+// Ahnung oder Verdacht ist heute gespielt worden.
+export function merkeAufgefallen(stand, stufe) {
+  const r = stand.gruesse.raetsel;
+  r[stufe] = (r[stufe] ?? 0) + 1;
 }
 
 // Das Kind hat sein eigenes Muster vorhergesagt.
@@ -162,14 +205,13 @@ export function merkeSelbst(stand) {
 // denkt sich ein neues aus. So wechseln die Muster mit der Zeit, auch das der Figur des Spielers.
 export const GEKNACKT_NEU = 2;
 
-// Ein neues Muster für das Tier: ein anderes als bisher, mit anderen geliehenen Wörtern. Es hat schon zwei
-// Runden lang so gegrüßt, damit es sofort wieder etwas zum Erinnern gibt. Abschied wie Gruß.
+// Ein neues Muster für das Tier: ein anderes als bisher, mit anderen geliehenen Wörtern. Es fängt von vorn an;
+// geraten wird erst wieder, wenn man es zwei Runden lang gehört hat. Abschied wie Gruß.
 export function neuesMuster(stand, tier, zufall) {
   const e = stand.gruesse.tiere[tier], namen = Object.keys(MUSTER).filter((m) => m !== e.muster);
-  const m = aus(namen, zufall), laenge = MUSTER[m].folge.length, mit = [];
+  const m = aus(namen, zufall), mit = [];
   while (mit.length < new Set(MUSTER[m].folge).size - 1) mit.push(aus(WAHL.filter((x) => x !== tier && !mit.includes(x)), zufall));
-  const start = VORHER_RUNDEN * laenge;
-  stand.gruesse.tiere[tier] = { muster: m, mit, n: { gruss: start, tschuess: start }, geknackt: 0, frueher: [...(e.frueher ?? []), e.muster] };
+  stand.gruesse.tiere[tier] = { muster: m, mit, n: { gruss: 0, tschuess: 0 }, geknackt: 0, frueher: [...(e.frueher ?? []), e.muster] };
   return stand.gruesse.tiere[tier];
 }
 

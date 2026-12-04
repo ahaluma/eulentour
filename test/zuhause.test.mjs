@@ -22,7 +22,7 @@ import { MASS, BUECHER, GLAS, SAEFTE, glasNr, menge, standFuer } from '../js/que
 import { dingBild } from '../js/quer/dinge.js';
 import { ALLGEMEIN } from '../js/skript/saetze.js';
 import { grussVon, merkeGruesse } from '../js/skript/gruss.js';
-import { attrappeQuer, lies } from './hilfen.mjs';
+import { attrappeQuer, lies, raetselBereit } from './hilfen.mjs';
 // Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
 const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
@@ -680,7 +680,7 @@ test('H1: Klingelt Besuch und ist heute das Rätsel dran, rät das Kind zuerst s
     const stand = mittel(L.leererStand('Mia', { alter: 6 }));
     nachAlter(inhalt, stand, 6);
     merkeGruesse(stand, zufallMit(saat));
-    stand.gruesse.raetsel = { tag: null, chancen: { tag: '2026-12-02', n: 5 }, selbst: 0 };
+    raetselBereit(stand, { chancen: { tag: '2026-12-02', n: 5 }, selbst: 0 });
     const { r, b, txt } = await besuch('H1', { saat, stand, antwort: (m, a) => (m === 'gesichter' ? a[0][0] : null), lage: { folgt: true } });
     merkeGruesse(null);
     assert.equal(r.ende, 'fertig');

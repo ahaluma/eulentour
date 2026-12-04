@@ -11,7 +11,7 @@ import { pruefeSatz } from '../js/skript/saetze.js';
 import { besetze, WAHL } from '../js/besetzung.js';
 import saetze from '../js/stationen/spielplatz/saetze.js';
 import { EREIGNISSE } from '../js/stationen/spielplatz/S1.js';
-import { NAMEN, MUSTER as NAMENS_MUSTER, planeName, merkeName, froschname, RUNDEN_VORHER } from '../js/froschname.js';
+import { NAMEN, MUSTER as NAMENS_MUSTER, planeName, merkeName, froschname, phaseVon, ZWEIFEL_AB, AHNUNG_AB } from '../js/froschname.js';
 import { FRAGEN, ENDE, STUFEN as STUFEN_F, ORDNUNG, BEREICH, stufeFuer as stufeFrosch } from '../js/stationen/spielplatz/S3.js';
 import { STUFEN, LANG, stufeFuer, BESTELLEN, MEHR, MUSTER, verkaeufer } from '../js/stationen/spielplatz/S2.js';
 import { SORTEN } from '../js/quer/spielplatzdinge.js';
@@ -25,7 +25,7 @@ import { spielplatzstelle, ort, RUTSCHE, TEICH, SCHLANGE_MAX, WEIT_MAX, WIPPE, E
 import { feldSeite, Q, BREITE, HOEHE, LEISTE } from '../js/quer/kulissen/kreuzung.js';
 import { MASS } from '../js/quer/spielplatzdinge.js';
 import { dingBild } from '../js/quer/dinge.js';
-import { attrappeQuer, lies } from './hilfen.mjs';
+import { attrappeQuer, lies, raetselBereit } from './hilfen.mjs';
 // Diese Tests prüfen die Sätze der mittleren Sprachgruppe, auch bei Kindern unter 4 oder ab 6 (js/sprachgruppe.js).
 const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
@@ -317,56 +317,96 @@ test('S3 läuft ohne Berührung und mit beliebigen Antworten durch; am Ende ist 
   assert.deepEqual([...gefragt].sort(), Object.keys(FRAGEN).sort(), 'jede Aufgabe kommt vor');
 });
 
-test('S3: Das Froschbaby heißt jedes Mal anders, nach einem Muster aus sieben Namen; zweimal vorhergesagt, und es gibt neue', () => {
+test('S3: Das Froschbaby heißt jedes Mal anders; das Muster kommt langsam ans Licht, zweimal vorhergesagt, und es gibt neue', () => {
   const z = zufallMit(7), stand = L.leererStand('Mia', { alter: 5 });
   assert.equal(NAMEN.length, 7);
-  // Das erste Muster ist AB. Gefragt wird erst, wenn das Kind es zweimal ganz gehört hat.
+  // Das erste Muster ist AB. Erst ist die Eule sicher, dann zweifeln die anderen, dann fällt ihnen etwas auf,
+  // dann vermuten sie ein Muster. Gefragt wird erst danach.
   const e = froschname(stand, z);
   assert.equal(e.muster, 'AB');
-  const gehoert = [];
-  for (let i = 0; i < 2 * RUNDEN_VORHER; i += 1) {
+  const gehoert = [], phasen = [];
+  for (let i = 0; i < 6; i += 1) {
     const plan = planeName(stand, z);
     assert.equal(plan.raten, null, `Besuch ${i}`);
     assert.equal(plan.vorher, gehoert.at(-1) ?? null);
     gehoert.push(plan.heute);
-    merkeName(stand, { heute: plan.heute }, z);
+    phasen.push(plan.phase);
+    if (plan.phase === 'verdacht') assert.deepEqual(plan.verlauf, gehoert.slice(-5, -1));
+    merkeName(stand, { heute: plan.heute, phase: plan.phase }, z);
   }
-  assert.deepEqual(gehoert, [e.namen[0], e.namen[1], e.namen[0], e.namen[1]]);
-  // Jetzt fragt die Eule. Der Vorschlag ist ein Name aus dem Muster; die Reihe sind die letzten Namen.
+  assert.deepEqual(phasen, ['sicher', 'sicher', 'zweifel', 'zweifel', 'ahnung', 'verdacht']);
+  assert.equal(phasen.indexOf('zweifel'), ZWEIFEL_AB);
+  assert.equal(phasen.indexOf('ahnung'), AHNUNG_AB);
+  assert.deepEqual(gehoert, [e.namen[0], e.namen[1], e.namen[0], e.namen[1], e.namen[0], e.namen[1]]);
+  // Jetzt wird gefragt. Der Vorschlag ist ein Name aus dem Muster; die Reihe sind die letzten Namen.
   let plan = planeName(stand, z);
-  assert.deepEqual(plan.raten.verlauf, gehoert);
+  assert.equal(plan.phase, 'raten');
+  assert.deepEqual(plan.raten.verlauf, gehoert.slice(-4));
   assert.equal(plan.heute, e.namen[0]);
   assert.ok(e.namen.includes(plan.raten.kandidat));
   assert.equal(plan.raten.faehigkeit, 'M3');
-  assert.equal(merkeName(stand, { heute: plan.heute, richtig: true }, z), false);
+  assert.equal(merkeName(stand, { heute: plan.heute, richtig: true, phase: plan.phase }, z), false);
   plan = planeName(stand, z);
   const alt = [...stand.welt.froschname.namen];
-  assert.equal(merkeName(stand, { heute: plan.heute, richtig: true }, z), true, 'zweimal gewusst: geknackt');
+  assert.equal(merkeName(stand, { heute: plan.heute, richtig: true, phase: plan.phase }, z), true, 'zweimal gewusst: geknackt');
   const neu = stand.welt.froschname;
   assert.equal(neu.n, 0);
+  assert.equal(neu.runde, 1);
   assert.ok(neu.namen.every((x) => NAMEN.includes(x) && !alt.includes(x)), `${alt} → ${neu.namen}`);
   assert.equal(new Set(neu.namen).size, new Set(NAMENS_MUSTER[neu.muster].folge).size);
   assert.equal(planeName(stand, z).vorher, plan.heute, 'der Name vom letzten Mal bleibt, auch mit neuem Muster');
+  // Beim neuen Muster zweifeln alle gleich; ist es zweimal gehört, reicht ein Verdacht, dann wird gefragt.
+  const folge = [];
+  for (let i = 0; folge.at(-1) !== 'raten' && i < 20; i += 1) {
+    const p = planeName(stand, z);
+    folge.push(p.phase);
+    if (p.phase !== 'raten') merkeName(stand, { heute: p.heute, phase: p.phase }, z);
+  }
+  const L2 = NAMENS_MUSTER[neu.muster].folge.length;
+  assert.deepEqual(folge, [...Array(2 * L2).fill('zweifel'), 'verdacht', 'raten']);
 });
 
-test('S3: Die anderen zweifeln am Namen, das Baby quakt nur; kennt das Kind das Muster, fragt die Eule', async () => {
+test('S3: Ein Stand von früher ohne Phasen: Wer schon gefragt wurde, wird weiter gefragt', () => {
+  const z = zufallMit(3), stand = L.leererStand('Mia', { alter: 5 });
+  stand.welt = { froschname: { muster: 'AB', namen: ['Pip', 'Lilo'], n: 5, gewusst: 1, zuletzt: 'Lilo' } };
+  assert.equal(planeName(stand, z).phase, 'raten');
+  stand.welt = { froschname: { muster: 'AB', namen: ['Pip', 'Lilo'], n: 1, gewusst: 0, zuletzt: 'Pip' } };
+  assert.equal(phaseVon(froschname(stand, z)), 'sicher');
+});
+
+test('S3: Erst ist die Eule sicher, dann zweifeln die anderen, dann vermuten sie ein Muster; erst dann wird gefragt', async () => {
+  const AUSGEDACHT = /ausgedacht|Namen gegeben|nenne ihn|So nenne ich/u;
   for (let saat = 1; saat <= 12; saat += 1) {
-    // Beim ersten Mal: Woher weiß die Eule, wie er heißt?
-    let { txt } = await besuch('S3', { saat, lage: { ...PIP, fragen: ['suche'] } });
-    assert.ok(txt.includes('Woher weißt du, wie er heißt?') && txt.includes('Er kann noch nicht sprechen. Er sagt nur Quak.'));
-    // Danach: Heißt er wirklich so? Letztes Mal hieß er anders.
-    ({ txt } = await besuch('S3', { saat, lage: { name: { heute: 'Lilo', vorher: 'Pip', raten: null, muster: 'AB', namen: ['Pip', 'Lilo'] }, fragen: ['suche'] } }));
-    assert.ok(txt.includes('Heißt er wirklich Lilo? Letztes Mal hieß er Pip.'), txt.slice(0, 12).join(' | '));
+    // Die ersten Male: Die Eule sagt den Namen, als wüsste sie es genau. Niemand zweifelt.
+    let { txt } = await besuch('S3', { saat, lage: { name: { ...PIP.name, phase: 'sicher' }, fragen: ['suche'] } });
+    assert.ok(txt.includes('Das ist Pip.') || txt.includes('Er heißt Pip.'));
+    assert.ok(txt.includes('Er kann noch nicht sprechen. Er sagt nur Quak.'));
+    assert.ok(!txt.some((s) => /wirklich|Woher|Muster/u.test(s)), txt.slice(0, 12).join(' | '));
+    // Dann: Heißt er wirklich so? Letztes Mal hieß er anders. Die Eule bleibt dabei.
+    ({ txt } = await besuch('S3', { saat, lage: { name: { heute: 'Lilo', vorher: 'Pip', phase: 'zweifel', raten: null, muster: 'AB', namen: ['Pip', 'Lilo'] }, fragen: ['suche'] } }));
+    assert.ok(txt.some((s) => s.includes('Letztes Mal hieß er Pip.')), txt.slice(0, 12).join(' | '));
     assert.ok(txt.some((s) => s.includes('Lilo') && /Seerose|Zuhause|Mama|klein/.test(s)), 'der Name gilt im ganzen Besuch');
-    // Mit Muster: Die Eule liest die letzten Namen vor und fragt, ob er heute so heißt. Danach erklärt sie das Muster.
+    assert.ok(!txt.some((s) => AUSGEDACHT.test(s) || s.includes('Muster')));
+    // Ein Name kommt wieder.
+    ({ txt } = await besuch('S3', { saat, lage: { name: { heute: 'Pip', vorher: 'Lilo', phase: 'ahnung', raten: null, muster: 'AB', namen: ['Pip', 'Lilo'] }, fragen: ['suche'] } }));
+    assert.ok(txt.includes('Pip hieß er doch schon einmal.') || txt.includes('Den Namen Pip kenne ich schon.'));
+    assert.ok(!txt.some((s) => s.includes('Muster')));
+    // Verdacht: Die Eule liest vor, wie sie ihn genannt hat, die anderen vermuten ein Muster. Gefragt wird nicht.
+    const verlauf = ['Pip', 'Lilo', 'Pip', 'Lilo'];
+    let r = await besuch('S3', { saat, lage: { name: { heute: 'Pip', vorher: 'Lilo', phase: 'verdacht', verlauf, raten: null, muster: 'AB', namen: ['Pip', 'Lilo'] }, fragen: ['suche'] }, antwort: passend });
+    assert.ok(r.txt.some((s) => s.includes('Muster')), r.txt.slice(0, 14).join(' | '));
+    assert.ok(!r.txt.some((s) => s.startsWith('Mia, heißt er heute')));
+    assert.ok(!r.t.nameGefragt);
+    // Raten: Wer fragt, fragt das Kind; die anderen sagen das Muster, die Eule gibt nicht zu, dass sie es sich ausdenkt.
     const kandidat = saat % 2 ? 'Pip' : 'Lilo';
-    const name = { heute: 'Pip', vorher: 'Lilo', muster: 'AB', namen: ['Pip', 'Lilo'], raten: { verlauf: ['Pip', 'Lilo', 'Pip', 'Lilo'], kandidat, faehigkeit: 'M3' } };
-    const r = await besuch('S3', { saat, lage: { name, fragen: ['suche'] }, antwort: passend });
+    const name = { heute: 'Pip', vorher: 'Lilo', phase: 'raten', verlauf, muster: 'AB', namen: ['Pip', 'Lilo'], raten: { verlauf, kandidat, faehigkeit: 'M3' } };
+    r = await besuch('S3', { saat, lage: { name, fragen: ['suche'] }, antwort: passend });
     const i = r.txt.indexOf(`Mia, heißt er heute ${kandidat}?`);
     assert.ok(i > 0, r.txt.slice(0, 14).join(' | '));
     assert.deepEqual(r.txt.slice(i - 4, i), ['Pip.', 'Lilo.', 'Pip.', 'Lilo.']);
-    assert.ok(r.txt.includes('Heute heißt er Pip.') && r.txt.includes('Einmal Pip, einmal Lilo. So nenne ich ihn.'));
+    assert.ok(r.txt.includes('Heute heißt er Pip.') && r.txt.includes('Einmal Pip, einmal Lilo. So nennt die Eule ihn.'));
     assert.ok(r.txt.includes('Das hast du dir gemerkt.') || r.txt.includes('Genau so heißt er heute.'), 'passend geantwortet');
+    assert.ok(!r.txt.some((s) => AUSGEDACHT.test(s)));
     assert.ok(r.t.nameGefragt);
   }
 });
@@ -720,7 +760,7 @@ test('S2: Ist heute das Rätsel dran, rät das Kind, wie der Verkäufer grüßt,
     const stand = mittel(L.leererStand('Mia', { alter: 6 }));
     nachAlter(inhalt, stand, 6);
     merkeGruesse(stand, zufallMit(4));
-    stand.gruesse.raetsel = { tag: null, chancen: { tag: '2026-12-02', n: 5 }, selbst };
+    raetselBereit(stand, { chancen: { tag: '2026-12-02', n: 5 }, selbst });
     if (um === 'gast') delete stand.gruesse.tiere[stand.profil.figur];
     const { r, b, t, txt } = await besuch('S2', { saat: 3, stand, antwort: (m, a) => (m === 'gesichter' ? a[0][0] : null) });
     merkeGruesse(null);
