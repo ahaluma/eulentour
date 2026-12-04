@@ -33,7 +33,10 @@ export function mische(l, zufall) {
   }
   return m;
 }
-const zahl = (text, antwort, einheit) => ({ text, antwort, art: 'zahl', ...(einheit ? { einheit } : {}) });
+// hilfe: welche Rechenart dahintersteckt und mit welchen Zahlen (js/schule/hilfen.js baut daraus Hilfe 1, Hilfe 2, Lösung).
+const zahl = (text, antwort, einheit, hilfe) => ({ text, antwort, art: 'zahl', ...(einheit ? { einheit } : {}), ...(hilfe ? { hilfe } : {}) });
+const mit = (hilfe, teil) => ({ ...teil, hilfe });
+const rechne = (x, op, y) => zahl(`${x} ${op} ${y}`, op === '+' ? x + y : x - y, null, { art: op === '+' ? 'plus' : 'minus', x, y });
 
 // ---------- Zahlwörter bis 9999
 
@@ -69,15 +72,15 @@ function stellen(zufall, niveau) {
     const stellen = [[h, 'H'], [z, 'Z'], [e, 'E']].filter(([n]) => n > 0 || niveau < 2);
     // Auf Niveau 3 steht eine Zeile durcheinander, etwa 5E 3H 7Z.
     const reihe = niveau >= 3 && i === 1 ? mische(stellen, zufall) : stellen;
-    teile.push(zahl(reihe.map(([n, s]) => `${n}${s}`).join(' '), h * 100 + z * 10 + e));
+    teile.push(zahl(reihe.map(([n, s]) => `${n}${s}`).join(' '), h * 100 + z * 10 + e, null, { art: 'stellenZahl', h, z, e, reihe: reihe.map(([, st]) => st).join('') }));
   }
   a.push({ typ: 'stellen', titel: 'Schreibe die Zahl. Achte auf die Buchstaben.', teile });
   // Umrechnen.
   const h2 = ganz(zufall, 2, 9), z2 = ganz(zufall, 2, 9) * 10, z3 = ganz(zufall, 2, 9);
   const u = [
-    zahl(`${h2} Hunderter = ? Zehner`, h2 * 10),
-    zahl(`${z2} Zehner = ? Hunderter`, z2 / 10),
-    niveau >= 2 ? zahl('10 Hunderter = ? Tausender', 1) : zahl(`${z3} Zehner = ? Einer`, z3 * 10),
+    zahl(`${h2} Hunderter = ? Zehner`, h2 * 10, null, { art: 'umrechnen', n: h2, von: 'Hunderter', nach: 'Zehner' }),
+    zahl(`${z2} Zehner = ? Hunderter`, z2 / 10, null, { art: 'umrechnen', n: z2, von: 'Zehner', nach: 'Hunderter' }),
+    niveau >= 2 ? zahl('10 Hunderter = ? Tausender', 1, null, { art: 'umrechnen', n: 10, von: 'Hunderter', nach: 'Tausender' }) : zahl(`${z3} Zehner = ? Einer`, z3 * 10, null, { art: 'umrechnen', n: z3, von: 'Zehner', nach: 'Einer' }),
   ];
   a.push({ typ: 'stellen', titel: 'Wie viele sind es?', teile: u });
   // Zahlwörter.
@@ -86,20 +89,20 @@ function stellen(zufall, niveau) {
     let n = ganz(zufall, 101, 999);
     if (i === 2 && niveau >= 2) n = ganz(zufall, 1, 9) * 100 + ganz(zufall, 1, 9); // eine Null in der Mitte
     if (i === 1 && niveau >= 3) n = ganz(zufall, 1, 9) * 100 + ganz(zufall, 11, 19);
-    w.push(zahl(zahlwort(n), n));
+    w.push(zahl(zahlwort(n), n, null, { art: 'zahlwort', n }));
   }
   a.push({ typ: 'stellen', titel: 'Schreibe die Zahl.', teile: w });
   // Wie viele Zehner oder Hunderter stecken insgesamt in einer Zahl? (Niveau 3), sonst Zerlegen.
   if (niveau >= 3) {
     const n1 = ganz(zufall, 120, 980), n2 = ganz(zufall, 1100, 3900);
     a.push({ typ: 'stellen', titel: 'Wie viele stecken insgesamt darin?', teile: [
-      zahl(`Wie viele Zehner hat ${n1} insgesamt?`, Math.floor(n1 / 10)),
-      zahl(`Wie viele Hunderter hat ${n2} insgesamt?`, Math.floor(n2 / 100)),
-      zahl(`Wie viele Einer hat ${n1} insgesamt?`, n1),
+      zahl(`Wie viele Zehner hat ${n1} insgesamt?`, Math.floor(n1 / 10), null, { art: 'insgesamt', n: n1, einheit: 'Zehner', wert: 10 }),
+      zahl(`Wie viele Hunderter hat ${n2} insgesamt?`, Math.floor(n2 / 100), null, { art: 'insgesamt', n: n2, einheit: 'Hunderter', wert: 100 }),
+      zahl(`Wie viele Einer hat ${n1} insgesamt?`, n1, null, { art: 'insgesamt', n: n1, einheit: 'Einer', wert: 1 }),
     ] });
   } else {
     const n = ganz(zufall, 101, 999), h = Math.floor(n / 100) * 100, z = Math.floor((n % 100) / 10) * 10, e = n % 10;
-    a.push({ typ: 'stellen', titel: 'Zerlege. Was fehlt?', teile: [zahl(`${n} = ${h} + ? + ${e}`, z), zahl(`${n} = ? + ${z} + ${e}`, h), zahl(`? = ${h} + ${e}`, h + e)] });
+    a.push({ typ: 'stellen', titel: 'Zerlege. Was fehlt?', teile: [zahl(`${n} = ${h} + ? + ${e}`, z, null, { art: 'zerlegen', n, stelle: 'Zehner' }), zahl(`${n} = ? + ${z} + ${e}`, h, null, { art: 'zerlegen', n, stelle: 'Hunderter' }), zahl(`? = ${h} + ${e}`, h + e, null, { art: 'zusammen', teile: [h, e] })] });
   }
   return a;
 }
@@ -109,7 +112,7 @@ function stellen(zufall, niveau) {
 const nachbarTeil = (zufall, art) => {
   const n = ganz(zufall, 102, 989);
   const n0 = n % 10 === 0 ? n + 3 : n;
-  switch (art) {
+  const teil = (() => { switch (art) {
     case 'vor': return zahl(`Vorgänger von ${n}`, n - 1);
     case 'nach': return zahl(`Nachfolger von ${n}`, n + 1);
     case 'zehnerKlein': return zahl(`kleinerer Nachbarzehner von ${n0}`, Math.floor(n0 / 10) * 10);
@@ -119,7 +122,8 @@ const nachbarTeil = (zufall, art) => {
     case 'rundeZehner': return zahl(`Runde ${n0} auf Zehner.`, Math.round(n0 / 10) * 10);
     case 'rundeHundert': return zahl(`Runde ${n0} auf Hunderter.`, Math.round(n0 / 100) * 100);
     default: throw new Error(`Unbekannt: ${art}`);
-  }
+  } })();
+  return mit({ art, n: art === 'vor' || art === 'nach' ? n : n0 }, teil);
 };
 
 function nachbarn(zufall, niveau) {
@@ -132,16 +136,17 @@ function nachbarn(zufall, niveau) {
   // Runden mit Grenzfällen: 5 rundet auf.
   const r = [];
   const fuenf = ganz(zufall, 10, 98) * 10 + 5, mitte = ganz(zufall, 1, 9) * 100 + 50, frei = ganz(zufall, 101, 999);
-  r.push(zahl(`Runde ${niveau >= 2 ? fuenf : frei} auf Zehner.`, Math.round((niveau >= 2 ? fuenf : frei) / 10) * 10));
-  r.push(zahl(`Runde ${frei} auf Hunderter.`, Math.round(frei / 100) * 100));
-  r.push(niveau >= 2 ? zahl(`Runde ${mitte} auf Hunderter.`, mitte + 50) : zahl(`Runde ${fuenf} auf Zehner.`, fuenf + 5));
+  const runde = (n, art) => zahl(`Runde ${n} auf ${art === 'rundeZehner' ? 'Zehner' : 'Hunderter'}.`, Math.round(n / (art === 'rundeZehner' ? 10 : 100)) * (art === 'rundeZehner' ? 10 : 100), null, { art, n });
+  r.push(runde(niveau >= 2 ? fuenf : frei, 'rundeZehner'));
+  r.push(runde(frei, 'rundeHundert'));
+  r.push(niveau >= 2 ? runde(mitte, 'rundeHundert') : runde(fuenf, 'rundeZehner'));
   a.push({ typ: 'nachbarn', titel: 'Runde. Bei 5 wird aufgerundet.', teile: r });
   // Mitte zwischen zwei Zahlen.
   const m = [];
   for (let i = 0; i < 3; i += 1) {
     const schritt = niveau >= 3 ? aus(zufall, [10, 50, 30, 150]) : aus(zufall, [50, 100, 10]);
     const von = ganz(zufall, 1, 7) * 100 + (niveau >= 3 && i === 2 ? ganz(zufall, 1, 9) * 10 : 0);
-    m.push(zahl(`Mitte zwischen ${von} und ${von + 2 * schritt}`, von + schritt));
+    m.push(zahl(`Mitte zwischen ${von} und ${von + 2 * schritt}`, von + schritt, null, { art: 'mitte', von, bis: von + 2 * schritt }));
   }
   a.push({ typ: 'nachbarn', titel: 'Welche Zahl liegt genau in der Mitte?', teile: m });
   return a;
@@ -164,7 +169,7 @@ export function strahlAufgabe(zufall, niveau) {
   return {
     typ: 'strahl', titel: 'Welche Zahlen gehören zu den Pfeilen? Prüfe zuerst, wie groß ein Schritt ist.',
     bild: { art: 'strahl', start, schritt, striche, beschriftet: beschriftet.map((i) => [i, start + i * schritt]), pfeile: pfeile.map((i, k) => [i, namen[k]]) },
-    teile: pfeile.map((i, k) => zahl(`Pfeil ${namen[k]}`, start + i * schritt)),
+    teile: pfeile.map((i, k) => zahl(`Pfeil ${namen[k]}`, start + i * schritt, null, { art: 'pfeil', start, schritt, i, beschriftet: beschriftet.map((j) => [j, start + j * schritt]), name: namen[k] })),
   };
 }
 
@@ -174,7 +179,7 @@ function strahl(zufall, niveau) {
   const s = [];
   for (let i = 0; i < 3; i += 1) {
     const schritt = aus(zufall, niveau >= 3 ? [2, 5, 20, 25, 50] : [2, 5, 10]), von = ganz(zufall, 1, 8) * 100, n = aus(zufall, [4, 5, 10]);
-    s.push(zahl(`Von ${von} bis ${von + n * schritt} sind es ${zahlwort(n)} Schritte. Wie groß ist ein Schritt?`, schritt));
+    s.push(zahl(`Von ${von} bis ${von + n * schritt} sind es ${zahlwort(n)} Schritte. Wie groß ist ein Schritt?`, schritt, null, { art: 'schritt', von, bis: von + n * schritt, n }));
   }
   a.push({ typ: 'strahl', titel: 'Wie groß ist ein Schritt?', teile: s });
   return a;
@@ -188,19 +193,19 @@ function kopf(zufall, niveau) {
   for (let i = 0; i < 4; i += 1) {
     if (niveau === 1) {
       const x = ganz(zufall, 1, 6) * 100 + ganz(zufall, 1, 9) * 10, y = ganz(zufall, 1, 3) * 100;
-      plus.push(zahl(`${x} + ${y}`, x + y));
+      plus.push(rechne(x, '+', y));
       const p = ganz(zufall, 3, 9) * 100 + ganz(zufall, 1, 9) * 10, q = ganz(zufall, 1, 9) * 10;
-      minus.push(zahl(`${p} − ${q}`, p - q));
+      minus.push(rechne(p, '−', q));
     } else if (niveau === 2) {
       const x = ganz(zufall, 120, 700), y = ganz(zufall, 12, 89);
-      plus.push(zahl(`${x} + ${y}`, x + y));
+      plus.push(rechne(x, '+', y));
       const p = ganz(zufall, 300, 950), q = ganz(zufall, 12, 99);
-      minus.push(zahl(`${p} − ${q}`, p - q));
+      minus.push(rechne(p, '−', q));
     } else {
       const x = ganz(zufall, 150, 600), y = ganz(zufall, 101, 380);
-      plus.push(zahl(`${x} + ${y}`, x + y));
+      plus.push(rechne(x, '+', y));
       const p = ganz(zufall, 500, 999), q = ganz(zufall, 101, 450);
-      minus.push(zahl(`${p} − ${q}`, p - q));
+      minus.push(rechne(p, '−', q));
     }
   }
   a.push({ typ: 'kopf', titel: 'Rechne im Kopf.', teile: plus });
@@ -209,17 +214,17 @@ function kopf(zufall, niveau) {
   const e = [];
   const ziel = niveau >= 2 ? 1000 : ganz(zufall, 3, 9) * 100;
   const n1 = niveau >= 2 ? ganz(zufall, 101, 899) : ziel - ganz(zufall, 1, 9) * 10;
-  e.push(zahl(`${n1} + ? = ${ziel}`, ziel - n1));
+  e.push(zahl(`${n1} + ? = ${ziel}`, ziel - n1, null, { art: 'ergaenzen', x: n1, ziel }));
   const n2 = ganz(zufall, 200, 600), d2 = niveau >= 3 ? ganz(zufall, 101, 299) : ganz(zufall, 11, 89);
-  e.push(zahl(`? − ${d2} = ${n2}`, n2 + d2));
+  e.push(zahl(`? − ${d2} = ${n2}`, n2 + d2, null, { art: 'umkehrMinus', d: d2, r: n2 }));
   const n3 = ganz(zufall, 400, 900), d3 = niveau >= 3 ? ganz(zufall, 101, 299) : ganz(zufall, 11, 89);
-  e.push(zahl(`${n3} − ? = ${n3 - d3}`, d3));
+  e.push(zahl(`${n3} − ? = ${n3 - d3}`, d3, null, { art: 'abstand', x: n3, r: n3 - d3 }));
   a.push({ typ: 'kopf', titel: 'Welche Zahl fehlt?', teile: e });
   // Geschickt rechnen: fast volle Hunderter.
   const g = [];
   for (let i = 0; i < 3; i += 1) {
     const fast = ganz(zufall, 1, 6) * 100 - aus(zufall, [1, 2, 3, 5]), x = ganz(zufall, 120, 390);
-    g.push(i === 1 ? zahl(`${x + fast} − ${fast}`, x) : zahl(`${x} + ${fast}`, x + fast));
+    g.push(i === 1 ? zahl(`${x + fast} − ${fast}`, x, null, { art: 'geschicktMinus', x: x + fast, y: fast }) : zahl(`${x} + ${fast}`, x + fast, null, { art: 'geschicktPlus', x, y: fast }));
   }
   a.push({ typ: 'kopf', titel: 'Rechne geschickt.', teile: g });
   return a;
@@ -240,11 +245,11 @@ function schriftlich(zufall, niveau) {
       if (niveau === 1 ? !uebertrag : uebertrag) break;
     }
     const summe = zahlen.reduce((s, x) => s + x, 0);
-    a.push({ typ: 'schriftlich', titel: 'Rechne schriftlich.', bild: { art: 'schriftlich', zahlen }, teile: [zahl(zahlen.join(' + '), summe)] });
+    a.push({ typ: 'schriftlich', titel: 'Rechne schriftlich.', bild: { art: 'schriftlich', zahlen }, teile: [zahl(zahlen.join(' + '), summe, null, { art: 'schriftlich', zahlen })] });
   }
   // Überschlagen: auf Hunderter runden und addieren.
   const x = ganz(zufall, 120, 480), y = ganz(zufall, 120, 480);
-  a.push({ typ: 'schriftlich', titel: 'Überschlage zuerst: Runde beide Zahlen auf Hunderter und addiere.', teile: [zahl(`Überschlag für ${x} + ${y}`, Math.round(x / 100) * 100 + Math.round(y / 100) * 100)] });
+  a.push({ typ: 'schriftlich', titel: 'Überschlage zuerst: Runde beide Zahlen auf Hunderter und addiere.', teile: [zahl(`Überschlag für ${x} + ${y}`, Math.round(x / 100) * 100 + Math.round(y / 100) * 100, null, { art: 'ueberschlag', x, y })] });
   return a;
 }
 
@@ -255,15 +260,15 @@ function einmaleins(zufall, niveau) {
   const mal = [];
   for (let i = 0; i < 4; i += 1) {
     const x = ganz(zufall, 3, 9), y = ganz(zufall, 3, 9);
-    if (niveau >= 3 && i >= 2) mal.push(zahl(`${x * 10} · ${y}`, x * 10 * y));
-    else if (niveau >= 2 && i === 3) mal.push(zahl(`${x} · ? = ${x * y}`, y));
-    else mal.push(zahl(`${x} · ${y}`, x * y));
+    if (niveau >= 3 && i >= 2) mal.push(zahl(`${x * 10} · ${y}`, x * 10 * y, null, { art: 'malZehner', x, y }));
+    else if (niveau >= 2 && i === 3) mal.push(zahl(`${x} · ? = ${x * y}`, y, null, { art: 'malFehlt', x, p: x * y }));
+    else mal.push(zahl(`${x} · ${y}`, x * y, null, { art: 'mal', x, y }));
   }
   a.push({ typ: 'einmaleins', titel: 'Rechne.', teile: mal });
   const geteilt = [];
   for (let i = 0; i < 4; i += 1) {
     const x = ganz(zufall, 3, 9), y = ganz(zufall, 3, 9);
-    geteilt.push(niveau >= 3 && i >= 2 ? zahl(`${x * y * 10} : ${x}`, y * 10) : zahl(`${x * y} : ${x}`, y));
+    geteilt.push(niveau >= 3 && i >= 2 ? zahl(`${x * y * 10} : ${x}`, y * 10, null, { art: 'geteiltZehner', x, y }) : zahl(`${x * y} : ${x}`, y, null, { art: 'geteilt', x, y }));
   }
   a.push({ typ: 'einmaleins', titel: 'Rechne.', teile: geteilt });
   if (niveau >= 2) {
@@ -271,7 +276,7 @@ function einmaleins(zufall, niveau) {
     const r = [];
     for (let i = 0; i < 2; i += 1) {
       const d = ganz(zufall, 3, 9), q = ganz(zufall, 3, 9), rest = ganz(zufall, 1, d - 1), n = d * q + rest;
-      r.push(zahl(`${n} : ${d} = ? Rest …`, q), zahl(`${n} : ${d} = ${q} Rest ?`, rest));
+      r.push(zahl(`${n} : ${d} = ? Rest …`, q, null, { art: 'restErgebnis', n, d }), zahl(`${n} : ${d} = ${q} Rest ?`, rest, null, { art: 'rest', n, d, q }));
     }
     a.push({ typ: 'einmaleins', titel: 'Teile mit Rest.', teile: r });
   }
@@ -280,12 +285,12 @@ function einmaleins(zufall, niveau) {
     const t = [];
     for (let i = 0; i < 3; i += 1) {
       const x = ganz(zufall, 11, 19), y = ganz(zufall, 3, 8);
-      t.push(zahl(`${x} · ${y}`, x * y));
+      t.push(zahl(`${x} · ${y}`, x * y, null, { art: 'malZerlegen', x, y }));
     }
     a.push({ typ: 'einmaleins', titel: 'Zerlege geschickt und rechne.', teile: t });
   } else {
     const x = ganz(zufall, 3, 9);
-    a.push({ typ: 'einmaleins', titel: 'Setze die Reihe fort.', teile: [zahl(`${x}, ${2 * x}, ${3 * x}, ?`, 4 * x), zahl(`${10 * x}, ${9 * x}, ${8 * x}, ?`, 7 * x)] });
+    a.push({ typ: 'einmaleins', titel: 'Setze die Reihe fort.', teile: [zahl(`${x}, ${2 * x}, ${3 * x}, ?`, 4 * x, null, { art: 'reihe', a: 3 * x, d: x }), zahl(`${10 * x}, ${9 * x}, ${8 * x}, ?`, 7 * x, null, { art: 'reihe', a: 8 * x, d: -x })] });
   }
   return a;
 }
@@ -303,9 +308,9 @@ function stellenRaetsel(zufall, niveau) {
     if (![z, e].every((x) => Number.isInteger(x) && x >= 0 && x <= 9)) continue;
     const zText = { fest: `${z} Zehner`, doppelt: 'doppelt so viele Zehner wie Hunderter', halb: 'halb so viele Zehner wie Hunderter', mehr: '3 Zehner mehr als Hunderter', weniger: '2 Zehner weniger als Hunderter' }[zRegel];
     const eText = { fest: `${e} Einer`, mehrH: '2 Einer mehr als Hunderter', wieZ: 'genauso viele Einer wie Zehner', summe: 'so viele Einer wie Hunderter und Zehner zusammen', wenigerZ: 'einen Einer weniger als Zehner' }[eRegel];
-    return zahl(`Die Zahl hat ${h} Hunderter, ${zText} und ${eText}.`, h * 100 + z * 10 + e);
+    return zahl(`Die Zahl hat ${h} Hunderter, ${zText} und ${eText}.`, h * 100 + z * 10 + e, null, { art: 'stellenRaetsel', h, z, e, zText, eText });
   }
-  return zahl('Die Zahl hat 3 Hunderter, doppelt so viele Zehner wie Hunderter und 2 Einer mehr als Hunderter.', 365);
+  return zahl('Die Zahl hat 3 Hunderter, doppelt so viele Zehner wie Hunderter und 2 Einer mehr als Hunderter.', 365, null, { art: 'stellenRaetsel', h: 3, z: 6, e: 5, zText: 'doppelt so viele Zehner wie Hunderter', eText: '2 Einer mehr als Hunderter' });
 }
 
 function raetsel(zufall, niveau) {
@@ -314,12 +319,12 @@ function raetsel(zufall, niveau) {
   // Ich denke mir eine Zahl.
   const d = [];
   const x = ganz(zufall, 120, 700), p = ganz(zufall, 2, 9) * 10;
-  d.push(zahl(`Ich denke mir eine Zahl. Wenn ich ${p} dazuzähle, erhalte ich ${x + p}.`, x));
+  d.push(zahl(`Ich denke mir eine Zahl. Wenn ich ${p} dazuzähle, erhalte ich ${x + p}.`, x, null, { art: 'denkePlus', p, s: x + p }));
   const y = ganz(zufall, 3, 9), f = ganz(zufall, 3, 9);
-  d.push(zahl(`Ich denke mir eine Zahl und nehme sie mal ${f}. Dann erhalte ich ${y * f}.`, y));
+  d.push(zahl(`Ich denke mir eine Zahl und nehme sie mal ${f}. Dann erhalte ich ${y * f}.`, y, null, { art: 'denkeMal', f, s: y * f }));
   if (niveau >= 3) {
     const u = ganz(zufall, 3, 9), v = ganz(zufall, 2, 9) * 10, w = ganz(zufall, 3, 9);
-    d.push(zahl(`Ich denke mir eine Zahl, nehme sie mal ${u} und zähle ${v} dazu. Dann erhalte ich ${u * w + v}.`, w));
+    d.push(zahl(`Ich denke mir eine Zahl, nehme sie mal ${u} und zähle ${v} dazu. Dann erhalte ich ${u * w + v}.`, w, null, { art: 'denkeMalPlus', u, v, s: u * w + v }));
   }
   a.push({ typ: 'raetsel', titel: 'Welche Zahl denke ich mir?', teile: d });
   // Ziffernrätsel: größte und kleinste Zahl aus drei Ziffern.
@@ -329,7 +334,7 @@ function raetsel(zufall, niveau) {
   // Die kleinste dreistellige Zahl beginnt nie mit 0: Die kleinste andere Ziffer kommt nach vorn.
   if (ab[0] === 0) [ab[0], ab[1]] = [ab[1], ab[0]];
   const kl = Number(ab.join(''));
-  a.push({ typ: 'raetsel', titel: `Ziffernkarten: ${zf.join(', ')}. Jede Karte genau einmal.`, teile: [zahl('Die größte dreistellige Zahl', gr), zahl('Die kleinste dreistellige Zahl', kl)] });
+  a.push({ typ: 'raetsel', titel: `Ziffernkarten: ${zf.join(', ')}. Jede Karte genau einmal.`, teile: [zahl('Die größte dreistellige Zahl', gr, null, { art: 'groesste', ziffern: zf }), zahl('Die kleinste dreistellige Zahl', kl, null, { art: 'kleinste', ziffern: zf })] });
   return a;
 }
 
@@ -353,13 +358,13 @@ function alle(zufall, niveau) {
   const zf = mische([1, 2, 3, 4, 5, 6, 7, 8, 9], zufall).slice(0, 3);
   if (niveau >= 2) zf[ganz(zufall, 0, 2)] = 0;
   const l1 = ziffernZahlen(zf);
-  a.push({ typ: 'alle', titel: `Lege mit den Ziffernkarten ${zf.join(', ')} alle dreistelligen Zahlen. Jede Karte genau einmal.`, teile: [{ text: 'Alle Zahlen', antwort: l1, art: 'alle' }, zahl('Wie viele Möglichkeiten gibt es?', l1.length)] });
+  a.push({ typ: 'alle', titel: `Lege mit den Ziffernkarten ${zf.join(', ')} alle dreistelligen Zahlen. Jede Karte genau einmal.`, teile: [{ text: 'Alle Zahlen', antwort: l1, art: 'alle', hilfe: { art: 'alleZiffern', ziffern: zf } }, zahl('Wie viele Möglichkeiten gibt es?', l1.length, null, { art: 'anzahl', liste: l1 })] });
   const n = niveau >= 3 ? 4 : 3, l2 = plaettchenZahlen(n);
-  a.push({ typ: 'alle', titel: `Lege mit genau ${n} Plättchen in der Stellentafel alle dreistelligen Zahlen.`, bild: { art: 'tafel' }, teile: [{ text: 'Alle Zahlen', antwort: l2, art: 'alle' }, zahl('Wie viele Möglichkeiten gibt es?', l2.length)] });
+  a.push({ typ: 'alle', titel: `Lege mit genau ${n} Plättchen in der Stellentafel alle dreistelligen Zahlen.`, bild: { art: 'tafel' }, teile: [{ text: 'Alle Zahlen', antwort: l2, art: 'alle', hilfe: { art: 'allePlaettchen', n } }, zahl('Wie viele Möglichkeiten gibt es?', l2.length, null, { art: 'anzahl', liste: l2 })] });
   if (niveau >= 2) {
     // Nimm ein Plättchen weg.
     const h = ganz(zufall, 2, 5), z = ganz(zufall, 1, 3), e = ganz(zufall, 1, 3), l3 = [(h - 1) * 100 + z * 10 + e, h * 100 + (z - 1) * 10 + e, h * 100 + z * 10 + e - 1];
-    a.push({ typ: 'alle', titel: `In der Stellentafel liegt die Zahl ${h * 100 + z * 10 + e}. Nimm ein Plättchen weg. Welche Zahlen können entstehen?`, bild: { art: 'tafel', h, z, e }, teile: [{ text: 'Alle Zahlen', antwort: l3, art: 'alle' }] });
+    a.push({ typ: 'alle', titel: `In der Stellentafel liegt die Zahl ${h * 100 + z * 10 + e}. Nimm ein Plättchen weg. Welche Zahlen können entstehen?`, bild: { art: 'tafel', h, z, e }, teile: [{ text: 'Alle Zahlen', antwort: l3, art: 'alle', hilfe: { art: 'wegnehmen', h, z, e } }] });
   }
   return a;
 }
@@ -375,17 +380,17 @@ function sach(zufall, niveau) {
   const heft = ganz(zufall, 6, 14) * 10, stift = ganz(zufall, 5, 19) * 5, euro = niveau >= 2 ? 5 : 3;
   const zuviel = niveau >= 3 ? ` Die Schule ist ${ganz(zufall, 200, 900)} Meter weit weg.` : '';
   a.push({ typ: 'sach', titel: `${k[0]} kauft ein Heft für ${heft} Cent und einen Stift für ${stift} Cent.${zuviel} ${k[0]} bezahlt mit ${euro} Euro.`, teile: [
-    zahl('Wie viel kostet alles zusammen?', heft + stift, 'Cent'), zahl('Wie viel Rückgeld gibt es?', euro * 100 - heft - stift, 'Cent')] });
+    zahl('Wie viel kostet alles zusammen?', heft + stift, 'Cent', { art: 'summe', a: heft, b: stift, wichtig: 'zusammen' }), zahl('Wie viel Rückgeld gibt es?', euro * 100 - heft - stift, 'Cent', { art: 'rueckgeld', euro, a: heft, b: stift })] });
   // Mal in Sachen.
   const stueck = ganz(zufall, 3, 9), preis = niveau >= 3 ? ganz(zufall, 11, 19) * 5 : ganz(zufall, 2, 9) * 10;
-  a.push({ typ: 'sach', titel: `${k[1]} kauft ${stueck} Sammelkarten. Jede kostet ${preis} Cent.${niveau >= 2 ? ` ${k[2]} kauft nur eine.` : ''}`, teile: [zahl(`Wie viel bezahlt ${k[1]}?`, stueck * preis, 'Cent')] });
+  a.push({ typ: 'sach', titel: `${k[1]} kauft ${stueck} Sammelkarten. Jede kostet ${preis} Cent.${niveau >= 2 ? ` ${k[2]} kauft nur eine.` : ''}`, teile: [zahl(`Wie viel bezahlt ${k[1]}?`, stueck * preis, 'Cent', { art: 'malSach', stueck, preis, wer: k[1] })] });
   // Längen in Zentimetern.
   const m = ganz(zufall, 1, 3), cm = ganz(zufall, 10, 90), ab = ganz(zufall, 15, 45);
-  a.push({ typ: 'sach', titel: `Ein Regal ist ${m} m ${cm} cm hoch. ${k[3]} sägt ${ab} cm ab.`, teile: [zahl('Wie hoch ist das Regal in Zentimetern?', m * 100 + cm, 'cm'), zahl('Wie hoch ist es danach?', m * 100 + cm - ab, 'cm')] });
+  a.push({ typ: 'sach', titel: `Ein Regal ist ${m} m ${cm} cm hoch. ${k[3]} sägt ${ab} cm ab.`, teile: [zahl('Wie hoch ist das Regal in Zentimetern?', m * 100 + cm, 'cm', { art: 'meterCm', m, cm }), zahl('Wie hoch ist es danach?', m * 100 + cm - ab, 'cm', { art: 'absaegen', hoch: m * 100 + cm, ab })] });
   // Teilen in Sachen.
   const gruppen = ganz(zufall, 3, 6), je = ganz(zufall, 3, 8), rest = niveau >= 3 ? ganz(zufall, 1, gruppen - 1) : 0, gesamt = gruppen * je + rest;
   a.push({ typ: 'sach', titel: `${gesamt} Kinder fahren mit dem Rad zum Schwimmbad. Sie fahren in ${gruppen} gleich großen Gruppen.${rest ? ' Wer übrig bleibt, fährt mit der Lehrerin.' : ''}`, teile: [
-    zahl('Wie viele Kinder sind in jeder Gruppe?', je), ...(rest ? [zahl('Wie viele fahren mit der Lehrerin?', rest)] : [])] });
+    zahl('Wie viele Kinder sind in jeder Gruppe?', je, null, { art: 'gruppen', gesamt, gruppen }), ...(rest ? [zahl('Wie viele fahren mit der Lehrerin?', rest, null, { art: 'gruppenRest', gesamt, gruppen, je })] : [])] });
   return a;
 }
 

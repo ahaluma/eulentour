@@ -1,0 +1,115 @@
+// Die Hilfen der Schule (docs/schule.md#hilfen): Hilfe 1, Hilfe 2 und Lösung für jede Rechenart, gezielte Sätze
+// bei typischen Fehlern, Punkte nach Versuchen und die Bilder dazu.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { TYP_IDS, NIVEAUS, baueSeite } from '../js/schule/aufgaben.js';
+import { HILFEN, hilfeNach, pruefe, punkteFuer, werteVersuche, spruenge, stellenSummen } from '../js/schule/hilfen.js';
+import { hilfeBild } from '../js/schule/hilfbilder.js';
+import { neueSchule, verbucheSeite, typStand } from '../js/schule/noten.js';
+import { VERBOTENE_LAUTE } from '../js/sprache.js';
+
+const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+
+// Alle Teile aus vielen Seiten aller Typen und Niveaus.
+function alleTeile(runden = 60) {
+  const z = zufallMit(11), l = [];
+  for (let k = 0; k < runden; k++) for (const t of TYP_IDS) for (const n of NIVEAUS) for (const a of baueSeite(t, n, z, 1).aufgaben) for (const teil of a.teile) l.push(teil);
+  return l;
+}
+const TEILE = alleTeile();
+const alsZahl = (x) => new RegExp(`(^|[^0-9])${x}([^0-9]|$)`);
+
+test('Jeder Teil kennt seine Rechenart, und jede Rechenart hat Hilfe 1, Hilfe 2 und Lösung', () => {
+  const arten = new Set();
+  for (const t of TEILE) {
+    assert.ok(HILFEN[t.hilfe?.art], `keine Hilfe für ${t.text}`);
+    arten.add(t.hilfe.art);
+  }
+  assert.ok(arten.size >= 50, `nur ${arten.size} Rechenarten`);
+  for (const [art, v] of Object.entries(HILFEN)) for (const f of ['h1', 'h2', 'loesung']) assert.equal(typeof v[f], 'function', `${art}.${f}`);
+});
+
+test('Hilfe 1 verrät nie das Ergebnis, die Lösung endet mit ihm, und nichts ist kaputt', () => {
+  for (const t of TEILE) {
+    const [h1, h2, l] = [1, 2, 3].map((s) => hilfeNach(t, s, null).text);
+    assert.doesNotMatch(h1 + h2 + l, /undefined|NaN|\[object/, `${t.hilfe.art}: ${h1} | ${h2} | ${l}`);
+    if (Array.isArray(t.antwort)) {
+      for (const x of t.antwort) assert.match(l, alsZahl(x), `${t.hilfe.art}: ${l}`);
+      continue;
+    }
+    if (!alsZahl(t.antwort).test(t.text)) assert.doesNotMatch(h1, alsZahl(t.antwort), `${t.hilfe.art} verrät: ${h1} (${t.text})`);
+    assert.match(l, new RegExp(`(^|[^0-9])${t.antwort}( Cent| cm)?$`), `${t.hilfe.art}: ${l} soll mit ${t.antwort} enden`);
+  }
+});
+
+test('Typische Fehler bekommen einen gezielten Satz statt der allgemeinen Hilfe 1', () => {
+  const teil = (art, w, antwort, text = '') => ({ text, antwort, art: 'zahl', hilfe: { art, ...w } });
+  const fehler = (t, x) => hilfeNach(t, 1, x).fehler ?? '';
+  // Nachbarzehner gefragt, Nachbarhunderter geantwortet
+  assert.match(fehler(teil('zehnerKlein', { n: 643 }, 640), 600), /Nachbarzehner/);
+  assert.match(fehler(teil('zehnerKlein', { n: 643 }, 640), 650), /andere Nachbar/);
+  // 2 Einer mehr als die Hunderter: 366 statt 365
+  assert.match(fehler(teil('stellenRaetsel', { h: 3, z: 6, e: 5, zText: '', eText: '' }, 365), 366), /Einern nochmal/);
+  // um eins daneben, Übertrag vergessen
+  assert.match(fehler(teil('plus', { x: 347, y: 25 }, 372), 371), /um eins/);
+  assert.match(fehler(teil('schriftlich', { zahlen: [358, 467] }, 825), 715), /Übertrag/);
+  assert.match(fehler(teil('rundeZehner', { n: 324 }, 320), 300), /Zehner/);
+  assert.match(fehler(teil('vor', { n: 500 }, 499), 501), /Nachfolger/);
+  assert.equal(fehler(teil('plus', { x: 347, y: 25 }, 372), 999), '');
+});
+
+test('Hilfe 2 nennt den ersten Schritt mit den echten Zahlen und lässt den letzten offen', () => {
+  const t = { text: '347 + 245', antwort: 592, art: 'zahl', hilfe: { art: 'plus', x: 347, y: 245 } };
+  assert.match(hilfeNach(t, 2).text, /347 \+ 200 = 547/);
+  assert.doesNotMatch(hilfeNach(t, 2).text, /592/);
+  assert.equal(hilfeNach(t, 3).text, '347 + 200 = 547, 547 + 40 = 587, 587 + 5 = 592');
+  assert.deepEqual(spruenge(245), [200, 40, 5]);
+  assert.deepEqual(stellenSummen([358, 467]).map((s) => s.summe), [15, 12, 8]);
+  assert.equal(hilfeNach(t, 0), null);
+});
+
+test('Punkte nach Versuchen: 1, ½, ¼, nach der Lösung 0; dazu der Anteil im ersten Versuch', () => {
+  assert.deepEqual([0, 1, 2, 3].map((f) => punkteFuer(f, true)), [1, 0.5, 0.25, 0]);
+  assert.equal(punkteFuer(1, true, 6), 3);
+  assert.equal(punkteFuer(3, false), 0);
+  const seite = { aufgaben: [{ teile: [{ art: 'zahl', antwort: 1 }, { art: 'zahl', antwort: 2 }] }, { teile: [{ art: 'alle', antwort: [1, 2, 3, 4] }] }] };
+  const w = werteVersuche(seite, [[{ fehlversuche: 0, richtig: true }, { fehlversuche: 2, richtig: true }], [{ fehlversuche: 1, richtig: true }]]);
+  assert.equal(w.punkte, 1 + 0.25 + 2);
+  assert.equal(w.max, 6);
+  assert.equal(Math.round(w.erste * 100), 33);
+  assert.deepEqual(pruefe(seite.aufgaben[1].teile[0], [1, 2, 5]), { richtig: false, fehlt: [3, 4], falsch: [5] });
+  assert.equal(pruefe(seite.aufgaben[0].teile[0], '1').richtig, true);
+  assert.equal(pruefe(seite.aufgaben[0].teile[0], '').richtig, false);
+});
+
+test('Das Notenheft merkt sich den Anteil im ersten Versuch je Thema', () => {
+  const s = neueSchule('Test', { angelegt: '2026-12-01' });
+  verbucheSeite(s, { typ: 'kopf', nr: 28, niveau: 2, punkte: 8, max: 10, erste: 0.6 }, '2026-12-01');
+  verbucheSeite(s, { typ: 'kopf', nr: 29, niveau: 2, punkte: 10, max: 10, erste: 1 }, '2026-12-02');
+  assert.equal(typStand(s, 'kopf').erste, 0.8);
+  assert.equal(typStand(s, 'stellen').erste, null);
+});
+
+test('Die Bilder der Hilfen sind gültiges SVG und lassen vor der Lösung das Ergebnis offen', () => {
+  const arten = new Set();
+  for (const t of TEILE) for (const stufe of [2, 3]) {
+    const h = hilfeNach(t, stufe);
+    if (!h.bild) continue;
+    arten.add(h.bild.art);
+    const svg = hilfeBild(h.bild, stufe);
+    assert.match(svg, /^<svg[^>]*viewBox="0 0 [\d.]+ [\d.]+"/, `${t.hilfe.art}`);
+    assert.doesNotMatch(svg, /NaN|undefined|Infinity/, `${t.hilfe.art}: ${JSON.stringify(h.bild)}`);
+  }
+  for (const a of ['bloecke', 'strahlKurz', 'strahl', 'sprung', 'schriftlich', 'punkte', 'hze']) assert.ok(arten.has(a), `kein Bild ${a}`);
+  const sprung = hilfeBild({ art: 'sprung', start: 347, op: '+', spruenge: [200, 40, 5] }, 2);
+  assert.match(sprung, />\?</);
+  assert.doesNotMatch(sprung, />592</);
+  assert.match(hilfeBild({ art: 'sprung', start: 347, op: '+', spruenge: [200, 40, 5] }, 3), />592</);
+});
+
+test('Die Hilfen sprechen ohne verbotene Laute', () => {
+  for (const t of TEILE.slice(0, 2000)) for (const s of [1, 2, 3]) {
+    const text = hilfeNach(t, s).text;
+    for (const laut of VERBOTENE_LAUTE) assert.ok(!new RegExp(`(^|[^\\p{L}])${laut}([^\\p{L}]|$)`, 'u').test(text), `${laut} in ${text}`);
+  }
+});
