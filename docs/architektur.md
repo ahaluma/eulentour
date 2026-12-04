@@ -133,11 +133,14 @@ Laden verzeiht: Was `ladeNeubau` nicht versteht, gilt als „kein Stand“, und 
 
 ```js
 { version: 3,
-  profile: [{ stand }],            // ein Kind je Gerät
-  eltern: { stand } | null,        // Spielstand im Elternmodus, getrennt vom Kind
-  schule: { … } | null,            // das Schulkind (docs/schule.md); ersetzt das Kind der Eulenwelt
+  profile: [                       // bis zu sechs Kinder (js/kinder.js)
+    { stand, minuten },            // ein Kind der Eulenwelt
+    { schule, stand?, minuten } ], // ein Schulkind (docs/schule.md); stand ist seine Vorschule bei der Eule
+  eltern: { stand } | null,        // Spielstand im Elternmodus, getrennt von den Kindern
   einstellungen: { minuten: 10, untertitel: false, zeitlimit: true, lautstaerke: 1 } }
 ```
+
+Ein Stand aus der Zeit mit einem Kind je Gerät, mit dem Schulkind unter `schule`, wird beim Laden ein Kind in `profile`. `einstellungen.minuten` ist nur noch der Vorschlag beim Anlegen.
 
 ### Der Lernstand, Version 3
 

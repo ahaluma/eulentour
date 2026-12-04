@@ -73,7 +73,7 @@ Neue Entscheidungen kommen unten in ihrer Gruppe dazu, mit der nächsten freien 
 | --- | --- | --- | --- |
 | A43 | Statisches HTML, CSS, JS ohne Server, ohne Abhängigkeiten, ohne Build. | Günstig, robust, überall lauffähig. | Konzept 26, 27 |
 | A44 | Alles bleibt auf dem Gerät; kein Konto, kein Tracking. | Datenschutz für Kinder. | Konzept 28, 31 |
-| A45 | Ein Lernstand, Version 3, unter `eulentour-v3`; alte Stände werden nicht migriert. Ein Kind je Gerät, Eltern mit getrenntem Stand. | Einfach; der erste Prototyp war ein Versuch. | N5, N15, N23 |
+| A45 | Ein Lernstand, Version 3, unter `eulentour-v3`; alte Stände werden nicht migriert. Eltern mit getrenntem Stand. (Ein Kind je Gerät galt bis A56.) | Einfach; der erste Prototyp war ein Versuch. | N5, N15, N23 |
 | A46 | Rechenkern rein, Skripte ohne DOM, Bühne mit fester Schnittstelle und Attrappe für Tests. | Testbar ohne Browser. | N1, N6 |
 | A47 | Ohne Netz spielbar: Service Worker mit vollständiger, getesteter Dateiliste; Schriften lokal. | Spielen im Auto, im Urlaub, ohne Datenvolumen. | N11 |
 | A48 | Der Code ist die einzige Wahrheit. Die Dokumente beschreiben den Code und werden mit ihm geändert. Freigegebene Verläufe und Bauplanungen sind in die Stationen eingeflossen und liegen nur noch in der Git-Geschichte. | Doku und Code liefen auseinander. | – |
@@ -83,11 +83,13 @@ Neue Entscheidungen kommen unten in ihrer Gruppe dazu, mit der nächsten freien 
 
 | Nr. | Entscheidung | Grund | früher |
 | --- | --- | --- | --- |
-| A51 | Die Schule ist ein eigener Modus für Schulkinder ab Klasse 3 mit eigenem Stand (`daten.schule`). Dort gibt es Rechenzeichen, Punkte und Noten je Seite, je Aufgabentyp und gesamt; A1, A5 und A6 gelten nur in der Welt der Eule. | Ein Drittklässler will wissen, wo er steht, wie in der Schule; die Welt für Drei- bis Sechsjährige bleibt davon unberührt. | – |
+| A51 | Die Schule ist ein eigener Modus für Schulkinder ab Klasse 3 mit eigenem Stand (`schule` im Eintrag des Kindes). Dort gibt es Rechenzeichen, Punkte und Noten je Seite, je Aufgabentyp und gesamt; A1, A5 und A6 gelten nur in der Welt der Eule. | Ein Drittklässler will wissen, wo er steht, wie in der Schule; die Welt für Drei- bis Sechsjährige bleibt davon unberührt. | – |
 | A52 | Übungsseiten werden aus dem Zufall gebaut, ein Typ je Seite; das Niveau steigt ab 90 % und sinkt unter 60 %. Die Lehrerin nimmt zuerst den schwächsten Typ, dann einen neuen oder lange nicht geübten. | Immer neue Aufgaben, und Übung dort, wo sie fehlt. | – |
 | A53 | Die Pause hat Spiele allein auf Zeit mit Rekord, ohne Mitspieler. | Der eigene Rekord ist für ein Schulkind Ansporn genug. | – |
 | A54 | Kein Hilfeknopf: Jede Antwort wird sofort geprüft; nach dem 1., 2. und 3. Fehlversuch kommen Hilfe 1 (der Weg), Hilfe 2 (erster Schritt mit den echten Zahlen) und die Lösung. Punkte 1, ½, ¼, 0. Die Hilfen stehen je Rechenart, nicht je Aufgabe. | Hilfe genau dann, wenn sie gebraucht wird, und ohne das Ergebnis vorwegzunehmen; Vorlagen je Rechenart halten über 50 Arten mit drei Stufen pflegbar. | – |
 | A55 | Beim Lösen ist Ruhe: Gemurmel und die Bitte ums Leihen gibt es nur, solange das Heft zu ist. | Sprechblasen neben den Aufgaben lenken zu sehr ab. | – |
+| A56 | Bis zu sechs Kinder je Gerät. Die Startseite zeigt nur die Kinder und „Eltern“; Anlegen, Bearbeiten und Löschen liegen hinter „Eltern“. | Geschwister teilen sich oft ein Tablet; ein Kind soll sich selbst finden, ohne an Einstellungen zu kommen. | – |
+| A57 | Schulkinder dürfen auch bei der Eule spielen, mit eigenem Lernstand getrennt vom Notenheft und einem Tier nach ihrem Geschlecht. | Auch ein Drittklässler mag die Welt der Eule; Noten und Lernbericht messen Verschiedenes und sollen sich nicht vermischen. | – |
 
 ## Frühere Kennungen
 

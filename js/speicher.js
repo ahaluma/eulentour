@@ -1,6 +1,6 @@
 // Speichert alles nur auf dem Gerät (Konzept 31).
 import { zieheUm, istNeubauStand, VERSION_NEUBAU } from './lernstand.js';
-import { istSchule } from './schule/noten.js';
+import { kinderAus } from './kinder.js';
 
 const NAME = 'eulentour';
 // Unter diesem Namen bleibt eine Kopie, wenn das Laden etwas nicht versteht (docs/architektur.md).
@@ -51,7 +51,7 @@ export function speichere(daten, lager = globalThis.localStorage) {
 export const NAME_NEUBAU = 'eulentour-v3';
 
 export function leerNeubau() {
-  return { version: VERSION_NEUBAU, profile: [], eltern: null, schule: null, einstellungen: { ...leer().einstellungen } };
+  return { version: VERSION_NEUBAU, profile: [], eltern: null, einstellungen: { ...leer().einstellungen } };
 }
 
 // Lädt nur Stände der Version 3. Alles andere zählt wie „kein Stand“: Der Neubau beginnt leer.
@@ -68,11 +68,10 @@ function pruefeNeubau(daten) {
   if (daten?.version !== VERSION_NEUBAU || !Array.isArray(daten.profile)) return null;
   return {
     ...leerNeubau(),
-    profile: daten.profile.filter((p) => istNeubauStand(p?.stand)),
+    // Mehrere Kinder, jedes ein Kind der Eulenwelt oder ein Schulkind (js/kinder.js).
+    profile: kinderAus(daten),
     // Der Spielstand der Eltern (Elternmodus) liegt getrennt vom Kind und zählt nie für dessen Lernstand.
     eltern: istNeubauStand(daten.eltern?.stand) ? daten.eltern : null,
-    // Das Schulkind (Modus „Klasse 3“, docs/schule.md) hat einen eigenen Stand neben dem Lernstand der Eulenwelt.
-    schule: istSchule(daten.schule) ? daten.schule : null,
     einstellungen: { ...leerNeubau().einstellungen, ...daten.einstellungen },
   };
 }
@@ -112,7 +111,7 @@ export function leseSicherung(text) {
     const datei = JSON.parse(text);
     if (datei?.art !== SICHERUNG) return null;
     const daten = pruefeNeubau(datei.daten);
-    return daten?.profile.length || daten?.schule ? daten : null;
+    return daten?.profile.length ? daten : null;
   } catch {
     return null;
   }

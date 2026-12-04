@@ -13,7 +13,7 @@ python3 -m http.server 8000
 # dann http://localhost:8000 öffnen
 ```
 
-Beim ersten Start legen die Eltern das Kind an (Tier, Name, Alter). Einzelne Stationen lassen sich direkt spielen, etwa `?quer=T1` für den Teich oder `?quer=buehne` für alle Figuren; die vollständige Liste der Schalter steht in [Architektur](docs/architektur.md#schalter-in-der-adresse).
+Die Startseite zeigt die Kinder des Geräts und „Eltern“; dort legen die Eltern Kinder an (Tier, Name, Alter). Einzelne Stationen lassen sich direkt spielen, etwa `?quer=T1` für den Teich oder `?quer=buehne` für alle Figuren; die vollständige Liste der Schalter steht in [Architektur](docs/architektur.md#schalter-in-der-adresse).
 
 ## Prüfen
 
@@ -56,7 +56,7 @@ docs/         Dokumentation
 | [Stationen](docs/stationen.md) | Jede gebaute Station: Handlung, Schritte, Fähigkeiten |
 | [Lernmodell](docs/lernmodell.md) | Fähigkeiten, Perspektiven, Lernstand, Schätzung, Antwortzeit, Auswahl |
 | [Sprache](docs/sprache.md) | Satzregeln, Anrede, Sprachgruppen nach Alter, Stimmen |
-| [Elternbereich](docs/elternbereich.md) | Anlegen, Eltern-Blick, Lernbericht, Elternmodus |
+| [Elternbereich](docs/elternbereich.md) | Startseite, mehrere Kinder, Anlegen, Eltern-Blick, Lernbericht, Elternmodus |
 | [Architektur](docs/architektur.md) | Schichten, Stationsformate, Bühne, Speicher, Schalter, Altlasten |
 | [Testen](docs/testen.md) | Inhaltsprüfung, Tests, Simulationen, Prüfen im Browser |
 | [Entscheidungen](docs/entscheidungen.md) | Die tragenden Entscheidungen mit Grund, und was frühere Kennungen im Code meinen |

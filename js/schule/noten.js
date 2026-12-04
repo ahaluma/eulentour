@@ -23,9 +23,9 @@ export const NOTENWORT = { 1: 'sehr gut', 2: 'gut', 3: 'befriedigend', 4: 'ausre
 export const schnitt = (noten) => (noten.length ? Math.round((noten.reduce((s, n) => s + n, 0) / noten.length) * 10) / 10 : null);
 export const alsText = (n) => (n == null ? '–' : String(n).replace('.', ','));
 
-export function neueSchule(name, { klasse = 3, angelegt, alter = null } = {}) {
+export function neueSchule(name, { klasse = 3, angelegt, alter = null, geschlecht = null } = {}) {
   return {
-    version: VERSION_SCHULE, name, klasse, angelegt, ...(alter ? { alter } : {}),
+    version: VERSION_SCHULE, name, klasse, angelegt, ...(alter ? { alter } : {}), ...(geschlecht ? { geschlecht } : {}),
     niveau: Object.fromEntries(TYP_IDS.map((t) => [t, TYPEN[t].start])),
     seiten: [], stunden: 0,
     spiele: { memory: { zeiten: [] }, doppelt: { zeiten: [] } },

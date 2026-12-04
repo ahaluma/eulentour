@@ -181,10 +181,15 @@ test('Rekorde der Pausenspiele', () => {
 
 test('Das Schulkind wird gespeichert, geladen und gesichert', () => {
   const lager = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = v; }, removeItem(k) { delete this.d[k]; } };
-  const daten = { ...leerNeubau(), schule: neueSchule('Mo', { angelegt: '2026-12-04' }) };
-  verbucheSeite(daten.schule, { typ: 'kopf', nr: 28, niveau: 2, punkte: 9, max: 10 }, '2026-12-04');
+  const daten = { ...leerNeubau(), profile: [{ schule: neueSchule('Mo', { angelegt: '2026-12-04' }) }] };
+  verbucheSeite(daten.profile[0].schule, { typ: 'kopf', nr: 28, niveau: 2, punkte: 9, max: 10 }, '2026-12-04');
   speichereNeubau(daten, lager);
-  assert.equal(ladeNeubau(lager).schule.seiten.length, 1);
-  assert.equal(leseSicherung(sicherungText(daten)).schule.name, 'Mo');
-  assert.equal(ladeNeubau({ getItem: () => JSON.stringify({ ...daten, schule: { kaputt: true } }) }).schule, null);
+  assert.equal(ladeNeubau(lager).profile[0].schule.seiten.length, 1);
+  assert.equal(leseSicherung(sicherungText(daten)).profile[0].schule.name, 'Mo');
+  assert.deepEqual(ladeNeubau({ getItem: () => JSON.stringify({ ...daten, profile: [{ schule: { kaputt: true } }] }) }).profile, []);
+  // Aus der Zeit mit einem Kind je Gerät: daten.schule wird ein Kind in der Liste.
+  const alt = { ...leerNeubau(), schule: daten.profile[0].schule };
+  const wieder = ladeNeubau({ getItem: () => JSON.stringify(alt) });
+  assert.equal(wieder.profile[0].schule.name, 'Mo');
+  assert.equal('schule' in wieder, false);
 });

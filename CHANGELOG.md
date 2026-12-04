@@ -4,6 +4,12 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ## Unveröffentlicht
 
+### Startseite und Elternbereich
+
+- Neue Startseite: nur die Kinder des Geräts als Karten mit Figur und Name, dazu „Eltern“. Ein Tipp auf ein Kind startet sein Spiel, ein Schulkind kommt ins Klassenzimmer. Nach „Bis morgen“ führt „Zur Startseite“ zurück.
+- Bis zu sechs Kinder je Gerät, jedes mit eigenem Lernstand und eigener Spielzeit. Ein neues Kind ersetzt die anderen nicht mehr. Angelegt, bearbeitet und entfernt wird im Eltern-Blick: Er zeigt zuerst alle Kinder, dann die Seite eines Kindes. Die Sicherung als Datei enthält alle Kinder. Ein Stand mit einem Kind wird beim Laden übernommen.
+- Schulkinder dürfen auch bei der Eule spielen: Im Klassenzimmer steht der Link „Zur Eule (Vorschule)“. Ihr Lernstand dort ist ein eigener und wird getrennt vom Notenheft gemessen; der Eltern-Blick zeigt ihn unter „Vorschule in der Eulenwelt“. Ein Schulkind wählt kein Tier: Ein Mädchen ist die Katze, ein Junge der Fuchs, ohne Angabe das Smiley.
+
 ### Schule
 
 - Hilfen: Jede Antwort wird sofort geprüft. Nach dem 1. Fehlversuch Hilfe 1 (der Weg), nach dem 2. Hilfe 2 (erster Schritt mit den echten Zahlen, mit Bild), nach dem 3. die Lösung. Typische Fehler bekommen einen gezielten Satz. Punkte 1, ½, ¼, 0; das Notenheft zeigt den Anteil im 1. Versuch.

@@ -87,6 +87,21 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 .gross:disabled{opacity:.45;cursor:default}
 .klein{appearance:none;border:0;background:none;color:#6b5a45;font:700 15px Nunito,system-ui,sans-serif;text-decoration:underline;cursor:pointer;display:block;margin:12px auto 0;min-height:44px}
 
+/* Startseite: nur die Kinder und „Eltern“, je eine große Karte mit Figur und Name (js/quer/startseite.js). */
+.tafel.auswahl{width:min(760px,100%)}
+.kinder{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px}
+.kind{appearance:none;width:clamp(104px,15vw,132px);border:4px solid var(--kartenrand);background:var(--karte);border-radius:22px;padding:8px 6px 10px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 5px 0 var(--kartenrand);color:var(--tinte);font:600 18px/1.1 Fredoka,ui-rounded,system-ui,sans-serif}
+.kind:active{transform:translateY(3px);box-shadow:0 2px 0 var(--kartenrand)}
+.kind .bild{display:grid;place-items:center;height:clamp(64px,13vh,92px);width:100%}
+.kind .bild svg{height:100%;width:auto;max-width:100%}
+.kind b{font-weight:700;overflow-wrap:anywhere}
+.kind small{font:700 12px/1.2 Nunito,system-ui,sans-serif;color:#6b5a45}
+.kind.eltern{background:#f3ead8;border-style:dashed}
+.kind.eltern .bild svg{height:78%}
+.zureule{margin:10px 0 0;text-align:center}
+.zureule a{font:700 17px Fredoka,ui-rounded,system-ui,sans-serif;color:#2a6fbf}
+
 /* Eltern-Blick: eine Seitenleiste von rechts. */
 #eltern{position:absolute;top:0;right:0;bottom:0;width:min(460px,94vw);background:#fff;z-index:6;overflow:auto;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:-8px 0 0 #0001;font-size:15px;user-select:text}
 #eltern h2{font:700 24px/1.1 Fredoka,ui-rounded,system-ui,sans-serif;margin:0 0 4px}
@@ -108,7 +123,15 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 #eltern #bearbeiten{margin:8px 0 0}
 #eltern .knoepfe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}
 #eltern .knoepfe .klein{margin:4px 0 0}
-#eltern #dauerhaftKnopf,#eltern #zuruecksetzen,#eltern #kontoLoeschen,#eltern #neuesKind{margin:4px 0 0}
+#eltern #dauerhaftKnopf,#eltern #zuruecksetzen,#eltern #kontoLoeschen{margin:4px 0 0}
+#eltern .kinderliste{display:flex;flex-direction:column;gap:6px}
+#eltern .kindzeile{appearance:none;display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--kartenrand);background:#fbf6ec;border-radius:12px;padding:6px 10px;cursor:pointer;color:var(--tinte);font:inherit;min-height:52px}
+#eltern .kindzeile svg{width:40px;height:40px;flex:none}
+#eltern .kindzeile b{display:block;font:700 16px/1.2 Fredoka,ui-rounded,system-ui,sans-serif}
+#eltern .kindzeile small{color:#6b5a45;font-size:13px}
+#eltern #neuesKind{margin:10px 0 0}
+#eltern #alleKinder{display:inline-block;margin:0 0 4px}
+#eltern #kindLoeschen{margin:4px 0 0}
 #eltern .rueckfrage{margin-top:12px;padding:12px 14px;background:#fbf6ec;border-radius:12px}
 #eltern .rueckfrage .gross{margin:12px 0 0;font-size:18px;min-height:50px;padding:10px 20px}
 .gross.gefahr{border-color:#a8322a;background:#f08a7e;color:#4a0f0a;box-shadow:0 5px 0 #a8322a}

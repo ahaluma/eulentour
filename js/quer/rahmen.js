@@ -1,5 +1,6 @@
-// Der Rahmen um die Bühne (docs/architektur.md): Start mit Namen, drei Papierknöpfe, Vollbild,
-// Drehen im Hochformat (css/quer.css) und der Eltern-Blick als Seitenleiste.
+// Der Rahmen um die Bühne (docs/architektur.md): Startseite mit den Kindern (js/quer/startseite.js), drei
+// Papierknöpfe, Vollbild, Drehen im Hochformat (css/quer.css) und der Eltern-Blick als Seitenleiste
+// (js/quer/elternblick.js).
 import { Buehne } from './buehne.js';
 import { Sprecher } from './sprechen.js';
 import { Wachhalter } from './wachbleiben.js';
@@ -14,15 +15,10 @@ import { kuechenstelle, zimmerstelle } from './kulissen/zuhause.js';
 import { baumhausstelle } from './kulissen/baumhaus.js';
 import { leererStand } from '../lernstand.js';
 import { SPIELER, TIERE, WAHL, besetze, andere } from '../besetzung.js';
-import { FIG } from './figuren.js';
-import { gross } from '../sprache.js';
 import { ladeNeubau, speichereNeubau, loescheAlles, leerNeubau } from '../speicher.js';
-import { datenHtml, verdrahteDaten } from './elterndaten.js';
 import { nachAlter } from '../einstufung.js';
 import { starteSchaetzung } from '../schaetzung.js';
 import { inhalt } from '../../inhalt/index.js';
-import { lernstandHtml } from '../uebersicht.js';
-import { berichtHtml, berichtKurz } from '../bericht.js';
 import { schluessel } from '../lernstand.js';
 import { neuerTag } from '../tageszustand.js';
 import { rollen, gebauteGewaender } from '../weltwahl.js';
@@ -32,26 +28,14 @@ import { TEICH, BACH, SPIELPLATZ, ZUHAUSE, BAUMHAUS, spieleTagQuer } from './tag
 import picknick, { VORHABEN as PICKNICK, SKRIPT as PICKNICK_SKRIPT } from '../stationen/picknick/verlauf.js';
 import { gruppeVon } from '../sprachgruppe.js';
 import { aendereAlter } from '../profil.js';
-import { zeigeSchulStart, schulElternHtml, legeSchuleAn, probiereSchule, SCHULALTER, SCHUL_HINWEIS, waehleSchule } from '../schule/einstieg.js';
+import { zeigeSchulStart, legeSchuleAn, probiereSchule, verlasseSchule } from '../schule/einstieg.js';
+import { neueSchule } from '../schule/noten.js';
+import { istSchulkind, tierFuerSchulkind, vorschulStand, KINDER_MAX } from '../kinder.js';
+import { ALTER, MINUTEN, GESCHLECHT, GESCHLECHT_ELTERN, sauberName, zeigeAuswahl, zeigeAnlegen, zeigeElternStart } from './startseite.js';
+import { zeigeEltern, zeichen } from './elternblick.js';
 
-export const ALTER = [3, 4, 5, 6];
-export const MINUTEN = [5, 10, 15, 20];
-export const NAME_LAENGE = 20;
-// Das Geschlecht steuert nur, wie das Kinderzimmer aussieht (css/quer.css). Ohne Angabe bleibt es wie bisher.
-export const GESCHLECHT = { maedchen: 'Mädchen', junge: 'Junge' };
-// Dasselbe für Eltern, die selbst spielen: gespeichert wie beim Kind, damit Stimme und Zimmer gleich wirken.
-export const GESCHLECHT_ELTERN = { maedchen: 'Frau', junge: 'Mann' };
-
-// Der Name, wie ihn die Eule sagt: ohne Leerraum am Rand, höchstens 20 Zeichen, nur Buchstaben, Bindestrich
-// und Leerzeichen. Leer heißt: kein Start. Rein.
-export function sauberName(text) {
-  return String(text ?? '').replace(/[^\p{L}\- ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, NAME_LAENGE).trim();
-}
-
-// Die zehn Figuren zur Wahl als Bildknöpfe. Die Eule steht nicht dabei: Sie führt.
-const tierwahl = (gewaehlt) => `<div class="wahl tiere" data-art="tier">${WAHL.map((t) => `<button type="button" data-wert="${t}" aria-pressed="${t === gewaehlt}" aria-label="${gross(TIERE[t].name[0].split(' ')[1])}"><svg viewBox="-110 -256 220 262">${FIG[t]()}</svg></button>`).join('')}</div>`;
-
-const zeichen = (pfade, breite = 2.4) => `<svg viewBox="0 0 24 24" fill="none" stroke="#5a3a22" stroke-width="${breite}" stroke-linecap="round" stroke-linejoin="round">${pfade}</svg>`;
+// Die Werte des Anlegens stehen bei der Startseite (js/quer/startseite.js); Tests und Stationen lesen sie hier.
+export { ALTER, MINUTEN, NAME_LAENGE, GESCHLECHT, GESCHLECHT_ELTERN, sauberName } from './startseite.js';
 
 const SEITE = `<div id="buehne"></div>
 <button class="papier" id="ton" aria-pressed="true" aria-label="Ton an oder aus">${zeichen('<path d="M4 9v6h4l5 4V5L8 9z" fill="#5a3a22"/><path class="an" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="aus" d="M17 9l5 6M22 9l-5 6"/>')}</button>
@@ -92,7 +76,7 @@ export class Rahmen {
       e.currentTarget.setAttribute('aria-pressed', String(this.sprecher.an));
     };
     this.$('#vollbild').onclick = () => this.vollbild();
-    this.$('#elternKnopf').onclick = () => this.zeigeEltern();
+    this.$('#elternKnopf').onclick = () => this.zeigeEltern(this.laeuft || this.wurzel.classList.contains('schulmodus') ? this.profil : null);
   }
 
   // Vollbild und, wo es geht, das Querformat festhalten. Wo der Browser es sperrt, sagt ein Hinweis warum.
@@ -122,9 +106,15 @@ export class Rahmen {
     this.hinweisUhr = setTimeout(() => { h.hidden = true; }, 5000);
   }
 
-  // Das Kind. Sein Lernstand ist der, den der Eltern-Blick zeigt.
+  // Das Kind, das gerade gewählt ist: ein Eintrag aus daten.profile (js/kinder.js), Kind der Eulenwelt oder
+  // Schulkind. Sein stand ist der Lernstand in der Eulenwelt, beim Schulkind die Vorschule.
   get profil() {
-    return this.daten.profile[0] ?? null;
+    return this.daten.profile.includes(this.gewaehlt) ? this.gewaehlt : null;
+  }
+
+  // Die Spielzeit des gewählten Kindes in der Eulenwelt.
+  get minuten() {
+    return this.profil?.minuten ?? this.daten.einstellungen.minuten;
   }
 
   // Wer gerade spielt: im Elternmodus die Eltern (eigener Stand in daten.eltern), sonst das Kind.
@@ -139,7 +129,7 @@ export class Rahmen {
   // Das Kinderzimmer richtet sich nach dem Kind: data-zimmer am Rahmen, den Rest macht css/quer.css. Die Figur
   // des Spielers spricht dazu mit der Stimme eines Jungen oder Mädchens (js/quer/sprechen.js).
   richteZimmer() {
-    const g = this.aktiv?.stand.profil.geschlecht;
+    const g = this.aktiv?.stand?.profil.geschlecht;
     this.sprecher.geschlecht = g ?? null;
     if (g === 'junge') this.wurzel.dataset.zimmer = 'junge';
     else delete this.wurzel.dataset.zimmer;
@@ -150,7 +140,7 @@ export class Rahmen {
   // Das Ruhebild hinter dem Start: die Wiese mit Eule und Spieler.
   ruhebild() {
     const b = this.buehne;
-    if (this.aktiv) besetze(this.aktiv.stand.profil.figur);
+    if (this.aktiv?.stand) besetze(this.aktiv.stand.profil.figur);
     this.richteZimmer();
     if (this.s.quer === 'picknick') return b.zeigeStation(picknickstelle());
     if (TEICH[this.s.quer]) return b.zeigeStation(teichstelle(null, this.s.quer === 'T2' ? 'graben' : 'teich'));
@@ -166,109 +156,52 @@ export class Rahmen {
     b.stelleVorrat('keks', 0);
   }
 
-  zeigeStart(neu = !this.profil && !this.daten.schule) {
-    const start = this.$('#start');
-    start.hidden = false;
-    this.wurzel.classList.remove('schulmodus');
-    // Ein Schulkind (Modus „Klasse 3“, js/schule/) beginnt im Klassenzimmer statt bei der Eule.
-    if (!neu && this.daten.schule) return zeigeSchulStart(this);
-    if (!neu) {
-      const name = this.profil.stand.profil.name;
-      start.innerHTML = `<div class="tafel"><h1>Eulentour</h1><p>Die Eule wartet schon.</p>
-        <button class="gross" id="los">Weiter mit ${name}</button><button class="klein" id="anderes">Neues Kind anlegen</button>
-        <button class="klein" id="selbst">Für Eltern: selbst spielen</button></div>`;
-      start.querySelector('#los').onclick = () => { this.elternSpielen = false; this.beginne(); };
-      start.querySelector('#anderes').onclick = () => this.zeigeStart(true);
-      start.querySelector('#selbst').onclick = () => this.zeigeElternStart();
-      return;
+  // Die Startseite: nur die Kinder und „Eltern“. neu: gleich das Formular zum Anlegen.
+  zeigeStart(neu = false) {
+    this.$('#start').hidden = false;
+    if (this.schule) {
+      verlasseSchule(this);
+      this.ruhebild();
     }
-    const wahl = { alter: 4, minuten: this.daten.einstellungen.minuten, tier: 'dino', geschlecht: null };
-    const knoepfe = (art, werte, text) => `<div class="wahl" data-art="${art}">${werte.map((w) => `<button type="button" data-wert="${w}" aria-pressed="${w === wahl[art]}">${text(w)}</button>`).join('')}</div>`;
-    start.innerHTML = `<form class="tafel" autocomplete="off"><h1>Eulentour</h1><p>Für Eltern: Wie heißt das Kind? Die Eule spricht es mit Namen an.</p>
-      <div class="zweispaltig"><div><label for="name">Name des Kindes</label><input id="name" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false"></div>
-      <div><span class="frage">Das Kind ist ein</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT), (w) => GESCHLECHT[w])}</div></div>
-      <div class="zweispaltig"><div><span class="frage">Alter</span>${knoepfe('alter', [...ALTER, ...SCHULALTER], (w) => w)}<p class="leise" id="schulHinweis" hidden>${SCHUL_HINWEIS}</p></div>
-      <div><span class="frage">Spielzeit in Minuten</span>${knoepfe('minuten', MINUTEN, (w) => w)}</div></div>
-      <span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}
-      <button class="gross" id="los" disabled>Los geht’s</button><button class="klein" type="button" id="selbst">Für Eltern: selbst spielen</button></form>`;
-    start.querySelector('#selbst').onclick = () => this.zeigeElternStart();
-    const feld = start.querySelector('#name'), los = start.querySelector('#los');
-    feld.oninput = () => { los.disabled = !sauberName(feld.value); };
-    for (const k of start.querySelectorAll('.wahl button')) {
-      k.onclick = () => {
-        const art = k.parentElement.dataset.art;
-        wahl[art] = art === 'tier' || art === 'geschlecht' ? k.dataset.wert : Number(k.dataset.wert);
-        for (const g of k.parentElement.children) g.setAttribute('aria-pressed', String(g === k));
-        start.querySelector('#schulHinweis').hidden = wahl.alter < 7;
-      };
-    }
-    start.querySelector('form').onsubmit = (e) => {
-      e.preventDefault();
-      const name = sauberName(feld.value);
-      if (!name) return; // ohne Namen kein Start
-      if (wahl.alter >= 7) return waehleSchule(this, name, wahl.alter); // ab 7 Jahren: die Schule (js/schule/)
-      this.legeAn(name, wahl.alter, wahl.minuten, wahl.tier, wahl.geschlecht);
-      this.elternSpielen = false;
-      this.beginne();
-    };
+    if (neu) return zeigeAnlegen(this);
+    zeigeAuswahl(this);
   }
 
-  // Ein neues Kind: leerer Lernstand der Version 3, eingestuft nach dem Alter. Es gibt ein Kind je Gerät.
+  // Ein Kind auf der Startseite antippen: Ein Kind der Eulenwelt spielt gleich los, ein Schulkind kommt ins
+  // Klassenzimmer, wo auch der Weg zur Eule steht.
+  waehle(kind) {
+    this.gewaehlt = kind;
+    this.elternSpielen = false;
+    if (istSchulkind(kind)) return zeigeSchulStart(this);
+    this.ruhebild();
+    this.beginne();
+  }
+
+  // Ein neues Kind: leerer Lernstand der Version 3, eingestuft nach dem Alter. Es kommt zu den anderen Kindern
+  // dazu und ist gleich gewählt.
   legeAn(name, alter, minuten, tier = 'dino', geschlecht = null, heute = new Date()) {
+    const stand = this.neuerStand(name, alter, tier, geschlecht, heute);
+    const kind = { stand, minuten };
+    if (this.daten.profile.length >= KINDER_MAX) throw new Error(`Mehr als ${KINDER_MAX} Kinder passen nicht auf ein Gerät.`);
+    this.daten.profile.push(kind);
+    this.daten.einstellungen.minuten = minuten; // Vorschlag für das nächste Kind
+    this.gewaehlt = kind;
+    this.sichere();
+    return stand;
+  }
+
+  neuerStand(name, alter, tier, geschlecht, heute = new Date()) {
     const stand = leererStand(name, { alter, tier, angelegt: heute.toISOString().slice(0, 10) });
     if (GESCHLECHT[geschlecht]) stand.profil.geschlecht = geschlecht;
     nachAlter(inhalt, stand, alter);
     starteSchaetzung(stand, alter, heute.getTime());
-    this.daten.profile = [{ stand }];
-    this.daten.schule = null; // ein Kind je Gerät
-    this.daten.einstellungen.minuten = minuten;
-    this.sichere();
     return stand;
   }
 
   // ---------- Elternmodus: Eltern spielen selbst, zum Ausprobieren
 
-  // Der Start für Eltern: Name, Geschlecht, Tier und die Stufe der Aufgaben. Die Eule spricht immer wie mit
-  // Sechsjährigen (Sprachgruppe „gross“). Ohne Zeitlimit, und die Eltern wählen jeden Weg selbst.
-  zeigeElternStart(neu = !this.daten.eltern) {
-    const start = this.$('#start'), alt = this.daten.eltern?.stand.profil;
-    start.hidden = false;
-    this.$('#eltern').hidden = true;
-    if (!neu) {
-      start.innerHTML = `<div class="tafel"><h1>Eltern spielen</h1><p>Ohne Zeitlimit. Du wählst jeden Weg selbst. Der Lernstand des Kindes bleibt unberührt.</p>
-        <button class="gross" id="los">Weiter als ${alt.name}</button><button class="klein" id="anderes">Neu beginnen</button><button class="klein" id="zurueck">Zurück</button></div>`;
-      start.querySelector('#los').onclick = () => this.spieleAlsEltern();
-      start.querySelector('#anderes').onclick = () => this.zeigeElternStart(true);
-      start.querySelector('#zurueck').onclick = () => this.zeigeStart();
-      return;
-    }
-    const wahl = { alter: alt?.alter ?? 6, tier: alt?.figur ?? 'dino', geschlecht: alt?.geschlecht ?? null };
-    const knoepfe = (art, werte, text) => `<div class="wahl" data-art="${art}">${werte.map((w) => `<button type="button" data-wert="${w}" aria-pressed="${w === wahl[art]}">${text(w)}</button>`).join('')}</div>`;
-    start.innerHTML = `<form class="tafel" autocomplete="off"><h1>Eltern spielen</h1><p>Ohne Zeitlimit. Du wählst jeden Weg selbst. Die Eule spricht wie mit Sechsjährigen. Der Lernstand des Kindes bleibt unberührt.</p>
-      <div class="zweispaltig"><div><label for="name">Dein Name im Spiel</label><input id="name" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false"></div>
-      <div><span class="frage">Du bist</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT_ELTERN), (w) => GESCHLECHT_ELTERN[w])}</div></div>
-      <span class="frage">Aufgaben wie für</span>${knoepfe('alter', ALTER, (w) => `${w} J.`)}
-      <span class="frage">Welches Tier bist du?</span>${tierwahl(wahl.tier)}
-      <button class="gross" id="los" disabled>Los geht’s</button><button class="klein" type="button" id="zurueck">Zurück</button></form>`;
-    const feld = start.querySelector('#name'), los = start.querySelector('#los');
-    feld.value = alt?.name ?? '';
-    los.disabled = !sauberName(feld.value);
-    feld.oninput = () => { los.disabled = !sauberName(feld.value); };
-    for (const k of start.querySelectorAll('.wahl button')) {
-      k.onclick = () => {
-        const art = k.parentElement.dataset.art;
-        wahl[art] = art === 'tier' || art === 'geschlecht' ? k.dataset.wert : Number(k.dataset.wert);
-        for (const g of k.parentElement.children) g.setAttribute('aria-pressed', String(g === k));
-      };
-    }
-    start.querySelector('#zurueck').onclick = () => this.zeigeStart();
-    start.querySelector('form').onsubmit = (e) => {
-      e.preventDefault();
-      const name = sauberName(feld.value);
-      if (!name) return;
-      this.legeElternAn(name, wahl.alter, wahl.tier, wahl.geschlecht);
-      this.spieleAlsEltern();
-    };
+  zeigeElternStart(neu) {
+    return zeigeElternStart(this, neu);
   }
 
   // Ein eigener Stand für die Eltern, getrennt vom Kind (daten.eltern). alter stuft nur die Aufgaben ein;
@@ -317,7 +250,7 @@ export class Rahmen {
     const stand = this.aktiv.stand, frei = Boolean(this.elternSpielen);
     for (;;) {
       this.ergebnis = null;
-      const ende = await spieleTagQuer({ inhalt, stand, buehne: this.buehne, minuten: this.daten.einstellungen.minuten, frei, sichere: () => this.sichere(), zufall: this.zufall });
+      const ende = await spieleTagQuer({ inhalt, stand, buehne: this.buehne, minuten: this.minuten, frei, sichere: () => this.sichere(), zufall: this.zufall });
       this.ergebnis = { ende };
       this.buehne.stille();
       if (ende === 'heim' || ende === 'muede') break;
@@ -350,7 +283,8 @@ export class Rahmen {
     const start = this.$('#start');
     start.hidden = false;
     start.innerHTML = `<div class="tafel"><h1>Bis morgen</h1><p>Die Eule schläft jetzt. Morgen geht der Ausflug weiter.</p>
-      <button class="klein" id="nochmal">Für Eltern: heute noch einmal spielen</button></div>`;
+      <button class="gross" id="startseite">Zur Startseite</button><button class="klein" id="nochmal">Für Eltern: heute noch einmal spielen</button></div>`;
+    start.querySelector('#startseite').onclick = () => this.zeigeStart();
     start.querySelector('#nochmal').onclick = () => {
       this.profil.stand.tag = null;
       this.sichere();
@@ -444,139 +378,116 @@ export class Rahmen {
     this.laeuft = false;
   }
 
-  // ---------- Eltern-Blick
+  // ---------- Eltern-Blick (js/quer/elternblick.js)
 
-  // Die Eltern wählen ein anderes Tier. Der Lernstand bleibt. War das Tier heute Gast, kommt heute keiner mehr mit.
-  waehleTier(tier) {
-    const stand = this.profil.stand;
-    if (!TIERE[tier] || tier === stand.profil.figur) return;
+  // kind null: alle Kinder; sonst die Seite dieses Kindes.
+  zeigeEltern(kind = null, bearbeiten = false) {
+    return zeigeEltern(this, kind, bearbeiten);
+  }
+
+  // Ein anderes Tier für ein Kind. Der Lernstand bleibt. War das Tier heute Gast, kommt heute keiner mehr mit.
+  waehleTier(kind, tier) {
+    const stand = kind?.stand;
+    if (!stand || !TIERE[tier] || tier === stand.profil.figur) return;
     stand.profil.figur = tier;
-    if (!this.elternSpielen) besetze(tier);
+    if (!this.elternSpielen && kind === this.profil) besetze(tier);
     if (stand.tag?.gaeste) stand.tag.gaeste = stand.tag.gaeste.filter((g) => g !== tier);
-    this.sichere();
   }
 
-  // Das Profil ändern (Eltern-Blick, „Profil bearbeiten“). Nur was sich ändert, wird angefasst. Das Alter
-  // rückt Sprache und Startwerte nach (js/profil.js); was das Kind selbst gezeigt hat, bleibt.
-  aendereProfil({ name, alter, minuten, geschlecht, tier } = {}) {
-    const stand = this.profil?.stand;
-    if (!stand) return null;
-    const p = stand.profil, sauber = sauberName(name ?? p.name);
-    if (sauber) p.name = sauber;
-    if (ALTER.includes(alter) && alter !== p.alter) aendereAlter(inhalt, stand, alter);
-    if (MINUTEN.includes(minuten)) this.daten.einstellungen.minuten = minuten;
-    if (GESCHLECHT[geschlecht]) p.geschlecht = geschlecht;
-    if (tier) this.waehleTier(tier);
-    if (!this.elternSpielen) this.sprecher.gruppe = gruppeVon(stand);
-    this.richteZimmer();
-    this.sichere();
-    return p;
-  }
-
-  zeigeEltern(bearbeiten = false) {
-    const e = this.$('#eltern'), p = this.profil?.stand.profil;
-    e.hidden = false;
-    e.classList.remove('breit');
-    const kopf = `<button class="papier zu" id="elternZu" aria-label="Schließen">${zeichen('<path d="M6 6l12 12M18 6L6 18"/>', 2.6)}</button>
-      <h2>Eltern-Blick</h2><p class="leise">Das Kind sieht davon nichts.</p>`;
-    if (p && bearbeiten) return this.zeigeProfilForm(e, kopf, p);
-    if (!p && this.daten.schule) {
-      schulElternHtml(this, e, kopf, datenHtml);
-      return verdrahteDaten(this, e, kopf, { name: this.daten.schule.name });
+  // Das Profil eines Kindes ändern (Eltern-Blick, „Profil bearbeiten“). Nur was sich ändert, wird angefasst.
+  // Das Alter rückt Sprache und Startwerte nach (js/profil.js); was das Kind selbst gezeigt hat, bleibt. Mit 7
+  // wird ein Kind der Eulenwelt ein Schulkind, sein Lernstand bleibt als Vorschule. Unter 7 wird ein Schulkind
+  // ein Kind der Eulenwelt; das Notenheft fällt weg, die Vorschule wird sein Lernstand.
+  aendereProfil(kind, { name, alter, minuten, geschlecht, tier } = {}) {
+    if (!this.daten.profile.includes(kind)) return null;
+    const sauber = sauberName(name ?? '');
+    if (MINUTEN.includes(minuten)) kind.minuten = minuten;
+    if (istSchulkind(kind) && ALTER.includes(alter)) {
+      const stand = kind.stand ?? this.neuerStand(kind.schule.name, alter, tierFuerSchulkind(kind.schule.geschlecht), kind.schule.geschlecht);
+      delete stand.profil.sprache;
+      delete stand.profil.schulkind;
+      if (stand.profil.alter !== alter) aendereAlter(inhalt, stand, alter);
+      delete kind.schule;
+      kind.stand = stand;
+    } else if (!istSchulkind(kind) && alter >= 7) {
+      const p = kind.stand.profil;
+      kind.schule = neueSchule(p.name, { klasse: 3, angelegt: new Date().toISOString().slice(0, 10), alter, geschlecht: p.geschlecht ?? null });
+      p.sprache = 'schule';
+      p.schulkind = true;
     }
-    e.innerHTML = `${kopf}
-      ${p ? `<table><tr><th>Name</th><td>${p.name}</td></tr><tr><th>Alter</th><td>${p.alter} Jahre</td></tr><tr><th>Tier</th><td>${gross(TIERE[p.figur].name[0].split(' ')[1])}</td></tr><tr><th>Geschlecht</th><td>${GESCHLECHT[p.geschlecht] ?? 'nicht gewählt'}</td></tr><tr><th>Spielzeit</th><td>${this.daten.einstellungen.minuten} Minuten</td></tr></table>
-      <button class="klein" id="bearbeiten">Profil bearbeiten</button>
-      <h3>Lernbericht</h3>${berichtKurz(inhalt, this.profil.stand)}<button class="klein" id="bericht">Bericht mit Verlauf ansehen</button>
-      <h3>Was ${p.name} gerade lernt</h3>${lernstandHtml(inhalt, this.profil.stand, p.name)}
-      ${this.laeuft ? '' : `<h3>Selbst spielen</h3><p class="leise">Eltern spielen ohne Zeitlimit und wählen jeden Weg selbst. Das zählt nicht für den Lernstand von ${p.name}.</p><button class="klein" id="selbst">Für Eltern: selbst spielen</button>`}
-      ${datenHtml(p, this.laeuft)}` : `<p>Noch kein Kind angelegt.</p>${datenHtml(null, false)}`}`;
-    e.querySelector('#elternZu').onclick = () => { e.hidden = true; };
-    const selbst = e.querySelector('#selbst');
-    if (selbst) selbst.onclick = () => this.zeigeElternStart();
-    const bearb = e.querySelector('#bearbeiten');
-    if (bearb) bearb.onclick = () => this.zeigeEltern(true);
-    const bericht = e.querySelector('#bericht');
-    if (bericht) bericht.onclick = () => this.zeigeBericht();
-    const neu = e.querySelector('#neuesKind');
-    if (neu) neu.onclick = () => {
-      e.hidden = true;
-      this.zeigeStart(true);
-    };
-    verdrahteDaten(this, e, kopf, p);
+    if (istSchulkind(kind)) {
+      const s = kind.schule;
+      if (sauber) s.name = sauber;
+      if (alter >= 7) s.alter = alter;
+      if (GESCHLECHT[geschlecht] && geschlecht !== s.geschlecht) {
+        s.geschlecht = geschlecht;
+        this.waehleTier(kind, tierFuerSchulkind(geschlecht));
+      }
+    }
+    const p = kind.stand?.profil;
+    if (p) {
+      if (sauber) p.name = sauber;
+      if (!istSchulkind(kind) && ALTER.includes(alter) && alter !== p.alter) aendereAlter(inhalt, kind.stand, alter);
+      if (GESCHLECHT[geschlecht]) p.geschlecht = geschlecht;
+      if (tier && !istSchulkind(kind)) this.waehleTier(kind, tier);
+    }
+    if (kind === this.profil && !this.elternSpielen && p) {
+      this.sprecher.gruppe = gruppeVon(kind.stand);
+      this.richteZimmer();
+    }
+    this.sichere();
+    return kind;
   }
 
-  // Der Lernstand beginnt neu wie beim Anlegen; Name, Alter, Tier, Geschlecht und Spielzeit bleiben.
-  setzeZurueck(heute = new Date()) {
-    if (!this.profil && this.daten.schule) return legeSchuleAn(this, this.daten.schule.name, heute);
-    const p = this.profil?.stand.profil;
-    if (!p) return null;
-    return this.legeAn(p.name, p.alter, this.daten.einstellungen.minuten, p.figur, p.geschlecht, heute);
+  // Der Lernstand beginnt neu wie beim Anlegen; Name, Alter, Tier, Geschlecht und Spielzeit bleiben. Beim
+  // Schulkind beginnen Notenheft und Vorschule neu.
+  setzeZurueck(kind, heute = new Date()) {
+    if (!this.daten.profile.includes(kind)) return null;
+    if (istSchulkind(kind)) {
+      const alt = kind.schule;
+      delete kind.stand;
+      return legeSchuleAn(this, alt.name, heute, alt.alter ?? null, alt.geschlecht ?? null, kind);
+    }
+    const p = kind.stand.profil;
+    kind.stand = this.neuerStand(p.name, p.alter, p.figur, p.geschlecht, heute);
+    this.sichere();
+    return kind.stand;
+  }
+
+  // Ein Kind vom Gerät entfernen. Die anderen bleiben.
+  loescheKind(kind) {
+    this.daten.profile = this.daten.profile.filter((k) => k !== kind);
+    if (this.gewaehlt === kind) this.gewaehlt = null;
+    this.sichere();
   }
 
   // Konto löschen: Der Speicher ist danach leer, auch der Spielstand der Eltern und die Einstellungen.
   loescheKonto() {
     loescheAlles(this.lager);
     this.daten = leerNeubau();
+    this.gewaehlt = null;
     this.elternSpielen = false;
   }
 
-  // Eine geladene Sicherung ersetzt alles. Der Start zeigt danach das Kind aus der Sicherung.
+  // Eine geladene Sicherung ersetzt alles. Danach kommt die Startseite mit den Kindern aus der Sicherung.
   ersetzeDaten(daten) {
     this.daten = daten;
+    this.gewaehlt = null;
     this.elternSpielen = false;
     this.sichere();
     if (!this.laeuft) this.zeigeStart();
   }
 
-  // Der Lernbericht: Kennzahlen und Bilder zum Wissensstand und seiner Entwicklung (js/bericht.js), breiter
-  // als die Seitenleiste, damit die Bilder lesbar sind.
-  zeigeBericht(jetzt = Date.now()) {
-    const e = this.$('#eltern'), stand = this.profil?.stand;
-    if (!stand) return this.zeigeEltern();
-    e.hidden = false;
-    e.classList.add('breit');
-    e.innerHTML = `<button class="papier zu" id="elternZu" aria-label="Schließen">${zeichen('<path d="M6 6l12 12M18 6L6 18"/>', 2.6)}</button>
-      <button class="klein" id="zurueck">Zurück</button><h2>Lernbericht für ${stand.profil.name}</h2>${berichtHtml(inhalt, stand, stand.profil.name, jetzt)}`;
-    e.scrollTop = 0;
-    e.querySelector('#elternZu').onclick = () => { e.hidden = true; };
-    e.querySelector('#zurueck').onclick = () => this.zeigeEltern();
-  }
-
-  // Das Formular „Profil bearbeiten“: dieselben Felder wie beim Anlegen. Gespeichert wird erst mit Speichern.
-  zeigeProfilForm(e, kopf, p) {
-    const wahl = { alter: p.alter, minuten: this.daten.einstellungen.minuten, tier: p.figur, geschlecht: p.geschlecht ?? null };
-    const knoepfe = (art, werte, text) => `<div class="wahl" data-art="${art}">${werte.map((w) => `<button type="button" data-wert="${w}" aria-pressed="${w === wahl[art]}">${text(w)}</button>`).join('')}</div>`;
-    e.innerHTML = `${kopf}<form class="profil" autocomplete="off"><h3>Profil bearbeiten</h3>
-      <label for="profilName">Name des Kindes</label><input id="profilName" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false">
-      <span class="frage">Alter</span>${knoepfe('alter', this.laeuft ? ALTER : [...ALTER, ...SCHULALTER], (w) => w)}
-      <p class="leise" id="schulHinweis" hidden>${SCHUL_HINWEIS} Der Lernstand der Eulenwelt wird dabei gelöscht.</p><p class="leise" id="alterHinweis" hidden>Die Eule spricht dann passend zum Alter. Was ${p.name} schon gezeigt hat, bleibt; nur wo es noch kaum gespielt hat, beginnen die Aufgaben auf der neuen Stufe.</p>
-      <span class="frage">Spielzeit in Minuten</span>${knoepfe('minuten', MINUTEN, (w) => w)}
-      <span class="frage">Das Kind ist ein</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT), (w) => GESCHLECHT[w])}
-      <p class="leise">Das Geschlecht ändert nur die Bilder und Farben im Kinderzimmer.</p>
-      <span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}
-      <p class="leise">Das neue Tier gilt ab dem nächsten Besuch einer Station.</p>
-      <div class="knoepfe"><button class="klein" type="button" id="abbrechen">Abbrechen</button><button class="gross" id="speichern">Speichern</button></div></form>`;
-    const feld = e.querySelector('#profilName'), speichern = e.querySelector('#speichern'), hinweis = e.querySelector('#alterHinweis'), schul = e.querySelector('#schulHinweis');
-    feld.value = p.name;
-    feld.oninput = () => { speichern.disabled = !sauberName(feld.value); };
-    for (const k of e.querySelectorAll('.wahl button')) {
-      k.onclick = () => {
-        const art = k.parentElement.dataset.art;
-        wahl[art] = art === 'tier' || art === 'geschlecht' ? k.dataset.wert : Number(k.dataset.wert);
-        for (const g of k.parentElement.children) g.setAttribute('aria-pressed', String(g === k));
-        hinweis.hidden = wahl.alter === p.alter || wahl.alter >= 7; schul.hidden = wahl.alter < 7;
-      };
-    }
-    e.querySelector('#elternZu').onclick = () => { e.hidden = true; };
-    e.querySelector('#abbrechen').onclick = () => this.zeigeEltern();
-    e.querySelector('form').onsubmit = (ev) => {
-      ev.preventDefault();
-      if (!sauberName(feld.value)) return;
-      if (wahl.alter >= 7) return waehleSchule(this, sauberName(feld.value), wahl.alter);
-      this.aendereProfil({ name: feld.value, ...wahl });
-      this.zeigeEltern();
-    };
+  // Ein Schulkind geht in die Eulenwelt (Link im Klassenzimmer). Sein Lernstand dort ist ein eigener.
+  spieleVorschule() {
+    const kind = this.profil;
+    if (!istSchulkind(kind)) return;
+    vorschulStand(inhalt, kind);
+    this.sichere();
+    verlasseSchule(this);
+    this.elternSpielen = false;
+    this.ruhebild();
+    this.beginne();
   }
 }
 

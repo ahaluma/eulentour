@@ -58,6 +58,6 @@ Geht das Kind heim, lädt die Eule manchmal in ihr Baumhaus ein, das an keinem S
 
 ## Grenzen und Ausblick
 
-- **Ein Kind je Gerät.** Ein neues Kind ersetzt das bisherige; dazu kommt ein getrennter Spielstand für Eltern.
+- **Bis zu sechs Kinder je Gerät**, jedes mit eigenem Lernstand; dazu kommt ein getrennter Spielstand für Eltern.
 - **Nicht alle Vorhaben sind gebaut.** In den Daten stehen 24 Vorhaben. Im Tag laufen 14 (siehe [Spielwelt](spielwelt.md#was-gebaut-ist)); einige ältere Picknick-Vorhaben lassen sich nur einzeln aufrufen.
 - **Erweiterbar auf die Grundschule.** Fähigkeiten, Zahlenräume und Lernstand sind so angelegt, dass größere Zahlenräume, die Uhr oder Rechnen mit Zeichen anschließen können, ohne Bestehendes umzubauen. Rechenzeichen gibt es bisher bewusst nicht: „drei Blätter nach vorne“ statt „plus drei“.

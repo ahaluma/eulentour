@@ -84,7 +84,7 @@ Nützliche Adressen (alle Schalter in [Architektur](architektur.md#schalter-in-d
 | `/?quer=buehne` | Schaukasten aller Figuren, Gesten, Dinge und Stimmen |
 | `/?schnell&geduld` | schneller Lauf für Bots, Wartezeit auf den Spieler ungekürzt |
 
-Den Lernstand löschen: in den Entwicklerwerkzeugen `localStorage.removeItem('eulentour-v3')`, oder im Eltern-Blick „Neues Kind anlegen“.
+Den Lernstand löschen: in den Entwicklerwerkzeugen `localStorage.removeItem('eulentour-v3')`, oder im Eltern-Blick „Konto löschen“.
 
 ### Bildschirmfotos
 

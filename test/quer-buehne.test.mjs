@@ -269,9 +269,9 @@ test('Ohne Namen kein Start: Der Name wird gesäubert, und Leeres bleibt leer', 
   for (const leer of ['', '   ', '123', null, undefined, '!?']) assert.equal(sauberName(leer), '');
   assert.deepEqual(ALTER, [3, 4, 5, 6]);
   assert.ok(MINUTEN.includes(10));
-  const rahmen = lies('js/quer/rahmen.js');
-  assert.match(rahmen, /if \(!name\) return;/);
-  assert.match(rahmen, /id="los" disabled/);
+  const start = lies('js/quer/startseite.js');
+  assert.match(start, /if \(!name\) return;/);
+  assert.match(start, /id="los" disabled/);
 });
 
 test('Der Schaukasten zeigt alle Figuren, und jeder Probesatz ist kurz und ohne Laut', () => {

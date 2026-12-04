@@ -1,6 +1,6 @@
 # Schule (Modus „Klasse 3“)
 
-Eine eigene Station für Schulkinder ab der dritten Klasse: Mathe üben im Klassenzimmer, mit Noten. Sie ist getrennt von der Welt der Eule: eigenes Profil, eigener Stand (`daten.schule`), keine Eule, keine Tiere. Abgeleitet aus `js/schule/`.
+Eine eigene Station für Schulkinder ab der dritten Klasse: Mathe üben im Klassenzimmer, mit Noten. Sie ist getrennt von der Welt der Eule: eigener Stand (`schule` im Eintrag des Kindes), keine Eule, keine Tiere. Vom Klassenzimmer führt ein Link zur Eule, wo das Schulkind mit eigenem, getrennt gemessenem Lernstand spielt. Abgeleitet aus `js/schule/`.
 
 ## Für wen
 
@@ -8,8 +8,12 @@ Für starke Rechner der dritten Klasse. Die Aufgaben richten sich am [Hamburger 
 
 ## Anlegen und Start
 
-- Beim Anlegen oder unter „Profil bearbeiten“ wählen Eltern ein Alter von 7, 8 oder 9 Jahren; dann geht es mit dem Namen ins Klassenzimmer. Es gibt ein Kind je Gerät: Ein Schulkind ersetzt ein Kind der Eulenwelt und umgekehrt.
-- Der Start zeigt das Klassenzimmer mit „Los geht’s“ und „Notenheft“.
+- Beim Anlegen oder unter „Profil bearbeiten“ wählen Eltern ein Alter von 7, 8 oder 9 Jahren; dann geht es mit dem Namen ins Klassenzimmer. Ein Schulkind steht neben den anderen Kindern auf der Startseite ([Elternbereich](elternbereich.md#kinder)).
+- Der Start zeigt das Klassenzimmer mit „Los geht’s“, „Notenheft“, dem Link „Zur Eule (Vorschule)“ und „Zur Startseite“.
+
+## Vorschule bei der Eule
+
+Schulkinder dürfen auch in der Welt der Eule spielen. Der Link „Zur Eule (Vorschule)“ startet dort einen Tag wie für jedes andere Kind. Gemessen wird das getrennt: Beim ersten Mal entsteht ein eigener Lernstand der Eulenwelt (`stand` im Eintrag des Kindes, `vorschulStand` in `js/kinder.js`), eingestuft wie mit sechs Jahren, mit der Sprache der Schule. Er zählt nicht für die Noten, und das Notenheft nicht für ihn. Das Schulkind wählt kein Tier, es bekommt eins nach seinem Geschlecht: die Katze für ein Mädchen, den Fuchs für einen Jungen, ohne Angabe das Smiley. Die Spielzeit gilt wie sonst; nach „Bis morgen“ geht es zur Startseite.
 - Zum Ausprobieren: `?quer=schule` spielt eine Stunde, ohne Schulkind mit einem Probestand, der nicht gespeichert wird.
 
 ## Eine Stunde
@@ -66,7 +70,7 @@ Tests (`test/schule-hilfen.test.mjs`): Jede Rechenart hat alle drei Stufen, Hilf
 
 ## Notenheft und Eltern-Blick
 
-Das Notenheft zeigt Gesamtnote, Note, Niveau, Seiten und den Anteil richtiger Antworten im 1. Versuch je Typ, die letzten zehn Seiten und die Rekorde der Pause. Das Kind sieht es selbst (Start und Schluss der Stunde), die Eltern im Eltern-Blick, dazu Daten sichern, neu beginnen und löschen wie sonst auch.
+Das Notenheft zeigt Gesamtnote, Note, Niveau, Seiten und den Anteil richtiger Antworten im 1. Versuch je Typ, die letzten zehn Seiten und die Rekorde der Pause. Das Kind sieht es selbst (Start und Schluss der Stunde), die Eltern im Eltern-Blick auf der Seite des Kindes, darunter getrennt Lernbericht und Lernstand der Vorschule, dazu zurücksetzen und entfernen wie sonst auch.
 
 ## Ton
 
@@ -75,7 +79,7 @@ Trocken, frech, aus dem Schulalltag einer dritten Klasse, mit eigenen Figuren, N
 ## Daten
 
 ```js
-daten.schule = { version: 1, name, klasse: 3, angelegt,
+daten.profile[i].schule = { version: 1, name, klasse: 3, angelegt, alter, geschlecht,
   niveau: { stellen: 3, … },                       // je Typ 1 bis 3
   seiten: [{ typ, nr, niveau, punkte, max, note, datum, erste }],   // höchstens 300; erste: Anteil im 1. Versuch
   stunden, leihen: { Fiete: { ja, nein, zuletzt } },
