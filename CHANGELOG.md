@@ -29,6 +29,8 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Eltern
 
+- Neu im Eltern-Blick: „Lernstand zurücksetzen“ (das Kind bleibt mit Name, Alter und Tier, der Lernstand beginnt von vorn) und „Konto löschen“ (alles, was die Eulentour auf dem Gerät abgelegt hat). Beide fragen vorher nach und stehen nur da, wenn gerade kein Tag läuft.
+- Neu im Eltern-Blick: „Daten sichern“. Der Abschnitt sagt, ob der Browser die Daten dauerhaft behält, und bittet auf Knopfdruck darum (`navigator.storage.persist`). Dazu eine Sicherung als Datei zum Herunterladen und Laden, auch auf einem anderen Gerät.
 - Eltern, die selbst spielen, können jetzt ihr Geschlecht angeben (Frau, Mann oder nichts). Es wirkt wie beim Kind: Tonhöhe der eigenen Figur und Einrichtung des Kinderzimmers.
 
 ### Darstellung
