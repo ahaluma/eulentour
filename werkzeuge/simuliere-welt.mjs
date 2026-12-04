@@ -6,6 +6,8 @@
 //
 // Das Kind-Modell kommt aus werkzeuge/kindmodell.mjs und ist eine Annahme, keine Messung. Gerechnet wird
 // mit allen 23 Vorhaben als gebaut und mit dem Stand jedes Bauschritts (STAENDE).
+import { merkeImStand } from '../js/steuerung.js';
+import { modell as datenmodell } from '../inhalt/modell/index.js';
 import { writeFileSync } from 'node:fs';
 import { inhalt as standardInhalt } from '../inhalt/index.js';
 import {
@@ -181,6 +183,7 @@ export function simuliereWelt(kind, startwert = 1, optionen = {}) {
           sekunden += b.sekunden;
           e.folgefragen += 1;
           werte(inhalt, stand, { key, perspektive: p, richtig: b.richtig, sitzung, jetzt, gewand: v.gewand, gebaut: gewaender });
+          merkeImStand(datenmodell, stand, { key, perspektive: p, richtig: b.richtig, tag: sitzung });
           ergebnisse.push({ schritt: folge.id, key, perspektive: p, r: b.richtig ? 1 : 0, folge: true });
           zaehle(b.richtig);
         } else {
@@ -191,6 +194,8 @@ export function simuliereWelt(kind, startwert = 1, optionen = {}) {
         }
       }
       const w2 = werte(inhalt, stand, { key: s.key, perspektive, richtig: a.richtig, sitzung, jetzt, probe: s.art === 'probe', gewand: v.gewand, art, gebaut: gewaender });
+      // Wie js/skript/ablauf.js: dieselbe Antwort für die Steuerung (docs/steuerung.md).
+      merkeImStand(datenmodell, stand, { key: s.key, perspektive, richtig: a.richtig, tag: sitzung });
       ergebnisse.unshift({ schritt: s.id, key: s.key, perspektive, r: a.richtig ? 1 : 0, art });
       zaehle(a.richtig);
       if (s.art === 'neu' || w2.ereignis === 'angenommen') neuHeute = true;

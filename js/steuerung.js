@@ -121,8 +121,11 @@ export function frageAusFrueher(m, { key, perspektive, text = '' }) {
 
 // Trägt eine gewertete Antwort des laufenden Spiels in Wissensstand und Ankerprobe des Lernstands ein
 // (stand.wissen, stand.anker). Gibt die Frage zurück, oder null, wenn es sie im Modell nicht gibt.
-export function merkeImStand(m, stand, { key, perspektive, richtig, text, tag }) {
-  const q = frageAusFrueher(m, { key, perspektive, text });
+//   frage  die Frage des Modells, wenn die Steuerung sie selbst gewählt hat (Schritt mit modellFrage); sie gilt,
+//          wenn Lernschritt und Perspektive passen. Sonst wird sie aus key, Perspektive und Satz bestimmt.
+export function merkeImStand(m, stand, { frage = null, key, perspektive, richtig, text, tag }) {
+  const passt = frage && m.frage[frage]?.perspektive === perspektive && m.faehigkeit[m.frage[frage].faehigkeit].frueher === key;
+  const q = passt ? frage : frageAusFrueher(m, { key, perspektive, text });
   if (!q) return null;
   stand.wissen = merkeWissen(m, stand.wissen ?? {}, q, richtig, tag);
   stand.anker = merkeAnker(m, stand.anker ?? {}, q, richtig);
