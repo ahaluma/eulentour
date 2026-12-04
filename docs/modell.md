@@ -80,6 +80,8 @@ Lernstand des Kindes ──► Tiefe des Wachstums
 
 Stand Dezember 2026. Die Liste wird kürzer, wenn der Code dem Modell näherkommt; wer eine Abweichung schließt, streicht sie hier.
 
+Das Datenmodell nach diesem Modell gibt es schon ([Datenmodell](datenmodell.md), `inhalt/modell/`): Fähigkeiten je Zahlenraum, mehr und weniger getrennt, Familien, Fragen mit Formulierungen je Altersgruppe, Stellschrauben, Gedächtnis mit Regeln zum Vergessen, Ankerleitern und Gelegenheiten am Weg. Das Spiel liest es aber noch nicht. Die Tabelle beschreibt, was das laufende Spiel tut.
+
 | Modell | Code heute | Mehr dazu |
 | --- | --- | --- |
 | Einstufung über Ankerfähigkeiten, Start in der Mitte, dann hoch oder runter | Kein Test. Der Start kommt nur aus dem Alter, das die Eltern angeben (Annahmen aus dem Alter, Stärke je Bereich). Die frühere Keks-Einstufung steckt nur noch im Vorhaben P2a, das nicht im Tag läuft. | [Lernmodell: Einstufung](lernmodell.md#einstufung) |

@@ -4,6 +4,11 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ## Unveröffentlicht
 
+### Datenmodell
+
+- Neu: das Datenmodell nach dem [Modell](docs/modell.md) in `inhalt/modell/`, beschrieben in [Datenmodell](docs/datenmodell.md). Eine Fähigkeit je Zahlenraum (89 statt 55), mehr, weniger und gleich viele getrennt, Familien zur Übersicht, 332 Fragen mit Formulierungen je Altersgruppe, Stationen mit Setup und Stellschrauben, Vorhaben als Ereignisse, Gedächtnis der Welt mit Regeln zum Vergessen, Ankerleitern mit Einstufung in der Mitte (`js/ankerprobe.js`) und Gelegenheiten am Weg (Schafe, Vögel, Kühe). `npm run pruefe` prüft es mit. Das Spiel liest es noch nicht.
+- Neu: Zustandsmodell für das Picknick (Zustand, Ereignisse mit Bedingung und Wirkung, Treffpunkte) und `js/zustandsbaum.js`, das alle Wege abläuft, gleiche Zustände zusammenführt und Sackgassen, Kreise und zu viele Fragen meldet. [Bilder des Datenmodells](docs/modell-bilder.md) zeigen das Abhängigkeitsnetz je Bereich und den Zustandsbaum, erzeugt von `node werkzeuge/zeichne-modell.mjs`.
+
 ### Spielwelt
 
 - Muster zeigen sich langsam. Das Froschbaby: Die Eule nennt seinen Namen, als wüsste sie es genau, und sagt nie, dass sie ihn sich ausdenkt. Nach ein paar Besuchen zweifeln die anderen, dann fällt ihnen auf, dass Namen wiederkommen, dann vermuten sie ein Muster. Erst danach wird gefragt, wie er heute heißt.

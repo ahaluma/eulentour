@@ -32,7 +32,7 @@ Dieselben drei Befehle laufen bei jedem Pull Request in GitHub Actions. Mehr in 
 ```
 index.html, sw.js, eulentour.webmanifest, symbol/, schrift/   die Seite, ohne Netz spielbar
 css/          Gestaltung im Querformat
-inhalt/       Fähigkeiten, Fragen, Welt und Wörter als Daten
+inhalt/       Fähigkeiten, Fragen, Welt und Wörter als Daten; inhalt/modell/ das neue Datenmodell
 js/           Rechenkern (Lernstand, Schätzung, Auswahl), Tag, Sprache, Stimmen, Speicher
 js/quer/      Bühne: Kulissen, Figuren, Dinge, Eingabe, Rahmen mit Start und Eltern-Blick
 js/skript/    Ablauf eines Besuchs, Satzregeln, Prüfer
@@ -47,6 +47,8 @@ docs/         Dokumentation
 | Dokument | Worum es geht |
 | --- | --- |
 | [Modell](docs/modell.md) | Das Zielmodell: Stationen, Zustand und Ereignis, kontrolliertes Wachstum, Fähigkeiten, Stellschrauben, Fragen, Einstufung; und wo der Code noch abweicht |
+| [Datenmodell](docs/datenmodell.md) | Das Modell als Daten in `inhalt/modell/`: Fähigkeiten, Familien, Fragen, Stationen, Gedächtnis, Anker, Gelegenheiten am Weg |
+| [Bilder des Datenmodells](docs/modell-bilder.md) | Abhängigkeitsnetz der Fähigkeiten und Zustandsbaum des Picknicks, erzeugt |
 | [Konzept](docs/konzept.md) | Wofür das Spiel da ist, für wen, die Grundideen und Grenzen |
 | [UX und UI](docs/ux-ui.md) | Bildschirm, Figuren, Eingabe, Rückmeldung, Farben, Barrierefreiheit |
 | [Spielwelt](docs/spielwelt.md) | Orte, Figuren, Ablauf eines Tages, Gäste, Vorhaben, Grüße, Baumhaus |
