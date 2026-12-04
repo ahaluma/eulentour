@@ -134,7 +134,7 @@ export default gruppiere({
   'e.duStelle': ['Du stehst an {ter} Stelle.'], 'e.ichStelle': ['Ich stehe an {ter} Stelle.'], 'e.zaehle': ['Ich zähle von vorne.'],
 
   // ---------- Teil 3: Bestellen
-  'e.gutenTag': ['Was darf es sein?'], 'e.jederSorte': ['Jeder sucht sich seine Sorte aus.'], 'e.ichNehme': ['Ich nehme {Sorte}.'],
+  'e.gutenTag': ['Was darf es sein?'], 'e.ichNehme': ['Ich nehme {Sorte}.'],
   'e.sorte': ['{du}Welche Sorte möchtest du?'], 'e.gern': ['{Sorte}, gern.'],
   'e.reichen': ['{du}Reichen die Waffeln für alle?'], 'e.reichenJa': ['Jeder hat eine Waffel.'], 'e.uebrig': ['Eine Waffel bleibt übrig.'],
   'e.fehlt': ['Eine Waffel fehlt noch.'], 'e.hole': ['Ich hole noch eine.'],

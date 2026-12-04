@@ -4,6 +4,11 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ## Unveröffentlicht
 
+### Spielplatz
+
+- Eiswagen: Es kommen nicht mehr alle Tiere. Mit Spieler, Gast und Verkäufer stehen jedes Mal fünf bis neun Tiere am Wagen, mit der Eule höchstens zehn Figuren, und jedes Mal andere.
+- Eiswagen: Die Eule sagt nicht mehr „Jeder sucht sich seine Sorte aus.“ Sie nennt nur ihre eigene Sorte, wenn sie dran ist.
+
 ### Startseite und Elternbereich
 
 - Neue Startseite: nur die Kinder des Geräts als Karten mit Figur und Name, dazu „Eltern“. Ein Tipp auf ein Kind startet sein Spiel, ein Schulkind kommt ins Klassenzimmer. Nach „Bis morgen“ führt „Zur Startseite“ zurück.

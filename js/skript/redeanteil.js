@@ -27,7 +27,7 @@ export const GAST_KANN = {
   bach: ['kiste.plan', 'kiste.bretter', 'sort.wirr', 'gel.planHoert', 'hin.haelt', 'heil.A2', 'heil.B2',
     'weiter.A3', 'ankommen.B4', 'zurueck.1', 'zurueck.2', 'sort.zu', 'gel.planHier',
     'ankommen.A1', 'ankommen.A2', 'weiter.A1', 'weiter.B2'],
-  spielplatz: ['e.lang', 'e.jederSorte', 'e.ankommen.B3', 'e.ankommen.A3', 'e.nochWelche', 'e.weiter.A2',
+  spielplatz: ['e.lang', 'e.ankommen.B3', 'e.ankommen.A3', 'e.nochWelche', 'e.weiter.A2',
     'e.weiter.A2Z', 'e.weiter.B2', 'e.weiter.B2Z', 'f.klein', 'f.name.quak',
     'f.zahlen', 'f.zuhause', 'f.daheim', 'f.abtauchen', 'f.danke', 'f.schnapp', 'f.zaehlenMit', 'f.platsch',
     'f.vorne', 'f.ankommen.A2', 'f.fliege', 'f.wohin', 'f.hintenFliege',
