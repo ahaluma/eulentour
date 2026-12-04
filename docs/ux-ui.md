@@ -32,7 +32,7 @@ Ein Bilderbuch zum Mitspielen: warm, ruhig, eine einzige Szene, die den Bildschi
 ## Sprechen und Blasen
 
 - Gesprochen wird mit der Sprachausgabe des Geräts. Es gibt **keine Textblase für normale Sätze**: Die Figur spricht, und man sieht es an ihr.
-- **Eine Sprechblase gibt es nur für Antworten** auf eine Rechenfrage. Darin steht die Antwort als Bild: Zahl als Punktbild oder Ziffer, Daumen, Ding. Antwortet das Kind, sagt seine Figur die Antwort in ihrer Stimme („Vier.“, „Ja.“), und die Blase zeigt das Gewählte. Wer gefragt hat, reagiert danach, ohne die Antwort zu wiederholen.
+- **Eine Sprechblase gibt es nur für Antworten** auf eine Rechenfrage. Darin steht nur die Antwort als Bild (Zahl als Punktbild oder Ziffer, Daumen, Ding), ohne Bild der Figur; wer spricht, zeigt die Spitze der Blase, die auf den Kopf weist. Antwortet das Kind, sagt seine Figur die Antwort in ihrer Stimme („Vier.“, „Ja.“), und die Blase zeigt das Gewählte. Wer gefragt hat, reagiert danach, ohne die Antwort zu wiederholen.
 - **Denkblase** mit drei hüpfenden Punkten, wenn ein Gast überlegt (2 bis 3,4 Sekunden).
 - **Ohne Ton** (`?stumm`) steht jeder Satz zum Lesen in der Blase oben links, so lange, wie er gesprochen ungefähr dauert.
 

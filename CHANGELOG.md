@@ -4,6 +4,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ## Unveröffentlicht
 
+### Darstellung
+
+- Die Antwortblase zeigt nur die Antwort, ohne Bild der Figur; die Spitze zeigt, wer spricht.
+
 ### Dokumentation
 
 - Die Dokumentation ist aus dem heutigen Code neu geschrieben: [Konzept](docs/konzept.md), [UX und UI](docs/ux-ui.md), [Spielwelt](docs/spielwelt.md), [Stationen](docs/stationen.md), [Lernmodell](docs/lernmodell.md), [Sprache](docs/sprache.md), [Elternbereich](docs/elternbereich.md), [Architektur](docs/architektur.md), [Testen](docs/testen.md), [Entscheidungen](docs/entscheidungen.md), dazu README, Leitfaden ([CONTRIBUTING.md](CONTRIBUTING.md)) und dieses Änderungsprotokoll.

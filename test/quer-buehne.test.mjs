@@ -10,7 +10,8 @@ import * as D from '../js/quer/dinge.js';
 import { LAYOUT, TABLETTS, TABLETT_LUECKE, male, wiese } from '../js/quer/kulissen/wiese.js';
 import { trifft, tippRadius, TIPPZIEL_MIN, WARTEZEIT, WARTEZEIT_ZIEHEN } from '../js/quer/eingabe.js';
 import { bereinige, fuerOhr, dauer, Sprecher } from '../js/quer/sprechen.js';
-import { schalter, zufallMit } from '../js/quer/werkzeug.js';
+import { schalter, zufallMit, ortVon } from '../js/quer/werkzeug.js';
+import { BLASE_B } from '../js/quer/blasen.js';
 import { sauberName, ALTER, MINUTEN } from '../js/quer/rahmen.js';
 import { probesatz, ALLE } from '../js/quer/schaukasten.js';
 import { STIMMEN } from '../js/stimmen.js';
@@ -154,11 +155,19 @@ test('Wer etwas tut, steht dort: am Vorrat, an der Dose, vor dem Platz eines and
   assert.throws(() => b.figur('igel'), /nicht auf der Bühne/);
 });
 
-test('Die Bildblase eines Gasts steht neben dem Kopf, ganz rechts auf der linken Seite, und zeigt auf ihn', () => {
+test('Die Bildblase eines Gasts steht neben dem Kopf, bleibt im Bild und zeigt auf ihn', () => {
   const { b } = buehneOhneBild();
-  const hase = b.blasenOrt('hase'), fuchs = b.blasenOrt('fuchs');
+  const hase = b.blasenOrt('hase');
+  b.fig.igel = { dataset: { x: 1650, y: 722, s: 0.7 } };
+  assert.ok(b.blasenOrt('igel').links, 'ganz rechts steht sie links von der Figur');
   assert.ok(!hase.links && hase.x > 900);
-  assert.ok(fuchs.links && fuchs.x + 200 * LAYOUT.bs < 1500);
+  // Die Blase zeigt nur die Antwort und ist schmal: Sie bleibt immer im Bild, und wo rechts kein Platz ist,
+  // steht sie links von der Figur.
+  for (const wer of Object.keys(b.fig).filter((f) => f !== 'eule')) {
+    const o = b.blasenOrt(wer), { x } = ortVon(b.figur(wer));
+    assert.ok(o.x + BLASE_B * LAYOUT.bs <= LAYOUT.breite - 10 + 1e-9, wer);
+    assert.ok(o.links ? o.x < x : o.x > x, wer);
+  }
   assert.ok(hase.spitze.y > 48, 'die Spitze geht nach unten zum Kopf');
   assert.ok(hase.y + 48 * LAYOUT.bs <= 722 - 138 * 0.7 + 20, 'über dem Kopf des Nachbarn');
 });
