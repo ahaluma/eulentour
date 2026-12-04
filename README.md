@@ -46,6 +46,7 @@ docs/         Dokumentation
 
 | Dokument | Worum es geht |
 | --- | --- |
+| [Modell](docs/modell.md) | Das Zielmodell: Stationen, Zustand und Ereignis, kontrolliertes Wachstum, Fähigkeiten, Stellschrauben, Fragen, Einstufung; und wo der Code noch abweicht |
 | [Konzept](docs/konzept.md) | Wofür das Spiel da ist, für wen, die Grundideen und Grenzen |
 | [UX und UI](docs/ux-ui.md) | Bildschirm, Figuren, Eingabe, Rückmeldung, Farben, Barrierefreiheit |
 | [Spielwelt](docs/spielwelt.md) | Orte, Figuren, Ablauf eines Tages, Gäste, Vorhaben, Grüße, Baumhaus |
@@ -60,4 +61,4 @@ docs/         Dokumentation
 | [Mitmachen](CONTRIBUTING.md) | Arbeitsweise, Regeln für Code und Sätze, eine Station bauen, Prüfliste |
 | [Änderungen](CHANGELOG.md) | Was sich wann geändert hat |
 
-Der Code ist die einzige Wahrheit; die Dokumente beschreiben ihn und werden mit ihm geändert.
+Der Code ist die einzige Wahrheit; die Dokumente beschreiben ihn und werden mit ihm geändert. Die Ausnahme ist das [Modell](docs/modell.md): Es beschreibt, wohin das Spiel will, und nennt selbst, wo der Code noch abweicht.

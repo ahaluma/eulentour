@@ -15,6 +15,7 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Dokumentation
 
+- Neu: [Modell](docs/modell.md) beschreibt das Zielmodell des Spiels (Stationen, Zustand und Ereignis, kontrolliertes Wachstum, Fähigkeiten, Stellschrauben, Fragen, Einstufung über Ankerfähigkeiten, Gelegenheiten am Weg) und listet, wo der Code heute noch abweicht.
 - Die Dokumentation ist aus dem heutigen Code neu geschrieben: [Konzept](docs/konzept.md), [UX und UI](docs/ux-ui.md), [Spielwelt](docs/spielwelt.md), [Stationen](docs/stationen.md), [Lernmodell](docs/lernmodell.md), [Sprache](docs/sprache.md), [Elternbereich](docs/elternbereich.md), [Architektur](docs/architektur.md), [Testen](docs/testen.md), [Entscheidungen](docs/entscheidungen.md), dazu README, Leitfaden ([CONTRIBUTING.md](CONTRIBUTING.md)) und dieses Änderungsprotokoll.
 - Entfernt: das alte Konzept (`KONZEPT.md`), Recherche, alte Entscheidungen, Fähigkeits- und Fragenlisten, Situationen, UX- und Gestaltungsleitfaden, Bauplan, Neubau- und Umsetzungsplan, Weltentwurf, Verläufe, Skript-Entwürfe, Reviews und alte Bildschirmfotos. Sie liegen in der Git-Geschichte.
 - Die Berichte der Simulationen liegen in `docs/berichte/`. Code-Kommentare verweisen auf die neuen Dokumente; frühere Kennungen (D…, E…, N…) erklärt [Entscheidungen](docs/entscheidungen.md#frühere-kennungen).

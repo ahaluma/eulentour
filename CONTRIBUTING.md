@@ -4,7 +4,7 @@ Der Leitfaden für alle, die am Spiel arbeiten, Menschen wie Claude. Er sagt, wi
 
 ## Arbeitsweise
 
-- **Der Code ist die einzige Wahrheit.** Die Dokumente in `docs/` beschreiben, was gebaut ist. Wer Verhalten ändert, ändert im selben Pull Request das passende Dokument. Pläne und Entwürfe gehören in den Pull Request oder ein Issue, nicht als eigenes Dokument ins Repository.
+- **Der Code ist die einzige Wahrheit.** Die Dokumente in `docs/` beschreiben, was gebaut ist. Wer Verhalten ändert, ändert im selben Pull Request das passende Dokument. Pläne und Entwürfe gehören in den Pull Request oder ein Issue, nicht als eigenes Dokument ins Repository. Einzige Ausnahme ist das [Modell](docs/modell.md), das Zielbild, an dem sich der Code ausrichtet; es nennt selbst, wo der Code noch abweicht.
 - **Kleine Pull Requests**, je ein Thema. Der Titel sagt in einem deutschen Satz, was sich für das Kind oder die Eltern ändert („Rutsche: Die Eule stellt sich mit an“).
 - **Zweige** heißen nach dem Thema; `main` ist immer grün und spielbar.
 - **Eine neue tragende Entscheidung** (eine Regel, die das Lernen, die Welt oder die Technik prägt) kommt mit Grund in [docs/entscheidungen.md](docs/entscheidungen.md).
