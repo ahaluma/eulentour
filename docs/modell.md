@@ -80,11 +80,12 @@ Lernstand des Kindes ──► Tiefe des Wachstums
 
 Stand Dezember 2026. Die Liste wird kürzer, wenn der Code dem Modell näherkommt; wer eine Abweichung schließt, streicht sie hier.
 
-Das Datenmodell nach diesem Modell gibt es schon ([Datenmodell](datenmodell.md), `inhalt/modell/`): Fähigkeiten je Zahlenraum, mehr und weniger getrennt, Familien, Fragen mit Formulierungen je Altersgruppe, Stellschrauben, Gedächtnis mit Regeln zum Vergessen, Ankerleitern und Gelegenheiten am Weg. Das Spiel liest es aber noch nicht. Die Tabelle beschreibt, was das laufende Spiel tut.
+Das Datenmodell nach diesem Modell gibt es schon ([Datenmodell](datenmodell.md), `inhalt/modell/`): Fähigkeiten je Zahlenraum, mehr und weniger getrennt, Familien, Fragen mit Formulierungen je Altersgruppe, Stellschrauben, Gedächtnis mit Regeln zum Vergessen, Ankerleitern und Gelegenheiten am Weg. Auch die [Steuerung](steuerung.md), die daraus nach Alter, Ankerprobe und Wissensstand Station, Vorhaben, Setup, Frage und Formulierung wählt, ist gebaut. Das Spiel liest beides aber noch nicht. Die Tabelle beschreibt, was das laufende Spiel tut.
 
 | Modell | Code heute | Mehr dazu |
 | --- | --- | --- |
 | Einstufung über Ankerfähigkeiten, Start in der Mitte, dann hoch oder runter | Kein Test. Der Start kommt nur aus dem Alter, das die Eltern angeben (Annahmen aus dem Alter, Stärke je Bereich). Die frühere Keks-Einstufung steckt nur noch im Vorhaben P2a, das nicht im Tag läuft. | [Lernmodell: Einstufung](lernmodell.md#einstufung) |
+| Einstufung: Start in der Mitte der Leiter | Die [Steuerung](steuerung.md) beginnt bei der Stufe, die das Alter erwarten lässt, und geht dann eine Stufe hoch oder runter. Nur ohne Alter beginnt sie in der Mitte. | [Entscheidungen: A49](entscheidungen.md#lernmodell) |
 | Gelegenheiten am Weg mit höchstens einer beiläufigen Frage | Gibt es nicht. Der Weg vom Wegweiser zur Station hat keine Fragen und stellt nichts für die nächste Station ein. | [Spielwelt](spielwelt.md) |
 | Eine Fähigkeit ist das Kleinste, „Zählen bis 5“ und „Zählen bis 10“ sind zwei Fähigkeiten | Fähigkeiten sind teils nach Zahlenraum parametrisiert: Eine Fähigkeit (etwa Z5) wird über Zahlenräume 3, 5, 10 zu mehreren Lernschritten (`Z5@3`, `Z5@5` …). Nur Zählen bis 20 ist eine eigene Fähigkeit. | [Lernmodell: Bereiche und Fähigkeiten](lernmodell.md#bereiche-und-fähigkeiten) |
 | „Mehr erkennen“ und „weniger erkennen“ sind getrennte Fähigkeiten | Beides steckt in derselben Fähigkeit (Z1, Z8). Der Unterschied zeigt sich nur in der Schätzung der Begriffe „mehr“ und „weniger“, nicht im Lernstand. | [Lernmodell: Begriffe](lernmodell.md#begriffe) |

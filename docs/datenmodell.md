@@ -2,7 +2,7 @@
 
 Wie das [Modell](modell.md) als Daten aussieht. Alles liegt in `inhalt/modell/`, gebaut und geprüft von `inhalt/modell/index.js`. Die Einstufung über Ankerfähigkeiten rechnet `js/ankerprobe.js`, den Zustandsbaum eines Vorhabens `js/zustandsbaum.js`. Bilder des Abhängigkeitsnetzes und der Zustandsbäume stehen in [Bilder des Datenmodells](modell-bilder.md).
 
-**Stand:** Das Datenmodell ist vollständig und geprüft, aber das Spiel liest es noch nicht. Der Tag, die Auswahl und der Lernstand laufen weiter über `inhalt/index.js` ([Lernmodell](lernmodell.md), [Spielwelt](spielwelt.md)). Jede Fähigkeit und jede Frage trägt `frueher`, damit der Umbau den bisherigen Lernstand übersetzen kann.
+**Stand:** Das Datenmodell ist vollständig und geprüft, aber das Spiel liest es noch nicht. Der Tag, die Auswahl und der Lernstand laufen weiter über `inhalt/index.js` ([Lernmodell](lernmodell.md), [Spielwelt](spielwelt.md)). Jede Fähigkeit und jede Frage trägt `frueher`, damit der Umbau den bisherigen Lernstand übersetzen kann. Wie Station, Vorhaben, Setup, Frage und Formulierung aus dem Modell gewählt werden, beschreibt [Steuerung](steuerung.md).
 
 ## Dateien
 

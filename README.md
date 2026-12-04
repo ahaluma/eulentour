@@ -48,6 +48,7 @@ docs/         Dokumentation
 | --- | --- |
 | [Modell](docs/modell.md) | Das Zielmodell: Stationen, Zustand und Ereignis, kontrolliertes Wachstum, Fähigkeiten, Stellschrauben, Fragen, Einstufung; und wo der Code noch abweicht |
 | [Datenmodell](docs/datenmodell.md) | Das Modell als Daten in `inhalt/modell/`: Fähigkeiten, Familien, Fragen, Stationen, Gedächtnis, Anker, Gelegenheiten am Weg |
+| [Steuerung](docs/steuerung.md) | Wie aus Alter, Ankerprobe und Wissensstand Station, Vorhaben, Setup, Frage und Formulierung gewählt werden |
 | [Bilder des Datenmodells](docs/modell-bilder.md) | Abhängigkeitsnetz der Fähigkeiten und Zustandsbäume aller Vorhaben, erzeugt |
 | [Konzept](docs/konzept.md) | Wofür das Spiel da ist, für wen, die Grundideen und Grenzen |
 | [UX und UI](docs/ux-ui.md) | Bildschirm, Figuren, Eingabe, Rückmeldung, Farben, Barrierefreiheit |
