@@ -2,6 +2,7 @@
 //   node werkzeuge/pruefe-inhalt.mjs
 import { inhalt as standardInhalt } from '../inhalt/index.js';
 import { alleSchluessel, vorstufen, teile } from '../js/lernstand.js';
+import { modell, pruefeModell } from '../inhalt/modell/index.js';
 
 const PERSPEKTIVEN = ['Ma', 'Er', 'Vo', 'Pr', 'An'];
 const ANTWORTEN = ['H', 'A3', 'A2', 'JN'];
@@ -342,7 +343,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const [id, g] of Object.entries(welt.gewaender)) console.log(`  ${id}: ${g.join(', ')} (${g.length})`);
   }
   if (process.argv.includes('--abdeckung')) console.log(abdeckung(standardInhalt));
-  const alle = [...fehler, ...welt.fehler];
+  const neu = pruefeModell(modell);
+  console.log(`Datenmodell: ${modell.faehigkeiten.length} Fähigkeiten in ${modell.familien.length} Familien, ${modell.fragen.length} Fragen, ${modell.stationen.length} Stationen, ${modell.vorhaben.length} Vorhaben.`);
+  for (const h of neu.hinweise) console.log(`  Hinweis: ${h}`);
+  const alle = [...fehler, ...welt.fehler, ...neu.fehler.map((f) => `Datenmodell: ${f}`)];
   if (alle.length) {
     for (const f of alle) console.error(`✗ ${f}`);
     console.error(`${alle.length} Fehler.`);
