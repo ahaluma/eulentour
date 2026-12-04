@@ -11,7 +11,7 @@
 //   5. waehleFrage   in einer Situation die Frage an das Kind, und wie sie für sein Alter klingt
 //
 // Das Kind ist überall dasselbe kleine Objekt: { alter, anker, wissen }.
-import { formulierungen, alleVorstufen } from '../inhalt/modell/index.js';
+import { modell, formulierungen, alleVorstufen } from '../inhalt/modell/index.js';
 import { begriffeIn } from '../inhalt/modell/begriffe.js';
 import zustandsmodelle from '../inhalt/modell/zustaende/index.js';
 import { baum } from './zustandsbaum.js';
@@ -119,10 +119,27 @@ export function frageAusFrueher(m, { key, perspektive, text = '' }) {
   return passend.find((q) => m.frage[q].faehigkeit.includes('-mehr')) ?? passend[0];
 }
 
+// Das Kind, wie die Steuerung es sieht, aus dem Lernstand des Spiels.
+export const kindVon = (stand) => ({ alter: stand?.profil?.alter ?? null, anker: stand?.anker ?? {}, wissen: stand?.wissen ?? {} });
+
+// Wie die Steuerung einen bisherigen Lernschritt (key 'Z8@5', 'M3') sieht, für Stationen, die noch mit ihm
+// rechnen: 'offen', wenn eine seiner Fähigkeiten offen ist; 'gekonnt', wenn das Kind eine davon kann;
+// sonst null (noch nicht dran). Nur was offen oder gekonnt ist, wird gewertet.
+export function lernschritt(stand, key, m = modell) {
+  const ids = m.ausFrueher[key] ?? [];
+  if (!ids.length) return null;
+  const kann = koennen(m, kindVon(stand));
+  if (ids.some((id) => !kann.has(id) && m.faehigkeit[id].vorstufen.every((v) => kann.has(v)))) return 'offen';
+  return ids.some((id) => kann.has(id)) ? 'gekonnt' : null;
+}
+
 // Trägt eine gewertete Antwort des laufenden Spiels in Wissensstand und Ankerprobe des Lernstands ein
 // (stand.wissen, stand.anker). Gibt die Frage zurück, oder null, wenn es sie im Modell nicht gibt.
-export function merkeImStand(m, stand, { key, perspektive, richtig, text, tag }) {
-  const q = frageAusFrueher(m, { key, perspektive, text });
+//   frage  die Frage des Modells, wenn die Steuerung sie selbst gewählt hat (Schritt mit modellFrage); sie gilt,
+//          wenn Lernschritt und Perspektive passen. Sonst wird sie aus key, Perspektive und Satz bestimmt.
+export function merkeImStand(m, stand, { frage = null, key, perspektive, richtig, text, tag }) {
+  const passt = frage && m.frage[frage]?.perspektive === perspektive && m.faehigkeit[m.frage[frage].faehigkeit].frueher === key;
+  const q = passt ? frage : frageAusFrueher(m, { key, perspektive, text });
   if (!q) return null;
   stand.wissen = merkeWissen(m, stand.wissen ?? {}, q, richtig, tag);
   stand.anker = merkeAnker(m, stand.anker ?? {}, q, richtig);
@@ -158,12 +175,16 @@ export function offene(m, kann) {
 }
 
 // Die Ziele: offene Fähigkeiten. Zuerst, was das Kind schon übt (angefangen, noch nicht sicher), damit es
-// dranbleibt; dann Neues, das jüngste Alter zuerst, höchstens ZIEL_VORAUS Jahre über dem Alter des Kindes.
+// dranbleibt; dann Neues, das jüngste Alter zuerst, höchstens ZIEL_VORAUS Jahre über dem Alter des Kindes;
+// zuletzt, was gerade wackelt. Das ruht so, bis Neues dran war (nachgetragen beim Umbau: sonst blieb ein
+// langsames Kind wochenlang bei denselben wackelnden Fähigkeiten und bekam nie etwas Neues).
 // Dazu die Ankerfragen: je Leiter, deren Grenze noch nicht feststeht, die Frage zur nächsten Stufe (ankerStufe).
 export function ziele(m, { alter = null, anker = {}, wissen = {} } = {}) {
   const kann = koennen(m, { alter, anker, wissen });
+  const RANG_ZIEL = { uebt: 0, neu: 1, wackelt: 2 };
   const neu = (f) => (wieSteht(wissen, f.id) === 'neu' ? 1 : 0);
-  const alle = offene(m, kann).sort((a, b) => neu(a) - neu(b) || a.alter - b.alter || a.id.localeCompare(b.id));
+  const rang = (f) => RANG_ZIEL[wieSteht(wissen, f.id)] ?? 0;
+  const alle = offene(m, kann).sort((a, b) => rang(a) - rang(b) || a.alter - b.alter || a.id.localeCompare(b.id));
   const nah = typeof alter === 'number' ? alle.filter((f) => !neu(f) || f.alter <= alter + ZIEL_VORAUS) : alle;
   const faehigkeiten = (nah.length ? nah : alle).map((f) => f.id);
   const stand = ankerStand(m, anker);

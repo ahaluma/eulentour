@@ -10,7 +10,9 @@
 //
 // r = { b, sagt(wer, schluessel, mit, bild) }. spiel = { inhalt, stand, datum, jetzt(), zufall }.
 // Die Sätze stehen in js/skript/raetsel-saetze.js. Diese Datei fasst kein DOM an.
-import { SPIELER, werte as trageEin, istOffen, istGemeistert, schluessel } from '../lernstand.js';
+import { SPIELER, werte as trageEin, schluessel } from '../lernstand.js';
+import { lernschritt, merkeImStand } from '../steuerung.js';
+import { modell } from '../../inhalt/modell/index.js';
 import { rechneEin, LANGSAM } from '../schaetzung.js';
 import { tier } from '../besetzung.js';
 import { figurName } from '../sprache.js';
@@ -44,11 +46,12 @@ async function hoere(b, karten) {
   return null;
 }
 
-// Trägt die Vermutung in den Lernstand ein, wenn die Fähigkeit gerade offen oder gemeistert ist.
+// Trägt die Vermutung in den Lernstand und den Wissensstand ein, wenn die Fähigkeit gerade offen oder gekonnt ist.
 export function werteRaetsel(spiel, faehigkeit, richtig, zeit) {
   const { inhalt, stand } = spiel, key = schluessel(faehigkeit, null);
-  if (!inhalt || !(istOffen(inhalt, stand, key) || istGemeistert(stand, key))) return false;
+  if (!inhalt || !lernschritt(stand, key)) return false;
   const jetzt = spiel.jetzt?.() ?? Date.now();
+  merkeImStand(modell, stand, { key, perspektive: 'Vo', richtig, tag: spiel.datum });
   const s = rechneEin(inhalt, stand, { key, richtig, art: richtig ? undefined : 'h', ...zeit, jetzt });
   trageEin(inhalt, stand, { key, perspektive: 'Vo', richtig, sitzung: spiel.datum, jetzt, gewand: 'gruss', art: richtig ? undefined : 'h', langsam: Boolean(richtig && s && s.w <= LANGSAM) });
   return true;

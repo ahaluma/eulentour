@@ -7,7 +7,7 @@ import { inhalt } from '../inhalt/index.js';
 import * as L from '../js/lernstand.js';
 import { spieleVorhaben, Regelbruch, lagenFuer, alleZeilen } from '../js/skript/ablauf.js';
 import { GAST_DENKT } from '../js/skript/besetzung.js';
-import { attrappeQuer, lies } from './hilfen.mjs';
+import { attrappeQuer, lies, kann } from './hilfen.mjs';
 import { rahmen, baueProbe } from './probe/skript.mjs';
 
 const GAESTE = ['hase', 'baer', 'igel'];
@@ -144,6 +144,7 @@ test('nach jedem Zweig ist die Lage stimmig', async () => {
 test('hat der Schritt eine erreichbare Folge, ist sie die Nachfrage und wird für ihre eigene Fähigkeit gewertet', async () => {
   const stand = L.leererStand('Mia', { alter: 5 });
   L.eintrag(stand, 'Z15@5').gemeistert = true;
+  kann(stand, 'Z15@5');
   const x = besuch({ antworten: [2, 1], probe: { mitFolge: true }, stand });
   const r = await x.spiele();
   assert.deepEqual(r.ergebnisse, [
@@ -157,6 +158,7 @@ test('hat der Schritt eine erreichbare Folge, ist sie die Nachfrage und wird fü
 test('die Folgefrage entfällt, wenn nichts fehlt oder ihre Fähigkeit nicht erreichbar ist', async () => {
   const stand = L.leererStand('Mia', { alter: 5 });
   L.eintrag(stand, 'Z15@5').gemeistert = true;
+  kann(stand, 'Z15@5');
   const zuViele = besuch({ antworten: [4, 3], probe: { mitFolge: true }, stand });
   assert.deepEqual((await zuViele.spiele()).ergebnisse.map((e) => [e.schritt, e.art]), [['P1.holen', 'k']]);
   const nichtErreichbar = besuch({ antworten: [2, 3], probe: { mitFolge: true } });
@@ -166,6 +168,7 @@ test('die Folgefrage entfällt, wenn nichts fehlt oder ihre Fähigkeit nicht err
 test('auch die Folgefrage unpassend: Die Eule macht den Rest, beide Antworten zählen', async () => {
   const stand = L.leererStand('Mia', { alter: 5 });
   L.eintrag(stand, 'Z15@5').gemeistert = true;
+  kann(stand, 'Z15@5');
   const x = besuch({ antworten: [2, 3], probe: { mitFolge: true }, stand });
   const r = await x.spiele();
   assert.deepEqual(r.ergebnisse.map((e) => [e.schritt, e.r, e.folge]), [['P1.holen', 0, false], ['P1.fehlen', 0, true]]);

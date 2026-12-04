@@ -12,7 +12,7 @@ import { pruefeSaetze, pruefeSatz } from '../js/skript/saetze.js';
 import { findeLaute } from '../js/sprache.js';
 import { GEBAUT, skript, rahmenVon, alleSkripte, alleRahmen } from '../js/stationen/index.js';
 import { dreiKarten, aufzaehlung, anlassText } from '../js/stationen/gemeinsam.js';
-import { attrappeQuer, lies } from './hilfen.mjs';
+import { attrappeQuer, lies, kann } from './hilfen.mjs';
 // Die Texte unten sind die der mittleren Sprachgruppe.
 const mittel = (s) => { s.profil.sprache = 'mittel'; return s; };
 
@@ -163,7 +163,7 @@ test('P1.holen als Karten (Z6 Vo): passend, unpassend mit Nachfrage, auch die un
 });
 
 test('P1.holen: Fehlen Teller und erreicht der Spieler die Folgefrage, lautet die Nachfrage „Wie viele fehlen noch?“', async () => {
-  const mitFolge = () => { const s = mittel(L.leererStand('Mia', { alter: 5 })); L.eintrag(s, 'Z15@5').gemeistert = true; return s; };
+  const mitFolge = () => { const s = mittel(L.leererStand('Mia', { alter: 5 })); L.eintrag(s, 'Z15@5').gemeistert = true; return kann(s, 'Z15@5'); };
   const rollen = [kind('P1.holen', 'Z6·Vo')];
   const a = await besuch({ rollen, antworten: [4, 1], stand: mitFolge() });
   assert.deepEqual(wertung(a), [['P1.holen', 'Vo', 0, undefined, false], ['P1.fehlen', 'An', 1, undefined, true]]);
@@ -353,7 +353,7 @@ test('drei Schritte des Spielers in einem Besuch, im Zahlenraum 3 und 5, mit jed
       return zufall() < 0.6 ? kind(s.id, frage, { vormachen: zufall() < 0.3, fehlerDerEule: zufall() < 0.5 }) : eule(s.id);
     });
     const stand = mittel(L.leererStand('Mia', { alter: 5 }));
-    if (zufall() < 0.5) L.eintrag(stand, `Z15@${lauf % 2 ? 5 : 3}`).gemeistert = true;
+    if (zufall() < 0.5) { L.eintrag(stand, `Z15@${lauf % 2 ? 5 : 3}`).gemeistert = true; kann(stand, `Z15@${lauf % 2 ? 5 : 3}`); }
     const b = attrappeQuer(Array.from({ length: 60 }, () => irgendwas));
     const r = await spieleVorhaben({
       inhalt, stand, tag: { datum: 'x', gespielt: [], geuebt: {}, verlauf: [] }, vorhaben: P1, rollen: { raum: lauf % 2 ? 5 : 3, schritte },

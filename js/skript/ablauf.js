@@ -304,7 +304,7 @@ export class Besuch {
       rechneBegriff(stand, { text: this.uhr.text, p, richtig, antwortart: zeit.antwortart, jetzt });
     }
     // Dieselbe Antwort für die Steuerung, auf den Fragen des neuen Datenmodells (docs/steuerung.md).
-    if (rolle.key) merkeImStand(modell, stand, { key: rolle.key, perspektive, richtig, text: this.uhr?.text ?? '', tag: tag.datum });
+    if (rolle.key) merkeImStand(modell, stand, { frage: rolle.modellFrage, key: rolle.key, perspektive, richtig, text: this.uhr?.text ?? '', tag: tag.datum });
     this.uhr = null;
     const s = rechneEin(inhalt, stand, { key: rolle.key, richtig, art, ...zeit, jetzt });
     werte(inhalt, stand, {

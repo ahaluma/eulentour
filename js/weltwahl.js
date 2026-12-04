@@ -6,13 +6,19 @@ import { kandidaten, proben, erfolgsquote, QUOTE_HOCH, QUOTE_NIEDRIG } from './a
 import { RANG, schluessel, teile, istGemeistert, istOffen, istSicher, brauchtVormachen, gelungenIn, gewaenderNoetig } from './lernstand.js';
 import { ausgeschlossen, hoechstensGaeste } from './tageszustand.js';
 import { abstandZumZiel } from './schaetzung.js';
+import { ziele, fragenZu, wieSteht } from './steuerung.js';
+import { modell } from '../inhalt/modell/index.js';
 
 export const MAX_SCHRITTE = 5;
 export const MAX_KIND = 3;
 export const NAECHSTES_MAL = 'Nächstes Mal bist du dran.';
 // Ab so vielen Spieltagen Warten kommt ein offener Lernschritt vor allen anderen (nachgetragen in Paket 0d).
 export const WARTEN = 4;
-const WERT = { wiederholung: 3, nachpruefung: 3, zweitesGewand: 4, neu: 2, probe: 2, frei: 0, wartet: 5 };
+// Plätze, an denen die Steuerung (js/steuerung.js, docs/steuerung.md) wählt, welche Schritte das Kind macht:
+// alle, dazu die Vorhaben, die überall laufen (ueberall, etwa U1). Die alte Wahl nach dem Lernstand bleibt nur
+// für Vorhaben ohne Platz in dieser Liste, bis der alte Lernstand ganz entfernt ist.
+export const STEUERUNG = new Set(['kreuzung', 'picknick', 'spielplatz', 'teich', 'bach', 'zuhause', 'baumhaus']);
+const WERT = { wiederholung: 3, nachpruefung: 3, zweitesGewand: 4, neu: 2, probe: 2, frei: 0, wartet: 5, ziel: 2, anker: 4 };
 const ART_RANG = { wiederholung: 0, nachpruefung: 1, probe: 2, neu: 2 };
 
 // ---------- Hilfen
@@ -119,7 +125,11 @@ export function rollen(inhalt, stand, tag, vorhaben, ctx = {}) {
 
   const kind = [];
   let raum;
-  if (geordnet.length) {
+  let kindSchritte;
+  if (STEUERUNG.has(vorhaben.platz) || vorhaben.ueberall) {
+    ({ raum, schritte: kindSchritte } = kindNachSteuerung(inhalt, stand, vorhaben, zufall, anderesGewand));
+    raum ??= raumOhneKind(inhalt, stand, vorhaben);
+  } else if (geordnet.length) {
     const erster = geordnet[0];
     raum = erster.raum ?? raumOhneKind(inhalt, stand, vorhaben);
     kind.push(erster);
@@ -152,7 +162,7 @@ export function rollen(inhalt, stand, tag, vorhaben, ctx = {}) {
       fehlerDerEule: k.perspektive === 'Pr' ? zufall() < 0.5 : false,
     };
   };
-  const kindSchritte = kind.map(zuSchritt);
+  kindSchritte ??= kind.map(zuSchritt);
 
   // Regel 4: ohne Kandidaten ein freier Schritt mit Gemeistertem, ohne Wertung. Gibt es keinen, darf das
   // Kind ohne Wertung einen Schritt machen, dessen Fähigkeit heute schon in einem anderen Gewand gewertet
@@ -188,6 +198,69 @@ export function rollen(inhalt, stand, tag, vorhaben, ctx = {}) {
   // Regel 7: der Wert des Laufs.
   const wert = kindSchritte.reduce((n, s) => n + s.wert, 0);
   return { raum, wert, teil, schritte };
+}
+
+// Die Schritte des Kindes nach der Steuerung: Alter, Ankerprobe und Wissensstand (stand.wissen, stand.anker)
+// ergeben die Ziele; die Ankerfrage zuerst, dann die Ziele in ihrer Reihenfolge. Ein Ziel kommt in einen
+// Schritt, dessen Ereignis im Modell die Frage erlaubt und dessen bisherige Fragen sie kennen (so kann die
+// Station sie heute schon stellen). Wie bisher: bis zu MAX_KIND Schritte im selben Zahlenraum und Teil,
+// verschiedene Schritte und Fähigkeiten, nichts, was heute schon in einem anderen Gewand gewertet wurde. Die Station bekommt Frage und Lernschritt in der bisherigen Form
+// (über frueher); was das Kind antwortet, landet über js/skript/ablauf.js wieder im Wissensstand.
+function kindNachSteuerung(inhalt, stand, vorhaben, zufall, anderesGewand) {
+  const z = ziele(modell, { alter: stand.profil?.alter ?? null, anker: stand.anker ?? {}, wissen: stand.wissen ?? {} });
+  // Was schon WARTEN Spieltage wartet (stand.welt.wartet, js/tageszustand.js), kommt vor allen anderen Zielen,
+  // das am längsten Wartende zuerst (wie bisher Regel 2).
+  const wartet = (f) => { const n = stand.welt?.wartet?.[f] ?? 0; return n >= WARTEN ? n : 0; };
+  const lange = Object.keys(stand.welt?.wartet ?? {}).filter((f) => wartet(f) && modell.faehigkeit[f]).sort((a, b) => wartet(b) - wartet(a));
+  const zielReihe = [...lange, ...z.faehigkeiten.filter((f) => !lange.includes(f))];
+  const reihe = [...z.ankerfragen.map((q) => ({ q, anker: true })), ...zielReihe.flatMap((f) => fragenZu(modell, f, z.wissen).map((q) => ({ q, anker: false })))];
+  const ereignis = Object.fromEntries((modell.vorhabenNach[vorhaben.id]?.ereignisse ?? []).map((e) => [e.id, new Set(e.fragen)]));
+  const moeglich = [];
+  for (const { q, anker } of reihe) {
+    const frage = modell.frage[q], f = modell.faehigkeit[frage.faehigkeit];
+    for (const s of vorhaben.schritte) {
+      if (s.nurFolge || !ereignis[s.id]?.has(q) || !s.fragen.includes(frage.frueher) || !raumPasst(vorhaben, s, f.zahlenraum)) continue;
+      if (anderesGewand(teile(f.frueher).id)) continue; // wie Regel 1: heute schon in einem anderen Gewand gewertet
+      moeglich.push({ q, anker, schritt: s, raum: f.zahlenraum, key: f.frueher, faehigkeit: f.id });
+    }
+  }
+  const kind = [];
+  for (const k of moeglich) {
+    if (kind.length >= MAX_KIND) break;
+    const erster = kind[0];
+    if (erster && k.raum != null && erster.raum != null && k.raum !== erster.raum) continue;
+    if (erster && k.schritt.teil !== erster.schritt.teil) continue;
+    if (kind.some((x) => x.schritt.id === k.schritt.id || x.faehigkeit === k.faehigkeit)) continue;
+    kind.push(k);
+  }
+  // Kein Ziel passt: ein freier Schritt ohne Wertung (wie Regel 4), am liebsten mit etwas, das das Kind
+  // schon kann; sonst mit dem, was gerade offen ist (etwa, weil es heute schon in einem anderen Gewand
+  // gewertet wurde). Ein Vorhaben läuft nie ohne Schritt des Kindes.
+  const passt = (s, x, nur) => {
+    const f = modell.faehigkeit[modell.frage[x].faehigkeit];
+    return nur(f) && s.fragen.includes(modell.frage[x].frueher) && raumPasst(vorhaben, s, f.zahlenraum);
+  };
+  const offen = (f) => f.vorstufen.every((v) => z.kann.has(v));
+  for (const nur of kind.length ? [] : [(f) => z.kann.has(f.id), offen]) {
+    for (const s of vorhaben.schritte) {
+      if (s.nurFolge) continue;
+      const q = [...(ereignis[s.id] ?? [])].find((x) => passt(s, x, nur));
+      if (!q) continue;
+      const f = modell.faehigkeit[modell.frage[q].faehigkeit];
+      return { raum: f.zahlenraum, schritte: [{ id: s.id, wer: 'kind', frage: modell.frage[q].frueher, key: f.frueher, art: 'frei', modellFrage: q, vormachen: false, grund: 'frei', wert: WERT.frei, fehlerDerEule: false }] };
+    }
+  }
+  const raum = kind.find((k) => k.raum != null)?.raum ?? null;
+  const schritte = kind.map((k) => {
+    const perspektive = modell.frage[k.q].perspektive;
+    return {
+      id: k.schritt.id, wer: 'kind', frage: modell.frage[k.q].frueher, key: k.key, art: 'neu', modellFrage: k.q,
+      vormachen: !k.anker && wieSteht(stand.wissen, k.faehigkeit) === 'neu' && brauchtVormachen(stand, k.key),
+      grund: k.anker ? 'anker' : 'ziel', wert: (k.anker ? WERT.anker : WERT.ziel) + (wartet(k.faehigkeit) ? WERT.wartet : 0),
+      fehlerDerEule: perspektive === 'Pr' ? zufall() < 0.5 : false,
+    };
+  });
+  return { raum, schritte };
 }
 
 // Ein Lernschritt, dessen Perspektiven schon sicher sind, der aber nur in einem Gewand gelang, ist noch
@@ -231,6 +304,9 @@ function ordnung(vorhaben, index) {
   if (!folge) return ohneFolge;
   return [...folge, ...ohneFolge.filter((id) => !folge.includes(id))];
 }
+
+// Worauf ein Schritt des Kindes in stand.welt.wartet zählt: bei Schritten nach der Steuerung die Fähigkeit.
+const wartetAuf = (s) => (s.modellFrage ? modell.frage[s.modellFrage].faehigkeit : s.key);
 
 // Wie lange ein Lernschritt schon wartet, wenn es mindestens WARTEN Spieltage sind; sonst 0.
 function wartetLange(stand, key) {
@@ -311,11 +387,11 @@ export function waehleVorhaben(inhalt, stand, tag, platz, ctx = {}) {
   // hinten (nachgetragen in Paket 0d: P5 sperrte sonst die Brücke, und R5·Pr liegt nur dort).
   const sperrt = (m) => {
     if (!Object.values(welt.wartet ?? {}).some((n) => n >= WARTEN)) return 0;
-    const hier = new Set(m.rollen.schritte.filter((s) => s.wer === 'kind').map((s) => s.key));
+    const hier = new Set(m.rollen.schritte.filter((s) => s.wer === 'kind').map(wartetAuf));
     return (m.vorhaben.zwilling ?? []).some((z) => {
       const zw = inhalt.vorhaben[z];
       if (!zw || !gebaut.has(z) || tag?.gespielt?.includes(z)) return false;
-      return rollen(inhalt, stand, tag, zw, ctx).schritte.some((s) => s.wer === 'kind' && wartetLange(stand, s.key) && !hier.has(s.key));
+      return rollen(inhalt, stand, tag, zw, ctx).schritte.some((s) => s.wer === 'kind' && wartetLange(stand, wartetAuf(s)) && !hier.has(wartetAuf(s)));
     }) ? 1 : 0;
   };
   const beste = sortiere(moeglich, (m) => [sperrt(m), -m.rollen.wert, hatKind(m), zuletztGespielt(m), ctx.zufall ? ctx.zufall() : 0])[0];

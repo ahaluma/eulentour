@@ -1,6 +1,7 @@
 // Welche Gespräche Teil 6 des Picknicks führt, wer gefragt wird und für welche Fähigkeit eine Antwort zählt
 // (docs/stationen.md). Rein: fasst kein DOM an.
-import { SPIELER, schluessel, istOffen, istGemeistert } from '../../lernstand.js';
+import { SPIELER, schluessel } from '../../lernstand.js';
+import { lernschritt } from '../../steuerung.js';
 import { verteilung } from './besuch.js';
 
 // Der Spieler wird je Besuch zwei- bis dreimal gefragt (Teil 4 mitgezählt), in zwei bis vier Gesprächen.
@@ -137,23 +138,23 @@ export function waehleGespraeche(lage, stand, zufall, c = {}) {
 
 export const raumVon = (n) => (n <= 3 ? 3 : n <= 5 ? 5 : n <= 10 ? 10 : 20);
 
-// Zählt die Fähigkeit im Lernstand gerade? Nur was offen oder gemeistert ist, wird gewertet, und nichts,
-// was heute schon in einem anderen Gewand gewertet wurde.
+// Zählt die Fähigkeit gerade? Nur was nach der Steuerung (docs/steuerung.md) offen oder gekonnt ist, wird
+// gewertet, und nichts, was heute schon in einem anderen Gewand gewertet wurde.
 function zaehlt(k, id, raum) {
   const f = k.inhalt.faehigkeit[id];
   if (f.zahlenraeume.length && !f.zahlenraeume.includes(raum)) return null;
   const key = schluessel(id, f.zahlenraeume.length ? raum : null);
-  if (!istOffen(k.inhalt, k.stand, key) && !istGemeistert(k.stand, key)) return null;
+  if (!lernschritt(k.stand, key)) return null;
   if (k.tag?.geuebt?.[id] && k.tag.geuebt[id] !== k.vorhaben.gewand) return null;
   return key;
 }
 
 // Eine Wertung { schritt, key, perspektive } oder null. moeglich: [[Fähigkeit, Perspektive], …]. Es zählt
-// die erste Fähigkeit der Reihe, die noch offen ist; ist keine offen, die letzte, wenn sie gemeistert ist.
+// die erste Fähigkeit der Reihe, die noch offen ist; ist keine offen, die letzte, wenn das Kind sie kann.
 export function wertung(k, schritt, moeglich, n) {
   const raum = raumVon(n);
   const da = moeglich.map(([id, p]) => ({ id, p, key: zaehlt(k, id, raum) })).filter((x) => x.key);
-  const offen = da.find((x) => !istGemeistert(k.stand, x.key)) ?? da.at(-1);
+  const offen = da.find((x) => lernschritt(k.stand, x.key) === 'offen') ?? da.at(-1);
   return offen ? { schritt, key: offen.key, perspektive: offen.p } : null;
 }
 

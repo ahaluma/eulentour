@@ -22,7 +22,9 @@ import saetze from './saetze.js';
 import { zahlenreihe, behauptung } from '../erstklasse.js';
 import { planeName, merkeName } from '../../froschname.js';
 import { hoere } from '../picknick/teile/fragen.js';
-import { werte as trageEin, istOffen, istGemeistert, schluessel } from '../../lernstand.js';
+import { werte as trageEin, schluessel } from '../../lernstand.js';
+import { lernschritt, merkeImStand } from '../../steuerung.js';
+import { modell } from '../../../inhalt/modell/index.js';
 import { rechneEin, LANGSAM } from '../../schaetzung.js';
 import { S, Z, z, sagt as sagtRoh, nickt, alleSchauen, schautAuf, zaehltFuer, frage, FRAGEN_MAX, teil, neueLage, mische, sagWeiter, geheWeg, alleGehen } from './szene.js';
 
@@ -417,11 +419,12 @@ async function wieHeisstEr(k) {
   t.nameGefragt = Boolean(plan.raten);
 }
 
-// Trägt die Antwort zum Namens-Muster in den Lernstand ein, wenn die Fähigkeit gerade offen oder gemeistert ist.
+// Trägt die Antwort zum Namens-Muster in Lernstand und Wissensstand ein, wenn die Fähigkeit gerade offen oder gekonnt ist.
 function werteName(k, faehigkeit, richtig, zeit) {
   const { inhalt, stand } = k, key = schluessel(faehigkeit, null);
-  if (!inhalt || !(istOffen(inhalt, stand, key) || istGemeistert(stand, key))) return false;
+  if (!inhalt || !lernschritt(stand, key)) return false;
   const jetzt = k.jetzt?.() ?? Date.now();
+  merkeImStand(modell, stand, { key, perspektive: 'Pr', richtig, tag: k.tag?.datum });
   const s = rechneEin(inhalt, stand, { key, richtig, art: richtig ? undefined : 'h', ...zeit, jetzt });
   trageEin(inhalt, stand, { key, perspektive: 'Pr', richtig, sitzung: k.tag?.datum, jetzt, gewand: 'S3', art: richtig ? undefined : 'h', langsam: Boolean(richtig && s && s.w <= LANGSAM) });
   return true;
