@@ -6,6 +6,7 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Darstellung
 
+- Backen: Beim Eierzählen fährt die Ansicht viel näher an den Tisch heran, und Eier und Eierkartons sind größer. Ein Ei ist jetzt etwa doppelt so breit wie vorher und lässt sich mit dem Finger leicht greifen.
 - Gleiches Bild finden: Ein Tipp auf das gemeinsame Bild reicht, egal auf welcher Karte. Bisher deckten die Tippflächen der Nachbarbilder das Bild teilweise zu (besonders das Bild in der Mitte bei sechs Bildern), sodass ein Tipp darauf als anderes Bild zählte.
 - Brotbrett am Teich und Eierkartons beim Backen haben jetzt die Farben des Picknick-Tabletts. Wenn das Kind damit arbeitet, fährt die Ansicht heran wie beim Picknick.
 - Alles, was das Kind antippen oder ziehen kann, pulsiert etwas stärker: Dinge, Ringe, Knöpfe und Karten.
