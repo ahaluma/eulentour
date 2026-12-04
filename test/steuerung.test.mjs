@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { modell as m } from '../inhalt/modell/index.js';
 import {
-  koennen, ziele, wieSteht, merkeWissen, fragenZu, ankerStand, ankerStufe, plane, waehleSetup, waehleVorhaben, waehleFrage, formuliere,
+  koennen, ziele, wieSteht, merkeWissen, fragenZu, frageAusFrueher, merkeImStand, ankerStand, ankerStufe, plane, waehleSetup, waehleVorhaben, waehleFrage, formuliere,
   merkeAnker, merkePlan, waehleGelegenheit, werteFuer, HALTEN_TAGE,
 } from '../js/steuerung.js';
 import { fertig } from '../js/ankerprobe.js';
@@ -206,4 +206,22 @@ test('Gelegenheit am Weg: eine Ankerfrage mit passender Anzahl, nichts, wenn die
 test('Gleicher Zufall, gleicher Plan', () => {
   const kind = { alter: 5, anker: { zaehlen: { unten: 1, oben: 4 } } };
   assert.deepEqual(plane(m, kind, { zufall: zufallAus(9) }), plane(m, kind, { zufall: zufallAus(9) }));
+});
+
+test('Antworten aus dem laufenden Spiel: bisheriger Lernschritt und Perspektive ergeben die Frage', () => {
+  assert.equal(frageAusFrueher(m, { key: 'Z6@5', perspektive: 'Er' }), 'Z6-5·Er');
+  assert.equal(frageAusFrueher(m, { key: 'M3', perspektive: 'Vo' }), 'M3·Vo');
+  assert.equal(frageAusFrueher(m, { key: 'Z8@5', perspektive: 'Er', text: 'Wer hat weniger Kekse?' }), 'Z8-weniger-5·Er');
+  assert.equal(frageAusFrueher(m, { key: 'Z8@5', perspektive: 'Er', text: 'Haben alle gleich viele?' }), 'Z8-gleich-5·Er');
+  assert.equal(frageAusFrueher(m, { key: 'Z8@5', perspektive: 'Er', text: 'Wer hat die meisten?' }), 'Z8-mehr-5·Er');
+  assert.equal(frageAusFrueher(m, { key: 'Z1', perspektive: 'Pr', text: 'Stimmt das?' }), 'Z1-mehr·Pr');
+  assert.equal(frageAusFrueher(m, { key: 'Z99', perspektive: 'Er' }), null);
+});
+
+test('merkeImStand füllt Wissensstand und Ankerprobe des Lernstands', () => {
+  const stand = {};
+  assert.equal(merkeImStand(m, stand, { key: 'Z6@5', perspektive: 'Er', richtig: true, tag: '2026-12-04' }), 'Z6-5·Er');
+  assert.deepEqual(stand.wissen, { 'Z6-5': [{ r: 1, p: 'Er', tag: '2026-12-04' }] });
+  assert.equal(stand.anker.zaehlen.unten, 1);
+  assert.equal(merkeImStand(m, stand, { key: 'P9', perspektive: 'Er', richtig: true, tag: 'x' }), null);
 });

@@ -154,8 +154,12 @@ Laden verzeiht: Was `ladeNeubau` nicht versteht, gilt als „kein Stand“, und 
           bach, teich, spielplatz, zuhause, picknick, kreuzung, baumhaus, froschname, geschichte },
   gruesse: { tiere: { … Muster und Zähler je Tier … }, raetsel: { tag, heute, chancen, selbst, ahnung, verdacht } },
   saetze: { '<Schlüssel>': { n, zuletzt } },
+  wissen: { 'Z6-5': [{ r: 1, p: 'Er', tag: '2026-12-04' }, …] },   // Steuerung: die letzten 8 Antworten je Fähigkeit
+  anker: { zaehlen: { unten, oben }, zahlwortreihe: { unten, oben } }, // Steuerung: Stand der Ankerprobe
   sitzungen: [] }
 ```
+
+`wissen` und `anker` gehören zur [Steuerung](steuerung.md) und nutzen die Fähigkeiten des neuen Datenmodells. Sie kamen ohne neue Version dazu, weil sie nur ergänzen: Fehlen sie in einem älteren Stand, beginnen sie leer.
 
 Einen alten Stand migriert das Spiel nicht: Ein Stand mit anderer Version gilt als „kein Stand“.
 
