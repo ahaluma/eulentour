@@ -1,0 +1,58 @@
+# Änderungen
+
+Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Das Spiel hat keine Versionsnummern; die Abschnitte folgen den Tagen, an denen Pull Requests in `main` kamen. Ältere Schritte stehen in der Git-Geschichte.
+
+## Unveröffentlicht
+
+### Darstellung
+
+- Die Antwortblase zeigt nur die Antwort, ohne Bild der Figur; die Spitze zeigt, wer spricht.
+
+### Dokumentation
+
+- Die Dokumentation ist aus dem heutigen Code neu geschrieben: [Konzept](docs/konzept.md), [UX und UI](docs/ux-ui.md), [Spielwelt](docs/spielwelt.md), [Stationen](docs/stationen.md), [Lernmodell](docs/lernmodell.md), [Sprache](docs/sprache.md), [Elternbereich](docs/elternbereich.md), [Architektur](docs/architektur.md), [Testen](docs/testen.md), [Entscheidungen](docs/entscheidungen.md), dazu README, Leitfaden ([CONTRIBUTING.md](CONTRIBUTING.md)) und dieses Änderungsprotokoll.
+- Entfernt: das alte Konzept (`KONZEPT.md`), Recherche, alte Entscheidungen, Fähigkeits- und Fragenlisten, Situationen, UX- und Gestaltungsleitfaden, Bauplan, Neubau- und Umsetzungsplan, Weltentwurf, Verläufe, Skript-Entwürfe, Reviews und alte Bildschirmfotos. Sie liegen in der Git-Geschichte.
+- Die Berichte der Simulationen liegen in `docs/berichte/`. Code-Kommentare verweisen auf die neuen Dokumente; frühere Kennungen (D…, E…, N…) erklärt [Entscheidungen](docs/entscheidungen.md#frühere-kennungen).
+
+## 2026-12-03
+
+### Spielwelt und Stationen
+
+- Kreuzung: Wer nach dem Weg fragt, geht beim Abschied auch dorthin. Das Zuhause ist das Haus des Spielers. Umkehrung ohne Zeichen beim Weggehen.
+- Spielplatz: Froschteich statt Hüpfkästchen, Pip findet über die Seerosen nach Hause. Eiswagen mit langer Schlange ohne Nummern, jeder wählt seine Sorte, „Wie viele Kugeln mehr?“. Die Eule stellt sich an der Rutsche mit an und rutscht auch.
+- Zuhause: Saft zum Essen in durchsichtigen, verschieden breiten Gläsern; Eier aus zwei Kartons beim Backen; Dazutun und Wegnehmen selbst machen. Kinderzimmer nach Geschlecht neu eingerichtet (Hochbett mit Versteck, Schloss, Ritterburg), Verstecken mit mehreren Versuchen, „Gleiches Bild“ mit Bildkarten im Zelt, die Eule spielt mit, Sterne an der Tafel.
+- Bach: Bretter dazulegen und weiterzählen.
+- Baumhaus: Kugelautomat mit Abwechslung.
+- Stoff der ersten Klasse in vier Teilen: Zahlen bis zwanzig, Raum und Form, Geld, Uhr, Strichliste und Zufall, gleich große Gruppen und Rest.
+- Muster, Lage und Gewicht an weiteren Orten.
+- Alle begrüßen und verabschieden sich mit ihrem eigenen Wort. Wechselnde Grüße mit dem Begrüßungs-Rätsel „Ist das nicht der Bär?“. Das Froschbaby heißt jedes Mal anders, nach einem Muster aus sieben Namen.
+- Neue Figur: ein lachendes Smiley mit Sonnenbrille.
+
+### Lernen
+
+- Mitlernende Schätzung des Wissensstands je Bereich, mit Antwortzeit an allen Stationen und eigener Schätzung für Begriffe.
+- Spielfluss nach dem Tempo des Kindes: ruhig, normal, zügig.
+- Fünf Fähigkeiten lassen sich wieder meistern (Z1, Z5, Z7, Z15, M4).
+- Die Eule führt bei Gleichstand nicht an einen Platz, an dem das Kind nur zuschaut.
+
+### Sprache und Darstellung
+
+- Die Figur des Spielers sagt die Antwort des Kindes selbst. Sprechblasen nur noch für Antworten.
+- Anrede mit „du“ bei jeder Bitte, der Name nur, um Aufmerksamkeit zu holen.
+- Sprache nach Alter in vier Gruppen (unter 4, 4, 5, ab 6). Sätze an allen Orten überarbeitet: ganze Sätze, Perfekt statt Präteritum, Einzahl und Mehrzahl nach Zuhörern.
+- Ist ein Gast da, sagt er Sätze der Eule, bis beide etwa gleich viel reden.
+- Hervorhebung einheitlich und dezent. Spielerstimme nach Geschlecht. Der Bildschirm bleibt beim Spielen an.
+
+### Eltern
+
+- Eltern-Blick mit Lernstand aller Fähigkeiten, die erste Klasse als eigener Abschnitt.
+- Profil bearbeiten (Name, Alter, Spielzeit, Geschlecht, Tier).
+- Lernbericht mit Kennzahlen, Stand je Bereich und Verlauf über die Spieltage.
+- Elternmodus: Eltern spielen selbst, ohne Grenzen und mit eigenem Spielstand.
+
+## 2026-12-02
+
+- Die neue Spielwelt ist die normale Adresse; der erste Prototyp ist entfernt.
+- Kreuzung mit Wegweiser und dem ganzen Tag. Teich mit „Enten füttern“ und „Über den Graben“. Bach mit der Brücke, die repariert wird. Spielplatz mit Rutsche, Eiswagen, Wippe und Sandkasten, Weg über die Brücke. Zuhause mit Kuchen backen, Essen und Kinderzimmer aufräumen. Baumhaus mit Einladung und drei Spielen.
+- Zehn Tiere mit Profil; die Eltern wählen das Tier des Kindes.
+- Bedienung: größere Knöpfe, Ziehen mit dem Finger, gleichzeitige Bewegungen.

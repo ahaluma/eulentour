@@ -1,0 +1,74 @@
+# Elternbereich
+
+Was Eltern sehen und einstellen können. Abgeleitet aus `js/quer/rahmen.js`, `js/uebersicht.js`, `js/bericht.js`, `js/verlauf.js` und `js/profil.js`.
+
+## Grundsätze
+
+- **Das Kind sieht davon nichts.** Der Eltern-Blick ist eine Seitenleiste hinter dem Papierknopf unten rechts.
+- **Alltagssprache statt Zahlen.** Keine Prozente, keine Noten. Was das Kind kann, steht als Satz („Ihr Kind zählt bis zehn.“), Anteile stehen als „8 von 10“, Stärken in Jahren („etwa 4½ Jahre“).
+- **Alles bleibt auf dem Gerät.** Es gibt kein Konto und keinen Export.
+- **Schätzung, kein Test.** Der Bericht sagt das ausdrücklich.
+
+## Anlegen
+
+Beim ersten Start füllen Eltern ein Formular aus:
+
+| Feld | Werte | Wirkung |
+| --- | --- | --- |
+| Name des Kindes | Pflicht, höchstens 20 Zeichen, Buchstaben, Bindestrich, Leerzeichen | Die Eule spricht das Kind mit Namen an, wenn sie seine Aufmerksamkeit braucht |
+| Das Kind ist ein | Mädchen, Junge oder nichts | nur Einrichtung des Kinderzimmers und Tonhöhe der Spielerfigur |
+| Alter | 3, 4, 5, 6 | Startwerte für Lernstand und Schätzung, Sprachgruppe |
+| Spielzeit | 5, 10, 15, 20 Minuten | danach wird die Eule müde |
+| Tier | eines von zehn | die Figur des Kindes |
+
+Es gibt ein Kind je Gerät. „Neues Kind anlegen“ ersetzt das bisherige samt Lernstand.
+
+## Der Eltern-Blick
+
+1. **Profil**: Name, Alter, Tier, Geschlecht, Spielzeit, mit „Profil bearbeiten“.
+2. **Lernbericht, kurz**: vier Kacheln (siehe unten) und ein Knopf zum ganzen Bericht.
+3. **Was das Kind gerade lernt**: je Bereich (Zahlen und Mengen, Muster, Raum und Formen, Größen und Messen) „Übt gerade“, „Kommt als Nächstes“ (höchstens drei) und aufklappbar „Kann schon“, jeweils als Satz nach „Ihr Kind …“. Im Bereich Zahlen steht dazu die Stufe aus der Schätzung als Satz (etwa „Zählt und vergleicht Mengen bis zehn.“). Der Stoff der ersten Klasse steht als eigener Abschnitt; er kommt von selbst, sobald die Grundlagen sicher sind. Darunter, wenn vorhanden: wie oft das Kind eine Antwort selbst verbessert hat, und welche Wörter es noch nicht sicher versteht („mehr“, „hinter“ …).
+4. **Selbst spielen** (nur wenn gerade kein Tag läuft): Elternmodus, siehe unten.
+5. **Neu beginnen**: ein neues Kind mit leerem Lernstand.
+
+### Profil bearbeiten
+
+Dieselben Felder wie beim Anlegen. Gespeichert wird erst mit „Speichern“.
+
+- **Alter ändern:** Die Eule spricht dann passend zum neuen Alter. Was das Kind selbst gezeigt hat, bleibt. Nur in Bereichen, in denen es noch kaum geantwortet hat (weniger als drei Antworten), rücken Schätzung und Annahmen um den Altersunterschied mit.
+- **Tier ändern:** gilt ab dem nächsten Besuch einer Station. War das neue Tier heute Gast, kommt heute keiner mehr mit.
+
+## Der Lernbericht
+
+Breiter als die Seitenleiste, damit die Bilder lesbar sind. Die Zahlen kommen aus dem Verlauf (`stand.verlauf`): je Spieltag ein Eintrag mit Aufgaben, gleich richtigen, Spielzeit (Lücken über drei Minuten zählen nicht), Stärke je Bereich, Tempo und Zahl der sicheren Lernschritte. Es bleiben die letzten 400 Spieltage.
+
+| Teil | Inhalt |
+| --- | --- |
+| Kopf | seit wann, wie viele Aufgaben an wie vielen Tagen |
+| Die letzten 7 Tage | Kacheln: Tage gespielt, Minuten Spielzeit (mit Vergleich zur Woche davor), Aufgaben gelöst und wie viele davon gleich beim ersten Versuch richtig („8 von 10“), Lernschritte sicher (mit Zuwachs seit Beginn) |
+| Stand je Bereich | je Bereich eine Leiste in Jahren von 2,5 bis 7,5: Punkt am Anfang, Punkt jetzt, dahinter das Alter des Kindes als Feld. Solange ein Bereich weniger als drei Antworten hat: „wird noch eingeordnet“ |
+| Entwicklung | je Bereich eine kleine Linie über die Spieltage, alle auf derselben Skala |
+| Aufgaben je Tag | Balken der letzten 14 Tage, gleich richtige hervorgehoben |
+| Übliche Antwortzeit | das Tempo über die Zeit. „Wird sie kürzer, sitzt das Wissen fester. Schneller muss es nicht werden.“ |
+| Alle Zahlen als Tabelle | aufklappbar, je Tag |
+
+Jedes Zeichen in den Bildern trägt einen Hinweis zum Antippen. `node werkzeuge/beispiel-bericht.mjs` erzeugt einen Beispielstand mit drei Wochen Spiel, um den Bericht anzusehen.
+
+## Elternmodus: selbst spielen
+
+Eltern können das Spiel ausprobieren, ohne den Lernstand des Kindes zu berühren:
+
+- eigener Spielstand unter `daten.eltern`, mit eigenem Namen, Tier und „Aufgaben wie für“ 3 bis 6 Jahre,
+- die Eule spricht immer wie mit Sechsjährigen,
+- kein Zeitlimit, die Eule wird nie müde, die Eltern wählen jeden Weg selbst,
+- ist überall alles gespielt, beginnt die Runde von vorn; am Ende lädt die Eule immer ins Baumhaus ein,
+- nach einer Runde: „Noch eine Runde“ oder zurück zum Start.
+
+## Nach dem Tag
+
+„Bis morgen“ beendet den Tag des Kindes. Für Eltern steht darunter klein „heute noch einmal spielen“: Der Tag beginnt neu, der Lernstand bleibt.
+
+## Offene Punkte
+
+- Jedes Vorhaben hat in `inhalt/welt.js` einen Satz für Eltern („Beim Picknick verteilt Ihr Kind selbst …“) und einen Vorschlag für den Alltag („Lassen Sie Ihr Kind beim Essen austeilen …“). Der Eltern-Blick zeigt sie noch nicht an.
+- Mehrere Kinder je Gerät gibt es nicht.
