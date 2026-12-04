@@ -1,0 +1,86 @@
+# Steuerung
+
+Wie das Spiel nach dem [Modell](modell.md) entscheidet, wohin die Eule geht, was dort bereitsteht, welche Frage das Kind bekommt und wie sie klingt. Der Code steht in `js/steuerung.js` und liest nur das [Datenmodell](datenmodell.md) (`inhalt/modell/`).
+
+**Stand:** Die Steuerung ist gebaut und getestet, das Spiel ruft sie aber noch nicht auf. Der Tag läuft weiter über `js/weltwahl.js` und `js/auswahl.js` ([Lernmodell](lernmodell.md#auswahl)). `node werkzeuge/zeige-steuerung.mjs` zeigt, was sie für ausgedachte Kinder über mehrere Besuche wählt und wie sich Ankerprobe und Wissensstand dabei füllen.
+
+## Grundlage
+
+Das Kind ist ein kleines Objekt `{ alter, anker, wissen }`, dazu kommt das Gedächtnis der Welt:
+
+| Eingabe | Woher | Wozu |
+| --- | --- | --- |
+| Alter | Profil, von den Eltern | erste Annahme, was das Kind kann; Altersgruppe der Formulierungen; Start der Ankerprobe |
+| Ankerprobe | `{ zaehlen: { unten, oben }, zahlwortreihe: … }` | korrigiert die Annahme aus dem Alter, in beide Richtungen |
+| Wissensstand | `{ 'Z6-5': [{ r: 1, p: 'Er', tag: '2026-12-04' }, …] }`, die letzten acht Antworten je Fähigkeit | was das Kind sicher kann, was es übt, was wackelt; welche Perspektive als Nächstes dran ist |
+| Gedächtnis | `{ heute, zuletzt, besuche, stellschrauben }` | Abwechslung und glaubwürdige Stellschrauben |
+
+Der Wissensstand ist bewusst einfach. Je Fähigkeit gibt es vier Zustände (`wieSteht`):
+
+| Zustand | Wann |
+| --- | --- |
+| neu | noch keine Antwort |
+| sicher | von den letzten vier Antworten mindestens drei richtig, an mindestens zwei Tagen (wie [A11](entscheidungen.md#lernmodell)) |
+| wackelt | die letzten zwei Antworten falsch |
+| übt | alles andere |
+
+`merkeWissen` trägt jede gewertete Antwort ein, auch die auf Ankerfragen. Wiederholen nach Tagen, Gewänder und die Schätzung des bisherigen Lernstands ([Lernmodell](lernmodell.md#der-lernstand)) gibt es hier noch nicht.
+
+Wie alles Rechnende ist die Steuerung rein: Sie bekommt Modell, Kind, Gedächtnis, `jetzt` und `zufall` hereingereicht und schreibt nichts.
+
+## Fünf Schritte
+
+```
+Alter + Ankerprobe + Wissensstand ──► 1 koennen ──► 2 ziele ──► 3 Vorhaben und Station ──► 4 Setup ──► 5 Frage und Formulierung
+```
+
+### 1. Was das Kind kann (`koennen`)
+
+- **Aus dem Alter:** Kern-Fähigkeiten, deren Alter mindestens zwei Jahre (`ALTER_ABSTAND`, wie [A18](entscheidungen.md#lernmodell)) unter dem Alter des Kindes liegt und deren Vorstufen ebenfalls angenommen sind.
+- **Aus der Ankerprobe:** Gekonnte Stufen und alle ihre Vorstufen kommen dazu. Nicht gekonnte Stufen und alles, was auf ihnen aufbaut, fallen weg. Die Probe ist also stärker als das Alter.
+- **Aus dem Wissensstand:** Sicheres und seine Vorstufen kommen dazu. Was wackelt, und alles, was darauf aufbaut, fällt weg, auch wenn Alter oder Ankerprobe es annehmen. Der Wissensstand ist also die stärkste Quelle, denn er ist das, was das Kind zuletzt gezeigt hat.
+- Die zwei Leitern teilen ihr Wissen (`ankerStand`): Wer bis 10 zählt, sagt auch die Zahlwortreihe bis 10, und wer nicht bis 20 zählt, kann Z21 auf keiner Leiter.
+
+### 2. Was als Nächstes dran ist (`ziele`)
+
+- **Ziele** sind offene Fähigkeiten (nicht gekonnt, alle Vorstufen gekonnt). Zuerst kommt, was das Kind schon übt, damit es dranbleibt. Danach Neues nach Alter, das jüngste zuerst, und nur bis ein Jahr über dem Alter (`ZIEL_VORAUS`); gibt es keine, alle offenen.
+- Innerhalb einer Fähigkeit kommen zuerst die Perspektiven, in denen das Kind noch keine richtige Antwort hat, dann die leichteren (Machen und Erkennen vor Vorhersagen und Prüfen, Anwenden zuletzt).
+- **Ankerfragen:** Für jede Leiter, deren Grenze noch nicht feststeht, die Frage zur nächsten Stufe. Die erste Stufe passt zum Alter (die schwerste, die das Alter erwarten lässt). Danach geht es eine Stufe hoch oder runter, nicht in die Mitte ([A49](entscheidungen.md#lernmodell)): Eine Dreijährige, die bis 3 zählt, bekommt als Nächstes „bis 5“, nicht „bis 10“. Ohne Alter fragt sie die Mitte wie `js/ankerprobe.js`. Bei vier Stufen sind es so oder so höchstens drei Fragen.
+
+### 3. Welches Vorhaben, welche Station (`waehleVorhaben`)
+
+- Zur Wahl stehen die Vorhaben an den erreichbaren Stationen (ohne Angabe alle Orte). Stationen, die heute schon besucht wurden, und das zuletzt gespielte Vorhaben einer Station fallen weg, solange es anderes gibt.
+- **Wert** eines Vorhabens: 10 (`ANKER_GEWICHT`), wenn eine Ankerfrage darin vorkommt, dazu für jedes der ersten fünf Ziele, das darin gefragt werden kann, 5, 4, 3, 2 oder 1 Punkte.
+- Bei gleichem Wert die seltener besuchte Station, dann Zufall. Die Station ist die des Vorhabens.
+
+### 4. Das Setup (`waehleSetup`)
+
+- **Zielraum:** der Zahlenraum der Ankerfrage, sonst des ersten Ziels, das das Vorhaben fragt. Hat das Ziel keinen Zahlenraum, gilt der größte Raum, in dem das Kind schon sicher zählt.
+- **Stellschrauben** der Station:
+
+| Stellschraube | Wert |
+| --- | --- |
+| `zahlenraum` | der Zielraum oder der nächstgrößere, den die Station hat |
+| `lernstand: true` | eine Zahl aus dem Zielraum (bis 5 heißt 4 oder 5), im Bereich der Station. Probiert werden der größte Wert, die Mitte und der kleinste; der **Zustandsbaum** des Vorhabens entscheidet, mit welchem die meisten Ziele wirklich gefragt werden können. Bei einer Liste (`werte`) der kleinste Wert ab dem Zielraum. |
+| `gedaechtnis: true` | der gemerkte Wert, wenn er höchstens sieben Tage alt ist (`HALTEN_TAGE`, wie der Eintrag `stellschrauben` im Gedächtnis) |
+| `gaeste` | Zufall im Bereich von Station und Vorhaben |
+| alle übrigen | Zufall im Bereich der Station |
+
+`plane` fasst die Schritte 1 bis 4 zusammen. Lässt das Setup keines der Ziele zu, nimmt es das nächste Vorhaben der Reihe. Der **Plan** nennt Station, Vorhaben, Setup, Zahlenraum, die möglichen Ankerfragen und Zielfragen, wie viele Fragen das Kind höchstens bekommt (`begrenzen.fragen` der Station) und die Altersgruppe.
+
+### 5. Frage und Formulierung (`waehleFrage`, `formuliere`)
+
+- **Welche Frage:** In jeder Situation (`situation` aus `js/zustandsbaum.js`) bekommt das Kind eine Ankerfrage, wenn eine geht, sonst das erste Ziel, das geht. Keine Frage kommt zweimal, und nie mehr als die Station erlaubt (**Begrenzen**). Geht nichts davon, gehört die Situation der Eule und den Gästen.
+- **Wie sie klingt:** eine der gleich schweren Formulierungen der Altersgruppe (`sprachgruppe(alter)`), nicht die zuletzt gesagte. Wer fragt, kommt aus `figuren.js`: Eule oder Gast, ein Gast nur, wenn einer da ist. Beim Prüfen auch, wer behauptet. Die Platzhalter (`{D}`, `{Ort}` …) füllt die Station.
+
+## Ankerprobe und Gelegenheiten am Weg
+
+- `merkeAnker` trägt eine Antwort auf eine Ankerfrage in die Probe ein; Antworten auf andere Fragen ändern sie nicht.
+- `waehleGelegenheit(weg)` sucht für eine offene Leiter eine Gelegenheit an diesem Weg (Schafe, Vögel, Kühe) und stellt ihre Anzahl auf den Zahlenraum der Stufe. Höchstens eine Frage je Begegnung. Ist die Probe fertig, gibt es nichts zu fragen.
+- `merkePlan` schreibt nach einem Besuch ins Gedächtnis: die Station als heute besucht, das Vorhaben als zuletzt gespielt, einen Besuch mehr und die Stellschrauben mit `gedaechtnis: true`.
+
+## Was noch fehlt
+
+- Das Spiel ruft die Steuerung noch nicht auf; die Stationen fragen weiter mit ihren eigenen Sätzen.
+- Der Wissensstand wird noch nicht gespeichert, und der bisherige Lernstand (`Z5@3` …) ist noch nicht in ihn übersetzt (über `frueher`).
+- Für die Gelegenheiten am Weg gibt es noch keine Bilder.

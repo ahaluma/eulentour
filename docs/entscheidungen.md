@@ -35,6 +35,7 @@ Neue Entscheidungen kommen unten in ihrer Gruppe dazu, mit der nächsten freien 
 | A20 | Die Antwortzeit zählt: Eine richtige, aber langsame Antwort zählt nicht für „sicher“ und wertet die Schätzung leicht ab; das Tempo des Kindes ist sein eigener Median. | Sicherheit zeigt sich auch im Tempo, gemessen am Kind selbst. | – |
 | A21 | Begriffe („mehr“, „hinter“ …) sind ein eigener Bereich und zählen nur, wenn die Mathematik dahinter leicht ist. | Wort und Menge auseinanderhalten. | E5 |
 | A22 | Was lange wartet (vier Spieltage), kommt vor allem anderen. | Sonst erreicht die Auswahl manche Lernschritte nie. | – |
+| A49 | Die Ankerprobe beginnt bei der Stufe, die das Alter erwarten lässt, und geht dann eine Stufe hoch oder runter, nicht in die Mitte der Leiter. Ohne Alter beginnt sie in der Mitte. | Eine Dreijährige soll nach „bis 3“ nicht gleich bis 10 zählen müssen; bei vier Stufen bleibt es bei höchstens drei Fragen. | – |
 
 ## Welt und Tag
 
