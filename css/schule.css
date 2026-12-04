@@ -104,8 +104,9 @@
 #karte .mkarte.auf .vorn{display:block}
 #karte .mkarte.paar{background:#fff1b8;opacity:.75}
 #karte .doppelt{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4cqh;align-items:center}
-#karte .dkarte{position:relative;aspect-ratio:1;max-height:76cqh;justify-self:center;width:100%;max-width:76cqh;border-radius:50%;background:#fffaf0;box-shadow:0 .8cqh 0 #0004}
-#karte .dbild{appearance:none;position:absolute;width:24%;height:24%;border:none;background:none;padding:0;cursor:pointer}
+#karte .spielfeld.voll{width:96cqw;height:96cqh}
+#karte .dkarte{position:relative;aspect-ratio:1;justify-self:center;width:min(100%,84cqh);border-radius:50%;background:#fffaf0;box-shadow:0 .8cqh 0 #0004}
+#karte .dbild{appearance:none;position:absolute;border:none;background:none;padding:0;cursor:pointer}
 #karte .dbild svg{width:100%;height:100%}
 #karte .dbild.daneben{animation:schulnein .1s 4 alternate}
 @keyframes schulnein{to{margin-left:1cqh}}
