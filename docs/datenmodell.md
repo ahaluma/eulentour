@@ -11,6 +11,10 @@ Wie das [Modell](modell.md) als Daten aussieht. Alles liegt in `inhalt/modell/`,
 | `faehigkeiten.js` | 89 Fähigkeiten | Punkt 7, 8 |
 | `familien.js` | 55 Familien | Punkt 7 |
 | `fragen.js` | 332 Fragen | Punkt 10 |
+| `formulierungen/` | Formulierungen je Frage und Altersgruppe | Punkt 10 |
+| `figuren.js` | wer eine Frage stellt, wer beim Prüfen behauptet | Punkt 10 |
+| `begriffe.js` | Begriffe, die ein Kind für eine Frage verstehen muss | Punkt 10 |
+| `stationssaetze.js` | Ereignis → echte Sätze der Station (erzeugt) | Punkt 2, 10 |
 | `perspektiven.js` | Perspektiven, Altersgruppen, Bereiche | Punkt 10 |
 | `stationen.js` | 7 Stationen mit Setup, Stellschrauben und Begrenzung | Punkt 1, 5, 9 |
 | `vorhaben.js` | 18 Vorhaben mit ihren Ereignissen | Punkt 2, 3, 5 |
@@ -20,7 +24,7 @@ Wie das [Modell](modell.md) als Daten aussieht. Alles liegt in `inhalt/modell/`,
 | `zustaende/` | Zustandsmodelle aller 18 Vorhaben | Punkt 2, 3, 5 |
 | `index.js` | `baueModell`, `pruefeModell`, `formulierungen`, `alleVorstufen` | |
 
-`npm run pruefe` prüft das Datenmodell und die Zustandsmodelle mit, `test/modell.test.mjs` und `test/zustandsbaum.test.mjs` testen sie. `node werkzeuge/zeichne-modell.mjs` erzeugt die Bilder neu; ein Test meldet, wenn sie veraltet sind.
+`npm run pruefe` prüft das Datenmodell und die Zustandsmodelle mit, `test/modell.test.mjs` und `test/zustandsbaum.test.mjs` testen sie. `node werkzeuge/zeichne-modell.mjs` erzeugt die Bilder neu, `node werkzeuge/verknuepfe-saetze.mjs` die Stationssätze; Tests melden, wenn eins davon veraltet ist.
 
 ## Fähigkeiten und Familien
 
@@ -40,13 +44,20 @@ Wie das [Modell](modell.md) als Daten aussieht. Alles liegt in `inhalt/modell/`,
 
 ```js
 { id: 'Z8-weniger-5·Er', faehigkeit: 'Z8-weniger-5', perspektive: 'Er', antwort: 'A2',
-  formulierungen: { mittel: ['Wer hat weniger {D}, du oder die Eule?'] },
-  szene: 'Zwei Mengen, die sich um 1 oder 2 unterscheiden …', frueher: 'Z8·Er' }
+  katalog: 'Wer hat weniger {D}, du oder die Eule?', szene: 'Zwei Mengen …', frueher: 'Z8·Er',
+  // von index.js angehängt:
+  basis: 'Z8-weniger·Er', fragt: ['eule', 'gast'], begriffe: ['weniger'],
+  formulierungen: { klein: ['Wer hat weniger {D}?', …], mittel: […], gross: […], schule: […] } }
 ```
 
 - Eine Frage ist genau eine Fähigkeit in genau einer Perspektive; ihre ID ist `Fähigkeit·Perspektive`. Wird sie schwerer (anderer Zahlenraum), ist es eine andere Frage.
 - **Welche** Frage kommt, entscheidet der Lernstand aus den Fragen, die ein Ereignis erlaubt (`modell.ereignisseJe`).
-- **Wie** sie klingt, steht in `formulierungen` je Altersgruppe (`klein`, `mittel`, `gross`, `schule`, dieselben wie in [Sprache](sprache.md#sprachgruppen-nach-alter)). Jede Liste hält gleich schwere Formulierungen für Abwechslung. Fehlt eine Gruppe, gilt ihr Ersatz: `klein` und `gross` fallen auf `mittel` zurück, `schule` auf `gross`. Heute ist nur `mittel` gefüllt, aus dem bisherigen Fragenkatalog.
+- **Wie** sie klingt, steht in `formulierungen/` je Altersgruppe (`klein`, `mittel`, `gross`, `schule`, dieselben wie in [Sprache](sprache.md#sprachgruppen-nach-alter)). Der Schlüssel ist die **Basis**: Familie (mit Teil wie `-mehr`) und Perspektive, ohne Zahlenraum. Zählen bis 3 und bis 10 fragen also mit denselben Sätzen; schwerer ist nur die Menge. Jede Gruppe hat mindestens zwei gleich schwere Formulierungen zur Abwechslung. `katalog` ist der bisherige Satz aus dem Fragenkatalog.
+- **Gleich schwer** heißt: dieselben Begriffe. `begriffe.js` listet die Wörter, die ein Kind verstehen muss (mehr, weniger, gleich viele, dazu, weg, übrig, zusammen, fehlt, jeder, erste bis letzte, als Nächstes, unter, neben, vor, hinter, zwischen, links, rechts, Kreis, Dreieck, Quadrat, länger, kürzer, schwerer, leichter, nicht), mit der Familie, die sie einführt, und ihrem Alter aus der Schätzung. Eine Frage trägt die Begriffe ihrer Formulierungen; kommt in einer davon ein anderes vor (etwa ein beiläufiges „zusammen“), meldet die Prüfung das.
+- **Satzregeln** nach [Sprache](sprache.md) prüft `pruefeSatz`: Wörter je Satz (klein 6, mittel 10, gross 12, schule 14; ein Platzhalter zählt als ein Wort), höchstens drei oder vier Sätze, bekannte Platzhalter, kein „oder?“, keine verneinte Frage, keine Laute und Urteile, keine Anführungszeichen.
+- **Platzhalter:** `{D}` Dinge, `{F}` eine Figur, `{Wer}` wer handelt oder behauptet, `{n}` `{m}` `{k}` Zahlen, `{Ort}`, `{Versteck}`, `{Reihe}` (Kette oder gezählte Folge), `{Farbe}`, `{Form}`, `{Zahl}`.
+- **Wer fragt:** `figuren.js` sagt je Perspektive, welche Figuren die Frage stellen dürfen (`fragt`), und beim Prüfen, wer die Behauptung aufstellt (`behauptet`). Grundsätzlich Eule und Gast; nur die Eule, wo sie mit dem Kind zählt, ein Bild kurz zeigt, ein Vorbild legt oder misst (die Liste steht in `AUSNAHMEN`). Jede Prüfen-Formulierung nennt `{Wer}`.
+- **Echte Sätze:** `stationssaetze.js` verbindet Ereignisse mit den Sätzen, mit denen die Station heute fragt (`'T1.schilf': ['teich:schilf.frage', 'teich:schilf.stimmt']`, Schlüssel aus `js/stationen/<station>/saetze.js`). Erzeugt wird die Datei aus dem Code der Stationen: wo ein Aufruf `frage(k, { satz: '…', zaehlt: zaehltFuer(k, 'T1.schilf', …) })` beides fest nennt. Heute sind 55 von 154 Ereignissen verknüpft; bei den übrigen steht Satz oder Ereignis erst beim Spielen fest (Picknick, Erste Klasse, gemeinsame Teile). Ein Test prüft, dass jeder Schlüssel in der Station vorkommt.
 
 ## Stationen, Setup und Stellschrauben
 
