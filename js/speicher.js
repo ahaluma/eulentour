@@ -56,18 +56,22 @@ export function leerNeubau() {
 // Lädt nur Stände der Version 3. Alles andere zählt wie „kein Stand“: Der Neubau beginnt leer.
 export function ladeNeubau(lager = globalThis.localStorage) {
   try {
-    const daten = JSON.parse(lager.getItem(NAME_NEUBAU) ?? 'null');
-    if (daten?.version !== VERSION_NEUBAU || !Array.isArray(daten.profile)) return leerNeubau();
-    return {
-      ...leerNeubau(),
-      profile: daten.profile.filter((p) => istNeubauStand(p?.stand)),
-      // Der Spielstand der Eltern (Elternmodus) liegt getrennt vom Kind und zählt nie für dessen Lernstand.
-      eltern: istNeubauStand(daten.eltern?.stand) ? daten.eltern : null,
-      einstellungen: { ...leerNeubau().einstellungen, ...daten.einstellungen },
-    };
+    return pruefeNeubau(JSON.parse(lager.getItem(NAME_NEUBAU) ?? 'null')) ?? leerNeubau();
   } catch {
     return leerNeubau();
   }
+}
+
+// Was von einem gelesenen Stand brauchbar ist, oder null, wenn er nicht zur Version 3 gehört.
+function pruefeNeubau(daten) {
+  if (daten?.version !== VERSION_NEUBAU || !Array.isArray(daten.profile)) return null;
+  return {
+    ...leerNeubau(),
+    profile: daten.profile.filter((p) => istNeubauStand(p?.stand)),
+    // Der Spielstand der Eltern (Elternmodus) liegt getrennt vom Kind und zählt nie für dessen Lernstand.
+    eltern: istNeubauStand(daten.eltern?.stand) ? daten.eltern : null,
+    einstellungen: { ...leerNeubau().einstellungen, ...daten.einstellungen },
+  };
 }
 
 export function speichereNeubau(daten, lager = globalThis.localStorage) {
@@ -75,5 +79,38 @@ export function speichereNeubau(daten, lager = globalThis.localStorage) {
     lager.setItem(NAME_NEUBAU, JSON.stringify(daten));
   } catch {
     // Kein Speicher: Das Spiel läuft weiter, merkt sich aber nichts.
+  }
+}
+
+// „Konto löschen“ im Eltern-Blick: alles, was die Eulentour auf dem Gerät abgelegt hat, auch die Kopie
+// unter ALT und den Stand des alten Spiels. Danach ist das Gerät wie neu.
+export function loescheAlles(lager = globalThis.localStorage) {
+  for (const name of [NAME_NEUBAU, NAME, ALT]) {
+    try {
+      lager.removeItem(name);
+    } catch {
+      // Kein Zugriff auf den Speicher: Dann liegt dort auch nichts.
+    }
+  }
+}
+
+// ---------- Sicherung als Datei: Der Browser kann seinen Speicher leeren (Safari nach einigen Wochen ohne
+// Besuch, „Browserdaten löschen“). Eine Datei auf dem Gerät übersteht das und zieht mit auf ein neues Gerät.
+
+export const SICHERUNG = 'eulentour-sicherung';
+
+export function sicherungText(daten, jetzt = new Date()) {
+  return JSON.stringify({ art: SICHERUNG, gesichert: jetzt.toISOString(), daten });
+}
+
+// Liest eine Sicherungsdatei. null, wenn sie nicht von der Eulentour stammt oder kein Kind enthält.
+export function leseSicherung(text) {
+  try {
+    const datei = JSON.parse(text);
+    if (datei?.art !== SICHERUNG) return null;
+    const daten = pruefeNeubau(datei.daten);
+    return daten?.profile.length ? daten : null;
+  } catch {
+    return null;
   }
 }

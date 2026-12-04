@@ -77,6 +77,7 @@ Neue Entscheidungen kommen unten in ihrer Gruppe dazu, mit der nächsten freien 
 | A46 | Rechenkern rein, Skripte ohne DOM, Bühne mit fester Schnittstelle und Attrappe für Tests. | Testbar ohne Browser. | N1, N6 |
 | A47 | Ohne Netz spielbar: Service Worker mit vollständiger, getesteter Dateiliste; Schriften lokal. | Spielen im Auto, im Urlaub, ohne Datenvolumen. | N11 |
 | A48 | Der Code ist die einzige Wahrheit. Die Dokumente beschreiben den Code und werden mit ihm geändert. Freigegebene Verläufe und Bauplanungen sind in die Stationen eingeflossen und liegen nur noch in der Git-Geschichte. | Doku und Code liefen auseinander. | – |
+| A50 | Eltern können alles löschen und eine Sicherung als Datei herunterladen und wieder laden. Das Spiel bittet den Browser, die Daten dauerhaft zu behalten, nur auf Knopfdruck. | Ohne Konto auf einem Server ist eine Datei die einzige Sicherung, die das Leeren des Browsers übersteht. Die Daten verlassen das Gerät nur, wenn die Eltern die Datei selbst weitergeben. | – |
 
 ## Frühere Kennungen
 

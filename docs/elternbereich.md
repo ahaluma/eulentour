@@ -6,7 +6,7 @@ Was Eltern sehen und einstellen können. Abgeleitet aus `js/quer/rahmen.js`, `js
 
 - **Das Kind sieht davon nichts.** Der Eltern-Blick ist eine Seitenleiste hinter dem Papierknopf unten rechts.
 - **Alltagssprache statt Zahlen.** Keine Prozente, keine Noten. Was das Kind kann, steht als Satz („Ihr Kind zählt bis zehn.“), Anteile stehen als „8 von 10“, Stärken in Jahren („etwa 4½ Jahre“).
-- **Alles bleibt auf dem Gerät.** Es gibt kein Konto und keinen Export.
+- **Alles bleibt auf dem Gerät.** Es gibt kein Konto auf einem Server. Eltern können eine Sicherung als Datei herunterladen.
 - **Schätzung, kein Test.** Der Bericht sagt das ausdrücklich.
 
 ## Anlegen
@@ -29,7 +29,9 @@ Es gibt ein Kind je Gerät. „Neues Kind anlegen“ ersetzt das bisherige samt 
 2. **Lernbericht, kurz**: vier Kacheln (siehe unten) und ein Knopf zum ganzen Bericht.
 3. **Was das Kind gerade lernt**: je Bereich (Zahlen und Mengen, Muster, Raum und Formen, Größen und Messen) „Übt gerade“, „Kommt als Nächstes“ (höchstens drei) und aufklappbar „Kann schon“, jeweils als Satz nach „Ihr Kind …“. Im Bereich Zahlen steht dazu die Stufe aus der Schätzung als Satz (etwa „Zählt und vergleicht Mengen bis zehn.“). Der Stoff der ersten Klasse steht als eigener Abschnitt; er kommt von selbst, sobald die Grundlagen sicher sind. Darunter, wenn vorhanden: wie oft das Kind eine Antwort selbst verbessert hat, und welche Wörter es noch nicht sicher versteht („mehr“, „hinter“ …).
 4. **Selbst spielen** (nur wenn gerade kein Tag läuft): Elternmodus, siehe unten.
-5. **Neu beginnen**: ein neues Kind mit leerem Lernstand.
+5. **Daten sichern**: dauerhaft speichern und Sicherung als Datei, siehe unten.
+6. **Neu beginnen**: ein neues Kind mit leerem Lernstand (nur wenn gerade kein Tag läuft).
+7. **Löschen**: Lernstand zurücksetzen oder Konto löschen (nur wenn gerade kein Tag läuft).
 
 ### Profil bearbeiten
 
@@ -37,6 +39,18 @@ Dieselben Felder wie beim Anlegen. Gespeichert wird erst mit „Speichern“.
 
 - **Alter ändern:** Die Eule spricht dann passend zum neuen Alter. Was das Kind selbst gezeigt hat, bleibt. Nur in Bereichen, in denen es noch kaum geantwortet hat (weniger als drei Antworten), rücken Schätzung und Annahmen um den Altersunterschied mit.
 - **Tier ändern:** gilt ab dem nächsten Besuch einer Station. War das neue Tier heute Gast, kommt heute keiner mehr mit.
+
+## Daten sichern und löschen
+
+Abgeleitet aus `js/quer/elterndaten.js` und `js/speicher.js`. Alles liegt im `localStorage` des Browsers unter `eulentour-v3`.
+
+- **Dauerhaft speichern:** Der Abschnitt sagt, ob der Browser die Daten dauerhaft behält (`navigator.storage.persisted()`). Wenn nicht, bittet „Dauerhaft speichern“ darum (`persist()`). Der Browser entscheidet selbst: Chrome stimmt meist zu, wenn das Spiel auf dem Home-Bildschirm liegt oder oft gespielt wird; Firefox fragt nach. Dauerhaft heißt nur, dass der Browser nicht von sich aus löscht, etwa wenn der Speicher knapp wird oder Safari das Spiel wochenlang nicht gesehen hat. Wer die Browserdaten löscht, löscht auch die Eulentour.
+- **Sicherung herunterladen:** eine Datei `eulentour-<Name>-<Datum>.json` mit allem: Kind, Spielstand der Eltern, Einstellungen. Geht auch, während ein Tag läuft.
+- **Sicherung laden:** nur ohne laufenden Tag, auch wenn noch kein Kind angelegt ist. Eine Datei, die nicht von der Eulentour stammt oder kein Kind enthält, wird abgelehnt. Vor dem Laden fragt der Eltern-Blick nach, denn die Sicherung ersetzt alles auf dem Gerät.
+- **Lernstand zurücksetzen:** Das Kind beginnt mit leerem Lernstand wie beim Anlegen, eingestuft nach seinem Alter. Name, Alter, Tier, Geschlecht und Spielzeit bleiben, der Spielstand der Eltern auch.
+- **Konto löschen:** löscht alles, was die Eulentour im Browser abgelegt hat (`eulentour-v3`, den Stand des alten Spiels und dessen Kopie `eulentour-alt`). Danach kommt der Start wie beim ersten Mal.
+
+Jede Löschung und das Laden fragen einmal in der Seitenleiste nach, mit „Abbrechen“ und einem roten Knopf.
 
 ## Der Lernbericht
 

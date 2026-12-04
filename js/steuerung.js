@@ -48,6 +48,22 @@ const zieh = (liste, zufall) => liste[Math.floor(zufall() * liste.length)];
 
 // Alle Fähigkeiten, die eine Fähigkeit als Vorstufe brauchen, auch über mehrere Stufen.
 export function alleAbhaengigen(m, id) {
+  return new Set(abhaengigeVon(m, id));
+}
+
+// Zwischenspeicher je Modell: Vorstufen und Abhängige ändern sich nicht, solange das Modell dasselbe ist. Die
+// Steuerung fragt sie bei jeder Wahl viele Male ab (die Simulation sonst minutenlang). Nur lesen, nie ändern.
+const speicher = new WeakMap();
+function gemerkt(m, art, id, rechne) {
+  if (!speicher.has(m)) speicher.set(m, { vor: new Map(), ab: new Map() });
+  const s = speicher.get(m)[art];
+  if (!s.has(id)) s.set(id, rechne());
+  return s.get(id);
+}
+const vorstufenVon = (m, id) => gemerkt(m, 'vor', id, () => alleVorstufen(m, id));
+const abhaengigeVon = (m, id) => gemerkt(m, 'ab', id, () => sucheAbhaengige(m, id));
+
+function sucheAbhaengige(m, id) {
   const raus = new Set();
   const offen = [id];
   while (offen.length) {
@@ -65,8 +81,8 @@ export function ankerStand(m, anker = {}) {
   const roh = Object.fromEntries(m.anker.map((l) => [l.id, anker[l.id] ?? neueProbe(l)]));
   const ja = new Set(), nein = new Set();
   for (const l of m.anker) {
-    for (const s of l.stufen.slice(0, roh[l.id].unten + 1)) { ja.add(s); for (const v of alleVorstufen(m, s)) ja.add(v); }
-    for (const s of l.stufen.slice(roh[l.id].oben)) { nein.add(s); for (const a of alleAbhaengigen(m, s)) nein.add(a); }
+    for (const s of l.stufen.slice(0, roh[l.id].unten + 1)) { ja.add(s); for (const v of vorstufenVon(m, s)) ja.add(v); }
+    for (const s of l.stufen.slice(roh[l.id].oben)) { nein.add(s); for (const a of abhaengigeVon(m, s)) nein.add(a); }
   }
   return Object.fromEntries(m.anker.map((l) => {
     let { unten, oben } = roh[l.id];
@@ -150,10 +166,24 @@ export function merkeImStand(m, stand, { frage = null, key, perspektive, richtig
 //   1. Alter: Kern, der mindestens ALTER_ABSTAND Jahre darunter liegt, wenn auch seine Vorstufen es tun.
 //   2. Ankerprobe: Gekonnte Stufen und ihre Vorstufen kommen dazu; nicht gekonnte und alles darauf fallen weg.
 //   3. Wissensstand: Sicheres und seine Vorstufen kommen dazu; was wackelt, und alles darauf, fällt weg.
+// Das Ergebnis wird je Modell, Ankerprobe und Wissensstand gemerkt: merkeImStand ersetzt beide Objekte bei jeder
+// Antwort, statt sie zu ändern, darum bleibt dasselbe Objekt derselbe Stand. Zurück kommt eine eigene Kopie.
+const koennenSpeicher = new WeakMap();
 export function koennen(m, { alter = null, anker = {}, wissen = {} } = {}) {
+  let je = koennenSpeicher.get(m);
+  if (!je) koennenSpeicher.set(m, (je = new WeakMap()));
+  let jeAnker = je.get(anker);
+  if (!jeAnker) je.set(anker, (jeAnker = new WeakMap()));
+  let jeWissen = jeAnker.get(wissen);
+  if (!jeWissen) jeAnker.set(wissen, (jeWissen = new Map()));
+  if (!jeWissen.has(alter)) jeWissen.set(alter, rechneKoennen(m, { alter, anker, wissen }));
+  return new Set(jeWissen.get(alter));
+}
+
+function rechneKoennen(m, { alter, anker, wissen }) {
   const ja = new Set();
-  const dazu = (id) => { ja.add(id); for (const v of alleVorstufen(m, id)) ja.add(v); };
-  const weg = (id) => { ja.delete(id); for (const a of alleAbhaengigen(m, id)) ja.delete(a); };
+  const dazu = (id) => { ja.add(id); for (const v of vorstufenVon(m, id)) ja.add(v); };
+  const weg = (id) => { ja.delete(id); for (const a of abhaengigeVon(m, id)) ja.delete(a); };
   if (typeof alter === 'number') {
     for (const f of m.faehigkeiten) {
       if (f.kern && f.alter <= alter - ALTER_ABSTAND && f.vorstufen.every((v) => ja.has(v))) ja.add(f.id);

@@ -16,7 +16,8 @@ import { leererStand } from '../lernstand.js';
 import { SPIELER, TIERE, WAHL, besetze, andere } from '../besetzung.js';
 import { FIG } from './figuren.js';
 import { gross } from '../sprache.js';
-import { ladeNeubau, speichereNeubau } from '../speicher.js';
+import { ladeNeubau, speichereNeubau, loescheAlles, leerNeubau } from '../speicher.js';
+import { datenHtml, verdrahteDaten } from './elterndaten.js';
 import { nachAlter } from '../einstufung.js';
 import { starteSchaetzung } from '../schaetzung.js';
 import { inhalt } from '../../inhalt/index.js';
@@ -478,7 +479,7 @@ export class Rahmen {
       <h3>Lernbericht</h3>${berichtKurz(inhalt, this.profil.stand)}<button class="klein" id="bericht">Bericht mit Verlauf ansehen</button>
       <h3>Was ${p.name} gerade lernt</h3>${lernstandHtml(inhalt, this.profil.stand, p.name)}
       ${this.laeuft ? '' : `<h3>Selbst spielen</h3><p class="leise">Eltern spielen ohne Zeitlimit und wählen jeden Weg selbst. Das zählt nicht für den Lernstand von ${p.name}.</p><button class="klein" id="selbst">Für Eltern: selbst spielen</button>`}
-      <h3>Neu beginnen</h3><p class="leise">Ein neues Kind beginnt mit einem leeren Lernstand. Der bisherige wird gelöscht.</p><button class="klein" id="neuesKind">Neues Kind anlegen</button>` : '<p>Noch kein Kind angelegt.</p>'}`;
+      ${datenHtml(p, this.laeuft)}` : `<p>Noch kein Kind angelegt.</p>${datenHtml(null, false)}`}`;
     e.querySelector('#elternZu').onclick = () => { e.hidden = true; };
     const selbst = e.querySelector('#selbst');
     if (selbst) selbst.onclick = () => this.zeigeElternStart();
@@ -491,6 +492,29 @@ export class Rahmen {
       e.hidden = true;
       this.zeigeStart(true);
     };
+    verdrahteDaten(this, e, kopf, p);
+  }
+
+  // Der Lernstand beginnt neu wie beim Anlegen; Name, Alter, Tier, Geschlecht und Spielzeit bleiben.
+  setzeZurueck(heute = new Date()) {
+    const p = this.profil?.stand.profil;
+    if (!p) return null;
+    return this.legeAn(p.name, p.alter, this.daten.einstellungen.minuten, p.figur, p.geschlecht, heute);
+  }
+
+  // Konto löschen: Der Speicher ist danach leer, auch der Spielstand der Eltern und die Einstellungen.
+  loescheKonto() {
+    loescheAlles(this.lager);
+    this.daten = leerNeubau();
+    this.elternSpielen = false;
+  }
+
+  // Eine geladene Sicherung ersetzt alles. Der Start zeigt danach das Kind aus der Sicherung.
+  ersetzeDaten(daten) {
+    this.daten = daten;
+    this.elternSpielen = false;
+    this.sichere();
+    if (!this.laeuft) this.zeigeStart();
   }
 
   // Der Lernbericht: Kennzahlen und Bilder zum Wissensstand und seiner Entwicklung (js/bericht.js), breiter
