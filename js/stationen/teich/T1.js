@@ -89,6 +89,8 @@ async function brot(k, lage) {
   const { b } = k, t = lage.t, n = t.enten.length;
   await b.fliegeZu('eule', 'an:brotbrett');
   t.brett = await b.hole('brotbrett', 'brotbrett');
+  // Wie beim Picknick fährt die Ansicht an Brett und Enten heran; nach dem Füttern wieder hinaus.
+  await b.ansicht('brot');
   await sagt(k, 'eule', 'brot.jede');
   // Prüfen (Z5): Die Eule sagt, wie viele sie hinlegt. Manchmal legt sie eines zu wenig oder zu viel.
   const pruefen = fragtSpieler(k, 'T1.brot') && t.kind.get('T1.brot').perspektive === 'Pr';
@@ -176,6 +178,7 @@ async function fuettern(k, lage) {
     await b.geste('eule', 'nicken');
     await sagt(k, 'eule', 'fuettern.gereicht');
   }
+  await b.ansicht('weit');
   await schautAuf(k);
 }
 

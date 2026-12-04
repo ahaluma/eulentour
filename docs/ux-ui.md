@@ -58,7 +58,11 @@ Alle Eingaben laufen über `js/quer/eingabe.js`. Vorher reagiert das Spiel nicht
 
 ## Hervorhebung
 
-Einheitlich und dezent: Dinge, die das Kind anfassen kann, pulsieren selbst leicht; Plätze, auf die etwas soll, haben einen dünnen, ruhigen Ring in Gelb `#FFD23F`. Kein Ring, keine Wirkung. Hält das Kind nach einer Handlung inne, leuchtet hinter Weiter ein gelber Kreis auf. Bei `prefers-reduced-motion` entfallen Atmen, Blinzeln, Puls und Falter.
+Einheitlich und gut sichtbar: Dinge, die das Kind anfassen kann, pulsieren selbst (bis 7 % größer, alle 2 Sekunden); Plätze, auf die etwas soll, haben einen hellen Ring, der langsam dicker und heller wird. Knöpfe und Karten pulsieren ebenso etwas kräftiger. Kein Ring, keine Wirkung. Hält das Kind nach einer Handlung inne, leuchtet hinter Weiter ein gelber Kreis auf. Bei `prefers-reduced-motion` entfallen Atmen, Blinzeln, Puls und Falter.
+
+## Tabletts und Eierkartons
+
+Jedes Feld mit Plätzen sieht aus wie das Tablett beim Picknick: hellgrün-blau mit dunklem Rand und runden Platzhaltern (`TABLETT` in `js/quer/picknickdinge.js`). Das gilt für das Brotbrett am Teich und die Eierkartons beim Backen. Wo das Kind mit einem solchen Feld arbeitet, fährt die Ansicht heran wie beim Picknick: am Teich beim Füttern (`brot`) und beim gerechten Verteilen (`buchten`), in der Küche beim Eierholen bis zum Aufschlagen und bei den Fragen zu den Kartons (`eier`).
 
 ## Rückmeldung
 

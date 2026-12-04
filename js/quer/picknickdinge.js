@@ -4,14 +4,18 @@
 const Q = 60;
 const RUCKSACK = ['#e0563f', '#3d8bd3', '#3fae4a', '#9b59d0'];
 
-// Ein Feld mit Plätzen: spalten mal reihen Quadrate, jedes mit einem hellen Platzhalter.
-function feld(spalten, reihen, rand, hell, dunkel) {
-  const b = spalten * Q, h = reihen * Q;
+// Die Farben des Tabletts beim Picknick. Jedes Tablett und jeder Eierkarton im Spiel sieht so aus (Brotbrett am
+// Teich, Eierkarton beim Backen), damit das Kind überall dasselbe Feld mit Plätzen wiedererkennt.
+export const TABLETT = { rand: '#2f7f78', hell: '#cdeee6', dunkel: '#5fb3a6' };
+
+// Ein Feld mit Plätzen: spalten mal reihen Quadrate der Seite q, jedes mit einem Platzhalter.
+export function feld(spalten, reihen, rand = TABLETT.rand, hell = TABLETT.hell, dunkel = TABLETT.dunkel, q = Q) {
+  const b = spalten * q, h = reihen * q, ecke = Math.round(q * 0.24);
   let plaetze = '';
   for (let i = 0; i < spalten * reihen; i += 1) {
-    plaetze += `<circle cx="${-b / 2 + ((i % spalten) + 0.5) * Q}" cy="${-h / 2 + (Math.floor(i / spalten) + 0.5) * Q}" r="${Q * 0.4}" fill="${dunkel}" opacity=".35"/>`;
+    plaetze += `<circle cx="${-b / 2 + ((i % spalten) + 0.5) * q}" cy="${-h / 2 + (Math.floor(i / spalten) + 0.5) * q}" r="${q * 0.4}" fill="${dunkel}" opacity=".35"/>`;
   }
-  return `<rect x="${-b / 2}" y="${-h / 2 + 5}" width="${b}" height="${h}" rx="14" fill="#0002"/><rect x="${-b / 2 + 2}" y="${-h / 2 + 2}" width="${b - 4}" height="${h - 4}" rx="14" fill="${hell}" stroke="${rand}" stroke-width="4"/>${plaetze}`;
+  return `<rect x="${-b / 2}" y="${-h / 2 + 5}" width="${b}" height="${h}" rx="${ecke}" fill="#0002"/><rect x="${-b / 2 + 2}" y="${-h / 2 + 2}" width="${b - 4}" height="${h - 4}" rx="${ecke}" fill="${hell}" stroke="${rand}" stroke-width="4"/>${plaetze}`;
 }
 
 const BECHER_SAFT = '<path d="M-12.5 -30 H12.5 L11 -1 H-11Z" fill="#f6c453" opacity=".9"/><ellipse cx="0" cy="-30" rx="12.5" ry="4" fill="#ffd97a"/>';
@@ -30,7 +34,7 @@ export const BILD = {
   // Rechteckiger Teller mit zehn Plätzen, zwei Reihen zu fünf.
   teller10: () => feld(5, 2, '#b9ab95', '#fffdf8', '#d9cfbf'),
   // Tablett mit zwanzig Plätzen, vier Reihen zu fünf.
-  tablett20: () => feld(5, 4, '#2f7f78', '#cdeee6', '#5fb3a6'),
+  tablett20: () => feld(5, 4),
   traube: () => '<path d="M0 -12 q3 -6 8 -6" fill="none" stroke="#5a7a2a" stroke-width="2.4" stroke-linecap="round"/><circle r="12.5" fill="#7b4fb5"/><circle r="12.5" fill="none" stroke="#5a3690" stroke-width="2"/><circle cx="-4" cy="-4" r="3.6" fill="#fff" opacity=".55"/>',
   rucksack: (i = 0) => {
     const f = RUCKSACK[i % RUCKSACK.length];
