@@ -7,6 +7,7 @@ import { MITSCHUELER, LEHRERIN, neuerLaerm, sagtWas, darfReden, naechsterSpreche
 import { klassenzimmer, kopf, zahlenstrahl, stellentafel, PLAETZE, MEIN_PLATZ, LEHRERIN_PULT, LEHRERIN_TAFEL, NACHBAR } from './bilder.js';
 import { memoryKarten, doppeltKarten, gemeinsam, doppeltZeit, DOPPELT } from './spiele.js';
 import { BILD } from '../quer/hausdinge.js';
+import { bildProzent } from '../quer/bildkarte.js';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const heute = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -447,11 +448,14 @@ export class Schule {
   doppelt(karte) {
     const folge = doppeltKarten(this.zufall);
     let runde = 0, fehler = 0, start = null;
-    karte.innerHTML = `<div class="spielfeld"><div class="anzeige"><span>Doppelt</span><span id="zeit">0,0 s</span><span id="runde"></span><span id="fehler">0 Fehler</span></div>
+    karte.innerHTML = `<div class="spielfeld voll"><div class="anzeige"><span>Doppelt</span><span id="zeit">0,0 s</span><span id="runde"></span><span id="fehler">0 Fehler</span></div>
       <div class="doppelt"><div class="dkarte" id="links"></div><div class="dkarte" id="rechts"></div></div></div>`;
-    const lage = [[0, -58], [55, -18], [34, 47], [-34, 47], [-55, -18], [0, 0]];
+    // Lage und Größe der Bilder wie bei „Gleiches Bild finden“ im Kinderzimmer (js/quer/bildkarte.js).
     const zeichne = (el, bilder) => {
-      el.innerHTML = bilder.map((b, j) => `<button type="button" class="dbild" data-b="${b}" style="left:${50 + lage[j][0] * 0.62}%;top:${50 + lage[j][1] * 0.62}%;transform:translate(-50%,-50%) rotate(${Math.floor(this.zufall() * 360)}deg)">${bildchen(b)}</button>`).join('');
+      el.innerHTML = bilder.map((b, j) => {
+        const { links, oben, breite } = bildProzent(bilder.length, j);
+        return `<button type="button" class="dbild" data-b="${b}" style="left:${links}%;top:${oben}%;width:${breite}%;height:${breite}%;transform:translate(-50%,-50%) rotate(${Math.floor(this.zufall() * 360)}deg)">${bildchen(b)}</button>`;
+      }).join('');
     };
     return new Promise((fertig) => {
       const anzeige = setInterval(() => { if (start) karte.querySelector('#zeit').textContent = sekunden(this.jetzt() - start); }, 100);
