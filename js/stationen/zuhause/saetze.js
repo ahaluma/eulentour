@@ -1,6 +1,6 @@
 // Alle Sätze im Zuhause, nach docs/stationen.md. Der Name des Spielers steht nur in Fragen und Bitten an
 // ihn. Platzhalter: {name} der Spieler, {Z} eine Zahl am Satzanfang, {zahl}, {habe} und {rest} mitten im Satz,
-// {Essen} das Gericht, {wo} ein Ort mit Lagewort. a.* gehört zum Aufräumen, v.* zum Verstecken, b.* zum Backen,
+// {Essen} das Gericht, {wo} ein Ort mit Lagewort, {gast} der versteckte Gast. a.* gehört zum Aufräumen, v.* zum Verstecken, b.* zum Backen,
 // t.* zum Essen am Tisch, z.* zu allen.
 import ERSTE_KLASSE from '../erstklasse-saetze.js';
 
@@ -38,8 +38,8 @@ export default gruppiere({
   'a.frei': ['Jetzt ist der Boden frei.'], 'a.spielen': ['Jetzt können wir spielen.'],
   // Teil 4: Verstecken. {wo} ist ein Ort mit Lagewort: „hinter dem Vorhang“.
   'v.spielen': ['Wir spielen Verstecken. Ich verstecke mich.'], 'v.zaehlen': ['Wir schauen weg und zählen bis drei.'],
-  'v.woIst': ['Wo ist unser Gast?'], 'v.ichDort': ['Ich schaue dort nach.'], 'v.ichHier': ['Ich verstecke mich hier.'], 'v.niemand': ['Hier ist niemand.'], 'v.wo': ['{du}Weißt du, wo unser Gast ist? Zeig es mir.'], 'v.gefunden': ['Du hast mich gefunden.'], 'v.hier': ['Hier bin ich.'], 'v.ichWar': ['Ich war {wo}.'],
-  'v.glaube': ['Ich glaube, unser Gast ist {wo}.'], 'v.sehe': ['Ich sehe etwas {wo}.'], 'v.nachsehen': ['{du}Wo schauen wir nach?'],
+  'v.woIst': ['Wo ist {gast}?'], 'v.ichDort': ['Ich schaue dort nach.'], 'v.ichHier': ['Ich verstecke mich hier.'], 'v.niemand': ['Hier ist niemand.'], 'v.wo': ['{du}Weißt du, wo {gast} ist? Zeig es mir.'], 'v.gefunden': ['Du hast mich gefunden.'], 'v.hier': ['Hier bin ich.'], 'v.ichWar': ['Ich war {wo}.'],
+  'v.glaube': ['Ich glaube, {gast} ist {wo}.'], 'v.sehe': ['Ich sehe etwas {wo}.'], 'v.nachsehen': ['{du}Wo schauen wir nach?'],
   'v.du': ['{du}Jetzt bist du dran. Versteck dich schnell!'], 'v.suche': ['Ich suche dich.'], 'v.nichtHier': ['Hier bist du nicht.'], 'v.duWarst': ['Gefunden. Du warst {wo}.'],
   // Teil 5: Gleiches Bild finden. {Was} ein Bild mit Artikel am Satzanfang („Der Ball“), {was} mitten im Satz.
   'k.dose': ['In der Dose sind unsere Bildkarten.', 'Wir spielen mit den Bildkarten.'], 'k.regel': ['Ein Bild ist auf beiden Karten.'],

@@ -556,7 +556,10 @@ test('H2: Wer richtig einräumt, braucht keine Hilfe; was falsch liegt, legt der
     return null;
   };
   let x = await besuch('H2', { saat: 2, kind: 'alle', antwort: recht, lage: { kistenWie: 'selbst', boxWie: 'einwerfen', buchWie: 'ordnen', lageWie: 'ball', suchen: 'suchen', zuerstFrage: false, folgt: true } });
-  for (const s of ['Mia, räumst du die Spielsachen ein?', 'Mia, steckst du jeden Klotz in sein Loch?', 'Mia, stellst du sie vom kleinsten zum größten?', 'Mia, legst du den Ball unter das Bett?', 'Jetzt liegt der Ball unter dem Bett.', 'Mia, weißt du, wo unser Gast ist? Zeig es mir.', 'Du hast mich gefunden.']) assert.ok(x.txt.includes(s), s);
+  for (const s of ['Mia, räumst du die Spielsachen ein?', 'Mia, steckst du jeden Klotz in sein Loch?', 'Mia, stellst du sie vom kleinsten zum größten?', 'Mia, legst du den Ball unter das Bett?', 'Jetzt liegt der Ball unter dem Bett.', 'Du hast mich gefunden.']) assert.ok(x.txt.includes(s), s);
+  // Die Eule fragt mit dem Namen des versteckten Gasts, nicht „unser Gast“.
+  assert.ok(x.txt.some((s) => /^Wo ist (der|die|das) \p{L}+\?$/u.test(s)) && x.txt.some((s) => /^Mia, weißt du, wo (der|die|das) \p{L}+ ist\? Zeig es mir\.$/u.test(s)));
+  assert.ok(!x.txt.some((s) => s.includes('unser Gast')));
   for (const s of ['Den Rest räumen wir zusammen ein.', 'Hier passt er nicht hinein.', 'Dieses ist kleiner. Es kommt weiter nach links.', 'Hier bin ich.']) assert.ok(!x.txt.includes(s), s);
   assert.ok(!x.txt.some((s) => /gehört hierhin|kommt hier (hin|r)ein/.test(s)));
   assert.equal(x.b.rufe('packe').filter((a) => a[0].art === 'spielzeug').length, 9);
@@ -573,7 +576,7 @@ test('H2: Wer richtig einräumt, braucht keine Hilfe; was falsch liegt, legt der
   assert.ok(x.txt.includes('Dieses ist kleiner. Es kommt weiter nach links.') && x.txt.includes('Jetzt sitzt der Teddy zwischen den Kissen.'));
   // Die Eule rät das Versteck: Der Spieler prüft mit dem Daumen.
   x = await besuch('H2', { saat: 4, antwort: (m) => (m === 'daumen' ? true : null), lage: { suchen: 'raet', zuerstFrage: false, folgt: true } });
-  assert.ok(x.txt.some((s) => /^Ich glaube, unser Gast ist /.test(s)) && x.txt.includes('Mia, stimmt das?'));
+  assert.ok(x.txt.some((s) => /^Ich glaube, (der|die|das) \p{L}+ ist /u.test(s)) && x.txt.includes('Mia, stimmt das?'));
   // Ist eine Lage-Frage für diesen Besuch geplant, fragt die Eule beim Verstecken genau danach.
   for (const [schritt, wie] of [['wo', 'suchen'], ['stimmt', 'raet'], ['gesehen', 'hinweis']]) {
     x = await besuch('H2', { saat: 6, kind: [schritt], antwort: (m) => (m === 'daumen' ? true : null), lage: { zuerstFrage: false, folgt: true } });
