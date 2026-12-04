@@ -79,7 +79,7 @@ export function ankerStand(m, anker = {}) {
 // Die Stufe, die als Nächstes gefragt wird: von den noch offenen Stufen die, die dem Alter am nächsten liegt.
 // Die Altersstufe ist die schwerste, die das Alter erwarten lässt (sonst die leichteste). So beginnt die Probe
 // beim Alter und geht dann eine Stufe hoch oder runter, statt einem Dreijährigen gleich Zählen bis 20 zu geben.
-// Ohne Alter fragt sie wie js/ankerprobe.js die Mitte. Bei vier Stufen sind es so oder so höchstens drei Fragen.
+// Ohne Alter fragt sie wie js/ankerprobe.js die Mitte. Bei vier Stufen sind es höchstens vier Fragen (Start unten), aus der Mitte drei.
 export function ankerStufe(m, l, probe, alter = null) {
   if (fertig(probe)) return null;
   if (typeof alter !== 'number') return naechsteStufe(l, probe);

@@ -80,7 +80,7 @@ Lernstand des Kindes ──► Tiefe des Wachstums
 
 Stand Dezember 2026. Die Liste wird kürzer, wenn der Code dem Modell näherkommt; wer eine Abweichung schließt, streicht sie hier.
 
-Das Datenmodell nach diesem Modell gibt es schon ([Datenmodell](datenmodell.md), `inhalt/modell/`): Fähigkeiten je Zahlenraum, mehr und weniger getrennt, Familien, Fragen mit Formulierungen je Altersgruppe, Stellschrauben, Gedächtnis mit Regeln zum Vergessen, Ankerleitern und Gelegenheiten am Weg. Auch die [Steuerung](steuerung.md), die daraus nach Alter, Ankerprobe und Wissensstand Station, Vorhaben, Setup, Frage und Formulierung wählt, ist gebaut. Das Spiel füllt schon ihren Wissensstand und ihre Ankerprobe, wählt aber noch nicht mit ihr. Die Tabelle beschreibt, was das laufende Spiel tut.
+Das Datenmodell nach diesem Modell gibt es schon ([Datenmodell](datenmodell.md), `inhalt/modell/`): Fähigkeiten je Zahlenraum, mehr und weniger getrennt, Familien, Fragen mit Formulierungen je Altersgruppe, Stellschrauben, Gedächtnis mit Regeln zum Vergessen, Ankerleitern und Gelegenheiten am Weg. Auch die [Steuerung](steuerung.md), die daraus nach Alter, Ankerprobe und Wissensstand Station, Vorhaben, Setup, Frage und Formulierung wählt, ist gebaut. Das Spiel wählt mit ihr, welche Schritte das Kind an allen Plätzen macht, und füllt ihren Wissensstand und ihre Ankerprobe. Stellschrauben (`waehleSetup`), Formulierung nach Alter (`formuliere`) und Fragen am Weg (`waehleGelegenheit`) sind in der Steuerung gebaut, das Spiel ruft sie aber noch nicht auf. Die Tabelle beschreibt, was das laufende Spiel tut.
 
 | Modell | Code heute | Mehr dazu |
 | --- | --- | --- |

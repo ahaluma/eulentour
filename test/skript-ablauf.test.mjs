@@ -439,3 +439,12 @@ test('Anrede: Kein Satz einer Station ruft das Kind fest beim Namen, außer zum 
   }
   assert.deepEqual(fest, []);
 });
+
+test('ein freier Schritt zählt nicht, außer er prüft Gekonntes nach (Review der Steuerung)', async () => {
+  const ohne = besuch({ antworten: [3], rolle: kind('P1.holen', 'Z5·An', { art: 'frei' }) });
+  assert.deepEqual((await ohne.spiele()).ergebnisse, []);
+  const mit = besuch({ antworten: [3], rolle: kind('P1.holen', 'Z5·An', { art: 'frei', nachpruefen: true }) });
+  const r = await mit.spiele();
+  assert.deepEqual(r.ergebnisse.map((e) => [e.key, e.r]), [['Z5@5', 1]]);
+  assert.ok(Object.keys(mit.stand.wissen ?? {}).length, 'die Antwort steht im Wissensstand');
+});

@@ -6,7 +6,7 @@ import { kandidaten, proben, erfolgsquote, QUOTE_HOCH, QUOTE_NIEDRIG } from './a
 import { RANG, schluessel, teile, istGemeistert, istOffen, istSicher, brauchtVormachen, gelungenIn, gewaenderNoetig } from './lernstand.js';
 import { ausgeschlossen, hoechstensGaeste } from './tageszustand.js';
 import { abstandZumZiel } from './schaetzung.js';
-import { ziele, fragenZu, wieSteht } from './steuerung.js';
+import { ziele, fragenZu, wieSteht, lernschritt } from './steuerung.js';
 import { modell } from '../inhalt/modell/index.js';
 
 export const MAX_SCHRITTE = 5;
@@ -64,7 +64,8 @@ function sortiere(liste, schluesselVon) {
 // ---------- Rollen
 
 // Der Zahlenraum eines Laufs, wenn der wichtigste Kind-Schritt keinen hat (D7): der größte Raum des
-// Vorhabens, in dem das Kind eine Fähigkeit des Vorhabens erreicht; sonst der kleinste.
+// Vorhabens, in dem das Kind eine Fähigkeit des Vorhabens erreicht (offen oder gekonnt nach der Steuerung);
+// sonst der kleinste.
 function raumOhneKind(inhalt, stand, vorhaben) {
   const raeume = [...(vorhaben.raeume ?? [])].sort((a, b) => b - a);
   if (!raeume.length) return null;
@@ -75,7 +76,7 @@ function raumOhneKind(inhalt, stand, vorhaben) {
         const f = inhalt.faehigkeit[n.split('·')[0]];
         if (!f.zahlenraeume.includes(r)) continue;
         const key = schluessel(f.id, r);
-        if (istGemeistert(stand, key) || istOffen(inhalt, stand, key)) return r;
+        if (lernschritt(stand, key)) return r; // offen oder gekonnt nach der Steuerung
       }
     }
   }
@@ -126,7 +127,8 @@ export function rollen(inhalt, stand, tag, vorhaben, ctx = {}) {
   const kind = [];
   let raum;
   let kindSchritte;
-  if (STEUERUNG.has(vorhaben.platz) || vorhaben.ueberall) {
+  const nachSteuerung = STEUERUNG.has(vorhaben.platz) || Boolean(vorhaben.ueberall);
+  if (nachSteuerung) {
     ({ raum, schritte: kindSchritte } = kindNachSteuerung(inhalt, stand, vorhaben, zufall, anderesGewand));
     raum ??= raumOhneKind(inhalt, stand, vorhaben);
   } else if (geordnet.length) {
@@ -168,7 +170,9 @@ export function rollen(inhalt, stand, tag, vorhaben, ctx = {}) {
   // Kind ohne Wertung einen Schritt machen, dessen Fähigkeit heute schon in einem anderen Gewand gewertet
   // wurde (nachgetragen in Paket 0d: Sonst stand ein Kind nach einem vollen Tag in einem Vorhaben ohne
   // offenen Teil nur daneben). Sonst bleibt nur der offene Teil.
-  if (!kindSchritte.length) {
+  // Nur für Vorhaben außerhalb der Steuerung: Dort sucht kindNachSteuerung den freien Schritt selbst, und der
+  // alte Lernstand entscheidet nichts mehr.
+  if (!kindSchritte.length && !nachSteuerung) {
     const frei = freierSchritt(inhalt, stand, vorhaben, raum, vermeide, (key) => istGemeistert(stand, key))
       ?? freierSchritt(inhalt, stand, vorhaben, raum, vermeide, (key) => anderesGewand(teile(key).id) && istOffen(inhalt, stand, key));
     if (frei) kindSchritte.push(frei);
@@ -241,13 +245,16 @@ function kindNachSteuerung(inhalt, stand, vorhaben, zufall, anderesGewand) {
     return nur(f) && s.fragen.includes(modell.frage[x].frueher) && raumPasst(vorhaben, s, f.zahlenraum);
   };
   const offen = (f) => f.vorstufen.every((v) => z.kann.has(v));
+  // Ein freier Schritt mit Gekonntem prüft nach: Die Antwort kommt in den Wissensstand (nachpruefen), zählt aber
+  // nicht für die Wahl. So bestätigt oder korrigiert das Spielen, was Alter oder Ankerprobe annehmen (Modell, Punkt 11).
   for (const nur of kind.length ? [] : [(f) => z.kann.has(f.id), offen]) {
     for (const s of vorhaben.schritte) {
       if (s.nurFolge) continue;
       const q = [...(ereignis[s.id] ?? [])].find((x) => passt(s, x, nur));
       if (!q) continue;
       const f = modell.faehigkeit[modell.frage[q].faehigkeit];
-      return { raum: f.zahlenraum, schritte: [{ id: s.id, wer: 'kind', frage: modell.frage[q].frueher, key: f.frueher, art: 'frei', modellFrage: q, vormachen: false, grund: 'frei', wert: WERT.frei, fehlerDerEule: false }] };
+      const nachpruefen = z.kann.has(f.id) && !anderesGewand(teile(f.frueher).id);
+      return { raum: f.zahlenraum, schritte: [{ id: s.id, wer: 'kind', frage: modell.frage[q].frueher, key: f.frueher, art: 'frei', modellFrage: q, nachpruefen, vormachen: false, grund: 'frei', wert: WERT.frei, fehlerDerEule: false }] };
     }
   }
   const raum = kind.find((k) => k.raum != null)?.raum ?? null;
@@ -255,7 +262,8 @@ function kindNachSteuerung(inhalt, stand, vorhaben, zufall, anderesGewand) {
     const perspektive = modell.frage[k.q].perspektive;
     return {
       id: k.schritt.id, wer: 'kind', frage: modell.frage[k.q].frueher, key: k.key, art: 'neu', modellFrage: k.q,
-      vormachen: !k.anker && wieSteht(stand.wissen, k.faehigkeit) === 'neu' && brauchtVormachen(stand, k.key),
+      // Vormachen nach dem Wissensstand: Die Eule macht vor, solange das Kind zu dieser Fähigkeit noch keine Antwort hat.
+      vormachen: !k.anker && wieSteht(stand.wissen, k.faehigkeit) === 'neu',
       grund: k.anker ? 'anker' : 'ziel', wert: (k.anker ? WERT.anker : WERT.ziel) + (wartet(k.faehigkeit) ? WERT.wartet : 0),
       fehlerDerEule: perspektive === 'Pr' ? zufall() < 0.5 : false,
     };

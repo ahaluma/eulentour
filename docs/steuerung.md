@@ -6,10 +6,10 @@ Wie das Spiel nach dem [Modell](modell.md) entscheidet, wohin die Eule geht, was
 
 ### Wie ein Vorhaben seine Schritte bekommt
 
-1. Zuerst die Ankerfragen, dann die Ziele; was schon `WARTEN` Spieltage wartet (`stand.welt.wartet`, je Fähigkeit, gezählt in `merkeWarten`), kommt vor allen anderen Zielen.
+1. Zuerst die Ankerfragen, dann die Ziele; was schon `WARTEN` Spieltage wartet (`stand.welt.wartet`, je Fähigkeit, gezählt in `merkeWarten`), kommt vor allen anderen Zielen. Warten kann nur, was unter den Zielen steht (also nah am Alter) und nicht wackelt; Wackelndes ruht.
 2. Ein Schritt passt, wenn sein Ereignis im Modell die Frage stellen kann, der Zahlenraum zum Vorhaben passt und die Fähigkeit heute nicht schon in einem anderen Gewand gewertet wurde.
 3. Bis zu drei Schritte, alle im selben Zahlenraum und Teil, jeder mit einer anderen Fähigkeit.
-4. Passt kein Ziel, gibt es einen freien Schritt ohne Wertung, am liebsten mit etwas, das das Kind schon kann. Kein Vorhaben läuft ohne Schritt des Kindes.
+4. Passt kein Ziel, gibt es einen freien Schritt, am liebsten mit etwas, das das Kind schon kann. Ein solcher Schritt **prüft nach** (`nachpruefen`): Die Antwort kommt in den Wissensstand, zählt aber nicht für die Wahl. So bestätigt oder korrigiert das Spielen, was Alter oder Ankerprobe annehmen; zwei Fehler machen eine Fähigkeit wieder wackelig und damit wieder zum Ziel. Findet sich auch dafür nichts, hat das Kind in diesem Vorhaben keinen Schritt; die Wahl des Vorhabens zieht dann eines mit Schritt vor.
 5. Der Wert eines Schrittes (Anker 4, Ziel 2, wartet +5) entscheidet, welches Vorhaben und welcher Weg gewinnt. `node werkzeuge/zeige-steuerung.mjs` zeigt, was sie für ausgedachte Kinder über mehrere Besuche wählt und wie sich Ankerprobe und Wissensstand dabei füllen.
 
 ## Grundlage
@@ -55,7 +55,7 @@ Alter + Ankerprobe + Wissensstand ──► 1 koennen ──► 2 ziele ──�
 
 - **Ziele** sind offene Fähigkeiten (nicht gekonnt, alle Vorstufen gekonnt). Zuerst kommt, was das Kind schon übt, damit es dranbleibt. Danach Neues nach Alter, das jüngste zuerst, und nur bis ein Jahr über dem Alter (`ZIEL_VORAUS`); gibt es keine, alle offenen. Was gerade wackelt, kommt zuletzt und ruht so, bis Neues dran war.
 - Innerhalb einer Fähigkeit kommen zuerst die Perspektiven, in denen das Kind noch keine richtige Antwort hat, dann die leichteren (Machen und Erkennen vor Vorhersagen und Prüfen, Anwenden zuletzt).
-- **Ankerfragen:** Für jede Leiter, deren Grenze noch nicht feststeht, die Frage zur nächsten Stufe. Die erste Stufe passt zum Alter (die schwerste, die das Alter erwarten lässt). Danach geht es eine Stufe hoch oder runter, nicht in die Mitte ([A49](entscheidungen.md#lernmodell)): Eine Dreijährige, die bis 3 zählt, bekommt als Nächstes „bis 5“, nicht „bis 10“. Ohne Alter fragt sie die Mitte wie `js/ankerprobe.js`. Bei vier Stufen sind es so oder so höchstens drei Fragen.
+- **Ankerfragen:** Für jede Leiter, deren Grenze noch nicht feststeht, die Frage zur nächsten Stufe. Die erste Stufe passt zum Alter (die schwerste, die das Alter erwarten lässt). Danach geht es eine Stufe hoch oder runter, nicht in die Mitte ([A49](entscheidungen.md#lernmodell)): Eine Dreijährige, die bis 3 zählt, bekommt als Nächstes „bis 5“, nicht „bis 10“. Ohne Alter fragt sie die Mitte wie `js/ankerprobe.js`. Bei vier Stufen sind es höchstens vier Fragen (wer bei der untersten beginnt und alles kann), mit der Mitte als Start höchstens drei.
 
 ### 3. Welches Vorhaben, welche Station (`waehleVorhaben`)
 
@@ -91,7 +91,7 @@ Alter + Ankerprobe + Wissensstand ──► 1 koennen ──► 2 ziele ──�
 
 ## Was noch fehlt
 
-- Der alte Lernstand (`js/lernstand.js` mit `auswahl.js`, `schaetzung.js`, `einstufung.js`) wird noch mitgeschrieben, entscheidet aber nichts mehr. Er kommt in einem eigenen Schritt weg.
-- Stellschrauben und Formulierung wählen die Stationen noch selbst; `waehleSetup` und `formuliere` ruft das Spiel noch nicht auf.
+- Der alte Lernstand (`js/lernstand.js` mit `auswahl.js`, `schaetzung.js`, `einstufung.js`) wird noch mitgeschrieben, entscheidet aber an keinem Platz der Steuerung mehr mit: Vormachen gilt, solange das Kind zur Fähigkeit keine Antwort im Wissensstand hat, und den Zahlenraum eines Laufs ohne Raum bestimmt `lernschritt`. Er kommt in einem eigenen Schritt weg.
+- Stellschrauben und Formulierung wählen die Stationen noch selbst; `plane`, `waehleVorhaben`, `waehleSetup`, `waehleFrage`, `formuliere`, `waehleGelegenheit` und `merkePlan` ruft das Spiel noch nicht auf. Das Spiel wählt über `js/weltwahl.js`. `werkzeuge/zeige-steuerung.mjs` zeigt diese noch nicht verbundenen Teile mit und sagt das am Anfang.
 - Bei einer Prüfen-Frage zu mehr oder weniger steht die Behauptung im Satz davor, nicht im „Stimmt das?“. Solche Antworten zählen darum für „mehr“, bis die Stationen die Frage des Modells selbst melden.
 - Für die Gelegenheiten am Weg gibt es noch keine Bilder.

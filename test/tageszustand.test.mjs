@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import * as L from '../js/lernstand.js';
 import * as T from '../js/tageszustand.js';
 import { kleineWelt } from './hilfen.mjs';
-import { koennen, offene, kindVon, merkeWissen } from '../js/steuerung.js';
+import { koennen, offene, kindVon, merkeWissen, ziele, wieSteht } from '../js/steuerung.js';
 import { modell } from '../inhalt/modell/index.js';
 
 const inhalt = kleineWelt();
@@ -108,4 +108,24 @@ test('Wartende Fähigkeiten: zählen je Spieltag hoch, eine gewertete Antwort se
   // Ohne gebautes Gewand wartet nichts.
   T.merkeWarten(inhalt, s, tag, new Set());
   assert.deepEqual(s.welt.wartet, {});
+});
+
+test('Wartende Fähigkeiten: nur Ziele nah am Alter, nichts, was wackelt (Review der Steuerung)', () => {
+  const s = neu();
+  s.profil.alter = 3;
+  // Zählt schon bis 10: Offen wären auch Fähigkeiten weit über dem Alter (etwa Z20, ab 5½).
+  s.anker = { zaehlen: { unten: 2, oben: 3 }, zahlwortreihe: { unten: 2, oben: 3 } };
+  const gebaut = new Set(modell.vorhaben.map((v) => v.gewand));
+  const ziel = ziele(modell, kindVon(s)).faehigkeiten;
+  const tag = T.neuerTag(s, MORGEN, zufallAus(1));
+  const q = modell.fragen.find((x) => x.faehigkeit === ziel[0]).id;
+  s.wissen = merkeWissen(modell, merkeWissen(modell, {}, q, false, '2026-11-01'), q, false, '2026-11-01');
+  assert.equal(wieSteht(s.wissen, ziel[0]), 'wackelt');
+  T.merkeWarten(inhalt, s, tag, gebaut);
+  for (const f of Object.keys(s.welt.wartet)) {
+    assert.ok(ziel.includes(f), `${f} ist kein Ziel`);
+    assert.ok(modell.faehigkeit[f].alter <= 3 + 1, `${f} liegt zu weit über dem Alter`);
+  }
+  assert.equal(s.welt.wartet[ziel[0]], undefined, 'was wackelt, ruht');
+  assert.equal(s.welt.wartet.Z20, undefined);
 });
