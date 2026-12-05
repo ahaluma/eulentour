@@ -1,12 +1,12 @@
 /* Die Schule (docs/schule.md): Klassenzimmer, Heft mit Ziffernblock, Pause. Der Raum ist immer 16 zu 9 und
    so groß wie möglich; Größen rechnen in cqh, damit alles mit dem Raum wächst. */
 #schule{position:absolute;inset:0;z-index:2;background:linear-gradient(#f1e6cf 50%,#c99a6b 50%);display:grid;place-items:center;container-type:size;font-family:Nunito,ui-rounded,system-ui,sans-serif;color:#2b1a10}
-#quer.schulmodus #ton{display:none}
-/* In der Schule liegt unten rechts der Ziffernblock: Die Knöpfe Vollbild und Eltern-Blick rücken nach oben rechts. */
+/* In der Schule liegt unten rechts der Ziffernblock: Die Knöpfe Ton, Vollbild und Eltern-Blick rücken nach oben rechts. */
 #quer.schulmodus .papier{top:8px;bottom:auto;width:44px;height:44px;border-radius:12px}
 #quer.schulmodus .papier svg{width:26px;height:26px}
 #quer.schulmodus #vollbild{right:calc(var(--rand-r) + 52px)}
 #quer.schulmodus #heim{left:auto;right:calc(var(--rand-r) + 104px)}
+#quer.schulmodus #ton{left:auto;right:calc(var(--rand-r) + 156px)}
 #schule .raum{position:relative;width:min(100cqw,177.78cqh);aspect-ratio:16/9;overflow:hidden;container-type:size;--u:1cqh}
 /* Heft, Flüstern und Ziffernblock rechnen in --u: quer ein Hundertstel der Raumhöhe, im Hochformat fest (unten). */
 #schule .klassenzimmer text{font-family:Fredoka,ui-rounded,system-ui,sans-serif}

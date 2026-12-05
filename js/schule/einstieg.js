@@ -91,7 +91,14 @@ export function zeigeMeineSeiten(r, zurueck) {
   start.querySelector('#zurueck').onclick = zurueck;
 }
 
-const neueSchuleImBild = (r) => new Schule(r.wurzel, schulkind(r), { sichere: () => r.sichere(), zufall: r.zufall, tempo: r.s.tempo });
+// Die Mitschüler und Frau Eule sprechen mit der Sprachausgabe des Rahmens, im Tempo der Sprachgruppe „schule“.
+const neueSchuleImBild = (r) => {
+  if (r.sprecher) {
+    r.sprecher.gruppe = 'schule';
+    r.sprecher.wecke();
+  }
+  return new Schule(r.wurzel, schulkind(r), { sichere: () => r.sichere(), zufall: r.zufall, tempo: r.s.tempo, sprecher: r.sprecher });
+};
 
 // Eine Stunde nach der anderen, bis das Kind aufhört. Gespeichert wird nach jeder Seite und jedem Spiel.
 export async function spieleSchule(r) {

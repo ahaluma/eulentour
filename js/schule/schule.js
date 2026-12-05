@@ -21,8 +21,12 @@ const bildchen = (i) => `<svg viewBox="-28 -28 56 56" aria-hidden="true">${BILD.
 
 export class Schule {
   // wurzel: das Element, in das die Schule zeichnet. schule: der Stand (daten.schule). tempo: 1 oder 0,03.
-  constructor(wurzel, schule, { sichere = () => {}, zufall = Math.random, tempo = 1, jetzt = () => Date.now() } = {}) {
+  // sprecher: die Sprachausgabe des Rahmens (js/quer/sprechen.js); ohne sie bleiben die Sprechblasen stumm.
+  constructor(wurzel, schule, { sichere = () => {}, zufall = Math.random, tempo = 1, jetzt = () => Date.now(), sprecher = null } = {}) {
     this.schule = schule;
+    this.sprecher = sprecher;
+    this.sprechKette = Promise.resolve();
+    this.sprechRunde = 0;
     this.sichere = sichere;
     this.zufall = zufall;
     this.tempo = tempo;
@@ -41,6 +45,7 @@ export class Schule {
   }
 
   weg() {
+    this.schweige();
     this.stoppeGemurmel();
     clearTimeout(this.bitteUhr);
     this.el.remove();
@@ -60,6 +65,26 @@ export class Schule {
     return { left: `${(x / 1600) * 100}%`, top: `${(y / 900) * 100}%` };
   }
 
+  // Wer in der Klasse etwas sagt, spricht es auch, mit der Stimme seines Smileys (js/stimmen.js), die Lehrerin mit
+  // der Stimme der Eule. Die Sätze kommen nacheinander, keiner schneidet den anderen ab. Endet, wenn der Satz
+  // gesprochen ist (ohne Ton nach der Lesezeit).
+  sprich(name, text) {
+    if (!this.sprecher) return Promise.resolve();
+    const figur = name === LEHRERIN.name ? LEHRERIN.figur : MITSCHUELER.find((m) => m.name === name)?.figur;
+    if (!figur) return Promise.resolve();
+    const runde = this.sprechRunde;
+    const satz = this.sprechKette.then(() => (runde === this.sprechRunde ? this.sprecher.sprich(figur, text) : undefined));
+    this.sprechKette = satz.catch(() => {});
+    return this.sprechKette;
+  }
+
+  // Beim Lösen ist Ruhe: Was noch gesprochen wird oder wartet, hört auf.
+  schweige() {
+    this.sprechRunde += 1;
+    this.sprechKette = Promise.resolve();
+    this.sprecher?.schweige();
+  }
+
   // Eine Sprechblase über einem Smiley in der Klasse. Beim Lösen ist Ruhe: Ist das Heft offen, bleibt die Blase
   // stumm; nur eine Frage mit Knöpfen erscheint dann in der Seitenleiste.
   blase(name, text, { ms = 4200, knoepfe = null } = {}) {
@@ -67,7 +92,8 @@ export class Schule {
     const heftOffen = !this.$('#heft').hidden;
     if (heftOffen && !knoepfe) return document.createElement('div');
     this.zeigeMund(name);
-    if (heftOffen) return this.fluester(name, text, { ms, knoepfe });
+    const gesprochen = this.sprich(name, text);
+    if (heftOffen) return this.fluester(name, text, { ms, knoepfe, gesprochen });
     const i = MITSCHUELER.findIndex((m) => m.name === name);
     const [x, y, s] = lehrerin ? (this.lehrerinAnTafel ? LEHRERIN_TAFEL : LEHRERIN_PULT) : PLAETZE[i];
     const b = document.createElement('div');
@@ -76,11 +102,12 @@ export class Schule {
     b.innerHTML = `<b>${esc(name)}</b> ${esc(text)}`;
     if (knoepfe) b.append(this.knopfReihe(knoepfe));
     this.$('#blasen').append(b);
-    if (!knoepfe) setTimeout(() => b.remove(), ms * Math.max(this.tempo, 0.2));
+    // Die Blase bleibt, bis der Satz zu Ende gesprochen ist.
+    if (!knoepfe) Promise.all([gesprochen, new Promise((r) => setTimeout(r, ms * Math.max(this.tempo, 0.2)))]).then(() => b.remove());
     return b;
   }
 
-  fluester(name, text, { ms, knoepfe }) {
+  fluester(name, text, { ms, knoepfe, gesprochen = Promise.resolve() }) {
     const f = document.createElement('div');
     f.className = `fluester${name === LEHRERIN.name ? ' lehrerin' : ''}`;
     f.innerHTML = `<span class="kopf">${kopf(name)}</span><span><b>${esc(name)}</b> ${esc(text)}</span>`;
@@ -88,7 +115,7 @@ export class Schule {
     const liste = this.$('#fluester');
     liste.prepend(f);
     while (liste.children.length > 3) liste.lastChild.remove();
-    if (!knoepfe) setTimeout(() => f.remove(), ms * 1.6 * Math.max(this.tempo, 0.2));
+    if (!knoepfe) Promise.all([gesprochen, new Promise((r) => setTimeout(r, ms * 1.6 * Math.max(this.tempo, 0.2)))]).then(() => f.remove());
     return f;
   }
 
@@ -255,6 +282,7 @@ export class Schule {
     leiste.hidden = false;
     this.$('#blasen').innerHTML = '';
     this.$('#fluester').innerHTML = ''; // beim Lösen ist Ruhe
+    this.schweige();
     // eingaben[a][t]: Text bei 'zahl', Liste bei 'alle'. stand[a][t]: Fehlversuche, richtig, erledigt.
     const eingaben = seite.aufgaben.map((a) => a.teile.map((t) => (t.art === 'alle' ? [] : '')));
     const stand = seite.aufgaben.map((a) => a.teile.map(() => ({ fehlversuche: 0, richtig: false, erledigt: false })));
