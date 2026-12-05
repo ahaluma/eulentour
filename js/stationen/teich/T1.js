@@ -13,7 +13,7 @@ import saetze from './saetze.js';
 import { zweiSeiten } from '../erstklasse.js';
 import { falter } from '../erstklasse-raum.js';
 import { striche } from '../erstklasse-alltag.js';
-import { S, Z, aus, neueLage, sagt, nickt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, gleichzeitig, alleGehen, teil } from './szene.js';
+import { S, Z, aus, neueLage, sagt, nickt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, prueft, gleichzeitig, alleGehen, teil } from './szene.js';
 import { reihe, brote, legeBrot, fuettere, hungrig } from './enten.js';
 import { zuschauen, waehleEreignisse } from './ereignisse.js';
 
@@ -97,13 +97,15 @@ async function brot(k, lage) {
   if (pruefen) await sagt(k, 'eule', 'brot.lege', { Z: Z(n) });
   for (let i = 0; i < n + t.mehr; i += 1) await legeBrot(b, t);
   if (pruefen) {
+    // Stimmt etwas nicht, prüft jemand nach: die Eule oder der Gast. Ihren Fehler nennt die Eule selbst.
     const zaehleBrot = async () => {
-      const da = brote(t);
-      await zaehle(k, 'eule', da);
-      await sagt(k, 'eule', da.length === 1 ? 'brot.sind1' : 'brot.sind', { Z: Z(da.length) });
-      if (t.mehr) await sagt(k, 'eule', t.mehr < 0 ? 'brot.wenig' : 'brot.viel');
+      const da = brote(t), wer = prueft(k);
+      await sagt(k, wer, 'pruef.an');
+      await zaehle(k, wer, da);
+      await sagt(k, wer, da.length === 1 ? 'brot.sind1' : 'brot.sind', { Z: Z(da.length) });
+      await sagt(k, 'eule', t.mehr ? (t.mehr < 0 ? 'brot.wenig' : 'brot.viel') : 'pruef.stimmt');
     };
-    await frage(k, { fragt: 'eule', satz: 'brot.genau', mit: { n }, antwort: { art: 'daumen', richtig: t.mehr === 0 }, zaehlt: zaehltFuer(k, 'T1.brot', n, ([, q]) => q === 'Pr'), passt: zaehleBrot, zeige: zaehleBrot });
+    await frage(k, { fragt: 'eule', satz: 'brot.genau', mit: { n }, antwort: { art: 'daumen', richtig: t.mehr === 0 }, zaehlt: zaehltFuer(k, 'T1.brot', n, ([, q]) => q === 'Pr'), passt: () => (t.mehr ? zaehleBrot() : nickt(k)), zeige: zaehleBrot });
   } else if (fragtSpieler(k, 'T1.brot')) {
     // Niemand sagt, ob die Antwort passt: Das Füttern zeigt es.
     await frage(k, { fragt: k.zufall() < 0.5 ? 'G' : 'eule', satz: 'brot.frage', antwort: { art: 'daumen', richtig: t.mehr >= 0 }, zaehlt: zaehltFuer(k, 'T1.brot', n, ([, q]) => q !== 'Pr'), passt: () => sagt(k, 'eule', 'brot.sehen') });

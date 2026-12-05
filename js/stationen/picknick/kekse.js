@@ -200,10 +200,14 @@ export function keksStelle(def) {
       lage.gezaehlt.push(wahl);
       return b.gastSagt(SPIELER, 'kekse.zahl', '', { n: f.ab + lage.gezaehlt.length });
     },
-    // Passend: Die Eule tut, was die Sache zeigt. Hat sie sich geirrt, zählt sie nach.
+    // Passend: Die Eule tut, was die Sache zeigt. Hat sie sich geirrt, wird geprüft: „Das prüfen wir.“ sagt die
+    // Eule oder ein Gast (js/skript/redeanteil.js), dann zählt sie nach.
     a: async (b, lage, f, wahl) => {
       const irrtum = f.art === 'daumen' && !f.richtig;
-      if (irrtum) await b.sag('kekse.ichZaehleNach');
+      if (irrtum) {
+        await b.sag('pruef.an');
+        await b.sag('kekse.ichZaehleNach');
+      }
       await f.zeig(b, lage, f, { laut: irrtum, wahl });
     },
     // Unpassend: Man sieht, was die Antwort bedeutet, oder die Eule lenkt den Blick noch einmal hin.
@@ -214,7 +218,11 @@ export function keksStelle(def) {
         Object.assign(lage, { gezaehlt: [], doppelt: 0 });
       } else if (f.tat) await f.tat(b, lage, f, wahl);
     },
-    c: (b, lage, f) => f.zeig(b, lage, f, { laut: true }),
+    // Nach einer unpassenden Antwort auf eine Behauptung wird geprüft, wie oben.
+    c: async (b, lage, f) => {
+      if (f.art === 'daumen') await b.sag('pruef.an');
+      await f.zeig(b, lage, f, { laut: true });
+    },
     d: async (b, lage, f) => {
       await b.sag('wiese.ichZaehle');
       await f.zeig(b, lage, f, { laut: true });

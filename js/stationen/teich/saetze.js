@@ -44,10 +44,14 @@ export default gruppiere({
   'landen.frage': ['{du}Wie viele Enten sind es jetzt?'], 'landen.jetzt': ['Jetzt sind es {n}.'],
   'landen.gleich1': ['Gleich landet eine.'], 'landen.gleich2': ['Gleich landen zwei.'], 'landen.dann': ['{du}Wie viele sind es dann?'],
   'landen.ichDann': ['Dann sind es {n}.'],
-  'landen.stimmt': ['{du}Stimmt das?'], 'landen.ja': ['Ja, {n} Enten.'],
+  'landen.stimmt': ['{du}Stimmt das?'], 'landen.nicht': ['Es sind {n}, nicht {m}.'],
+  // Die Regel, mit der die Eule ab fünf eine Behauptung prüft, bevor sie nachzählt. {A} so viele waren da.
+  'landen.regel1': ['{A} waren da. Eine ist dazugekommen, das ist eins mehr.'], 'landen.regel2': ['{A} waren da. Zwei sind dazugekommen.'],
+  'landen.regelWeg1': ['{A} waren da. Eine ist weggeflogen, das ist eins weniger.'], 'landen.regelWeg2': ['{A} waren da. Zwei sind weggeflogen.'],
   // 5b Schilf
   'schilf.wohin': ['Wo schwimmen die denn hin?'], 'schilf.waren': ['{Z} Enten waren da. {B} sehe ich noch.'],
   'schilf.frage': ['{du}Wie viele sind im Schilf?'], 'schilf.glaube': ['Ich glaube, {n} sind im Schilf.'], 'schilf.glaube1': ['Ich glaube, eine ist im Schilf.'], 'schilf.stimmt': ['{du}Stimmt das?'],
+  'schilf.regel': ['{A} waren da, {B} sehe ich. Also fehlen {c}.'], 'schilf.regel1': ['{A} waren da, {B} sehe ich. Also fehlt eine.'],
   'schilf.kommen': ['{Schau|Schaut}, sie kommen wieder heraus.'], 'schilf.war1': ['Eine war im Schilf.'], 'schilf.warN': ['{Z} waren im Schilf.'],
   // 5c Tauchen
   'tauchen.kruemel': ['Sie tauchen nach den Krümeln.'], 'tauchen.frage': ['{du}Wie viele sind getaucht?'],
@@ -65,6 +69,7 @@ export default gruppiere({
   'kueken.schaut': ['{Schau|Schaut}, da sind Küken.'], 'kueken.hinter': ['Sie schwimmen alle hintereinander.'],
   'kueken.welches': ['{du}Welches Küken ist das {te}?'], 'kueken.das': ['Das ist das {te}.'], 'kueken.zeige': ['Das {te}.'],
   'kueken.sind': ['Es sind {n} Küken.'], 'kueken.mehr': ['Jetzt sind es mehr.'], 'kueken.stimmt': ['{du}Stimmt das?'],
+  'kueken.regel': ['Keins ist dazugekommen, keins ist weggeschwommen.'],
   'kueken.gleichAuseinander': ['Gleich schwimmen sie auseinander.'], 'kueken.dann': ['{du}Wie viele Küken sind es dann?'],
   'kueken.gleich': ['{Z} Küken. Es sind gleich viele geblieben.'], 'kueken.weg': ['Sie schwimmen zurück ins Schilf.'],
   // 5f Schar
@@ -86,7 +91,7 @@ export default gruppiere({
   'ordnen.sehen': ['Durcheinander sieht man nicht, welches das längste ist.'], 'ordnen.frage': ['{du}Legst du sie der Länge nach hin?'],
   'ordnen.gut': ['Jetzt sieht man es gut.'], 'ordnen.kurz': ['Das kurze zuerst.'], 'ordnen.dann': ['Dann das hier.'], 'ordnen.lang': ['Das längste zuletzt.'],
   'brett.welches': ['{du}Welches Brett reicht hinüber?'], 'brett.nehme': ['Ich nehme das hier.'], 'brett.reicht': ['{du}Reicht das?'],
-  'brett.kurze': ['Das kurze reicht bestimmt.'], 'brett.stimmt': ['{du}Stimmt das?'], 'brett.laengste': ['Wir nehmen das längste.'],
+  'brett.kurze': ['Das kurze reicht bestimmt.'], 'brett.stimmt': ['{du}Stimmt das?'], 'brett.probieren': ['Das probieren wir aus.'], 'brett.laengste': ['Wir nehmen das längste.'],
   'brett.liegt': ['Es liegt auf beiden Seiten.'], 'brett.zuKurz': ['Es ist zu kurz.'], 'brett.laenger': ['Wir nehmen ein längeres.'],
   'hinueber.vor': ['Ich gehe vor.'], 'hinueber.schritte': ['{du}Wie viele Schritte waren das?'], 'hinueber.waren': ['{Z} Schritte waren es.'],
   'hinueber.zaehle': ['Ich zähle die Spuren.'], 'hinueber.komme': ['Jetzt komme ich.'],

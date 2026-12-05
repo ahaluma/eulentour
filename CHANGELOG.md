@@ -4,6 +4,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ## Unveröffentlicht
 
+### Sprache
+
+- Die Eule glaubt nicht einfach: Stimmt eine Behauptung oder die Antwort darauf nicht, sagt die Eule oder der Gast „Das prüfen wir.“ und zählt nach. Wer prüft, wechselt sich ab wie beim Redeanteil. Kinder ab fünf hören vorher die Regel („Fünf waren da. Eine ist dazugekommen, das ist eins mehr.“). Stimmt alles, wird nicht geprüft. Gebaut am Teich, beim Picknick und an der Kreuzung.
+
 ### Figuren
 
 - Neun neue Smileys zur Wahl, jedes mit eigener Stimme, eigenem Gruß und Abschied: Königin (Krone), Koch (Kochmütze und Schnurrbart), Zauberer (Spitzhut und Zauberstab), Clown (rote Nase), Schlafmütze (Zipfelmütze, gähnt), Sportlerin (Stirnband und Pfeife), Pirat (Kopftuch und Augenklappe), Taucherin (Taucherbrille und Schnorchel) und Astronautin (Helm aus Glas). Zusammen mit den neun Tieren und dem ersten Smiley stehen jetzt neunzehn Figuren zur Wahl, mit der Eule sind es zwanzig. Sie kommen wie die Tiere als Gast und Nebenfigur vor. Die Wahl zeigt sie in zwei Reihen, die Frage heißt jetzt „Welche Figur ist das Kind?“.

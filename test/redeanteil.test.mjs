@@ -1,7 +1,7 @@
 // Redeanteil (N165): Ist ein Gast da, redet die Eule nicht mehr als er. Der Anteil des Spielers bleibt.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GAST_KANN, gastKann, neueRede, merkeRede, redner } from '../js/skript/redeanteil.js';
+import { GAST_KANN, gastKann, neueRede, merkeRede, redner, pruefer } from '../js/skript/redeanteil.js';
 import { istBitte } from '../js/skript/saetze.js';
 import { sammle, zaehle } from '../werkzeuge/redeanteile.mjs';
 
@@ -27,6 +27,16 @@ test('Jeder Satz in GAST_KANN gibt es an seiner Station, und ein Gast kann ihn s
     }
   }
   assert.deepEqual(fehler, []);
+});
+
+test('Wer prüft, verteilt sich wie der Redeanteil: wer am wenigsten gesagt hat, bei Gleichstand die Eule', () => {
+  const rede = neueRede();
+  assert.equal(pruefer(rede, []), 'eule', 'ohne Gast immer die Eule');
+  assert.equal(pruefer(rede, ['hase']), 'eule', 'Gleichstand');
+  merkeRede(rede, 'eule', 'Das prüfen wir. Ich zähle sie.');
+  assert.equal(pruefer(rede, ['hase']), 'hase');
+  merkeRede(rede, 'hase', 'Das prüfen wir. Ich zähle sie. Eins, zwei.');
+  assert.equal(pruefer(rede, ['hase']), 'eule');
 });
 
 test('Wer am wenigsten gesagt hat, sagt den nächsten Satz; bei Gleichstand die Eule', () => {

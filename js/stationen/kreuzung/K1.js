@@ -112,10 +112,13 @@ async function kommt(k, lage) {
   const irrt = lage.eulirrt, gesagt = irrt ? n - 1 : n;
   await r.sagt('eule', 'zaehlen.ich', werte(kr));
   await zaehleUns(r, kr, 'eule', irrt ? 'eule' : null);
+  // Meint der Spieler, ihre Zahl stimme nicht, glaubt die Eule weder ihm noch sich: Sie prüft und zählt noch einmal.
   const nochmal = async () => {
+    await r.sagt('eule', 'pruef.an', werte(kr));
     await r.sagt('eule', 'verzaehlt.noch', werte(kr));
     await zaehleUns(r, kr, 'eule');
     await r.sagt('eule', 'zaehlen.sind', werte(kr, { Z: Z(n) }));
+    await r.sagt('eule', 'pruef.stimmt', werte(kr));
   };
   const merktEs = async (wer) => {
     if (wer) { await b.schaue(wer, 'eule'); await r.sagt(wer, 'verzaehlt.vergessen', werte(kr)); }
