@@ -4,6 +4,9 @@
 import { TYPEN, TYP_IDS, baueSeite } from './aufgaben.js';
 import { hilfeNach, pruefe, werteVersuche } from './hilfen.js';
 import { hilfeBild } from './hilfbilder.js';
+import { notenheftHtml } from './notenheft.js';
+
+export { notenheftHtml };
 import { waehleSeiten, seitenNummer, verbucheSeite, verbucheSpiel, typStand, gesamtNote, alsText, NOTENWORT, sekunden } from './noten.js';
 import { MITSCHUELER, LEHRERIN, neuerLaerm, sagtWas, darfReden, naechsterSprecher, gemurmel, bitte, antworte, lehrerinSagt, korrektur, zurueckGeben } from './klasse.js';
 import { klassenzimmer, kopf, zahlenstrahl, stellentafel, PLAETZE, MEIN_PLATZ, LEHRERIN_PULT, LEHRERIN_TAFEL, NACHBAR } from './bilder.js';
@@ -204,10 +207,10 @@ export class Schule {
     await this.tafel(seiten[0].nr, seiten[1].nr);
     this.starteGemurmel();
     const ergebnisse = [];
-    for (const [k, s] of seiten.entries()) {
+    while (ergebnisse.length < seiten.length) {
       // Die Bitte kommt zwischen den beiden Seiten, im Klassenzimmer.
-      if (k === 1) { await this.planeBitte(1500); await this.warte(1800); }
-      await this.zumHeft();
+      if (ergebnisse.length === 1) { await this.planeBitte(1500); await this.warte(1800); }
+      const s = seiten[await this.zumHeft(seiten, ergebnisse)];
       const seite = baueSeite(s.typ, s.niveau, this.zufall, s.nr);
       const w = await this.spieleSeite(seite);
       const n = verbucheSeite(this.schule, { typ: s.typ, nr: s.nr, niveau: s.niveau, punkte: w.punkte, max: w.max, erste: w.erste }, heute(new Date(this.jetzt())));
@@ -224,22 +227,27 @@ export class Schule {
     return this.schluss(ergebnisse);
   }
 
-  // Der eigene Platz leuchtet; ein Tipp darauf öffnet das Heft.
-  zumHeft() {
-    const p = this.$('#meinPlatz');
+  // Unter dem eigenen Platz steht je Seite von der Tafel ein Knopf; erledigte Seiten zeigen ihre Note. Liefert den
+  // Index der gewählten Seite. Ein Tipp auf das Heft nimmt die erste offene.
+  zumHeft(seiten = [{}], erledigt = []) {
+    const p = this.$('#meinPlatz'), fertigNr = new Map(erledigt.map((e) => [e.nr, e.note]));
     p.classList.add('lockt');
-    const hinweis = document.createElement('div');
-    hinweis.className = 'blase hinweis';
-    Object.assign(hinweis.style, Schule.ort([MEIN_PLATZ[0], MEIN_PLATZ[1] + 190]));
-    hinweis.textContent = 'Tippe auf dein Heft.';
-    this.$('#blasen').append(hinweis);
+    const wahl = document.createElement('div');
+    wahl.className = 'blase hinweis seitenwahl';
+    Object.assign(wahl.style, Schule.ort([MEIN_PLATZ[0], MEIN_PLATZ[1] + 110]));
+    wahl.innerHTML = seiten.map((s, k) => (fertigNr.has(s.nr)
+      ? `<button type="button" disabled>Seite ${s.nr} ✓ <span class="note">${fertigNr.get(s.nr)}</span></button>`
+      : `<button type="button" data-k="${k}">Seite ${s.nr}${s.typ ? ` <small>${esc(TYPEN[s.typ].name)}</small>` : ''}</button>`)).join('');
+    this.$('#blasen').append(wahl);
     return new Promise((fertig) => {
-      p.onclick = () => {
+      const nimm = (k) => {
         p.onclick = null;
         p.classList.remove('lockt');
-        hinweis.remove();
-        fertig();
+        wahl.remove();
+        fertig(k);
       };
+      for (const b of wahl.querySelectorAll('[data-k]')) b.onclick = () => nimm(Number(b.dataset.k));
+      p.onclick = () => nimm(Number(wahl.querySelector('[data-k]')?.dataset.k ?? 0));
     });
   }
 
@@ -271,20 +279,34 @@ export class Schule {
       return `<div class="teil satz"><span>${esc(t.text)}</span>${feld}</div>`;
     };
     heft.innerHTML = `<div class="blatt"><header><span class="seitenzahl">Seite ${seite.nr}</span><span>${esc(TYPEN[seite.typ].name)}</span><span class="sterne" title="Niveau">${sterne(seite.niveau)}</span></header>
-      ${seite.aufgaben.map((auf, a) => `<section class="aufgabe" data-a="${a}"><div class="nr">${a + 1}</div><div class="inhalt"><p class="titel">${esc(auf.titel)}</p>${aufgabenBild(auf.bild)}
+      <nav class="aufgnav" aria-label="Aufgaben">${seite.aufgaben.map((_, a) => `<button type="button" data-zu="${a}">${a + 1}</button>`).join('')}</nav>
+      ${seite.aufgaben.map((auf, a) => `<section class="aufgabe" data-a="${a}" hidden><div class="nr">${a + 1}</div><div class="inhalt"><p class="titel">${esc(auf.titel)}</p>${aufgabenBild(auf.bild)}
         <div class="teile${auf.teile.length > 2 && auf.teile.every((t) => t.text.length < 22) ? ' spalten' : ''}">${auf.teile.map((t, i) => teilHtml(a, i, t)).join('')}</div><div class="hilfen" data-hilfen="${a}"></div></div>
         <div class="punkte" data-punkte="${a}"></div></section>`).join('')}
-      <footer><span id="offen"></span></footer></div>`;
+      <footer><span id="offen"></span><button type="button" id="naechste" class="abgeben" hidden>Nächste Aufgabe</button></footer></div>`;
     heft.scrollTop = 0;
 
-    let aktiv = 0;
+    // Es steht immer nur eine Aufgabe im Heft (aufg), damit Aufgabe, Ziffernblock und Hilfe auch auf kleinen
+    // Bildschirmen Platz haben. Oben springen Knöpfe zu jeder Aufgabe.
+    let aktiv = 0, aufg = 0;
     const feldEl = (f) => heft.querySelector(`#${f.id}`);
     const offen = () => felder.filter((f) => !stand[f.a][f.i].erledigt);
+    const offenIn = (a) => felder.map((f, k) => k).filter((k) => felder[k].a === a && !stand[a][felder[k].i].erledigt);
+    const zeigeAufgabe = (a) => {
+      aufg = a;
+      for (const sec of heft.querySelectorAll('.aufgabe')) sec.hidden = Number(sec.dataset.a) !== a;
+      aktiv = offenIn(a)[0] ?? -1;
+      this.alleNeu = '';
+      heft.scrollTop = 0;
+    };
     const naechstes = () => {
-      const l = felder.map((f, k) => k).filter((k) => !stand[felder[k].a][felder[k].i].erledigt);
+      const l = offenIn(aufg);
       aktiv = l.find((k) => k > aktiv) ?? l[0] ?? -1;
       this.alleNeu = '';
-      feldEl(felder[aktiv] ?? {})?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    };
+    const zurNaechsten = () => {
+      const a = seite.aufgaben.map((_, x) => x).find((x) => x > aufg && offenIn(x).length) ?? seite.aufgaben.map((_, x) => x).find((x) => offenIn(x).length);
+      if (a != null) zeigeAufgabe(a);
     };
     const zeichne = () => {
       for (const [k, f] of felder.entries()) {
@@ -297,10 +319,15 @@ export class Schule {
           for (const c of heft.querySelectorAll(`[data-chips="${f.id}"] .chip:not([disabled])`)) c.onclick = () => { w.splice(Number(c.dataset.j), 1); zeichne(); };
         } else if (!st.erledigt) el.textContent = w;
       }
-      const f = felder[aktiv];
-      this.$('#tasten [data-t="ok"]').textContent = f?.art === 'alle' ? 'Dazu' : 'Prüfen';
-      const rest = offen().length;
-      heft.querySelector('#offen').textContent = rest ? `Noch ${rest} offen` : '';
+      const f = felder[aktiv], rest = offen().length;
+      this.$('#tasten [data-t="ok"]').textContent = f?.art === 'alle' ? 'Dazu' : f ? 'Prüfen' : 'Weiter';
+      for (const b of heft.querySelectorAll('[data-zu]')) {
+        const a = Number(b.dataset.zu);
+        b.className = `${a === aufg ? 'jetzt ' : ''}${offenIn(a).length ? '' : 'erledigt'}`;
+      }
+      const weiter = heft.querySelector('#naechste');
+      if (weiter) weiter.hidden = !(f == null && rest);
+      heft.querySelector('#offen')?.replaceChildren(rest ? `Noch ${rest} offen` : '');
     };
 
     // Die Hilfe unter der Aufgabe, je Teil eine Zeile; die neue Stufe ersetzt die alte.
@@ -361,7 +388,10 @@ export class Schule {
       };
       const taste = (t) => {
         const f = felder[aktiv];
-        if (!f) return;
+        if (!f) {
+          if (t === 'ok') { zurNaechsten(); zeichne(); }
+          return;
+        }
         if (f.art === 'alle') {
           const liste = eingaben[f.a][f.i];
           if (t === 'ok') {
@@ -383,9 +413,11 @@ export class Schule {
         zeichne();
         vielleichtFertig();
       };
+      for (const b of heft.querySelectorAll('[data-zu]')) b.onclick = () => { zeigeAufgabe(Number(b.dataset.zu)); zeichne(); };
+      heft.querySelector('#naechste').onclick = () => { zurNaechsten(); zeichne(); };
       this.zeigeTasten(taste);
-      this.alleNeu = '';
-      this.pruefeTeil = (a, i, eingabe) => { const k = felder.findIndex((f) => f.a === a && f.i === i); aktiv = k; eingaben[a][i] = eingabe; taste('ok'); }; // für Tests
+      zeigeAufgabe(0);
+      this.pruefeTeil = (a, i, eingabe) => { const k = felder.findIndex((f) => f.a === a && f.i === i); zeigeAufgabe(a); aktiv = k; eingaben[a][i] = eingabe; taste('ok'); }; // für Tests
       zeichne();
     });
   }
@@ -559,21 +591,3 @@ export class Schule {
     });
   }
 }
-
-// Das Notenheft: Gesamtnote, Noten je Aufgabentyp, die letzten Seiten und die Rekorde der Pause. Für das Kind und
-// für die Eltern gleich.
-export function notenheftHtml(schule) {
-  const typen = TYP_IDS.map((t) => ({ t, ...typStand(schule, t) }));
-  const spiel = (s, name) => {
-    const x = schule.spiele[s] ?? { zeiten: [] };
-    return `<tr><td>${name}</td><td>${x.best ? sekunden(x.best.ms) : '–'}</td><td>${x.gespielt ?? 0}</td><td>${x.zeiten.slice(-5).reverse().map((z) => sekunden(z.ms)).join(' · ') || '–'}</td></tr>`;
-  };
-  return `<div class="notenheft"><p class="gesamt">Gesamtnote <span class="note">${alsText(gesamtNote(schule))}</span></p>
-    <h3>Je Aufgabentyp</h3><table><tr><th>Thema</th><th>Niveau</th><th>Seiten</th><th>1. Versuch</th><th>Note</th></tr>
-    ${typen.map((x) => `<tr><td>${esc(TYPEN[x.t].name)}</td><td class="sterne">${sterne(x.niveau)}</td><td>${x.seiten}</td><td>${x.erste == null ? '–' : `${Math.round(x.erste * 100)} %`}</td><td class="note">${alsText(x.note)}</td></tr>`).join('')}</table>
-    <h3>Letzte Seiten</h3>${schule.seiten.length ? `<table><tr><th>Tag</th><th>Seite</th><th>Thema</th><th>Punkte</th><th>Note</th></tr>
-    ${schule.seiten.slice(-10).reverse().map((s) => `<tr><td>${s.datum.split('-').reverse().slice(0, 2).join('.')}.</td><td>${s.nr}</td><td>${esc(TYPEN[s.typ].name)}</td><td>${String(s.punkte).replace('.', ',')} / ${s.max}</td><td class="note">${s.note}</td></tr>`).join('')}</table>` : '<p>Noch keine Seite.</p>'}
-    <h3>Pause</h3><table><tr><th>Spiel</th><th>Rekord</th><th>Gespielt</th><th>Zuletzt</th></tr>${spiel('memory', 'Memory')}${spiel('doppelt', 'Doppelt')}</table>
-    <p class="leise">Note je Thema: Durchschnitt der letzten fünf Seiten. Gesamtnote: Durchschnitt der Themen. 1. Versuch: Anteil der Antworten, die gleich beim ersten Mal stimmten (letzte fünf Seiten). Notenschlüssel: ab 95 % eine 1, ab 80 % eine 2, ab 65 % eine 3, ab 50 % eine 4, ab 25 % eine 5.</p></div>`;
-}
-
