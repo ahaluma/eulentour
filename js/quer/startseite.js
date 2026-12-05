@@ -5,7 +5,8 @@ import { TIERE, WAHL } from '../besetzung.js';
 import { FIG } from './figuren.js';
 import { gross } from '../sprache.js';
 import { istSchulkind, nameVon, figurVon, KINDER_MAX } from '../kinder.js';
-import { SCHULALTER, legeSchuleAn, klassenWahl, KLASSEN_HINWEIS } from '../schule/einstieg.js';
+import { SCHULALTER, legeSchuleAn, klassenWahl, KLASSEN_HINWEIS, SCHUL_FIGUREN, SCHULZEIT_HINWEIS } from '../schule/einstieg.js';
+import { SCHULZEIT, SCHULZEIT_START, schulzeitText } from '../schule/zeit.js';
 
 export const ALTER = [3, 4, 5, 6];
 export const MINUTEN = [5, 10, 15, 20];
@@ -31,7 +32,8 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 export const figurSvg = (tier) => `<svg viewBox="-110 -256 220 262" aria-hidden="true">${FIG[tier]()}</svg>`;
 
 // Die neunzehn Figuren zur Wahl als Bildknöpfe, in zwei Reihen: oben die Tiere und das erste Smiley, unten die anderen Smileys. Die Eule steht nicht dabei: Sie führt.
-export const tierwahl = (gewaehlt) => `<div class="wahl tiere" data-art="tier">${WAHL.map((t) => `<button type="button" data-wert="${t}" aria-pressed="${t === gewaehlt}" aria-label="${gross(TIERE[t].name[0].split(' ')[1])}">${figurSvg(t)}</button>`).join('')}</div>`;
+// Ein Schulkind wählt sein Profilbild nur aus den Tieren (liste = SCHUL_FIGUREN).
+export const tierwahl = (gewaehlt, liste = WAHL) => `<div class="wahl tiere" data-art="tier">${liste.map((t) => `<button type="button" data-wert="${t}" aria-pressed="${t === gewaehlt}" aria-label="${gross(TIERE[t].name[0].split(' ')[1])}">${figurSvg(t)}</button>`).join('')}</div>`;
 
 // Knöpfe für eine Wahl. wahl hält, was gerade gewählt ist; ein Tipp ändert es und ruft danach.
 export function wahlKnoepfe(wahl, art, werte, text) {
@@ -66,14 +68,14 @@ export function zeigeAuswahl(r) {
 }
 
 // Ein Kind anlegen, aus dem Eltern-Blick. art „kind“: ein Kind der Eulenwelt, 3 bis 6 Jahre, mit Tier und
-// Spielzeit. art „schule“: ein Schulkind, 7 bis 9 Jahre; es wählt kein Tier (js/kinder.js). Nach dem Anlegen
+// Spielzeit. art „schule“: ein Schulkind, 7 bis 9 Jahre; mit Profilbild aus den Tieren und Schulzeit pro Tag. Nach dem Anlegen
 // steht das Kind auf der Startseite; spielen beginnt mit einem Tipp auf seine Karte. Abbrechen führt zurück.
 export function zeigeAnlegen(r, art = 'kind') {
   const start = r.$('#start'), schule = art === 'schule';
   start.hidden = false;
   r.$('#eltern').hidden = true;
   if (r.daten.profile.length >= KINDER_MAX) return zeigeAuswahl(r);
-  const wahl = { alter: schule ? 8 : 4, minuten: r.daten.einstellungen.minuten, tier: 'dino', geschlecht: null, zaehltBis: 0 };
+  const wahl = { alter: schule ? 8 : 4, minuten: r.daten.einstellungen.minuten, tier: schule ? null : 'dino', geschlecht: null, zaehltBis: 0, proTag: SCHULZEIT_START };
   const knoepfe = (a, werte, text) => wahlKnoepfe(wahl, a, werte, text);
   start.innerHTML = `<form class="tafel anlegen" autocomplete="off"><h1>${schule ? 'Schulkind hinzufügen' : 'Kind hinzufügen'}</h1>
       <p>${schule ? 'Für Kinder von 7 bis 9 Jahren: Mathe der dritten Klasse im Klassenzimmer, mit Noten. Bei der Eule spielt es getrennt davon in der Vorschule.' : 'Für Kinder von 3 bis 6 Jahren: Die Eule spricht das Kind mit Namen an.'}</p>
@@ -81,21 +83,24 @@ export function zeigeAnlegen(r, art = 'kind') {
       <div><span class="frage">Das Kind ist ein</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT), (w) => GESCHLECHT[w])}</div></div>
       <div class="zweispaltig"><div><span class="frage">Alter</span>${knoepfe('alter', schule ? SCHULALTER : ALTER, (w) => w)}</div>
       <div><span class="frage">Spielzeit in Minuten${schule ? ' (Vorschule)' : ''}</span>${knoepfe('minuten', MINUTEN, (w) => w)}</div></div>
+      ${schule ? `<span class="frage">Schulzeit pro Tag</span>${knoepfe('proTag', SCHULZEIT, schulzeitText)}<p class="leise">${SCHULZEIT_HINWEIS}</p>` : ''}
       ${schule ? `<span class="frage">Klasse</span>${klassenWahl()}<p class="leise">${KLASSEN_HINWEIS}</p>` : ''}
       ${schule ? '' : `<span class="frage">Zählt sicher bis</span>${knoepfe('zaehltBis', ZAEHLT_BIS, zaehltBisText)}<p class="leise">${ZAEHLT_HINWEIS}</p>`}
-      ${schule ? '<div class="hinweis">Ein Tier sucht sich ein Schulkind nicht aus: Bei der Eule ist ein Mädchen die Katze, ein Junge der Fuchs, ohne Angabe das Smiley.</div>' : `<span class="frage">Welche Figur ist das Kind?</span>${tierwahl(wahl.tier)}`}
+      ${schule ? `<span class="frage">Profilbild des Kindes</span>${tierwahl(wahl.tier, SCHUL_FIGUREN)}<p class="leise">Damit sitzt das Kind im Klassenzimmer an seinem Platz und bei der Eule in der Vorschule. Die zehn Smileys sind schon die Mitschüler.</p>` : `<span class="frage">Welche Figur ist das Kind?</span>${tierwahl(wahl.tier)}`}
       <div class="knoepfe"><button class="klein" type="button" id="abbrechen">Abbrechen</button><button class="gross" id="los" disabled>Hinzufügen</button></div>
       <button class="klein" type="button" id="andereArt">${schule ? 'Doch ein Kind von 3 bis 6 Jahren' : 'Ein Schulkind von 7 bis 9 Jahren hinzufügen'}</button></form>`;
   const feld = start.querySelector('#name'), los = start.querySelector('#los');
-  feld.oninput = () => { los.disabled = !sauberName(feld.value); };
-  verdrahteWahl(start, wahl);
+  // Ein Schulkind braucht ein Profilbild, sonst kein Hinzufügen.
+  const pruefe = () => { los.disabled = !sauberName(feld.value) || !wahl.tier; };
+  feld.oninput = pruefe;
+  verdrahteWahl(start, wahl, pruefe);
   start.querySelector('#abbrechen').onclick = () => { zeigeAuswahl(r); r.zeigeEltern(null); };
   start.querySelector('#andereArt').onclick = () => zeigeAnlegen(r, schule ? 'kind' : 'schule');
   start.querySelector('form').onsubmit = (e) => {
     e.preventDefault();
     const name = sauberName(feld.value);
-    if (!name) return; // ohne Namen kein Anlegen
-    if (schule) legeSchuleAn(r, name, new Date(), wahl.alter, wahl.geschlecht, null, wahl.minuten);
+    if (!name || !wahl.tier) return; // ohne Namen und Bild kein Anlegen
+    if (schule) legeSchuleAn(r, name, new Date(), wahl.alter, wahl.geschlecht, null, wahl.minuten, { figur: wahl.tier, proTag: wahl.proTag });
     else r.legeAn(name, wahl.alter, wahl.minuten, wahl.tier, wahl.geschlecht, undefined, wahl.zaehltBis);
     zeigeAuswahl(r);
     r.hinweis(`${name} ist da. Ein Tipp auf die Karte, und es geht los.`);

@@ -3,7 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TYP_IDS, NIVEAUS, baueSeite, werteSeite, werteTeil, zahlwort, plaettchenZahlen, ziffernZahlen, strahlAufgabe } from '../js/schule/aufgaben.js';
 import { note, neueSchule, istSchule, verbucheSeite, verbucheSpiel, waehleSeiten, typStand, gesamtNote, seitenNummer, schnitt } from '../js/schule/noten.js';
-import { NAMEN, GEMURMEL, neuerLaerm, sagtWas, darfReden, LAERM, bitte, antworte, FRAGEN, ANTWORTEN, EINWURF, SCHLUSS, LEHRERIN_SAGT, gespraech, LEHRERIN } from '../js/schule/klasse.js';
+import { NAMEN, GEMURMEL, neuerLaerm, sagtWas, darfReden, LAERM, bitte, antworte, FRAGEN, GESPRAECHE, EINWURF, SCHLUSS, LEHRERIN_SAGT, gespraech, LEHRERIN, DU, plauderei, LEIHEN, KIND_SAGT, kartenAntwort } from '../js/schule/klasse.js';
+import { ARBEIT_MS, PAUSE_MS, SCHULZEIT, istPause, bisPause, pauseNoch, zaehle, zeitUm, proTag, restHeute, LUECKE_MS, schulzeitText } from '../js/schule/zeit.js';
+import { SCHUL_FIGUREN } from '../js/schule/einstieg.js';
+import { SMILEYS } from '../js/besetzung.js';
+import { klassenzimmer, kopf } from '../js/schule/bilder.js';
+import { figurVon } from '../js/kinder.js';
 import { findeLaute } from '../js/sprache.js';
 import { ladeNeubau, speichereNeubau, leerNeubau, sicherungText, leseSicherung } from '../js/speicher.js';
 import { memoryKarten, doppeltKarten, gemeinsam, MEMORY_PAARE, DOPPELT } from '../js/schule/spiele.js';
@@ -157,27 +162,99 @@ test('Jeder Mitschüler hat drei Sätze; Leihen merkt sich Ja und Nein', () => {
   assert.deepEqual(leihen[b.wer], { ja: 1, nein: 1, zuletzt: 'ja' });
 });
 
-test('Fragen an die Mitschüler: jedes Kind antwortet auf jede Frage, Frau Eule beendet das Gespräch', () => {
+test('Es gibt genau drei Fragen; nach jeder ein Gespräch mit dem Kind, Frau Eule beendet es nur während der Arbeit', () => {
+  assert.deepEqual(FRAGEN.map((f) => f.text), ['Hast du Ronaldo oder Messi?', 'Darf ich bitte deinen Bleistift?', 'Hast du einen Radiergummi?']);
   for (const n of NAMEN) {
     assert.ok(EINWURF[n], n);
-    for (const f of FRAGEN) assert.ok(ANTWORTEN[n][f.id], `${n} ${f.id}`);
+    for (const f of FRAGEN) {
+      const g = GESPRAECHE[n][f.id];
+      assert.equal(g?.length, 3, `${n} ${f.id}`);
+      // Das Kind stellt im Gespräch keine weitere Frage: Es hat nur die drei.
+      assert.ok(!g[1].includes('?'), `${n} ${f.id}: ${g[1]}`);
+    }
   }
   for (const f of FRAGEN) assert.ok(SCHLUSS[f.id]?.length, f.id);
   const zufall = zufallMit(7);
   for (let i = 0; i < 60; i += 1) {
     const name = NAMEN[i % NAMEN.length], frage = FRAGEN[i % FRAGEN.length].id;
     const z = gespraech(zufall, name, frage);
-    assert.deepEqual(z[0], { wer: name, satz: ANTWORTEN[name][frage] });
+    assert.deepEqual(z.slice(0, 3).map((x) => x.wer), [name, DU, name]);
     assert.equal(z.at(-1).wer, LEHRERIN.name);
     assert.ok(!z.at(-1).satz.includes('{'), z.at(-1).satz);
-    assert.ok(z.length === 2 || (z.length === 3 && z[1].wer !== name));
+    assert.ok(z.length === 4 || (z.length === 5 && z[3].wer !== name));
+    const p = gespraech(zufall, name, frage, { pause: true });
+    assert.ok(p.every((x) => x.wer !== LEHRERIN.name), 'in der Pause redet Frau Eule nicht dazwischen');
   }
 });
 
+test('Auch die Mitschüler reden nur über die drei Dinge und fragen einander nur die drei Fragen', () => {
+  const thema = /Ronaldo|Messi|Karte|Bleistift|Radiergummi|radier|Elfmeter|Tor|Ball/i;
+  for (const n of NAMEN) for (const satz of GEMURMEL[n]) assert.match(satz, thema, `${n}: ${satz}`);
+  for (const n of NAMEN) assert.match(EINWURF[n], new RegExp(`${thema.source}|gehört|Gespräch`, 'i'), n);
+  const zufall = zufallMit(11), texte = FRAGEN.map((f) => f.text.toLowerCase());
+  for (let i = 0; i < 200; i += 1) {
+    const wer = NAMEN[i % NAMEN.length], z = plauderei(zufall, wer);
+    assert.equal(z[0].wer, wer);
+    if (z.length === 2) {
+      assert.notEqual(z[1].wer, wer);
+      assert.ok(texte.some((t) => z[0].satz.toLowerCase().endsWith(t)), z[0].satz);
+    }
+  }
+  // Fragt ein Mitschüler das Kind, dann auch nur mit einer der drei Fragen.
+  const alle = FRAGEN.map((f) => f.text);
+  for (const ding of LEIHEN.dinge) for (const satz of LEIHEN.bitte[ding]) assert.ok(alle.includes(satz), satz);
+  for (const w of ['Ronaldo', 'Messi', 'Keinen']) assert.ok(kartenAntwort(zufall, w) && KIND_SAGT[w]);
+});
+
 test('Was in der Klasse gesagt wird, enthält keine Laute, die die Sprachausgabe buchstabiert', () => {
-  const alle = [...Object.values(GEMURMEL).flat(), ...Object.values(ANTWORTEN).flatMap(Object.values), ...Object.values(EINWURF),
-    ...Object.values(SCHLUSS).flat(), ...Object.values(LEHRERIN_SAGT).flatMap((x) => (Array.isArray(x) ? x : Object.values(x).flat()))];
+  const alle = [...Object.values(GEMURMEL).flat(), ...Object.values(GESPRAECHE).flatMap((g) => Object.values(g).flat()), ...Object.values(EINWURF),
+    ...Object.values(SCHLUSS).flat(), ...Object.values(LEHRERIN_SAGT).flatMap((x) => (Array.isArray(x) ? x : Object.values(x).flat())),
+    ...Object.values(LEIHEN.karten).flat(), ...Object.values(KIND_SAGT)];
   for (const t of alle) assert.deepEqual(findeLaute(t), [], t);
+});
+
+test('Pausen in Minute 10 bis 15, 25 bis 30, 40 bis 45 und so weiter', () => {
+  const min = (m) => m * 60000;
+  assert.equal(ARBEIT_MS, min(10));
+  assert.equal(PAUSE_MS, min(5));
+  for (const m of [0, 5, 9.99, 15, 24.9, 30, 39, 45, 54]) assert.equal(istPause(min(m)), false, `Minute ${m}`);
+  for (const m of [10, 12, 14.99, 25, 29, 40, 44.5, 55]) assert.equal(istPause(min(m)), true, `Minute ${m}`);
+  assert.equal(bisPause(min(3)), min(7));
+  assert.equal(pauseNoch(min(26)), min(4));
+});
+
+test('Schulzeit pro Tag: höchstens drei Stunden, gezählt je Tag, Schlaf des Geräts zählt nicht', () => {
+  assert.equal(Math.max(...SCHULZEIT), 180);
+  assert.equal(schulzeitText(90), '1½ Std.');
+  assert.equal(schulzeitText(30), '30 Min.');
+  const s = neueSchule('Test', { angelegt: '2026-12-05' });
+  assert.equal(proTag(s), 60);
+  s.proTag = 180;
+  assert.equal(proTag(s), 180);
+  s.proTag = 600;
+  assert.equal(proTag(s), 60, 'mehr als drei Stunden gibt es nicht');
+  let ms = 0;
+  for (let i = 0; i < 100; i += 1) ms = zaehle(s, '2026-12-05', 1000);
+  assert.equal(ms, 100000);
+  assert.equal(zaehle(s, '2026-12-05', 3600000), 100000 + LUECKE_MS);
+  assert.equal(zaehle(s, '2026-12-06', 1000), 1000, 'am neuen Tag beginnt die Zeit neu');
+  assert.equal(zeitUm(3600000, 60), true);
+  assert.equal(zeitUm(3599000, 60), false);
+  assert.equal(zeitUm(99999999, null), false, 'Eltern haben keine Grenze');
+  assert.equal(restHeute(s, '2026-12-06'), 3600000 - 1000);
+});
+
+test('Profilbild: Schulkinder wählen eins der Tiere, und es sitzt im Klassenzimmer', () => {
+  assert.equal(SCHUL_FIGUREN.length, 9);
+  assert.ok(SCHUL_FIGUREN.every((t) => !SMILEYS.includes(t)));
+  const ohne = klassenzimmer(new Date(2026, 11, 5, 9), null), mit = klassenzimmer(new Date(2026, 11, 5, 9), 'fuchs');
+  assert.ok(!/id="meinPlatz"[^>]*>\s*<g class="smiley"/.test(ohne));
+  assert.match(mit, /id="meinPlatz"[^>]*><g clip-path="url\(#ueberTisch\)"><g class="smiley"/);
+  assert.notEqual(kopf(DU, 'hase'), kopf(DU));
+  assert.equal(kopf(LEHRERIN.name, 'hase'), kopf(LEHRERIN.name), 'Frau Eule bleibt die Eule');
+  const kind = { schule: { ...neueSchule('Mo', { angelegt: '2026-12-05', geschlecht: 'junge' }), figur: 'igel' } };
+  assert.equal(figurVon(kind), 'igel');
+  assert.equal(figurVon({ schule: neueSchule('Mo', { angelegt: '2026-12-05', geschlecht: 'junge' }) }), 'fuchs');
 });
 
 test('Memory hat acht Paare; bei Doppelt teilen zwei Karten genau ein Bild', () => {
