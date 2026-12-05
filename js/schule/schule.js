@@ -243,11 +243,11 @@ export class Schule {
 
   // ---------- Übungsseite
 
-  // Zeigt die Seite in zwei Abschnitten (docs/schule.md#hilfen). Beim Lösen bestätigt das Häkchen eine Antwort nur,
-  // ob sie stimmt, sagt erst die Korrektur nach „Abgeben“, wie bei einer Klassenarbeit. In der Korrektur wird jede
-  // Antwort grün oder rot. Bei grünen lassen sich Hilfe 1 und 2 sofort aufklappen; rote verbessert das Kind, und
-  // wie bisher kommt nach jedem Fehlversuch die nächste Stufe: Hilfe 1, Hilfe 2, die Lösung. Sind alle Teile
-  // erledigt, liefert „Fertig“ die Wertung.
+  // Zeigt die Seite (docs/schule.md#hilfen). Das Häkchen bestätigt eine Antwort nur; ob sie stimmt, sagt erst die
+  // Korrektur nach „Abgeben“, wie bei einer Klassenarbeit. Grüne Antworten sind fest, Hilfe 1 und 2 lassen sich
+  // sofort aufklappen. Rote bekommen die nächste Hilfe (Hilfe 1, dann Hilfe 2) und dürfen verbessert und noch einmal
+  // abgegeben werden, insgesamt dreimal; danach steht die Lösung zum Ansehen. Sind alle Teile erledigt, liefert
+  // „Fertig“ die Wertung.
   spieleSeite(seite) {
     this.seite = seite; // für Tests und Bildschirmfotos
     const heft = this.$('#heft'), leiste = this.$('#seitenleiste');
@@ -259,7 +259,7 @@ export class Schule {
     const eingaben = seite.aufgaben.map((a) => a.teile.map((t) => (t.art === 'alle' ? [] : '')));
     const stand = seite.aufgaben.map((a) => a.teile.map(() => ({ fehlversuche: 0, richtig: false, erledigt: false })));
     const felder = [];
-    let abgegeben = false; // false beim Lösen, true in der Korrektur
+    let abgaben = 0; // wie oft schon abgegeben, höchstens VERSUCHE
     const teilHtml = (a, i, t) => {
       const id = `f-${a}-${i}`;
       felder.push({ a, i, id, art: t.art, teil: t });
@@ -284,8 +284,9 @@ export class Schule {
     // Bildschirmen Platz haben. Oben springen Knöpfe zu jeder Aufgabe.
     let aktiv = 0, aufg = 0;
     const feldEl = (f) => heft.querySelector(`#${f.id}`);
-    // Offen ist beim Lösen ein Teil ohne Antwort, in der Korrektur ein Teil, der noch nicht erledigt ist.
-    const istOffen = (f) => (abgegeben ? !stand[f.a][f.i].erledigt : !(f.art === 'alle' ? eingaben[f.a][f.i].length : eingaben[f.a][f.i] !== ''));
+    // Offen ist ein Teil, der noch nicht erledigt ist und (noch einmal) eine Antwort braucht.
+    const istOffen = (f) => !stand[f.a][f.i].erledigt && !(f.art === 'alle' ? eingaben[f.a][f.i].length : eingaben[f.a][f.i] !== '');
+    const alleErledigt = () => stand.every((a) => a.every((st) => st.erledigt));
     const offen = () => felder.filter(istOffen);
     const offenIn = (a) => felder.map((f, k) => k).filter((k) => felder[k].a === a && istOffen(felder[k]));
     const zeigeAufgabe = (a) => {
@@ -322,13 +323,16 @@ export class Schule {
       ok.classList.toggle('dazu', ok.textContent === 'Dazu');
       for (const b of heft.querySelectorAll('[data-zu]')) {
         const a = Number(b.dataset.zu);
-        b.className = `${a === aufg ? 'jetzt ' : ''}${offenIn(a).length ? '' : abgegeben ? 'erledigt' : 'beantwortet'}`; // grün erst nach der Korrektur
+        b.className = `${a === aufg ? 'jetzt ' : ''}${offenIn(a).length ? '' : stand[a].every((st) => st.erledigt) ? 'erledigt' : 'beantwortet'}`; // grün erst nach der Korrektur
       }
       const weiter = heft.querySelector('#naechste');
       if (weiter) weiter.hidden = !(f == null && rest);
       const abgabe = heft.querySelector('#abgabe');
-      if (abgabe) abgabe.hidden = abgegeben || rest > 0;
-      heft.querySelector('#offen')?.replaceChildren(rest ? (abgegeben ? `Noch ${rest} zu verbessern` : `Noch ${rest} offen`) : '');
+      if (abgabe) {
+        abgabe.hidden = rest > 0 || alleErledigt();
+        abgabe.textContent = abgaben ? `Nochmal abgeben (${abgaben + 1}. Mal)` : 'Abgeben';
+      }
+      heft.querySelector('#offen')?.replaceChildren(rest ? (abgaben ? `Noch ${rest} zu verbessern` : `Noch ${rest} offen`) : '');
     };
 
     // Die Hilfe unter der Aufgabe, je Teil eine Zeile; die neue Stufe ersetzt die alte.
@@ -360,7 +364,7 @@ export class Schule {
       }
       return undefined;
     };
-    // Prüft einen Teil. In der Korrektur kommt jede Antwort hierher: die abgegebene als erster Versuch, jede
+    // Prüft einen Teil bei jedem Abgeben: die erste Abgabe ist der erste Versuch, jede weitere der nächste.
     // Verbesserung als nächster.
     const pruefeFeld = (f) => {
       const st = stand[f.a][f.i], el = feldEl(f), eingabe = eingaben[f.a][f.i];
@@ -406,25 +410,24 @@ export class Schule {
 
     return new Promise((fertig) => {
       const vielleichtFertig = () => {
-        if (!abgegeben) return;
         const w = werteVersuche(seite, stand);
         for (const [a, wa] of w.aufgaben.entries()) if (stand[a].every((st) => st.erledigt)) heft.querySelector(`[data-punkte="${a}"]`).innerHTML = `<span>${zahlText(wa.punkte)}</span><small>/ ${wa.max}</small>`;
-        if (offen().length) return;
+        if (!alleErledigt()) return;
         this.tastatur = null;
         const fuss = heft.querySelector('footer');
         fuss.innerHTML = '<button type="button" id="fertig" class="abgeben">Fertig</button>';
         fuss.scrollIntoView({ block: 'end', behavior: 'smooth' });
         fuss.querySelector('#fertig').onclick = () => fertig({ ...w, eingaben });
       };
-      // Abgeben: Jetzt erst wird jede Antwort geprüft. Danach geht es zur ersten Aufgabe mit etwas Rotem.
+      // Abgeben: Jetzt erst werden die Antworten geprüft, die noch nicht erledigt sind. Rote bekommen die nächste
+      // Hilfe und werden wieder frei; nach der dritten Abgabe steht die Lösung, und es bleibt nur das Ansehen.
       const gibAb = () => {
-        if (abgegeben || offen().length) return;
-        abgegeben = true;
+        if (offen().length || alleErledigt()) return;
+        abgaben += 1;
         heft.querySelector('.blatt').classList.add('abgegeben');
-        heft.querySelector('#abgabe')?.remove();
         for (const f of felder) {
           feldEl(f)?.classList.remove('aktiv');
-          pruefeFeld(f);
+          if (!stand[f.a][f.i].erledigt) pruefeFeld(f);
         }
         const rot = seite.aufgaben.map((_, x) => x).find((x) => offenIn(x).length);
         zeigeAufgabe(rot ?? 0);
@@ -446,10 +449,10 @@ export class Schule {
         if (f.art === 'alle') {
           const liste = eingaben[f.a][f.i];
           if (t === 'ok') {
-            if (this.alleNeu) { if (!liste.includes(Number(this.alleNeu))) liste.push(Number(this.alleNeu)); this.alleNeu = ''; } else if (abgegeben) pruefeFeld(f); else naechstes();
+            if (this.alleNeu) { if (!liste.includes(Number(this.alleNeu))) liste.push(Number(this.alleNeu)); this.alleNeu = ''; } else naechstes();
           } else if (t === 'weg') this.alleNeu = (this.alleNeu ?? '').slice(0, -1);
           else if ((this.alleNeu ?? '').length < 4) this.alleNeu = (this.alleNeu ?? '') + t;
-        } else if (t === 'ok') { if (abgegeben) pruefeFeld(f); else naechstes(); }
+        } else if (t === 'ok') naechstes();
         else {
           if (st.alt != null) { feldEl(f).classList.remove('falsch', 'wackelt'); delete st.alt; }
           if (t === 'weg') eingaben[f.a][f.i] = eingaben[f.a][f.i].slice(0, -1);
@@ -464,7 +467,7 @@ export class Schule {
         const k = felder.findIndex((f) => f.id === b.dataset.pruefe);
         aktiv = k;
         if (this.alleNeu) taste('ok');
-        if (abgegeben) pruefeFeld(felder[k]); else naechstes();
+        naechstes();
         zeichne();
         vielleichtFertig();
       };

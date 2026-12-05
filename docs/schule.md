@@ -68,11 +68,11 @@ Wie bei einer Klassenarbeit wird erst nach dem Abgeben geprüft. Beim Lösen sie
 
 **Richtig:** Neben „Richtig.“ stehen die Knöpfe „Hilfe 1“ und „Hilfe 2“. Beide lassen sich sofort und in beliebiger Reihenfolge aufklappen (Hilfe 2 mit Bild, wo es eins gibt).
 
-**Falsch:** Das Kind verbessert die roten Antworten; das Häkchen prüft jetzt sofort, wie früher.
+**Falsch:** Unter der roten Antwort steht Hilfe 1. Das Kind verbessert, bestätigt mit dem Häkchen und gibt noch einmal ab („Nochmal abgeben (2. Mal)“). Ist die Antwort wieder rot, kommt Hilfe 2 und eine dritte Abgabe. Insgesamt wird dreimal abgegeben; ist es dann noch rot, steht die Lösung, und der Teil ist nur noch zum Ansehen. Geprüft werden bei jeder Abgabe nur die Teile, die noch nicht grün sind.
 
-1. Nach dem 1. Fehlversuch steht unter der Aufgabe **Hilfe 1**: der Weg, ohne Ergebnis. Erkennt das Spiel einen typischen Fehler, steht davor ein gezielter Satz, etwa „Lies nochmal: Gefragt ist der Nachbarzehner, nicht der Nachbarhunderter“, „Übertrag vergessen?“ oder „Fast. Du liegst um eins daneben“.
-2. Nach dem 2. kommt **Hilfe 2**: der erste Schritt mit den echten Zahlen der Aufgabe, der letzte bleibt offen. Dazu, wo Zahlen allein nicht reichen, ein Bild.
-3. Nach dem 3. steht die **Lösung**: der kurze Rechenweg in einer Zeile, am Ende das Ergebnis. Der Teil ist dann erledigt.
+1. Nach der 1. Abgabe mit Fehler steht unter der Aufgabe **Hilfe 1**: der Weg, ohne Ergebnis. Erkennt das Spiel einen typischen Fehler, steht davor ein gezielter Satz, etwa „Lies nochmal: Gefragt ist der Nachbarzehner, nicht der Nachbarhunderter“, „Übertrag vergessen?“ oder „Fast. Du liegst um eins daneben“.
+2. Nach der 2. kommt **Hilfe 2**: der erste Schritt mit den echten Zahlen der Aufgabe, der letzte bleibt offen. Dazu, wo Zahlen allein nicht reichen, ein Bild.
+3. Nach der 3. steht die **Lösung**: der kurze Rechenweg in einer Zeile, am Ende das Ergebnis. Der Teil ist dann erledigt.
 
 Die Texte stehen nicht bei jeder Aufgabe, sondern je Rechenart (gut 50, `HILFEN` in `js/schule/hilfen.js`). Jeder Teil einer Aufgabe trägt in `teil.hilfe` seine Rechenart und seine Zahlen, die Vorlagen setzen sie ein. Effizient und knapp: kein Lob, kein Gerede, nur Mathematik.
 
