@@ -229,3 +229,11 @@
 #blasen .blase.du{background:#eaf4fb}
 #blasen .seitenwahl{flex-wrap:wrap;justify-content:center}
 #blasen .seitenwahl .tipp{flex-basis:100%;margin:0;text-align:center;font:600 2.2cqh/1.2 Nunito,system-ui,sans-serif;color:#5a3a22}
+/* Die Uhr der Pausen oben links im Klassenzimmer; beim Lösen ist sie unter dem Heft. */
+#zeitchip{position:absolute;left:1.5cqw;top:2cqh;display:flex;align-items:center;gap:1.2cqh;background:#fffdf8;border-radius:3cqh;padding:1cqh 2cqh;font:700 2.6cqh/1 Fredoka,ui-rounded,system-ui,sans-serif;color:#2f6f9f;box-shadow:0 .5cqh 0 #0002}
+#zeitchip.pause{background:#ffd23f;color:#5a3a22}
+#zeitchip button{appearance:none;border:.3cqh solid #2f6f9f;background:#2f6f9f;color:#fff;border-radius:2cqh;padding:.8cqh 1.6cqh;font:700 2.4cqh/1 Fredoka,system-ui,sans-serif;cursor:pointer}
+#heft:not([hidden])~#zeitchip{display:none}
+#karte .reihe.mitte{justify-content:center}
+#karte #imKlassenzimmer{margin-top:2cqh}
+#blasen .blase.du{border:.3cqh solid #2f6f9f}

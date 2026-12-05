@@ -9,7 +9,7 @@ import { istSchule } from './schule/noten.js';
 
 export const KINDER_MAX = 6;
 
-// Ein Schulkind wählt kein Tier: In der Eulenwelt bekommt es eins, das zum Geschlecht passt. Ohne Angabe das
+// Ein Schulkind ohne Profilbild (schule.figur) bekommt in der Eulenwelt ein Tier, das zum Geschlecht passt. Ohne Angabe das
 // Smiley, wie die Kinder im Klassenzimmer.
 export const TIER_FUER_SCHULKIND = { maedchen: 'katze', junge: 'fuchs' };
 export const tierFuerSchulkind = (geschlecht) => TIER_FUER_SCHULKIND[geschlecht] ?? 'smiley';
@@ -22,8 +22,9 @@ export const istSchulkind = (kind) => Boolean(kind?.schule);
 export const nameVon = (kind) => kind?.schule?.name ?? kind?.stand?.profil.name ?? '';
 export const geschlechtVon = (kind) => (istSchulkind(kind) ? kind.schule.geschlecht : kind?.stand?.profil.geschlecht) ?? null;
 export const alterVon = (kind) => (istSchulkind(kind) ? kind.schule.alter : kind?.stand?.profil.alter) ?? null;
-// Die Figur, mit der das Kind auf der Startseite steht.
-export const figurVon = (kind) => kind?.stand?.profil.figur ?? tierFuerSchulkind(geschlechtVon(kind));
+// Die Figur, mit der das Kind auf der Startseite steht. Beim Schulkind ist es sein Profilbild (schule.figur);
+// gibt es noch keins, das Tier nach dem Geschlecht.
+export const figurVon = (kind) => (istSchulkind(kind) ? kind.schule.figur ?? kind.stand?.profil.figur : kind?.stand?.profil.figur) ?? tierFuerSchulkind(geschlechtVon(kind));
 
 // Was von einem gelesenen Eintrag brauchbar ist, oder null.
 export function pruefeKind(kind) {
@@ -45,7 +46,7 @@ export function kinderAus(daten) {
 // Der Lernstand eines Schulkinds in der Eulenwelt. Er entsteht beim ersten Besuch dort.
 export function vorschulStand(inhalt, kind, heute = new Date()) {
   if (kind.stand) return kind.stand;
-  const stand = leererStand(kind.schule.name, { alter: VORSCHUL_ALTER, tier: tierFuerSchulkind(kind.schule.geschlecht), angelegt: heute.toISOString().slice(0, 10) });
+  const stand = leererStand(kind.schule.name, { alter: VORSCHUL_ALTER, tier: kind.schule.figur ?? tierFuerSchulkind(kind.schule.geschlecht), angelegt: heute.toISOString().slice(0, 10) });
   if (kind.schule.geschlecht) stand.profil.geschlecht = kind.schule.geschlecht;
   stand.profil.sprache = 'schule';
   stand.profil.schulkind = true;

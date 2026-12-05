@@ -27,7 +27,7 @@ Vor dem Eltern-Blick steht eine Rechenaufgabe, geschrieben, nicht gesprochen: �
 
 Auf einem Gerät können bis zu sechs Kinder spielen (`KINDER_MAX` in `js/kinder.js`). Jedes hat seinen eigenen Lernstand und seine eigene Spielzeit. Ein Kind ab 7 Jahren ist ein Schulkind: Es hat sein Notenheft der Schule und, sobald es zum ersten Mal bei der Eule spielt, einen eigenen Lernstand in der Eulenwelt (die Vorschule). Beides wird getrennt gemessen: Was es bei der Eule spielt, zählt nicht für die Noten, und die Noten nicht für den Lernbericht.
 
-Ein Schulkind wählt kein Tier. In der Vorschule bekommt es eins, das zum Geschlecht passt: ein Mädchen die Katze, ein Junge den Fuchs, ohne Angabe das Smiley wie im Klassenzimmer (`TIER_FUER_SCHULKIND`). Die Aufgaben beginnen dort auf der Stufe von Sechsjährigen, und die Eule spricht wie mit Schulkindern.
+Ein Schulkind hat ein Profilbild, eins der neun Tiere; damit sitzt es im Klassenzimmer und spielt in der Vorschule. Hat es noch keins (etwa ein älteres Schulkind), wählt es das Bild beim nächsten Start der Schule selbst. Bis dahin steht es mit einem Tier nach dem Geschlecht da: ein Mädchen die Katze, ein Junge der Fuchs, ohne Angabe das Smiley (`TIER_FUER_SCHULKIND`). Die Aufgaben beginnen dort auf der Stufe von Sechsjährigen, und die Eule spricht wie mit Schulkindern.
 
 ## Anlegen
 
@@ -42,7 +42,7 @@ In der Übersicht des Eltern-Blicks stehen zwei Knöpfe: **Kind hinzufügen** (3
 | Zählt sicher bis | Weiß nicht (vorgewählt), bis 3, 5, 10, 20 | freiwillig; die Eule beginnt die Zählprobe in diesem Zahlenraum statt beim Alter und prüft beim Spielen nach ([Steuerung](steuerung.md#2-was-als-nächstes-dran-ist-ziele)). Keine feste Grenze |
 | Figur | eine von neunzehn (neun Tiere, zehn Smileys) | die Figur des Kindes |
 
-„Schulkind hinzufügen“ hat Name, Geschlecht, Alter 7, 8 oder 9, die Klasse und die Spielzeit für die Vorschule, aber kein Tier. Bei der Klasse ist nur die 3 wählbar; 1, 2 und 4 stehen grau mit „bald“ da, ebenso unter „Profil bearbeiten“ und auf dem Start der Schule ([Weitere Klassen](schule.md#weitere-klassen)). Ein Tier gibt es nicht: Ein Hinweis sagt, welches Tier das Kind bei der Eule bekommt ([Kinder](#kinder), [Schule](schule.md)).
+„Schulkind hinzufügen“ hat Name, Geschlecht, Alter 7, 8 oder 9, die Spielzeit für die Vorschule, die Schulzeit pro Tag (30 Minuten bis 3 Stunden), die Klasse und das Profilbild aus den neun Tieren; ohne Bild geht „Hinzufügen“ nicht. Bei der Klasse ist nur die 3 wählbar; 1, 2 und 4 stehen grau mit „bald“ da, ebenso unter „Profil bearbeiten“ und auf dem Start der Schule ([Weitere Klassen](schule.md#weitere-klassen)). Das Profilbild gilt auch bei der Eule ([Kinder](#kinder), [Schule](schule.md)).
 
 Beide Formulare haben „Abbrechen“ (zurück zum Eltern-Blick) und „Hinzufügen“ (erst mit Namen). Ein neues Kind kommt zu den anderen dazu; die bisherigen bleiben. Danach steht es auf der Startseite, ein Hinweis sagt das, und ein Tipp auf seine Karte startet das Spiel.
 
@@ -73,7 +73,7 @@ Oben Figur, Name und die Zeile von der Karte, darunter drei Reiter. Der gewählt
 
 Für ein Schulkind steht hier das Notenheft und darunter getrennt „Vorschule in der Eulenwelt“ mit Vorschlag, Lernbericht und Lernstand wie oben (oder „Noch nicht gespielt“).
 
-**Profil**: Name, Alter, Tier, Geschlecht, Spielzeit, mit „Profil bearbeiten“. Solange die Eule die Zählgrenze noch nicht selbst gefunden hat, steht dort auch der Starthinweis („bis 10, die Eule prüft das noch nach“ oder „nicht angegeben“). Beim Schulkind: Alter, Modus, Geschlecht, Stunden und das Tier und die Spielzeit seiner Vorschule.
+**Profil**: Name, Alter, Tier, Geschlecht, Spielzeit, mit „Profil bearbeiten“. Solange die Eule die Zählgrenze noch nicht selbst gefunden hat, steht dort auch der Starthinweis („bis 10, die Eule prüft das noch nach“ oder „nicht angegeben“). Beim Schulkind: Alter, Modus, Profilbild, Schulzeit pro Tag, Geschlecht, Stunden und das Tier und die Spielzeit seiner Vorschule.
 
 **Daten**: Sicherung (dieselbe wie unter Hilfe & Infos, mit allen Kindern) und Löschen (nicht, während dieses Kind spielt): Lernstand zurücksetzen oder das Kind entfernen.
 
@@ -85,7 +85,8 @@ Dieselben Felder wie beim Anlegen, beim Schulkind ohne Tier und ohne Starthinwei
 - **Tier ändern:** gilt ab dem nächsten Besuch einer Station. War das neue Tier heute Gast, kommt heute keiner mehr mit.
 - **Alter ab 7 für ein Kind der Eulenwelt:** Es wird ein Schulkind mit leerem Notenheft. Sein Lernstand und sein Tier bleiben als Vorschule.
 - **Alter unter 7 für ein Schulkind:** Es wird ein Kind der Eulenwelt. Das Notenheft wird gelöscht, die Vorschule wird sein Lernstand.
-- **Geschlecht eines Schulkinds ändern:** Das Tier in der Vorschule wechselt mit.
+- **Profilbild eines Schulkinds ändern:** Das Tier in der Vorschule wechselt mit.
+- **Geschlecht eines Schulkinds ändern:** Die Stimme des Kindes in der Schule klingt danach. Ohne Profilbild wechselt das Tier in der Vorschule mit.
 - Während ein Kind spielt, gibt es für es nur die Alter seiner Art (3 bis 6 oder 7 bis 9).
 
 ## Daten sichern und löschen

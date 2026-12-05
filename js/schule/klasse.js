@@ -20,24 +20,25 @@ export const NAMEN = MITSCHUELER.map((m) => m.name);
 // Die Lehrerin ist die Eule.
 export const LEHRERIN = { name: 'Frau Eule', figur: 'eule' };
 
-// Was die Mitschüler so vor sich hin sagen, während gearbeitet wird. Jeder hat seine eigene Art.
+// Was die Mitschüler so vor sich hin sagen. Geredet wird in der Klasse nur über drei Dinge (docs/schule.md):
+// Fußballkarten (Ronaldo oder Messi), Bleistifte und Radiergummis. Jeder hat dabei seine eigene Art.
 export const GEMURMEL = {
-  Fiete: ['Hat jemand meinen Stift gesehen? Er ist gelb. Und weg.', 'Ich hab mein Heft vergessen. Also, zu Hause. Ganz bestimmt.', 'Moment. Welche Seite war das nochmal?'],
-  Ida: ['Ich bin schon fertig. Nur so als Info.', 'Das ist doch voll einfach.', 'Man schreibt das mit Lineal. Steht da nicht, ist aber so.'],
-  Kerem: ['Ich hab Hunger. Und es ist erst kurz nach acht.', 'Riecht hier jemand Pizza, oder bin das nur ich?', 'Wenn ich groß bin, erfinde ich Mathe, die man essen kann.'],
-  Lotta: ['Ich male nicht. Ich mache Hilfslinien.', 'Die Null sieht aus wie ein Donut. Ich mal da mal Streusel drauf.', 'Mein Radiergummi riecht nach Erdbeere. Riech mal. Nein, doch nicht.'],
-  Ben: ['Wenn ich die Augen zumache, sieht das aus wie Nachdenken, oder?', 'Ich bin wach. Fast.', 'Ich hab gestern bis neun gelesen. Ich bin quasi ein Erwachsener.'],
-  Malia: ['Wer spielt in der Pause Fußball? Ich bin Kapitän.', 'Ich hab gestern zwei Tore geschossen. Eins davon für uns.', 'Wenn die Pause länger wäre, wäre ich Profi.'],
-  Jonte: ['Warum war das Matheheft traurig? Es hatte zu viele Probleme.', 'Was ist ein Zahlenstrahl ohne Zahlen? Ein Strich mit Ambitionen.', 'Ich hab einen Witz über Null. Aber der bringt nichts.'],
-  Yusuf: ['Ich hab die seltene Karte doppelt. Doppelt selten.', 'Tausche zwei Glitzerkarten gegen eine normale. War ein Scherz.', 'Wenn ich alle Karten habe, bin ich reich. Oder zumindest voll.'],
-  Pia: ['Ich weiß was, was du nicht weißt. Ich sag es aber nicht.', 'Ich flüstere nur. Das zählt nicht als laut.', 'Die Uhr geht vor. Hat mir jemand geflüstert.'],
-  Emil: ['Noch ein paar Minuten bis zur Pause. Ich zähle mit.', 'Die Uhr hier hängt. Ganz sicher.', 'Wenn jede Minute sechzig Sekunden hat, dauert das noch ewig.'],
+  Fiete: ['Hat jemand meinen Bleistift gesehen? Er ist gelb. Und weg.', 'Wo ist mein Radiergummi? Gerade lag er noch hier.', 'Ich hatte einen Ronaldo. Oder war es Messi? Egal, er ist weg.'],
+  Ida: ['Ronaldo oder Messi, das kann man ausrechnen. Mit Toren.', 'Ein Bleistift muss spitz sein. Sonst ist es ein Stock.', 'Mein Radiergummi ist noch fast neu. Ich mache ja kaum Fehler.'],
+  Kerem: ['Mein Radiergummi riecht nach Erdbeere. Jetzt hab ich Hunger.', 'Ich tausche meinen Ronaldo gegen einen Keks. Sofort.', 'Mein Bleistift hat Bissspuren. Das war ich nicht. Also, fast nicht.'],
+  Lotta: ['Ich male mit dem Bleistift nur Hilfslinien. Mit Ohren.', 'Mein Radiergummi heißt Rudi. Er hat heute viel zu tun.', 'Ich male Messi gerade einen Schnurrbart.'],
+  Ben: ['Mein Bleistift ist auch müde. Er liegt schon.', 'Ich hab Ronaldo unter dem Kissen. Für schöne Träume.', 'Der Radiergummi ist so weich. Ich könnte darauf schlafen.'],
+  Malia: ['Ronaldo oder Messi? Ich bin für mich selbst.', 'Mit einem Radiergummi kann man super Elfmeter üben.', 'Zwei Bleistifte sind ein Tor. Ich brauche nur noch einen Ball.'],
+  Jonte: ['Warum ging der Bleistift zum Arzt? Er war so stumpf.', 'Was ist klein und macht alle Fehler weg? Ein Radiergummi. Oder die Pause.', 'Wer schießt mehr Tore als Ronaldo? Ronaldo mit zwei Bällen.'],
+  Yusuf: ['Ich hab Messi in Glitzer. Wer will tauschen?', 'Tausche Ronaldo gegen zwei Radiergummis. Oder drei.', 'Ich verleihe auch Bleistifte. Gegen eine Karte.'],
+  Pia: ['Ich weiß, wer heimlich einen Messi hat. Ich sag es aber nicht.', 'Mein Bleistift hat ein Geheimfach.', 'Ich hab einen Radiergummi, der Geheimschrift wegmacht.'],
+  Emil: ['Ich hab vierundachtzig Karten. Ronaldo ist Nummer siebzehn.', 'Mein Bleistift ist noch neun Zentimeter lang. Ich hab gemessen.', 'Ich hab heute schon elfmal radiert. Ich zähle mit.'],
 };
 
 // Die Lehrerin sagt nur das Nötigste.
 export const LEHRERIN_SAGT = {
-  tafel: ['Heute übt ihr Seite {a} und Seite {b}. Danach ist Pause.', 'Bitte Seite {a} und dann Seite {b}. Wer beides hat, darf in die Pause.'],
-  tafelNeu: ['Zuerst übt ihr Seite {a}. Auf Seite {b} kommt dann etwas Neues.', 'Erst Seite {a}, dann lernt ihr auf Seite {b} etwas Neues. Danach ist Pause.'],
+  tafel: ['Heute übt ihr Seite {a} und Seite {b}.', 'Bitte Seite {a} und dann Seite {b}. Wer fertig ist, ist fertig.'],
+  tafelNeu: ['Zuerst übt ihr Seite {a}. Auf Seite {b} kommt dann etwas Neues.', 'Erst Seite {a}, dann lernt ihr auf Seite {b} etwas Neues.'],
   tafelUeben: ['Seite {a} üben wir noch einmal, das sitzt noch nicht ganz. Dann Seite {b}.', 'Zuerst noch einmal Seite {a}, damit das sitzt. Dann Seite {b}.'],
   tafelStern: ['Heute ist eine Sternseite dabei: Das ist schon Stoff aus Klasse 4. Probier es einfach.', 'Seite {a} und Seite {b}. Eine davon hat einen Stern: Das kommt eigentlich erst in Klasse 4.'],
   ruhe: ['Ruhe bitte. Ich höre euch bis hierher.', 'So. Jetzt ist bitte wieder Ruhe.', 'Ich warte, bis es leise ist.', 'Ruhe bitte. Die Aufgaben lösen sich nicht von allein.',
@@ -46,128 +47,141 @@ export const LEHRERIN_SAGT = {
   jetztNicht: ['Jetzt nicht. Ich habe um Ruhe gebeten, und Eulen vergessen so etwas nie.', 'Erst rechnen, dann reden. So ist das bei Frau Eule.', 'Fragen gern. Aber nach der Ruhe. Ich zähle mit.'],
   korrektur: { 1: ['Sehr gut.', 'Stark.'], 2: ['Gut gemacht.', 'Gut.'], 3: ['Befriedigend. Lies die Aufgaben genau.', 'Geht noch besser. Lies genau, was gefragt ist.'], 4: ['Ausreichend. Schau dir die Fehler an.', 'Da üben wir noch.'], 5: ['Das üben wir noch einmal.', 'Schau dir die Fehler in Ruhe an.'], 6: ['Das üben wir noch einmal.', 'Schau dir die Fehler in Ruhe an.'] },
   pause: ['Pause. Raus mit euch.', 'Es hat geklingelt. Pause.', 'Es hat geklingelt. Raus mit euch, bevor ich es mir anders überlege.'],
+  pauseEnde: ['Die Pause ist vorbei. Zurück an die Plätze.', 'Es hat geklingelt. Weiter geht es mit Mathe.', 'Pause vorbei. Karten weg, Hefte raus.'],
+  zeitUm: ['Für heute ist die Schulzeit um. Wer noch an einer Seite sitzt, macht sie fertig.', 'Die Zeit für heute ist um. Die Seite im Heft darf noch fertig werden.'],
   ende: ['Die Stunde ist vorbei. Bis zum nächsten Mal.', 'Für heute ist Schluss. Tschüss.', 'Für heute ist Schluss. Hausaufgabe für Ben: gut schlafen.'],
 };
 
-// Jemand will sich etwas leihen. Die Antwort hängt davon ab, was das letzte Mal passiert ist.
+// Jemand fragt das Kind etwas, mit einer der drei Fragen. Bei Bleistift und Radiergummi hängt die Antwort davon
+// ab, was das letzte Mal passiert ist.
 export const LEIHEN = {
-  dinge: ['Bleistift', 'Radiergummi'],
+  dinge: ['Bleistift', 'Radiergummi', 'Karten'],
   bitte: {
-    Bleistift: ['Kann ich mal deinen Bleistift haben? Meiner ist abgebrochen. Also, ganz.', 'Hast du einen Bleistift für mich? Meiner ist irgendwie verschwunden.'],
-    Radiergummi: ['Kann ich kurz deinen Radiergummi? Meiner ist … weg.', 'Leihst du mir deinen Radiergummi? Ich hab mich verschrieben. Zweimal.'],
+    Bleistift: ['Darf ich bitte deinen Bleistift?'],
+    Radiergummi: ['Hast du einen Radiergummi?'],
+    Karten: ['Hast du Ronaldo oder Messi?'],
   },
-  nochmal: ['Ich schon wieder. Letztes Mal hat es ja geklappt.', 'Du warst letztes Mal so nett. Deshalb frag ich wieder.'],
-  nachNein: ['Letztes Mal hast du Nein gesagt. Ich frag trotzdem.', 'Ich versuch es nochmal. Vielleicht ist heute ein Ja-Tag.'],
+  nochmal: ['Ich schon wieder. Letztes Mal hat es ja geklappt.', 'Du warst letztes Mal so nett.'],
+  nachNein: ['Letztes Mal hast du Nein gesagt. Ich frag trotzdem.', 'Vielleicht ist heute ein Ja-Tag.'],
   ja: ['Danke! Du kriegst ihn gleich zurück. Wahrscheinlich.', 'Danke. Du bist echt okay.', 'Danke. Ich pass auf ihn auf. Versprochen.'],
   nein: ['Okay. Dann frag ich jemand anderen.', 'Verstehe. Ich radiere einfach mit dem Finger.', 'Schon gut. Ich schreib dann einfach nichts falsch.'],
   zurueck: ['Hier, zurück. Er ist jetzt ein bisschen kleiner.', 'Danke nochmal. Hier ist er wieder.'],
+  // Was das Kind auf die Frage nach den Karten antworten kann, und was der Mitschüler dazu sagt.
+  karten: {
+    Ronaldo: ['Ronaldo! Den suche ich schon ewig. Zeigst du ihn mir in der Pause?', 'Ronaldo ist gut. Aber Messi ist kleiner. Passt besser in die Tasche.'],
+    Messi: ['Messi! Den hab ich doppelt. Wollen wir mal tauschen?', 'Messi ist super. Der schießt sogar im Schlaf Tore.'],
+    Keinen: ['Keinen? Dann schenk ich dir einen Torwart. Davon hab ich zu viele.', 'Macht nichts. Dann bist du der Einzige ohne. Das ist auch selten.'],
+  },
 };
+// Was das Kind sagt, wenn es antwortet. Es spricht mit seiner eigenen Stimme.
+export const KIND_SAGT = { ja: 'Ja, hier.', nein: 'Nein, tut mir leid.', Ronaldo: 'Ronaldo.', Messi: 'Messi.', Keinen: 'Keinen von beiden.' };
 
-// Das Kind darf die Mitschüler etwas fragen (docs/schule.md): Es tippt ein Kind an und wählt eine der Fragen.
-// Das Kind antwortet nach seiner Art, manchmal mischt sich ein anderes ein, und am Ende beendet Frau Eule das
-// Gespräch, streng, aber lustig.
+// Das Kind darf die Mitschüler etwas fragen (docs/schule.md): Es tippt ein Kind an und wählt eine der drei Fragen.
+// Mehr Fragen gibt es nicht. Danach folgt ein kurzes Gespräch: Der Mitschüler antwortet nach seiner Art, das
+// Kind sagt etwas dazu (mit seiner eigenen Stimme), der Mitschüler antwortet noch einmal.
 export const FRAGEN = [
-  { id: 'pause', text: 'Was machst du in der Pause?' },
-  { id: 'hilfe', text: 'Weißt du, wie Aufgabe drei geht?' },
-  { id: 'essen', text: 'Was hast du heute zum Essen dabei?' },
-  { id: 'gross', text: 'Was willst du werden, wenn du groß bist?' },
+  { id: 'karten', text: 'Hast du Ronaldo oder Messi?' },
+  { id: 'bleistift', text: 'Darf ich bitte deinen Bleistift?' },
+  { id: 'radiergummi', text: 'Hast du einen Radiergummi?' },
 ];
 
-export const ANTWORTEN = {
+// Je Mitschüler und Frage ein Gespräch: Mitschüler, Kind, Mitschüler. Das Kind fragt darin nichts mehr.
+export const GESPRAECHE = {
   Fiete: {
-    pause: 'Haben wir heute Pause? Das hab ich ganz vergessen.',
-    hilfe: 'Aufgabe drei? Ich weiß nicht mal mehr, wo Aufgabe eins war.',
-    essen: 'Ein Brot. Glaube ich. Oder es liegt zu Hause. Schon wieder.',
-    gross: 'Das wusste ich gestern noch. Ganz sicher.',
+    karten: ['Ronaldo. Glaube ich. Ich hab ihn so gut versteckt, dass ich ihn selbst nicht finde.', 'Vielleicht steckt er in deinem Mathebuch.', 'Mein Mathebuch liegt zu Hause. Dann macht Ronaldo heute wohl Hausaufgaben.'],
+    bleistift: ['Klar. Moment. Ich hatte gerade noch einen. Er war gelb.', 'Du hast da was hinter dem Ohr.', 'Tatsächlich. Da war er den ganzen Tag. Hier, bitte.'],
+    radiergummi: ['Ich hatte einen. Er ist in meiner Federmappe. Und die ist zu Hause.', 'Dann frag ich jemand anderen.', 'Warte. In meiner Tasche ist was Weiches. Nein, das ist mein Käsebrot.'],
   },
   Ida: {
-    pause: 'Ich lese im Lexikon. Band zwei. Band eins kann ich schon.',
-    hilfe: 'Natürlich. Aber dann lernst du ja nichts. Das wäre unfair von mir.',
-    essen: 'Gurkensticks. Die sind gesund. Hab ich gelesen.',
-    gross: 'Lehrerin. Dann darf ich immer recht haben. Offiziell.',
+    karten: ['Beide. Nach Nummern sortiert, in einer Mappe mit Register.', 'Ich finde Ronaldo besser.', 'Das kann man nicht finden, das muss man ausrechnen. Ich mach dir eine Tabelle.'],
+    bleistift: ['Natürlich. Ich habe drei. Gespitzt und nach Länge sortiert.', 'Dann nehme ich den kürzesten.', 'Gute Wahl. Der hat am meisten Erfahrung.'],
+    radiergummi: ['Ja. Aber ich brauche ihn kaum. Ich verschreibe mich selten.', 'Ich brauche ihn nur ganz kurz.', 'Gut. Bitte nur in eine Richtung radieren. Sonst krümelt es.'],
   },
   Kerem: {
-    pause: 'Essen. Und danach überlegen, was ich als Nächstes esse.',
-    hilfe: 'Nein. Aber ich weiß, was es heute zum Mittag gibt. Nudeln.',
-    essen: 'Zwei Brote, einen Apfel und einen Keks. Also, jetzt nur noch den Apfel.',
-    gross: 'Koch. Dann ist die Küche mein Klassenzimmer.',
+    karten: ['Ronaldo. Ich hab ihn gegen ein halbes Käsebrot getauscht.', 'Ein halbes Brot für Ronaldo ist ziemlich billig.', 'Finde ich auch. Die andere Hälfte hab ich aber schon gegessen. Tauschen geht also nicht mehr.'],
+    bleistift: ['Klar. Aber nicht drauf herumkauen. Da war schon jemand dran.', 'Der sieht aus wie ein Maiskolben.', 'Das war eine schwere Aufgabe. Beim Nachdenken krieg ich Hunger.'],
+    radiergummi: ['Ja, einer riecht nach Banane. Ich hab schon reingebissen.', 'Bitte nicht noch mal reinbeißen.', 'Keine Sorge. Er schmeckt gar nicht nach Banane. Eher nach Radiergummi.'],
   },
   Lotta: {
-    pause: 'Ich male mit Kreide einen Drachen auf den Hof. So groß wie ein Bus.',
-    hilfe: 'Ich hab neben die Aufgabe einen Hund gemalt. Frag den mal.',
-    essen: 'Ein Brot mit Gesicht. Die Gurke ist der Mund.',
-    gross: 'Malerin. Dann ist Malen keine Ausrede mehr, sondern Arbeit.',
+    karten: ['Ich hab mir selbst einen gemalt. Messi mit Hut.', 'Der ist ja richtig gut.', 'Danke. Yusuf will ihn tauschen. Es gibt ihn ja nur einmal auf der Welt.'],
+    bleistift: ['Ja, aber er malt nur Pferde. Rechnen kann er nicht.', 'Ich probier es trotzdem.', 'Pass auf. Aus deiner Acht wird gleich ein Schneemann. Mit Pferd.'],
+    radiergummi: ['Ja. Er hat ein Gesicht und heißt Rudi.', 'Hallo, Rudi.', 'Er sagt Hallo zurück. Bitte radier nicht über sein Gesicht.'],
   },
   Ben: {
-    pause: 'Ich setz mich auf die Bank und mache die Augen zu. Das heißt Ausruhen.',
-    hilfe: 'Ich war bei Aufgabe eins kurz weg. Sehr kurz. Zwanzig Minuten.',
-    essen: 'Am liebsten hätte ich ein Kissen dabei. Essen geht aber auch.',
-    gross: 'Ausgeschlafen. Das ist mein Traum.',
+    karten: ['Ronaldo. Er liegt unter meinem Kopfkissen.', 'Unter dem Kissen wird er doch ganz platt.', 'Dafür träume ich jede Nacht von Fußball. Gestern hab ich ein Tor geschossen. Dann kam der Wecker.'],
+    bleistift: ['Hier. Er ist ein bisschen stumpf. Wie ich am Morgen.', 'Danke. Ich spitz ihn dir an.', 'Super. Weck mich, wenn du fertig bist.'],
+    radiergummi: ['Ja. Er ist ganz weich. Manchmal ist er mein Kissen.', 'Dafür ist er doch viel zu klein.', 'Stimmt. Mein Ohr hatte danach einen Abdruck. Rückwärts.'],
   },
   Malia: {
-    pause: 'Fußball. Ich bin im Tor, im Sturm und Schiedsrichterin.',
-    hilfe: 'Klar. Einfach aufs Tor schießen. Moment, das war Mathe? Dann nein.',
-    essen: 'Eine Banane. Die essen die Profis in der Halbzeit.',
-    gross: 'Fußballprofi. Und in der Halbzeit rechne ich die Tore zusammen.',
+    karten: ['Beide. Und mich selbst. Ich hab mir eine eigene Karte gemacht.', 'Zeig mal deine Karte.', 'Malia, Kapitänin, zwei Tore gestern. Eins davon für die anderen. Das steht aber nicht drauf.'],
+    bleistift: ['Klar. Aber nicht damit aufs Tor schießen. Das hab ich schon probiert.', 'Ich will damit nur rechnen.', 'Auch gut. Rechnen ist wie Fußball. Nur ohne Ball. Und ohne Tor.'],
+    radiergummi: ['Ja. Er ist rund. Fast wie ein Ball.', 'Ich will damit aber radieren.', 'Schade. In der Pause schießen wir Elfmeter damit. Du bist im Tor.'],
   },
   Jonte: {
-    pause: 'Ich erzähle Witze. Die anderen lachen. Manchmal sogar über die Witze.',
-    hilfe: 'Aufgabe drei kommt nach Aufgabe zwei. Bitte, gern geschehen.',
-    essen: 'Ein Pausenbrot. Das hat aber gerade selbst Pause.',
-    gross: 'Witzeerzähler. Frau Eule sagt, das bin ich schon. Leider.',
+    karten: ['Ronaldo. Weißt du, warum er eine Leiter mitnimmt?', 'Sag es mir.', 'Weil er in die höchste Liga will. Danke, ich bin die ganze Woche hier.'],
+    bleistift: ['Klar. Was sagt ein Bleistift zum anderen? Du siehst spitze aus.', 'Der Witz war ziemlich stumpf.', 'Dann spitz ihn an. Der Bleistift liegt ja jetzt bei dir.'],
+    radiergummi: ['Ja. Weißt du, was er am liebsten macht? Fehler weglachen.', 'Du meinst wegradieren.', 'Bei meinen Witzen ist das dasselbe.'],
   },
   Yusuf: {
-    pause: 'Karten tauschen. Ich hab heute drei Glitzerkarten dabei. Nicht weitersagen.',
-    hilfe: 'Ich tausch dir die Lösung gegen eine Glitzerkarte.',
-    essen: 'Ein Brot. Aber ich würde es sofort gegen eine Karte tauschen.',
-    gross: 'Kartenkönig. Mit einem Schloss aus Karten.',
+    karten: ['Beide. Ronaldo dreimal, Messi einmal in Glitzer. Willst du tauschen?', 'Ich hab nur einen Torwart.', 'Torwarte hab ich schon elf. Ich könnte eine ganze Mannschaft nur aus Torwarten machen.'],
+    bleistift: ['Klar. Was gibst du mir dafür? Eine Karte reicht.', 'Ich geb ihn dir nach der Stunde zurück.', 'Auch gut. Aber dann leihe ich mir deinen Radiergummi. Ohne Zinsen.'],
+    radiergummi: ['Ja. Ich tausch ihn gegen einen halben Ronaldo.', 'Eine Karte kann man nicht halbieren.', 'Weiß ich jetzt auch. Mein Bruder hat es probiert. Jetzt haben wir einen Ronaldo ohne Beine.'],
   },
   Pia: {
-    pause: 'Das ist geheim. Nur so viel: Es hat mit dem Klettergerüst zu tun.',
-    hilfe: 'Ja. Aber nur geflüstert. So leise, dass ich es selbst nicht höre.',
-    essen: 'Das verrate ich nicht. Nur so viel: Es ist rund und rot.',
-    gross: 'Geheimagentin. Das hast du jetzt aber nicht gehört.',
+    karten: ['Ich hab Messi. Aber das ist geheim.', 'Ich verrate es keinem.', 'Gut. Er ist in meinem Schuh. Nach dem Sport riecht er ein bisschen nach Turnhalle.'],
+    bleistift: ['Ja. Ich geb ihn dir ganz leise.', 'Danke. Ich nehme ihn auch ganz leise.', 'Oben ist ein Geheimfach. Was drin ist, flüstere ich dir in der Pause.'],
+    radiergummi: ['Ja. Er macht sogar Geheimschrift weg.', 'Ich hab keine Geheimschrift.', 'Das sagen alle, die Geheimschrift haben.'],
   },
   Emil: {
-    pause: 'Ich zähle, wie lange sie dauert. Letztes Mal waren es fünfzehn Minuten und drei Sekunden.',
-    hilfe: 'Nein. Aber in zwölf Minuten ist Pause.',
-    essen: 'Ein Brot. Ich esse es genau um zehn Uhr. Keine Sekunde früher.',
-    gross: 'Astronaut. Da oben zählt man rückwärts. Zehn, neun, acht, los!',
+    karten: ['Ronaldo. Ich hab genau vierundachtzig Karten. Er ist Nummer siebzehn.', 'Das sind ganz schön viele.', 'Und Yusuf braucht für einen Tausch drei Minuten und zwölf Sekunden. Ich hab gestoppt.'],
+    bleistift: ['Ja. Er ist noch genau neun Zentimeter lang.', 'Ich bring ihn gleich zurück.', 'Bitte mit neun Zentimetern. Ich messe nach.'],
+    radiergummi: ['Ja. Er hat schon dreihundertzwölf Fehler weggemacht.', 'Dann kommt jetzt einer dazu.', 'Dreihundertdreizehn. Ich schreib es auf.'],
   },
 };
 
-// Die lustige Wendung: Ein anderes Kind mischt sich ein, jedes auf seine Art.
+// Manchmal mischt sich ein anderes Kind ein, jedes auf seine Art, und auch nur über die drei Dinge.
 export const EINWURF = {
-  Fiete: 'Worüber reden wir? Ich hab es schon wieder vergessen.',
-  Ida: 'Eigentlich redet man im Unterricht gar nicht. Nur so als Info.',
-  Kerem: 'Hat hier jemand Essen gesagt?',
-  Lotta: 'Halt, nicht bewegen. Ich male euch gerade.',
-  Ben: 'Ist schon Pause? Dann weckt mich bitte.',
-  Malia: 'Ich spiel auch mit. Ich bin Kapitän.',
-  Jonte: 'Dazu kenne ich einen Witz. Aber Frau Eule guckt schon.',
-  Yusuf: 'Ich tausche die Antwort gegen eine Glitzerkarte.',
-  Pia: 'Ich hab alles gehört. Ich flüstere es aber nicht weiter.',
+  Fiete: 'Hat jemand meinen Bleistift gesehen? Oder meinen Radiergummi? Oder meinen Ronaldo?',
+  Ida: 'Messi hat übrigens mehr Tore geschossen. Nur so als Info.',
+  Kerem: 'Wenn hier Karten getauscht werden: Ich nehme auch Kekse.',
+  Lotta: 'Ich kann euch einen Ronaldo malen. Mit Glitzer.',
+  Ben: 'Redet ihr über Ronaldo? Ich hab gerade von ihm geträumt.',
+  Malia: 'Ronaldo oder Messi ist egal. Hauptsache, ich bin im Sturm.',
+  Jonte: 'Was macht ein Radiergummi beim Fußball? Er spielt in der Abwehr.',
+  Yusuf: 'Ich hab beide, Ronaldo und Messi. Wer will tauschen?',
+  Pia: 'Ich hab alles gehört. Ich sag es aber nicht weiter.',
   Emil: 'Dieses Gespräch dauert jetzt schon zwanzig Sekunden.',
 };
 
-// Frau Eule beendet jedes Gespräch: streng, aber lustig. {name} ist das gefragte Kind.
+// Frau Eule beendet jedes Gespräch während der Arbeit: streng, aber lustig. {name} ist das gefragte Kind. In der
+// Pause redet sie nicht dazwischen.
 export const SCHLUSS = {
-  pause: ['{name}, die Pause kommt nach der Arbeit. Ich bin eine Eule, ich weiß, wann Pause ist.', 'Über die Pause reden wir in der Pause. Jetzt wird gerechnet.'],
-  hilfe: ['Helfen ist erlaubt, Vorsagen nicht. Ich höre jedes Flüstern, ich habe Federohren.', '{name}, wer erklärt, erklärt leise. Und jetzt zurück ins Heft.'],
-  essen: ['Gegessen wird in der Pause. Auch nicht in Gedanken, {name}.', 'Hier wird nur Mathe gefuttert. Zurück ins Heft, bitte.'],
-  gross: ['Was ihr werden wollt, ist schön. Bis dahin werdet ihr erst einmal fertig.', '{name}, große Pläne. Zuerst kommt die Seite im Heft.'],
+  karten: ['{name}, Fußballkarten bleiben in der Tasche. Ich bin eine Eule, ich sehe auch die im Ärmel.', 'Ronaldo und Messi machen jetzt Pause. Ihr nicht. Zurück ins Heft.'],
+  bleistift: ['Schön, dass ihr teilt. Jetzt bitte auch mit dem Heft.', '{name}, ein Bleistift ist zum Rechnen da. Nicht zum Erzählen.'],
+  radiergummi: ['Radiert wird leise, {name}. Erzählt wird in der Pause.', 'Ein Radiergummi macht Fehler weg, aber kein Gerede. Zurück ins Heft.'],
 };
 
-// Ein ganzes Gespräch: wer was sagt, der Reihe nach. Die Frage selbst sagt das Kind; hier stehen die Antworten.
-// Mit etwa jeder zweiten Frage mischt sich ein anderes Kind ein, nie das gefragte.
-export function gespraech(zufall, name, frage) {
-  const zeilen = [{ wer: name, satz: ANTWORTEN[name][frage] }];
+// Ein ganzes Gespräch: wer was sagt, der Reihe nach. Die Frage selbst sagt das Kind; hier steht, was danach
+// kommt. DU ist das Kind. Mit etwa jeder zweiten Frage mischt sich ein anderes Kind ein, nie das gefragte.
+// In der Pause beendet Frau Eule das Gespräch nicht.
+export const DU = 'Du';
+export function gespraech(zufall, name, frage, { pause = false } = {}) {
+  const [a, du, b] = GESPRAECHE[name][frage];
+  const zeilen = [{ wer: name, satz: a }, { wer: DU, satz: du }, { wer: name, satz: b }];
   if (zufall() < 0.5) {
     const anderer = aus(zufall, NAMEN.filter((n) => n !== name));
     zeilen.push({ wer: anderer, satz: EINWURF[anderer] });
   }
-  zeilen.push({ wer: LEHRERIN.name, satz: fuelle(aus(zufall, SCHLUSS[frage]), { name }) });
+  if (!pause) zeilen.push({ wer: LEHRERIN.name, satz: fuelle(aus(zufall, SCHLUSS[frage]), { name }) });
   return zeilen;
+}
+
+// Die Mitschüler reden auch untereinander nur über die drei Dinge: Mal sagt einer etwas vor sich hin, mal fragt
+// einer einen anderen mit einer der drei Fragen, und der antwortet wie im Gespräch mit dem Kind.
+export function plauderei(zufall, wer) {
+  if (zufall() < 0.6) return [{ wer, satz: aus(zufall, GEMURMEL[wer]) }];
+  const anderer = aus(zufall, NAMEN.filter((n) => n !== wer)), f = aus(zufall, FRAGEN);
+  return [{ wer, satz: `${anderer}, ${f.text[0].toLowerCase()}${f.text.slice(1)}` }, { wer: anderer, satz: GESPRAECHE[anderer][f.id][0] }];
 }
 
 const aus = (zufall, l) => l[Math.floor(zufall() * l.length)];
@@ -209,15 +223,18 @@ export function naechsterSprecher(zufall, vorher = null) {
 }
 export const gemurmel = (zufall, name) => aus(zufall, GEMURMEL[name]);
 
-// Die Bitte um Bleistift oder Radiergummi. Höchstens eine je Stunde; der Sitznachbar fragt meistens, sonst ein
-// anderer. leihen ist schule.leihen.
+// Ein Mitschüler fragt das Kind mit einer der drei Fragen. Höchstens einmal je Stunde; der Sitznachbar fragt
+// meistens, sonst ein anderer. leihen ist schule.leihen. Bei den Karten zählt kein Ja oder Nein.
 export function bitte(zufall, leihen, nachbar) {
   const wer = zufall() < 0.6 ? nachbar : aus(zufall, NAMEN);
   const ding = aus(zufall, LEIHEN.dinge);
-  const vorher = leihen[wer]?.zuletzt;
+  const vorher = ding === 'Karten' ? null : leihen[wer]?.zuletzt;
   const vorweg = vorher === 'ja' ? aus(zufall, LEIHEN.nochmal) : vorher === 'nein' ? aus(zufall, LEIHEN.nachNein) : null;
   return { wer, ding, satz: [vorweg, aus(zufall, LEIHEN.bitte[ding])].filter(Boolean).join(' ') };
 }
+
+// Was der Mitschüler sagt, wenn das Kind seine Karte nennt (Ronaldo, Messi oder Keinen).
+export const kartenAntwort = (zufall, wahl) => aus(zufall, LEIHEN.karten[wahl]);
 
 // Die Antwort merken. ja: true oder false. Liefert, was der Mitschüler darauf sagt. Nein ist in Ordnung.
 export function antworte(zufall, leihen, wer, ja) {

@@ -28,7 +28,8 @@ import { TEICH, BACH, SPIELPLATZ, ZUHAUSE, BAUMHAUS, spieleTagQuer } from './tag
 import picknick, { VORHABEN as PICKNICK, SKRIPT as PICKNICK_SKRIPT } from '../stationen/picknick/verlauf.js';
 import { gruppeVon } from '../sprachgruppe.js';
 import { aendereAlter } from '../profil.js';
-import { zeigeSchulStart, legeSchuleAn, probiereSchule, verlasseSchule } from '../schule/einstieg.js';
+import { zeigeSchulStart, legeSchuleAn, probiereSchule, verlasseSchule, SCHUL_FIGUREN } from '../schule/einstieg.js';
+import { SCHULZEIT } from '../schule/zeit.js';
 import { neueSchule } from '../schule/noten.js';
 import { istSchulkind, tierFuerSchulkind, vorschulStand, KINDER_MAX } from '../kinder.js';
 import { ALTER, MINUTEN, GESCHLECHT, GESCHLECHT_ELTERN, ZAEHLT_BIS, sauberName, zeigeAuswahl, zeigeAnlegen, zeigeElternStart } from './startseite.js';
@@ -448,12 +449,12 @@ export class Rahmen {
   // wird ein Kind der Eulenwelt ein Schulkind, sein Lernstand bleibt als Vorschule. Unter 7 wird ein Schulkind
   // ein Kind der Eulenwelt; das Notenheft fällt weg, die Vorschule wird sein Lernstand.
   // Der Starthinweis (zaehltBis, 0 nimmt ihn weg) gilt nur, solange die Eule noch nicht nachgeprüft hat (A59).
-  aendereProfil(kind, { name, alter, minuten, geschlecht, tier, zaehltBis } = {}) {
+  aendereProfil(kind, { name, alter, minuten, geschlecht, tier, zaehltBis, proTag } = {}) {
     if (!this.daten.profile.includes(kind)) return null;
     const sauber = sauberName(name ?? '');
     if (MINUTEN.includes(minuten)) kind.minuten = minuten;
     if (istSchulkind(kind) && ALTER.includes(alter)) {
-      const stand = kind.stand ?? this.neuerStand(kind.schule.name, alter, tierFuerSchulkind(kind.schule.geschlecht), kind.schule.geschlecht);
+      const stand = kind.stand ?? this.neuerStand(kind.schule.name, alter, kind.schule.figur ?? tierFuerSchulkind(kind.schule.geschlecht), kind.schule.geschlecht);
       delete stand.profil.sprache;
       delete stand.profil.schulkind;
       if (stand.profil.alter !== alter) aendereAlter(inhalt, stand, alter);
@@ -462,6 +463,7 @@ export class Rahmen {
     } else if (!istSchulkind(kind) && alter >= 7) {
       const p = kind.stand.profil;
       kind.schule = neueSchule(p.name, { klasse: 3, angelegt: new Date().toISOString().slice(0, 10), alter, geschlecht: p.geschlecht ?? null });
+      if (SCHUL_FIGUREN.includes(p.figur)) kind.schule.figur = p.figur;
       p.sprache = 'schule';
       p.schulkind = true;
     }
@@ -469,9 +471,15 @@ export class Rahmen {
       const s = kind.schule;
       if (sauber) s.name = sauber;
       if (alter >= 7) s.alter = alter;
+      if (SCHULZEIT.includes(proTag)) s.proTag = proTag;
+      // Das Profilbild gilt auch als Tier in der Vorschule. Ohne Bild folgt das Tier dem Geschlecht.
+      if (SCHUL_FIGUREN.includes(tier) && tier !== s.figur) {
+        s.figur = tier;
+        this.waehleTier(kind, tier);
+      }
       if (GESCHLECHT[geschlecht] && geschlecht !== s.geschlecht) {
         s.geschlecht = geschlecht;
-        this.waehleTier(kind, tierFuerSchulkind(geschlecht));
+        if (!s.figur) this.waehleTier(kind, tierFuerSchulkind(geschlecht));
       }
     }
     const p = kind.stand?.profil;
@@ -501,7 +509,7 @@ export class Rahmen {
     if (istSchulkind(kind)) {
       const alt = kind.schule;
       delete kind.stand;
-      const neu = legeSchuleAn(this, alt.name, heute, alt.alter ?? null, alt.geschlecht ?? null, kind);
+      const neu = legeSchuleAn(this, alt.name, heute, alt.alter ?? null, alt.geschlecht ?? null, kind, null, { figur: alt.figur, proTag: alt.proTag });
       nachAenderung(this);
       return neu;
     }
