@@ -38,7 +38,9 @@ Schulkinder dürfen auch in der Welt der Eule spielen. Der Link „Zur Eule (Vor
 | Zahlenstrahl | Ausschnitt mit 20 Strichen, Schrittgröße 1 bis 50, Pfeile ablesen; Schrittgröße bestimmen | ★★ |
 | Plus und Minus im Kopf | bis 1000, Ergänzen, Platzhalter, geschickt rechnen | ★★ |
 | Schriftlich addieren | zwei oder drei Zahlen untereinander, mit Übertrag; Überschlag | ★★ |
+| Schriftlich subtrahieren | Abziehen mit Entbündeln (Tauschen): ★ ohne Tauschen, ★★ einmal, ★★★ zweimal, auch über die Null (503 − 248) und 1000 − …; Überschlag | ★ |
 | Mal und Geteilt | Einmaleins, Platzhalter, Teilen mit Rest, Zehnereinmaleins, zerlegen | ★★ |
+| Mal und Geteilt mit großen Zahlen | halbschriftlich: 37 · 6 als 30 · 6 + 7 · 6 (Malkreuz), 72 : 4 als 40 : 4 + 32 : 4; ★★★ auch dreistellig (243 · 4, 894 : 6); Sachaufgaben und Platzhalter | ★ |
 | Zahlenrätsel | Bedingungen an H, Z, E („doppelt so viele Zehner“), Zahl denken, Ziffernkarten | ★★ |
 | Alle Möglichkeiten finden | Ziffernkarten, Plättchen in der Stellentafel, ein Plättchen wegnehmen | ★★ |
 | Sachaufgaben | Geld in Cent, Längen in Zentimetern, Teilen in Gruppen; ab drei Sternen mit einer Angabe zu viel | ★★ |
@@ -66,7 +68,13 @@ Tests (`test/schule-hilfen.test.mjs`): Jede Rechenart hat alle drei Stufen, Hilf
 
 ## Was die Lehrerin auswählt
 
-`waehleSeiten`: Die erste Seite ist der Typ mit der schlechtesten Note ab 2,5, sonst der am längsten nicht geübte. Die zweite ist ein Typ, der noch nie dran war, sonst einer der zwei am längsten nicht geübten. Nach einer Seite mit mindestens 90 % steigt das Niveau des Typs, unter 60 % sinkt es. Die Seitenzahl kommt aus dem Kapitel des Typs und dem Niveau, wie in einem Schulbuch.
+`planeSeiten` in `js/schule/noten.js` wählt die zwei Seiten in der besten Reihenfolge: erst üben, dann Neues.
+
+- **Erste Seite:** Was wackelt (schlechteste Note ab 2,5). Wackelt auch eine Grundlage davon, kommt zuerst die Grundlage, denn dort liegt meist der Fehler: Wackelt schriftlich subtrahieren und auch Minus im Kopf, übt das Kind zuerst Minus im Kopf. Wackelt nichts, kommt der am längsten nicht geübte Typ zur Wiederholung.
+- **Zweite Seite:** Neues in der Reihenfolge des Buchs, aber nur, wenn alle Grundlagen sitzen (`TYPEN[t].braucht`, Note besser als 2,5). Schriftlich subtrahieren braucht Kopfrechnen und schriftlich addieren, halbschriftlich mal und geteilt braucht das Einmaleins und Kopfrechnen, Sachaufgaben brauchen Kopfrechnen und das Einmaleins. Gibt es nichts Neues, kommt der nächste am längsten nicht geübte Typ.
+- An der Tafel steht hinter der Seite „neu“ oder „üben“, und Frau Eule sagt es dazu („Zuerst übt ihr Seite 28. Auf Seite 42 kommt dann etwas Neues.“). Die Wahl ist fest, ohne Zufall.
+
+Nach einer Seite mit mindestens 90 % steigt das Niveau des Typs, unter 60 % sinkt es. Die Seitenzahl kommt aus dem Kapitel des Typs und dem Niveau, wie in einem Schulbuch.
 
 ## Notenheft und Eltern-Blick
 
@@ -104,6 +112,9 @@ Vorschlag, wie sie dazukommen:
 | Datei | Inhalt |
 | --- | --- |
 | `js/schule/aufgaben.js` | Aufgabentypen, Seiten bauen, werten (rein) |
+| `js/schule/rechnen.js` | Schriftlich subtrahieren und halbschriftlich mal und geteilt (rein) |
+| `js/schule/bausteine.js` | Zufall, Teile, Stellen beim Subtrahieren, Zerlegen zum Teilen (rein) |
+| `js/schule/hilfen-rechnen.js` | Hilfen zu den Typen aus `rechnen.js` (rein) |
 | `js/schule/noten.js` | Stand, Noten, Wahl der Seiten, Rekorde (rein) |
 | `js/schule/klasse.js` | Mitschüler, Lehrerin, Sätze, Lärm, Leihen (rein) |
 | `js/schule/hilfen.js` | Hilfe 1, Hilfe 2, Lösung je Rechenart, Fehler erkennen, Punkte nach Versuchen (rein) |

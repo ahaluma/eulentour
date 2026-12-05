@@ -4,6 +4,7 @@
 // Rein: kein DOM.
 
 import { zahlenstrahl, stellentafel } from './bilder.js';
+import { stellenDifferenzen } from './bausteine.js';
 
 const D = '#2b1a10', ROT = '#c0392b', GRUEN = '#2e7d32', BLAU = '#1f5fa8';
 const svg = (b, h, inhalt, name) => `<svg class="hbild" viewBox="0 0 ${b} ${h}" role="img" aria-label="${name}">${inhalt}</svg>`;
@@ -110,6 +111,39 @@ export function schriftlich({ zahlen, uebertrag }, stufe = 3) {
   return svg(b, yl + 52, s, 'Schriftlich addieren mit Übertrag');
 }
 
+// Schriftlich subtrahieren mit Entbündeln: Wo getauscht wurde, steht über der Ziffer klein und rot, was oben jetzt
+// steht. Vor der Lösung nur die Einer.
+export function abziehen({ x, y }, stufe = 3) {
+  const l = stellenDifferenzen(x, y), stellen = l.length, sp = 54, x0 = 30, b = x0 + (stellen + 1) * sp + 20;
+  const zx = (i) => b - 20 - (i + 0.5) * sp, namen = ['E', 'Z', 'H', 'T'], sichtbar = stufe >= 3 ? stellen : 1;
+  let s = l.map((_, i) => text(zx(i), 30, namen[i], { g: 20, w: 800 })).join('');
+  l.forEach((p, i) => {
+    // Vor der Lösung nur der erste Tausch: Einer bekommen 10, bei den Zehnern ist oben 1 weniger.
+    const neu = stufe >= 3 || i === 0 ? p.oben : i === 1 ? p.vorher - (l[0].getauscht ? 1 : 0) : p.vorher;
+    const geaendert = neu !== p.vorher;
+    s += text(zx(i), 94, i === stellen - 1 && !p.vorher ? '' : p.vorher, { g: 30, f: geaendert ? '#999' : D });
+    if (geaendert) s += `<path d="M${zx(i) - 12} ${96}L${zx(i) + 12} ${72}" stroke="${ROT}" stroke-width="2.5"/>${text(zx(i), 58, neu < 0 ? '' : neu, { g: 18, f: ROT, w: 800 })}`;
+  });
+  s += [...String(y)].reverse().map((c, i) => text(zx(i), 134, c, { g: 30 })).join('') + text(x0 + 4, 134, '−', { g: 30 });
+  s += `<path d="M${x0} 146H${b - 10}" stroke="${D}" stroke-width="3"/>`;
+  const r = String(x - y).padStart(stellen, ' ');
+  s += [...r].reverse().map((c, i) => text(zx(i), 184, i < sichtbar && c !== ' ' ? c : '', { g: 30, f: BLAU, w: 800 })).join('');
+  return svg(b, 198, s, 'Schriftlich subtrahieren mit Tauschen');
+}
+
+// Malkreuz: oben die Teile, links der andere Faktor (oder der Teiler), in den Feldern die Teilergebnisse.
+// Vor der Lösung bleibt das letzte Feld offen.
+export function malkreuz({ op, oben, links }, stufe = 3) {
+  const w = 96, h = 50, x0 = 10, y0 = 10, b = x0 + w * (oben.length + 1) + 10;
+  const zelle = (c, r, t, f = D, fill = '#fff') => `<rect x="${x0 + c * w}" y="${y0 + r * h}" width="${w}" height="${h}" fill="${fill}" stroke="${D}" stroke-width="2"/>${text(x0 + c * w + w / 2, y0 + r * h + 34, t, { g: 26, f })}`;
+  let s = zelle(0, 0, op, D, '#ddd') + zelle(0, 1, links, D, '#ddd');
+  oben.forEach((t, i) => {
+    const wert = op === '·' ? t * links : t / links, offen = stufe < 3 && i === oben.length - 1;
+    s += zelle(i + 1, 0, t, D, '#ddd') + zelle(i + 1, 1, offen ? '?' : wert, offen ? ROT : BLAU);
+  });
+  return svg(b, y0 * 2 + 2 * h, s, op === '·' ? 'Malkreuz' : 'Teilen in Schritten');
+}
+
 // Punktefeld: reihen × spalten, Trennlinie nach teilung Reihen, Rest als rote Punkte darunter.
 export function punkte({ reihen, spalten, teilung = null, rest = 0, verdeckt = false }, stufe = 3) {
   const a = 22, x0 = 20, y0 = 16, verdecke = verdeckt && stufe < 3;
@@ -137,6 +171,8 @@ export function hilfeBild(spec, stufe = 3) {
     case 'sprung': return sprung(spec, stufe);
     case 'schriftlich': return schriftlich(spec, stufe);
     case 'punkte': return punkte(spec, stufe);
+    case 'abziehen': return abziehen(spec, stufe);
+    case 'malkreuz': return malkreuz(spec, stufe);
     case 'plaettchen': return plaettchen(spec);
     default: return '';
   }

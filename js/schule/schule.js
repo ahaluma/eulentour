@@ -7,7 +7,7 @@ import { hilfeBild } from './hilfbilder.js';
 import { notenheftHtml } from './notenheft.js';
 
 export { notenheftHtml };
-import { waehleSeiten, seitenNummer, verbucheSeite, verbucheSpiel, typStand, gesamtNote, alsText, NOTENWORT, sekunden } from './noten.js';
+import { planeSeiten, seitenNummer, verbucheSeite, verbucheSpiel, typStand, gesamtNote, alsText, NOTENWORT, sekunden } from './noten.js';
 import { MITSCHUELER, LEHRERIN, neuerLaerm, sagtWas, darfReden, naechsterSprecher, gemurmel, bitte, antworte, lehrerinSagt, korrektur, zurueckGeben } from './klasse.js';
 import { klassenzimmer, kopf, zahlenstrahl, stellentafel, PLAETZE, MEIN_PLATZ, LEHRERIN_PULT, LEHRERIN_TAFEL, NACHBAR } from './bilder.js';
 import { memoryKarten, doppeltKarten, gemeinsam, doppeltZeit, DOPPELT } from './spiele.js';
@@ -26,7 +26,7 @@ function aufgabenBild(b) {
   if (b.art !== 'schriftlich') return '';
   const breite = Math.max(...b.zahlen.map((z) => String(z).length)) + 1;
   const zeile = (z, op = '') => `<div class="zeile">${(op + String(z).padStart(breite - op.length, ' ')).split('').map((c) => `<span>${c === ' ' ? '' : c}</span>`).join('')}</div>`;
-  return `<div class="schriftlich">${b.zahlen.map((z, i) => zeile(z, i ? '+' : '')).join('')}<div class="strich"></div></div>`;
+  return `<div class="schriftlich">${b.zahlen.map((z, i) => zeile(z, i ? b.op ?? '+' : '')).join('')}<div class="strich"></div></div>`;
 }
 const bildchen = (i) => `<svg viewBox="-28 -28 56 56" aria-hidden="true">${BILD.bildchen(i)}</svg>`;
 
@@ -123,15 +123,16 @@ export class Schule {
     setTimeout(() => g.classList.remove('redet'), 1600);
   }
 
-  // Die Lehrerin geht zur Tafel, schreibt die Seiten an, sagt sie und setzt sich an den Computer.
-  async tafel(nrA, nrB) {
+  // Die Lehrerin geht zur Tafel, schreibt die Seiten an (mit „neu“ oder „üben“), sagt sie und setzt sich an den Computer.
+  async tafel([sa, sb]) {
+    const nrA = sa.nr, nrB = sb.nr, wort = { neu: '  neu', ueben: '  üben' };
     const l = this.$('#lehrerin'), t = this.$('#tafeltext');
     const geh = ([x, y, s]) => { l.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
     geh(LEHRERIN_TAFEL);
     this.lehrerinAnTafel = true;
     await this.warte(1100);
     const d = new Date(this.jetzt());
-    const zeilen = [`${d.getDate()}.${d.getMonth() + 1}.  Mathe`, `Seite ${nrA}`, `Seite ${nrB}`];
+    const zeilen = [`${d.getDate()}.${d.getMonth() + 1}.  Mathe`, `Seite ${nrA}${wort[sa.warum] ?? ''}`, `Seite ${nrB}${wort[sb.warum] ?? ''}`];
     t.innerHTML = '';
     for (const [i, z] of zeilen.entries()) {
       const span = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
@@ -143,7 +144,7 @@ export class Schule {
         await this.warte(70);
       }
     }
-    this.blase(LEHRERIN.name, lehrerinSagt(this.zufall, 'tafel', { a: nrA, b: nrB }), { ms: 5000 });
+    this.blase(LEHRERIN.name, lehrerinSagt(this.zufall, sb.warum === 'neu' ? 'tafelNeu' : sa.warum === 'ueben' ? 'tafelUeben' : 'tafel', { a: nrA, b: nrB }), { ms: 5000 });
     await this.warte(2600);
     geh(LEHRERIN_PULT);
     this.lehrerinAnTafel = false;
@@ -200,11 +201,10 @@ export class Schule {
   async stunde() {
     this.zeigeKlasse();
     this.geliehen = null;
-    const [a, b] = waehleSeiten(this.schule, this.zufall);
-    const seiten = [a, b].map((typ) => ({ typ, niveau: this.schule.niveau[typ], nr: seitenNummer(this.schule, typ) }));
+    const seiten = planeSeiten(this.schule).map(({ typ, warum }) => ({ typ, warum, niveau: this.schule.niveau[typ], nr: seitenNummer(this.schule, typ) }));
     if (seiten[1].nr === seiten[0].nr) seiten[1].nr += 1;
     await this.warte(800);
-    await this.tafel(seiten[0].nr, seiten[1].nr);
+    await this.tafel(seiten);
     this.starteGemurmel();
     const ergebnisse = [];
     while (ergebnisse.length < seiten.length) {

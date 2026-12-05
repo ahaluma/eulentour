@@ -37,6 +37,8 @@ export const GEMURMEL = {
 // Die Lehrerin sagt nur das Nötigste.
 export const LEHRERIN_SAGT = {
   tafel: ['Heute übt ihr Seite {a} und Seite {b}. Danach ist Pause.', 'Bitte Seite {a} und dann Seite {b}. Wer beides hat, darf in die Pause.'],
+  tafelNeu: ['Zuerst übt ihr Seite {a}. Auf Seite {b} kommt dann etwas Neues.', 'Erst Seite {a}, dann lernt ihr auf Seite {b} etwas Neues. Danach ist Pause.'],
+  tafelUeben: ['Seite {a} üben wir noch einmal, das sitzt noch nicht ganz. Dann Seite {b}.', 'Zuerst noch einmal Seite {a}, damit das sitzt. Dann Seite {b}.'],
   ruhe: ['Ruhe bitte. Ich höre euch bis hierher.', 'So. Jetzt ist bitte wieder Ruhe.', 'Ich warte, bis es leise ist.', 'Ruhe bitte. Die Aufgaben lösen sich nicht von allein.'],
   korrektur: { 1: ['Sehr gut.', 'Stark.'], 2: ['Gut gemacht.', 'Gut.'], 3: ['Befriedigend. Lies die Aufgaben genau.', 'Geht noch besser. Lies genau, was gefragt ist.'], 4: ['Ausreichend. Schau dir die Fehler an.', 'Da üben wir noch.'], 5: ['Das üben wir noch einmal.', 'Schau dir die Fehler in Ruhe an.'], 6: ['Das üben wir noch einmal.', 'Schau dir die Fehler in Ruhe an.'] },
   pause: ['Pause. Raus mit euch.', 'Es hat geklingelt. Pause.'],

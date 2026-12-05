@@ -49,21 +49,44 @@ export function gesamtNote(schule) {
   return schnitt(TYP_IDS.map((t) => typStand(schule, t).note).filter((n) => n != null));
 }
 
-// Die zwei Seiten der Stunde. Zuerst der Typ, der am meisten Übung braucht (schlechteste Note ab 2,5), sonst der
-// am längsten nicht geübte. Danach ein Typ, der noch nie dran war, oder der am längsten nicht geübte.
-export function waehleSeiten(schule, zufall) {
-  const stand = TYP_IDS.map((t, i) => ({ t, i, ...typStand(schule, t) }));
-  const geuebt = stand.filter((s) => s.seiten > 0);
+// Ab dieser Note wackelt ein Typ: Er wird zuerst geübt, und nichts Neues baut auf ihm auf, bis er sitzt.
+export const WACKELT = 2.5;
+
+// Die zwei Seiten der Stunde in der besten Reihenfolge: erst üben, dann Neues.
+//   1. Seite: Was wackelt (schlechteste Note ab 2,5). Wackelt auch eine Grundlage davon, kommt zuerst die
+//      Grundlage dran, denn dort liegt meist der Fehler (schriftlich minus wackelt, weil Minus im Kopf wackelt).
+//      Wackelt nichts: der am längsten nicht geübte Typ, damit nichts einschläft.
+//   2. Seite: Neues in der Reihenfolge des Buchs, aber nur, wenn alle Grundlagen (TYPEN[t].braucht) sitzen.
+//      Gibt es nichts Neues: der nächste am längsten nicht geübte Typ.
+// Liefert [{ typ, warum }], warum ist 'neu', 'ueben' oder 'wiederholen'. Rein.
+export function planeSeiten(schule) {
+  const stand = Object.fromEntries(TYP_IDS.map((t, i) => [t, { t, i, ...typStand(schule, t) }]));
+  const alle = Object.values(stand), geuebt = alle.filter((s) => s.seiten > 0);
+  const wackelt = (s) => s.seiten > 0 && s.note >= WACKELT;
+  const sitzt = (t) => stand[t].seiten > 0 && stand[t].note < WACKELT;
+  const bereit = (s) => (TYPEN[s.t].braucht ?? []).every(sitzt);
   const lange = (l) => [...l].sort((a, b) => (a.zuletzt ?? '').localeCompare(b.zuletzt ?? '') || a.i - b.i);
-  const schwach = [...geuebt].filter((s) => s.note >= 2.5).sort((a, b) => b.note - a.note || a.i - b.i)[0];
-  const neu = stand.filter((s) => s.seiten === 0);
-  const erste = schwach ?? (neu.length && geuebt.length === 0 ? neu[0] : lange(geuebt.length ? geuebt : stand)[0]);
-  const rest = stand.filter((s) => s.t !== erste.t);
-  const neuRest = rest.filter((s) => s.seiten === 0);
-  // Sonst einer der zwei am längsten nicht geübten, damit nichts einschläft.
-  const zweite = neuRest[0] ?? lange(rest)[zufall() < 0.5 ? 0 : 1];
-  return [erste.t, zweite.t];
+  // Die tiefste wackelnde Grundlage eines Typs.
+  const grundlage = (s, tiefe = 0) => {
+    const g = (TYPEN[s.t].braucht ?? []).map((t) => stand[t]).filter(wackelt).sort((a, b) => b.note - a.note || a.i - b.i)[0];
+    return g && tiefe < 5 ? grundlage(g, tiefe + 1) : s;
+  };
+  const schwach = alle.filter(wackelt).sort((a, b) => b.note - a.note || a.i - b.i)[0];
+  const neu = alle.filter((s) => s.seiten === 0 && bereit(s));
+  let erste;
+  if (schwach) erste = { typ: grundlage(schwach).t, warum: 'ueben' };
+  else if (!geuebt.length) erste = { typ: (neu[0] ?? alle[0]).t, warum: 'neu' };
+  else erste = { typ: lange(geuebt)[0].t, warum: 'wiederholen' };
+  const neuRest = neu.filter((s) => s.t !== erste.typ);
+  const zweite = neuRest.length
+    ? { typ: neuRest[0].t, warum: 'neu' }
+    : { typ: lange(alle.filter((s) => s.t !== erste.typ && (s.seiten > 0 || bereit(s))))[0].t, warum: 'wiederholen' };
+  if (stand[zweite.typ].seiten > 0 && wackelt(stand[zweite.typ])) zweite.warum = 'ueben';
+  return [erste, zweite];
 }
+
+// Nur die Typen der zwei Seiten (für ältere Aufrufer). zufall bleibt für die Form, die Wahl ist fest.
+export const waehleSeiten = (schule) => planeSeiten(schule).map((s) => s.typ);
 
 // Die Seitenzahl im Buch: Kapitel des Typs, weiter hinten auf höherem Niveau, abwechselnd links und rechts.
 export const seitenNummer = (schule, typ) => TYPEN[typ].buch + ((schule.niveau[typ] ?? 1) - 1) * 2 + (typStand(schule, typ).seiten % 2);

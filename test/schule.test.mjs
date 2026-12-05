@@ -55,7 +55,7 @@ test('Rechnungen stimmen: Kopfrechnen, Schriftlich, Einmaleins nachgerechnet', (
     const [, x, op, y] = m;
     return { '+': +x + +y, '−': x - y, '·': x * y, ':': x / y }[op];
   };
-  for (let saat = 1; saat <= 40; saat += 1) for (const typ of ['kopf', 'schriftlich', 'einmaleins']) for (const niveau of NIVEAUS) {
+  for (let saat = 1; saat <= 40; saat += 1) for (const typ of ['kopf', 'schriftlich', 'abziehen', 'einmaleins', 'halbschriftlich']) for (const niveau of NIVEAUS) {
     for (const a of baueSeite(typ, niveau, zufallMit(saat)).aufgaben) for (const t of a.teile) {
       const r = rechne(t.text);
       if (r != null) assert.equal(t.antwort, r, t.text);
@@ -192,4 +192,29 @@ test('Das Schulkind wird gespeichert, geladen und gesichert', () => {
   const wieder = ladeNeubau({ getItem: () => JSON.stringify(alt) });
   assert.equal(wieder.profile[0].schule.name, 'Mo');
   assert.equal('schule' in wieder, false);
+});
+
+test('Frau Eule plant die Seiten: erst die wackelnde Grundlage, dann Neues erst, wenn die Grundlagen sitzen', async () => {
+  const { planeSeiten } = await import('../js/schule/noten.js');
+  const s = neueSchule('Test', { angelegt: '2026-12-01' });
+  // Am Anfang: Stellenwerte zuerst, dann etwas ohne Voraussetzung.
+  assert.deepEqual(planeSeiten(s).map((x) => x.typ), ['stellen', 'einmaleins']);
+  const gut = (typ, tag) => verbucheSeite(s, { typ, nr: 1, niveau: 2, punkte: 10, max: 10 }, `2026-12-${tag}`);
+  for (const t of ['stellen', 'nachbarn', 'strahl', 'einmaleins', 'raetsel', 'alle']) gut(t, '02');
+  // Kopf ist noch nie gelaufen: Schriftlich, Abziehen, Halbschriftlich und Sachaufgaben warten.
+  let p = planeSeiten(s);
+  assert.equal(p[1].typ, 'kopf');
+  assert.equal(p[1].warum, 'neu');
+  gut('kopf', '03');
+  assert.equal(planeSeiten(s)[1].typ, 'schriftlich');
+  // Schriftlich subtrahieren wackelt, und Kopfrechnen wackelt auch: Dann zuerst Kopfrechnen.
+  gut('schriftlich', '04');
+  verbucheSeite(s, { typ: 'abziehen', nr: 42, niveau: 1, punkte: 4, max: 10 }, '2026-12-05');
+  verbucheSeite(s, { typ: 'kopf', nr: 28, niveau: 2, punkte: 6, max: 10 }, '2026-12-05');
+  verbucheSeite(s, { typ: 'kopf', nr: 28, niveau: 2, punkte: 6, max: 10 }, '2026-12-05');
+  p = planeSeiten(s);
+  assert.deepEqual(p[0], { typ: 'kopf', warum: 'ueben' });
+  // Solange Kopf nicht sitzt, kommt Halbschriftlich nicht neu dazu.
+  assert.notEqual(p[1].typ, 'halbschriftlich');
+  assert.notEqual(p[0].typ, p[1].typ);
 });
