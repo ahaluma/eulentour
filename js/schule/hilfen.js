@@ -5,6 +5,7 @@
 // Erkennt das Spiel in der falschen Antwort einen typischen Fehler, ersetzt ein gezielter Satz die Hilfe 1.
 // Wo Zahlen allein nicht reichen, kommt ein Bild dazu (js/schule/bilder.js zeichnet es). Rein: kein DOM.
 import { HILFEN_RECHNEN } from './hilfen-rechnen.js';
+import { HILFEN_GROESSEN } from './hilfen-groessen.js';
 
 // Punkte je Teil nach Versuchen: richtig beim 1. Versuch 1, beim 2. ½, beim 3. ¼, nach der Lösung 0.
 export const PUNKTE = [1, 0.5, 0.25, 0];
@@ -448,6 +449,7 @@ export const HILFEN = {
     bild: ({ gesamt, gruppen }) => ({ art: 'punkte', reihen: gruppen, spalten: Math.floor(gesamt / gruppen), rest: gesamt % gruppen }),
   },
   ...HILFEN_RECHNEN,
+  ...HILFEN_GROESSEN,
 };
 
 // Die Teile eines Zahlworts: „neunhundert“ und „achtundfünfzig“. Rein.

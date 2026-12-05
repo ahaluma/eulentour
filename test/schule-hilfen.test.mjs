@@ -38,7 +38,7 @@ test('Hilfe 1 verrät nie das Ergebnis, die Lösung endet mit ihm, und nichts is
       continue;
     }
     if (!alsZahl(t.antwort).test(t.text)) assert.doesNotMatch(h1, alsZahl(t.antwort), `${t.hilfe.art} verrät: ${h1} (${t.text})`);
-    assert.match(l, new RegExp(`(^|[^0-9])${t.antwort}( Cent| cm)?$`), `${t.hilfe.art}: ${l} soll mit ${t.antwort} enden`);
+    assert.match(l, new RegExp(`(^|[^0-9])${t.antwort}( Cent| cm| min| g| m)?$`), `${t.hilfe.art}: ${l} soll mit ${t.antwort} enden`);
   }
 });
 
@@ -137,4 +137,19 @@ test('Schriftlich subtrahieren: Tauschen, auch über die Null, und typische Fehl
   assert.doesNotMatch(kreuz, />12</);
   assert.match(hilfeBild(hilfeNach(m, 3).bild, 3), />12</);
   assert.match(hilfeBild(hilfeNach(t, 3).bild, 3), />13</);
+});
+
+test('Uhr und Größen: typische Fehler werden erkannt, die Uhr ist ein Bild', () => {
+  const t = (art, w, antwort) => ({ text: '', antwort, art: 'zahl', hilfe: { art, ...w } });
+  assert.match(hilfeNach(t('uhrStunde', { h: 4, m: 50 }, 4), 1, 5).fehler, /noch nicht ganz bei 5/);
+  assert.match(hilfeNach(t('uhrMinute', { h: 4, m: 35 }, 35), 1, 7).fehler, /5 Minuten/);
+  assert.match(hilfeNach(t('dauer', { von: 14 * 60 + 35, bis: 15 * 60 + 10 }, 35), 1, 75).fehler, /60 Minuten/);
+  assert.match(hilfeNach(t('endeMinute', { von: 17 * 60 + 40, d: 35 }, 15), 1, 75).fehler, /neue Stunde/);
+  assert.match(hilfeNach(t('gemischtGroesse', { a: 2, gross: 'kg', b: 45, klein: 'g', f: 1000 }, 2045), 1, 245).fehler, /hintereinander/);
+  assert.match(hilfeNach(t('gemischtGroesse', { a: 3, gross: 'm', b: 25, klein: 'cm', f: 100 }, 325), 1, 325).text, /1 m = 100 cm/);
+  assert.match(hilfeNach(t('umrechnenGroesse', { n: 4, von: 'km', nach: 'm', f: 1000 }, 4000), 1, 400).fehler, /1000, nicht 100/);
+  assert.match(hilfeNach(t('datumWeiter', { tag: 27, dazu: 8, tage: 31, monat: 'März' }, 4), 1, 35).fehler, /nächsten Monat/);
+  const uhr = hilfeBild({ art: 'uhr', h: 4, m: 50, stunde: true });
+  assert.match(uhr, /^<svg[^>]*viewBox="0 0 260 260"/);
+  assert.doesNotMatch(uhr, /NaN/);
 });

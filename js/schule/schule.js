@@ -23,6 +23,7 @@ function aufgabenBild(b) {
   if (!b) return '';
   if (b.art === 'strahl') return zahlenstrahl(b);
   if (b.art === 'tafel') return stellentafel(b);
+  if (b.art === 'uhr') return `<div class="uhrbild">${hilfeBild(b)}</div>`;
   if (b.art !== 'schriftlich') return '';
   const breite = Math.max(...b.zahlen.map((z) => String(z).length)) + 1;
   const zeile = (z, op = '') => `<div class="zeile">${(op + String(z).padStart(breite - op.length, ' ')).split('').map((c) => `<span>${c === ' ' ? '' : c}</span>`).join('')}</div>`;

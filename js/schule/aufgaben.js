@@ -9,6 +9,7 @@
 
 import { ganz, aus, mische, zahl, mit } from './bausteine.js';
 import { abziehen, halbschriftlich } from './rechnen.js';
+import { zeit, groessen } from './groessen.js';
 
 export const NIVEAUS = [1, 2, 3];
 
@@ -26,6 +27,8 @@ export const TYPEN = {
   raetsel: { name: 'Zahlenrätsel', buch: 64, start: 2, braucht: ['stellen', 'einmaleins'] },
   alle: { name: 'Alle Möglichkeiten finden', buch: 70, start: 2, braucht: ['stellen'] },
   sach: { name: 'Sachaufgaben', buch: 76, start: 2, braucht: ['kopf', 'einmaleins'] },
+  zeit: { name: 'Uhr und Zeit', buch: 82, start: 1, braucht: ['einmaleins', 'kopf'] },
+  groessen: { name: 'Gewicht und Länge', buch: 88, start: 1, braucht: ['stellen', 'einmaleins'] },
 };
 export const TYP_IDS = Object.keys(TYPEN);
 
@@ -388,7 +391,7 @@ function sach(zufall, niveau) {
   return a;
 }
 
-const BAUER = { stellen, nachbarn, strahl, kopf, schriftlich, abziehen, einmaleins, halbschriftlich, raetsel, alle, sach };
+const BAUER = { stellen, nachbarn, strahl, kopf, schriftlich, abziehen, einmaleins, halbschriftlich, raetsel, alle, sach, zeit, groessen };
 
 // Eine Übungsseite: die Aufgaben eines Typs auf einem Niveau. Jede Seite hat höchstens fünf Aufgaben.
 export function baueSeite(typ, niveau, zufall, nr = TYPEN[typ].buch) {
