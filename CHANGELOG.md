@@ -40,6 +40,9 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Schule
 
+- Auf dem Smartphone steht die Aufgabenseite immer hochkant. Hält das Kind das Telefon quer, dreht sich das Heft, sodass es zum Rechnen das Telefon hochkant nimmt; das Klassenzimmer bleibt quer. Tablets bleiben, wie sie sind.
+- Im Heft steht oben rechts „Klassenzimmer“: Das Kind kann während einer Seite zurück in die Klasse und über den Knopf unter seinem Platz weitermachen, alle Antworten bleiben stehen.
+- Abgeben wie bei einer Klassenarbeit: Am Ziffernblock steht statt „Prüfen“ ein grünes Häkchen. Es bestätigt die Antwort, ohne zu sagen, ob sie stimmt; bis zum Abgeben lässt sich alles ändern. Erst nach „Abgeben“ wird korrigiert: Richtige Antworten werden grün, und Hilfe 1 und Hilfe 2 lassen sich sofort aufklappen. Falsche werden rot und bekommen Hilfe 1; das Kind verbessert sie und gibt noch einmal ab, dann kommt Hilfe 2 und eine dritte Abgabe. Nach der dritten Abgabe steht die Lösung zum Ansehen. Die Punkte bleiben: 1 für richtig bei der ersten Abgabe, ½ bei der zweiten, ¼ bei der dritten.
 - Korrigierte Seiten bleiben erhalten: Im Notenheft (auch im Elternbereich) lässt sich jede Seite aufklappen, mit Aufgaben, Antworten, Punkten und Hilfen. Bis zu 1000 Seiten, etwa 2 MB; wird der Speicher knapp, gehen zuerst die ältesten.
 - Neuer Knopf „Meine Seiten“ auf dem Schulstart: Das Kind findet dort direkt seine schon geübten Seiten zum Nachschauen.
 - Auch bei einer richtigen Antwort stehen jetzt Hilfe 1 und Hilfe 2 grün unter der Aufgabe, zum Nachlesen des Weges.

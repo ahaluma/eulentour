@@ -37,6 +37,8 @@
   background-image:linear-gradient(#e8eef8 .2cqh,transparent .2cqh);background-size:100% 4.6cqh;-webkit-overflow-scrolling:touch;user-select:none}
 #heft .blatt{padding:calc(2.4*var(--u)) calc(3*var(--u)) calc(4*var(--u)) calc(7*var(--u));border-left:calc(.4*var(--u)) solid #f2a0a0;min-height:100%}
 #heft header{display:flex;gap:calc(2*var(--u));align-items:baseline;font:700 calc(3.2*var(--u))/1.2 Fredoka,system-ui,sans-serif;color:#2f6f9f;margin-bottom:calc(2*var(--u))}
+#heft header .zurklasse{appearance:none;align-self:center;border:calc(.3*var(--u)) solid #2f6f9f;background:#fff;color:#2f6f9f;border-radius:calc(3*var(--u));padding:calc(.6*var(--u)) calc(1.4*var(--u));font:700 calc(2.3*var(--u))/1 Fredoka,system-ui,sans-serif;cursor:pointer}
+#heft header .zurklasse::before{content:'← '}
 #heft header .seitenzahl{background:#2f6f9f;color:#fff;border-radius:var(--u);padding:calc(.4*var(--u)) calc(1.4*var(--u))}
 #heft .sterne{color:#e0a21c;margin-left:auto}
 #heft .aufgabe{display:grid;grid-template-columns:calc(5*var(--u)) 1fr calc(7*var(--u));gap:calc(1.6*var(--u));padding:calc(1.6*var(--u)) 0;border-bottom:calc(.2*var(--u)) dashed #c9d6ea}
@@ -57,7 +59,11 @@
 #heft .chip.falsch{border-color:#c0392b;background:#fdecea;text-decoration:line-through}
 #heft .feld.loesung{border-color:#c0392b;background:#fff;color:#c0392b}
 #heft .feld.wackelt{animation:schulnein .08s 4 alternate;border-color:#c0392b}
-#heft .pruefen{appearance:none;border:calc(.3*var(--u)) solid #2f6f9f;background:#2f6f9f;color:#fff;border-radius:var(--u);padding:calc(.8*var(--u)) calc(1.6*var(--u));font:600 calc(2.6*var(--u))/1 Fredoka,system-ui,sans-serif;cursor:pointer}
+#heft .haken{appearance:none;border:calc(.3*var(--u)) solid #2e7d32;background:#2e7d32;color:#fff;border-radius:var(--u);min-width:calc(6*var(--u));padding:calc(.6*var(--u)) calc(1.4*var(--u));font:700 calc(3.2*var(--u))/1 Fredoka,system-ui,sans-serif;cursor:pointer}
+#heft .hknopf{appearance:none;border:calc(.3*var(--u)) solid #2e7d32;background:#fff;color:#2e7d32;border-radius:calc(3*var(--u));padding:calc(.5*var(--u)) calc(1.4*var(--u));margin-left:calc(.4*var(--u));font:700 calc(2.3*var(--u))/1 Fredoka,system-ui,sans-serif;cursor:pointer}
+#heft .hknopf.offen{background:#2e7d32;color:#fff}
+#heft .hilfe .weg:not(:empty){margin-top:var(--u)}
+#heft .hilfe .weg .marke{color:#2e7d32}
 #heft .hilfen{display:grid;gap:var(--u);margin-top:calc(1.2*var(--u))}
 #heft .hilfe{border-left:calc(.6*var(--u)) solid #f2b23a;background:#fff8e1;border-radius:0 var(--u) var(--u) 0;padding:var(--u) calc(1.6*var(--u));font:500 calc(2.6*var(--u))/1.35 Nunito,system-ui,sans-serif;color:#2b1a10}
 #heft .hilfe p{margin:0}
@@ -96,7 +102,8 @@
 #tasten{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(1.2*var(--u));flex:none}
 #tasten button{appearance:none;height:calc(9.5*var(--u));border-radius:calc(1.6*var(--u));border:none;background:#fffdf8;box-shadow:0 calc(.6*var(--u)) 0 #0004;font:700 calc(4.4*var(--u))/1 Fredoka,system-ui,sans-serif;color:#2b1a10;cursor:pointer;touch-action:manipulation}
 #tasten button:active{transform:translateY(calc(.4*var(--u)));box-shadow:0 calc(.2*var(--u)) 0 #0004}
-#tasten button.ok{background:#2f6f9f;color:#fff;font-size:calc(3*var(--u))}
+#tasten button.ok{background:#2e7d32;color:#fff;font-size:calc(5.4*var(--u))}
+#tasten button.ok.dazu{background:#2f6f9f;font-size:calc(3*var(--u))}
 #tasten button.weg{background:#f3e3d0}
 #tasten .note-gross{grid-column:1/-1;background:#fff;border-radius:calc(2*var(--u));display:grid;justify-items:center;padding:calc(2*var(--u));color:#c0392b;font:700 calc(3*var(--u))/1.2 Fredoka,system-ui,sans-serif}
 #tasten .note-gross span{font-size:calc(14*var(--u));line-height:1}
@@ -146,6 +153,7 @@
 .tafel.breit{width:min(860px,100%);max-height:96vh;overflow:auto}
 #heft .aufgnav{display:flex;gap:var(--u);margin:calc(-.6*var(--u)) 0 calc(1.4*var(--u))}
 #heft .aufgnav button{appearance:none;width:calc(5.4*var(--u));height:calc(5.4*var(--u));border-radius:50%;border:calc(.3*var(--u)) solid #9fb4d4;background:#fff;font:700 calc(2.6*var(--u))/1 Fredoka,system-ui,sans-serif;color:#1d3f73;cursor:pointer}
+#heft .aufgnav button.beantwortet{background:#e8f0fb;border-color:#2f6f9f}
 #heft .aufgnav button.erledigt{background:#eef9e6;border-color:#5fae3a;color:#2e7d32}
 #heft .aufgnav button.jetzt{border-color:#f2b23a;box-shadow:0 0 0 calc(.5*var(--u)) #ffd23f88}
 #heft .aufgabe{border-bottom:none}
@@ -155,10 +163,18 @@
 #blasen .seitenwahl button[disabled]{background:#eef9e6;color:#2e7d32;cursor:default}
 
 /* Das Heft im Hochformat (Klasse hochkant, js/quer/rahmen.js): Die Seite steht aufrecht. Oben das Blatt über die
-   ganze Breite, darunter Flüstern und Ziffernblock, gut mit dem Daumen zu erreichen. Das Klassenzimmer ist so lange weg. */
-@media (orientation:portrait){
+   ganze Breite, darunter Flüstern und Ziffernblock, gut mit dem Daumen zu erreichen. Das Klassenzimmer ist so lange weg.
+   Auf dem Smartphone steht das Heft immer hochkant: Wird es quer gehalten, dreht sich die Seite um 90 Grad zurück,
+   wie umgekehrt die Szene im Hochformat (css/quer.css). --kurz und --lang sind ein Hundertstel der kurzen und der
+   langen Seite des Geräts, damit dieselben Größen in beiden Lagen gelten. */
+@media (orientation:portrait){#quer{--kurz:1vw;--lang:1vh}}
+@media (orientation:landscape) and (max-height:520px){
+  #quer{--kurz:1vh;--lang:1vw}
+  #quer.hochkant:has(#heft:not([hidden])){inset:auto;top:100vh;top:100dvh;left:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(-90deg)}
+}
+@media (orientation:portrait),(orientation:landscape) and (max-height:520px){
   #quer.hochkant #schule .raum:has(>#heft:not([hidden])){width:100%;height:100%;aspect-ratio:auto;display:flex;flex-direction:column;gap:8px;
-    padding:calc(var(--rand-o) + 52px) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));--u:clamp(6.4px,1.75vw,8.5px)}
+    padding:calc(var(--rand-o) + 52px) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));--u:clamp(6.4px,calc(1.75*var(--kurz)),8.5px)}
   #quer.hochkant #schule .raum:has(>#heft:not([hidden])) :is(.klassenzimmer,#blasen){display:none}
   #quer.hochkant #heft{position:relative;inset:auto;width:auto;flex:1 1 auto;min-height:0}
   #quer.hochkant #heft .blatt{padding:calc(2*var(--u)) calc(2.4*var(--u)) calc(4*var(--u)) calc(5*var(--u))}
@@ -166,16 +182,17 @@
   #quer.hochkant #heft .aufgabe{grid-template-columns:calc(5*var(--u)) 1fr;column-gap:calc(1.4*var(--u))}
   #quer.hochkant #heft .punkte{grid-column:2;text-align:left}
   #quer.hochkant #heft .feld{min-width:56px;height:max(44px,calc(5.6*var(--u)))}
-  #quer.hochkant #heft .chip,#quer.hochkant #heft .pruefen{min-height:40px}
+  #quer.hochkant #heft .chip,#quer.hochkant #heft .haken,#quer.hochkant #heft .hknopf{min-height:40px}
   #quer.hochkant #heft .aufgnav button{width:44px;height:44px}
   #quer.hochkant #seitenleiste{position:relative;inset:auto;width:auto;flex:none;gap:8px}
-  #quer.hochkant #fluester{flex:none;max-height:22vh}
+  #quer.hochkant #fluester{flex:none;max-height:calc(22*var(--lang))}
   #quer.hochkant #fluester:empty{display:none}
   #quer.hochkant #fluester .fluester:nth-child(n+2){display:none}
   #quer.hochkant #tasten{grid-template-columns:repeat(3,1fr);gap:8px}
-  #quer.hochkant #tasten button{height:clamp(48px,7.2vh,64px);font-size:clamp(24px,7vw,34px)}
-  #quer.hochkant #tasten button.ok{font-size:clamp(18px,5vw,24px)}
-  #quer.hochkant #tasten .note-gross span{font-size:clamp(56px,16vw,96px)}
+  #quer.hochkant #tasten button{height:clamp(48px,calc(7.2*var(--lang)),64px);font-size:clamp(24px,calc(7*var(--kurz)),34px)}
+  #quer.hochkant #tasten button.ok{font-size:clamp(24px,calc(7*var(--kurz)),32px)}
+  #quer.hochkant #tasten button.ok.dazu{font-size:clamp(18px,calc(5*var(--kurz)),24px)}
+  #quer.hochkant #tasten .note-gross span{font-size:clamp(56px,calc(16*var(--kurz)),96px)}
 }
 /* Richtige Antwort: Hilfe 1 und 2 als Weg zum Nachlesen, grün. */
 #heft .hilfe.richtig{border-color:#2e7d32;background:#eaf6ea}

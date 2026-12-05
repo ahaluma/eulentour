@@ -4,7 +4,7 @@
 import { TYPEN, TYP_IDS, baueSeite } from './aufgaben.js';
 import { hilfeNach, pruefe, werteVersuche, wegNachRichtig } from './hilfen.js';
 import { notenheftHtml } from './notenheft.js';
-import { esc, aufgabenBild, hilfeHtml } from './heftansicht.js';
+import { esc, aufgabenBild, hilfeHtml, hilfeKnoepfeHtml } from './heftansicht.js';
 
 export { notenheftHtml };
 import { planeSeiten, seitenNummer, verbucheSeite, verbucheHeft, verbucheSpiel, typStand, gesamtNote, alsText, NOTENWORT, sekunden } from './noten.js';
@@ -243,8 +243,11 @@ export class Schule {
 
   // ---------- Übungsseite
 
-  // Zeigt die Seite. Jede Antwort wird sofort geprüft (docs/schule.md#hilfen): richtig wird grün und fest, falsch
-  // bringt Hilfe 1, dann Hilfe 2, dann die Lösung. Sind alle Teile erledigt, liefert „Fertig“ die Wertung.
+  // Zeigt die Seite (docs/schule.md#hilfen). Das Häkchen bestätigt eine Antwort nur; ob sie stimmt, sagt erst die
+  // Korrektur nach „Abgeben“, wie bei einer Klassenarbeit. Grüne Antworten sind fest, Hilfe 1 und 2 lassen sich
+  // sofort aufklappen. Rote bekommen die nächste Hilfe (Hilfe 1, dann Hilfe 2) und dürfen verbessert und noch einmal
+  // abgegeben werden, insgesamt dreimal; danach steht die Lösung zum Ansehen. Sind alle Teile erledigt, liefert
+  // „Fertig“ die Wertung.
   spieleSeite(seite) {
     this.seite = seite; // für Tests und Bildschirmfotos
     const heft = this.$('#heft'), leiste = this.$('#seitenleiste');
@@ -256,10 +259,11 @@ export class Schule {
     const eingaben = seite.aufgaben.map((a) => a.teile.map((t) => (t.art === 'alle' ? [] : '')));
     const stand = seite.aufgaben.map((a) => a.teile.map(() => ({ fehlversuche: 0, richtig: false, erledigt: false })));
     const felder = [];
+    let abgaben = 0; // wie oft schon abgegeben, höchstens VERSUCHE
     const teilHtml = (a, i, t) => {
       const id = `f-${a}-${i}`;
       felder.push({ a, i, id, art: t.art, teil: t });
-      if (t.art === 'alle') return `<div class="teil alle"><span>${esc(t.text)}:</span><span class="chips" data-chips="${id}"></span><button class="feld" id="${id}" type="button" aria-label="Zahl eingeben"></button><button class="pruefen" type="button" data-pruefe="${id}">Prüfen</button></div>`;
+      if (t.art === 'alle') return `<div class="teil alle"><span>${esc(t.text)}:</span><span class="chips" data-chips="${id}"></span><button class="feld" id="${id}" type="button" aria-label="Zahl eingeben"></button><button class="haken" type="button" data-pruefe="${id}" aria-label="Fertig mit der Liste">✓</button></div>`;
       const feld = `<button class="feld" id="${id}" type="button" aria-label="Antwort"></button>${t.einheit ? ` <span class="einheit">${esc(t.einheit)}</span>` : ''}`;
       if (t.text.includes('?')) {
         const [vor, nach] = t.text.split('?');
@@ -268,20 +272,23 @@ export class Schule {
       if (/^\d+ [+−·:] \d+( [+−·:] \d+)?$/.test(t.text)) return `<div class="teil rechnung"><span>${esc(t.text)} =</span>${feld}</div>`;
       return `<div class="teil satz"><span>${esc(t.text)}</span>${feld}</div>`;
     };
-    heft.innerHTML = `<div class="blatt"><header><span class="seitenzahl">Seite ${seite.nr}</span><span>${esc(TYPEN[seite.typ].name)}</span><span class="sterne" title="Niveau">${sterne(seite.niveau)}</span></header>
+    heft.innerHTML = `<div class="blatt"><header><span class="seitenzahl">Seite ${seite.nr}</span><span>${esc(TYPEN[seite.typ].name)}</span><span class="sterne" title="Niveau">${sterne(seite.niveau)}</span><button type="button" id="zurKlasse" class="zurklasse">Klassenzimmer</button></header>
       <nav class="aufgnav" aria-label="Aufgaben">${seite.aufgaben.map((_, a) => `<button type="button" data-zu="${a}">${a + 1}</button>`).join('')}</nav>
       ${seite.aufgaben.map((auf, a) => `<section class="aufgabe" data-a="${a}" hidden><div class="nr">${a + 1}</div><div class="inhalt"><p class="titel">${esc(auf.titel)}</p>${aufgabenBild(auf.bild)}
         <div class="teile${auf.teile.length > 2 && !auf.untereinander && auf.teile.every((t) => t.text.length < 22) ? ' spalten' : ''}">${auf.teile.map((t, i) => teilHtml(a, i, t)).join('')}</div><div class="hilfen" data-hilfen="${a}"></div></div>
         <div class="punkte" data-punkte="${a}"></div></section>`).join('')}
-      <footer><span id="offen"></span><button type="button" id="naechste" class="abgeben" hidden>Nächste Aufgabe</button></footer></div>`;
+      <footer><span id="offen"></span><button type="button" id="naechste" class="abgeben" hidden>Nächste Aufgabe</button><button type="button" id="abgabe" class="abgeben" hidden>Abgeben</button></footer></div>`;
     heft.scrollTop = 0;
 
     // Es steht immer nur eine Aufgabe im Heft (aufg), damit Aufgabe, Ziffernblock und Hilfe auch auf kleinen
     // Bildschirmen Platz haben. Oben springen Knöpfe zu jeder Aufgabe.
     let aktiv = 0, aufg = 0;
     const feldEl = (f) => heft.querySelector(`#${f.id}`);
-    const offen = () => felder.filter((f) => !stand[f.a][f.i].erledigt);
-    const offenIn = (a) => felder.map((f, k) => k).filter((k) => felder[k].a === a && !stand[a][felder[k].i].erledigt);
+    // Offen ist ein Teil, der noch nicht erledigt ist und (noch einmal) eine Antwort braucht.
+    const istOffen = (f) => !stand[f.a][f.i].erledigt && !(f.art === 'alle' ? eingaben[f.a][f.i].length : eingaben[f.a][f.i] !== '');
+    const alleErledigt = () => stand.every((a) => a.every((st) => st.erledigt));
+    const offen = () => felder.filter(istOffen);
+    const offenIn = (a) => felder.map((f, k) => k).filter((k) => felder[k].a === a && istOffen(felder[k]));
     const zeigeAufgabe = (a) => {
       aufg = a;
       for (const sec of heft.querySelectorAll('.aufgabe')) sec.hidden = Number(sec.dataset.a) !== a;
@@ -306,40 +313,70 @@ export class Schule {
           if (!st.erledigt) el.textContent = k === aktiv ? this.alleNeu ?? '' : '';
           if (st.erledigt && st.fehlversuche >= 3) heft.querySelector(`[data-chips="${f.id}"]`).classList.add('loesung');
           heft.querySelector(`[data-chips="${f.id}"]`).innerHTML = w.map((z, j) => `<button type="button" class="chip${st.falsch?.includes(z) ? ' falsch' : ''}${st.erledigt ? (f.teil.antwort.includes(z) ? ' gut' : ' falsch') : ''}" data-j="${j}"${st.erledigt ? ' disabled' : ''}>${z}</button>`).join('');
-          for (const c of heft.querySelectorAll(`[data-chips="${f.id}"] .chip:not([disabled])`)) c.onclick = () => { w.splice(Number(c.dataset.j), 1); zeichne(); };
-        } else if (!st.erledigt) el.textContent = w;
+          for (const c of heft.querySelectorAll(`[data-chips="${f.id}"] .chip:not([disabled])`)) c.onclick = () => { w.splice(Number(c.dataset.j), 1); zeichne(); vielleichtFertig(); };
+        } else if (!st.erledigt) el.textContent = w || (st.alt ?? '');
       }
       const f = felder[aktiv], rest = offen().length;
-      this.$('#tasten [data-t="ok"]').textContent = f?.art === 'alle' ? 'Dazu' : f ? 'Prüfen' : 'Weiter';
+      // Das Häkchen bestätigt; nur beim Sammeln einer Liste nimmt es erst die getippte Zahl dazu.
+      const ok = this.$('#tasten [data-t="ok"]');
+      ok.textContent = f?.art === 'alle' && this.alleNeu ? 'Dazu' : '✓';
+      ok.classList.toggle('dazu', ok.textContent === 'Dazu');
       for (const b of heft.querySelectorAll('[data-zu]')) {
         const a = Number(b.dataset.zu);
-        b.className = `${a === aufg ? 'jetzt ' : ''}${offenIn(a).length ? '' : 'erledigt'}`;
+        b.className = `${a === aufg ? 'jetzt ' : ''}${offenIn(a).length ? '' : stand[a].every((st) => st.erledigt) ? 'erledigt' : 'beantwortet'}`; // grün erst nach der Korrektur
       }
       const weiter = heft.querySelector('#naechste');
       if (weiter) weiter.hidden = !(f == null && rest);
-      heft.querySelector('#offen')?.replaceChildren(rest ? `Noch ${rest} offen` : '');
+      const abgabe = heft.querySelector('#abgabe');
+      if (abgabe) {
+        abgabe.hidden = rest > 0 || alleErledigt();
+        abgabe.textContent = abgaben ? `Nochmal abgeben (${abgaben + 1}. Mal)` : 'Abgeben';
+      }
+      heft.querySelector('#offen')?.replaceChildren(rest ? (abgaben ? `Noch ${rest} zu verbessern` : `Noch ${rest} offen`) : '');
     };
 
     // Die Hilfe unter der Aufgabe, je Teil eine Zeile; die neue Stufe ersetzt die alte.
-    const zeigeHilfe = (f, h) => {
-      const box = heft.querySelector(`[data-hilfen="${f.a}"]`), mehrere = seite.aufgaben[f.a].teile.length > 1;
+    const hilfeZeile = (f) => {
+      const box = heft.querySelector(`[data-hilfen="${f.a}"]`);
       let el = box.querySelector(`[data-teil="${f.i}"]`);
-      if (!h) return el?.remove();
       if (!el) { el = document.createElement('div'); el.dataset.teil = f.i; box.append(el); }
-      el.className = `hilfe ${h.richtig ? 'richtig' : `stufe${h.stufe}`}`;
-      el.innerHTML = hilfeHtml(f.teil, h, mehrere);
+      return el;
     };
+    const mehrere = (f) => seite.aufgaben[f.a].teile.length > 1;
+    const zeigeHilfe = (f, h) => {
+      if (!h) return heft.querySelector(`[data-hilfen="${f.a}"] [data-teil="${f.i}"]`)?.remove();
+      const el = hilfeZeile(f);
+      el.className = `hilfe stufe${h.stufe}`;
+      el.innerHTML = hilfeHtml(f.teil, h, mehrere(f));
+    };
+    // Nach einer richtigen Antwort: Hilfe 1 und Hilfe 2 lassen sich sofort aufklappen, in beliebiger Reihenfolge.
+    const zeigeWeg = (f) => {
+      if (!wegNachRichtig(f.teil)) return zeigeHilfe(f, null);
+      const el = hilfeZeile(f);
+      el.className = 'hilfe richtig';
+      el.innerHTML = hilfeKnoepfeHtml(f.teil, mehrere(f));
+      for (const b of el.querySelectorAll('[data-stufe]')) {
+        b.onclick = () => {
+          const s = Number(b.dataset.stufe), auf = b.classList.toggle('offen');
+          for (const x of el.querySelectorAll('[data-stufe]')) if (x !== b) x.classList.remove('offen');
+          el.querySelector('.weg').innerHTML = auf ? hilfeHtml(f.teil, hilfeNach(f.teil, s, null), false) : '';
+        };
+      }
+      return undefined;
+    };
+    // Prüft einen Teil bei jedem Abgeben: die erste Abgabe ist der erste Versuch, jede weitere der nächste.
+    // Verbesserung als nächster.
     const pruefeFeld = (f) => {
       const st = stand[f.a][f.i], el = feldEl(f), eingabe = eingaben[f.a][f.i];
       if (f.art === 'alle' ? !eingabe.length : eingabe === '') return naechstes();
       const p = pruefe(f.teil, eingabe);
       if (p.richtig) {
         Object.assign(st, { richtig: true, erledigt: true });
+        el.classList.remove('falsch');
         el.classList.add('gut');
         el.disabled = true;
         if (f.art === 'alle') { el.remove(); heft.querySelector(`[data-pruefe="${f.id}"]`)?.remove(); } else el.textContent = eingabe;
-        // Auch bei richtiger Antwort: Hilfe 1 und 2 zum Nachlesen des Weges.
-        zeigeHilfe(f, wegNachRichtig(f.teil));
+        zeigeWeg(f);
         return naechstes();
       }
       st.fehlversuche += 1;
@@ -362,7 +399,12 @@ export class Schule {
         } else { el.textContent = f.teil.antwort; el.classList.add('loesung'); }
         return naechstes();
       }
-      if (f.art !== 'alle') eingaben[f.a][f.i] = '';
+      if (f.art !== 'alle') {
+        // Die rote Antwort bleibt sichtbar, bis das Kind die erste neue Ziffer tippt.
+        el.classList.add('falsch');
+        st.alt = eingabe;
+        eingaben[f.a][f.i] = '';
+      }
       return undefined;
     };
 
@@ -370,42 +412,79 @@ export class Schule {
       const vielleichtFertig = () => {
         const w = werteVersuche(seite, stand);
         for (const [a, wa] of w.aufgaben.entries()) if (stand[a].every((st) => st.erledigt)) heft.querySelector(`[data-punkte="${a}"]`).innerHTML = `<span>${zahlText(wa.punkte)}</span><small>/ ${wa.max}</small>`;
-        if (offen().length) return;
+        if (!alleErledigt()) return;
         this.tastatur = null;
         const fuss = heft.querySelector('footer');
         fuss.innerHTML = '<button type="button" id="fertig" class="abgeben">Fertig</button>';
         fuss.scrollIntoView({ block: 'end', behavior: 'smooth' });
-        fuss.querySelector('#fertig').onclick = () => fertig({ ...w, eingaben });
+        fuss.querySelector('#fertig').onclick = () => { heft.querySelector('#zurKlasse')?.remove(); fertig({ ...w, eingaben }); };
       };
-      const taste = (t) => {
-        const f = felder[aktiv];
-        if (!f) {
-          if (t === 'ok') { zurNaechsten(); zeichne(); }
-          return;
+      // Abgeben: Jetzt erst werden die Antworten geprüft, die noch nicht erledigt sind. Rote bekommen die nächste
+      // Hilfe und werden wieder frei; nach der dritten Abgabe steht die Lösung, und es bleibt nur das Ansehen.
+      const gibAb = () => {
+        if (offen().length || alleErledigt()) return;
+        abgaben += 1;
+        heft.querySelector('.blatt').classList.add('abgegeben');
+        for (const f of felder) {
+          feldEl(f)?.classList.remove('aktiv');
+          if (!stand[f.a][f.i].erledigt) pruefeFeld(f);
         }
-        if (f.art === 'alle') {
-          const liste = eingaben[f.a][f.i];
-          if (t === 'ok') {
-            if (this.alleNeu) { if (!liste.includes(Number(this.alleNeu))) liste.push(Number(this.alleNeu)); this.alleNeu = ''; } else pruefeFeld(f);
-          } else if (t === 'weg') this.alleNeu = (this.alleNeu ?? '').slice(0, -1);
-          else if ((this.alleNeu ?? '').length < 4) this.alleNeu = (this.alleNeu ?? '') + t;
-        } else if (t === 'ok') pruefeFeld(f);
-        else if (t === 'weg') eingaben[f.a][f.i] = eingaben[f.a][f.i].slice(0, -1);
-        else if (eingaben[f.a][f.i].length < 5) eingaben[f.a][f.i] += t;
+        const rot = seite.aufgaben.map((_, x) => x).find((x) => offenIn(x).length);
+        zeigeAufgabe(rot ?? 0);
         zeichne();
         vielleichtFertig();
       };
+      this.gibAb = gibAb; // für Tests
+      const taste = (t) => {
+        const f = felder[aktiv];
+        if (!f) {
+          if (t === 'ok') {
+            if (offen().length) zurNaechsten();
+            else heft.querySelector('footer')?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+            zeichne();
+          }
+          return;
+        }
+        const st = stand[f.a][f.i];
+        if (f.art === 'alle') {
+          const liste = eingaben[f.a][f.i];
+          if (t === 'ok') {
+            if (this.alleNeu) { if (!liste.includes(Number(this.alleNeu))) liste.push(Number(this.alleNeu)); this.alleNeu = ''; } else naechstes();
+          } else if (t === 'weg') this.alleNeu = (this.alleNeu ?? '').slice(0, -1);
+          else if ((this.alleNeu ?? '').length < 4) this.alleNeu = (this.alleNeu ?? '') + t;
+        } else if (t === 'ok') naechstes();
+        else {
+          if (st.alt != null) { feldEl(f).classList.remove('falsch', 'wackelt'); delete st.alt; }
+          if (t === 'weg') eingaben[f.a][f.i] = eingaben[f.a][f.i].slice(0, -1);
+          else if (eingaben[f.a][f.i].length < 5) eingaben[f.a][f.i] += t;
+        }
+        zeichne();
+        vielleichtFertig();
+      };
+      // Beim Lösen lässt sich jede Antwort bis zum Abgeben ändern, in der Korrektur nur, was noch offen ist.
       for (const [k, f] of felder.entries()) feldEl(f).onclick = () => { if (stand[f.a][f.i].erledigt) return; this.alleNeu = ''; aktiv = k; zeichne(); };
       for (const b of heft.querySelectorAll('[data-pruefe]')) b.onclick = () => {
         const k = felder.findIndex((f) => f.id === b.dataset.pruefe);
         aktiv = k;
         if (this.alleNeu) taste('ok');
-        pruefeFeld(felder[k]);
+        naechstes();
         zeichne();
         vielleichtFertig();
       };
       for (const b of heft.querySelectorAll('[data-zu]')) b.onclick = () => { zeigeAufgabe(Number(b.dataset.zu)); zeichne(); };
       heft.querySelector('#naechste').onclick = () => { zurNaechsten(); zeichne(); };
+      heft.querySelector('#abgabe').onclick = gibAb;
+      // Ins Klassenzimmer und zurück: Das Heft bleibt, wie es ist; der Knopf unter dem eigenen Platz öffnet es wieder.
+      heft.querySelector('#zurKlasse').onclick = async () => {
+        const tastatur = this.tastatur;
+        this.tastatur = null;
+        heft.hidden = true;
+        leiste.hidden = true;
+        await this.zumHeft([{ nr: seite.nr, typ: seite.typ }]);
+        heft.hidden = false;
+        leiste.hidden = false;
+        this.tastatur = tastatur;
+      };
       this.zeigeTasten(taste);
       zeigeAufgabe(0);
       this.pruefeTeil = (a, i, eingabe) => { const k = felder.findIndex((f) => f.a === a && f.i === i); zeigeAufgabe(a); aktiv = k; eingaben[a][i] = eingabe; taste('ok'); }; // für Tests
@@ -416,7 +495,7 @@ export class Schule {
   // Der Ziffernblock rechts. Auch eine echte Tastatur geht.
   zeigeTasten(taste) {
     const t = this.$('#tasten');
-    t.innerHTML = `${['7', '8', '9', '4', '5', '6', '1', '2', '3', 'weg', '0', 'ok'].map((k) => `<button type="button" data-t="${k}" class="${k === 'ok' ? 'ok' : k === 'weg' ? 'weg' : ''}">${k === 'weg' ? '⌫' : k === 'ok' ? 'Weiter' : k}</button>`).join('')}`;
+    t.innerHTML = `${['7', '8', '9', '4', '5', '6', '1', '2', '3', 'weg', '0', 'ok'].map((k) => `<button type="button" data-t="${k}" class="${k === 'ok' ? 'ok' : k === 'weg' ? 'weg' : ''}">${k === 'weg' ? '⌫' : k === 'ok' ? '✓' : k}</button>`).join('')}`;
     for (const k of t.querySelectorAll('button')) k.onclick = () => taste(k.dataset.t);
     this.tastatur = (e) => {
       if (/^\d$/.test(e.key)) taste(e.key);
