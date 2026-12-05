@@ -10,7 +10,7 @@ Neue Entscheidungen kommen unten in ihrer Gruppe dazu, mit der nächsten freien 
 | --- | --- | --- | --- |
 | A1 | Lust geht vor Tempo. Keine Punkte, keine Belohnung für richtige Antworten, kein Lob als Urteil, keine Tricks, die am Bildschirm halten. | Lernen geht nur freiwillig. | Konzept 5, 6, E17 |
 | A2 | Ein Tag hat ein natürliches Ende: Das Kind geht heim, oder die Eule wird nach der Spielzeit der Eltern müde, frühestens nach dem zweiten Ort. | Bildschirmzeit ersetzen, nicht ausdehnen. | Konzept 7, E23, E35 |
-| A3 | Das Kind ist die Hauptfigur, eines von zehn Tieren, gewählt von den Eltern. Die Eule führt und ist Vorbild. | Identifikation; die Eule soll nicht im Mittelpunkt stehen. | Konzept 30, N101 |
+| A3 | Das Kind ist die Hauptfigur, eine von neunzehn Figuren (neun Tiere, zehn Smileys), gewählt von den Eltern. Die Eule führt und ist Vorbild. | Identifikation; die Eule soll nicht im Mittelpunkt stehen. | Konzept 30, N101 |
 | A4 | Mathe steckt in Alltagssituationen einer kleinen Welt (Kreuzung, vier Orte, Bach, Baumhaus), nicht in einer Fragenliste. | Situationen, die ein Kind von sich aus versteht. | Konzept 13–15 |
 | A5 | Es gibt keine Frage „Machst du mit?“. Wer nichts tut, schaut zu; Nichtstun ist nie ein Fehler. | Druck vermeiden, ohne dass das Spiel stehen bleibt. | N9, E40 |
 | A6 | Rechenzeichen gibt es nicht; Zahlen bis zwölf sagt die Eule als Wort. | Vorschulalter; Handlung statt Notation. | E3, E6 |

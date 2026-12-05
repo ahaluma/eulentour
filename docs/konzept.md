@@ -22,7 +22,7 @@ Eulentour ist ein Mathe-Lernspiel für Kinder von 3 bis 6 Jahren: Das Kind geht 
 
 ### Das Kind ist die Hauptfigur
 
-Die Eltern wählen beim Anlegen eines von zehn Tieren (Bär, Dino, Fuchs, Hase, Katze, Eichhörnchen, Igel, Frosch, Maus, Smiley). Diese Figur ist in jeder Szene dabei und sagt die Antworten des Kindes mit eigener Stimme. Die Eule führt, zeigt, fragt, irrt sich beim Prüfen absichtlich und spielt mit, steht aber nicht im Mittelpunkt. Die übrigen Tiere kommen als Gast oder Nebenfigur vor.
+Die Eltern wählen beim Anlegen eine von neunzehn Figuren: neun Tiere (Bär, Dino, Fuchs, Hase, Katze, Eichhörnchen, Igel, Frosch, Maus) und zehn Smileys (Smiley, Königin, Koch, Zauberer, Clown, Schlafmütze, Sportlerin, Pirat, Taucherin, Astronautin). Diese Figur ist in jeder Szene dabei und sagt die Antworten des Kindes mit eigener Stimme. Die Eule führt, zeigt, fragt, irrt sich beim Prüfen absichtlich und spielt mit, steht aber nicht im Mittelpunkt. Die übrigen Tiere kommen als Gast oder Nebenfigur vor.
 
 ### Eine Welt statt einer Fragenliste
 

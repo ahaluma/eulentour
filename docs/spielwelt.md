@@ -42,7 +42,7 @@ Die IDs von Plätzen, Vorhaben und Schritten ändern sich nie, weil der Lernstan
 
 Begleiterin und Vorbild. Sie führt durch den Tag, macht Neues einmal vor, macht, was das Kind schon kann, irrt sich beim Prüfen absichtlich und spielt im Baumhaus gegen das Kind. Sie ist ein Nachttier und wird müde, wenn die Spielzeit um ist. Sie grüßt immer gleich („Hallo.“).
 
-### Zehn Tiere
+### Neun Tiere und zehn Smileys
 
 | Tier | Wesen | mag | Gruß | Abschied |
 | --- | --- | --- | --- | --- |
@@ -56,10 +56,21 @@ Begleiterin und Vorbild. Sie führt durch den Tag, macht Neues einmal vor, macht
 | Frosch | fröhlich, unbekümmert, liebt Wasser | den Teich | Moin moin. | Tschau. |
 | Maus | klein und mutig, fragt nach | Käse | Hallöchen. | Bis bald. |
 | Smiley | lacht gern, gut gelaunt, schwarze Sonnenbrille | Witze | Huhu. | Tschüssi. |
+| Königin | vornehm, winkt gern, goldene Krone | Kuchen | Seid gegrüßt. | Lebt wohl. |
+| Koch | hat immer Hunger, kostet alles, dicker Schnurrbart | Suppe | Mahlzeit. | Guten Appetit. |
+| Zauberer | vergesslich, zaubert Sachen weg und findet sie nicht wieder | Zaubertricks | Simsalabim. | Hokuspokus. |
+| Clown | albern, bunt, stolpert über seine großen Schuhe | Purzelbäume | Hallihallo. | Tschüsseldorf. |
+| Schlafmütze | immer müde, gähnt viel, Zipfelmütze | Kissen | Guten Morgen. | Gute Nacht. |
+| Sportlerin | flink, rennt überall hin, Pfeife um den Hals | Fußball | Hallo Team. | Bis gleich. |
+| Pirat | abenteuerlustig, Augenklappe, sammelt Schätze | Gold | Ahoi. | Leinen los. |
+| Taucherin | leise, staunt über alles, Taucherbrille und Schnorchel | Fische | Grüß dich. | Bis später. |
+| Astronautin | mutig, zählt gern rückwärts, Helm aus Glas | Sterne | Hallo, Erde. | Drei, zwei, eins, tschüss. |
+
+Die zehn Smileys sind gleich gebaut (gelber Kopf, kurze Arme und Beine) und gleich groß; Hüte, Kronen und Helme zählen nicht zur Größe. Schwer sind sie verschieden, vom Koch bis zur Astronautin (`GEWICHT`). Dieselben zehn Smileys sitzen in der [Schule](schule.md) als Mitschüler im Klassenzimmer.
 
 Quelle: `js/besetzung.js` (Namen, Fälle, Größe, Wesen), `js/skript/saetze.js` (Grüße), `js/stimmen.js` (Stimmen).
 
-- **Der Spieler** ist eines dieser Tiere, gewählt von den Eltern. Im Code heißt er immer `ich` (`SPIELER`); `besetze(tier)` legt fest, welches Tier dahinter steht. So kann der Dino Gast sein, wenn das Kind die Maus ist, ohne dass sich ein Skript ändert.
+- **Der Spieler** ist eine dieser neunzehn Figuren, gewählt von den Eltern. Im Code heißt er immer `ich` (`SPIELER`); `besetze(tier)` legt fest, welches Tier dahinter steht. So kann der Dino Gast sein, wenn das Kind die Maus ist, ohne dass sich ein Skript ändert.
 - **Gäste** sind die anderen Tiere. Ein Gast muss sich in der Tonhöhe deutlich vom Spieler unterscheiden (`gaesteNeubau`), damit man am Klang hört, wer spricht.
 - **Nebenfiguren** sind Tiere, die heute weder Spieler noch Gast sind: Kinder an der Rutsche und am Eiswagen, der Eisverkäufer (der Bär, sonst der Igel, sonst der Fuchs), Besuch beim Essen zu Hause, wer an der Kreuzung nach dem Weg fragt. Dazu kommen Tiere, die keine Figuren sind: Enten und Küken, das Froschbaby und seine Mama, Schmetterlinge, ein Käfer.
 

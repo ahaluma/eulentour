@@ -17,10 +17,11 @@ export const MUSTER = {
   ABB: { folge: 'ABB', faehigkeit: 'M5' },
   ABC: { folge: 'ABC', faehigkeit: 'M5' },
 };
-// Wie die Muster auf die zehn Figuren zur Wahl verteilt werden: Für Kinder unter 4 gibt es mehr AB-Muster.
+// Wie die Muster auf die neunzehn Figuren zur Wahl verteilt werden: Für Kinder unter 4 gibt es mehr AB-Muster.
+// Die ersten zehn galten schon, als es nur Tiere und ein Smiley gab; die übrigen neun kamen mit den Smileys dazu.
 export const VERTEILUNG = {
-  klein: ['AB', 'AB', 'AB', 'AB', 'AB', 'AB', 'AB', 'AAB', 'ABB', 'ABC'],
-  sonst: ['AB', 'AB', 'AB', 'AAB', 'AAB', 'ABB', 'ABB', 'ABC', 'ABC', 'AAB'],
+  klein: ['AB', 'AB', 'AB', 'AB', 'AB', 'AB', 'AB', 'AAB', 'ABB', 'ABC', 'AB', 'AB', 'AB', 'AB', 'AB', 'AB', 'AB', 'AAB', 'ABB'],
+  sonst: ['AB', 'AB', 'AB', 'AAB', 'AAB', 'ABB', 'ABB', 'ABC', 'ABC', 'AAB', 'AB', 'AB', 'AB', 'AAB', 'AAB', 'ABB', 'ABB', 'ABC', 'ABC'],
 };
 export const ARTEN = ['gruss', 'tschuess'];
 // So viele ganze Runden seines Musters muss man ein Tier grüßen gehört haben, bevor jemand ein Muster vermutet
@@ -38,7 +39,7 @@ const mische = (liste, zufall) => {
 };
 
 // Verteilt die Muster, wenn es noch keine gibt. Gibt stand.gruesse zurück. Wer schon ein Muster hat, behält es:
-// Kommt eine neue Figur dazu (das Smiley), bekommt nur sie eines, und die anderen grüßen weiter wie gewohnt.
+// Kommt eine neue Figur dazu (etwa die neuen Smileys), bekommt nur sie eines, und die anderen grüßen weiter wie gewohnt.
 //   tiere  { baer: { muster: 'AAB', mit: ['frosch'], n: { gruss: 7, tschuess: 6 } }, … }
 //   mit    wessen Wörter das Tier leiht (B, dann C), nie das eigene und nie zweimal dasselbe
 //   n      wie oft es schon gegrüßt oder sich verabschiedet hat; daraus folgt, was als Nächstes kommt

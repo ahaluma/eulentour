@@ -1,4 +1,4 @@
-// Paket „Tiere“ (docs/spielwelt.md): zehn Figuren mit Profil. Eines der neun Tiere ist der Spieler,
+// Paket „Tiere“ (docs/spielwelt.md): neunzehn Figuren mit Profil. Eine davon ist der Spieler,
 // die anderen kommen als Gast. Gespielt wird auf der Attrappe, ohne Bild.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +6,7 @@ import { inhalt } from '../inhalt/index.js';
 import * as L from '../js/lernstand.js';
 import { nachAlter } from '../js/einstufung.js';
 import { spieleVorhaben } from '../js/skript/ablauf.js';
-import { SPIELER, TIERE, WAHL, GROESSE, GEWICHT, besetze, tier, mitSpieler, andere, groesser, schwerer } from '../js/besetzung.js';
+import { SPIELER, TIERE, WAHL, SMILEYS, GROESSE, GEWICHT, besetze, tier, mitSpieler, andere, groesser, schwerer } from '../js/besetzung.js';
 import { FIG, RUECKEN, FIGUREN, KOPF_Y, KOPF_H, BREITE, MASSSTAB, stempel } from '../js/quer/figuren.js';
 import { STIMMEN, stimmeVon } from '../js/stimmen.js';
 import { figurName, anrede } from '../js/sprache.js';
@@ -21,9 +21,10 @@ import { attrappeQuer } from './hilfen.mjs';
 
 const zufallMit = (saat) => { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
-test('Elf Figuren: die Eule und zehn zur Wahl (neun Tiere und das Smiley), jede vollständig', () => {
+test('Zwanzig Figuren: die Eule und neunzehn zur Wahl (neun Tiere und zehn Smileys), jede vollständig', () => {
   assert.deepEqual([...FIGUREN].sort(), ['eule', ...WAHL].sort());
-  assert.equal(WAHL.length, 10);
+  assert.equal(WAHL.length, 19);
+  assert.deepEqual(WAHL.slice(9), SMILEYS);
   assert.ok(!WAHL.includes('eule'), 'die Eule ist nicht wählbar');
   for (const f of FIGUREN) {
     for (const klasse of ['atmen', 'kopf', 'lid', 'mund']) assert.match(FIG[f](), new RegExp(`class="${klasse}`), `${f}: ${klasse}`);
@@ -37,12 +38,16 @@ test('Elf Figuren: die Eule und zehn zur Wahl (neun Tiere und das Smiley), jede 
   assert.ok(SEITEN.every((s) => s.length <= 5));
 });
 
-test('Größe und Gewicht sind feste Reihen ohne Gleichstand', () => {
-  assert.deepEqual(GROESSE, ['baer', 'dino', 'fuchs', 'hase', 'katze', 'eichhoernchen', 'igel', 'frosch', 'maus', 'smiley']);
-  assert.deepEqual(GEWICHT, ['baer', 'dino', 'fuchs', 'katze', 'hase', 'igel', 'eichhoernchen', 'frosch', 'maus', 'smiley']);
+test('Größe und Gewicht sind feste Reihen; nur die Smileys sind gleich groß', () => {
+  assert.deepEqual(GROESSE, ['baer', 'dino', 'fuchs', 'hase', 'katze', 'eichhoernchen', 'igel', 'frosch', 'maus', ...SMILEYS]);
+  assert.deepEqual(GEWICHT, ['baer', 'dino', 'fuchs', 'katze', 'hase', 'igel', 'eichhoernchen', 'frosch', 'maus',
+    'koch', 'pirat', 'koenigin', 'zauberer', 'clown', 'sportlerin', 'schlafmuetze', 'smiley', 'taucherin', 'astronautin']);
   assert.deepEqual([...GEWICHT].sort(), [...WAHL].sort());
-  const hoehen = GROESSE.map((t) => TIERE[t].hoehe);
+  const hoehen = GROESSE.slice(0, 10).map((t) => TIERE[t].hoehe);
   for (let i = 1; i < hoehen.length; i += 1) assert.ok(hoehen[i] < hoehen[i - 1] - 10, `${GROESSE[i]} ist klar kleiner`);
+  assert.ok(SMILEYS.every((t) => TIERE[t].hoehe === TIERE.smiley.hoehe), 'alle Smileys gleich groß');
+  assert.ok(!groesser('pirat', 'koch') && !groesser('koch', 'pirat') && groesser('maus', 'pirat'));
+  assert.ok(schwerer('koch', 'astronautin') && !schwerer('astronautin', 'koch'));
   assert.ok(groesser('hase', 'katze') && schwerer('katze', 'hase'), 'der Hase ist größer, die Katze schwerer');
   assert.ok(groesser('baer', 'maus') && schwerer('baer', 'maus') && !groesser('maus', 'frosch'));
 });
@@ -52,7 +57,7 @@ test('Im Bild stehen die Tiere in der Reihe ihrer Größe, in jeder Kulisse', ()
   const hoch = (stelle, t) => stelle.LAYOUT.gaeste[0].s * TIERE[t].hoehe / MASSSTAB[t];
   for (const baue of [(g) => teichstelle(g), (g) => bachstelle(g), (g) => kreuzungsstelle([], g)]) {
     const h = GROESSE.map((t) => hoch(baue(t), t));
-    for (let i = 1; i < h.length; i += 1) assert.ok(h[i] < h[i - 1], GROESSE[i]);
+    for (let i = 1; i < h.length; i += 1) assert.ok(i >= 10 ? Math.abs(h[i] - h[9]) < 1e-6 : h[i] < h[i - 1], GROESSE[i]);
   }
   // Wie hoch die Figur wirklich gezeichnet ist: Maßstab mal Zeichnung ergibt die Höhe aus dem Profil.
   for (const t of WAHL) {

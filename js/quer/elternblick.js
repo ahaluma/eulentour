@@ -180,7 +180,7 @@ function zeigeProfilForm(r, e, kopf, kind) {
       ${schulkind || geprueft ? '' : `<span class="frage">Zählt sicher bis</span>${knoepfe('zaehltBis', ZAEHLT_BIS, zaehltBisText)}<p class="leise">${ZAEHLT_HINWEIS}</p>`}
       <span class="frage">Das Kind ist ein</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT), (w) => GESCHLECHT[w])}
       <p class="leise">${schulkind ? `Das Geschlecht bestimmt das Tier in der Vorschule: ${tiername(tierFuerSchulkind('maedchen'))} oder ${tiername(tierFuerSchulkind('junge'))}, ohne Angabe das Smiley.` : 'Das Geschlecht ändert nur die Bilder und Farben im Kinderzimmer.'}</p>
-      ${schulkind ? '' : `<span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}<p class="leise">Das neue Tier gilt ab dem nächsten Besuch einer Station.</p>`}
+      ${schulkind ? '' : `<span class="frage">Welche Figur ist das Kind?</span>${tierwahl(wahl.tier)}<p class="leise">Die neue Figur gilt ab dem nächsten Besuch einer Station.</p>`}
       <div class="knoepfe"><button class="klein" type="button" id="abbrechen">Abbrechen</button><button class="gross" id="speichern">Speichern</button></div></form>`;
   const feld = e.querySelector('#profilName'), speichern = e.querySelector('#speichern');
   feld.value = nameVon(kind);

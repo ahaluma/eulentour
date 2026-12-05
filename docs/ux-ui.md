@@ -26,7 +26,7 @@ Ein Bilderbuch zum Mitspielen: warm, ruhig, eine einzige Szene, die den Bildschi
 
 - Elf Figuren als SVG (`js/quer/figuren.js`): die Eule und zehn zur Wahl. Jede hat die Teile `atmen`, `kopf`, `lid` und `mund` (die Eule dazu Flügel), damit Atmen, Blinzeln, Kopfneigen und Sprechen überall gleich wirken. Jede hat eine Ansicht von hinten.
 - Gesten: nicken, hüpfen, stutzen, winken, kauen, denken, gähnen.
-- **Größe und Gewicht** sind feste Reihen ohne Gleichstand: von groß nach klein Bär, Dino, Fuchs, Hase, Katze, Eichhörnchen, Igel, Frosch, Maus, Smiley; beim Gewicht ist der Hase leichter als die Katze. Jede Figur steht im Maßstab ihrer Größe, damit Wippe und Messlatte stimmen.
+- **Größe und Gewicht** sind feste Reihen: von groß nach klein Bär, Dino, Fuchs, Hase, Katze, Eichhörnchen, Igel, Frosch, Maus und danach die zehn Smileys, die alle gleich groß sind (Hüte zählen nicht); beim Gewicht ist der Hase leichter als die Katze, und die Smileys sind verschieden schwer, vom Koch bis zur Astronautin, ohne Gleichstand. Jede Figur steht im Maßstab ihrer Größe, damit Wippe und Messlatte stimmen.
 - Wer spricht, bewegt Schnabel oder Maul und hüpft beim ersten Wort leicht.
 
 ## Sprechen und Blasen
