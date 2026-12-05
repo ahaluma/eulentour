@@ -4,6 +4,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ## Unveröffentlicht
 
+### Auffindbarkeit
+
+- Suchmaschinen finden das Spiel besser: Die Seite heißt „Eulentour – Mathe-Lernspiel für Kinder von 3 bis 6 Jahren“, hat eine Beschreibung, eine Vorschau mit der Eule beim Teilen in Messengern und eine Sitemap. Für Kinder ändert sich nichts.
+
 ### Sprache
 
 - Die Eule glaubt nicht einfach: Stimmt eine Behauptung oder die Antwort darauf nicht, sagt die Eule oder der Gast „Das prüfen wir.“ und zählt nach. Wer prüft, wechselt sich ab wie beim Redeanteil. Kinder ab fünf hören vorher die Regel („Fünf waren da. Eine ist dazugekommen, das ist eins mehr.“). Stimmt alles, wird nicht geprüft. Gebaut am Teich, beim Picknick und an der Kreuzung.
