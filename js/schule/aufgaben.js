@@ -11,6 +11,7 @@ import { ganz, aus, mische, zahl, mit } from './bausteine.js';
 import { abziehen, halbschriftlich } from './rechnen.js';
 import { zeit, groessen } from './groessen.js';
 import { mauern, daten } from './mauern.js';
+import { formen, wuerfel } from './raum.js';
 
 export const NIVEAUS = [1, 2, 3];
 
@@ -32,6 +33,8 @@ export const TYPEN = {
   groessen: { name: 'Gewicht und Länge', buch: 88, start: 1, braucht: ['stellen', 'einmaleins'] },
   mauern: { name: 'Zahlenmauern und Vergleichen', buch: 94, start: 1, braucht: ['kopf'] },
   daten: { name: 'Diagramme und Zufall', buch: 100, start: 1, braucht: ['kopf'] },
+  formen: { name: 'Symmetrie und Flächen', buch: 106, start: 1, braucht: ['einmaleins'] },
+  koerper: { name: 'Würfel und Körper', buch: 112, start: 1, braucht: ['kopf'] },
 };
 export const TYP_IDS = Object.keys(TYPEN);
 
@@ -394,7 +397,7 @@ function sach(zufall, niveau) {
   return a;
 }
 
-const BAUER = { stellen, nachbarn, strahl, kopf, schriftlich, abziehen, einmaleins, halbschriftlich, raetsel, alle, sach, zeit, groessen, mauern, daten };
+const BAUER = { stellen, nachbarn, strahl, kopf, schriftlich, abziehen, einmaleins, halbschriftlich, raetsel, alle, sach, zeit, groessen, mauern, daten, formen, koerper: wuerfel };
 
 // Eine Übungsseite: die Aufgaben eines Typs auf einem Niveau. Jede Seite hat höchstens fünf Aufgaben.
 export function baueSeite(typ, niveau, zufall, nr = TYPEN[typ].buch) {
