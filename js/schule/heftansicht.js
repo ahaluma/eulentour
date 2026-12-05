@@ -6,6 +6,19 @@ import { hilfeNach, wegNachRichtig } from './hilfen.js';
 
 export const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
+// Die Lücke einer Aufgabe ist ein „?“ für sich, etwa „540 + ? = 600“. Ein Fragezeichen am Ende einer Frage
+// („Wie viele Tage sind 3 Wochen?“) bleibt Satzzeichen. teileAnLuecke gibt [vor, nach] oder null.
+const LUECKE = /(^|\s)\?(?=\s|$)/;
+export function teileAnLuecke(text) {
+  const m = LUECKE.exec(text);
+  return m ? [text.slice(0, m.index + m[1].length), text.slice(m.index + m[0].length)] : null;
+}
+export const ohneLuecke = (text) => text.replace(LUECKE, '$1…');
+
+// Lange Zahlwörter („einhundertneunundsiebzigtausenddreiundvierzig“) dürfen nach tausend, hundert und und
+// umbrechen, mit Trennstrich. Sonst ragt das Wort auf dem Smartphone über das Antwortfeld.
+export const zahlwortHtml = (t) => esc(t).replace(/(tausend|hundert|und)(?=\p{Ll}{3})/gu, '$1&shy;');
+
 // Das Bild einer Aufgabe im Heft: Zahlenstrahl, Stellentafel, die schriftliche Rechnung oder ein Bild der Hilfen.
 export function aufgabenBild(b) {
   if (!b) return '';
@@ -19,7 +32,7 @@ export function aufgabenBild(b) {
 
 // Eine Hilfe-Zeile. h aus hilfeNach (stufe 1 bis 3) oder wegNachRichtig (richtig: Hilfe 1 und 2 zum Nachlesen).
 export function hilfeHtml(teil, h, mehrere) {
-  const kopf = mehrere ? `<b>${esc(teil.text.replace('?', '…'))}</b> ` : '';
+  const kopf = mehrere ? `<b>${esc(ohneLuecke(teil.text))}</b> ` : '';
   if (h.richtig) return `<p>${kopf}<span class="marke">Richtig. So geht der Weg:</span> ${esc(h.text)}</p>${h.bild ? hilfeBild(h.bild, 2) : ''}`;
   return `<p>${kopf}<span class="marke">${['', 'Hilfe 1', 'Hilfe 2', 'Lösung'][h.stufe]}</span> ${h.fehler ? `${esc(h.fehler)} ` : ''}${esc(h.text)}${h.zusatz ? ` <em>${esc(h.zusatz)}</em>` : ''}</p>${h.stufe >= 2 ? hilfeBild(h.bild, h.stufe) : ''}`;
 }
@@ -27,7 +40,7 @@ export function hilfeHtml(teil, h, mehrere) {
 // Nach einer richtigen Antwort im Heft: Hilfe 1 und Hilfe 2 als Knöpfe, beide sofort zum Aufklappen. Was ein
 // Knopf zeigt, kommt in .weg (js/schule/schule.js).
 export function hilfeKnoepfeHtml(teil, mehrere) {
-  const kopf = mehrere ? `<b>${esc(teil.text.replace('?', '…'))}</b> ` : '';
+  const kopf = mehrere ? `<b>${esc(ohneLuecke(teil.text))}</b> ` : '';
   return `<p>${kopf}<span class="marke">Richtig.</span> <button type="button" class="hknopf" data-stufe="1">Hilfe 1</button> <button type="button" class="hknopf" data-stufe="2">Hilfe 2</button></p><div class="weg"></div>`;
 }
 

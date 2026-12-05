@@ -242,3 +242,28 @@ test('Frau Eule plant die Seiten: erst die wackelnde Grundlage, dann Neues erst,
   assert.notEqual(p[1].typ, 'halbschriftlich');
   assert.notEqual(p[0].typ, p[1].typ);
 });
+
+test('Heft: Lücke nur bei einem „?“ für sich, lange Zahlwörter trennen, Antworten bis 7 Ziffern', async () => {
+  const { teileAnLuecke, ohneLuecke, zahlwortHtml } = await import('../js/schule/heftansicht.js');
+  const { maxPunkte } = await import('../js/schule/aufgaben.js');
+  assert.deepEqual(teileAnLuecke('540 + ? = 600'), ['540 + ', ' = 600']);
+  assert.deepEqual(teileAnLuecke('? = 300 + 7'), ['', ' = 300 + 7']);
+  assert.deepEqual(teileAnLuecke('4 kg = ? g'), ['4 kg = ', ' g']);
+  // Das Fragezeichen einer Frage bleibt im Text, das Feld kommt dahinter.
+  assert.equal(teileAnLuecke('Wie viele Hunderter hat 9415 insgesamt?'), null);
+  assert.equal(teileAnLuecke('Heute ist der 5. Mai. In 30 Tagen ist der wievielte Juni?'), null);
+  assert.equal(ohneLuecke('28 : 5 = ? Rest …'), '28 : 5 = … Rest …');
+  assert.equal(ohneLuecke('Wie viele Tage sind 3 Wochen?'), 'Wie viele Tage sind 3 Wochen?');
+  assert.equal(zahlwortHtml('einhundertneunundsiebzigtausenddreiundvierzig'), 'einhundert&shy;neunund&shy;siebzigtausend&shy;dreiund&shy;vierzig');
+  assert.equal(zahlwortHtml('dreihundertzwölf'), 'dreihundert&shy;zwölf');
+  // Jede Antwort passt in das Antwortfeld (js/schule/schule.js, MAX_ZIFFERN).
+  let a = 11;
+  const zufall = () => (a = (a * 16807) % 2147483647) / 2147483647;
+  for (let r = 0; r < 40; r += 1) for (const typ of TYP_IDS) for (const niveau of [...NIVEAUS, 4]) {
+    if (niveau === 4 && !['stellen', 'kopf', 'schriftlich', 'abziehen'].includes(typ)) continue;
+    for (const auf of baueSeite(typ, niveau, zufall).aufgaben) for (const t of auf.teile) {
+      for (const x of [].concat(t.antwort)) assert.ok(String(x).length <= (t.art === 'alle' ? 4 : 7), `${typ} ${t.text}: ${x}`);
+      assert.ok(maxPunkte(t) >= 1);
+    }
+  }
+});

@@ -4,7 +4,7 @@
 import { TYPEN, TYP_IDS, baueSeite } from './aufgaben.js';
 import { hilfeNach, pruefe, werteVersuche, wegNachRichtig } from './hilfen.js';
 import { notenheftHtml } from './notenheft.js';
-import { esc, aufgabenBild, hilfeHtml, hilfeKnoepfeHtml } from './heftansicht.js';
+import { esc, aufgabenBild, hilfeHtml, hilfeKnoepfeHtml, teileAnLuecke, zahlwortHtml } from './heftansicht.js';
 
 export { notenheftHtml };
 import { planeSeiten, seitenNummer, verbucheSeite, verbucheHeft, verbucheSpiel, typStand, gesamtNote, alsText, NOTENWORT, sekunden } from './noten.js';
@@ -16,6 +16,8 @@ import { bildProzent } from '../quer/bildkarte.js';
 
 const heute = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const sterne = (n) => '★'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));
+// So viele Ziffern passen in ein Antwortfeld: genug für Zahlen bis 1 000 000 im Vorgriff auf Klasse 4.
+const MAX_ZIFFERN = 7;
 const zahlText = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
 const bildchen = (i) => `<svg viewBox="-28 -28 56 56" aria-hidden="true">${BILD.bildchen(i)}</svg>`;
 
@@ -350,13 +352,14 @@ export class Schule {
       const id = `f-${a}-${i}`;
       felder.push({ a, i, id, art: t.art, teil: t });
       if (t.art === 'alle') return `<div class="teil alle"><span>${esc(t.text)}:</span><span class="chips" data-chips="${id}"></span><button class="feld" id="${id}" type="button" aria-label="Zahl eingeben"></button><button class="haken" type="button" data-pruefe="${id}" aria-label="Fertig mit der Liste">✓</button></div>`;
-      const feld = `<button class="feld" id="${id}" type="button" aria-label="Antwort"></button>${t.einheit ? ` <span class="einheit">${esc(t.einheit)}</span>` : ''}`;
-      if (t.text.includes('?')) {
-        const [vor, nach] = t.text.split('?');
-        return `<div class="teil"><span>${esc(vor)}</span>${feld}<span>${esc(nach)}</span></div>`;
-      }
+      const luecke = teileAnLuecke(t.text);
+      // Steht die Einheit schon hinter der Lücke („4 kg = ? g“), kommt sie nicht noch einmal ans Feld.
+      const einheit = t.einheit && !(luecke && luecke[1].trim().split(' ')[0] === t.einheit);
+      const feld = `<button class="feld" id="${id}" type="button" aria-label="Antwort"></button>${einheit ? ` <span class="einheit">${esc(t.einheit)}</span>` : ''}`;
+      if (luecke) return `<div class="teil"><span>${esc(luecke[0])}</span>${feld}<span>${esc(luecke[1])}</span></div>`;
       if (/^\d+ [+−·:] \d+( [+−·:] \d+)?$/.test(t.text)) return `<div class="teil rechnung"><span>${esc(t.text)} =</span>${feld}</div>`;
-      return `<div class="teil satz"><span>${esc(t.text)}</span>${feld}</div>`;
+      const wort = /^zahlwort/.test(t.hilfe?.art ?? '');
+      return `<div class="teil satz${wort ? ' wort' : ''}"><span>${wort ? zahlwortHtml(t.text) : esc(t.text)}</span>${feld}</div>`;
     };
     heft.innerHTML = `<div class="blatt"><header><span class="seitenzahl">Seite ${seite.nr}</span><span>${esc(TYPEN[seite.typ].name)}</span><span class="sterne" title="Niveau">${sterne(seite.niveau)}</span><button type="button" id="zurKlasse" class="zurklasse">Klassenzimmer</button></header>
       <nav class="aufgnav" aria-label="Aufgaben">${seite.aufgaben.map((_, a) => `<button type="button" data-zu="${a}">${a + 1}</button>`).join('')}</nav>
@@ -542,7 +545,7 @@ export class Schule {
         else {
           if (st.alt != null) { feldEl(f).classList.remove('falsch', 'wackelt'); delete st.alt; }
           if (t === 'weg') eingaben[f.a][f.i] = eingaben[f.a][f.i].slice(0, -1);
-          else if (eingaben[f.a][f.i].length < 5) eingaben[f.a][f.i] += t;
+          else if (eingaben[f.a][f.i].length < MAX_ZIFFERN) eingaben[f.a][f.i] += t;
         }
         zeichne();
         vielleichtFertig();
