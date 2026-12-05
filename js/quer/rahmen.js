@@ -103,7 +103,7 @@ export class Rahmen {
     };
     this.$('#vollbild').onclick = () => this.vollbild();
     this.$('#heim').onclick = () => this.heimgehen();
-    this.$('#elternKnopf').onclick = () => this.oeffneEltern(this.laeuft || this.wurzel.classList.contains('schulmodus') ? this.profil : null);
+    this.$('#elternKnopf').onclick = () => this.oeffneEltern(!this.elternSchule && (this.laeuft || this.wurzel.classList.contains('schulmodus')) ? this.profil : null);
   }
 
   // Zurück zur Startseite, von überall. Läuft gerade ein Tag oder eine Schulstunde, ist alles Gelernte schon
@@ -200,6 +200,7 @@ export class Rahmen {
   // Die Startseite: nur die Kinder und „Eltern“. neu: gleich das Formular zum Anlegen.
   zeigeStart(neu = false) {
     this.$('#start').hidden = false;
+    this.elternSchule = false;
     if (this.schule) {
       verlasseSchule(this);
       this.ruhebild();
@@ -213,6 +214,7 @@ export class Rahmen {
   waehle(kind) {
     this.gewaehlt = kind;
     this.elternSpielen = false;
+    this.elternSchule = false;
     if (istSchulkind(kind)) return zeigeSchulStart(this);
     this.ruhebild();
     this.beginne();

@@ -31,7 +31,19 @@ export function legeSchuleAn(r, name, jetzt = new Date(), alter = null, geschlec
   return schule;
 }
 
-const schulkind = (r) => r.profil.schule;
+// Wessen Notenheft gilt: das der Eltern, wenn sie selbst in der Schule spielen, sonst das des Schulkinds.
+const schulkind = (r) => (r.elternSchule ? r.daten.elternSchule : r.profil.schule);
+
+// Eltern spielen selbst in der Schule (Eltern-Blick, „Selbst spielen“): mit eigenem Notenheft in
+// daten.elternSchule, getrennt von allen Kindern. Es entsteht beim ersten Mal, mit dem Namen aus dem Elternmodus.
+export function spieleElternSchule(r, jetzt = new Date()) {
+  r.daten.elternSchule ??= neueSchule(r.daten.eltern?.stand.profil.name ?? 'Eltern', { klasse: 3, angelegt: heute(jetzt) });
+  r.sichere();
+  r.elternSchule = true;
+  r.elternSpielen = false;
+  r.$('#eltern').hidden = true;
+  zeigeSchulStart(r);
+}
 
 // Der Start eines Schulkinds: weiter in die nächste Stunde oder ins Notenheft.
 export function zeigeSchulStart(r) {
@@ -44,15 +56,16 @@ export function zeigeSchulStart(r) {
     r.schule.zeigeKlasse();
   }
   start.hidden = false;
-  start.innerHTML = `<div class="tafel"><h1>Schule</h1><p>Klasse ${s.klasse}. Heute zwei Seiten Mathe, dann Pause.</p>${klassenWahl()}<p class="leise">${KLASSEN_HINWEIS}</p>
+  const eltern = Boolean(r.elternSchule);
+  start.innerHTML = `<div class="tafel"><h1>${eltern ? 'Schule für Eltern' : 'Schule'}</h1><p>${eltern ? 'Ihr eigenes Notenheft. Es zählt für kein Kind. ' : ''}Klasse ${s.klasse}. Heute zwei Seiten Mathe, dann Pause.</p>${klassenWahl()}<p class="leise">${KLASSEN_HINWEIS}</p>
     <button class="gross" id="los">Los geht’s, ${esc(s.name)}</button><button class="klein" id="notenheft">Notenheft</button><button class="klein" id="meineSeiten">Meine Seiten</button>
-    <div class="zureule"><a href="#" id="vorschule">Zur Eule (Vorschule)</a></div><button class="klein" id="startseite">Zur Startseite</button></div>`;
+    ${eltern ? '' : '<div class="zureule"><a href="#" id="vorschule">Zur Eule (Vorschule)</a></div>'}<button class="klein" id="startseite">Zur Startseite</button></div>`;
   start.querySelector('#los').onclick = () => spieleSchule(r);
   start.querySelector('#notenheft').onclick = () => zeigeNotenheft(r, () => zeigeSchulStart(r));
   start.querySelector('#meineSeiten').onclick = () => zeigeMeineSeiten(r, () => zeigeSchulStart(r));
   // Schulkinder dürfen auch bei der Eule spielen. Was sie dort tun, zählt für ihren eigenen Lernstand der
   // Eulenwelt, nicht für die Noten (js/kinder.js).
-  start.querySelector('#vorschule').onclick = (e) => { e.preventDefault(); r.spieleVorschule(); };
+  if (!eltern) start.querySelector('#vorschule').onclick = (e) => { e.preventDefault(); r.spieleVorschule(); };
   start.querySelector('#startseite').onclick = () => { verlasseSchule(r); r.ruhebild(); r.zeigeStart(); };
 }
 
