@@ -163,10 +163,18 @@
 #blasen .seitenwahl button[disabled]{background:#eef9e6;color:#2e7d32;cursor:default}
 
 /* Das Heft im Hochformat (Klasse hochkant, js/quer/rahmen.js): Die Seite steht aufrecht. Oben das Blatt über die
-   ganze Breite, darunter Flüstern und Ziffernblock, gut mit dem Daumen zu erreichen. Das Klassenzimmer ist so lange weg. */
-@media (orientation:portrait){
+   ganze Breite, darunter Flüstern und Ziffernblock, gut mit dem Daumen zu erreichen. Das Klassenzimmer ist so lange weg.
+   Auf dem Smartphone steht das Heft immer hochkant: Wird es quer gehalten, dreht sich die Seite um 90 Grad zurück,
+   wie umgekehrt die Szene im Hochformat (css/quer.css). --kurz und --lang sind ein Hundertstel der kurzen und der
+   langen Seite des Geräts, damit dieselben Größen in beiden Lagen gelten. */
+@media (orientation:portrait){#quer{--kurz:1vw;--lang:1vh}}
+@media (orientation:landscape) and (max-height:520px){
+  #quer{--kurz:1vh;--lang:1vw}
+  #quer.hochkant:has(#heft:not([hidden])){inset:auto;top:100vh;top:100dvh;left:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(-90deg)}
+}
+@media (orientation:portrait),(orientation:landscape) and (max-height:520px){
   #quer.hochkant #schule .raum:has(>#heft:not([hidden])){width:100%;height:100%;aspect-ratio:auto;display:flex;flex-direction:column;gap:8px;
-    padding:calc(var(--rand-o) + 52px) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));--u:clamp(6.4px,1.75vw,8.5px)}
+    padding:calc(var(--rand-o) + 52px) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));--u:clamp(6.4px,calc(1.75*var(--kurz)),8.5px)}
   #quer.hochkant #schule .raum:has(>#heft:not([hidden])) :is(.klassenzimmer,#blasen){display:none}
   #quer.hochkant #heft{position:relative;inset:auto;width:auto;flex:1 1 auto;min-height:0}
   #quer.hochkant #heft .blatt{padding:calc(2*var(--u)) calc(2.4*var(--u)) calc(4*var(--u)) calc(5*var(--u))}
@@ -177,14 +185,14 @@
   #quer.hochkant #heft .chip,#quer.hochkant #heft .haken,#quer.hochkant #heft .hknopf{min-height:40px}
   #quer.hochkant #heft .aufgnav button{width:44px;height:44px}
   #quer.hochkant #seitenleiste{position:relative;inset:auto;width:auto;flex:none;gap:8px}
-  #quer.hochkant #fluester{flex:none;max-height:22vh}
+  #quer.hochkant #fluester{flex:none;max-height:calc(22*var(--lang))}
   #quer.hochkant #fluester:empty{display:none}
   #quer.hochkant #fluester .fluester:nth-child(n+2){display:none}
   #quer.hochkant #tasten{grid-template-columns:repeat(3,1fr);gap:8px}
-  #quer.hochkant #tasten button{height:clamp(48px,7.2vh,64px);font-size:clamp(24px,7vw,34px)}
-  #quer.hochkant #tasten button.ok{font-size:clamp(24px,7vw,32px)}
-  #quer.hochkant #tasten button.ok.dazu{font-size:clamp(18px,5vw,24px)}
-  #quer.hochkant #tasten .note-gross span{font-size:clamp(56px,16vw,96px)}
+  #quer.hochkant #tasten button{height:clamp(48px,calc(7.2*var(--lang)),64px);font-size:clamp(24px,calc(7*var(--kurz)),34px)}
+  #quer.hochkant #tasten button.ok{font-size:clamp(24px,calc(7*var(--kurz)),32px)}
+  #quer.hochkant #tasten button.ok.dazu{font-size:clamp(18px,calc(5*var(--kurz)),24px)}
+  #quer.hochkant #tasten .note-gross span{font-size:clamp(56px,calc(16*var(--kurz)),96px)}
 }
 /* Richtige Antwort: Hilfe 1 und 2 als Weg zum Nachlesen, grün. */
 #heft .hilfe.richtig{border-color:#2e7d32;background:#eaf6ea}
