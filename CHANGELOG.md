@@ -35,6 +35,8 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Schule
 
+- Korrigierte Seiten bleiben erhalten: Im Notenheft (auch im Elternbereich) lässt sich jede Seite aufklappen, mit Aufgaben, Antworten, Punkten und Hilfen. Bis zu 1000 Seiten, etwa 2 MB; wird der Speicher knapp, gehen zuerst die ältesten.
+- Auch bei einer richtigen Antwort stehen jetzt Hilfe 1 und Hilfe 2 grün unter der Aufgabe, zum Nachlesen des Weges.
 - Zwei neue Seitentypen für Klasse 3: „Symmetrie und Flächen“ (Figur an der Spiegelachse ergänzen, Spiegelachsen von Formen, Fläche und Rand in Kästchen) und „Würfel und Körper“ (Bauplan und Würfelgebäude, Würfelnetz falten, Ecken, Kanten und Flächen, Augen eines Spielwürfels). Mit Hilfen, erkannten Fehlern und Bildern. Damit hat Klasse 3 alle Bereiche des Hamburger Bildungsplans.
 - Zwei neue Seitentypen für Klasse 3: „Zahlenmauern und Vergleichen“ (Zahlenmauern, Rechendreiecke, Zahlen ordnen) und „Diagramme und Zufall“ (Säulendiagramm und Tabelle lesen, Kugeln im Sack: wie viele muss man ziehen, damit es sicher passt). Mit Hilfen, erkannten Fehlern und Bildern.
 - Zwei neue Seitentypen für Klasse 3: „Uhr und Zeit“ (Uhr lesen mit einer gezeichneten Uhr, Zeitspannen, Umrechnen, Kalender) und „Gewicht und Länge“ (g, kg, mm, cm, m, km, auch gemischt wie 2 kg 450 g, dazu Sachaufgaben). Mit Hilfen und erkannten Fehlern, etwa „eine Stunde hat 60 Minuten, nicht 100“ oder „der kleine Zeiger ist noch nicht ganz bei 5“.

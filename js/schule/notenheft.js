@@ -1,6 +1,7 @@
 // Das Notenheft der Schule (docs/schule.md#notenheft-und-eltern-blick) als HTML-Text. Rein: kein DOM.
 import { TYPEN, TYP_IDS } from './aufgaben.js';
 import { typStand, gesamtNote, alsText, sekunden } from './noten.js';
+import { heftSeiteHtml } from './heftansicht.js';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const sterne = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
@@ -18,6 +19,7 @@ export function notenheftHtml(schule) {
     ${typen.map((x) => `<tr><td>${esc(TYPEN[x.t].name)}</td><td class="sterne">${sterne(x.niveau)}</td><td>${x.seiten}</td><td>${x.erste == null ? '–' : `${Math.round(x.erste * 100)} %`}</td><td class="note">${alsText(x.note)}</td></tr>`).join('')}</table>
     <h3>Letzte Seiten</h3>${schule.seiten.length ? `<table><tr><th>Tag</th><th>Seite</th><th>Thema</th><th>Punkte</th><th>Note</th></tr>
     ${schule.seiten.slice(-10).reverse().map((s) => `<tr><td>${s.datum.split('-').reverse().slice(0, 2).join('.')}.</td><td>${s.nr}</td><td>${esc(TYPEN[s.typ].name)}</td><td>${String(s.punkte).replace('.', ',')} / ${s.max}</td><td class="note">${s.note}</td></tr>`).join('')}</table>` : '<p>Noch keine Seite.</p>'}
+    ${schule.hefte?.length ? `<h3>Korrigierte Seiten zum Nachschauen</h3><p class="leise">Antippen zum Aufklappen. Bei richtigen Antworten steht der Weg darunter, bei falschen die Hilfen und die Lösung.</p>${[...schule.hefte].reverse().map((h) => heftSeiteHtml(h, TYPEN[h.typ]?.name ?? h.typ)).join('')}` : ''}
     <h3>Pause</h3><table><tr><th>Spiel</th><th>Rekord</th><th>Gespielt</th><th>Zuletzt</th></tr>${spiel('memory', 'Memory')}${spiel('doppelt', 'Doppelt')}</table>
     <p class="leise">Note je Thema: Durchschnitt der letzten fünf Seiten. Gesamtnote: Durchschnitt der Themen. 1. Versuch: Anteil der Antworten, die gleich beim ersten Mal stimmten (letzte fünf Seiten). Notenschlüssel: ab 95 % eine 1, ab 80 % eine 2, ab 65 % eine 3, ab 50 % eine 4, ab 25 % eine 5.</p></div>`;
 }

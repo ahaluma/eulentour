@@ -76,11 +76,26 @@ function pruefeNeubau(daten) {
   };
 }
 
+// Halbiert die gespeicherten Schulseiten zum Nachschauen (schule.hefte) aller Kinder, die ältesten zuerst.
+// Liefert, ob etwas gekürzt wurde. Noten und Lernstand bleiben.
+export function kuerzeHefte(daten) {
+  let gekuerzt = false;
+  for (const p of Array.isArray(daten?.profile) ? daten.profile : []) {
+    const h = p?.schule?.hefte;
+    if (Array.isArray(h) && h.length > 10) { h.splice(0, Math.ceil(h.length / 2)); gekuerzt = true; }
+  }
+  return gekuerzt;
+}
+
 export function speichereNeubau(daten, lager = globalThis.localStorage) {
-  try {
-    lager.setItem(NAME_NEUBAU, JSON.stringify(daten));
-  } catch {
-    // Kein Speicher: Das Spiel läuft weiter, merkt sich aber nichts.
+  // Ist der Speicher voll, gehen zuerst die ältesten Schulseiten zum Nachschauen, dann wird es nochmal versucht.
+  for (let versuch = 0; versuch < 6; versuch += 1) {
+    try {
+      lager.setItem(NAME_NEUBAU, JSON.stringify(daten));
+      return;
+    } catch {
+      if (!kuerzeHefte(daten)) return; // Kein Speicher: Das Spiel läuft weiter, merkt sich aber nichts.
+    }
   }
 }
 

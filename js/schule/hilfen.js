@@ -485,6 +485,13 @@ export function hilfeNach(teil, fehlversuche, eingabe) {
   return { stufe, text: v.h1(w), ...(gezielt ? { fehler: gezielt } : {}) };
 }
 
+// Nach einer richtigen Antwort: Hilfe 1 und Hilfe 2 zum Nachlesen des Weges, mit Bild. null ohne Hilfe.
+export function wegNachRichtig(teil) {
+  const w = teil.hilfe, v = HILFEN[w?.art];
+  if (!v) return null;
+  return { richtig: true, text: `${v.h1(w)} ${v.h2(w)}`, bild: v.bild?.(w) ?? null };
+}
+
 // Prüft eine Antwort. Bei 'alle' muss die Liste genau stimmen; dazu, was fehlt und was nicht passt.
 export function pruefe(teil, eingabe) {
   if (teil.art === 'alle') {
