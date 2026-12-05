@@ -1,36 +1,15 @@
-// Die Bilder der Schule als SVG-Text (docs/schule.md): Smileys mit Merkmalen, die Lehrerin, das Klassenzimmer,
+// Die Bilder der Schule als SVG-Text (docs/schule.md): die Smileys der Eulenwelt, die Eule als Lehrerin, das Klassenzimmer,
 // der Zahlenstrahl und die Stellentafel. Kein DOM: Die Funktionen liefern nur Text.
-import { MITSCHUELER, LEHRERIN } from './klasse.js';
+import { MITSCHUELER } from './klasse.js';
+import { FIG, KOPF_Y } from '../quer/figuren.js';
 
-const TINTE = '#3b2416', RAND = '#e0a21c';
-
-// Was ein Smiley auf dem Kopf oder im Gesicht hat. Gezeichnet um den Kopf mit Radius 40 bei 0 0.
-const MERKMAL = {
-  kappe: { hinten: '', vorn: '<path d="M-38 -14 Q-36 -46 0 -47 Q36 -46 38 -14Z" fill="#3d8bd3"/><path d="M8 -16 Q40 -22 62 -12 Q44 -6 8 -10Z" fill="#2c6aa6"/><circle cx="0" cy="-46" r="4" fill="#2c6aa6"/>' },
-  zoepfe: { hinten: '<path d="M-38 0 q-14 22 -6 44 M38 0 q14 22 6 44" stroke="#8a5a3c" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="-44" cy="44" r="5" fill="#e23b36"/><circle cx="44" cy="44" r="5" fill="#e23b36"/>', vorn: '<path d="M-38 -10 Q-34 -44 0 -42 Q34 -44 38 -10 Q20 -30 0 -28 Q-20 -30 -38 -10Z" fill="#8a5a3c"/>' },
-  locken: { hinten: '', vorn: '<g fill="#2b1a10">' + [-30, -15, 0, 15, 30].map((x) => `<circle cx="${x}" cy="${-36 + Math.abs(x) / 4}" r="12"/>`).join('') + '</g>' },
-  schleife: { hinten: '', vorn: '<path d="M-36 -16 Q-30 -42 0 -42 Q30 -42 36 -16 Q18 -30 0 -30 Q-18 -30 -36 -16Z" fill="#d9822b"/><path d="M14 -40 l-16 -10 v20Z M14 -40 l16 -10 v20Z" fill="#e23b36"/><circle cx="14" cy="-40" r="5" fill="#b82a26"/>' },
-  strubbel: { hinten: '', vorn: '<path d="M-30 -26 l-6 -22 l14 12 l2 -22 l12 18 l6 -22 l8 22 l12 -18 l0 22 l14 -10 l-6 22Z" fill="#c98a3c"/>' },
-  stirnband: { hinten: '', vorn: '<path d="M-38 -16 Q0 -30 38 -16 L37 -6 Q0 -20 -37 -6Z" fill="#e23b36"/><path d="M-36 -24 Q-30 -42 0 -42 Q30 -42 36 -24 Q0 -36 -36 -24Z" fill="#2b1a10"/>' },
-  zahnluecke: { hinten: '', vorn: '<path d="M-34 -22 Q-28 -42 0 -42 Q28 -42 34 -22 Q16 -34 0 -32 Q-16 -34 -34 -22Z" fill="#e9c46a"/>' },
-  brille: { hinten: '', vorn: '<path d="M-34 -20 Q-28 -42 0 -42 Q28 -42 34 -20 Q16 -32 0 -30 Q-16 -32 -34 -20Z" fill="#2b1a10"/>', augen: '<circle cx="-14" cy="-6" r="11" fill="#fff8" stroke="#2b1a10" stroke-width="3.5"/><circle cx="14" cy="-6" r="11" fill="#fff8" stroke="#2b1a10" stroke-width="3.5"/><path d="M-3 -6 h6" stroke="#2b1a10" stroke-width="3"/>' },
-  pony: { hinten: '<path d="M-40 -6 Q-46 30 -30 40 M40 -6 Q46 30 30 40" stroke="#5a3a22" stroke-width="10" fill="none" stroke-linecap="round"/>', vorn: '<path d="M-38 -8 Q-36 -44 0 -44 Q36 -44 38 -8 L28 -18 L18 -12 L8 -18 L-2 -12 L-12 -18 L-22 -12 L-30 -18Z" fill="#5a3a22"/>' },
-  scheitel: { hinten: '', vorn: '<path d="M-36 -18 Q-30 -44 4 -42 Q32 -40 37 -14 Q24 -32 -8 -30 Q-22 -28 -36 -18Z" fill="#7a4a24"/><path d="M-8 -41 q4 6 2 12" stroke="#5a3418" stroke-width="2" fill="none"/>' },
-  dutt: { hinten: '<circle cx="0" cy="-48" r="16" fill="#6b4a32"/>', vorn: '<path d="M-38 -10 Q-36 -44 0 -42 Q36 -44 38 -10 Q20 -32 0 -32 Q-20 -32 -38 -10Z" fill="#6b4a32"/>', augen: '<rect x="-26" y="-16" width="22" height="16" rx="6" fill="#fff6" stroke="#c0392b" stroke-width="3.5"/><rect x="4" y="-16" width="22" height="16" rx="6" fill="#fff6" stroke="#c0392b" stroke-width="3.5"/><path d="M-4 -9 h8" stroke="#c0392b" stroke-width="3"/>' },
-};
-
-// Ein Smiley: Kopf, Pulli, Merkmal. Der Mund ist eine eigene Gruppe, damit er beim Reden wackeln kann.
-export function smiley({ farbe, pulli, merkmal }) {
-  const m = MERKMAL[merkmal] ?? { hinten: '', vorn: '' };
-  const mund = merkmal === 'zahnluecke'
-    ? '<path d="M-18 10 Q0 30 18 10Z" fill="#6b2416"/><path d="M-15 11 h11 v5 h-11Z M4 11 h11 v5 h-11Z" fill="#fff"/>'
-    : '<path d="M-18 10 Q0 28 18 10" fill="none" stroke="#6b2416" stroke-width="5" stroke-linecap="round"/>';
-  return `<g class="smiley"><path d="M-46 92 Q-48 40 0 38 Q48 40 46 92Z" fill="${pulli}"/>${m.hinten}
-    <circle r="40" fill="${farbe}" stroke="${RAND}" stroke-width="3"/>
-    <g class="augen"><ellipse cx="-14" cy="-6" rx="4.5" ry="6" fill="${TINTE}"/><ellipse cx="14" cy="-6" rx="4.5" ry="6" fill="${TINTE}"/></g>${m.augen ?? ''}
-    <circle cx="-26" cy="10" r="6" fill="#f6a07a" opacity=".55"/><circle cx="26" cy="10" r="6" fill="#f6a07a" opacity=".55"/>
-    <g class="mund">${mund}</g>${m.vorn}</g>`;
-}
+// Ein Mitschüler am Tisch: die Figur aus der Welt der Eule, so verkleinert, dass der Kopf (Radius 58) etwa so
+// groß ist wie ein Kopf mit Radius 40 und bei 0 0 sitzt. Beine und Bauch verschwinden hinter dem Tisch.
+const SMILEY_MASS = 40 / 58;
+export const figurAmTisch = (figur) => `<g class="smiley" transform="scale(${SMILEY_MASS.toFixed(3)}) translate(0 ${KOPF_Y[figur]})">${FIG[figur]()}</g>`;
+// Die Eule als Lehrerin: Sie steht, die Füße unten am Pult, der Kopf etwa auf Höhe der Kinder.
+const EULE_MASS = 0.5;
+const eule = () => `<g transform="translate(0 72) scale(${EULE_MASS})">${FIG.eule()}</g>`;
 
 // Ein Tisch vor dem Smiley.
 const tisch = '<rect x="-80" y="48" width="160" height="16" rx="4" fill="#c58b4e" stroke="#9c6a36" stroke-width="3"/><rect x="-72" y="64" width="8" height="40" fill="#9c6a36"/><rect x="64" y="64" width="8" height="40" fill="#9c6a36"/>';
@@ -59,7 +38,7 @@ const uhr = (jetzt) => {
 export function klassenzimmer(jetzt = new Date()) {
   const kinder = MITSCHUELER.map((m, i) => {
     const [x, y, s] = PLAETZE[i];
-    return `<g class="kind" data-name="${m.name}" transform="translate(${x} ${y}) scale(${s})">${smiley(m)}${tisch}${heftAufTisch(-30 + (i % 3) * 20)}</g>`;
+    return `<g class="kind" data-name="${m.name}" transform="translate(${x} ${y}) scale(${s})">${figurAmTisch(m.figur)}${tisch}${heftAufTisch(-30 + (i % 3) * 20)}</g>`;
   }).join('');
   const [mx, my, ms] = MEIN_PLATZ;
   return `<svg viewBox="0 0 1600 900" class="klassenzimmer" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -76,7 +55,7 @@ export function klassenzimmer(jetzt = new Date()) {
       ${[0, 1, 2].map((r) => `<text x="15" y="${100 + r * 34}" text-anchor="middle" font-size="24" fill="#2f6f9f">${['3·4=12', '6·7=42', '8·9=72'][r]}</text>`).join('')}</g>
     <g class="pult" transform="translate(1390 560)"><rect x="-190" y="0" width="380" height="22" rx="4" fill="#9c6a36"/><rect x="-180" y="22" width="360" height="110" fill="#b07a44"/>
       <g transform="translate(70 -10)"><rect x="-70" y="-110" width="140" height="96" rx="8" fill="#2b2f38"/><rect x="-62" y="-102" width="124" height="80" rx="4" fill="#7fc4f0"/><rect x="-10" y="-14" width="20" height="14" fill="#2b2f38"/><rect x="-40" y="-2" width="80" height="6" rx="3" fill="#2b2f38"/></g></g>
-    <g id="lehrerin" class="lehrerin" style="transform:translate(${LEHRERIN_PULT[0]}px,${LEHRERIN_PULT[1]}px) scale(${LEHRERIN_PULT[2]})">${smiley(LEHRERIN)}</g>
+    <g id="lehrerin" class="lehrerin" style="transform:translate(${LEHRERIN_PULT[0]}px,${LEHRERIN_PULT[1]}px) scale(${LEHRERIN_PULT[2]})">${eule()}</g>
     <g class="pultvorn" transform="translate(1390 560)"><rect x="-190" y="0" width="380" height="22" rx="4" fill="#9c6a36"/></g>
     ${kinder}
     <g id="meinPlatz" class="mein" transform="translate(${mx} ${my}) scale(${ms})"><rect x="-44" y="-10" width="88" height="60" rx="10" fill="#7a8796" opacity=".5"/>${tisch}
@@ -84,10 +63,11 @@ export function klassenzimmer(jetzt = new Date()) {
   </svg>`;
 }
 
-// Der Kopf eines Smileys als kleines Bild für Sprechblasen.
+// Der Kopf eines Mitschülers oder der Eule als kleines Bild für Sprechblasen.
 export function kopf(name) {
-  const m = MITSCHUELER.find((x) => x.name === name) ?? LEHRERIN;
-  return `<svg viewBox="-56 -60 112 112" aria-hidden="true"><g transform="scale(1)">${smiley(m).replace(/<path d="M-46 92[^>]*\/>/, '')}</g></svg>`;
+  const m = MITSCHUELER.find((x) => x.name === name);
+  const bild = m ? `<g transform="translate(0 ${KOPF_Y[m.figur]})">${FIG[m.figur]()}</g>` : `<g transform="translate(0 ${KOPF_Y.eule})">${FIG.eule()}</g>`;
+  return `<svg viewBox="${m ? '-80 -80 160 160' : '-110 -110 220 220'}" aria-hidden="true">${bild}</svg>`;
 }
 
 // Ein Ausschnitt des Zahlenstrahls. Lange Striche bei jedem fünften, Zahlen an den beschrifteten Strichen,

@@ -13,8 +13,12 @@ export const ALLGEMEIN = {
   // Jede Figur grüßt mit ihrem eigenen Wort (js/skript/gruss.js).
   'gruss.eule': ['Hallo.'], 'gruss.baer': ['Servus.'], 'gruss.dino': ['Hallo zusammen.'], 'gruss.fuchs': ['Moin.'], 'gruss.hase': ['Guten Tag.'],
   'gruss.katze': ['Grüezi.'], 'gruss.eichhoernchen': ['Grüß euch.'], 'gruss.igel': ['Grüß Gott.'], 'gruss.frosch': ['Moin moin.'], 'gruss.maus': ['Hallöchen.'], 'gruss.smiley': ['Huhu.'],
+  'gruss.koenigin': ['Seid gegrüßt.'], 'gruss.koch': ['Mahlzeit.'], 'gruss.zauberer': ['Simsalabim.'], 'gruss.clown': ['Hallihallo.'], 'gruss.schlafmuetze': ['Guten Morgen.'],
+  'gruss.sportlerin': ['Hallo Team.'], 'gruss.pirat': ['Ahoi.'], 'gruss.taucherin': ['Grüß dich.'], 'gruss.astronautin': ['Hallo, Erde.'],
   'tschuess.eule': ['Tschüss.'], 'tschuess.baer': ['Servus.'], 'tschuess.dino': ['Tschüss zusammen.'], 'tschuess.fuchs': ['Tschüss, bis bald.'], 'tschuess.hase': ['Auf Wiedersehen.'],
   'tschuess.katze': ['Ade.'], 'tschuess.eichhoernchen': ['Macht es gut.'], 'tschuess.igel': ['Auf Wiederschauen.'], 'tschuess.frosch': ['Tschau.'], 'tschuess.maus': ['Bis bald.'], 'tschuess.smiley': ['Tschüssi.'],
+  'tschuess.koenigin': ['Lebt wohl.'], 'tschuess.koch': ['Guten Appetit.'], 'tschuess.zauberer': ['Hokuspokus.'], 'tschuess.clown': ['Tschüsseldorf.'], 'tschuess.schlafmuetze': ['Gute Nacht.'],
+  'tschuess.sportlerin': ['Bis gleich.'], 'tschuess.pirat': ['Leinen los.'], 'tschuess.taucherin': ['Bis später.'], 'tschuess.astronautin': ['Drei, zwei, eins, tschüss.'],
 };
 
 export const WOERTER_MAX = 10;

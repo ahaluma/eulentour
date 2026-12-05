@@ -4,6 +4,11 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ## Unveröffentlicht
 
+### Figuren
+
+- Neun neue Smileys zur Wahl, jedes mit eigener Stimme, eigenem Gruß und Abschied: Königin (Krone), Koch (Kochmütze und Schnurrbart), Zauberer (Spitzhut und Zauberstab), Clown (rote Nase), Schlafmütze (Zipfelmütze, gähnt), Sportlerin (Stirnband und Pfeife), Pirat (Kopftuch und Augenklappe), Taucherin (Taucherbrille und Schnorchel) und Astronautin (Helm aus Glas). Zusammen mit den neun Tieren und dem ersten Smiley stehen jetzt neunzehn Figuren zur Wahl, mit der Eule sind es zwanzig. Sie kommen wie die Tiere als Gast und Nebenfigur vor. Die Wahl zeigt sie in zwei Reihen, die Frage heißt jetzt „Welche Figur ist das Kind?“.
+- Schule: Die Mitschüler im Klassenzimmer sind jetzt die zehn Smileys aus der Welt der Eule, die Lehrerin ist die Eule („Frau Eule“). Die Schule hat keine eigenen Figuren mehr.
+
 ### Spielplatz
 
 - Eiswagen: Es kommen nicht mehr alle Tiere. Mit Spieler, Gast und Verkäufer stehen jedes Mal fünf bis neun Tiere am Wagen, mit der Eule höchstens zehn Figuren, und jedes Mal andere.

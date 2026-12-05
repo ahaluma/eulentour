@@ -30,7 +30,7 @@ export function sauberName(text) {
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const figurSvg = (tier) => `<svg viewBox="-110 -256 220 262" aria-hidden="true">${FIG[tier]()}</svg>`;
 
-// Die zehn Figuren zur Wahl als Bildknöpfe. Die Eule steht nicht dabei: Sie führt.
+// Die neunzehn Figuren zur Wahl als Bildknöpfe, in zwei Reihen: oben die Tiere und das erste Smiley, unten die anderen Smileys. Die Eule steht nicht dabei: Sie führt.
 export const tierwahl = (gewaehlt) => `<div class="wahl tiere" data-art="tier">${WAHL.map((t) => `<button type="button" data-wert="${t}" aria-pressed="${t === gewaehlt}" aria-label="${gross(TIERE[t].name[0].split(' ')[1])}">${figurSvg(t)}</button>`).join('')}</div>`;
 
 // Knöpfe für eine Wahl. wahl hält, was gerade gewählt ist; ein Tipp ändert es und ruft danach.
@@ -83,7 +83,7 @@ export function zeigeAnlegen(r, art = 'kind') {
       <div><span class="frage">Spielzeit in Minuten${schule ? ' (Vorschule)' : ''}</span>${knoepfe('minuten', MINUTEN, (w) => w)}</div></div>
       ${schule ? `<span class="frage">Klasse</span>${klassenWahl()}<p class="leise">${KLASSEN_HINWEIS}</p>` : ''}
       ${schule ? '' : `<span class="frage">Zählt sicher bis</span>${knoepfe('zaehltBis', ZAEHLT_BIS, zaehltBisText)}<p class="leise">${ZAEHLT_HINWEIS}</p>`}
-      ${schule ? '<div class="hinweis">Ein Tier sucht sich ein Schulkind nicht aus: Bei der Eule ist ein Mädchen die Katze, ein Junge der Fuchs, ohne Angabe das Smiley.</div>' : `<span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}`}
+      ${schule ? '<div class="hinweis">Ein Tier sucht sich ein Schulkind nicht aus: Bei der Eule ist ein Mädchen die Katze, ein Junge der Fuchs, ohne Angabe das Smiley.</div>' : `<span class="frage">Welche Figur ist das Kind?</span>${tierwahl(wahl.tier)}`}
       <div class="knoepfe"><button class="klein" type="button" id="abbrechen">Abbrechen</button><button class="gross" id="los" disabled>Hinzufügen</button></div>
       <button class="klein" type="button" id="andereArt">${schule ? 'Doch ein Kind von 3 bis 6 Jahren' : 'Ein Schulkind von 7 bis 9 Jahren hinzufügen'}</button></form>`;
   const feld = start.querySelector('#name'), los = start.querySelector('#los');
@@ -123,7 +123,7 @@ export function zeigeElternStart(r, neu = !r.daten.eltern) {
       <div class="zweispaltig"><div><label for="name">Dein Name im Spiel</label><input id="name" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false"></div>
       <div><span class="frage">Du bist</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT_ELTERN), (w) => GESCHLECHT_ELTERN[w])}</div></div>
       <span class="frage">Aufgaben wie für</span>${knoepfe('alter', ALTER, (w) => `${w} J.`)}
-      <span class="frage">Welches Tier bist du?</span>${tierwahl(wahl.tier)}
+      <span class="frage">Welche Figur bist du?</span>${tierwahl(wahl.tier)}
       <button class="gross" id="los" disabled>Los geht’s</button><button class="klein" type="button" id="zurueck">Zurück</button></form>`;
   const feld = start.querySelector('#name'), los = start.querySelector('#los');
   feld.value = alt?.name ?? '';

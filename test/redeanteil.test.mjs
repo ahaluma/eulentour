@@ -52,7 +52,8 @@ test('Mit drei Gästen verteilt sich das Gespräch: Die Eule sagt nicht mehr als
 });
 
 test('Ganze Tage mit Gast: Eule und Gast reden etwa gleich viel, an jeder Station', async () => {
-  const t = zaehle(await sammle({ saaten: [1, 2] }));
+  // Vier Saaten: Mit zwei hing das Ergebnis zu sehr daran, welche Gäste der Zufall bringt.
+  const t = zaehle(await sammle({ saaten: [1, 2, 3, 4] }));
   for (const [k, z] of Object.entries(t)) {
     if (!k.endsWith('|mit') || z.gast.w < 300) continue;
     const v = z.eule.w / z.gast.w;

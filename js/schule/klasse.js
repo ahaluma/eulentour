@@ -1,22 +1,24 @@
-// Die Klasse (docs/schule.md): zehn Smileys mit eigenem Aussehen und eigener Art, die Lehrerin, was sie sagen,
+// Die Klasse (docs/schule.md): die zehn Smileys der Eulenwelt mit eigener Art, die Eule als Lehrerin, was sie sagen,
 // wie laut es wird und wer sich etwas leihen will. Der Ton ist trocken und frech, aus dem Schulalltag einer
 // dritten Klasse. Rein: Zeit und Zufall kommen von außen.
 
-// Aussehen: farbe des Gesichts, pulli, und ein Merkmal, das js/schule/bilder.js zeichnet.
+// Jeder Mitschüler ist eines der zehn Smileys aus der Welt der Eule (js/besetzung.js), mit einer Art, die zu ihm
+// passt. js/schule/bilder.js zeichnet sie mit denselben Figuren wie in der Vorschule.
 export const MITSCHUELER = [
-  { name: 'Fiete', farbe: '#ffd23f', pulli: '#3d8bd3', merkmal: 'kappe', art: 'vergisst alles' },
-  { name: 'Ida', farbe: '#ffd84f', pulli: '#8e44ad', merkmal: 'zoepfe', art: 'weiß alles' },
-  { name: 'Kerem', farbe: '#ffcf33', pulli: '#e9782f', merkmal: 'locken', art: 'hat immer Hunger' },
-  { name: 'Lotta', farbe: '#ffda5c', pulli: '#5fae3a', merkmal: 'schleife', art: 'malt heimlich' },
-  { name: 'Ben', farbe: '#ffd23f', pulli: '#7a8796', merkmal: 'strubbel', art: 'ist müde' },
-  { name: 'Malia', farbe: '#ffcc2e', pulli: '#e23b36', merkmal: 'stirnband', art: 'spielt Fußball' },
-  { name: 'Jonte', farbe: '#ffd84f', pulli: '#f2b23a', merkmal: 'zahnluecke', art: 'macht Witze' },
-  { name: 'Yusuf', farbe: '#ffcf33', pulli: '#2f9e8f', merkmal: 'brille', art: 'sammelt Karten' },
-  { name: 'Pia', farbe: '#ffda5c', pulli: '#e98aa0', merkmal: 'pony', art: 'flüstert' },
-  { name: 'Emil', farbe: '#ffd23f', pulli: '#4a5bb5', merkmal: 'scheitel', art: 'zählt die Minuten' },
+  { name: 'Fiete', figur: 'zauberer', art: 'vergisst alles' },
+  { name: 'Ida', figur: 'koenigin', art: 'weiß alles' },
+  { name: 'Kerem', figur: 'koch', art: 'hat immer Hunger' },
+  { name: 'Lotta', figur: 'clown', art: 'malt heimlich' },
+  { name: 'Ben', figur: 'schlafmuetze', art: 'ist müde' },
+  { name: 'Malia', figur: 'sportlerin', art: 'spielt Fußball' },
+  { name: 'Jonte', figur: 'smiley', art: 'macht Witze' },
+  { name: 'Yusuf', figur: 'pirat', art: 'sammelt Karten' },
+  { name: 'Pia', figur: 'taucherin', art: 'flüstert' },
+  { name: 'Emil', figur: 'astronautin', art: 'zählt die Minuten' },
 ];
 export const NAMEN = MITSCHUELER.map((m) => m.name);
-export const LEHRERIN = { name: 'Frau Brandt', farbe: '#ffd23f', pulli: '#2f6f9f', merkmal: 'dutt' };
+// Die Lehrerin ist die Eule.
+export const LEHRERIN = { name: 'Frau Eule', figur: 'eule' };
 
 // Was die Mitschüler so vor sich hin sagen, während gearbeitet wird. Jeder hat seine eigene Art.
 export const GEMURMEL = {

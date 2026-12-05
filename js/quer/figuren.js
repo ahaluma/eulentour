@@ -1,8 +1,8 @@
-// Die elf Figuren des Neubaus (docs/spielwelt.md), gezeichnet wie in der Eulenwiese quer (docs/architektur.md).
+// Die zwanzig Figuren des Neubaus mit der Eule (docs/spielwelt.md), gezeichnet wie in der Eulenwiese quer (docs/architektur.md).
 // Jede hat die Teile atmen, kopf, lid und mund, die Eule dazu fl für die Flügel. Der Nullpunkt ist der Boden
 // unter der Figur. Diese Datei fasst das DOM nicht an: Sie liefert nur SVG als Text.
 import { STIMMEN } from '../stimmen.js';
-import { TIERE, mitSpieler } from '../besetzung.js';
+import { TIERE, SMILEYS, mitSpieler } from '../besetzung.js';
 
 export const FIG = {
   eule: () => `<g class="atmen"><ellipse cx="0" cy="-118" rx="92" ry="116" fill="#8a5a3c"/>
@@ -116,6 +116,124 @@ FIG.smiley = () => `<g class="atmen"><path d="M-18 -42 L-21 -10 M18 -42 L21 -10"
     ${wangen(42, -82)}<g class="mund"><path d="M-30 -84 Q0 -80 30 -84 Q26 -58 0 -57 Q-26 -58 -30 -84Z" fill="#6b2416"/>
     <path d="M-27 -83 Q0 -79 27 -83 L25 -77 Q0 -74 -25 -77Z" fill="#fff"/><ellipse cx="0" cy="-63" rx="12" ry="5" fill="#f08a8a"/></g></g></g>`;
 
+// Neun weitere Smileys, gleich gebaut wie das erste: gelber Kopf, kurze Arme und Beine. Jedes hat etwas
+// Lustiges auf dem Kopf oder im Gesicht. Hüte und Kronen zählen nicht zur Größe: Alle Smileys sind gleich groß.
+const stern = (x, y, r, farbe) => {
+  let d = '';
+  for (let i = 0; i < 10; i += 1) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.45 : r;
+    d += `${i ? 'L' : 'M'}${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)} `;
+  }
+  return `<path d="${d}Z" fill="${farbe}"/>`;
+};
+// Ein runder Fleck als Pfad, für Bommel und Steine über dem Kopf.
+const punkt = (x, y, r, farbe) => `<path d="M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0Z" fill="${farbe}"/>`;
+const kopfKreis = `<circle cx="0" cy="-96" r="58" fill="${GELB}" stroke="${RAND}" stroke-width="4"/>`;
+// Beine, Füße, Arme und Hände. fuss ersetzt die Schuhe, wenn es besondere sind.
+const koerper = ({ schuh = '#3b2416', arm = '#3b2416', hand = GELB, handRand = RAND, fuss = null, extra = '' } = {}) => `<path d="M-18 -42 L-21 -10 M18 -42 L21 -10" stroke="${arm}" stroke-width="7" stroke-linecap="round"/>
+    ${fuss ?? `<ellipse cx="-25" cy="-6" rx="16" ry="8" fill="${schuh}"/><ellipse cx="25" cy="-6" rx="16" ry="8" fill="${schuh}"/>`}
+    <path d="M-52 -80 Q-76 -70 -80 -50 M52 -80 Q76 -70 80 -50" fill="none" stroke="${arm}" stroke-width="6" stroke-linecap="round"/>${extra}
+    <circle cx="-80" cy="-46" r="10" fill="${hand}" stroke="${handRand}" stroke-width="3"/><circle cx="80" cy="-46" r="10" fill="${hand}" stroke="${handRand}" stroke-width="3"/>`;
+const augenPaar = `${augen(22, -108, 7)}${lider(22, -108, 18, GELB)}`;
+const lachen = '<path class="mund" d="M-26 -80 Q0 -54 26 -80 Q0 -70 -26 -80Z" fill="#6b2416"/>';
+const grinsen = `<g class="mund"><path d="M-30 -84 Q0 -80 30 -84 Q26 -58 0 -57 Q-26 -58 -30 -84Z" fill="#6b2416"/>
+    <path d="M-27 -83 Q0 -79 27 -83 L25 -77 Q0 -74 -25 -77Z" fill="#fff"/><ellipse cx="0" cy="-63" rx="12" ry="5" fill="#f08a8a"/></g>`;
+const smileyMit = ({ hinten = '', gesicht, oben = '', koerperArt = {} }) => `<g class="atmen">${koerper(koerperArt)}
+    <g class="kopf">${hinten}${kopfKreis}${gesicht}${oben}</g></g>`;
+
+// Die Königin: goldene Krone mit Steinen, lange Wimpern, rote Wangen.
+const KRONE = `<path d="M-38 -144 L-46 -186 L-22 -162 L0 -194 L22 -162 L46 -186 L38 -144 Q0 -154 -38 -144Z" fill="#ffc83d" stroke="#c98a1a" stroke-width="4" stroke-linejoin="round"/>
+    ${punkt(0, -168, 6, '#e23b36')}${punkt(-24, -152, 4, '#3d8bd3')}${punkt(24, -152, 4, '#5fae3a')}`;
+FIG.koenigin = () => smileyMit({
+  gesicht: `${augenPaar}<path d="M-32 -116 l-6 -6 M-26 -119 l-3 -8 M32 -116 l6 -6 M26 -119 l3 -8" stroke="#3b2416" stroke-width="3" stroke-linecap="round"/>
+    ${wangen(40, -84)}${lachen}`,
+  oben: KRONE, koerperArt: { schuh: '#c0392b' },
+});
+// Der Koch: hohe weiße Mütze, dicker Schnurrbart.
+const KOCHMUETZE = `<path d="M-34 -146 L-34 -168 Q-58 -172 -52 -196 Q-46 -218 -20 -210 Q-12 -234 10 -228 Q32 -234 38 -210 Q62 -206 54 -184 Q50 -170 34 -168 L34 -146 Q0 -156 -34 -146Z" fill="#fff" stroke="#d6d0c4" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M-34 -160 Q0 -168 34 -160" fill="none" stroke="#d6d0c4" stroke-width="3"/>`;
+FIG.koch = () => smileyMit({
+  gesicht: `${augenPaar}${wangen(42, -84)}<circle cx="0" cy="-94" r="6" fill="#f0a830"/>
+    <path class="mund" d="M-18 -74 Q0 -52 18 -74Z" fill="#6b2416"/>
+    <path d="M0 -86 Q-14 -98 -30 -90 Q-40 -84 -48 -92 Q-46 -76 -28 -76 Q-12 -76 0 -84 Q12 -76 28 -76 Q46 -76 48 -92 Q40 -84 30 -90 Q14 -98 0 -86Z" fill="#5a3a22"/>`,
+  oben: KOCHMUETZE,
+});
+// Der Zauberer: spitzer Hut mit Sternen, weißer Bart, ein Zauberstab in der Hand.
+const ZAUBERHUT = `<path d="M-40 -146 Q-20 -190 4 -234 Q16 -250 28 -238 Q18 -236 16 -224 Q24 -190 40 -146Z" fill="#6c4cc4"/>
+    <ellipse cx="0" cy="-146" rx="62" ry="11" fill="#5b3fa0"/>${stern(-6, -186, 9, '#ffd23f')}${stern(14, -166, 6, '#ffd23f')}${stern(-20, -162, 5, '#fff')}`;
+FIG.zauberer = () => smileyMit({
+  gesicht: `${augenPaar}<path d="M-34 -122 q12 -8 22 -2 M34 -122 q-12 -8 -22 -2" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <path class="mund" d="M-14 -82 Q0 -68 14 -82Z" fill="#6b2416"/>
+    <path d="M-40 -76 Q-30 -36 0 -24 Q30 -36 40 -76 Q20 -62 0 -66 Q-20 -62 -40 -76Z" fill="#fff" stroke="#ddd" stroke-width="3"/>`,
+  oben: ZAUBERHUT,
+  koerperArt: { schuh: '#5b3fa0', extra: `<path d="M80 -46 L98 -96" stroke="#3b2416" stroke-width="5" stroke-linecap="round"/>${stern(99, -100, 10, '#ffd23f')}` },
+});
+// Der Clown: rote Nase, bunte Haarbüschel, ein kleiner Hut, riesige Schuhe.
+FIG.clown = () => smileyMit({
+  hinten: `<g>${[[-56, -126, '#e23b36'], [-66, -104, '#f2b23a'], [-58, -82, '#3d8bd3'], [56, -126, '#3d8bd3'], [66, -104, '#e23b36'], [58, -82, '#f2b23a']].map(([x, y, f]) => `<circle cx="${x}" cy="${y}" r="16" fill="${f}"/>`).join('')}</g>`,
+  gesicht: `${augenPaar}<path d="M-22 -128 l5 9 l-5 3 l-5 -3Z M22 -128 l5 9 l-5 3 l-5 -3Z" fill="#3d8bd3"/>
+    <g class="mund"><path d="M-40 -84 Q0 -36 40 -84 Q0 -66 -40 -84Z" fill="#e23b36"/><path d="M-30 -80 Q0 -52 30 -80 Q0 -68 -30 -80Z" fill="#6b2416"/></g>
+    <circle cx="0" cy="-94" r="12" fill="#e23b36"/><circle cx="-4" cy="-98" r="3.5" fill="#fff" opacity=".8"/>`,
+  oben: `<path d="M-18 -150 L6 -196 L24 -150Z" fill="#5fae3a"/>${punkt(6, -199, 8, '#f2b23a')}${punkt(0, -168, 3, '#fff')}${punkt(10, -160, 3, '#fff')}`,
+  koerperArt: { fuss: '<ellipse cx="-30" cy="-7" rx="26" ry="10" fill="#e23b36"/><ellipse cx="30" cy="-7" rx="26" ry="10" fill="#e23b36"/>' },
+});
+// Die Schlafmütze: Zipfelmütze mit Bommel, halb geschlossene Augen, gähnt.
+const ZIPFEL = `<path d="M-58 -108 Q-56 -164 0 -162 Q62 -160 88 -92 L76 -86 Q64 -122 40 -132 Q58 -114 58 -104 Q0 -128 -58 -108Z" fill="#4a5bb5"/>
+    ${stern(-22, -142, 6, '#fff')}${stern(14, -148, 5, '#fff')}${stern(46, -128, 4, '#fff')}
+    <path d="M-60 -106 Q0 -132 60 -102 L58 -92 Q0 -120 -58 -96Z" fill="#fff"/>`;
+FIG.schlafmuetze = () => smileyMit({
+  gesicht: `${augenPaar}<path d="M-32 -117 h20 v9 h-20Z M12 -117 h20 v9 h-20Z" fill="${GELB}"/><path d="M-31 -108 h18 M13 -108 h18" stroke="#b9851a" stroke-width="3" stroke-linecap="round"/>
+    ${wangen(40, -84)}<ellipse class="mund" cx="0" cy="-74" rx="12" ry="15" fill="#6b2416"/>`,
+  oben: `${ZIPFEL}<circle cx="84" cy="-80" r="11" fill="#fff"/>
+    <path d="M70 -176 h14 l-14 16 h14 M92 -200 h10 l-10 12 h10" fill="none" stroke="#4a5bb5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  koerperArt: { fuss: '<ellipse cx="-25" cy="-6" rx="17" ry="9" fill="#f4b6c2"/><ellipse cx="25" cy="-6" rx="17" ry="9" fill="#f4b6c2"/><circle cx="-36" cy="-10" r="5" fill="#fff"/><circle cx="36" cy="-10" r="5" fill="#fff"/>' },
+});
+// Die Sportlerin: Pferdeschwanz, Stirnband, Pfeife um den Hals, Turnschuhe.
+const STIRNBAND = `<path d="M-50 -126 Q-40 -158 0 -156 Q40 -158 50 -126 Q0 -140 -50 -126Z" fill="#8a5a3c"/>
+    <path d="M-57 -124 Q0 -146 57 -124 L56 -110 Q0 -132 -56 -110Z" fill="#e23b36"/><path d="M-56 -118 Q0 -139 56 -118" fill="none" stroke="#fff" stroke-width="3"/>`;
+FIG.sportlerin = () => smileyMit({
+  hinten: '<path d="M14 -148 Q44 -190 76 -166 Q58 -168 50 -156 Q72 -148 68 -122 Q50 -146 28 -140Z" fill="#8a5a3c"/>',
+  gesicht: `${augenPaar}${wangen(42, -84)}${grinsen}`,
+  oben: STIRNBAND,
+  koerperArt: {
+    fuss: '<ellipse cx="-25" cy="-6" rx="17" ry="8" fill="#fff" stroke="#bbb" stroke-width="2"/><ellipse cx="25" cy="-6" rx="17" ry="8" fill="#fff" stroke="#bbb" stroke-width="2"/><path d="M-34 -6 h14 M16 -6 h14" stroke="#e23b36" stroke-width="3"/>',
+    extra: '<path d="M-22 -42 L4 -24 L22 -42" fill="none" stroke="#3d8bd3" stroke-width="2.5"/><rect x="-2" y="-28" width="16" height="9" rx="3" fill="#c0c6cc" stroke="#7a8796" stroke-width="2"/>',
+    hand: '#e23b36', handRand: '#b82a26',
+  },
+});
+// Der Pirat: rotes Kopftuch mit Punkten, Augenklappe, goldener Ohrring und ein goldener Zahn.
+const KOPFTUCH = `<path d="M-56 -112 Q-52 -160 0 -158 Q52 -160 56 -112 Q0 -132 -56 -112Z" fill="#d6312c"/>
+    <g fill="#fff">${[[-30, -140], [-6, -146], [18, -142], [40, -130], [-44, -124]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4"/>`).join('')}</g>
+    <path d="M-52 -124 L-84 -138 L-78 -114Z M-52 -118 L-80 -102 L-68 -94Z" fill="#b8261f"/>`;
+FIG.pirat = () => smileyMit({
+  gesicht: `${augenPaar}<path d="M-50 -132 L56 -96" stroke="#1d1d22" stroke-width="4"/><ellipse cx="22" cy="-108" rx="15" ry="13" fill="#1d1d22"/>
+    <path d="M-38 -122 q10 -6 18 -1" fill="none" stroke="#3b2416" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="-58" cy="-78" r="6" fill="none" stroke="#f2b23a" stroke-width="3"/>
+    <g class="mund"><path d="M-28 -84 Q0 -56 28 -84 Q0 -74 -28 -84Z" fill="#6b2416"/><path d="M6 -78 h8 v7 h-8Z" fill="#f2b23a"/></g>`,
+  oben: KOPFTUCH, koerperArt: { schuh: '#1d1d22' },
+});
+// Die Taucherin: Taucherbrille, Schnorchel, Schwimmflossen und ein paar Luftblasen.
+FIG.taucherin = () => smileyMit({
+  gesicht: `${augenPaar}<path d="M-58 -110 L-46 -110 M46 -110 L58 -110" stroke="#2b2f38" stroke-width="8"/>
+    <rect x="-46" y="-128" width="92" height="38" rx="16" fill="#9fd8f5" fill-opacity=".5" stroke="#ff7a2f" stroke-width="7"/><path d="M-6 -90 Q0 -100 6 -90" fill="none" stroke="#ff7a2f" stroke-width="5"/>
+    <path d="M-34 -120 l10 -4" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    ${wangen(42, -80)}<path class="mund" d="M-20 -76 Q0 -58 20 -76Z" fill="#6b2416"/>
+    <path d="M20 -70 Q60 -68 62 -96 V-172" fill="none" stroke="#ff7a2f" stroke-width="9" stroke-linecap="round"/>`,
+  oben: '<circle cx="-74" cy="-134" r="6" fill="none" stroke="#7fc4f0" stroke-width="3"/><circle cx="-84" cy="-150" r="4" fill="none" stroke="#7fc4f0" stroke-width="3"/>',
+  koerperArt: { fuss: '<path d="M-20 -10 L-56 2 Q-50 10 -14 4Z M20 -10 L56 2 Q50 10 14 4Z" fill="#2f9e8f"/>' },
+});
+// Die Astronautin: Helm aus Glas mit Antenne, weiße Handschuhe und Stiefel.
+const HELM = '<circle cx="0" cy="-96" r="66" fill="#bfe3ff" fill-opacity=".25" stroke="#e9eef5" stroke-width="6"/>';
+FIG.astronautin = () => smileyMit({
+  gesicht: `${augenPaar}${wangen(40, -84)}${lachen}`,
+  oben: `${HELM}<path d="M-42 -134 Q-30 -150 -10 -154" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    <path d="M0 -162 V-184" stroke="#9aa5b1" stroke-width="4"/>${punkt(0, -188, 7, '#e23b36')}`,
+  koerperArt: {
+    schuh: '#e9eef5', arm: '#e9eef5', hand: '#fff', handRand: '#c9d1da',
+    extra: '<ellipse cx="0" cy="-36" rx="30" ry="7" fill="#dfe6ee" stroke="#b7c2ce" stroke-width="2"/>',
+  },
+});
+
 // Dieselben Figuren von hinten: Was über der Zeichnung liegt, deckt Gesicht und Bauch zu. So stehen sie, wenn
 // sie in dieselbe Richtung schauen wie der Spieler, zum Beispiel auf den Wegweiser. Dann ist ihr Links auch
 // sein Links.
@@ -149,6 +267,16 @@ export const RUECKEN = {
   // Von hinten: der gelbe Kopf und das Band der Sonnenbrille.
   smiley: () => `<circle cx="0" cy="-96" r="58" fill="${GELB}" stroke="${RAND}" stroke-width="4"/>
     <path d="M-56 -116 Q0 -104 56 -116" fill="none" stroke="${BRILLE}" stroke-width="6" stroke-linecap="round"/>`,
+  // Die neun anderen Smileys von hinten: Kopf und was darauf sitzt.
+  koenigin: () => `${kopfKreis}${KRONE}`,
+  koch: () => `${kopfKreis}${KOCHMUETZE}`,
+  zauberer: () => `${kopfKreis}${ZAUBERHUT}`,
+  clown: () => `${[-60, 60].map((x) => `<circle cx="${x}" cy="-104" r="18" fill="#e23b36"/>`).join('')}${kopfKreis}<path d="M-18 -150 L6 -196 L24 -150Z" fill="#5fae3a"/>`,
+  schlafmuetze: () => `${kopfKreis}${ZIPFEL}<circle cx="84" cy="-80" r="11" fill="#fff"/>`,
+  sportlerin: () => `${kopfKreis}<path d="M-54 -110 Q-50 -158 0 -156 Q50 -158 54 -110 Q0 -100 -54 -110Z" fill="#8a5a3c"/><path d="M-10 -140 Q-20 -100 0 -84 Q18 -100 10 -140Z" fill="#6e4429"/><path d="M-57 -124 L57 -124 L56 -112 L-56 -112Z" fill="#e23b36"/>`,
+  pirat: () => `${kopfKreis}${KOPFTUCH}<path d="M-56 -114 L56 -110" stroke="#1d1d22" stroke-width="4"/>`,
+  taucherin: () => `${kopfKreis}<path d="M-58 -110 Q0 -100 58 -110" fill="none" stroke="#2b2f38" stroke-width="8"/><path d="M62 -96 V-172" stroke="#ff7a2f" stroke-width="9" stroke-linecap="round"/>`,
+  astronautin: () => `${kopfKreis}<path d="M-30 -60 h60 v24 h-60Z" fill="#e9eef5" stroke="#b7c2ce" stroke-width="3"/>${HELM}<path d="M0 -162 V-184" stroke="#9aa5b1" stroke-width="4"/>${punkt(0, -188, 7, '#e23b36')}`,
 };
 
 export const FIGUREN = Object.keys(FIG);
@@ -156,12 +284,15 @@ if (FIGUREN.some((f) => !RUECKEN[f])) throw new Error('Jede Figur braucht auch e
 if (FIGUREN.some((f) => !STIMMEN[f])) throw new Error('Jede Figur braucht eine Stimme in js/stimmen.js.');
 
 // Wo der Kopf sitzt (für den Stempel) und wie hoch die Figur ist (für Blasen), in Einheiten der Zeichnung.
-export const KOPF_Y = mitSpieler({ eule: 168, dino: 146, hase: 128, baer: 140, igel: 64, fuchs: 132, katze: 124, eichhoernchen: 108, frosch: 100, maus: 80, smiley: 96 });
-export const KOPF_H = mitSpieler({ eule: 250, dino: 232, hase: 150, baer: 175, igel: 100, fuchs: 160, katze: 170, eichhoernchen: 150, frosch: 140, maus: 124, smiley: 154 });
+// Alle Smileys haben denselben Kopf und Körper; nur die Höhe mit Hut ist verschieden (für Blasen).
+const jedesSmiley = (wert) => Object.fromEntries(SMILEYS.map((t) => [t, wert]));
+export const KOPF_Y = mitSpieler({ eule: 168, dino: 146, hase: 128, baer: 140, igel: 64, fuchs: 132, katze: 124, eichhoernchen: 108, frosch: 100, maus: 80, ...jedesSmiley(96) });
+export const KOPF_H = mitSpieler({ eule: 250, dino: 232, hase: 150, baer: 175, igel: 100, fuchs: 160, katze: 170, eichhoernchen: 150, frosch: 140, maus: 124, ...jedesSmiley(154),
+  koenigin: 194, koch: 234, zauberer: 250, clown: 207, schlafmuetze: 200, sportlerin: 190, pirat: 160, taucherin: 176, astronautin: 195 });
 // Halbe Breite des Körpers, für Tippflächen und Ringe.
-export const BREITE = mitSpieler({ eule: 92, dino: 60, hase: 52, baer: 62, igel: 80, fuchs: 60, katze: 50, eichhoernchen: 46, frosch: 66, maus: 40, smiley: 62 });
-// Wie hoch die Zeichnung wirklich ist, mit Ohren und Stacheln.
-const GEZEICHNET = { baer: 197, dino: 232, fuchs: 204, hase: 252, katze: 186, eichhoernchen: 170, igel: 156, frosch: 140, maus: 124, smiley: 154 };
+export const BREITE = mitSpieler({ eule: 92, dino: 60, hase: 52, baer: 62, igel: 80, fuchs: 60, katze: 50, eichhoernchen: 46, frosch: 66, maus: 40, ...jedesSmiley(62) });
+// Wie hoch die Zeichnung wirklich ist, mit Ohren und Stacheln. Bei den Smileys ohne Hut.
+const GEZEICHNET = { baer: 197, dino: 232, fuchs: 204, hase: 252, katze: 186, eichhoernchen: 170, igel: 156, frosch: 140, maus: 124, ...jedesSmiley(154) };
 // Der Maßstab je Tier: So stehen sie in der Reihe ihrer Größe aus dem Profil, der Bär am größten, die Maus am
 // kleinsten. Eine Kulisse nimmt ihren eigenen Maßstab mal diesen. Die Eule bleibt, wie sie war.
 export const MASSSTAB = mitSpieler({ eule: 0.8, ...Object.fromEntries(Object.entries(TIERE).map(([t, p]) => [t, p.hoehe / GEZEICHNET[t]])) });

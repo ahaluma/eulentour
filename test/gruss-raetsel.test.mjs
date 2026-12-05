@@ -39,7 +39,7 @@ test('Jedes Tier bekommt ein festes Muster; geliehen wird nie das eigene Wort un
       assert.equal(naechstesWort(g, t), t);
     }
     const ab = Object.values(g.tiere).filter((e) => e.muster === 'AB').length;
-    assert.ok(saat % 2 ? ab >= 6 : ab === 3, `unter 4 mehr AB-Muster: ${ab}`);
+    assert.ok(saat % 2 ? ab >= 12 : ab === 6, `unter 4 mehr AB-Muster: ${ab}`);
     // Einmal verteilt, bleibt es so.
     const vorher = JSON.stringify(g);
     verteileGruesse(stand, zufallMit(saat + 99));

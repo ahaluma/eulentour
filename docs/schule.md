@@ -18,8 +18,8 @@ Schulkinder dürfen auch in der Welt der Eule spielen. Der Link „Zur Eule (Vor
 
 ## Eine Stunde
 
-1. **Klassenzimmer.** Zehn Smileys sitzen an ihren Tischen (`MITSCHUELER` in `js/schule/klasse.js`), jeder mit eigenem Aussehen und eigener Art: Fiete vergisst alles, Ida weiß alles, Kerem hat Hunger, Lotta malt heimlich, Ben ist müde, Malia spielt Fußball, Jonte macht Witze, Yusuf sammelt Karten, Pia flüstert, Emil zählt die Minuten. Der Platz des Spielers ist vorn in der Mitte, mit Heft.
-2. **Tafel.** Die Lehrerin (Frau Brandt) geht zur Tafel, schreibt Datum und zwei Seiten an, sagt sie und setzt sich an den Computer. Mehr tut sie nicht.
+1. **Klassenzimmer.** Die zehn Smileys aus der Welt der Eule sitzen an ihren Tischen (`MITSCHUELER` in `js/schule/klasse.js`), gezeichnet mit denselben Figuren wie in der Vorschule (`js/quer/figuren.js`). Die Schule hat keine eigenen Figuren. Jeder hat einen Namen und eine Art, die zu seinem Smiley passt: Fiete (Zauberer) vergisst alles, Ida (Königin) weiß alles, Kerem (Koch) hat Hunger, Lotta (Clown) malt heimlich, Ben (Schlafmütze) ist müde, Malia (Sportlerin) spielt Fußball, Jonte (Smiley mit Sonnenbrille) macht Witze, Yusuf (Pirat) sammelt Karten, Pia (Taucherin) flüstert, Emil (Astronautin) zählt die Minuten. Der Platz des Spielers ist vorn in der Mitte, mit Heft.
+2. **Tafel.** Die Lehrerin ist die Eule (Frau Eule). Sie geht zur Tafel, schreibt Datum und zwei Seiten an, sagt sie und setzt sich an den Computer. Mehr tut sie nicht.
 3. **Gemurmel.** Ab und zu sagt ein Mitschüler etwas (drei Sätze je Kind). Jeder Satz macht es lauter, mit der Zeit wird es leiser. Ab der Grenze bittet die Lehrerin um Ruhe, danach ist es 45 Sekunden still (`LAERM`). Beim Lösen ist Ruhe: Solange das Heft offen ist, sagt niemand etwas.
 4. **Leihen.** Einmal je Stunde, zwischen den beiden Seiten, fragt jemand nach Bleistift oder Radiergummi, meist der Sitznachbar. „Ja, hier“ und „Nein“ sind beide in Ordnung. Das Spiel merkt sich je Kind die letzte Antwort (`schule.leihen`) und lässt es beim nächsten Mal darauf anspielen. Wer etwas geliehen hat, gibt es am Ende der Stunde zurück.
 5. **Zwei Übungsseiten.** Unter dem eigenen Platz steht für jede Seite von der Tafel ein Knopf (Seite und Thema); erledigte Seiten zeigen ihre Note. Das Kind wählt die Reihenfolge selbst. Im Heft steht immer nur eine Aufgabe, oben springen nummerierte Knöpfe zu jeder Aufgabe, „Nächste Aufgabe“ führt weiter. So haben Aufgabe, Ziffernblock und Hilfe auch auf dem Smartphone (quer) Platz. Rechts der Ziffernblock (eine echte Tastatur geht auch); Vollbild und Eltern-Blick liegen in der Schule oben rechts. Jede Antwort wird mit „Prüfen“ sofort geprüft, siehe [Hilfen](#hilfen). Sind alle Teile erledigt, kommt „Fertig“.
@@ -109,7 +109,7 @@ Vorschlag, wie sie dazukommen:
 | `js/schule/hilfen.js` | Hilfe 1, Hilfe 2, Lösung je Rechenart, Fehler erkennen, Punkte nach Versuchen (rein) |
 | `js/schule/hilfbilder.js` | Bilder der Hilfen als SVG-Text |
 | `js/schule/spiele.js` | Karten für Memory und Doppelt (rein) |
-| `js/schule/bilder.js` | Smileys, Klassenzimmer, Zahlenstrahl, Stellentafel als SVG-Text |
+| `js/schule/bilder.js` | Mitschüler und Eule aus `js/quer/figuren.js`, Klassenzimmer, Zahlenstrahl, Stellentafel als SVG-Text |
 | `js/schule/schule.js` | Bild und Bedienung einer Stunde |
 | `js/schule/notenheft.js` | Notenheft als HTML-Text |
 | `js/schule/einstieg.js` | Anlegen, Start und Eltern-Blick im Rahmen |

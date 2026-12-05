@@ -58,7 +58,7 @@ Vier Gruppen, nur nach dem Alter im Profil, nie nach der Mathe-Einstufung (`js/s
 - **Der Gast** übernimmt Sätze der Eule, bis beide etwa gleich viel geredet haben (`js/skript/redeanteil.js`): Sätze, die er genauso sagen kann, stehen je Station in `GAST_KANN` (was alle sehen, was alle zusammen tun, Reaktionen auf eine Wahl, Abschiede). Bei Gleichstand bleibt der Satz bei der Eule. `node werkzeuge/redeanteile.mjs` zählt, wer wie viel spricht.
 - **Die Figur des Spielers** sagt die Antwort des Kindes selbst, mit ihrer Stimme: „Vier.“, „Ja.“, „Auf meinem Teller liegen vier.“ Wer gefragt hat, reagiert erst danach und wiederholt die Antwort nicht (`js/skript/antwort.js`). Sonst spricht sie wenig: Grüße, ein kurzer Satz in einer Szene, die Vermutung im Begrüßungs-Rätsel.
 - **Nebenfiguren** sagen höchstens einen kurzen Satz.
-- **Grüße:** Wer sich trifft oder trennt, grüßt von selbst, jede Figur mit ihrem Wort ([Spielwelt](spielwelt.md#zehn-tiere)). Die Tiere wechseln ihre Grüße nach ihrem Muster; die Eule grüßt immer gleich.
+- **Grüße:** Wer sich trifft oder trennt, grüßt von selbst, jede Figur mit ihrem Wort ([Spielwelt](spielwelt.md#neun-tiere-und-zehn-smileys)). Die Tiere wechseln ihre Grüße nach ihrem Muster; die Eule grüßt immer gleich.
 
 ## Stimmen
 
@@ -77,6 +77,15 @@ Alle Figuren sprechen mit derselben deutschen Stimme des Geräts (die erste loka
 | Igel | 1,5 | 0,8 |
 | Hase | 1,8 | 1,15 |
 | Maus | 2,0 | 0,95 |
+| Schlafmütze | 0,25 | 0,6 |
+| Koch | 0,25 | 0,9 |
+| Zauberer | 0,25 | 1,2 |
+| Pirat | 0,5 | 1,0 |
+| Astronautin | 0,5 | 1,45 |
+| Sportlerin | 1,25 | 1,5 |
+| Königin | 1,5 | 1,05 |
+| Taucherin | 1,75 | 0,6 |
+| Clown | 2,0 | 1,4 |
 
 - Je zwei Figuren liegen in der Tonhöhe um mindestens 0,25 oder im Tempo um mindestens 0,2 auseinander. Wer miteinander spricht (Spieler und Gast), unterscheidet sich immer in der Tonhöhe.
 - **Spielerstimme nach Geschlecht:** Steht im Profil Junge oder Mädchen, spricht die Figur des Spielers wie ein Junge oder ein Mädchen. Hat das Gerät eine passende deutsche Stimme (am Namen erkannt), nimmt sie diese mit Tonhöhe 0,95 (Junge) oder 1,2 (Mädchen); sonst bleibt die Gerätestimme mit Tonhöhe 0,5 oder 1,65. Das Tempo bleibt das des Tiers. Gäste halten dann zu dieser Tonhöhe Abstand.

@@ -8,8 +8,10 @@ import { wiese } from './kulissen/wiese.js';
 import { warte } from './werkzeug.js';
 import { figurName, gross } from '../sprache.js';
 
-// Elf Figuren passen nicht in eine Reihe. Der Schaukasten zeigt sie auf zwei Seiten (?tiere=2), jeweils mit der Eule.
-export const SEITEN = [['dino', 'hase', 'baer', 'igel', 'fuchs'], ['katze', 'eichhoernchen', 'frosch', 'maus', 'smiley']];
+// Zwanzig Figuren passen nicht in eine Reihe. Der Schaukasten zeigt sie auf vier Seiten (?tiere=2 bis 4), jeweils
+// mit der Eule.
+export const SEITEN = [['dino', 'hase', 'baer', 'igel', 'fuchs'], ['katze', 'eichhoernchen', 'frosch', 'maus', 'smiley'],
+  ['koenigin', 'koch', 'zauberer', 'clown', 'schlafmuetze'], ['sportlerin', 'pirat', 'taucherin', 'astronautin']];
 export const ALLE = ['eule', ...SEITEN.flat()];
 const ARTEN = ['teller', 'becher', 'loeffel'];
 
@@ -22,14 +24,15 @@ const LANG = 600000; // im Schaukasten wartet die Bühne lange auf die Hand
 export class Schaukasten {
   constructor(rahmen) {
     this.r = rahmen;
-    this.seite = new URLSearchParams(location.search).get('tiere') === '2' ? 1 : 0;
+    const n = Number(new URLSearchParams(location.search).get('tiere'));
+    this.seite = Number.isInteger(n) && n >= 1 && n <= SEITEN.length ? n - 1 : 0;
     this.da = ['eule', ...SEITEN[this.seite]];
     this.b = rahmen.buehne;
     // Ein Papierknopf neben dem Ton öffnet die Liste der Vorführungen. So bleibt die Szene frei.
     this.leiste = document.createElement('div');
     this.leiste.id = 'schau';
     this.leiste.innerHTML = `<button class="papier" id="schauKnopf" aria-expanded="false">Zeigen</button>
-      <div id="schauListe" hidden>${Object.entries(TEILE).map(([id, name]) => `<button data-teil="${id}" aria-pressed="false">${name}</button>`).join('')}<a href="?quer=buehne${this.seite ? '' : '&tiere=2'}">Andere Tiere</a></div>`;
+      <div id="schauListe" hidden>${Object.entries(TEILE).map(([id, name]) => `<button data-teil="${id}" aria-pressed="false">${name}</button>`).join('')}<a href="?quer=buehne&tiere=${((this.seite + 1) % SEITEN.length) + 1}">Andere Figuren</a></div>`;
     rahmen.wurzel.append(this.leiste);
     this.knopf = this.leiste.querySelector('#schauKnopf');
     this.liste = this.leiste.querySelector('#schauListe');

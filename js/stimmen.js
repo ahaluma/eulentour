@@ -14,9 +14,19 @@ export const STIMMEN = mitSpieler({
   hase: { pitch: 1.8, rate: 1.15 },
   maus: { pitch: 2.0, rate: 0.95 },
   smiley: { pitch: 0.75, rate: 0.8 },
+  // Die neun anderen Smileys, in die Lücken zwischen den Tieren gesetzt.
+  schlafmuetze: { pitch: 0.25, rate: 0.6 },
+  koch: { pitch: 0.25, rate: 0.9 },
+  zauberer: { pitch: 0.25, rate: 1.2 },
+  pirat: { pitch: 0.5, rate: 1.0 },
+  astronautin: { pitch: 0.5, rate: 1.45 },
+  sportlerin: { pitch: 1.25, rate: 1.5 },
+  koenigin: { pitch: 1.5, rate: 1.05 },
+  taucherin: { pitch: 1.75, rate: 0.6 },
+  clown: { pitch: 2.0, rate: 1.4 },
 });
 
-// Elf Stimmen aus einer: Je zwei Figuren liegen in der Tonhöhe oder im Tempo mindestens so weit auseinander.
+// Zwanzig Stimmen aus einer: Je zwei Figuren liegen in der Tonhöhe oder im Tempo mindestens so weit auseinander.
 // Wer miteinander spricht (Spieler und Gast), unterscheidet sich immer in der Tonhöhe.
 export const ABSTAND_TONHOEHE = 0.25;
 export const ABSTAND_TEMPO = 0.2;

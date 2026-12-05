@@ -97,8 +97,9 @@ test('Unter dem neuen Schlüssel zählt nur Version 3: Anderes und Unlesbares wi
 
 // ---------- Figuren
 
-test('Neun Tiere und das Smiley stehen zur Wahl, jedes kann Spieler oder Gast sein', () => {
-  assert.deepEqual(FIGUREN_NEUBAU, ['baer', 'dino', 'fuchs', 'hase', 'katze', 'eichhoernchen', 'igel', 'frosch', 'maus', 'smiley']);
+test('Neun Tiere und zehn Smileys stehen zur Wahl, jedes kann Spieler oder Gast sein', () => {
+  assert.deepEqual(FIGUREN_NEUBAU, ['baer', 'dino', 'fuchs', 'hase', 'katze', 'eichhoernchen', 'igel', 'frosch', 'maus',
+    'smiley', 'koenigin', 'koch', 'zauberer', 'clown', 'schlafmuetze', 'sportlerin', 'pirat', 'taucherin', 'astronautin']);
   assert.deepEqual(Object.keys(GAESTE_NEUBAU), FIGUREN_NEUBAU);
   assert.deepEqual(Object.keys(GAESTE), FIGUREN, 'die Liste des alten Spiels bleibt bis Q12');
 });
@@ -210,6 +211,9 @@ test('Die Werte sind die aus dem Bauplan', () => {
     eule: { pitch: 1.0, rate: 0.85 }, dino: { pitch: 1.25, rate: 1.0 }, katze: { pitch: 1.25, rate: 0.7 },
     eichhoernchen: { pitch: 1.4, rate: 1.3 }, igel: { pitch: 1.5, rate: 0.8 }, hase: { pitch: 1.8, rate: 1.15 }, maus: { pitch: 2.0, rate: 0.95 },
     smiley: { pitch: 0.75, rate: 0.8 },
+    schlafmuetze: { pitch: 0.25, rate: 0.6 }, koch: { pitch: 0.25, rate: 0.9 }, zauberer: { pitch: 0.25, rate: 1.2 },
+    pirat: { pitch: 0.5, rate: 1.0 }, astronautin: { pitch: 0.5, rate: 1.45 }, sportlerin: { pitch: 1.25, rate: 1.5 },
+    koenigin: { pitch: 1.5, rate: 1.05 }, taucherin: { pitch: 1.75, rate: 0.6 }, clown: { pitch: 2.0, rate: 1.4 },
   });
 });
 
