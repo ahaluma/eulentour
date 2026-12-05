@@ -1,6 +1,6 @@
 // Der Stand der Schule (docs/schule.md): Noten je Seite, je Aufgabentyp und gesamt, das Niveau je Typ, die Wahl
 // der Seiten für die nächste Stunde und die Rekorde der Pausenspiele. Rein: Zeit und Zufall kommen von außen.
-import { TYPEN, TYP_IDS, NIVEAUS, maxNiveau } from './aufgaben.js';
+import { TYPEN, TYP_IDS, NIVEAUS, maxNiveau, baueSeite } from './aufgaben.js';
 
 export const VERSION_SCHULE = 1;
 // So viele Seiten merkt sich das Notenheft, so viele Zeiten je Spiel.
@@ -94,6 +94,50 @@ export function planeSeiten(schule) {
     if (ersatz) return [erste, { typ: ersatz.t, warum: ersatz.seiten ? 'wiederholen' : 'neu' }];
   }
   return [erste, zweite];
+}
+
+// So viele Seiten liegen immer zum Üben offen (schule.offen). Eine Seite geht erst aus dem Heft, wenn sie ganz
+// abgearbeitet ist: jede Antwort grün im ersten Versuch oder nach den drei Abgaben erledigt. Dann legt Frau Eule
+// sofort eine neue nach. Eine angefangene Seite bleibt mit allen Antworten liegen, auch über Pause, Stundenende
+// und Schulschluss hinweg.
+export const OFFENE_SEITEN = 2;
+const istStern = (niveau) => (niveau ?? 0) >= 4;
+
+// Die Seite, die Frau Eule zu den offenen dazulegt: die beste aus planeSeiten, die noch nicht offen liegt. Liegt
+// schon eine Sternseite offen, kommt keine zweite dazu (höchstens eine Sternseite gleichzeitig). Passt keine der
+// beiden, der am längsten nicht geübte Typ, der erlaubt ist. Liefert { typ, warum }. Rein.
+export function planeNaechste(schule, offen = []) {
+  const belegt = new Set(offen.map((s) => s.typ)), sternDa = offen.some((s) => istStern(s.niveau));
+  const passt = (t) => !belegt.has(t) && !(sternDa && istStern(schule.niveau[t]));
+  const geplant = planeSeiten(schule).find((p) => passt(p.typ));
+  if (geplant) return geplant;
+  const stand = TYP_IDS.map((t, i) => ({ t, i, ...typStand(schule, t) }));
+  const sitzt = (t) => { const x = typStand(schule, t); return x.seiten > 0 && x.note < WACKELT; };
+  const moeglich = stand.filter((s) => passt(s.t) && (s.seiten > 0 || (TYPEN[s.t].braucht ?? []).every(sitzt)));
+  const s = (moeglich.length ? moeglich : stand.filter((x) => !belegt.has(x.t))).sort((a, b) => (a.zuletzt ?? '').localeCompare(b.zuletzt ?? '') || a.i - b.i)[0];
+  return { typ: s.t, warum: !s.seiten ? 'neu' : s.note >= WACKELT ? 'ueben' : 'wiederholen' };
+}
+
+// Füllt die offenen Seiten auf OFFENE_SEITEN auf. Jede neue Seite wird gleich gebaut, damit sie mit ihren
+// Aufgaben gespeichert ist und ein Kind, das sie anfängt, später genau dort weitermacht. Liefert die neu
+// dazugelegten Seiten (für die Tafel).
+export function fuelleSeiten(schule, zufall) {
+  const offen = (schule.offen ??= []);
+  const neu = [];
+  while (offen.length < OFFENE_SEITEN) {
+    const { typ, warum } = planeNaechste(schule, offen);
+    let nr = seitenNummer(schule, typ);
+    while (offen.some((o) => o.nr === nr)) nr += 1;
+    const seite = { ...baueSeite(typ, schule.niveau[typ] ?? TYPEN[typ].start, zufall, nr), warum };
+    offen.push(seite);
+    neu.push(seite);
+  }
+  return neu;
+}
+
+// Eine ganz abgearbeitete Seite geht aus den offenen Seiten. Mit verbucheSeite und verbucheHeft danach fuelleSeiten.
+export function legeWeg(schule, seite) {
+  schule.offen = (schule.offen ?? []).filter((s) => s !== seite);
 }
 
 // Nur die Typen der zwei Seiten (für ältere Aufrufer). zufall bleibt für die Form, die Wahl ist fest.

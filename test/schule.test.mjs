@@ -344,3 +344,48 @@ test('Heft: Lücke nur bei einem „?“ für sich, lange Zahlwörter trennen, A
     }
   }
 });
+
+test('Es liegen immer zwei Seiten offen; nur eine ganz abgearbeitete geht weg, dann legt Frau Eule nach', async () => {
+  const { fuelleSeiten, legeWeg, planeSeiten, OFFENE_SEITEN } = await import('../js/schule/noten.js');
+  const s = neueSchule('Test', { angelegt: '2026-12-01' }), zufall = zufallMit(5);
+  // Ein alter Stand ohne offene Seiten bekommt die zwei, die planeSeiten wählt, mit gebauten Aufgaben.
+  const neu = fuelleSeiten(s, zufall);
+  assert.equal(OFFENE_SEITEN, 2);
+  assert.equal(s.offen.length, 2);
+  assert.deepEqual(neu.map((x) => x.typ), planeSeiten(s).map((x) => x.typ));
+  assert.ok(s.offen.every((x) => x.aufgaben.length && x.nr && x.warum));
+  assert.notEqual(s.offen[0].nr, s.offen[1].nr);
+  // Nachfüllen ändert nichts, solange zwei offen sind: Eine angefangene Seite bleibt, mit ihren Antworten.
+  s.offen[0].eingaben = [['7']];
+  assert.deepEqual(fuelleSeiten(s, zufall), []);
+  assert.deepEqual(s.offen[0].eingaben, [['7']]);
+  // Die gespeicherte Seite kommt unverändert wieder (JSON hin und zurück).
+  assert.deepEqual(JSON.parse(JSON.stringify(s)).offen, s.offen);
+  // Eine fertige Seite geht weg, eine neue kommt dazu, nie zweimal derselbe Typ.
+  for (let i = 0; i < 30; i += 1) {
+    const fertig = s.offen[i % 2];
+    verbucheSeite(s, { typ: fertig.typ, nr: fertig.nr, niveau: fertig.niveau, punkte: 9, max: 10 }, `2026-12-${String(2 + (i % 20)).padStart(2, '0')}`);
+    legeWeg(s, fertig);
+    assert.equal(s.offen.length, 1);
+    const dazu = fuelleSeiten(s, zufall);
+    assert.equal(dazu.length, 1);
+    assert.equal(s.offen.length, 2);
+    assert.notEqual(s.offen[0].typ, s.offen[1].typ);
+  }
+});
+
+test('Höchstens eine Sternseite liegt gleichzeitig offen', async () => {
+  const { fuelleSeiten, legeWeg } = await import('../js/schule/noten.js');
+  const { maxNiveau } = await import('../js/schule/aufgaben.js');
+  const s = neueSchule('Test', { angelegt: '2026-12-01' }), zufall = zufallMit(7);
+  for (const t of TYP_IDS) if (maxNiveau(t) === 4) s.niveau[t] = 4;
+  fuelleSeiten(s, zufall);
+  for (let i = 0; i < 20; i += 1) {
+    assert.ok(s.offen.filter((x) => x.niveau >= 4).length <= 1);
+    // Immer die Seite ohne Stern fertig machen, damit die Sternseite liegen bleibt.
+    const fertig = s.offen.find((x) => x.niveau < 4) ?? s.offen[0];
+    verbucheSeite(s, { typ: fertig.typ, nr: fertig.nr, niveau: fertig.niveau, punkte: 8, max: 10 }, `2026-12-${String(2 + i).padStart(2, '0')}`);
+    legeWeg(s, fertig);
+    fuelleSeiten(s, zufall);
+  }
+});
