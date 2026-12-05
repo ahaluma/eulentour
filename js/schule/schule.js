@@ -276,7 +276,7 @@ export class Schule {
   async stunde() {
     this.zeigeKlasse();
     this.geliehen = null;
-    const seiten = planeSeiten(this.schule).map(({ typ, warum }) => ({ typ, warum, niveau: this.schule.niveau[typ], nr: seitenNummer(this.schule, typ) }));
+    const seiten = planeSeiten(this.schule).map(({ typ, warum }) => ({ typ, warum, niveau: this.schule.niveau[typ] ?? TYPEN[typ].start, nr: seitenNummer(this.schule, typ) }));
     if (seiten[1].nr === seiten[0].nr) seiten[1].nr += 1;
     await this.warte(800);
     await this.tafel(seiten);

@@ -13,6 +13,7 @@ import { zeit, groessen } from './groessen.js';
 import { mauern, daten } from './mauern.js';
 import { formen, wuerfel } from './raum.js';
 import { VORGRIFF_BAUER, hatVorgriff } from './vorgriff.js';
+import { glattSeite } from './glatt.js';
 
 export const NIVEAUS = [1, 2, 3];
 // Niveau 4 ist der Vorgriff auf Klasse 4 (js/schule/vorgriff.js); es gibt ihn nur bei einigen Typen.
@@ -22,22 +23,24 @@ export const maxNiveau = (typ) => (hatVorgriff(typ) ? 4 : 3);
 // bevor die Lehrerin den Typ neu anschreibt (js/schule/noten.js, planeSeiten).
 export const TYPEN = {
   stellen: { name: 'Stellenwerte und Bündeln', buch: 8, start: 3, braucht: [] },
-  nachbarn: { name: 'Nachbarn, Runden, Mitte', buch: 14, start: 3, braucht: ['stellen'] },
-  strahl: { name: 'Zahlenstrahl', buch: 20, start: 2, braucht: ['stellen'] },
-  kopf: { name: 'Plus und Minus im Kopf', buch: 28, start: 2, braucht: ['stellen'] },
-  schriftlich: { name: 'Schriftlich addieren', buch: 36, start: 2, braucht: ['kopf'] },
-  abziehen: { name: 'Schriftlich subtrahieren', buch: 42, start: 1, braucht: ['kopf', 'schriftlich'] },
-  einmaleins: { name: 'Mal und Geteilt', buch: 50, start: 2, braucht: [] },
-  halbschriftlich: { name: 'Mal und Geteilt mit großen Zahlen', buch: 56, start: 1, braucht: ['einmaleins', 'kopf'] },
-  raetsel: { name: 'Zahlenrätsel', buch: 64, start: 2, braucht: ['stellen', 'einmaleins'] },
-  alle: { name: 'Alle Möglichkeiten finden', buch: 70, start: 2, braucht: ['stellen'] },
-  sach: { name: 'Sachaufgaben', buch: 76, start: 2, braucht: ['kopf', 'einmaleins'] },
-  zeit: { name: 'Uhr und Zeit', buch: 82, start: 1, braucht: ['einmaleins', 'kopf'] },
-  groessen: { name: 'Gewicht und Länge', buch: 88, start: 1, braucht: ['stellen', 'einmaleins'] },
-  mauern: { name: 'Zahlenmauern und Vergleichen', buch: 94, start: 1, braucht: ['kopf'] },
-  daten: { name: 'Diagramme und Zufall', buch: 100, start: 1, braucht: ['kopf'] },
-  formen: { name: 'Symmetrie und Flächen', buch: 106, start: 1, braucht: ['einmaleins'] },
-  koerper: { name: 'Würfel und Körper', buch: 112, start: 1, braucht: ['kopf'] },
+  // ★ Zehner bis 100, ★★ Hunderter bis 1000, ★★★ Tausender bis 10 000: Es geht klein los (js/schule/glatt.js).
+  glatt: { name: 'Rechnen mit Zehnern, Hundertern, Tausendern', buch: 14, start: 1, braucht: [] },
+  nachbarn: { name: 'Nachbarn, Runden, Mitte', buch: 20, start: 3, braucht: ['stellen'] },
+  strahl: { name: 'Zahlenstrahl', buch: 26, start: 2, braucht: ['stellen'] },
+  kopf: { name: 'Plus und Minus im Kopf', buch: 34, start: 2, braucht: ['stellen', 'glatt'] },
+  schriftlich: { name: 'Schriftlich addieren', buch: 42, start: 2, braucht: ['kopf'] },
+  abziehen: { name: 'Schriftlich subtrahieren', buch: 48, start: 1, braucht: ['kopf', 'schriftlich'] },
+  einmaleins: { name: 'Mal und Geteilt', buch: 56, start: 2, braucht: [] },
+  halbschriftlich: { name: 'Mal und Geteilt mit großen Zahlen', buch: 62, start: 1, braucht: ['einmaleins', 'kopf'] },
+  raetsel: { name: 'Zahlenrätsel', buch: 70, start: 2, braucht: ['stellen', 'einmaleins'] },
+  alle: { name: 'Alle Möglichkeiten finden', buch: 76, start: 2, braucht: ['stellen'] },
+  sach: { name: 'Sachaufgaben', buch: 82, start: 2, braucht: ['kopf', 'einmaleins'] },
+  zeit: { name: 'Uhr und Zeit', buch: 88, start: 1, braucht: ['einmaleins', 'kopf'] },
+  groessen: { name: 'Gewicht und Länge', buch: 94, start: 1, braucht: ['stellen', 'einmaleins'] },
+  mauern: { name: 'Zahlenmauern und Vergleichen', buch: 100, start: 1, braucht: ['kopf'] },
+  daten: { name: 'Diagramme und Zufall', buch: 106, start: 1, braucht: ['kopf'] },
+  formen: { name: 'Symmetrie und Flächen', buch: 112, start: 1, braucht: ['einmaleins'] },
+  koerper: { name: 'Würfel und Körper', buch: 118, start: 1, braucht: ['kopf'] },
 };
 export const TYP_IDS = Object.keys(TYPEN);
 
@@ -400,7 +403,7 @@ function sach(zufall, niveau) {
   return a;
 }
 
-const BAUER = { stellen, nachbarn, strahl, kopf, schriftlich, abziehen, einmaleins, halbschriftlich, raetsel, alle, sach, zeit, groessen, mauern, daten, formen, koerper: wuerfel };
+const BAUER = { stellen, glatt: glattSeite, nachbarn, strahl, kopf, schriftlich, abziehen, einmaleins, halbschriftlich, raetsel, alle, sach, zeit, groessen, mauern, daten, formen, koerper: wuerfel };
 
 // Eine Übungsseite: die Aufgaben eines Typs auf einem Niveau. Jede Seite hat höchstens fünf Aufgaben.
 export function baueSeite(typ, niveau, zufall, nr = TYPEN[typ].buch) {
