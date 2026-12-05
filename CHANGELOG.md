@@ -11,6 +11,7 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Startseite und Elternbereich
 
+- Elternsperre: Vor dem Eltern-Blick steht eine Rechenaufgabe wie „Wie viel ist 14 mal 6?“, mit Ziffernblock. Danach bleibt er fünf Minuten offen. Das gilt für die Karte „Eltern“ und den Papierknopf.
 - Eltern-Blick: Zwei Knöpfe, „Kind hinzufügen“ (3 bis 6 Jahre) und „Schulkind hinzufügen“ (7 bis 9 Jahre), mit einem Satz, was ein Schulkind ist. Das Formular für ein Schulkind fragt kein Tier ab und sagt, welches es bei der Eule bekommt. Beide Formulare haben „Abbrechen“. Nach „Hinzufügen“ steht das Kind auf der Startseite, statt dass gleich ein Spiel beginnt.
 - Eltern-Blick: Wird ein Kind geändert, zurückgesetzt oder entfernt, während dahinter sein Klassenzimmer stand, kommt danach die Startseite. Bisher konnte „Los geht’s“ dort ins Leere führen.
 - Eltern-Blick: Setzt man ein anderes Schulkind zurück, während ein Kind spielt, bleibt das spielende Kind gewählt.

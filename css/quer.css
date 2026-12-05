@@ -142,6 +142,14 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 #eltern .neu .gross.schule{border-color:#2a6fbf;background:#a9c9ef;color:#0f2c4d;box-shadow:0 5px 0 #2a6fbf}
 #eltern #alleKinder{display:inline-block;margin:0 0 4px}
 #eltern #kindLoeschen{margin:4px 0 0}
+/* Elternsperre (js/quer/elternsperre.js): Aufgabe, Feld und Ziffernblock. */
+#eltern .sperre label{display:block;font:700 22px/1.2 Fredoka,ui-rounded,system-ui,sans-serif;margin:14px 0 8px}
+#eltern .sperre .zeile{display:flex;align-items:center;gap:10px}
+#eltern .sperre input{width:9ch;font:600 26px/1.2 Fredoka,ui-rounded,system-ui,sans-serif;padding:6px 12px;border-radius:12px;border:3px solid var(--kartenrand);background:#fff;color:var(--tinte)}
+#eltern .sperre .zeile .klein{margin:0}
+#eltern .sperre .ziffern{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px;max-width:320px}
+#eltern .sperre .ziffern button{appearance:none;min-height:46px;border-radius:12px;border:2px solid var(--kartenrand);background:#fbf6ec;font:600 20px Fredoka,ui-rounded,system-ui,sans-serif;color:var(--tinte);cursor:pointer}
+#eltern .sperre .gross{margin:12px 0 0}
 #eltern .rueckfrage{margin-top:12px;padding:12px 14px;background:#fbf6ec;border-radius:12px}
 #eltern .rueckfrage .gross{margin:12px 0 0;font-size:18px;min-height:50px;padding:10px 20px}
 .gross.gefahr{border-color:#a8322a;background:#f08a7e;color:#4a0f0a;box-shadow:0 5px 0 #a8322a}

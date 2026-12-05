@@ -2,7 +2,7 @@
 // des Spiels ab. Mit Netz kommt jede Datei frisch vom Server und der Vorrat wird
 // dabei erneuert. Ohne Netz, oder wenn das Netz zu lange braucht, kommt sie aus
 // dem Vorrat. Ein Test prüft, dass die Liste vollständig ist.
-const VORRAT = 'eulentour-65';
+const VORRAT = 'eulentour-66';
 const GEDULD = 3000; // so lange wartet das Spiel auf das Netz
 const DATEIEN = [
   './',
@@ -89,6 +89,7 @@ const DATEIEN = [
   'js/quer/figuren.js',
   'js/quer/elterndaten.js',
   'js/quer/elternblick.js',
+  'js/quer/elternsperre.js',
   'js/quer/startseite.js',
   'js/quer/rahmen.js',
   'js/quer/schaukasten.js',

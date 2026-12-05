@@ -57,7 +57,7 @@ export function zeigeAuswahl(r) {
     ${kinder.length ? '<p>Wer spielt?</p>' : '<div class="leer">Noch kein Kind angelegt. Eltern legen es unter „Eltern“ an.</div>'}
     <div class="kinder">${kinder.map(karte).join('')}<button class="kind eltern" id="elternKarte"><span class="bild">${ELTERN_ZEICHEN}</span><b>Eltern</b></button></div></div>`;
   for (const k of start.querySelectorAll('.kind[data-i]')) k.onclick = () => r.waehle(kinder[Number(k.dataset.i)]);
-  start.querySelector('#elternKarte').onclick = () => r.zeigeEltern(null);
+  start.querySelector('#elternKarte').onclick = () => r.oeffneEltern(null);
 }
 
 // Ein Kind anlegen, aus dem Eltern-Blick. art „kind“: ein Kind der Eulenwelt, 3 bis 6 Jahre, mit Tier und

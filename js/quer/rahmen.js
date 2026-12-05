@@ -33,6 +33,7 @@ import { neueSchule } from '../schule/noten.js';
 import { istSchulkind, tierFuerSchulkind, vorschulStand, KINDER_MAX } from '../kinder.js';
 import { ALTER, MINUTEN, GESCHLECHT, GESCHLECHT_ELTERN, sauberName, zeigeAuswahl, zeigeAnlegen, zeigeElternStart } from './startseite.js';
 import { zeigeEltern, zeichen, nachAenderung } from './elternblick.js';
+import { zeigeSperre } from './elternsperre.js';
 
 // Die Werte des Anlegens stehen bei der Startseite (js/quer/startseite.js); Tests und Stationen lesen sie hier.
 export { ALTER, MINUTEN, NAME_LAENGE, GESCHLECHT, GESCHLECHT_ELTERN, sauberName } from './startseite.js';
@@ -76,7 +77,7 @@ export class Rahmen {
       e.currentTarget.setAttribute('aria-pressed', String(this.sprecher.an));
     };
     this.$('#vollbild').onclick = () => this.vollbild();
-    this.$('#elternKnopf').onclick = () => this.zeigeEltern(this.laeuft || this.wurzel.classList.contains('schulmodus') ? this.profil : null);
+    this.$('#elternKnopf').onclick = () => this.oeffneEltern(this.laeuft || this.wurzel.classList.contains('schulmodus') ? this.profil : null);
   }
 
   // Vollbild und, wo es geht, das Querformat festhalten. Wo der Browser es sperrt, sagt ein Hinweis warum.
@@ -383,6 +384,11 @@ export class Rahmen {
   // kind null: alle Kinder; sonst die Seite dieses Kindes.
   zeigeEltern(kind = null, bearbeiten = false) {
     return zeigeEltern(this, kind, bearbeiten);
+  }
+
+  // Der Weg von außen in den Eltern-Blick (Karte „Eltern“, Papierknopf): erst die Elternsperre.
+  oeffneEltern(kind = null) {
+    return zeigeSperre(this, () => zeigeEltern(this, kind), zeichen);
   }
 
   // Ein anderes Tier für ein Kind. Der Lernstand bleibt. War das Tier heute Gast, kommt heute keiner mehr mit.
