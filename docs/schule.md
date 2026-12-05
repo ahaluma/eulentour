@@ -47,6 +47,7 @@ Schulkinder dürfen auch in der Welt der Eule spielen. Der Link „Zur Eule (Vor
 | Typ | Inhalt | Start |
 | --- | --- | --- |
 | Stellenwerte und Bündeln | Zahl aus H, Z, E, auch gebündelt (16H 4Z 21E) und durcheinander; Umrechnen; Zahlwörter; wie viele Zehner insgesamt | ★★★ |
+| Rechnen mit Zehnern, Hundertern, Tausendern | volle Zehner, Hunderter und Tausender plus, minus, ergänzen, Lücken, mal und geteilt (3 · 200, 800 : 4, 700 : 100), dazu ein Päckchen 3 + 4, 30 + 40, 300 + 400; ★ nur Zehner bis 100, ★★ Hunderter bis 1000 (dazu 80 + 50), ★★★ Tausender bis 10 000 (dazu 700 + 500). Hilfen rechnen in Einheiten („4 Hunderter − 2 Hunderter“), mit Bild | ★ |
 | Nachbarn, Runden, Mitte | Vorgänger, Nachfolger, Nachbarzehner und -hunderter, Runden, Mitte; auf drei Sternen gemischt, damit man genau liest | ★★★ |
 | Zahlenstrahl | Ausschnitt mit 20 Strichen, Schrittgröße 1 bis 50, Pfeile ablesen; Schrittgröße bestimmen | ★★ |
 | Plus und Minus im Kopf | bis 1000, Ergänzen, Platzhalter, geschickt rechnen | ★★ |
@@ -94,10 +95,10 @@ Tests (`test/schule-hilfen.test.mjs`): Jede Rechenart hat alle drei Stufen, Hilf
 `planeSeiten` in `js/schule/noten.js` wählt die zwei Seiten in der besten Reihenfolge: erst üben, dann Neues. Liegt noch eine Seite offen, nimmt `planeNaechste` die beste dieser zwei, die nicht vom selben Typ ist wie die offene; passt keine, den am längsten nicht geübten erlaubten Typ.
 
 - **Erste Seite:** Was wackelt (schlechteste Note ab 2,5). Wackelt auch eine Grundlage davon, kommt zuerst die Grundlage, denn dort liegt meist der Fehler: Wackelt schriftlich subtrahieren und auch Minus im Kopf, übt das Kind zuerst Minus im Kopf. Wackelt nichts, kommt der am längsten nicht geübte Typ zur Wiederholung.
-- **Zweite Seite:** Neues in der Reihenfolge des Buchs, aber nur, wenn alle Grundlagen sitzen (`TYPEN[t].braucht`, Note besser als 2,5). Schriftlich subtrahieren braucht Kopfrechnen und schriftlich addieren, halbschriftlich mal und geteilt braucht das Einmaleins und Kopfrechnen, Sachaufgaben sowie Uhr und Zeit brauchen Kopfrechnen und das Einmaleins, Gewicht und Länge brauchen Stellenwerte und das Einmaleins. Gibt es nichts Neues, kommt der nächste am längsten nicht geübte Typ.
-- An der Tafel steht hinter der Seite „neu“ oder „üben“, und Frau Eule sagt es dazu („Zuerst übt ihr Seite 28. Auf Seite 42 kommt dann etwas Neues.“). Die Wahl ist fest, ohne Zufall.
+- **Zweite Seite:** Neues in der Reihenfolge des Buchs, aber nur, wenn alle Grundlagen sitzen (`TYPEN[t].braucht`, Note besser als 2,5). Kopfrechnen braucht Stellenwerte und das Rechnen mit Zehnern, Hundertern, Tausendern, schriftlich subtrahieren braucht Kopfrechnen und schriftlich addieren, halbschriftlich mal und geteilt braucht das Einmaleins und Kopfrechnen, Sachaufgaben sowie Uhr und Zeit brauchen Kopfrechnen und das Einmaleins, Gewicht und Länge brauchen Stellenwerte und das Einmaleins. Gibt es nichts Neues, kommt der nächste am längsten nicht geübte Typ.
+- An der Tafel steht hinter der Seite „neu“ oder „üben“, und Frau Eule sagt es dazu („Zuerst übt ihr Seite 34. Auf Seite 48 kommt dann etwas Neues.“). Die Wahl ist fest, ohne Zufall.
 
-Nach einer Seite mit mindestens 90 % steigt das Niveau des Typs, unter 60 % sinkt es. Die Seitenzahl kommt aus dem Kapitel des Typs und dem Niveau, wie in einem Schulbuch.
+Ein neues Schulkind beginnt mit Stellenwerten und dem Rechnen mit Zehnern auf ★, also nicht gleich mit großen Zahlen. Nach einer Seite mit mindestens 90 % steigt das Niveau des Typs, unter 60 % sinkt es. Die Seitenzahl kommt aus dem Kapitel des Typs und dem Niveau, wie in einem Schulbuch.
 
 ## Übergang zu Klasse 4
 
@@ -164,6 +165,8 @@ Vorschlag, wie sie dazukommen:
 | `js/schule/hilfen-raum.js` | Hilfen dazu (rein) |
 | `js/schule/raumbilder.js` | Bilder dazu: Gitter, Formen, Bauplan, Gebäude, Netz, Körper (rein) |
 | `js/schule/heftansicht.js` | Aufgabenbild, Hilfe-Zeile und korrigierte Seiten zum Nachschauen als HTML (rein bis auf einen Hörer zum Aufklappen) |
+| `js/schule/glatt.js` | Rechnen mit Zehnern, Hundertern, Tausendern, je Niveau eine Stufe (rein) |
+| `js/schule/hilfen-glatt.js` | Hilfen dazu; das Bild `einheiten` in `hilfbilder.js` (rein) |
 | `js/schule/vorgriff.js` | Niveau 4: Sternseiten mit Stoff aus Klasse 4 (rein) |
 | `js/schule/hilfen-vorgriff.js` | Hilfen dazu (rein) |
 | `js/schule/aufgbilder.js` | Bilder dazu: Mauer, Dreieck, Säulen, Tabelle, Kugeln (rein) |

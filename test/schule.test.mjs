@@ -61,7 +61,7 @@ test('Rechnungen stimmen: Kopfrechnen, Schriftlich, Einmaleins nachgerechnet', (
     const [, x, op, y] = m;
     return { '+': +x + +y, '−': x - y, '·': x * y, ':': x / y }[op];
   };
-  for (let saat = 1; saat <= 40; saat += 1) for (const typ of ['kopf', 'schriftlich', 'abziehen', 'einmaleins', 'halbschriftlich']) for (const niveau of NIVEAUS) {
+  for (let saat = 1; saat <= 40; saat += 1) for (const typ of ['glatt', 'kopf', 'schriftlich', 'abziehen', 'einmaleins', 'halbschriftlich']) for (const niveau of NIVEAUS) {
     for (const a of baueSeite(typ, niveau, zufallMit(saat)).aufgaben) for (const t of a.teile) {
       const r = rechne(t.text);
       if (r != null) assert.equal(t.antwort, r, t.text);
@@ -299,9 +299,13 @@ test('Frau Eule plant die Seiten: erst die wackelnde Grundlage, dann Neues erst,
   const { planeSeiten } = await import('../js/schule/noten.js');
   const s = neueSchule('Test', { angelegt: '2026-12-01' });
   // Am Anfang: Stellenwerte zuerst, dann etwas ohne Voraussetzung.
-  assert.deepEqual(planeSeiten(s).map((x) => x.typ), ['stellen', 'einmaleins']);
+  // Am Anfang: Stellenwerte zuerst, dann Rechnen mit Zehnern, das klein anfängt.
+  assert.deepEqual(planeSeiten(s).map((x) => x.typ), ['stellen', 'glatt']);
   const gut = (typ, tag) => verbucheSeite(s, { typ, nr: 1, niveau: 2, punkte: 10, max: 10 }, `2026-12-${tag}`);
   for (const t of ['stellen', 'nachbarn', 'strahl', 'einmaleins', 'raetsel', 'alle']) gut(t, '02');
+  // Kopf braucht auch das Rechnen mit Zehnern, Hundertern, Tausendern.
+  assert.equal(planeSeiten(s)[1].typ, 'glatt');
+  gut('glatt', '02');
   // Kopf ist noch nie gelaufen: Schriftlich, Abziehen, Halbschriftlich und Sachaufgaben warten.
   let p = planeSeiten(s);
   assert.equal(p[1].typ, 'kopf');
@@ -388,4 +392,24 @@ test('Höchstens eine Sternseite liegt gleichzeitig offen', async () => {
     legeWeg(s, fertig);
     fuelleSeiten(s, zufall);
   }
+});
+
+test('Rechnen mit Zehnern, Hundertern, Tausendern fängt klein an: ★ bis 100, ★★ bis 1000, ★★★ bis 10 000', async () => {
+  const s = neueSchule('Test', { angelegt: '2026-12-01' });
+  assert.equal(s.niveau.glatt, 1);
+  // Ein Kind von vorher ohne Niveau für den neuen Typ beginnt auch mit ★.
+  delete s.niveau.glatt;
+  assert.equal(typStand(s, 'glatt').niveau, 1);
+  const zahlen = (t) => (t.text.match(/\d+/g) ?? []).map(Number).concat(t.antwort);
+  for (let saat = 1; saat <= 60; saat += 1) for (const niveau of NIVEAUS) {
+    const seite = baueSeite('glatt', niveau, zufallMit(saat));
+    assert.ok(seite.aufgaben.length <= 5);
+    const grenze = { 1: 100, 2: 1000, 3: 10000 }[niveau];
+    for (const a of seite.aufgaben) for (const t of a.teile) {
+      for (const x of zahlen(t)) assert.ok(Number.isInteger(x) && x >= 0 && x <= grenze, `${niveau}: ${t.text} = ${t.antwort}`);
+    }
+  }
+  // Auf ★ rechnet das Kind nur mit Einern und vollen Zehnern.
+  const eins = baueSeite('glatt', 1, zufallMit(5)).aufgaben.flatMap((a) => a.teile);
+  assert.ok(eins.every((t) => zahlen(t).every((x) => x < 10 || x % 10 === 0)), JSON.stringify(eins.map((t) => t.text)));
 });

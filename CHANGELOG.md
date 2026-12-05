@@ -4,6 +4,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ## Unveröffentlicht
 
+### Schule
+
+- Neuer Aufgabentyp „Rechnen mit Zehnern, Hundertern, Tausendern“: plus, minus, Lücken, mal und geteilt mit vollen Zehnern, Hundertern und Tausendern. Er fängt klein an: ★ nur Zehner bis 100, ★★ Hunderter bis 1000, ★★★ Tausender bis 10 000. Ein Päckchen zeigt, warum es geht (3 + 4, 30 + 40, 300 + 400). Die Hilfen rechnen in Einheiten, mit einem Bild aus Zehnerstangen, Hunderterplatten oder Tausenderwürfeln. Plus und Minus im Kopf kommt erst neu dazu, wenn dieser Typ sitzt. Die Seitenzahlen der späteren Kapitel rücken dafür um sechs Seiten nach hinten.
+
 ### Auffindbarkeit
 
 - Suchmaschinen finden das Spiel besser: Die Seite heißt „Eulentour – Mathe-Lernspiel für Kinder von 3 bis 6 Jahren“, hat eine Beschreibung, eine Vorschau mit der Eule beim Teilen in Messengern und eine Sitemap. Für Kinder ändert sich nichts.
