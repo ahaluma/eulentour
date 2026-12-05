@@ -2,7 +2,7 @@
 
 Wie das [Modell](modell.md) als Daten aussieht. Alles liegt in `inhalt/modell/`, gebaut und geprüft von `inhalt/modell/index.js`. Die Einstufung über Ankerfähigkeiten rechnet `js/ankerprobe.js`, den Zustandsbaum eines Vorhabens `js/zustandsbaum.js`. Bilder des Abhängigkeitsnetzes und der Zustandsbäume stehen in [Bilder des Datenmodells](modell-bilder.md).
 
-**Stand:** Das Datenmodell ist vollständig und geprüft, aber das Spiel liest es noch nicht. Der Tag, die Auswahl und der Lernstand laufen weiter über `inhalt/index.js` ([Lernmodell](lernmodell.md), [Spielwelt](spielwelt.md)). Jede Fähigkeit und jede Frage trägt `frueher`, damit der Umbau den bisherigen Lernstand übersetzen kann. Wie Station, Vorhaben, Setup, Frage und Formulierung aus dem Modell gewählt werden, beschreibt [Steuerung](steuerung.md).
+**Stand:** Das Datenmodell ist vollständig und geprüft, und das Spiel wählt damit: Über die [Steuerung](steuerung.md) bekommt das Kind an allen Plätzen seine Schritte aus den Fähigkeiten und Fragen dieses Modells (`kindNachSteuerung` in `js/weltwahl.js`), und jede gewertete Antwort kommt in `stand.wissen` und `stand.anker`. Plätze, Vorhaben, Schritte und Sätze kommen weiter aus `inhalt/index.js` ([Spielwelt](spielwelt.md)). Jede Fähigkeit und jede Frage trägt `frueher`, damit die Stationen, die noch in Lernschritten (`Z8@5`) melden, ins Modell übersetzt werden. Wie Station, Vorhaben, Setup, Frage und Formulierung aus dem Modell gewählt werden, beschreibt [Steuerung](steuerung.md).
 
 ## Dateien
 
@@ -130,7 +130,7 @@ Größe und Bild jedes Baums stehen in [Bilder des Datenmodells](modell-bilder.m
 
 ## Gedächtnis der Welt
 
-Zwölf Einträge, jeder mit `wozu` (`richtung`, `glaubwuerdig`, `muster`, `abwechslung`) und einer Regel zum **Vergessen**: `{ behalten: n }` (nur die letzten n), `{ tage: n }` oder `'nie'`. `heute` nennt, wo der Eintrag im bisherigen Lernstand liegt. Neu und noch ohne Platz im Lernstand sind `stellschrauben` (letzte Werte), `gelegenheiten` und `anker` (Stand der Einstufung).
+Zwölf Einträge, jeder mit `wozu` (`richtung`, `glaubwuerdig`, `muster`, `abwechslung`) und einer Regel zum **Vergessen**: `{ behalten: n }` (nur die letzten n), `{ tage: n }` oder `'nie'`. `heute` nennt, wo der Eintrag im bisherigen Lernstand liegt. `anker` (Stand der Einstufung) liegt im Spiel schon in `stand.anker`, auch wenn `gedaechtnis.js` dort noch `heute: null` nennt. Noch ohne Platz im Lernstand sind `stellschrauben` (letzte Werte) und `gelegenheiten`, weil das Spiel Stellschrauben und Gelegenheiten am Weg noch nicht nutzt.
 
 ## Ankerfähigkeiten
 
@@ -160,4 +160,4 @@ Schafe, Vögel und Kühe, jeweils mit den Wegen, an denen sie stehen können (`k
 | Einstufung nur nach Alter | Ankerleitern und Ankerprobe |
 | – | Gelegenheiten am Weg |
 
-Der nächste Schritt ist, das Spiel auf dieses Modell umzustellen: Lernstand je Fähigkeit statt je Lernschritt (mit `frueher` übersetzt), Auswahl über `ereignisseJe`, Stellschrauben aus dem Lernstand, und die Ankerprobe am Anfang und an den Gelegenheiten am Weg.
+Schon umgestellt sind der Wissensstand je Fähigkeit (mit `frueher` übersetzt), die Wahl der Schritte des Kindes über die Ereignisse der Vorhaben und die Ankerprobe in den Stationen. Noch offen sind Stellschrauben aus dem Lernstand, die Formulierung nach Alter und die Gelegenheiten am Weg ([Steuerung: Was noch fehlt](steuerung.md#was-noch-fehlt)).

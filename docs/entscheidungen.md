@@ -124,7 +124,7 @@ Kennungen in Code-Kommentaren und ihre heutige Entscheidung. „Konzept n“ und
 | E16 | A26 |
 | E19 | Zahlenbahn: die Seerosen im Froschteich, die Bretter der Brücke |
 | E20 | Kernkonzepte in mindestens zwei Situationen |
-| E21 | Satz und Vorschlag für Eltern je Vorhaben ([Elternbereich](elternbereich.md#offene-punkte)) |
+| E21 | Satz und Vorschlag für Eltern je Vorhaben ([Elternbereich](elternbereich.md#alle-kinder)) |
 | E28 | A17 |
 | E31 | A16 |
 | D1, D11 | erledigt: der erste Prototyp ist entfernt, die Keks-Einstufung läuft nicht mehr im Tag |

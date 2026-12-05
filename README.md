@@ -24,7 +24,7 @@ Benötigt Node.js ab Version 22, keine weiteren Pakete.
 ```sh
 npm run pruefe           # stimmen die Inhalte in sich?
 npm test                 # alle Tests, ohne Browser
-npm run simuliere:welt   # simulierte Kinder spielen 60 Tage in der Welt
+npm run simuliere:welt   # simulierte Kinder spielen, bis sie können, was gebaut ist
 ```
 
 Dieselben drei Befehle laufen bei jedem Pull Request in GitHub Actions. Mehr in [Testen](docs/testen.md).

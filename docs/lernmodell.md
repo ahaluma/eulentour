@@ -12,10 +12,12 @@ Fähigkeit (55)  ──  Zahlenraum (3, 5, 10)  ──►  Lernschritt (79), etw
 Vorhaben ── Schritt ── Varianten ◄────────────┘   (inhalt/welt.js)
 ```
 
-Zwei Modelle laufen nebeneinander und ergänzen sich:
+> **Stand:** Was das Kind gefragt wird und in welchem Zahlenraum, entscheidet heute die [Steuerung](steuerung.md) aus Alter, Ankerprobe und Wissensstand (`stand.wissen`, `stand.anker`). Der Lernstand und die Schätzung, die dieses Dokument beschreibt, werden weiter mitgeschrieben, entscheiden aber an keinem Platz mehr mit. Das Spiel liest aus ihnen nur noch das Merkzeichen `vorgemacht`, und der Eltern-Blick zwei Hinweise (selbst verbesserte Antworten, unsichere Wörter) sowie den Lernbericht ([Steuerung: Was noch fehlt](steuerung.md#was-noch-fehlt)). Katalog, Perspektiven, Wertung an einer Stelle und Wortliste gelten weiter.
 
-1. **Der Lernstand** je Lernschritt: offen, in Übung, sicher je Perspektive, gemeistert, angenommen, fällig zur Wiederholung. Er entscheidet, *was* gefragt werden darf.
-2. **Die Schätzung** je Bereich: eine Stärke in Jahren nach dem Elo-Verfahren. Sie entscheidet, *wie schwer* die nächste Aufgabe sein soll, und nimmt Leichtes als gekonnt an.
+Zwei Modelle liefen bisher nebeneinander und ergänzten sich:
+
+1. **Der Lernstand** je Lernschritt: offen, in Übung, sicher je Perspektive, gemeistert, angenommen, fällig zur Wiederholung. Er entschied, *was* gefragt werden darf.
+2. **Die Schätzung** je Bereich: eine Stärke in Jahren nach dem Elo-Verfahren. Sie entschied, *wie schwer* die nächste Aufgabe sein soll, und nimmt Leichtes als gekonnt an.
 
 ## Bereiche und Fähigkeiten
 
@@ -228,7 +230,7 @@ Gebaute Orte außer dem aktuellen, an denen es ein Vorhaben gibt. Wert des beste
 
 ### Der Zahlenraum des Tages
 
-Bis „Anzahl geben bis 3“ gemeistert ist, gilt 3; bis „Anzahl geben bis 5“ gemeistert ist, 5; danach 10 (`tagesRaum`).
+Bis „Anzahl geben bis 3“ gekonnt ist, gilt 3; bis „Anzahl geben bis 5“ gekonnt ist, 5; danach 10 (`tagesRaum` in `js/tag.js`). Ob etwas gekonnt ist, sagt die Steuerung (`lernschritt`), nicht der alte Lernstand.
 
 ## Wertung an einer Stelle
 
@@ -264,4 +266,4 @@ Zahlen sagt die Eule bis zwölf als Wort. Rechenzeichen gibt es nicht.
 
 ## Was die Simulation zeigt
 
-`npm run simuliere:welt` lässt simulierte Kinder (3 bis 6 Jahre, verschieden weit) 60 Spieltage spielen und prüft, dass niemand festhängt und die Eule jede Lücke erreicht. `node werkzeuge/simuliere-schaetzung.mjs` prüft die Startwerte der Schätzung. Die Ergebnisse stehen in [berichte/](berichte/). Das Kind-Modell ist eine Annahme, keine Messung.
+`npm run simuliere:welt` lässt simulierte Kinder (3 bis 6 Jahre, verschieden weit) spielen, bis sie den erreichbaren Kern können (höchstens ein Jahr), und prüft, dass niemand festhängt und die Eule jede Lücke erreicht. `node werkzeuge/simuliere-schaetzung.mjs` prüft die Startwerte der Schätzung. Die Ergebnisse stehen in [berichte/](berichte/). Das Kind-Modell ist eine Annahme, keine Messung.

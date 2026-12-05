@@ -1,6 +1,6 @@
 # Konzept
 
-Stand: 3. Dezember 2026, abgeleitet aus dem Code auf `main` (nach PR #124). Wo dieses Dokument und der Code auseinandergehen, gilt der Code, und dieses Dokument wird angepasst.
+Abgeleitet aus dem Code auf `main`. Wo dieses Dokument und der Code auseinandergehen, gilt der Code, und dieses Dokument wird angepasst.
 
 ## In einem Satz
 
@@ -16,7 +16,7 @@ Eulentour ist ein Mathe-Lernspiel für Kinder von 3 bis 6 Jahren: Das Kind geht 
 1. **Schnell und vollständig lernen.** Das Kind lernt die mathematischen Grundlagen vor der Schule: Zahl und Menge (der Kern), Muster, Raum und Form, Größen und Messen, dazu Stoff der ersten Klasse. Grundlage ist ein Katalog von 55 Fähigkeiten mit Vorstufen ([Lernmodell](lernmodell.md)).
 2. **Freiwillig.** Lust geht vor Tempo. Es gibt keine Punkte, keine Sterne für richtige Antworten, kein Lob als Urteil und keine Tricks, die ein Kind am Bildschirm halten.
 3. **Ein natürliches Ende.** Ein Spieltag ersetzt Bildschirmzeit, die es ohnehin gäbe. Das Kind kann jederzeit heimgehen; ist die Spielzeit der Eltern um, wird die Eule müde, denn sie ist ein Nachttier.
-4. **Eltern sind Teil des Lernens.** Der Alltag ist der beste Lernort. Jedes Vorhaben hat in den Daten einen Satz, warum das Mathe ist, und einen Vorschlag ohne Extrazeit; der Eltern-Blick zeigt bisher Lernstand und Lernbericht, die Vorschläge noch nicht. Das Spiel lehrt aber auch allein vollständig.
+4. **Eltern sind Teil des Lernens.** Der Alltag ist der beste Lernort. Jedes Vorhaben hat in den Daten einen Satz, warum das Mathe ist, und einen Vorschlag ohne Extrazeit; der Eltern-Blick zeigt neben Lernstand und Lernbericht den Vorschlag, der zu dem passt, was das Kind gerade übt. Das Spiel lehrt aber auch allein vollständig.
 
 ## Grundideen
 

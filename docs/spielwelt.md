@@ -115,7 +115,7 @@ Spielen Eltern selbst, gibt es kein Zeitlimit, die Eule wird nie müde, die Elte
 
 ### Was gebaut ist
 
-Im Tag laufen 14 Vorhaben: `GEBAUT_TAG` in `js/quer/tageslauf.js` (K1, PK, T1, T2, W1, S1 bis S4, H1 bis H3) und das Baumhaus (B1, B2). Die Vorhaben mit `alt: true` haben ältere Skripte und laufen nur einzeln. P3, P4, P5, P6 und U1 haben noch kein Skript; ihre Fragen übernehmen die gebauten Stationen. `npm run simuliere:welt` rechnet trotzdem mit allen Vorhaben als gebaut, um die Regeln auf Vorrat zu prüfen.
+Im Tag laufen 14 Vorhaben: `GEBAUT_TAG` in `js/quer/tageslauf.js` (K1, PK, T1, T2, W1, S1 bis S4, H1 bis H3) und das Baumhaus (B1, B2). P1 und P2a bis P2d (`alt: true`) haben ältere Skripte und laufen nur einzeln; P4 trägt ebenfalls `alt: true`, hat aber kein Skript. P3, P4, P5, P6 und U1 haben noch kein Skript; ihre Fragen übernehmen die gebauten Stationen. `npm run simuliere:welt` rechnet trotzdem mit allen Vorhaben als gebaut, um die Regeln auf Vorrat zu prüfen.
 
 ### Schritte
 
