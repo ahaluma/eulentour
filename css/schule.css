@@ -227,7 +227,9 @@
 #blasen .blase.fragen .reihe button{font-size:2.6cqh;min-height:5.6cqh;text-align:left;background:#fff;color:#2f6f9f}
 #blasen .blase.fragen .reihe button:last-child{background:transparent;border-color:transparent;color:#5a3a22;text-align:center}
 #blasen .blase.du{background:#eaf4fb}
-#blasen .seitenwahl{flex-wrap:wrap;justify-content:center}
+#blasen .seitenwahl{flex-wrap:wrap;justify-content:center;max-width:70cqw}
+/* Drei Seiten (normal, Stern, Fehler) stehen nebeneinander. */
+#blasen .seitenwahl button{padding:1.4cqh 2cqh}
 #blasen .seitenwahl .tipp{flex-basis:100%;margin:0;text-align:center;font:600 2.2cqh/1.2 Nunito,system-ui,sans-serif;color:#5a3a22}
 /* Die Uhr der Pausen oben links im Klassenzimmer; beim Lösen ist sie unter dem Heft. */
 #zeitchip{position:absolute;left:1.5cqw;top:2cqh;display:flex;align-items:center;gap:1.2cqh;background:#fffdf8;border-radius:3cqh;padding:1cqh 2cqh;font:700 2.6cqh/1 Fredoka,ui-rounded,system-ui,sans-serif;color:#2f6f9f;box-shadow:0 .5cqh 0 #0002}

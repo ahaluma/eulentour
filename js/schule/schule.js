@@ -1,14 +1,14 @@
 // Die Schule im Browser (docs/schule.md): Klassenzimmer, Tafel, Übungsseiten mit Ziffernblock, Korrektur mit
 // Note, Bleistift-Frage, „Ruhe bitte“, Pause mit Memory oder Doppelt auf Zeit und das Notenheft. Alles, was
 // gerechnet oder gemerkt wird, steht in den reinen Modulen daneben; hier ist nur das Bild und die Bedienung.
-import { TYPEN, TYP_IDS } from './aufgaben.js';
+import { seitenName } from './aufgaben.js';
 import { hilfeNach, pruefe, werteVersuche, wegNachRichtig } from './hilfen.js';
 import { notenheftHtml } from './notenheft.js';
 import { esc, aufgabenBild, hilfeHtml, hilfeKnoepfeHtml, teileAnLuecke, zahlwortHtml } from './heftansicht.js';
 
 export { notenheftHtml };
 import { OFFENE_SEITEN, fuelleSeiten, legeWeg, verbucheSeite, verbucheHeft, verbucheSpiel, typStand, gesamtNote, alsText, NOTENWORT, sekunden } from './noten.js';
-import { MITSCHUELER, LEHRERIN, neuerLaerm, sagtWas, darfReden, naechsterSprecher, plauderei, bitte, antworte, lehrerinSagt, korrektur, zurueckGeben, FRAGEN, gespraech, LAERM, DU, KIND_SAGT, kartenAntwort } from './klasse.js';
+import { MITSCHUELER, LEHRERIN, neuerLaerm, sagtWas, darfReden, naechsterSprecher, plauderei, bitte, antworte, lehrerinSagt, tafelSatz, nachlegenSatz, korrektur, zurueckGeben, FRAGEN, gespraech, LAERM, DU, KIND_SAGT, kartenAntwort } from './klasse.js';
 import { zaehle, istPause, bisPause, pauseNoch, zeitUm, uhrText, tagVon } from './zeit.js';
 import { SPIELER } from '../besetzung.js';
 import { klassenzimmer, kopf, PLAETZE, MEIN_PLATZ, LEHRERIN_PULT, LEHRERIN_TAFEL, NACHBAR } from './bilder.js';
@@ -203,39 +203,43 @@ export class Schule {
     setTimeout(() => g.classList.remove('redet'), 1600);
   }
 
-  // Die Lehrerin geht zur Tafel, schreibt die Seiten an (mit „neu“ oder „üben“), sagt sie und setzt sich an den Computer.
-  // satz: was sie dazu sagt, wenn es nicht der Anfang der Stunde ist.
-  async tafel([sa, sb], satz = null) {
-    const nrA = sa.nr, nrB = sb.nr, wort = { neu: '  neu', ueben: '  üben' }, zusatz = (x) => (x.niveau >= 4 ? '  ★ Klasse 4' : wort[x.warum] ?? '');
+  // Die Lehrerin geht zur Tafel, schreibt die offenen Seiten an (mit „neu“, „üben“, „★ Klasse 4“ oder „noch
+  // einmal“), sagt sie und setzt sich an den Computer. satz: was sie dazu sagt, wenn es nicht der Anfang der Stunde ist.
+  async tafel(seiten, satz = null) {
+    const wort = { neu: '  neu', ueben: '  üben', fehler: '  noch einmal' }, zusatz = (x) => (x.niveau >= 4 ? '  ★ Klasse 4' : wort[x.warum] ?? '');
     const l = this.$('#lehrerin'), t = this.$('#tafeltext');
     const geh = ([x, y, s]) => { l.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
     geh(LEHRERIN_TAFEL);
     this.lehrerinAnTafel = true;
     await this.warte(1100);
     const d = new Date(this.jetzt());
-    const zeilen = [`${d.getDate()}.${d.getMonth() + 1}.  Mathe`, `Seite ${nrA}${zusatz(sa)}`, `Seite ${nrB}${zusatz(sb)}`];
+    const zeilen = [`${d.getDate()}.${d.getMonth() + 1}.  Mathe`, ...seiten.map((x) => `Seite ${x.nr}${zusatz(x)}`)];
+    // Vier Zeilen passen nur enger auf die Tafel.
+    const eng = zeilen.length > 3;
+    t.setAttribute('y', eng ? 108 : 120);
+    t.setAttribute('font-size', eng ? 42 : 46);
     t.innerHTML = '';
     for (const [i, z] of zeilen.entries()) {
       const span = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
       span.setAttribute('x', i ? 540 : 500);
-      span.setAttribute('dy', i ? 74 : 0);
+      span.setAttribute('dy', i ? (eng ? 62 : 74) : 0);
       t.append(span);
       for (const zeichen of z) {
         span.textContent += zeichen;
         await this.warte(70);
       }
     }
-    this.blase(LEHRERIN.name, satz ?? lehrerinSagt(this.zufall, sa.niveau >= 4 || sb.niveau >= 4 ? 'tafelStern' : sb.warum === 'neu' ? 'tafelNeu' : sa.warum === 'ueben' ? 'tafelUeben' : 'tafel', { a: nrA, b: nrB }), { ms: 5000 });
+    this.blase(LEHRERIN.name, satz ?? tafelSatz(this.zufall, seiten), { ms: 5000 });
     await this.warte(2600);
     geh(LEHRERIN_PULT);
     this.lehrerinAnTafel = false;
     await this.warte(1000);
   }
 
-  // Eine Seite ist ganz fertig: Frau Eule legt eine neue nach und schreibt beide offenen Seiten an die Tafel.
+  // Eine Seite ist ganz fertig: Frau Eule legt auf ihren Platz eine neue (die Fehlerseite nur, wenn es etwas
+  // nachzuholen gibt) und schreibt die offenen Seiten an die Tafel.
   legeNach(fertig, neu) {
-    const schluessel = neu.niveau >= 4 ? 'nachlegenStern' : neu.warum === 'neu' ? 'nachlegenNeu' : 'nachlegen';
-    return this.tafel(this.schule.offen, lehrerinSagt(this.zufall, schluessel, { a: fertig.nr, b: neu.nr }));
+    return this.tafel(this.schule.offen, nachlegenSatz(this.zufall, fertig, neu));
   }
 
   // Ab und zu sagt jemand etwas, oder zwei reden miteinander, immer über Karten, Bleistift oder Radiergummi. Wird
@@ -271,7 +275,7 @@ export class Schule {
     clearTimeout(this.gemurmelUhr);
   }
 
-  // Einmal in der Stunde fragt jemand das Kind, mit einer der drei Fragen, zwischen den beiden Seiten, nie beim
+  // Einmal in der Stunde fragt jemand das Kind, mit einer der drei Fragen, zwischen den Seiten, nie beim
   // Lösen. Ja und Nein sind beide in Ordnung. Liefert ein Versprechen, das nach der Antwort erfüllt ist.
   planeBitte(nachMs) {
     clearTimeout(this.bitteUhr);
@@ -488,10 +492,10 @@ export class Schule {
 
   // ---------- Eine Stunde
 
-  // Eine Stunde: Tafel, zwei fertige Seiten, Schluss. Es liegen immer zwei Seiten offen (schule.offen,
-  // OFFENE_SEITEN). Eine Seite geht erst weg, wenn sie ganz abgearbeitet ist; dann legt Frau Eule gleich eine neue
-  // nach und schreibt sie an die Tafel. Geht das Kind mitten in einer Seite ins Klassenzimmer, bleibt sie offen, wie
-  // sie ist, und es darf auch die andere nehmen. Die Uhr läuft mit: Nach zehn Minuten Arbeit kommen fünf Minuten
+  // Eine Stunde: Tafel, drei fertige Seiten, Schluss. Es liegen bis zu drei Seiten offen (schule.offen, PLAETZE:
+  // normal, Stern, Fehler). Eine Seite geht erst weg, wenn sie ganz abgearbeitet ist; dann legt Frau Eule gleich eine
+  // neue auf ihren Platz und schreibt die Seiten an die Tafel. Geht das Kind mitten in einer Seite ins
+  // Klassenzimmer, bleibt sie offen, wie sie ist, und es darf auch eine andere nehmen. Die Uhr läuft mit: Nach zehn Minuten Arbeit kommen fünf Minuten
   // Pause, und ist die Schulzeit des Tages um, endet die Stunde, sobald keine Seite mehr im Heft offen ist.
   async stunde() {
     this.zeigeKlasse();
@@ -522,7 +526,7 @@ export class Schule {
       this.sichere();
       await this.zeigeKorrektur(seite, w, n);
       ergebnisse.push({ typ: seite.typ, nr: seite.nr, niveau: seite.niveau, warum: seite.warum, ...w, note: n });
-      if (ergebnisse.length < OFFENE_SEITEN && !this.zeitUm && neu.length) await this.legeNach(seite, neu[0]);
+      if (ergebnisse.length < OFFENE_SEITEN && !this.zeitUm) await this.legeNach(seite, neu);
     }
     this.raeumeSeitenwahl();
     clearTimeout(this.bitteUhr);
@@ -550,7 +554,7 @@ export class Schule {
     const wahl = document.createElement('div');
     wahl.className = 'blase hinweis seitenwahl';
     Object.assign(wahl.style, Schule.ort([MEIN_PLATZ[0], MEIN_PLATZ[1] + 110]));
-    wahl.innerHTML = seiten.map((s, k) => `<button type="button" data-k="${k}">Seite ${s.nr}${s.typ ? ` <small>${esc(TYPEN[s.typ].name)}${angefangen(s) ? ' · angefangen' : ''}</small>` : ''}</button>`).join('')
+    wahl.innerHTML = seiten.map((s, k) => `<button type="button" data-k="${k}">Seite ${s.nr}${s.typ ? ` <small>${esc(seitenName(s.typ))}${angefangen(s) ? ' · angefangen' : ''}</small>` : ''}</button>`).join('')
       + (this.fragenOffen ? '<p class="tipp">Oder tipp ein Kind an und frag es etwas.</p>' : '');
     this.$('#blasen').append(wahl);
     return new Promise((fertig) => {
@@ -599,7 +603,7 @@ export class Schule {
       const wort = /^zahlwort/.test(t.hilfe?.art ?? '');
       return `<div class="teil satz${wort ? ' wort' : ''}"><span>${wort ? zahlwortHtml(t.text) : esc(t.text)}</span>${feld}</div>`;
     };
-    heft.innerHTML = `<div class="blatt"><header><span class="seitenzahl">Seite ${seite.nr}</span><span>${esc(TYPEN[seite.typ].name)}</span><span class="sterne" title="Niveau">${sterne(seite.niveau)}</span><button type="button" id="zurKlasse" class="zurklasse">Klassenzimmer</button></header>
+    heft.innerHTML = `<div class="blatt"><header><span class="seitenzahl">Seite ${seite.nr}</span><span>${esc(seitenName(seite.typ))}</span><span class="sterne" title="Niveau">${sterne(seite.niveau)}</span><button type="button" id="zurKlasse" class="zurklasse">Klassenzimmer</button></header>
       <nav class="aufgnav" aria-label="Aufgaben">${seite.aufgaben.map((_, a) => `<button type="button" data-zu="${a}">${a + 1}</button>`).join('')}</nav>
       ${seite.aufgaben.map((auf, a) => `<section class="aufgabe" data-a="${a}" hidden><div class="nr">${a + 1}</div><div class="inhalt"><p class="titel">${esc(auf.titel)}</p>${aufgabenBild(auf.bild)}
         <div class="teile${auf.teile.length > 2 && !auf.untereinander && auf.teile.every((t) => t.text.length < 22) ? ' spalten' : ''}">${auf.teile.map((t, i) => teilHtml(a, i, t)).join('')}</div><div class="hilfen" data-hilfen="${a}"></div></div>
@@ -828,7 +832,7 @@ export class Schule {
       heft.querySelector('#naechste').onclick = () => { zurNaechsten(); zeichne(); };
       heft.querySelector('#abgabe').onclick = gibAb;
       // Ins Klassenzimmer: Die Seite bleibt offen, wie sie ist, mit allen Antworten. Unter dem eigenen Platz lassen
-      // sich dann beide offenen Seiten wählen.
+      // sich dann alle offenen Seiten wählen.
       heft.querySelector('#zurKlasse').onclick = () => {
         this.tastatur = null;
         heft.hidden = true;
@@ -976,7 +980,7 @@ export class Schule {
     const karte = this.$('#karte');
     karte.hidden = false;
     karte.innerHTML = `<div class="pausenwahl"><h2>${um ? 'Schulzeit für heute um' : 'Stunde vorbei'}</h2>
-      ${ergebnisse.length ? `<table class="noten">${ergebnisse.map((e) => `<tr><td>Seite ${e.nr}</td><td>${esc(TYPEN[e.typ].name)}</td><td>${String(e.punkte).replace('.', ',')} / ${e.max}</td><td class="note">${e.note}</td></tr>`).join('')}</table>` : ''}
+      ${ergebnisse.length ? `<table class="noten">${ergebnisse.map((e) => `<tr><td>Seite ${e.nr}</td><td>${esc(seitenName(e.typ))}</td><td>${String(e.punkte).replace('.', ',')} / ${e.max}</td><td class="note">${e.note}</td></tr>`).join('')}</table>` : ''}
       <p>Gesamtnote bisher: <b>${alsText(gesamtNote(this.schule))}</b></p>${um ? '<p class="leise">Morgen geht es weiter.</p>' : ''}
       <div class="reihe"><button type="button" id="notenheft">Notenheft</button>${um ? '' : '<button type="button" class="abgeben" id="nochmal">Noch eine Stunde</button>'}</div></div>`;
     return new Promise((r) => {
