@@ -19,6 +19,7 @@ Das Kind ist ein kleines Objekt `{ alter, anker, wissen }`, dazu kommt das Gedä
 | Eingabe | Woher | Wozu |
 | --- | --- | --- |
 | Alter | Profil, von den Eltern | erste Annahme, was das Kind kann; Altersgruppe der Formulierungen; Start der Ankerprobe |
+| Starthinweis | Profil (`zaehltBis`), freiwillig von den Eltern | nur der Start der Ankerprobe, statt des Alters |
 | Ankerprobe | `{ zaehlen: { unten, oben }, zahlwortreihe: … }` | korrigiert die Annahme aus dem Alter, in beide Richtungen |
 | Wissensstand | `{ 'Z6-5': [{ r: 1, p: 'Er', tag: '2026-12-04' }, …] }`, die letzten acht Antworten je Fähigkeit | was das Kind sicher kann, was es übt, was wackelt; welche Perspektive als Nächstes dran ist |
 | Gedächtnis | `{ heute, zuletzt, besuche, stellschrauben }` | Abwechslung und glaubwürdige Stellschrauben |
@@ -55,7 +56,7 @@ Alter + Ankerprobe + Wissensstand ──► 1 koennen ──► 2 ziele ──�
 
 - **Ziele** sind offene Fähigkeiten (nicht gekonnt, alle Vorstufen gekonnt). Zuerst kommt, was das Kind schon übt, damit es dranbleibt. Danach Neues nach Alter, das jüngste zuerst, und nur bis ein Jahr über dem Alter (`ZIEL_VORAUS`); gibt es keine, alle offenen. Was gerade wackelt, kommt zuletzt und ruht so, bis Neues dran war.
 - Innerhalb einer Fähigkeit kommen zuerst die Perspektiven, in denen das Kind noch keine richtige Antwort hat, dann die leichteren (Machen und Erkennen vor Vorhersagen und Prüfen, Anwenden zuletzt).
-- **Ankerfragen:** Für jede Leiter, deren Grenze noch nicht feststeht, die Frage zur nächsten Stufe. Die erste Stufe passt zum Alter (die schwerste, die das Alter erwarten lässt). Danach geht es eine Stufe hoch oder runter, nicht in die Mitte ([A49](entscheidungen.md#lernmodell)): Eine Dreijährige, die bis 3 zählt, bekommt als Nächstes „bis 5“, nicht „bis 10“. Ohne Alter fragt sie die Mitte wie `js/ankerprobe.js`. Bei vier Stufen sind es höchstens vier Fragen (wer bei der untersten beginnt und alles kann), mit der Mitte als Start höchstens drei.
+- **Ankerfragen:** Für jede Leiter, deren Grenze noch nicht feststeht, die Frage zur nächsten Stufe. Die erste Stufe passt zum Alter (die schwerste, die das Alter erwarten lässt). Danach geht es eine Stufe hoch oder runter, nicht in die Mitte ([A49](entscheidungen.md#lernmodell)): Eine Dreijährige, die bis 3 zählt, bekommt als Nächstes „bis 5“, nicht „bis 10“. Haben die Eltern einen **Starthinweis** gegeben („zählt sicher bis 10“, `profil.zaehltBis`), ist die erste Stufe die schwerste in diesem Zahlenraum, auf beiden Leitern, unabhängig vom Alter ([A59](entscheidungen.md#lernmodell)). Gekonnt ist dadurch nichts: Die erste Antwort des Kindes entscheidet, danach geht es wie sonst eine Stufe hoch oder runter. Ohne Alter und Hinweis fragt sie die Mitte wie `js/ankerprobe.js`. Bei vier Stufen sind es höchstens vier Fragen (wer bei der untersten beginnt und alles kann), mit der Mitte als Start höchstens drei.
 
 ### 3. Welches Vorhaben, welche Station (`waehleVorhaben`)
 

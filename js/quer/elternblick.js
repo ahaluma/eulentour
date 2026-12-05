@@ -9,8 +9,10 @@ import { berichtHtml, berichtKurz } from '../bericht.js';
 import { notenheftHtml } from '../schule/schule.js';
 import { SCHULALTER, SCHUL_HINWEIS } from '../schule/einstieg.js';
 import { istSchulkind, nameVon, alterVon, geschlechtVon, figurVon, tierFuerSchulkind, KINDER_MAX } from '../kinder.js';
-import { ALTER, MINUTEN, GESCHLECHT, NAME_LAENGE, sauberName, tierwahl, wahlKnoepfe, verdrahteWahl, figurSvg, zeigeAuswahl, zeigeAnlegen, zeigeElternStart } from './startseite.js';
+import { ALTER, MINUTEN, GESCHLECHT, NAME_LAENGE, ZAEHLT_BIS, ZAEHLT_HINWEIS, zaehltBisText, sauberName, tierwahl, wahlKnoepfe, verdrahteWahl, figurSvg, zeigeAuswahl, zeigeAnlegen, zeigeElternStart } from './startseite.js';
 import { datenHtml, kindDatenHtml, verdrahteDaten } from './elterndaten.js';
+import { modell } from '../../inhalt/modell/index.js';
+import { zaehlenGeprueft } from '../steuerung.js';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const zeichen = (pfade, breite = 2.4) => `<svg viewBox="0 0 24 24" fill="none" stroke="#5a3a22" stroke-width="${breite}" stroke-linecap="round" stroke-linejoin="round">${pfade}</svg>`;
@@ -64,7 +66,7 @@ export function zeigeEltern(r, kind, bearbeiten = false) {
   const zurueck = r.daten.profile.length > 1 || !r.laeuft ? '<button class="klein" id="alleKinder">Alle Kinder</button>' : '';
   const profil = istSchulkind(kind)
     ? `<tr><th>Name</th><td>${name}</td></tr>${kind.schule.alter ? `<tr><th>Alter</th><td>${kind.schule.alter} Jahre</td></tr>` : ''}<tr><th>Modus</th><td>Schule, Klasse ${kind.schule.klasse}</td></tr><tr><th>Geschlecht</th><td>${GESCHLECHT[geschlechtVon(kind)] ?? 'nicht gewählt'}</td></tr><tr><th>Stunden</th><td>${kind.schule.stunden}</td></tr>`
-    : `<tr><th>Name</th><td>${name}</td></tr><tr><th>Alter</th><td>${kind.stand.profil.alter} Jahre</td></tr><tr><th>Tier</th><td>${tiername(kind.stand.profil.figur)}</td></tr><tr><th>Geschlecht</th><td>${GESCHLECHT[geschlechtVon(kind)] ?? 'nicht gewählt'}</td></tr><tr><th>Spielzeit</th><td>${minutenVon(r, kind)} Minuten</td></tr>`;
+    : `<tr><th>Name</th><td>${name}</td></tr><tr><th>Alter</th><td>${kind.stand.profil.alter} Jahre</td></tr><tr><th>Tier</th><td>${tiername(kind.stand.profil.figur)}</td></tr><tr><th>Geschlecht</th><td>${GESCHLECHT[geschlechtVon(kind)] ?? 'nicht gewählt'}</td></tr><tr><th>Spielzeit</th><td>${minutenVon(r, kind)} Minuten</td></tr>${zaehltZeile(kind.stand)}`;
   const lernen = (stand) => `${berichtKurz(inhalt, stand)}<button class="klein" id="bericht">Bericht mit Verlauf ansehen</button>
       <h3>Was ${name} gerade lernt</h3>${lernstandHtml(inhalt, stand, nameVon(kind))}`;
   const inhaltHtml = istSchulkind(kind)
@@ -112,11 +114,19 @@ export function zeigeBericht(r, kind, jetzt = Date.now()) {
   knopf(e, '#zurueck', () => zeigeEltern(r, kind));
 }
 
+// Der Starthinweis zum Zählen, solange er wirkt. Hat die Eule die Zählgrenze selbst gefunden, zeigt der
+// Lernstand, was sie gefunden hat, und der Hinweis verschwindet.
+function zaehltZeile(stand) {
+  if (zaehlenGeprueft(modell, stand.anker)) return '';
+  return `<tr><th>Zählt sicher bis</th><td>${stand.profil.zaehltBis ? `${zaehltBisText(stand.profil.zaehltBis)}, die Eule prüft das noch nach` : 'nicht angegeben'}</td></tr>`;
+}
+
 // „Profil bearbeiten“: dieselben Felder wie beim Anlegen. Gespeichert wird erst mit Speichern. Ein Schulkind
 // wählt kein Tier; seins in der Eulenwelt folgt dem Geschlecht.
 function zeigeProfilForm(r, e, kopf, kind) {
   const schulkind = istSchulkind(kind), alt = alterVon(kind), laeuftGerade = r.laeuft && kind === r.profil;
-  const wahl = { alter: alt, minuten: minutenVon(r, kind), tier: kind.stand?.profil.figur ?? null, geschlecht: geschlechtVon(kind) };
+  const wahl = { alter: alt, minuten: minutenVon(r, kind), tier: kind.stand?.profil.figur ?? null, geschlecht: geschlechtVon(kind), zaehltBis: kind.stand?.profil.zaehltBis ?? 0 };
+  const geprueft = !schulkind && zaehlenGeprueft(modell, kind.stand?.anker);
   const knoepfe = (art, werte, text) => wahlKnoepfe(wahl, art, werte, text);
   const alter = laeuftGerade ? (schulkind ? SCHULALTER : ALTER) : [...ALTER, ...SCHULALTER];
   e.innerHTML = `${kopf}<form class="profil" autocomplete="off"><h3>Profil bearbeiten</h3>
@@ -126,6 +136,7 @@ function zeigeProfilForm(r, e, kopf, kind) {
       <p class="leise" id="zurEule" hidden>Unter 7 Jahren geht es zur Eule. Das Notenheft wird dabei gelöscht.</p>
       <p class="leise" id="alterHinweis" hidden>Die Eule spricht dann passend zum Alter. Was das Kind schon gezeigt hat, bleibt; nur wo es noch kaum gespielt hat, beginnen die Aufgaben auf der neuen Stufe.</p>
       <span class="frage">Spielzeit in Minuten${schulkind ? ' (Vorschule)' : ''}</span>${knoepfe('minuten', MINUTEN, (w) => w)}
+      ${schulkind || geprueft ? '' : `<span class="frage">Zählt sicher bis</span>${knoepfe('zaehltBis', ZAEHLT_BIS, zaehltBisText)}<p class="leise">${ZAEHLT_HINWEIS}</p>`}
       <span class="frage">Das Kind ist ein</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT), (w) => GESCHLECHT[w])}
       <p class="leise">${schulkind ? `Das Geschlecht bestimmt das Tier in der Vorschule: ${tiername(tierFuerSchulkind('maedchen'))} oder ${tiername(tierFuerSchulkind('junge'))}, ohne Angabe das Smiley.` : 'Das Geschlecht ändert nur die Bilder und Farben im Kinderzimmer.'}</p>
       ${schulkind ? '' : `<span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}<p class="leise">Das neue Tier gilt ab dem nächsten Besuch einer Station.</p>`}

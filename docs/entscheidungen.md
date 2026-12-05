@@ -36,6 +36,7 @@ Neue Entscheidungen kommen unten in ihrer Gruppe dazu, mit der nächsten freien 
 | A21 | Begriffe („mehr“, „hinter“ …) sind ein eigener Bereich und zählen nur, wenn die Mathematik dahinter leicht ist. | Wort und Menge auseinanderhalten. | E5 |
 | A22 | Was lange wartet (vier Spieltage), kommt vor allem anderen. | Sonst erreicht die Auswahl manche Lernschritte nie. | – |
 | A49 | Die Ankerprobe beginnt bei der Stufe, die das Alter erwarten lässt, und geht dann eine Stufe hoch oder runter, nicht in die Mitte der Leiter. Ohne Alter beginnt sie in der Mitte. | Eine Dreijährige soll nach „bis 3“ nicht gleich bis 10 zählen müssen; bei vier Stufen bleibt es bei höchstens drei Fragen. | – |
+| A59 | Eltern können beim Anlegen und im Profil freiwillig sagen, bis wohin das Kind sicher zählt (3, 5, 10, 20). Das setzt nur den Anfang der Ankerprobe: Die Eule fragt zuerst in diesem Zahlenraum und geht dann wie in A49 eine Stufe hoch oder runter. Als gekonnt gilt dadurch nichts. Eine feste Grenze für den Zahlenraum wählen Eltern nicht. | Eltern wissen oft gut, wie weit ihr Kind zählt, und sparen ihm so Fragen, die zu leicht oder zu schwer sind. Eine feste Grenze wäre stärker als das, was das Kind zeigt, und hielte es fest, wenn es weiter ist oder die Eltern sich irren. | – |
 
 ## Welt und Tag
 

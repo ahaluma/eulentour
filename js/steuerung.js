@@ -10,7 +10,7 @@
 //   4. waehleSetup   Stellschrauben so, dass die Ziele im Zustandsbaum wirklich gefragt werden können
 //   5. waehleFrage   in einer Situation die Frage an das Kind, und wie sie für sein Alter klingt
 //
-// Das Kind ist überall dasselbe kleine Objekt: { alter, anker, wissen }.
+// Das Kind ist überall dasselbe kleine Objekt: { alter, anker, wissen }, dazu der freiwillige Starthinweis zaehltBis.
 import { modell, formulierungen, alleVorstufen } from '../inhalt/modell/index.js';
 import { begriffeIn } from '../inhalt/modell/begriffe.js';
 import zustandsmodelle from '../inhalt/modell/zustaende/index.js';
@@ -96,12 +96,22 @@ export function ankerStand(m, anker = {}) {
 // Die Altersstufe ist die schwerste, die das Alter erwarten lässt (sonst die leichteste). So beginnt die Probe
 // beim Alter und geht dann eine Stufe hoch oder runter, statt einem Dreijährigen gleich Zählen bis 20 zu geben.
 // Ohne Alter fragt sie wie js/ankerprobe.js die Mitte. Bei vier Stufen sind es höchstens vier Fragen (Start unten), aus der Mitte drei.
-export function ankerStufe(m, l, probe, alter = null) {
+// zaehltBis ist der Starthinweis der Eltern („zählt sicher bis 10“, profil.zaehltBis). Er ersetzt nur den Anfang:
+// Die Probe beginnt bei der schwersten Stufe in diesem Zahlenraum statt beim Alter. Gekonnt ist damit noch nichts;
+// die erste Antwort entscheidet, und danach geht es wie sonst eine Stufe hoch oder runter. Eine Wahl der Eltern als
+// feste Grenze wäre stärker als alles, was das Kind zeigt, und läge oft daneben (A59 in docs/entscheidungen.md).
+export function ankerStufe(m, l, probe, alter = null, zaehltBis = null) {
   if (fertig(probe)) return null;
-  if (typeof alter !== 'number') return naechsteStufe(l, probe);
-  const passt = l.stufen.reduce((i, s, j) => (m.faehigkeit[s].alter <= alter ? j : i), 0);
+  const raum = (s) => m.faehigkeit[s].zahlenraum ?? RAEUME.at(-1);
+  let passt;
+  if (RAEUME.includes(zaehltBis)) passt = l.stufen.reduce((i, s, j) => (raum(s) <= zaehltBis ? j : i), 0);
+  else if (typeof alter === 'number') passt = l.stufen.reduce((i, s, j) => (m.faehigkeit[s].alter <= alter ? j : i), 0);
+  else return naechsteStufe(l, probe);
   return l.stufen[Math.min(Math.max(passt, probe.unten + 1), probe.oben - 1)];
 }
+
+// Ob die Eule die Zählgrenze schon selbst gefunden hat. Dann ändert der Starthinweis der Eltern nichts mehr.
+export const zaehlenGeprueft = (m, anker = {}) => fertig(ankerStand(m, anker).zaehlen);
 
 // Wie es um eine Fähigkeit steht: 'neu' (keine Antwort), 'sicher', 'wackelt' oder 'uebt'.
 export function wieSteht(wissen = {}, faehigkeit) {
@@ -136,7 +146,9 @@ export function frageAusFrueher(m, { key, perspektive, text = '' }) {
 }
 
 // Das Kind, wie die Steuerung es sieht, aus dem Lernstand des Spiels.
-export const kindVon = (stand) => ({ alter: stand?.profil?.alter ?? null, anker: stand?.anker ?? {}, wissen: stand?.wissen ?? {} });
+export const kindVon = (stand) => ({
+  alter: stand?.profil?.alter ?? null, anker: stand?.anker ?? {}, wissen: stand?.wissen ?? {}, zaehltBis: stand?.profil?.zaehltBis ?? null,
+});
 
 // Wie die Steuerung einen bisherigen Lernschritt (key 'Z8@5', 'M3') sieht, für Stationen, die noch mit ihm
 // rechnen: 'offen', wenn eine seiner Fähigkeiten offen ist; 'gekonnt', wenn das Kind eine davon kann;
@@ -209,7 +221,7 @@ export function offene(m, kann) {
 // zuletzt, was gerade wackelt. Das ruht so, bis Neues dran war (nachgetragen beim Umbau: sonst blieb ein
 // langsames Kind wochenlang bei denselben wackelnden Fähigkeiten und bekam nie etwas Neues).
 // Dazu die Ankerfragen: je Leiter, deren Grenze noch nicht feststeht, die Frage zur nächsten Stufe (ankerStufe).
-export function ziele(m, { alter = null, anker = {}, wissen = {} } = {}) {
+export function ziele(m, { alter = null, anker = {}, wissen = {}, zaehltBis = null } = {}) {
   const kann = koennen(m, { alter, anker, wissen });
   const RANG_ZIEL = { uebt: 0, neu: 1, wackelt: 2 };
   const neu = (f) => (wieSteht(wissen, f.id) === 'neu' ? 1 : 0);
@@ -218,7 +230,7 @@ export function ziele(m, { alter = null, anker = {}, wissen = {} } = {}) {
   const nah = typeof alter === 'number' ? alle.filter((f) => !neu(f) || f.alter <= alter + ZIEL_VORAUS) : alle;
   const faehigkeiten = (nah.length ? nah : alle).map((f) => f.id);
   const stand = ankerStand(m, anker);
-  const ankerfragen = m.anker.filter((l) => !fertig(stand[l.id])).map((l) => l.frage[ankerStufe(m, l, stand[l.id], alter)]);
+  const ankerfragen = m.anker.filter((l) => !fertig(stand[l.id])).map((l) => l.frage[ankerStufe(m, l, stand[l.id], alter, zaehltBis)]);
   return { kann, faehigkeiten, ankerfragen: [...new Set(ankerfragen)], wissen };
 }
 
@@ -346,7 +358,7 @@ export function waehleSetup(m, v, z, { gedaechtnis = {}, jetzt = 0, zufall = Mat
 
 // Der Plan: Station, Vorhaben, Setup und die Fragen, die das Kind bekommen soll (ankerfragen zuerst, dann ziele),
 // soweit das Setup sie möglich macht. Ein Vorhaben, in dem keines der Ziele möglich ist, wird übersprungen.
-//   kind        { alter, anker, wissen }
+//   kind        { alter, anker, wissen, zaehltBis }
 //   gedaechtnis { heute, zuletzt, besuche, stellschrauben }
 export function plane(m, kind = {}, { stationen = null, gedaechtnis = {}, jetzt = 0, zufall = Math.random } = {}) {
   const z = ziele(m, kind);
@@ -404,11 +416,11 @@ export function merkeAnker(m, anker, frageId, richtig) {
 
 // Ob auf dem Weg eine beiläufige Ankerfrage passt (kind wie bei plane): eine Gelegenheit an diesem Weg, die eine offene Leiter prüft.
 // Die Anzahl gehört zum Zahlenraum der Stufe (bei Zählen bis 20 elf bis zwanzig). null: nichts zu fragen.
-export function waehleGelegenheit(m, weg, { alter = null, anker = {} } = {}, { zufall = Math.random } = {}) {
+export function waehleGelegenheit(m, weg, { alter = null, anker = {}, zaehltBis = null } = {}, { zufall = Math.random } = {}) {
   const stand = ankerStand(m, anker);
   for (const l of m.anker) {
     if (fertig(stand[l.id])) continue;
-    const stufe = ankerStufe(m, l, stand[l.id], alter);
+    const stufe = ankerStufe(m, l, stand[l.id], alter, zaehltBis);
     const raum = m.faehigkeit[stufe].zahlenraum ?? 20;
     const passend = m.gelegenheiten.filter((g) => g.wo.includes(weg) && g.anker.includes(l.id) && g.anzahl.bis >= raum);
     if (!passend.length) continue;
