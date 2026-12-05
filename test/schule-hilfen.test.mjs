@@ -225,3 +225,40 @@ test('Korrigierte Seiten bleiben im Heft, richtige Antworten zeigen den Weg', as
   speichereNeubau(daten, lager);
   assert.ok(gross <= 30000 && s.hefte.length < 25 && s.hefte.length > 0, `${s.hefte.length}`);
 });
+
+test('Vorgriff auf Klasse 4: Sternseiten sind lösbar, haben Hilfen, und es gibt höchstens eine je Stunde', async () => {
+  const { maxNiveau } = await import('../js/schule/aufgaben.js');
+  const { zahlwortGross } = await import('../js/schule/vorgriff.js');
+  const { planeSeiten, klasse4Stand, seitenNummer } = await import('../js/schule/noten.js');
+  assert.equal(zahlwortGross(43512), 'dreiundvierzigtausendfünfhundertzwölf');
+  assert.equal(zahlwortGross(101001), 'einhunderteintausendeins');
+  assert.equal(zahlwortGross(1000), 'eintausend');
+  const z = zufallMit(4), sterne = TYP_IDS.filter((t) => maxNiveau(t) === 4);
+  assert.ok(sterne.length >= 4);
+  for (let k = 0; k < 40; k++) for (const t of sterne) {
+    const seite = baueSeite(t, 4, z, 1);
+    assert.equal(seite.niveau, 4);
+    for (const a of seite.aufgaben) for (const teil of a.teile) {
+      assert.ok(Number.isInteger(teil.antwort) && teil.antwort >= 0, `${t}: ${teil.text}`);
+      assert.ok(HILFEN[teil.hilfe?.art], `${t}: keine Hilfe für ${teil.text}`);
+      const l = hilfeNach(teil, 3).text;
+      assert.match(l, new RegExp(`(^|[^0-9])${teil.antwort}$`), `${teil.hilfe.art}: ${l}`);
+      assert.doesNotMatch([1, 2, 3].map((s) => hilfeNach(teil, s).text).join(' '), /undefined|NaN/);
+    }
+  }
+  // Auf Niveau 4 geht es nur, wenn das Thema sitzt.
+  const s = neueSchule('Test', { angelegt: '2026-12-01' });
+  s.niveau.kopf = 3;
+  verbucheSeite(s, { typ: 'kopf', nr: 1, niveau: 3, punkte: 5, max: 10 }, '2026-12-01');
+  verbucheSeite(s, { typ: 'kopf', nr: 1, niveau: 3, punkte: 10, max: 10 }, '2026-12-02');
+  assert.equal(s.niveau.kopf, 3); // Note 4 und 1: im Schnitt 2,5, sitzt noch nicht
+  verbucheSeite(s, { typ: 'kopf', nr: 1, niveau: 3, punkte: 10, max: 10 }, '2026-12-03');
+  assert.equal(s.niveau.kopf, 4);
+  assert.ok(seitenNummer(s, 'kopf') >= 200);
+  assert.equal(klasse4Stand(s).sitzt, 1);
+  s.niveau.einmaleins = 3;
+  verbucheSeite(s, { typ: 'einmaleins', nr: 1, niveau: 3, punkte: 10, max: 10 }, '2026-12-03');
+  assert.equal(s.niveau.einmaleins, 3); // kein Vorgriff für diesen Typ
+  for (const t of sterne) s.niveau[t] = 4;
+  for (let i = 0; i < 5; i++) assert.ok(planeSeiten(s).filter((x) => s.niveau[x.typ] >= 4).length <= 1);
+});

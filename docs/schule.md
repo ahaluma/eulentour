@@ -82,9 +82,19 @@ Tests (`test/schule-hilfen.test.mjs`): Jede Rechenart hat alle drei Stufen, Hilf
 
 Nach einer Seite mit mindestens 90 % steigt das Niveau des Typs, unter 60 % sinkt es. Die Seitenzahl kommt aus dem Kapitel des Typs und dem Niveau, wie in einem Schulbuch.
 
+## Übergang zu Klasse 4
+
+Klasse 3 wächst langsam in Klasse 4 hinein (Entscheidung im Thread, Schritt 5 von 6):
+
+- **Niveau 4 (Sternseiten):** Stellenwerte, Plus und Minus im Kopf, schriftlich addieren und schriftlich subtrahieren haben ein viertes Niveau mit Stoff aus Klasse 4 (`js/schule/vorgriff.js`): Zahlen bis 1 000 000 mit HT, ZT und T, Zahlwörter bis 999 999, Runden auf Tausender, Kopfrechnen mit Tausendern, Ergänzen bis 10 000, schriftlich mit vierstelligen Zahlen. Die Hilfen dazu stehen in `js/schule/hilfen-vorgriff.js`.
+- **Nur wenn es sitzt:** Von Niveau 3 auf 4 geht es nur, wenn die Seite mindestens 90 % hat und der Typ insgesamt mit Note 2 oder besser sitzt.
+- **Höchstens eine Sternseite je Stunde:** Wären beide Seiten Sternseiten, wird die zweite eine Übung aus Klasse 3. An der Tafel steht „★ Klasse 4“, Frau Eule sagt es dazu.
+- **Seitenzahlen:** Sternseiten stehen hinten im Buch, ab Seite 200.
+- **Notenheft:** „Auf dem Weg zu Klasse 4: 2 von 4 Sternthemen sitzen.“ Sitzen alle, steht dort „Bereit für Klasse 4“. Der Wechsel der Klasse kommt mit Schritt 6.
+
 ## Notenheft und Eltern-Blick
 
-**Korrigierte Seiten zum Nachschauen:** Jede korrigierte Seite bleibt mit Aufgaben, Antworten und Versuchen in `schule.hefte` (`verbucheHeft`, bis zu 1000 Seiten, etwa 1,5 bis 2,5 KB je Seite, zusammen etwa 2 MB). Im Notenheft, für Kind und Eltern, steht jede als aufklappbare Zeile; der Inhalt wird erst beim Aufklappen gebaut (`js/schule/heftansicht.js`). Richtige Antworten zeigen darunter Hilfe 1 und 2 als Weg, falsche alle Hilfen bis zur Lösung. Wird der Speicher des Browsers knapp, kürzt `speichereNeubau` zuerst die ältesten gespeicherten Seiten; Noten und Lernstand bleiben.
+**Korrigierte Seiten zum Nachschauen:** Jede korrigierte Seite bleibt mit Aufgaben, Antworten und Versuchen in `schule.hefte` (`verbucheHeft`, bis zu 1000 Seiten, etwa 1,5 bis 2,5 KB je Seite, zusammen etwa 2 MB). Im Notenheft, für Kind und Eltern, steht jede als aufklappbare Zeile, und das Kind kommt über den Knopf „Meine Seiten“ auf dem Schulstart direkt dorthin (`zeigeMeineSeiten`, `heftSeitenHtml`); der Inhalt wird erst beim Aufklappen gebaut (`js/schule/heftansicht.js`). Richtige Antworten zeigen darunter Hilfe 1 und 2 als Weg, falsche alle Hilfen bis zur Lösung. Wird der Speicher des Browsers knapp, kürzt `speichereNeubau` zuerst die ältesten gespeicherten Seiten; Noten und Lernstand bleiben.
 
 **Richtige Antworten:** Auch nach einer richtigen Antwort stehen Hilfe 1 und Hilfe 2 grün unter der Aufgabe („Richtig. So geht der Weg:“), mit Bild, wo es eins gibt.
 
@@ -133,6 +143,8 @@ Vorschlag, wie sie dazukommen:
 | `js/schule/hilfen-raum.js` | Hilfen dazu (rein) |
 | `js/schule/raumbilder.js` | Bilder dazu: Gitter, Formen, Bauplan, Gebäude, Netz, Körper (rein) |
 | `js/schule/heftansicht.js` | Aufgabenbild, Hilfe-Zeile und korrigierte Seiten zum Nachschauen als HTML (rein bis auf einen Hörer zum Aufklappen) |
+| `js/schule/vorgriff.js` | Niveau 4: Sternseiten mit Stoff aus Klasse 4 (rein) |
+| `js/schule/hilfen-vorgriff.js` | Hilfen dazu (rein) |
 | `js/schule/aufgbilder.js` | Bilder dazu: Mauer, Dreieck, Säulen, Tabelle, Kugeln (rein) |
 | `js/schule/noten.js` | Stand, Noten, Wahl der Seiten, Rekorde (rein) |
 | `js/schule/klasse.js` | Mitschüler, Lehrerin, Sätze, Lärm, Leihen (rein) |

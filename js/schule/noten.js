@@ -1,6 +1,6 @@
 // Der Stand der Schule (docs/schule.md): Noten je Seite, je Aufgabentyp und gesamt, das Niveau je Typ, die Wahl
 // der Seiten für die nächste Stunde und die Rekorde der Pausenspiele. Rein: Zeit und Zufall kommen von außen.
-import { TYPEN, TYP_IDS, NIVEAUS } from './aufgaben.js';
+import { TYPEN, TYP_IDS, NIVEAUS, maxNiveau } from './aufgaben.js';
 
 export const VERSION_SCHULE = 1;
 // So viele Seiten merkt sich das Notenheft, so viele Zeiten je Spiel.
@@ -87,6 +87,12 @@ export function planeSeiten(schule) {
     ? { typ: neuRest[0].t, warum: 'neu' }
     : { typ: lange(alle.filter((s) => s.t !== erste.typ && (s.seiten > 0 || bereit(s))))[0].t, warum: 'wiederholen' };
   if (stand[zweite.typ].seiten > 0 && wackelt(stand[zweite.typ])) zweite.warum = 'ueben';
+  // Höchstens eine Sternseite (Niveau 4) je Stunde: Die zweite wird dann Übung aus Klasse 3.
+  const stern = (t) => (schule.niveau[t] ?? 0) >= 4;
+  if (stern(erste.typ) && stern(zweite.typ)) {
+    const ersatz = lange(alle.filter((s) => s.t !== erste.typ && !stern(s.t) && (s.seiten > 0 || bereit(s))))[0];
+    if (ersatz) return [erste, { typ: ersatz.t, warum: ersatz.seiten ? 'wiederholen' : 'neu' }];
+  }
   return [erste, zweite];
 }
 
@@ -94,7 +100,15 @@ export function planeSeiten(schule) {
 export const waehleSeiten = (schule) => planeSeiten(schule).map((s) => s.typ);
 
 // Die Seitenzahl im Buch: Kapitel des Typs, weiter hinten auf höherem Niveau, abwechselnd links und rechts.
-export const seitenNummer = (schule, typ) => TYPEN[typ].buch + ((schule.niveau[typ] ?? 1) - 1) * 2 + (typStand(schule, typ).seiten % 2);
+// Sternseiten (Niveau 4) stehen hinten im Buch, ab Seite 200.
+export const seitenNummer = (schule, typ) => ((schule.niveau[typ] ?? 1) >= 4 ? 200 + TYPEN[typ].buch : TYPEN[typ].buch + ((schule.niveau[typ] ?? 1) - 1) * 2) + (typStand(schule, typ).seiten % 2);
+
+// Wie weit das Kind für Klasse 4 ist: Typen mit Vorgriff, die auf Niveau 4 sind und dort sitzen (Note 2 oder besser).
+export function klasse4Stand(schule) {
+  const typen = TYP_IDS.filter((t) => maxNiveau(t) === 4);
+  const sitzt = typen.filter((t) => (schule.niveau[t] ?? 0) >= 4 && (typStand(schule, t).note ?? 6) <= 2);
+  return { von: typen.length, sitzt: sitzt.length, bereit: sitzt.length === typen.length };
+}
 
 // Eine fertige Seite ins Notenheft. Danach steigt oder sinkt das Niveau des Typs.
 export function verbucheSeite(schule, { typ, nr, niveau, punkte, max, erste }, datum) {
@@ -102,7 +116,9 @@ export function verbucheSeite(schule, { typ, nr, niveau, punkte, max, erste }, d
   schule.seiten.push({ typ, nr, niveau, punkte, max, note: n, datum, ...(erste != null ? { erste: Math.round(erste * 100) / 100 } : {}) });
   if (schule.seiten.length > SEITEN_MAX) schule.seiten.splice(0, schule.seiten.length - SEITEN_MAX);
   const anteil = punkte / max, alt = schule.niveau[typ] ?? TYPEN[typ].start;
-  if (anteil >= HOCH) schule.niveau[typ] = Math.min(NIVEAUS.at(-1), alt + 1);
+  // Auf Niveau 4 (Vorgriff auf Klasse 4) geht es nur, wenn der Typ insgesamt sitzt (Note 2 oder besser).
+  const darfVorgriff = alt < 3 || (typStand(schule, typ).note ?? 6) <= 2;
+  if (anteil >= HOCH && darfVorgriff) schule.niveau[typ] = Math.min(maxNiveau(typ), alt + 1);
   else if (anteil < RUNTER) schule.niveau[typ] = Math.max(NIVEAUS[0], alt - 1);
   return n;
 }

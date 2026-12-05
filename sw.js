@@ -80,7 +80,7 @@ const DATEIEN = [
   'symbol/eule-512.png',
   'css/quer.css',
   'css/schule.css',
-  'js/schule/aufgaben.js', 'js/schule/noten.js', 'js/schule/klasse.js', 'js/schule/spiele.js', 'js/schule/bilder.js', 'js/schule/schule.js', 'js/schule/einstieg.js', 'js/schule/hilfen.js', 'js/schule/hilfbilder.js', 'js/schule/notenheft.js', 'js/schule/heftansicht.js', 'js/schule/bausteine.js', 'js/schule/rechnen.js', 'js/schule/hilfen-rechnen.js', 'js/schule/groessen.js', 'js/schule/hilfen-groessen.js', 'js/schule/mauern.js', 'js/schule/hilfen-mauern.js', 'js/schule/aufgbilder.js', 'js/schule/raum.js', 'js/schule/hilfen-raum.js', 'js/schule/raumbilder.js',
+  'js/schule/aufgaben.js', 'js/schule/noten.js', 'js/schule/klasse.js', 'js/schule/spiele.js', 'js/schule/bilder.js', 'js/schule/schule.js', 'js/schule/einstieg.js', 'js/schule/hilfen.js', 'js/schule/hilfbilder.js', 'js/schule/notenheft.js', 'js/schule/bausteine.js', 'js/schule/rechnen.js', 'js/schule/hilfen-rechnen.js', 'js/schule/groessen.js', 'js/schule/hilfen-groessen.js', 'js/schule/mauern.js', 'js/schule/hilfen-mauern.js', 'js/schule/aufgbilder.js', 'js/schule/raum.js', 'js/schule/hilfen-raum.js', 'js/schule/raumbilder.js', 'js/schule/heftansicht.js', 'js/schule/vorgriff.js', 'js/schule/hilfen-vorgriff.js',
   'schrift/fredoka.woff2',
   'schrift/nunito.woff2',
   'js/quer/blasen.js', 'js/quer/grussreihe.js', 'js/quer/buehne.js', 'js/quer/bildkarte.js',
