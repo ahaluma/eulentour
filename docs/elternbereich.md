@@ -1,6 +1,6 @@
 # Elternbereich
 
-Was Eltern sehen und einstellen können. Abgeleitet aus `js/quer/rahmen.js`, `js/quer/startseite.js`, `js/quer/elternblick.js`, `js/kinder.js`, `js/uebersicht.js`, `js/bericht.js`, `js/verlauf.js` und `js/profil.js`.
+Was Eltern sehen und einstellen können. Abgeleitet aus `js/quer/rahmen.js`, `js/quer/startseite.js`, `js/quer/elternblick.js`, `js/quer/elternhilfe.js`, `js/kinder.js`, `js/uebersicht.js`, `js/bericht.js`, `js/verlauf.js` und `js/profil.js`.
 
 ## Grundsätze
 
@@ -31,7 +31,7 @@ Ein Schulkind wählt kein Tier. In der Vorschule bekommt es eins, das zum Geschl
 
 ## Anlegen
 
-Im Eltern-Blick stehen zwei Knöpfe: **Kind hinzufügen** (3 bis 6 Jahre, bei der Eule) und **Schulkind hinzufügen** (7 bis 9 Jahre, Klasse 3). Jeder öffnet sein Formular; unten führt ein Link zum anderen. „Kind hinzufügen“:
+In der Übersicht des Eltern-Blicks stehen zwei Knöpfe: **Kind hinzufügen** (3 bis 6 Jahre, bei der Eule) und **Schulkind hinzufügen** (7 bis 9 Jahre, Klasse 3). Jeder öffnet sein Formular; unten führt ein Link zum anderen. „Kind hinzufügen“:
 
 | Feld | Werte | Wirkung |
 | --- | --- | --- |
@@ -48,26 +48,34 @@ Beide Formulare haben „Abbrechen“ (zurück zum Eltern-Blick) und „Hinzufü
 
 ## Der Eltern-Blick
 
-Hinter der Karte „Eltern“ auf der Startseite und dem Papierknopf unten rechts. Auf der Startseite zeigt er alle Kinder; während ein Kind spielt, gleich dessen Seite, mit „Alle Kinder“ zurück zur Übersicht.
+Hinter der Karte „Eltern“ auf der Startseite und dem Papierknopf unten rechts. Auf der Startseite zeigt er alle Kinder; während ein Kind spielt, gleich dessen Seite, mit „Alle Kinder“ zurück zur Übersicht. Er ist in drei Ebenen geordnet, damit alles da ist und es trotzdem übersichtlich bleibt: Beim Öffnen sehen Eltern nur ihre Kinder, alles andere liegt einen Tipp tiefer (`js/quer/elternblick.js`).
 
 ### Alle Kinder
 
-1. **Kinder**: je Kind eine Zeile mit Figur, Name, Alter und Eulenwelt oder Schule (dazu „Vorschule“, wenn das Schulkind schon bei der Eule war). Ein Tipp öffnet die Seite des Kindes.
-2. **Kind hinzufügen** und **Schulkind hinzufügen** (nur ohne laufendes Spiel, höchstens sechs Kinder), darunter ein Satz, was ein Schulkind ist.
-3. **Selbst spielen** (nur ohne laufendes Spiel): Elternmodus, siehe unten.
-4. **Daten sichern**: dauerhaft speichern und Sicherung als Datei mit allen Kindern, siehe unten.
-5. **Konto löschen** (nur ohne laufendes Spiel).
+1. **Kinder**: je Kind eine Karte mit Figur, Name, Alter und Eulenwelt oder Schule (dazu „Vorschule“, wenn das Schulkind schon bei der Eule war). Darunter ein Satz zum Lernstand und ein Vorschlag für den Alltag. Der Satz ist die Stufe bei den Zahlen aus der Steuerung („Zählt und vergleicht Mengen bis zehn.“), vor dem ersten Spiel „Noch nicht gespielt“; beim Schulkind die Stufe seiner Vorschule oder „Übt im Klassenzimmer, mit Notenheft“. Der Vorschlag ist der `eltern.vorschlag` des ersten Vorhabens in `inhalt/welt.js`, in dem die Fähigkeit vorkommt, an der das Kind gerade übt oder die als Nächstes kommt (ohne Folgefragen und ohne das Baumhaus; `alltagsTipp` in `js/uebersicht.js`). Ein Tipp auf die Karte öffnet die Seite des Kindes.
+2. **Kind hinzufügen** und **Schulkind hinzufügen** (nur ohne laufendes Spiel, höchstens sechs Kinder).
+3. **Selbst spielen** (nur ohne laufendes Spiel), mit dem Satz „Am besten spielen Sie selbst eine Runde und bringen die Ideen in Ihren Alltag“: Elternmodus, siehe unten.
+4. **Hilfe & Infos**: eine ruhige Liste zum Aufklappen, alles zu Beginn geschlossen (`js/quer/elternhilfe.js`):
+   - **Über die App**: was die Eulentour ist, worauf sie aufbaut (Krajewski, Purpura und Lonigan, Sprache der Mathematik, Elo-Einstufung wie Rekentuin), die fünf Perspektiven und die vier Bereiche.
+   - **Gut zu wissen beim Spielen**: Ton und Querformat, Home-Bildschirm, jedes Kind auf seiner Karte, wie ein Tag läuft, Nichtstun ist kein Fehler, der Lernstand ist eine Schätzung, Schulkind.
+   - **Datenschutz**: alles bleibt auf dem Gerät, kein Login, Stimme des Geräts, Elternsperre, Sichern.
+   - **Sicherung und Konto**: Daten sichern für alle Kinder (siehe unten) und Konto löschen (nur ohne laufendes Spiel). Ohne Kind ist dieser Abschnitt offen, weil „Sicherung laden“ dann das Einzige zum Tun ist.
 
 ### Die Seite eines Kindes
 
-Für ein Kind der Eulenwelt:
+Oben Figur, Name und die Zeile von der Karte, darunter drei Reiter. Der gewählte Reiter bleibt, solange es um dasselbe Kind geht: Nach „Abbrechen“ oder „Speichern“ im Profil oder einer Rückfrage beim Löschen steht man wieder dort, wo man war. Ein Tipp auf ein Kind in der Übersicht beginnt immer mit „Lernstand“.
 
-1. **Profil**: Name, Alter, Tier, Geschlecht, Spielzeit, mit „Profil bearbeiten“. Solange die Eule die Zählgrenze noch nicht selbst gefunden hat, steht dort auch der Starthinweis („bis 10, die Eule prüft das noch nach“ oder „nicht angegeben“).
+**Lernstand** (für ein Kind der Eulenwelt):
+
+1. **Für den Alltag**: derselbe Vorschlag wie auf der Karte, darunter der Satz für Eltern des Vorhabens („Beim Picknick verteilt Ihr Kind selbst …“).
 2. **Lernbericht, kurz**: vier Kacheln (siehe unten) und ein Knopf zum ganzen Bericht.
 3. **Was das Kind gerade lernt**: je Bereich (Zahlen und Mengen, Muster, Raum und Formen, Größen und Messen) „Übt gerade“, „Kommt als Nächstes“ (höchstens drei) und aufklappbar „Kann schon“, jeweils als Satz nach „Ihr Kind …“. Das alles kommt aus der [Steuerung](steuerung.md), also aus derselben Rechnung, nach der das Spiel wählt: „Kann schon“ ist, was die Steuerung als gekonnt annimmt (`koennen`: Alter, Ankerprobe, Wissensstand); „Übt gerade“ sind offene Fähigkeiten mit mindestens einer Antwort, auch was gerade wackelt; „Kommt als Nächstes“ sind offene Fähigkeiten ohne Antwort, in der Reihenfolge der Ziele (`ziele`). Die feinen Fähigkeiten des Modells (Z8-mehr-5, Z8-weniger-5 …) stehen je Familie als ein Satz; bei Zahlenräumen steht der größte, in dem die ganze Familie gekonnt ist, und der kleinste, in dem etwas offen ist. Ist in einem Bereich etwas offen, aber noch nicht dran (mehr als ein Jahr über dem Alter), steht dort „Kommt später“. Weil „Kann schon“ auch Annahmen nach dem Alter enthält, sagt ein Satz darunter, dass die Eule das beim Spielen nachprüft. Im Bereich Zahlen steht, sobald gespielt wurde, die Stufe als Satz (etwa „Zählt und vergleicht Mengen bis zehn.“), ebenfalls aus der Steuerung: Zählen bis 5, bis 10, oder schon Zerlegen. Der Stoff der ersten Klasse steht als eigener Abschnitt; er kommt von selbst, sobald die Grundlagen sicher sind. Darunter, wenn vorhanden: wie oft das Kind eine Antwort selbst verbessert hat, und welche Wörter es noch nicht sicher versteht („mehr“, „hinter“ …). Diese beiden Hinweise kennt die Steuerung nicht; sie kommen noch aus dem alten Lernstand und der Schätzung.
-4. **Löschen** (nicht, während dieses Kind spielt): Lernstand zurücksetzen oder das Kind entfernen.
 
-Für ein Schulkind: Profil mit Alter, Modus, Geschlecht und Stunden, das Notenheft, darunter getrennt „Vorschule in der Eulenwelt“ mit Lernbericht und Lernstand wie oben (oder „Noch nicht gespielt“), und Löschen.
+Für ein Schulkind steht hier das Notenheft und darunter getrennt „Vorschule in der Eulenwelt“ mit Vorschlag, Lernbericht und Lernstand wie oben (oder „Noch nicht gespielt“).
+
+**Profil**: Name, Alter, Tier, Geschlecht, Spielzeit, mit „Profil bearbeiten“. Solange die Eule die Zählgrenze noch nicht selbst gefunden hat, steht dort auch der Starthinweis („bis 10, die Eule prüft das noch nach“ oder „nicht angegeben“). Beim Schulkind: Alter, Modus, Geschlecht, Stunden und das Tier und die Spielzeit seiner Vorschule.
+
+**Daten**: Sicherung (dieselbe wie unter Hilfe & Infos, mit allen Kindern) und Löschen (nicht, während dieses Kind spielt): Lernstand zurücksetzen oder das Kind entfernen.
 
 ### Profil bearbeiten
 
@@ -123,6 +131,3 @@ Eltern können das Spiel ausprobieren, ohne den Lernstand des Kindes zu berühre
 
 „Bis morgen“ beendet den Tag des Kindes. Für Eltern steht darunter klein „heute noch einmal spielen“: Der Tag beginnt neu, der Lernstand bleibt.
 
-## Offene Punkte
-
-- Jedes Vorhaben hat in `inhalt/welt.js` einen Satz für Eltern („Beim Picknick verteilt Ihr Kind selbst …“) und einen Vorschlag für den Alltag („Lassen Sie Ihr Kind beim Essen austeilen …“). Der Eltern-Blick zeigt sie noch nicht an.

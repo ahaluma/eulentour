@@ -1,16 +1,18 @@
-// Der Eltern-Blick (docs/elternbereich.md): eine Seitenleiste. Ohne gewähltes Kind zeigt sie alle Kinder des Geräts,
-// „Kind hinzufügen“, „Selbst spielen“ und die Daten des Geräts. Für ein Kind zeigt sie sein Profil und, je nach
-// Kind, Lernbericht und Lernstand oder das Notenheft der Schule und darunter getrennt seine Vorschule.
+// Der Eltern-Blick (docs/elternbereich.md): eine Seitenleiste in drei Ebenen. Oben je Kind eine Karte mit dem
+// Wichtigsten (ein Satz zum Lernstand, ein Vorschlag für den Alltag), darunter Anlegen und „Selbst spielen“, ganz
+// unten ruhig „Hilfe & Infos“ zum Aufklappen. Ein Tipp auf eine Karte öffnet die Seite des Kindes mit drei Reitern:
+// Lernstand, Profil und Daten. So sehen Eltern beim Öffnen nur ihre Kinder, alles andere liegt einen Tipp tiefer.
 import { TIERE } from '../besetzung.js';
 import { gross } from '../sprache.js';
 import { inhalt } from '../../inhalt/index.js';
-import { lernstandHtml } from '../uebersicht.js';
+import { lernstandHtml, kurzSatz, alltagsTipp } from '../uebersicht.js';
 import { berichtHtml, berichtKurz } from '../bericht.js';
 import { notenheftHtml } from '../schule/schule.js';
 import { SCHULALTER, SCHUL_HINWEIS } from '../schule/einstieg.js';
 import { istSchulkind, nameVon, alterVon, geschlechtVon, figurVon, tierFuerSchulkind, KINDER_MAX } from '../kinder.js';
 import { ALTER, MINUTEN, GESCHLECHT, NAME_LAENGE, ZAEHLT_BIS, ZAEHLT_HINWEIS, zaehltBisText, sauberName, tierwahl, wahlKnoepfe, verdrahteWahl, figurSvg, zeigeAuswahl, zeigeAnlegen, zeigeElternStart } from './startseite.js';
-import { datenHtml, kindDatenHtml, verdrahteDaten } from './elterndaten.js';
+import { sicherungHtml, kontoHtml, kindDatenHtml, verdrahteDaten } from './elterndaten.js';
+import { hilfeHtml } from './elternhilfe.js';
 import { modell } from '../../inhalt/modell/index.js';
 import { zaehlenGeprueft } from '../steuerung.js';
 
@@ -55,9 +57,16 @@ const schliesse = (r, e) => {
 };
 const knopf = (e, id, tun) => { const k = e.querySelector(id); if (k) k.onclick = tun; };
 
-// kind null: alle Kinder. Sonst die Seite dieses Kindes, mit bearbeiten das Formular.
-export function zeigeEltern(r, kind, bearbeiten = false) {
+export const REITER = { lernstand: 'Lernstand', profil: 'Profil', daten: 'Daten' };
+
+const unterzeile = (k) => `${alterVon(k) ? `${alterVon(k)} Jahre, ` : ''}${istSchulkind(k) ? `Schule, Klasse ${k.schule.klasse}${k.stand ? ', dazu Vorschule' : ''}` : 'Eulenwelt'}`;
+
+// kind null: alle Kinder. Sonst die Seite dieses Kindes, mit bearbeiten das Formular. Der Reiter bleibt, solange es
+// dasselbe Kind ist, damit „Abbrechen“ und „Speichern“ dorthin zurückführen, wo man war.
+export function zeigeEltern(r, kind, bearbeiten = false, reiter = null) {
   if (kind && !r.daten.profile.includes(kind)) kind = null;
+  if (kind !== r.elternKind) r.elternReiter = 'lernstand';
+  if (reiter in REITER) r.elternReiter = reiter;
   r.elternKind = kind;
   const e = oeffne(r), kopf = kopfHtml(r);
   if (!kind) return zeigeUebersicht(r, e, kopf);
@@ -67,35 +76,66 @@ export function zeigeEltern(r, kind, bearbeiten = false) {
   const profil = istSchulkind(kind)
     ? `<tr><th>Name</th><td>${name}</td></tr>${kind.schule.alter ? `<tr><th>Alter</th><td>${kind.schule.alter} Jahre</td></tr>` : ''}<tr><th>Modus</th><td>Schule, Klasse ${kind.schule.klasse}</td></tr><tr><th>Geschlecht</th><td>${GESCHLECHT[geschlechtVon(kind)] ?? 'nicht gewählt'}</td></tr><tr><th>Stunden</th><td>${kind.schule.stunden}</td></tr>`
     : `<tr><th>Name</th><td>${name}</td></tr><tr><th>Alter</th><td>${kind.stand.profil.alter} Jahre</td></tr><tr><th>Tier</th><td>${tiername(kind.stand.profil.figur)}</td></tr><tr><th>Geschlecht</th><td>${GESCHLECHT[geschlechtVon(kind)] ?? 'nicht gewählt'}</td></tr><tr><th>Spielzeit</th><td>${minutenVon(r, kind)} Minuten</td></tr>${zaehltZeile(kind.stand)}`;
-  const lernen = (stand) => `${berichtKurz(inhalt, stand)}<button class="klein" id="bericht">Bericht mit Verlauf ansehen</button>
+  const vorschule = istSchulkind(kind) ? `<tr><th>Vorschule</th><td>${TIERE[figurVon(kind)].name[0]}, Spielzeit ${minutenVon(r, kind)} Minuten</td></tr>` : '';
+  const lernen = (stand) => `${tippHtml(stand)}${berichtKurz(inhalt, stand)}<button class="klein" id="bericht">Bericht mit Verlauf ansehen</button>
       <h3>Was ${name} gerade lernt</h3>${lernstandHtml(inhalt, stand, nameVon(kind))}`;
-  const inhaltHtml = istSchulkind(kind)
+  const lernstand = istSchulkind(kind)
     ? `<h3>Notenheft</h3>${notenheftHtml(kind.schule)}
-      <h3>Vorschule in der Eulenwelt</h3><p class="leise">Getrennt von der Schule gemessen. Die Noten zählen hier nicht, und was ${name} in der Eulenwelt spielt, zählt nicht für die Noten. Dort ist ${name} ${TIERE[figurVon(kind)].name[0]}, Spielzeit ${minutenVon(r, kind)} Minuten.</p>
+      <h3>Vorschule in der Eulenwelt</h3><p class="leise">Getrennt von der Schule gemessen. Die Noten zählen hier nicht, und was ${name} in der Eulenwelt spielt, zählt nicht für die Noten.</p>
       ${kind.stand ? lernen(kind.stand) : '<p class="leise">Noch nicht gespielt. Der Weg dorthin steht im Klassenzimmer unter „Zur Eule“.</p>'}`
-    : `<h3>Lernbericht</h3>${lernen(kind.stand)}`;
-  e.innerHTML = `${kopf}${zurueck}<h3>${name}</h3><table>${profil}</table>
-      <button class="klein" id="bearbeiten">Profil bearbeiten</button>${inhaltHtml}
-      ${kindDatenHtml(kind, r.laeuft && kind === r.profil)}`;
+    : lernen(kind.stand);
+  const teile = {
+    lernstand,
+    profil: `<table>${profil}${vorschule}</table><button class="klein" id="bearbeiten">Profil bearbeiten</button>`,
+    daten: `<p class="titel">Sicherung</p>${sicherungHtml(true, r.laeuft)}${kindDatenHtml(kind, r.laeuft && kind === r.profil)}`,
+  };
+  const jetzt = r.elternReiter;
+  e.innerHTML = `${kopf}${zurueck}<div class="kindkopf">${figurSvg(figurVon(kind))}<div><h3>${name}</h3><small>${unterzeile(kind)}</small></div></div>
+      <div class="reiter" role="tablist">${Object.entries(REITER).map(([id, titel]) => `<button role="tab" data-reiter="${id}" aria-selected="${id === jetzt}">${titel}</button>`).join('')}</div>
+      ${Object.entries(teile).map(([id, html]) => `<section class="teil" data-teil="${id}" role="tabpanel"${id === jetzt ? '' : ' hidden'}>${html}</section>`).join('')}`;
   schliesse(r, e);
+  for (const k of e.querySelectorAll('[data-reiter]')) {
+    k.onclick = () => {
+      r.elternReiter = k.dataset.reiter;
+      for (const x of e.querySelectorAll('[data-reiter]')) x.setAttribute('aria-selected', String(x === k));
+      for (const t of e.querySelectorAll('[data-teil]')) t.hidden = t.dataset.teil !== k.dataset.reiter;
+    };
+  }
   knopf(e, '#alleKinder', () => zeigeEltern(r, null));
   knopf(e, '#bearbeiten', () => zeigeEltern(r, kind, true));
   knopf(e, '#bericht', () => zeigeBericht(r, kind));
   verdrahteDaten(r, e, kopf, kind);
 }
 
-// Alle Kinder des Geräts, dazu Anlegen, selbst spielen und die Daten des ganzen Geräts.
+// Ein Vorschlag für den Alltag, passend zu dem, woran das Kind gerade übt (inhalt/welt.js, eltern).
+function tippHtml(stand) {
+  const t = alltagsTipp(inhalt, stand);
+  return t ? `<div class="alltag"><p class="titel">Für den Alltag</p><p>${esc(t.vorschlag)}</p><p class="leise">${esc(t.satz)}</p></div>` : '';
+}
+
+// Die Karte eines Kindes in der Übersicht: wer es ist, ein Satz zum Lernstand, ein Vorschlag für den Alltag.
+function karteHtml(k, i) {
+  const stand = k.stand;
+  const satz = istSchulkind(k)
+    ? (stand ? `Vorschule: ${kurzSatz(inhalt, stand)}` : 'Übt im Klassenzimmer, mit Notenheft.')
+    : kurzSatz(inhalt, stand);
+  const tipp = stand ? alltagsTipp(inhalt, stand) : null;
+  return `<button class="kindkarte" data-i="${i}"><span class="wer">${figurSvg(figurVon(k))}<span><b>${esc(nameVon(k))}</b><small>${unterzeile(k)}</small></span><span class="pfeil" aria-hidden="true">›</span></span>
+      <span class="satz">${esc(satz)}</span>${tipp ? `<span class="alltag"><b>Für den Alltag:</b> ${esc(tipp.vorschlag)}</span>` : ''}</button>`;
+}
+
+// Alle Kinder des Geräts als Karten, dazu Anlegen und selbst spielen. Darunter ruhig Hilfe & Infos mit der
+// Sicherung und dem Konto des ganzen Geräts.
 function zeigeUebersicht(r, e, kopf) {
   const kinder = r.daten.profile;
-  const zeile = (k, i) => `<button class="kindzeile" data-i="${i}">${figurSvg(figurVon(k))}<span><b>${esc(nameVon(k))}</b><small>${alterVon(k) ? `${alterVon(k)} Jahre, ` : ''}${istSchulkind(k) ? `Schule, Klasse ${k.schule.klasse}${k.stand ? ', dazu Vorschule' : ''}` : 'Eulenwelt'}</small></span></button>`;
   const neu = r.laeuft ? '' : kinder.length >= KINDER_MAX ? `<p class="leise">Mehr als ${KINDER_MAX} Kinder passen nicht auf ein Gerät.</p>`
-    : `<div class="neu"><button class="gross" id="neuesKind">Kind hinzufügen<small>3 bis 6 Jahre, bei der Eule</small></button><button class="gross schule" id="neuesSchulkind">Schulkind hinzufügen<small>7 bis 9 Jahre, Klasse 3</small></button></div>
-      <p class="leise">Ein Schulkind übt im Klassenzimmer mit Noten und darf auch bei der Eule spielen. Das wird getrennt gemessen.</p>`;
-  e.innerHTML = `${kopf}<h3>Kinder</h3>${kinder.length ? `<div class="kinderliste">${kinder.map(zeile).join('')}</div>` : '<p>Noch kein Kind angelegt.</p>'}${neu}
-      ${r.laeuft ? '' : `<h3>Selbst spielen</h3><p class="leise">Eltern spielen ohne Zeitlimit und wählen jeden Weg selbst. Das zählt für keinen Lernstand der Kinder.</p><button class="klein" id="selbst">Für Eltern: selbst spielen</button>`}
-      ${datenHtml(kinder.length > 0, r.laeuft)}`;
+    : `<div class="neu"><button class="gross" id="neuesKind">Kind hinzufügen<small>3 bis 6 Jahre, bei der Eule</small></button><button class="gross schule" id="neuesSchulkind">Schulkind hinzufügen<small>7 bis 9 Jahre, Klasse 3</small></button></div>`;
+  const selbst = r.laeuft ? '' : `<div class="selbst"><p><b>Am besten spielen Sie selbst eine Runde</b> und bringen die Ideen in Ihren Alltag. Ein eigener Spielstand ohne Zeitlimit, der Lernstand der Kinder bleibt unberührt.</p><button class="klein" id="selbst">Für Eltern: selbst spielen</button></div>`;
+  const daten = `${sicherungHtml(kinder.length > 0, r.laeuft)}${kontoHtml(kinder.length > 0, r.laeuft)}`;
+  e.innerHTML = `${kopf}<h3>Kinder</h3>${kinder.length ? `<div class="kinderkarten">${kinder.map(karteHtml).join('')}</div>` : '<p>Noch kein Kind angelegt.</p>'}${neu}
+      ${selbst}${hilfeHtml(daten, !kinder.length)}`;
   schliesse(r, e);
-  for (const k of e.querySelectorAll('.kindzeile')) k.onclick = () => zeigeEltern(r, kinder[Number(k.dataset.i)]);
+  for (const k of e.querySelectorAll('.kindkarte')) k.onclick = () => zeigeEltern(r, kinder[Number(k.dataset.i)]);
   knopf(e, '#neuesKind', () => zeigeAnlegen(r, 'kind'));
   knopf(e, '#neuesSchulkind', () => zeigeAnlegen(r, 'schule'));
   knopf(e, '#selbst', () => zeigeElternStart(r));
