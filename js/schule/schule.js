@@ -16,7 +16,7 @@ import { bildProzent } from '../quer/bildkarte.js';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const heute = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const sterne = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
+const sterne = (n) => '★'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));
 const zahlText = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
 // Das Bild einer Aufgabe im Heft: Zahlenstrahl, Stellentafel oder die schriftliche Rechnung.
 function aufgabenBild(b) {
@@ -125,14 +125,14 @@ export class Schule {
 
   // Die Lehrerin geht zur Tafel, schreibt die Seiten an (mit „neu“ oder „üben“), sagt sie und setzt sich an den Computer.
   async tafel([sa, sb]) {
-    const nrA = sa.nr, nrB = sb.nr, wort = { neu: '  neu', ueben: '  üben' };
+    const nrA = sa.nr, nrB = sb.nr, wort = { neu: '  neu', ueben: '  üben' }, zusatz = (x) => (x.niveau >= 4 ? '  ★ Klasse 4' : wort[x.warum] ?? '');
     const l = this.$('#lehrerin'), t = this.$('#tafeltext');
     const geh = ([x, y, s]) => { l.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
     geh(LEHRERIN_TAFEL);
     this.lehrerinAnTafel = true;
     await this.warte(1100);
     const d = new Date(this.jetzt());
-    const zeilen = [`${d.getDate()}.${d.getMonth() + 1}.  Mathe`, `Seite ${nrA}${wort[sa.warum] ?? ''}`, `Seite ${nrB}${wort[sb.warum] ?? ''}`];
+    const zeilen = [`${d.getDate()}.${d.getMonth() + 1}.  Mathe`, `Seite ${nrA}${zusatz(sa)}`, `Seite ${nrB}${zusatz(sb)}`];
     t.innerHTML = '';
     for (const [i, z] of zeilen.entries()) {
       const span = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
@@ -144,7 +144,7 @@ export class Schule {
         await this.warte(70);
       }
     }
-    this.blase(LEHRERIN.name, lehrerinSagt(this.zufall, sb.warum === 'neu' ? 'tafelNeu' : sa.warum === 'ueben' ? 'tafelUeben' : 'tafel', { a: nrA, b: nrB }), { ms: 5000 });
+    this.blase(LEHRERIN.name, lehrerinSagt(this.zufall, sa.niveau >= 4 || sb.niveau >= 4 ? 'tafelStern' : sb.warum === 'neu' ? 'tafelNeu' : sa.warum === 'ueben' ? 'tafelUeben' : 'tafel', { a: nrA, b: nrB }), { ms: 5000 });
     await this.warte(2600);
     geh(LEHRERIN_PULT);
     this.lehrerinAnTafel = false;
@@ -281,7 +281,7 @@ export class Schule {
     heft.innerHTML = `<div class="blatt"><header><span class="seitenzahl">Seite ${seite.nr}</span><span>${esc(TYPEN[seite.typ].name)}</span><span class="sterne" title="Niveau">${sterne(seite.niveau)}</span></header>
       <nav class="aufgnav" aria-label="Aufgaben">${seite.aufgaben.map((_, a) => `<button type="button" data-zu="${a}">${a + 1}</button>`).join('')}</nav>
       ${seite.aufgaben.map((auf, a) => `<section class="aufgabe" data-a="${a}" hidden><div class="nr">${a + 1}</div><div class="inhalt"><p class="titel">${esc(auf.titel)}</p>${aufgabenBild(auf.bild)}
-        <div class="teile${auf.teile.length > 2 && auf.teile.every((t) => t.text.length < 22) ? ' spalten' : ''}">${auf.teile.map((t, i) => teilHtml(a, i, t)).join('')}</div><div class="hilfen" data-hilfen="${a}"></div></div>
+        <div class="teile${auf.teile.length > 2 && !auf.untereinander && auf.teile.every((t) => t.text.length < 22) ? ' spalten' : ''}">${auf.teile.map((t, i) => teilHtml(a, i, t)).join('')}</div><div class="hilfen" data-hilfen="${a}"></div></div>
         <div class="punkte" data-punkte="${a}"></div></section>`).join('')}
       <footer><span id="offen"></span><button type="button" id="naechste" class="abgeben" hidden>Nächste Aufgabe</button></footer></div>`;
     heft.scrollTop = 0;

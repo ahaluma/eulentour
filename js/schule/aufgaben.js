@@ -12,8 +12,11 @@ import { abziehen, halbschriftlich } from './rechnen.js';
 import { zeit, groessen } from './groessen.js';
 import { mauern, daten } from './mauern.js';
 import { formen, wuerfel } from './raum.js';
+import { VORGRIFF_BAUER, hatVorgriff } from './vorgriff.js';
 
 export const NIVEAUS = [1, 2, 3];
+// Niveau 4 ist der Vorgriff auf Klasse 4 (js/schule/vorgriff.js); es gibt ihn nur bei einigen Typen.
+export const maxNiveau = (typ) => (hatVorgriff(typ) ? 4 : 3);
 
 // Die Typen in der Reihenfolge des Schulbuchs. buch: die erste Seite des Kapitels. braucht: was sitzen muss,
 // bevor die Lehrerin den Typ neu anschreibt (js/schule/noten.js, planeSeiten).
@@ -402,8 +405,9 @@ const BAUER = { stellen, nachbarn, strahl, kopf, schriftlich, abziehen, einmalei
 // Eine Übungsseite: die Aufgaben eines Typs auf einem Niveau. Jede Seite hat höchstens fünf Aufgaben.
 export function baueSeite(typ, niveau, zufall, nr = TYPEN[typ].buch) {
   if (!BAUER[typ]) throw new Error(`Unbekannter Aufgabentyp: ${typ}`);
-  const aufgaben = BAUER[typ](zufall, niveau).slice(0, 5);
-  return { typ, niveau, nr, aufgaben };
+  const bauer = niveau >= 4 && VORGRIFF_BAUER[typ] ? VORGRIFF_BAUER[typ] : BAUER[typ];
+  const aufgaben = bauer(zufall, Math.min(niveau, 3)).slice(0, 5);
+  return { typ, niveau: Math.min(niveau, maxNiveau(typ)), nr, aufgaben };
 }
 
 // Höchstpunkte eines Teils.
