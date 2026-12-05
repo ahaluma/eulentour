@@ -69,7 +69,7 @@ export function zeigeSchulStart(r) {
   start.hidden = false;
   const eltern = Boolean(r.elternSchule), rest = eltern ? null : restHeute(s, tagVon());
   const zeit = eltern ? '' : rest > 0 ? `<p class="leise">Heute noch ${Math.ceil(rest / 60000)} Minuten Schule. Nach zehn Minuten Arbeit sind fünf Minuten Pause.</p>` : '<p class="hinweis">Die Schulzeit für heute ist um. Morgen geht es weiter.</p>';
-  start.innerHTML = `<div class="tafel"><h1>${eltern ? 'Schule für Eltern' : 'Schule'}</h1><div class="schulbild">${figurBild(s.figur)}</div><p>${eltern ? 'Ihr eigenes Notenheft. Es zählt für kein Kind. ' : ''}Klasse ${s.klasse}. Heute zwei Seiten Mathe.</p>${zeit}${klassenWahl()}<p class="leise">${KLASSEN_HINWEIS}</p>
+  start.innerHTML = `<div class="tafel"><h1>${eltern ? 'Schule für Eltern' : 'Schule'}</h1><div class="schulbild">${figurBild(s.figur)}</div><p>${eltern ? 'Ihr eigenes Notenheft. Es zählt für kein Kind. ' : ''}Klasse ${s.klasse}. Heute drei Seiten Mathe.</p>${zeit}${klassenWahl()}<p class="leise">${KLASSEN_HINWEIS}</p>
     <button class="gross" id="los"${rest === 0 ? ' disabled' : ''}>Los geht’s, ${esc(s.name)}</button><button class="klein" id="notenheft">Notenheft</button><button class="klein" id="meineSeiten">Meine Seiten</button><button class="klein" id="bild">Anderes Bild</button>
     ${eltern ? '' : '<div class="zureule"><a href="#" id="vorschule">Zur Eule (Vorschule)</a></div>'}<button class="klein" id="startseite">Zur Startseite</button></div>`;
   start.querySelector('#los').onclick = () => spieleSchule(r);

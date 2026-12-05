@@ -1,8 +1,10 @@
 # Eulentour
 
-Ein Mathe-Lernspiel für Kinder von 3 bis 6 Jahren, mit dem Stoff der ersten Klasse für die, die weiter sind. Das Kind geht als eines von zehn Tieren mit der Eule durch eine kleine Welt: eine Kreuzung, das Picknick, den Teich, den Spielplatz hinter dem Bach, das Zuhause und manchmal ein geheimes Baumhaus. Unterwegs zählt, teilt, vergleicht und misst es in Alltagssituationen, ohne Punkte, ohne Rechenzeichen. Das Spiel merkt sich, was das Kind schon kann, und wählt danach aus.
+Ein Mathe-Lernspiel für Kinder von 3 bis 6 Jahren, mit dem Stoff der ersten Klasse für die, die weiter sind. Das Kind geht als eine von neunzehn Figuren (neun Tiere, zehn Smileys) mit der Eule durch eine kleine Welt: eine Kreuzung, das Picknick, den Teich, den Spielplatz hinter dem Bach, das Zuhause und manchmal ein geheimes Baumhaus. Unterwegs zählt, teilt, vergleicht und misst es in Alltagssituationen, ohne Punkte, ohne Rechenzeichen. Das Spiel merkt sich, was das Kind schon kann, und wählt danach aus.
 
-Es läuft im Browser auf Handy und Tablet im Querformat, ohne Server, ohne Konto und auch ohne Netz. Der Lernstand bleibt auf dem Gerät.
+Für Schulkinder ab 7 gibt es dazu die Schule: Mathe der dritten Klasse im Klassenzimmer mit Frau Eule und zehn Smileys als Mitschülern, mit Übungsseiten, Noten, Hilfen und Pausen nach der Uhr ([Schule](docs/schule.md)).
+
+Es läuft im Browser auf Handy und Tablet im Querformat (Elternseiten und das Heft der Schule stehen hochkant), ohne Server, ohne Konto und auch ohne Netz. Der Lernstand bleibt auf dem Gerät. Gespielt wird unter https://ahaluma.github.io/eulentour/.
 
 ## Ausprobieren
 
@@ -31,12 +33,13 @@ Dieselben drei Befehle laufen bei jedem Pull Request in GitHub Actions. Mehr in 
 
 ```
 index.html, sw.js, eulentour.webmanifest, symbol/, schrift/   die Seite, ohne Netz spielbar
-css/          Gestaltung im Querformat
+css/          Gestaltung im Querformat, css/schule.css für die Schule
 inhalt/       Fähigkeiten, Fragen, Welt und Wörter als Daten; inhalt/modell/ das neue Datenmodell
 js/           Rechenkern (Lernstand, Schätzung, Auswahl), Tag, Sprache, Stimmen, Speicher
 js/quer/      Bühne: Kulissen, Figuren, Dinge, Eingabe, Rahmen mit Start und Eltern-Blick
 js/skript/    Ablauf eines Besuchs, Satzregeln, Prüfer
 js/stationen/ Kreuzung, Picknick, Teich, Bach, Spielplatz, Zuhause, Baumhaus, erste Klasse
+js/schule/    die Schule: Aufgabentypen, Hilfen, Noten, Klassenzimmer, Pause
 werkzeuge/    Inhaltsprüfung, Simulationen, Beispielbericht, Symbol
 test/         Tests mit einer Attrappe der Bühne
 docs/         Dokumentation
@@ -61,7 +64,7 @@ docs/         Dokumentation
 | [Testen](docs/testen.md) | Inhaltsprüfung, Tests, Simulationen, Prüfen im Browser |
 | [Entscheidungen](docs/entscheidungen.md) | Die tragenden Entscheidungen mit Grund, und was frühere Kennungen im Code meinen |
 | [Berichte](docs/berichte/) | Erzeugte Ergebnisse der Simulationen |
-| [Schule](docs/schule.md) | Der Modus „Klasse 3“: Klassenzimmer mit Smileys, Übungsseiten mit Noten, Pause mit Spielen auf Zeit |
+| [Schule](docs/schule.md) | Der Modus „Klasse 3“: Klassenzimmer mit Frau Eule und Smileys, drei offene Seiten (normal, Stern, Fehler), Abgeben und Hilfen, Noten, Pausen nach der Uhr, Übergang zu Klasse 4 |
 | [Mitmachen](CONTRIBUTING.md) | Arbeitsweise, Regeln für Code und Sätze, eine Station bauen, Prüfliste |
 | [Änderungen](CHANGELOG.md) | Was sich wann geändert hat |
 

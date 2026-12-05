@@ -6,6 +6,8 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Schule
 
+- Der Start der Schule sagt jetzt „Heute drei Seiten Mathe.“ statt zwei, passend zu den drei offenen Seiten.
+- Dokumentation auf den Stand gebracht: [Schule](docs/schule.md) mit der Spalte „Braucht“ je Aufgabentyp, Frau Eule als strenge, lustige Lehrerin, Heft hochkant auf dem Smartphone, Antwortfelder bis sieben Ziffern und „Meine Seiten“ am Start; README mit Schule und neunzehn Figuren; [Testen](docs/testen.md) mit allen Testdateien; A57 und A62 in den [Entscheidungen](docs/entscheidungen.md) angepasst.
 - Schule: Statt zwei liegen jetzt drei Seiten offen, jede auf ihrem Platz: eine normale Seite, eine Sternseite mit Stoff aus Klasse 4 und eine Fehlerseite mit genau den Aufgaben, die zuletzt auch nach drei Abgaben nicht stimmten. Solange noch kein Thema einen Stern hat, liegt auf dem Sternplatz eine zweite normale Seite; gibt es nichts nachzuholen, fehlt die Fehlerseite, bis wieder etwas dazukommt.
 - Neuer Aufgabentyp „Rechnen mit Zehnern, Hundertern, Tausendern“: plus, minus, Lücken, mal und geteilt mit vollen Zehnern, Hundertern und Tausendern. Er fängt klein an: ★ nur Zehner bis 100, ★★ Hunderter bis 1000, ★★★ Tausender bis 10 000. Ein Päckchen zeigt, warum es geht (3 + 4, 30 + 40, 300 + 400). Die Hilfen rechnen in Einheiten, mit einem Bild aus Zehnerstangen, Hunderterplatten oder Tausenderwürfeln. Plus und Minus im Kopf kommt erst neu dazu, wenn dieser Typ sitzt. Die Seitenzahlen der späteren Kapitel rücken dafür um sechs Seiten nach hinten.
 
