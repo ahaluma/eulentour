@@ -5,37 +5,31 @@
 // Eine Aufgabe: { typ, titel, teile: [{ text, antwort, art, einheit? }], bild? }
 //   art 'zahl': eine Zahl eintippen, ein Punkt.
 //   art 'alle': alle Lösungen finden (antwort ist eine Liste), so viele Punkte wie Lösungen.
-//   bild: { art: 'strahl', … } oder { art: 'schriftlich', zahlen } oder { art: 'tafel', … } für die Zeichnung.
+//   bild: { art: 'strahl', … } oder { art: 'schriftlich', zahlen, op? } oder { art: 'tafel', … } für die Zeichnung.
+
+import { ganz, aus, mische, zahl, mit } from './bausteine.js';
+import { abziehen, halbschriftlich } from './rechnen.js';
 
 export const NIVEAUS = [1, 2, 3];
 
-// Die Typen in der Reihenfolge des Schulbuchs. buch: die erste Seite des Kapitels.
+// Die Typen in der Reihenfolge des Schulbuchs. buch: die erste Seite des Kapitels. braucht: was sitzen muss,
+// bevor die Lehrerin den Typ neu anschreibt (js/schule/noten.js, planeSeiten).
 export const TYPEN = {
-  stellen: { name: 'Stellenwerte und Bündeln', buch: 8, start: 3 },
-  nachbarn: { name: 'Nachbarn, Runden, Mitte', buch: 14, start: 3 },
-  strahl: { name: 'Zahlenstrahl', buch: 20, start: 2 },
-  kopf: { name: 'Plus und Minus im Kopf', buch: 28, start: 2 },
-  schriftlich: { name: 'Schriftlich addieren', buch: 36, start: 2 },
-  einmaleins: { name: 'Mal und Geteilt', buch: 44, start: 2 },
-  raetsel: { name: 'Zahlenrätsel', buch: 52, start: 2 },
-  alle: { name: 'Alle Möglichkeiten finden', buch: 58, start: 2 },
-  sach: { name: 'Sachaufgaben', buch: 64, start: 2 },
+  stellen: { name: 'Stellenwerte und Bündeln', buch: 8, start: 3, braucht: [] },
+  nachbarn: { name: 'Nachbarn, Runden, Mitte', buch: 14, start: 3, braucht: ['stellen'] },
+  strahl: { name: 'Zahlenstrahl', buch: 20, start: 2, braucht: ['stellen'] },
+  kopf: { name: 'Plus und Minus im Kopf', buch: 28, start: 2, braucht: ['stellen'] },
+  schriftlich: { name: 'Schriftlich addieren', buch: 36, start: 2, braucht: ['kopf'] },
+  abziehen: { name: 'Schriftlich subtrahieren', buch: 42, start: 1, braucht: ['kopf', 'schriftlich'] },
+  einmaleins: { name: 'Mal und Geteilt', buch: 50, start: 2, braucht: [] },
+  halbschriftlich: { name: 'Mal und Geteilt mit großen Zahlen', buch: 56, start: 1, braucht: ['einmaleins', 'kopf'] },
+  raetsel: { name: 'Zahlenrätsel', buch: 64, start: 2, braucht: ['stellen', 'einmaleins'] },
+  alle: { name: 'Alle Möglichkeiten finden', buch: 70, start: 2, braucht: ['stellen'] },
+  sach: { name: 'Sachaufgaben', buch: 76, start: 2, braucht: ['kopf', 'einmaleins'] },
 };
 export const TYP_IDS = Object.keys(TYPEN);
 
-const ganz = (zufall, a, b) => a + Math.floor(zufall() * (b - a + 1));
-const aus = (zufall, l) => l[Math.floor(zufall() * l.length)];
-export function mische(l, zufall) {
-  const m = [...l];
-  for (let i = m.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(zufall() * (i + 1));
-    [m[i], m[j]] = [m[j], m[i]];
-  }
-  return m;
-}
-// hilfe: welche Rechenart dahintersteckt und mit welchen Zahlen (js/schule/hilfen.js baut daraus Hilfe 1, Hilfe 2, Lösung).
-const zahl = (text, antwort, einheit, hilfe) => ({ text, antwort, art: 'zahl', ...(einheit ? { einheit } : {}), ...(hilfe ? { hilfe } : {}) });
-const mit = (hilfe, teil) => ({ ...teil, hilfe });
+export { mische };
 const rechne = (x, op, y) => zahl(`${x} ${op} ${y}`, op === '+' ? x + y : x - y, null, { art: op === '+' ? 'plus' : 'minus', x, y });
 
 // ---------- Zahlwörter bis 9999
@@ -394,7 +388,7 @@ function sach(zufall, niveau) {
   return a;
 }
 
-const BAUER = { stellen, nachbarn, strahl, kopf, schriftlich, einmaleins, raetsel, alle, sach };
+const BAUER = { stellen, nachbarn, strahl, kopf, schriftlich, abziehen, einmaleins, halbschriftlich, raetsel, alle, sach };
 
 // Eine Übungsseite: die Aufgaben eines Typs auf einem Niveau. Jede Seite hat höchstens fünf Aufgaben.
 export function baueSeite(typ, niveau, zufall, nr = TYPEN[typ].buch) {

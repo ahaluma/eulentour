@@ -100,7 +100,7 @@ test('Die Bilder der Hilfen sind gültiges SVG und lassen vor der Lösung das Er
     assert.match(svg, /^<svg[^>]*viewBox="0 0 [\d.]+ [\d.]+"/, `${t.hilfe.art}`);
     assert.doesNotMatch(svg, /NaN|undefined|Infinity/, `${t.hilfe.art}: ${JSON.stringify(h.bild)}`);
   }
-  for (const a of ['bloecke', 'strahlKurz', 'strahl', 'sprung', 'schriftlich', 'punkte', 'hze']) assert.ok(arten.has(a), `kein Bild ${a}`);
+  for (const a of ['bloecke', 'strahlKurz', 'strahl', 'sprung', 'schriftlich', 'punkte', 'hze', 'abziehen', 'malkreuz']) assert.ok(arten.has(a), `kein Bild ${a}`);
   const sprung = hilfeBild({ art: 'sprung', start: 347, op: '+', spruenge: [200, 40, 5] }, 2);
   assert.match(sprung, />\?</);
   assert.doesNotMatch(sprung, />592</);
@@ -112,4 +112,29 @@ test('Die Hilfen sprechen ohne verbotene Laute', () => {
     const text = hilfeNach(t, s).text;
     for (const laut of VERBOTENE_LAUTE) assert.ok(!new RegExp(`(^|[^\\p{L}])${laut}([^\\p{L}]|$)`, 'u').test(text), `${laut} in ${text}`);
   }
+});
+
+test('Schriftlich subtrahieren: Tauschen, auch über die Null, und typische Fehler', async () => {
+  const { stellenDifferenzen, teilbareTeile, stellenTeile } = await import('../js/schule/bausteine.js');
+  assert.deepEqual(stellenDifferenzen(503, 248).map((s) => [s.oben, s.ziffer]), [[13, 5], [9, 5], [4, 2]]);
+  assert.deepEqual(stellenDifferenzen(1000, 520).map((s) => s.ziffer), [0, 8, 4, 0]);
+  const t = { text: '503 − 248', antwort: 255, art: 'zahl', hilfe: { art: 'abziehen', x: 503, y: 248 } };
+  assert.match(hilfeNach(t, 1, 345).fehler, /oben minus unten/); // 8−3, 4−0, 5−2 umgedreht
+  assert.match(hilfeNach(t, 1, 365).fehler, /1 weniger/); // getauscht, aber oben nicht weniger
+  assert.match(hilfeNach(t, 3).text, /→ 255$/);
+  assert.match(hilfeNach(t, 2).text, /Bei den Zehnern steht 0/);
+  assert.deepEqual(teilbareTeile(636, 3), [600, 30, 6]);
+  assert.deepEqual(teilbareTeile(72, 4), [40, 32]);
+  assert.deepEqual(stellenTeile(236), [200, 30, 6]);
+  const m = { text: '23 · 4', antwort: 92, art: 'zahl', hilfe: { art: 'malHalb', x: 23, y: 4 } };
+  assert.match(hilfeNach(m, 1, 812).fehler, /addiert/);
+  assert.match(hilfeNach(m, 1, 83).fehler, /Auch 3/);
+  const g = { text: '72 : 4', antwort: 18, art: 'zahl', hilfe: { art: 'geteiltHalb', n: 72, d: 4 } };
+  assert.match(hilfeNach(g, 1, 10).fehler, /erste Teil/);
+  assert.match(hilfeNach(g, 1, 17).fehler, /Probe: 17 · 4 = 68/);
+  const kreuz = hilfeBild(hilfeNach(m, 2).bild, 2);
+  assert.match(kreuz, />\?</);
+  assert.doesNotMatch(kreuz, />12</);
+  assert.match(hilfeBild(hilfeNach(m, 3).bild, 3), />12</);
+  assert.match(hilfeBild(hilfeNach(t, 3).bild, 3), />13</);
 });
