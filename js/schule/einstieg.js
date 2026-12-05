@@ -9,26 +9,19 @@ const heute = (d = new Date()) => d.toISOString().slice(0, 10);
 
 // Im Anlegen und im Profil gibt es neben 3 bis 6 auch 7, 8 und 9 Jahre: Diese Kinder kommen in die Schule.
 export const SCHULALTER = [7, 8, 9];
-export const SCHUL_HINWEIS = 'Ab 7 Jahren geht es in die Schule: Mathe der dritten Klasse im Klassenzimmer, mit Noten, ohne Eule. Tier und Spielzeit gelten dort nicht.';
+export const SCHUL_HINWEIS = 'Ab 7 Jahren geht es in die Schule: Mathe der dritten Klasse im Klassenzimmer, mit Noten. Bei der Eule spielt das Kind getrennt davon in der Vorschule.';
 
 // Ein neues Schulkind kommt zu den anderen Kindern dazu. Mit kind beginnt dieses Schulkind neu.
-export function legeSchuleAn(r, name, jetzt = new Date(), alter = null, geschlecht = null, kind = null) {
+export function legeSchuleAn(r, name, jetzt = new Date(), alter = null, geschlecht = null, kind = null, minuten = null) {
   const schule = neueSchule(name, { klasse: 3, angelegt: heute(jetzt), alter, geschlecht });
   if (kind) kind.schule = schule;
   else {
-    kind = { schule };
+    kind = { schule, ...(minuten ? { minuten } : {}) };
     r.daten.profile.push(kind);
+    r.gewaehlt = kind;
   }
-  r.gewaehlt = kind;
   r.sichere();
   return schule;
-}
-
-// Aus dem Formular mit einem Alter ab 7: ein Schulkind anlegen und gleich ins Klassenzimmer.
-export function waehleSchule(r, name, alter, geschlecht = null) {
-  legeSchuleAn(r, name, new Date(), alter, geschlecht);
-  r.$('#eltern').hidden = true;
-  return spieleSchule(r);
 }
 
 const schulkind = (r) => r.profil.schule;

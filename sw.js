@@ -89,6 +89,7 @@ const DATEIEN = [
   'js/quer/figuren.js',
   'js/quer/elterndaten.js',
   'js/quer/elternblick.js',
+  'js/quer/elternsperre.js',
   'js/quer/startseite.js',
   'js/quer/rahmen.js',
   'js/quer/schaukasten.js',
