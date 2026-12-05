@@ -78,7 +78,8 @@ Jedes Feld mit Plätzen sieht aus wie das Tablett beim Picknick: hellgrün-blau 
 
 ## Rahmen um die Szene
 
-- **Drei Papierknöpfe** (58 Pixel, auf kleinen Telefonen 50): Ton an oder aus, Vollbild (hält wo möglich das Querformat fest), Eltern-Blick. Ist Vollbild gesperrt, erklärt ein Hinweis, warum.
+- **Vier Papierknöpfe** (58 Pixel, auf kleinen Telefonen 50): unten links Ton an oder aus und daneben ein Haus „Zur Startseite“, unten rechts Vollbild (hält wo möglich das Querformat fest) und Eltern-Blick. In der Schule stehen sie oben rechts, ohne Ton. Das Haus fehlt auf der Startseite selbst und im Schaukasten. Ist Vollbild gesperrt, erklärt ein Hinweis, warum. Die Sprechblase in der Leiste beginnt rechts vom Haus.
+- **Zur Startseite** geht von überall: das Haus im Spiel, in der Schulstunde und im Elternmodus (läuft etwas, ist alles Gelernte schon gespeichert, und die Seite beginnt neu auf der Startseite), „Zur Startseite“ im Klassenzimmer, nach „Bis morgen“ und oben im Eltern-Blick; Formulare haben „Abbrechen“ oder „Zurück“.
 - **Startseite.** Nur die Kinder des Geräts als Karten mit Figur und Name und eine Karte „Eltern“. Ein Tipp auf ein Kind startet sein Spiel. Angelegt wird im Eltern-Blick mit „Kind hinzufügen“ oder „Schulkind hinzufügen“, jedes Formular mit „Abbrechen“: Name des Kindes (Pflicht, höchstens 20 Zeichen, nur Buchstaben, Bindestrich und Leerzeichen), Mädchen oder Junge (optional, ändert das Kinderzimmer und die Tonhöhe der Spielerfigur, beim Schulkind das Tier), Alter 3 bis 6 oder 7 bis 9, Spielzeit 5, 10, 15 oder 20 Minuten, Tier (nur 3 bis 6) ([Elternbereich](elternbereich.md#startseite)).
 - **Bis morgen.** Nach dem Tag: „Die Eule schläft jetzt. Morgen geht der Ausflug weiter.“ Darunter „Zur Startseite“ und klein ein Knopf für Eltern, um heute noch einmal zu spielen.
 - **Eltern-Blick** als Seitenleiste von rechts (`min(460px, 94vw)`), für den Lernbericht breiter. Schrift dort Nunito ([Elternbereich](elternbereich.md)).

@@ -41,6 +41,7 @@ export { ALTER, MINUTEN, NAME_LAENGE, GESCHLECHT, GESCHLECHT_ELTERN, sauberName 
 const SEITE = `<div id="buehne"></div>
 <button class="papier" id="ton" aria-pressed="true" aria-label="Ton an oder aus">${zeichen('<path d="M4 9v6h4l5 4V5L8 9z" fill="#5a3a22"/><path class="an" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="aus" d="M17 9l5 6M22 9l-5 6"/>')}</button>
 <button class="papier" id="vollbild" aria-label="Vollbild">${zeichen('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', 2.6)}</button>
+<button class="papier" id="heim" aria-label="Zur Startseite">${zeichen('<path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 10v9.5h4.5V15h3v4.5H18V10"/>')}</button>
 <button class="papier" id="elternKnopf" aria-label="Eltern-Blick">${zeichen('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>')}</button>
 <div id="start" hidden></div>
 <aside id="eltern" hidden aria-label="Eltern-Blick"></aside>`;
@@ -77,7 +78,22 @@ export class Rahmen {
       e.currentTarget.setAttribute('aria-pressed', String(this.sprecher.an));
     };
     this.$('#vollbild').onclick = () => this.vollbild();
+    this.$('#heim').onclick = () => this.heimgehen();
     this.$('#elternKnopf').onclick = () => this.oeffneEltern(this.laeuft || this.wurzel.classList.contains('schulmodus') ? this.profil : null);
+  }
+
+  // Zurück zur Startseite, von überall. Läuft gerade ein Tag oder eine Schulstunde, ist alles Gelernte schon
+  // gespeichert (sichere nach jeder Antwort); die Seite lädt neu und beginnt auf der Startseite. Der Tag des
+  // Kindes geht beim nächsten Tipp auf seine Karte weiter.
+  heimgehen() {
+    this.$('#eltern').hidden = true;
+    if (this.laeuft) {
+      this.sichere();
+      this.wachhalter.frei();
+      return globalThis.location.reload();
+    }
+    this.elternSpielen = false;
+    this.zeigeStart();
   }
 
   // Vollbild und, wo es geht, das Querformat festhalten. Wo der Browser es sperrt, sagt ein Hinweis warum.
@@ -508,6 +524,7 @@ export async function starte() {
   if (r.s.schnell || r.s.quer === 'buehne' || r.s.quer === 'schule' || r.s.stelle) globalThis.eulentour = r;
   if (r.s.quer === 'buehne') {
     const { Schaukasten } = await import('./schaukasten.js');
+    r.$('#heim').hidden = true; // der Schaukasten hat dort seinen eigenen Knopf
     r.schau = new Schaukasten(r);
     return r;
   }
