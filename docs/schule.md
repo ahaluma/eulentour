@@ -26,7 +26,7 @@ Schulkinder dürfen auch in der Welt der Eule spielen. Der Link „Zur Eule (Vor
 2. **Tafel.** Die Lehrerin ist die Eule (Frau Eule). Sie geht zur Tafel, schreibt Datum und zwei Seiten an, sagt sie und setzt sich an den Computer. Mehr tut sie nicht.
 3. **Gemurmel.** Ab und zu sagt ein Mitschüler etwas (drei Sätze je Kind). Jeder Satz macht es lauter, mit der Zeit wird es leiser. Ab der Grenze bittet die Lehrerin um Ruhe, danach ist es 45 Sekunden still (`LAERM`). Beim Lösen ist Ruhe: Solange das Heft offen ist, sagt niemand etwas.
 4. **Leihen.** Einmal je Stunde, zwischen den beiden Seiten, fragt jemand nach Bleistift oder Radiergummi, meist der Sitznachbar. „Ja, hier“ und „Nein“ sind beide in Ordnung. Das Spiel merkt sich je Kind die letzte Antwort (`schule.leihen`) und lässt es beim nächsten Mal darauf anspielen. Wer etwas geliehen hat, gibt es am Ende der Stunde zurück.
-5. **Zwei Übungsseiten.** Unter dem eigenen Platz steht für jede Seite von der Tafel ein Knopf (Seite und Thema); erledigte Seiten zeigen ihre Note. Das Kind wählt die Reihenfolge selbst. Im Heft steht immer nur eine Aufgabe, oben springen nummerierte Knöpfe zu jeder Aufgabe, „Nächste Aufgabe“ führt weiter. So haben Aufgabe, Ziffernblock und Hilfe auch auf dem Smartphone (quer) Platz. Rechts der Ziffernblock (eine echte Tastatur geht auch); Vollbild und Eltern-Blick liegen in der Schule oben rechts. Jede Antwort wird mit „Prüfen“ sofort geprüft, siehe [Hilfen](#hilfen). Sind alle Teile erledigt, kommt „Fertig“.
+5. **Zwei Übungsseiten.** Unter dem eigenen Platz steht für jede Seite von der Tafel ein Knopf (Seite und Thema); erledigte Seiten zeigen ihre Note. Das Kind wählt die Reihenfolge selbst. Im Heft steht immer nur eine Aufgabe, oben springen nummerierte Knöpfe zu jeder Aufgabe, „Nächste Aufgabe“ führt weiter. So haben Aufgabe, Ziffernblock und Hilfe auch auf dem Smartphone (quer) Platz. Rechts der Ziffernblock (eine echte Tastatur geht auch); Vollbild und Eltern-Blick liegen in der Schule oben rechts. Das grüne Häkchen (✓) unten rechts am Ziffernblock bestätigt eine Antwort und springt zum nächsten Feld; ob sie stimmt, sagt es nicht. Bis zum Abgeben lässt sich jede Antwort ändern. Sind alle Felder ausgefüllt, kommt „Abgeben“, dann die Korrektur, siehe [Hilfen](#hilfen). Sind alle Teile erledigt, kommt „Fertig“.
 6. **Wertung.** Punkte je Aufgabe am Rand, unten Punkte, Note und ein kurzer Satz der Lehrerin.
 7. **Pause.** Es klingelt. Das Kind spielt ein Spiel allein auf Zeit: Memory (8 Paare) oder Doppelt (10 Runden, genau ein Bild auf beiden Karten, jeder falsche Tipp kostet 2 Sekunden; die Karten sind so groß wie möglich, und die Bilder liegen wie bei „Gleiches Bild finden“, `js/quer/bildkarte.js`). Bestzeit, die letzten 20 Zeiten und Fehler werden gespeichert.
 8. **Schluss.** Die Lehrerin verabschiedet sich, die Noten der Stunde stehen auf einer Karte, dazu „Notenheft“ und „Noch eine Stunde“.
@@ -64,7 +64,11 @@ Schulkinder dürfen auch in der Welt der Eule spielen. Der Link „Zur Eule (Vor
 
 ## Hilfen
 
-Es gibt keinen Hilfeknopf. Jede Antwort wird sofort geprüft; richtig wird grün und fest.
+Wie bei einer Klassenarbeit wird erst nach dem Abgeben geprüft. Beim Lösen sieht das Kind kein Richtig und kein Falsch, auch die Aufgabenknöpfe oben werden nur blau, nicht grün. Nach dem Abgeben kommt die Korrektur: Jede Antwort wird grün und fest oder rot durchgestrichen, und das Heft springt zur ersten Aufgabe mit etwas Rotem. Die abgegebene Antwort ist der 1. Versuch.
+
+**Richtig:** Neben „Richtig.“ stehen die Knöpfe „Hilfe 1“ und „Hilfe 2“. Beide lassen sich sofort und in beliebiger Reihenfolge aufklappen (Hilfe 2 mit Bild, wo es eins gibt).
+
+**Falsch:** Das Kind verbessert die roten Antworten; das Häkchen prüft jetzt sofort, wie früher.
 
 1. Nach dem 1. Fehlversuch steht unter der Aufgabe **Hilfe 1**: der Weg, ohne Ergebnis. Erkennt das Spiel einen typischen Fehler, steht davor ein gezielter Satz, etwa „Lies nochmal: Gefragt ist der Nachbarzehner, nicht der Nachbarhunderter“, „Übertrag vergessen?“ oder „Fast. Du liegst um eins daneben“.
 2. Nach dem 2. kommt **Hilfe 2**: der erste Schritt mit den echten Zahlen der Aufgabe, der letzte bleibt offen. Dazu, wo Zahlen allein nicht reichen, ein Bild.
@@ -100,7 +104,7 @@ Klasse 3 wächst langsam in Klasse 4 hinein (Entscheidung im Thread, Schritt 5 v
 
 **Korrigierte Seiten zum Nachschauen:** Jede korrigierte Seite bleibt mit Aufgaben, Antworten und Versuchen in `schule.hefte` (`verbucheHeft`, bis zu 1000 Seiten, etwa 1,5 bis 2,5 KB je Seite, zusammen etwa 2 MB). Im Notenheft, für Kind und Eltern, steht jede als aufklappbare Zeile, und das Kind kommt über den Knopf „Meine Seiten“ auf dem Schulstart direkt dorthin (`zeigeMeineSeiten`, `heftSeitenHtml`); der Inhalt wird erst beim Aufklappen gebaut (`js/schule/heftansicht.js`). Richtige Antworten zeigen darunter Hilfe 1 und 2 als Weg, falsche alle Hilfen bis zur Lösung. Wird der Speicher des Browsers knapp, kürzt `speichereNeubau` zuerst die ältesten gespeicherten Seiten; Noten und Lernstand bleiben.
 
-**Richtige Antworten:** Auch nach einer richtigen Antwort stehen Hilfe 1 und Hilfe 2 grün unter der Aufgabe („Richtig. So geht der Weg:“), mit Bild, wo es eins gibt.
+**Richtige Antworten:** Im Heft lassen sich nach einer richtigen Antwort Hilfe 1 und Hilfe 2 über zwei Knöpfe aufklappen (`hilfeKnoepfeHtml`); im Notenheft stehen sie offen („Richtig. So geht der Weg:“), mit Bild, wo es eins gibt.
 
 Das Notenheft zeigt Gesamtnote, Note, Niveau, Seiten und den Anteil richtiger Antworten im 1. Versuch je Typ, die letzten zehn Seiten und die Rekorde der Pause. Das Kind sieht es selbst (Start und Schluss der Stunde), die Eltern im Eltern-Blick auf der Seite des Kindes, darunter getrennt Lernbericht und Lernstand der Vorschule, dazu zurücksetzen und entfernen wie sonst auch.
 

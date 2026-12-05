@@ -40,6 +40,7 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Schule
 
+- Abgeben wie bei einer Klassenarbeit: Am Ziffernblock steht statt „Prüfen“ ein grünes Häkchen. Es bestätigt die Antwort, ohne zu sagen, ob sie stimmt; bis zum Abgeben lässt sich alles ändern. Erst nach „Abgeben“ wird korrigiert: Richtige Antworten werden grün, und Hilfe 1 und Hilfe 2 lassen sich sofort aufklappen. Falsche werden rot, und das Kind verbessert sie mit Hilfe 1, dann Hilfe 2, dann der Lösung wie bisher. Die Punkte bleiben: 1 für richtig beim Abgeben, ½ und ¼ für eine Verbesserung.
 - Korrigierte Seiten bleiben erhalten: Im Notenheft (auch im Elternbereich) lässt sich jede Seite aufklappen, mit Aufgaben, Antworten, Punkten und Hilfen. Bis zu 1000 Seiten, etwa 2 MB; wird der Speicher knapp, gehen zuerst die ältesten.
 - Neuer Knopf „Meine Seiten“ auf dem Schulstart: Das Kind findet dort direkt seine schon geübten Seiten zum Nachschauen.
 - Auch bei einer richtigen Antwort stehen jetzt Hilfe 1 und Hilfe 2 grün unter der Aufgabe, zum Nachlesen des Weges.

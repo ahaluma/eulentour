@@ -57,7 +57,11 @@
 #heft .chip.falsch{border-color:#c0392b;background:#fdecea;text-decoration:line-through}
 #heft .feld.loesung{border-color:#c0392b;background:#fff;color:#c0392b}
 #heft .feld.wackelt{animation:schulnein .08s 4 alternate;border-color:#c0392b}
-#heft .pruefen{appearance:none;border:calc(.3*var(--u)) solid #2f6f9f;background:#2f6f9f;color:#fff;border-radius:var(--u);padding:calc(.8*var(--u)) calc(1.6*var(--u));font:600 calc(2.6*var(--u))/1 Fredoka,system-ui,sans-serif;cursor:pointer}
+#heft .haken{appearance:none;border:calc(.3*var(--u)) solid #2e7d32;background:#2e7d32;color:#fff;border-radius:var(--u);min-width:calc(6*var(--u));padding:calc(.6*var(--u)) calc(1.4*var(--u));font:700 calc(3.2*var(--u))/1 Fredoka,system-ui,sans-serif;cursor:pointer}
+#heft .hknopf{appearance:none;border:calc(.3*var(--u)) solid #2e7d32;background:#fff;color:#2e7d32;border-radius:calc(3*var(--u));padding:calc(.5*var(--u)) calc(1.4*var(--u));margin-left:calc(.4*var(--u));font:700 calc(2.3*var(--u))/1 Fredoka,system-ui,sans-serif;cursor:pointer}
+#heft .hknopf.offen{background:#2e7d32;color:#fff}
+#heft .hilfe .weg:not(:empty){margin-top:var(--u)}
+#heft .hilfe .weg .marke{color:#2e7d32}
 #heft .hilfen{display:grid;gap:var(--u);margin-top:calc(1.2*var(--u))}
 #heft .hilfe{border-left:calc(.6*var(--u)) solid #f2b23a;background:#fff8e1;border-radius:0 var(--u) var(--u) 0;padding:var(--u) calc(1.6*var(--u));font:500 calc(2.6*var(--u))/1.35 Nunito,system-ui,sans-serif;color:#2b1a10}
 #heft .hilfe p{margin:0}
@@ -96,7 +100,8 @@
 #tasten{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(1.2*var(--u));flex:none}
 #tasten button{appearance:none;height:calc(9.5*var(--u));border-radius:calc(1.6*var(--u));border:none;background:#fffdf8;box-shadow:0 calc(.6*var(--u)) 0 #0004;font:700 calc(4.4*var(--u))/1 Fredoka,system-ui,sans-serif;color:#2b1a10;cursor:pointer;touch-action:manipulation}
 #tasten button:active{transform:translateY(calc(.4*var(--u)));box-shadow:0 calc(.2*var(--u)) 0 #0004}
-#tasten button.ok{background:#2f6f9f;color:#fff;font-size:calc(3*var(--u))}
+#tasten button.ok{background:#2e7d32;color:#fff;font-size:calc(5.4*var(--u))}
+#tasten button.ok.dazu{background:#2f6f9f;font-size:calc(3*var(--u))}
 #tasten button.weg{background:#f3e3d0}
 #tasten .note-gross{grid-column:1/-1;background:#fff;border-radius:calc(2*var(--u));display:grid;justify-items:center;padding:calc(2*var(--u));color:#c0392b;font:700 calc(3*var(--u))/1.2 Fredoka,system-ui,sans-serif}
 #tasten .note-gross span{font-size:calc(14*var(--u));line-height:1}
@@ -146,6 +151,7 @@
 .tafel.breit{width:min(860px,100%);max-height:96vh;overflow:auto}
 #heft .aufgnav{display:flex;gap:var(--u);margin:calc(-.6*var(--u)) 0 calc(1.4*var(--u))}
 #heft .aufgnav button{appearance:none;width:calc(5.4*var(--u));height:calc(5.4*var(--u));border-radius:50%;border:calc(.3*var(--u)) solid #9fb4d4;background:#fff;font:700 calc(2.6*var(--u))/1 Fredoka,system-ui,sans-serif;color:#1d3f73;cursor:pointer}
+#heft .aufgnav button.beantwortet{background:#e8f0fb;border-color:#2f6f9f}
 #heft .aufgnav button.erledigt{background:#eef9e6;border-color:#5fae3a;color:#2e7d32}
 #heft .aufgnav button.jetzt{border-color:#f2b23a;box-shadow:0 0 0 calc(.5*var(--u)) #ffd23f88}
 #heft .aufgabe{border-bottom:none}
@@ -166,7 +172,7 @@
   #quer.hochkant #heft .aufgabe{grid-template-columns:calc(5*var(--u)) 1fr;column-gap:calc(1.4*var(--u))}
   #quer.hochkant #heft .punkte{grid-column:2;text-align:left}
   #quer.hochkant #heft .feld{min-width:56px;height:max(44px,calc(5.6*var(--u)))}
-  #quer.hochkant #heft .chip,#quer.hochkant #heft .pruefen{min-height:40px}
+  #quer.hochkant #heft .chip,#quer.hochkant #heft .haken,#quer.hochkant #heft .hknopf{min-height:40px}
   #quer.hochkant #heft .aufgnav button{width:44px;height:44px}
   #quer.hochkant #seitenleiste{position:relative;inset:auto;width:auto;flex:none;gap:8px}
   #quer.hochkant #fluester{flex:none;max-height:22vh}
@@ -174,7 +180,8 @@
   #quer.hochkant #fluester .fluester:nth-child(n+2){display:none}
   #quer.hochkant #tasten{grid-template-columns:repeat(3,1fr);gap:8px}
   #quer.hochkant #tasten button{height:clamp(48px,7.2vh,64px);font-size:clamp(24px,7vw,34px)}
-  #quer.hochkant #tasten button.ok{font-size:clamp(18px,5vw,24px)}
+  #quer.hochkant #tasten button.ok{font-size:clamp(24px,7vw,32px)}
+  #quer.hochkant #tasten button.ok.dazu{font-size:clamp(18px,5vw,24px)}
   #quer.hochkant #tasten .note-gross span{font-size:clamp(56px,16vw,96px)}
 }
 /* Richtige Antwort: Hilfe 1 und 2 als Weg zum Nachlesen, grün. */

@@ -24,6 +24,13 @@ export function hilfeHtml(teil, h, mehrere) {
   return `<p>${kopf}<span class="marke">${['', 'Hilfe 1', 'Hilfe 2', 'Lösung'][h.stufe]}</span> ${h.fehler ? `${esc(h.fehler)} ` : ''}${esc(h.text)}${h.zusatz ? ` <em>${esc(h.zusatz)}</em>` : ''}</p>${h.stufe >= 2 ? hilfeBild(h.bild, h.stufe) : ''}`;
 }
 
+// Nach einer richtigen Antwort im Heft: Hilfe 1 und Hilfe 2 als Knöpfe, beide sofort zum Aufklappen. Was ein
+// Knopf zeigt, kommt in .weg (js/schule/schule.js).
+export function hilfeKnoepfeHtml(teil, mehrere) {
+  const kopf = mehrere ? `<b>${esc(teil.text.replace('?', '…'))}</b> ` : '';
+  return `<p>${kopf}<span class="marke">Richtig.</span> <button type="button" class="hknopf" data-stufe="1">Hilfe 1</button> <button type="button" class="hknopf" data-stufe="2">Hilfe 2</button></p><div class="weg"></div>`;
+}
+
 const datum = (d) => `${d.split('-').reverse().slice(0, 2).join('.')}.`;
 const zahlText = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
 
