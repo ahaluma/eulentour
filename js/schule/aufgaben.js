@@ -43,6 +43,8 @@ export const TYPEN = {
   koerper: { name: 'Würfel und Körper', buch: 118, start: 1, braucht: ['kopf'] },
 };
 export const TYP_IDS = Object.keys(TYPEN);
+// Der Name über einer Seite. Die Fehlerseite (js/schule/noten.js, FEHLERSEITE) hat keinen Typ aus TYPEN.
+export const seitenName = (typ) => TYPEN[typ]?.name ?? (typ === 'fehler' ? 'Aufgaben von neulich' : typ);
 
 export { mische };
 const rechne = (x, op, y) => zahl(`${x} ${op} ${y}`, op === '+' ? x + y : x - y, null, { art: op === '+' ? 'plus' : 'minus', x, y });

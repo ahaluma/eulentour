@@ -40,10 +40,15 @@ export const LEHRERIN_SAGT = {
   tafel: ['Heute übt ihr Seite {a} und Seite {b}.', 'Bitte Seite {a} und dann Seite {b}. Wer fertig ist, ist fertig.'],
   tafelNeu: ['Zuerst übt ihr Seite {a}. Auf Seite {b} kommt dann etwas Neues.', 'Erst Seite {a}, dann lernt ihr auf Seite {b} etwas Neues.'],
   tafelUeben: ['Seite {a} üben wir noch einmal, das sitzt noch nicht ganz. Dann Seite {b}.', 'Zuerst noch einmal Seite {a}, damit das sitzt. Dann Seite {b}.'],
-  tafelStern: ['Heute ist eine Sternseite dabei: Das ist schon Stoff aus Klasse 4. Probier es einfach.', 'Seite {a} und Seite {b}. Eine davon hat einen Stern: Das kommt eigentlich erst in Klasse 4.'],
-  // Eine Seite ist ganz fertig, Frau Eule legt eine neue dazu. Es liegen immer zwei Seiten offen.
+  tafelStern: ['Heute ist eine Sternseite dabei: Das ist schon Stoff aus Klasse 4. Probier es einfach.', 'Seite {s} hat einen Stern: Das kommt eigentlich erst in Klasse 4.'],
+  // Die Fehlerseite: Aufgaben, die beim letzten Mal auch nach drei Abgaben nicht gestimmt haben.
+  tafelFehler: ['Auf Seite {f} stehen Aufgaben von neulich. Die probiert ihr noch einmal.', 'Seite {f} kennt ihr schon: Aufgaben von neulich, noch einmal zum Probieren.'],
+  // Eine Seite ist ganz fertig, Frau Eule legt auf ihren Platz eine neue.
   nachlegen: ['Seite {a} ist fertig. Dafür gibt es jetzt Seite {b}.', 'Seite {a} ist erledigt. Neu an der Tafel: Seite {b}.'],
   nachlegenNeu: ['Seite {a} ist fertig. Auf Seite {b} kommt jetzt etwas Neues.', 'Seite {a} ist erledigt. Dafür lernt ihr auf Seite {b} etwas Neues.'],
+  nachlegenFehler: ['Seite {a} ist fertig. Auf Seite {b} stehen Aufgaben von neulich, noch einmal zum Probieren.', 'Seite {a} ist erledigt. Neu ist Seite {b}: Aufgaben von neulich, noch einmal.'],
+  // Die Fehlerseite ist fertig, und es gibt gerade nichts nachzuholen: Ihr Platz bleibt leer.
+  fertig: ['Seite {a} ist fertig. Die anderen Seiten bleiben an der Tafel.', 'Seite {a} ist erledigt. Weiter geht es mit den anderen Seiten.'],
   nachlegenStern: ['Seite {a} ist fertig. Seite {b} hat einen Stern: Das ist schon Stoff aus Klasse 4.', 'Seite {a} ist erledigt. Neu ist Seite {b}, eine Sternseite aus Klasse 4.'],
   ruhe: ['Ruhe bitte. Ich höre euch bis hierher.', 'So. Jetzt ist bitte wieder Ruhe.', 'Ich warte, bis es leise ist.', 'Ruhe bitte. Die Aufgaben lösen sich nicht von allein.',
     'Ruhe bitte. Ich bin eine Eule. Ich höre sogar eine Maus flüstern.', 'Ich kann meinen Kopf ganz herumdrehen. Ich sehe alles. Ruhe bitte.'],
@@ -249,5 +254,23 @@ export function antworte(zufall, leihen, wer, ja) {
 }
 
 export const lehrerinSagt = (zufall, art, werte = {}) => fuelle(aus(zufall, LEHRERIN_SAGT[art]), werte);
+// Was Frau Eule zu Beginn an der Tafel sagt. seiten: die offenen Seiten (schule.offen), normal, Stern, Fehler.
+// Eine Sternseite sagt sie zuerst an, dann eine Fehlerseite, sonst die ersten zwei Seiten wie bisher.
+export function tafelSatz(zufall, seiten) {
+  const stern = seiten.find((x) => x.niveau >= 4), fehler = seiten.find((x) => x.warum === 'fehler');
+  if (stern) return lehrerinSagt(zufall, 'tafelStern', { s: stern.nr });
+  if (fehler) return lehrerinSagt(zufall, 'tafelFehler', { f: fehler.nr });
+  const [sa, sb = sa] = seiten;
+  return lehrerinSagt(zufall, sb.warum === 'neu' ? 'tafelNeu' : sa.warum === 'ueben' ? 'tafelUeben' : 'tafel', { a: sa.nr, b: sb.nr });
+}
+
+// Was Frau Eule sagt, wenn eine Seite fertig ist. neu: die Seiten, die sie dafür hinlegt (auch keine).
+export function nachlegenSatz(zufall, fertig, neu) {
+  const n = neu.find((x) => x.platz === fertig.platz) ?? neu[0];
+  if (!n) return lehrerinSagt(zufall, 'fertig', { a: fertig.nr });
+  const art = n.niveau >= 4 ? 'nachlegenStern' : n.warum === 'fehler' ? 'nachlegenFehler' : n.warum === 'neu' ? 'nachlegenNeu' : 'nachlegen';
+  return lehrerinSagt(zufall, art, { a: fertig.nr, b: n.nr });
+}
+
 export const korrektur = (zufall, n) => aus(zufall, LEHRERIN_SAGT.korrektur[n]);
 export const zurueckGeben = (zufall) => aus(zufall, LEIHEN.zurueck);

@@ -349,48 +349,133 @@ test('Heft: Lücke nur bei einem „?“ für sich, lange Zahlwörter trennen, A
   }
 });
 
-test('Es liegen immer zwei Seiten offen; nur eine ganz abgearbeitete geht weg, dann legt Frau Eule nach', async () => {
-  const { fuelleSeiten, legeWeg, planeSeiten, OFFENE_SEITEN } = await import('../js/schule/noten.js');
+// Eine Seite fertig machen wie in der Stunde: Note, Heft, weglegen, nachlegen. falsch: Indizes der Aufgaben, die
+// auch nach der dritten Abgabe nicht stimmen.
+async function machFertig(s, seite, zufall, datum, falsch = []) {
+  const { verbucheHeft, legeWeg, fuelleSeiten } = await import('../js/schule/noten.js');
+  const { werteVersuche } = await import('../js/schule/hilfen.js');
+  const w = werteVersuche(seite, seite.aufgaben.map((auf, a) => auf.teile.map(() => (falsch.includes(a) ? { fehlversuche: 3, richtig: false } : { fehlversuche: 0, richtig: true }))));
+  const n = verbucheSeite(s, { typ: seite.typ, nr: seite.nr, niveau: seite.niveau, punkte: w.punkte, max: w.max, erste: w.erste }, datum);
+  verbucheHeft(s, seite, { ...w, eingaben: [] }, n, datum);
+  legeWeg(s, seite);
+  return fuelleSeiten(s, zufall);
+}
+
+test('Drei Plätze: normal, Stern, Fehler; ohne Sterntyp liegt eine zweite normale Seite, ohne Fehler bleibt der Platz leer', async () => {
+  const { fuelleSeiten, PLAETZE, OFFENE_SEITEN } = await import('../js/schule/noten.js');
   const s = neueSchule('Test', { angelegt: '2026-12-01' }), zufall = zufallMit(5);
-  // Ein alter Stand ohne offene Seiten bekommt die zwei, die planeSeiten wählt, mit gebauten Aufgaben.
-  const neu = fuelleSeiten(s, zufall);
-  assert.equal(OFFENE_SEITEN, 2);
-  assert.equal(s.offen.length, 2);
-  assert.deepEqual(neu.map((x) => x.typ), planeSeiten(s).map((x) => x.typ));
-  assert.ok(s.offen.every((x) => x.aufgaben.length && x.nr && x.warum));
-  assert.notEqual(s.offen[0].nr, s.offen[1].nr);
-  // Nachfüllen ändert nichts, solange zwei offen sind: Eine angefangene Seite bleibt, mit ihren Antworten.
+  assert.deepEqual(PLAETZE, ['normal', 'stern', 'fehler']);
+  assert.equal(OFFENE_SEITEN, 3);
+  fuelleSeiten(s, zufall);
+  assert.deepEqual(s.offen.map((x) => x.platz), ['normal', 'stern']);
+  assert.ok(s.offen.every((x) => x.aufgaben.length && x.nr && x.warum && x.niveau < 4));
+  assert.notEqual(s.offen[0].typ, s.offen[1].typ);
+  // Nachfüllen ändert nichts, solange nichts fertig ist: Eine angefangene Seite bleibt, mit ihren Antworten.
   s.offen[0].eingaben = [['7']];
   assert.deepEqual(fuelleSeiten(s, zufall), []);
   assert.deepEqual(s.offen[0].eingaben, [['7']]);
-  // Die gespeicherte Seite kommt unverändert wieder (JSON hin und zurück).
   assert.deepEqual(JSON.parse(JSON.stringify(s)).offen, s.offen);
-  // Eine fertige Seite geht weg, eine neue kommt dazu, nie zweimal derselbe Typ.
+  // Alles richtig: Eine fertige Seite geht weg, auf ihren Platz kommt eine neue, nie zweimal derselbe Typ.
   for (let i = 0; i < 30; i += 1) {
     const fertig = s.offen[i % 2];
-    verbucheSeite(s, { typ: fertig.typ, nr: fertig.nr, niveau: fertig.niveau, punkte: 9, max: 10 }, `2026-12-${String(2 + (i % 20)).padStart(2, '0')}`);
-    legeWeg(s, fertig);
-    assert.equal(s.offen.length, 1);
-    const dazu = fuelleSeiten(s, zufall);
+    const dazu = await machFertig(s, fertig, zufall, `2026-12-${String(2 + (i % 20)).padStart(2, '0')}`);
     assert.equal(dazu.length, 1);
-    assert.equal(s.offen.length, 2);
+    assert.equal(dazu[0].platz, fertig.platz);
+    assert.deepEqual(s.offen.map((x) => x.platz), ['normal', 'stern']);
     assert.notEqual(s.offen[0].typ, s.offen[1].typ);
   }
 });
 
-test('Höchstens eine Sternseite liegt gleichzeitig offen', async () => {
-  const { fuelleSeiten, legeWeg } = await import('../js/schule/noten.js');
+test('Die Sternseite liegt auf dem Sternplatz, die normale Seite ist nie eine Sternseite', async () => {
+  const { fuelleSeiten } = await import('../js/schule/noten.js');
   const { maxNiveau } = await import('../js/schule/aufgaben.js');
   const s = neueSchule('Test', { angelegt: '2026-12-01' }), zufall = zufallMit(7);
   for (const t of TYP_IDS) if (maxNiveau(t) === 4) s.niveau[t] = 4;
   fuelleSeiten(s, zufall);
   for (let i = 0; i < 20; i += 1) {
-    assert.ok(s.offen.filter((x) => x.niveau >= 4).length <= 1);
-    // Immer die Seite ohne Stern fertig machen, damit die Sternseite liegen bleibt.
-    const fertig = s.offen.find((x) => x.niveau < 4) ?? s.offen[0];
-    verbucheSeite(s, { typ: fertig.typ, nr: fertig.nr, niveau: fertig.niveau, punkte: 8, max: 10 }, `2026-12-${String(2 + i).padStart(2, '0')}`);
-    legeWeg(s, fertig);
-    fuelleSeiten(s, zufall);
+    const [normal, stern] = s.offen;
+    assert.equal(normal.platz, 'normal');
+    assert.ok(normal.niveau < 4);
+    assert.equal(stern.platz, 'stern');
+    assert.equal(stern.niveau, 4);
+    assert.ok(stern.nr > 200);
+    await machFertig(s, s.offen[i % 2], zufall, `2026-12-${String(2 + i).padStart(2, '0')}`);
+  }
+});
+
+test('Die Fehlerseite hat genau die Aufgaben, die auch nach drei Abgaben nicht stimmten, und jede nur einmal', async () => {
+  const { FEHLERSEITE, sammleFehler, fuelleSeiten } = await import('../js/schule/noten.js');
+  const s = neueSchule('Test', { angelegt: '2026-12-01' }), zufall = zufallMit(9);
+  fuelleSeiten(s, zufall);
+  const erste = s.offen[0];
+  // Aufgabe 1 und 3 stimmen auch nach drei Abgaben nicht.
+  const dazu = await machFertig(s, erste, zufall, '2026-12-02', [1, 3]);
+  const fehler = s.offen.find((x) => x.platz === 'fehler');
+  assert.ok(fehler);
+  assert.ok(dazu.includes(fehler));
+  assert.equal(fehler.typ, FEHLERSEITE);
+  assert.equal(fehler.warum, 'fehler');
+  assert.ok(fehler.nr > 400);
+  assert.ok(fehler.niveau < 4);
+  assert.deepEqual(fehler.aufgaben, [erste.aufgaben[1], erste.aufgaben[3]].filter(Boolean));
+  assert.notEqual(fehler.aufgaben[0], erste.aufgaben[1]); // eine Kopie, kein Verweis
+  assert.deepEqual(s.offen.map((x) => x.platz), ['normal', 'stern', 'fehler']);
+  // Was schon auf der Fehlerseite steht, kommt nicht noch einmal.
+  assert.deepEqual(sammleFehler(s), []);
+  // Die Fehlerseite fertig, alles stimmt jetzt: kein Niveau ändert sich, und der Platz bleibt leer.
+  const vorher = { ...s.niveau };
+  assert.deepEqual(await machFertig(s, fehler, zufall, '2026-12-03'), []);
+  assert.deepEqual(s.niveau, vorher);
+  assert.equal(s.seiten.at(-1).typ, FEHLERSEITE);
+  assert.deepEqual(s.offen.map((x) => x.platz), ['normal', 'stern']);
+  // Stimmt eine Aufgabe auf der Fehlerseite wieder nicht, kommt sie noch einmal.
+  await machFertig(s, s.offen[1], zufall, '2026-12-04', [0]);
+  const zweite = s.offen.find((x) => x.platz === 'fehler');
+  await machFertig(s, zweite, zufall, '2026-12-05', [0]);
+  const dritte = s.offen.find((x) => x.platz === 'fehler');
+  assert.ok(dritte);
+  assert.deepEqual(dritte.aufgaben, [zweite.aufgaben[0]]);
+  assert.notEqual(dritte.nr, zweite.nr);
+});
+
+test('Die Fehlerseite nimmt die neuesten Aufgaben zuerst, höchstens fünf', async () => {
+  const { fuelleSeiten, FEHLER_MAX } = await import('../js/schule/noten.js');
+  const s = neueSchule('Test', { angelegt: '2026-12-01' }), zufall = zufallMit(11);
+  fuelleSeiten(s, zufall);
+  // Zwei Seiten mit lauter Fehlern, bevor die Fehlerseite kommt (sie kommt schon nach der ersten).
+  const a = s.offen[0];
+  await machFertig(s, a, zufall, '2026-12-02', [0, 1, 2, 3, 4]);
+  const fehler = s.offen.find((x) => x.platz === 'fehler');
+  assert.equal(fehler.aufgaben.length, Math.min(FEHLER_MAX, a.aufgaben.length));
+  const b = s.offen.find((x) => x.platz === 'normal');
+  await machFertig(s, b, zufall, '2026-12-03', [0, 1, 2, 3, 4]);
+  await machFertig(s, fehler, zufall, '2026-12-04');
+  // Die neue Fehlerseite fängt mit der neuesten Seite an.
+  assert.deepEqual(s.offen.find((x) => x.platz === 'fehler').aufgaben[0], b.aufgaben[0]);
+});
+
+test('Zwei offene Seiten von vorher bekommen ihre Plätze und bleiben, wie sie sind', async () => {
+  const { fuelleSeiten } = await import('../js/schule/noten.js');
+  const s = neueSchule('Test', { angelegt: '2026-12-01' }), zufall = zufallMit(13);
+  s.niveau.kopf = 4;
+  s.offen = [baueSeite('kopf', 4, zufall, 234), baueSeite('stellen', 3, zufall, 12)];
+  s.offen[1].eingaben = [['5']];
+  const alt = structuredClone(s.offen);
+  fuelleSeiten(s, zufall);
+  assert.deepEqual(s.offen.map((x) => [x.platz, x.nr]), [['normal', 12], ['stern', 234]]);
+  assert.deepEqual(s.offen[0].eingaben, alt[1].eingaben);
+});
+
+test('Frau Eule sagt die Sternseite und die Fehlerseite an', async () => {
+  const { tafelSatz, nachlegenSatz } = await import('../js/schule/klasse.js');
+  const z = zufallMit(3);
+  const normal = { nr: 34, warum: 'wiederholen', niveau: 2, platz: 'normal' }, stern = { nr: 242, warum: 'wiederholen', niveau: 4, platz: 'stern' }, fehler = { nr: 401, warum: 'fehler', niveau: 2, platz: 'fehler' };
+  for (let i = 0; i < 10; i += 1) {
+    assert.match(tafelSatz(z, [normal, stern, fehler]), /Stern/);
+    assert.match(tafelSatz(z, [normal, { ...normal, nr: 20 }, fehler]), /401/);
+    assert.match(tafelSatz(z, [normal, { ...normal, nr: 20 }]), /34/);
+    assert.match(nachlegenSatz(z, fehler, []), /401/);
+    assert.match(nachlegenSatz(z, normal, [{ ...fehler, nr: 402 }]), /402/);
   }
 });
 
