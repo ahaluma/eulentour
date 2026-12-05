@@ -8,7 +8,7 @@ Benötigt Node.js ab Version 22, keine Pakete.
 
 ```sh
 npm run pruefe            # stimmen die Inhalte in sich?          (unter 1 s)
-npm test                  # alle Tests                             (etwa 15 s)
+npm test                  # alle Tests                             (etwa 20 s)
 npm run simuliere:welt    # simulierte Kinder spielen 60 Tage      (etwa 70 s)
 ```
 
@@ -32,14 +32,16 @@ Welt: 7 Plätze, 24 Vorhaben, 184 Schritte.
 
 | Gebiet | Dateien |
 | --- | --- |
-| Inhalt und Welt als Daten | `inhalt`, `welt` |
+| Inhalt und Welt als Daten | `inhalt`, `welt`, `modell`, `zustandsbaum` |
 | Rechenkern | `lernstand`, `lernstand-v2`, `einstufung`, `schaetzung`, `profil`, `verlauf`, `uebersicht` |
-| Auswahl und Tag | `auswahl`, `weltwahl`, `tageszustand`, `tag`, `kreuzung` |
+| Auswahl und Tag | `auswahl`, `weltwahl`, `steuerung`, `tageszustand`, `tag`, `kreuzung` |
 | Besuch und Skripte | `skript-regeln`, `skript-ablauf`, `redeanteil`, `stationen`, `kekse` |
-| Stationen | `picknick-verlauf`, `teich`, `bach`, `spielplatz`, `zuhause`, `kinderzimmer`, `bildspiel`, `baumhaus`, `baumhaus-quer`, `erstklasse` |
+| Stationen | `picknick-verlauf`, `teich`, `bach`, `spielplatz`, `zuhause`, `kinderzimmer`, `bildspiel`, `bildkarte`, `baumhaus`, `baumhaus-quer`, `erstklasse` |
 | Muster und Grüße | `gruss`, `gruss-raetsel`, `geschichte` |
 | Figuren, Stimmen, Sprache | `tiere`, `neubau-q0`, `stimme-kind`, `sprachgruppen` |
 | Bühne und Gerät | `quer-buehne`, `ohne-netz`, `wachbleiben` |
+| Kinder und Elternbereich | `kinder`, `elternsperre`, `eltern-daten`, `eltern-uebersicht` |
+| Schule | `schule` (Aufgaben, Noten, offene Seiten, Fehlerseite, Klasse, Zeit, Heft), `schule-hilfen` (jede Rechenart mit drei Stufen, typische Fehler) |
 
 Was die Stationstests typischerweise prüfen:
 
