@@ -43,7 +43,7 @@ Alle Eingaben laufen über `js/quer/eingabe.js`. Vorher reagiert das Spiel nicht
 | Art | Wie | Wofür |
 | --- | --- | --- |
 | Karten | drei Zahlenkarten (selten zwei) unten im Antwortfeld, oben Punktbild, darunter Ziffer | Anzahlen, Stellen, Längen in Einheiten |
-| Daumen | zwei runde Knöpfe: Daumen hoch grün `#3DAA6D`, Daumen runter grau `#5B6170` (kein Rot, kein Kreuz) | Prüfen: Stimmt das? |
+| Ja/Nein | zwei runde Knöpfe: Ja als weißes Häkchen auf Grün `#3DAA6D`, Nein als weißes Kreuz auf Rot `#D9483F`, wie in den meisten Apps | Prüfen: Stimmt das? |
 | Weiter | runder blauer Knopf `#3D8BD3` mit Pfeil, am Platz der Daumen | eine Handlung abschließen („fertig“) |
 | Tippen | auf ein Ding, einen Platz oder eine Figur in der Szene | Auswahl in der Szene |
 | Ziehen | ein Ding mit dem Finger an einen Platz ziehen; Antippen von Ding und Ziel zählt genauso | Verteilen, Sortieren, Legen |
@@ -94,7 +94,7 @@ Jedes Feld mit Plätzen sieht aus wie das Tablett beim Picknick: hellgrün-blau 
 | Ring, Akzent | `#ffd23f`, Keksgold `#f2b23a` |
 | Karte | `#fffaf0`, Rand `#e7d6b8` |
 | Papierknopf | `#FFFDF8`, Rand `rgba(47,52,64,.15)` |
-| Daumen hoch, Daumen runter, Weiter | `#3DAA6D`, `#5B6170`, `#3D8BD3` |
+| Ja, Nein, Weiter | `#3DAA6D`, `#D9483F`, `#3D8BD3` |
 | Manifest, Startbild | `#CFE5BE` |
 
 Schriften: **Fredoka** für alles im Spiel, **Nunito** für den Eltern-Blick. Beide liegen als `woff2` in `schrift/` (SIL OFL), damit nichts aus dem Netz geladen wird. Ersatz: `ui-rounded, "Arial Rounded MT Bold", system-ui`.
@@ -102,6 +102,6 @@ Schriften: **Fredoka** für alles im Spiel, **Nunito** für den Eltern-Blick. Be
 ## Barrierearmut
 
 - Szene mit `role="img"` und Beschriftung, Knöpfe mit `aria-label` und `aria-pressed`.
-- Keine Information nur über Farbe: Daumen unterscheiden sich in der Richtung, Karten zeigen Punkte und Ziffer.
+- Keine Information nur über Farbe: Ja und Nein unterscheiden sich im Zeichen (Häkchen, Kreuz), Karten zeigen Punkte und Ziffer.
 - Bewegung lässt sich über die Systemeinstellung reduzieren.
 - Ohne Ton bleibt das Spiel lesbar (Blase oben links).

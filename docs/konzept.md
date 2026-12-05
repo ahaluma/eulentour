@@ -30,7 +30,7 @@ Die Welt hat eine Kreuzung mit Wegweiser und vier Orte (Zuhause, Picknickwiese, 
 
 ### Machen, Antworten, Zuschauen
 
-Was zählt, ist selbst machen (ziehen, tippen) oder eine Frage beantworten (Zahlenkarten, Daumen hoch oder runter, auf etwas tippen). Den Weg wählen zählt nicht. Es gibt keine Frage „Machst du mit?“: Wer nichts tut, schaut zu, und die Szene läuft weiter. Nichtstun ist nie ein Fehler.
+Was zählt, ist selbst machen (ziehen, tippen) oder eine Frage beantworten (Zahlenkarten, Ja oder Nein, auf etwas tippen). Den Weg wählen zählt nicht. Es gibt keine Frage „Machst du mit?“: Wer nichts tut, schaut zu, und die Szene läuft weiter. Nichtstun ist nie ein Fehler.
 
 ### Fünf Perspektiven auf jedes Konzept
 

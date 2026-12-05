@@ -1,6 +1,6 @@
 // Bilder der Dinge, Tabletts, Dose, Karten und Knöpfe als SVG-Text (docs/architektur.md).
 // Diese Datei fasst das DOM nicht an. Alle Maße und Farben stammen aus der Eulenwiese quer, die drei runden
-// Knöpfe in der Form des ersten Prototyps: Daumen und Weiter.
+// Knöpfe: Ja (grünes Häkchen), Nein (rotes Kreuz) und Weiter.
 
 import { BILD as PICKNICK, MASS as PICKNICK_MASS, SAFT } from './picknickdinge.js';
 import { BILD as TEICH, MASS as TEICH_MASS } from './teichdinge.js';
@@ -14,7 +14,7 @@ const BILD = { ...PICKNICK, ...TEICH, ...BACH, ...SPIELPLATZ, ...HAUS, ...BAUM, 
 
 export const FARBEN = {
   tinte: '#2b1a10', ring: '#ffd23f', keksgold: '#f2b23a', karte: '#fffaf0', kartenrand: '#e7d6b8',
-  passt: '#3DAA6D', passtNicht: '#5B6170', weiter: '#3D8BD3', ruft: '#FFD23F', papier: '#FFFDF8',
+  passt: '#3DAA6D', passtNicht: '#D9483F', grau: '#5B6170', weiter: '#3D8BD3', ruft: '#FFD23F', papier: '#FFFDF8',
 };
 
 export const DING_NAME = { teller: 'Teller', becher: 'Becher', loeffel: 'Löffel', keks: 'Keks' };
@@ -102,27 +102,30 @@ export function punkteBild(n) {
   return `<svg viewBox="-36 -30 72 60">${punkte.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#d89a4a" stroke="#b97a32" stroke-width="2"/>`).join('')}</svg>`;
 }
 
-// ---------- Die drei runden Knöpfe: passt, passt nicht, weiter
+// ---------- Die drei runden Knöpfe: Ja, Nein, Weiter
 
 export const KNOPF_RADIUS = 70; // im Bild; der Kreis füllt sein Element ganz aus
-// Der Abstand der Mittelpunkte von Daumen hoch und Daumen runter, als Vielfaches des Radius (im
-// bisherigen Spiel 680 und 920 bei Radius 92).
+// Der Abstand der Mittelpunkte von Ja und Nein, als Vielfaches des Radius (im bisherigen Spiel 680 und 920
+// bei Radius 92).
 export const DAUMEN_ABSTAND = 2.6;
 
-const DAUMEN_ZEICHEN = '<rect x="-40" y="-6" width="20" height="42" rx="6" fill="#fff"/><path d="M-14 -4 Q2 -18 4 -44 Q20 -48 20 -24 L18 -8 H36 Q46 -8 44 4 L38 30 Q36 38 26 38 H-14 Z" fill="#fff"/>';
+// Ja ist ein Häkchen, Nein ein Kreuz, so wie in den meisten Apps: weiß, so dick wie der Pfeil von Weiter.
+const STRICH = 'fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"';
+const JA_ZEICHEN = `<path d="M-34 2 L-10 26 L34 -24" ${STRICH}/>`;
+const NEIN_ZEICHEN = `<path d="M-26 -26 L26 26 M26 -26 L-26 26" ${STRICH}/>`;
 const WEITER_ZEICHEN = '<path d="M-34 0 H18 M0 -30 L34 0 L0 30" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>';
 const kreis = (farbe, zeichen) => `<svg viewBox="${-KNOPF_RADIUS} ${-KNOPF_RADIUS} ${2 * KNOPF_RADIUS} ${2 * KNOPF_RADIUS}"><circle r="${KNOPF_RADIUS}" fill="${farbe}"/><circle r="${KNOPF_RADIUS - 2.5}" fill="none" stroke="#fff" stroke-width="5" opacity=".5"/>${zeichen}</svg>`;
 
-// Derselbe Knopf, um 180 Grad gedreht und grau: kein Rot, kein Kreuz.
-export const daumenKnopf = (hoch) => kreis(hoch ? FARBEN.passt : FARBEN.passtNicht, hoch ? DAUMEN_ZEICHEN : `<g transform="rotate(180)">${DAUMEN_ZEICHEN}</g>`);
+// Ja: grünes Häkchen. Nein: rotes Kreuz. Die Namen daumen… bleiben, weil die Antwortart im Inhalt so heißt.
+export const daumenKnopf = (ja) => kreis(ja ? FARBEN.passt : FARBEN.passtNicht, ja ? JA_ZEICHEN : NEIN_ZEICHEN);
 // Hält der Spieler inne, leuchtet hinter Weiter ein Kreis auf (.ruft in css/quer.css).
 export const weiterKnopf = () => kreis(FARBEN.weiter, WEITER_ZEICHEN);
 
 // ---------- Bilder für die Blasen der Gäste
 
 export const zahlBild = (n) => `<text y="18" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="56" fill="${FARBEN.tinte}">${n}</text>`;
-export const daumenBild = (hoch) => `<g transform="scale(.42)"><circle r="${KNOPF_RADIUS}" fill="${hoch ? FARBEN.passt : FARBEN.passtNicht}"/><g${hoch ? '' : ' transform="rotate(180)"'}>${DAUMEN_ZEICHEN}</g></g>`;
-export const dingImBild = (art, ohne = false) => `<g transform="scale(1.4)">${dingBild(art)}${ohne ? `<path d="M-18 -18 L18 18" stroke="${FARBEN.passtNicht}" stroke-width="6" stroke-linecap="round"/>` : ''}</g>`;
+export const daumenBild = (ja) => `<g transform="scale(.42)"><circle r="${KNOPF_RADIUS}" fill="${ja ? FARBEN.passt : FARBEN.passtNicht}"/>${ja ? JA_ZEICHEN : NEIN_ZEICHEN}</g>`;
+export const dingImBild = (art, ohne = false) => `<g transform="scale(1.4)">${dingBild(art)}${ohne ? `<path d="M-18 -18 L18 18" stroke="${FARBEN.grau}" stroke-width="6" stroke-linecap="round"/>` : ''}</g>`;
 export const punkte3 = '<g fill="#8a7a66"><circle class="punkt" cx="-24" cy="2" r="8"/><circle class="punkt" cx="0" cy="2" r="8"/><circle class="punkt" cx="24" cy="2" r="8"/></g>';
 
 // Ein Würfelbild für vier bis sechs, so wie die Eule es mit den Federn zeigt: Punkte in fester Anordnung.

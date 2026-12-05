@@ -4,6 +4,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ## Unveröffentlicht
 
+### Überall
+
+- Ja und Nein sind jetzt ein grünes Häkchen und ein rotes Kreuz, wie in den meisten Apps, statt Daumen hoch und Daumen runter. Das gilt für die Knöpfe und für das Bild in der Sprechblase.
+
 ### Spielplatz
 
 - Eiswagen: Es kommen nicht mehr alle Tiere. Mit Spieler, Gast und Verkäufer stehen jedes Mal fünf bis neun Tiere am Wagen, mit der Eule höchstens zehn Figuren, und jedes Mal andere.

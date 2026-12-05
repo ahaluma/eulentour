@@ -65,8 +65,8 @@ test('Karten zeigen für 0 bis 10 so viele Punkte wie die Zahl', () => {
   assert.throws(() => D.punkteBild(21));
 });
 
-test('Passt, passt nicht und weiter: rund, gleich groß, in den Farben des bisherigen Spiels, kein Rot', async () => {
-  assert.equal(D.FARBEN.passtNicht, '#5B6170');
+test('Ja, Nein und Weiter: rund, gleich groß; Ja ist ein grünes Häkchen, Nein ein rotes Kreuz', async () => {
+  assert.equal(D.FARBEN.passtNicht, '#D9483F');
   const [hoch, runter, weiter] = [D.daumenKnopf(true), D.daumenKnopf(false), D.weiterKnopf()];
   for (const k of [hoch, runter, weiter]) {
     assert.match(k, /viewBox="-70 -70 140 140"/, 'der Kreis füllt den Knopf');
@@ -74,9 +74,11 @@ test('Passt, passt nicht und weiter: rund, gleich groß, in den Farben des bishe
     assert.match(k, /stroke="#fff" stroke-width="5" opacity=".5"/, 'weißer Innenring');
   }
   assert.match(hoch, /fill="#3DAA6D"/);
-  assert.match(runter, /fill="#5B6170"/);
-  assert.match(runter, /rotate\(180\)/, 'derselbe Daumen, gedreht');
-  assert.equal(runter.replace('#5B6170', '#3DAA6D').replace('<g transform="rotate(180)">', '').replace('</g></svg>', '</svg>'), hoch);
+  assert.match(hoch, /<path d="M-34 2 L-10 26 L34 -24"/, 'Häkchen');
+  assert.match(runter, /fill="#D9483F"/);
+  assert.match(runter, /<path d="M-26 -26 L26 26 M26 -26 L-26 26"/, 'Kreuz');
+  assert.match(D.daumenBild(true), /L34 -24/, 'die Blase zeigt dasselbe Häkchen');
+  assert.match(D.daumenBild(false), /fill="#D9483F"/, 'und dasselbe Kreuz');
   assert.match(weiter, /fill="#3D8BD3"/);
   assert.match(weiter, /stroke-width="20"/, 'der Pfeil ist 20 breit');
   assert.equal(D.DAUMEN_ABSTAND, 2.6);
