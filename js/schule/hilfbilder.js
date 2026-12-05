@@ -175,11 +175,42 @@ export function punkte({ reihen, spalten, teilung = null, rest = 0, verdeckt = f
 // Plättchen in der Stellentafel, eine Tafel je Zahl.
 export const plaettchen = ({ zahlen }) => zahlen.map((n) => stellentafel({ h: Math.floor(n / 100), z: Math.floor(n / 10) % 10, e: n % 10 })).join('');
 
+// Rechnen mit Einheiten: a Zehnerstangen, Hunderterplatten oder Tausenderwürfel und b davon dazu oder weg (weg:
+// rot durchgestrichen). Darunter die Anzahl in Einheiten; vor der Lösung steht das Ergebnis als „?“.
+export function einheiten({ a, b, op, g }, stufe = 3) {
+  const N = { 10: 'Zehner', 100: 'Hunderter', 1000: 'Tausender' }[g];
+  const breit = { 10: 16, 100: 68, 1000: 82 }[g], w = { 10: 6, 100: 60, 1000: 74 }[g], hoch = g === 10 ? 60 : g === 100 ? 60 : 74;
+  const zeichne = (x) => (g === 10 ? stange(x, 14) : g === 100 ? platte(x, 14) : tausender(x, 10));
+  const ergebnis = op === '+' ? a + b : a - b, y = 14 + hoch + 30;
+  let x = 16, s = '';
+  const gruppe = (n, weg = 0) => {
+    const x0 = x;
+    for (let i = 0; i < n; i++) {
+      s += zeichne(x);
+      if (i >= n - weg) s += `<path d="M${x - 2} ${14 + hoch}L${x + w + 2} 12" stroke="${ROT}" stroke-width="4"/>`;
+      x += breit;
+    }
+    // Schmale Gruppen (wenige Zehnerstangen) bekommen Platz für ihre Beschriftung.
+    if (x - x0 < 120) x = x0 + 120;
+    s += text((x0 + x - 6) / 2, y, `${n} ${N}`, { g: 20 });
+  };
+  if (op === '+') {
+    gruppe(a);
+    x += 14; s += text(x, 14 + hoch / 2 + 10, '+', { g: 34 }); x += 30;
+    gruppe(b);
+  } else gruppe(a, b);
+  x += 14;
+  s += text(x, 14 + hoch / 2 + 10, `= ${stufe >= 3 ? `${ergebnis} ${N}` : `? ${N}`}`, { g: 26, f: BLAU, a: 'start' });
+  x += 190;
+  return svg(Math.max(x, 560), y + 14, s, `${N} als Bild`);
+}
+
 // Zeichnet das Bild einer Hilfe (spec aus hilfen.js) passend zur Stufe.
 export function hilfeBild(spec, stufe = 3) {
   if (!spec) return '';
   switch (spec.art) {
     case 'bloecke': return bloecke(spec);
+    case 'einheiten': return einheiten(spec, stufe);
     case 'buendeln': return buendeln(spec);
     case 'hze': return hze(spec);
     case 'strahlKurz': return strahlKurz(spec);
