@@ -35,13 +35,15 @@ const uhr = (jetzt) => {
 };
 
 // Das Klassenzimmer. Die Mitschüler tragen data-name, die Lehrerin id lehrerin, die Tafel einen Textbereich.
-export function klassenzimmer(jetzt = new Date()) {
+// figur ist das Profilbild des Kindes: Es sitzt selbst an seinem Platz, mit Heft und Bleistift vor sich.
+export function klassenzimmer(jetzt = new Date(), figur = null) {
   const kinder = MITSCHUELER.map((m, i) => {
     const [x, y, s] = PLAETZE[i];
     return `<g class="kind" data-name="${m.name}" transform="translate(${x} ${y}) scale(${s})">${figurAmTisch(m.figur)}${tisch}${heftAufTisch(-30 + (i % 3) * 20)}</g>`;
   }).join('');
   const [mx, my, ms] = MEIN_PLATZ;
   return `<svg viewBox="0 0 1600 900" class="klassenzimmer" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><clipPath id="ueberTisch"><rect x="-300" y="-400" width="600" height="452"/></clipPath></defs>
     <rect width="1600" height="560" fill="#f1e6cf"/><rect y="540" width="1600" height="22" fill="#d8c4a0"/>
     <rect y="560" width="1600" height="340" fill="#c99a6b"/>${[620, 700, 790, 890].map((y) => `<path d="M0 ${y} H1600" stroke="#b5875a" stroke-width="3"/>`).join('')}
     <g><rect x="40" y="70" width="270" height="320" rx="8" fill="#bfe3ff" stroke="#fff" stroke-width="14"/><path d="M175 70 V390 M40 230 H310" stroke="#fff" stroke-width="10"/>
@@ -58,16 +60,15 @@ export function klassenzimmer(jetzt = new Date()) {
     <g id="lehrerin" class="lehrerin" style="transform:translate(${LEHRERIN_PULT[0]}px,${LEHRERIN_PULT[1]}px) scale(${LEHRERIN_PULT[2]})">${eule()}</g>
     <g class="pultvorn" transform="translate(1390 560)"><rect x="-190" y="0" width="380" height="22" rx="4" fill="#9c6a36"/></g>
     ${kinder}
-    <g id="meinPlatz" class="mein" transform="translate(${mx} ${my}) scale(${ms})"><rect x="-44" y="-10" width="88" height="60" rx="10" fill="#7a8796" opacity=".5"/>${tisch}
-      <g class="heft" transform="translate(0 40)"><rect x="-46" y="-26" width="92" height="30" rx="4" fill="#3d8bd3" stroke="#2c6aa6" stroke-width="3"/><rect x="-36" y="-20" width="40" height="8" rx="2" fill="#fff"/><path d="M26 -30 l30 -20" stroke="#f2c230" stroke-width="8" stroke-linecap="round"/></g></g>
+    <g id="meinPlatz" class="mein" transform="translate(${mx} ${my}) scale(${ms})">${figur && FIG[figur] ? `<g clip-path="url(#ueberTisch)">${figurAmTisch(figur)}</g>` : '<rect x="-44" y="-10" width="88" height="60" rx="10" fill="#7a8796" opacity=".5"/>'}${tisch}
+      <g class="heft" transform="translate(0 47)"><rect x="-46" y="-14" width="92" height="14" rx="3" fill="#3d8bd3" stroke="#2c6aa6" stroke-width="3"/><rect x="-36" y="-10" width="40" height="5" rx="2" fill="#fff"/><path d="M30 -10 l34 -12" stroke="#f2c230" stroke-width="7" stroke-linecap="round"/></g></g>
   </svg>`;
 }
 
-// Der Kopf eines Mitschülers oder der Eule als kleines Bild für Sprechblasen.
-export function kopf(name) {
-  const m = MITSCHUELER.find((x) => x.name === name);
-  const bild = m ? `<g transform="translate(0 ${KOPF_Y[m.figur]})">${FIG[m.figur]()}</g>` : `<g transform="translate(0 ${KOPF_Y.eule})">${FIG.eule()}</g>`;
-  return `<svg viewBox="${m ? '-80 -80 160 160' : '-110 -110 220 220'}" aria-hidden="true">${bild}</svg>`;
+// Der Kopf eines Mitschülers, der Eule oder (mit figur) des Kindes als kleines Bild für Sprechblasen.
+export function kopf(name, figur = null) {
+  const m = MITSCHUELER.find((x) => x.name === name), f = m?.figur ?? (name === 'Du' && figur && FIG[figur] ? figur : 'eule');
+  return `<svg viewBox="${f === 'eule' ? '-110 -110 220 220' : '-80 -80 160 160'}" aria-hidden="true"><g transform="translate(0 ${KOPF_Y[f]})">${FIG[f]()}</g></svg>`;
 }
 
 // Ein Ausschnitt des Zahlenstrahls. Lange Striche bei jedem fünften, Zahlen an den beschrifteten Strichen,

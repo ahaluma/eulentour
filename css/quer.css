@@ -349,3 +349,7 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 #quer[data-zimmer=junge] .zimmer-leiste{stroke:#b9cde0}
 #quer[data-zimmer=junge] .zimmer-vorhang{fill:#9fcf8a;stroke:#6fa85a}
 #quer[data-zimmer=junge] .zimmer-falten{stroke:#6fa85a}
+/* Das Profilbild eines Schulkinds: groß auf dem Start der Schule, zur Wahl die neun Tiere. */
+.tafel .schulbild svg{display:block;height:min(18vh,120px);margin:0 auto 6px}
+.wahl.tiere.schulbilder{grid-template-columns:repeat(9,1fr)}
+.wahl.tiere.schulbilder svg{height:min(14vh,80px)}
