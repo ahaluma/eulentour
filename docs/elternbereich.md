@@ -17,7 +17,7 @@ Die Startseite zeigt nur die Kinder des Geräts und „Eltern“: je Kind eine K
 - **Ein Schulkind antippen:** Es kommt ins Klassenzimmer mit „Los geht’s“, „Notenheft“, dem Link „Zur Eule (Vorschule)“ und „Zur Startseite“ ([Schule](schule.md)).
 - **Eltern:** öffnet nach der [Elternsperre](#elternsperre) den Eltern-Blick mit allen Kindern. Dort wird auch angelegt.
 
-Nach „Bis morgen“ führt „Zur Startseite“ zurück, damit das nächste Kind spielen kann.
+Nach „Bis morgen“ führt „Zur Startseite“ zurück, damit das nächste Kind spielen kann. Von überall sonst geht es mit dem Haus unten links zurück (in der Schule oben rechts), auch mitten im Tag; der Tag geht beim nächsten Tipp auf die Karte weiter. Im Eltern-Blick steht oben „Zur Startseite“, wenn dahinter nicht schon die Startseite liegt.
 
 ## Elternsperre
 

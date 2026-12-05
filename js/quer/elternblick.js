@@ -17,9 +17,12 @@ export const zeichen = (pfade, breite = 2.4) => `<svg viewBox="0 0 24 24" fill="
 const tiername = (t) => gross(TIERE[t].name[0].split(' ')[1]);
 const minutenVon = (r, kind) => kind.minuten ?? r.daten.einstellungen.minuten;
 
+// Zur Startseite steht oben, sobald dahinter nicht schon die Startseite liegt: im Spiel, in der Schule, im
+// Klassenzimmer eines Kindes.
 export function kopfHtml(r) {
+  const startseite = r.laeuft || !r.$('#start .auswahl') || r.$('#start').hidden;
   return `<button class="papier zu" id="elternZu" aria-label="Schließen">${zeichen('<path d="M6 6l12 12M18 6L6 18"/>', 2.6)}</button>
-      <h2>Eltern-Blick</h2><p class="leise">Die Kinder sehen davon nichts.</p>`;
+      <h2>Eltern-Blick</h2><p class="leise">Die Kinder sehen davon nichts.${startseite ? ` <button class="klein" id="zurStartseite">Zur Startseite${r.laeuft ? ', das Spiel endet' : ''}</button>` : ''}</p>`;
 }
 
 // Steht dahinter die Startseite, zeigt sie die Kinder so, wie sie nach einer Änderung sind.
@@ -43,7 +46,11 @@ function oeffne(r, breit = false) {
   return e;
 }
 
-const schliesse = (r, e) => { e.querySelector('#elternZu').onclick = () => { e.hidden = true; frischeStartseite(r); }; };
+const schliesse = (r, e) => {
+  e.querySelector('#elternZu').onclick = () => { e.hidden = true; frischeStartseite(r); };
+  const heim = e.querySelector('#zurStartseite');
+  if (heim) heim.onclick = () => r.heimgehen();
+};
 const knopf = (e, id, tun) => { const k = e.querySelector(id); if (k) k.onclick = tun; };
 
 // kind null: alle Kinder. Sonst die Seite dieses Kindes, mit bearbeiten das Formular.

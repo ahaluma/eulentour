@@ -6,6 +6,7 @@
 #quer.schulmodus .papier{top:8px;bottom:auto;width:44px;height:44px;border-radius:12px}
 #quer.schulmodus .papier svg{width:26px;height:26px}
 #quer.schulmodus #vollbild{right:calc(var(--rand-r) + 52px)}
+#quer.schulmodus #heim{left:auto;right:calc(var(--rand-r) + 104px)}
 #schule .raum{position:relative;width:min(100cqw,177.78cqh);aspect-ratio:16/9;overflow:hidden;container-type:size}
 #schule .klassenzimmer text{font-family:Fredoka,ui-rounded,system-ui,sans-serif}
 #schule .klassenzimmer{position:absolute;inset:0;width:100%;height:100%;display:block}

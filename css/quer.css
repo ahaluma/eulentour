@@ -26,8 +26,8 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
    und Weiter stehen in der Leiste am unteren Rand, wo sie keinen Platz verdecken. */
 .nahgrund{opacity:0;transition:opacity 1.2s}
 #szene[data-ansicht=nah] .nahgrund{opacity:1}
-#szene:is([data-station=picknick],[data-station=kreuzung],[data-station=teich],[data-station=bach],[data-station=spielplatz],[data-station=zuhause],[data-station=baumhaus])~#antwortfeld{top:auto;bottom:0;left:0;right:0;width:auto;height:var(--leiste,60px);align-items:flex-end;justify-content:flex-end;padding:0 calc(var(--rand-r) + 144px) 4px calc(var(--rand-l) + 70px);--knopf:calc(var(--leiste,60px)*1.3)}
-#szene:is([data-station=picknick],[data-station=kreuzung],[data-station=teich],[data-station=bach],[data-station=spielplatz],[data-station=zuhause],[data-station=baumhaus])~#blase{top:auto;bottom:6px;left:calc(var(--rand-l) + 70px);width:auto;max-width:40%;min-height:0;padding:5px 14px;font-size:15px;border-radius:16px}
+#szene:is([data-station=picknick],[data-station=kreuzung],[data-station=teich],[data-station=bach],[data-station=spielplatz],[data-station=zuhause],[data-station=baumhaus])~#antwortfeld{top:auto;bottom:0;left:0;right:0;width:auto;height:var(--leiste,60px);align-items:flex-end;justify-content:flex-end;padding:0 calc(var(--rand-r) + 144px) 4px calc(var(--rand-l) + 136px);--knopf:calc(var(--leiste,60px)*1.3)}
+#szene:is([data-station=picknick],[data-station=kreuzung],[data-station=teich],[data-station=bach],[data-station=spielplatz],[data-station=zuhause],[data-station=baumhaus])~#blase{top:auto;bottom:6px;left:calc(var(--rand-l) + 136px);width:auto;max-width:40%;min-height:0;padding:5px 14px;font-size:15px;border-radius:16px}
 #szene:is([data-station=picknick],[data-station=kreuzung],[data-station=teich],[data-station=bach],[data-station=spielplatz],[data-station=zuhause],[data-station=baumhaus])~#blase .wer{width:28px;height:28px}
 /* Die Zahlenkarten liegen quer in der Leiste: links das Punktbild, rechts die Ziffer. So verdecken sie keinen Platz. */
 #szene:is([data-station=picknick],[data-station=kreuzung],[data-station=teich],[data-station=bach],[data-station=spielplatz],[data-station=zuhause],[data-station=baumhaus])~#antwortfeld .karte{--hoch:calc(var(--leiste,60px)*1.2);height:var(--hoch);width:auto;grid-template-rows:none;grid-template-columns:auto auto;gap:calc(var(--hoch)*.12);padding:0 calc(var(--hoch)*.22);margin-bottom:5px;border-radius:calc(var(--hoch)*.3);font-size:calc(var(--hoch)*.5)}
@@ -64,6 +64,9 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 .papier svg{width:32px;height:32px}
 .papier[aria-pressed=false] .an,.papier[aria-pressed=true] .aus{display:none}
 #ton{left:var(--rand-l)}
+/* Zur Startseite: überall außer auf der Startseite selbst (js/quer/rahmen.js, heimgehen). */
+#heim{left:calc(var(--rand-l) + 68px)}
+#quer:has(#start:not([hidden]) .auswahl) #heim{display:none}
 #elternKnopf{right:var(--rand-r);opacity:.75}
 #vollbild{right:calc(var(--rand-r) + 68px)}
 #hinweis{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);background:var(--tinte);color:#fff;font:600 16px Nunito,system-ui,sans-serif;padding:10px 16px;border-radius:14px;z-index:7;max-width:calc(100% - 32px);text-align:center}
@@ -141,6 +144,7 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 #eltern .neu .gross small{display:block;font:700 13px Nunito,system-ui,sans-serif;margin-top:3px}
 #eltern .neu .gross.schule{border-color:#2a6fbf;background:#a9c9ef;color:#0f2c4d;box-shadow:0 5px 0 #2a6fbf}
 #eltern #alleKinder{display:inline-block;margin:0 0 4px}
+#eltern #zurStartseite{display:inline;margin:0;min-height:0;font-size:13px}
 #eltern #kindLoeschen{margin:4px 0 0}
 /* Elternsperre (js/quer/elternsperre.js): Aufgabe, Feld und Ziffernblock. */
 #eltern .sperre label{display:block;font:700 22px/1.2 Fredoka,ui-rounded,system-ui,sans-serif;margin:14px 0 8px}
@@ -273,7 +277,7 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 @media (max-height:520px){
   .karte{height:96px;width:96px;font-size:27px;border-radius:20px;padding:4px 4px 5px}.karte svg{width:60px;height:46px}
   #blase{font-size:17px;padding:8px 14px;min-height:0;border-radius:20px}#blase .wer{width:34px;height:34px}
-  .papier{width:50px;height:50px;border-radius:13px}#vollbild{right:calc(var(--rand-r) + 58px)}
+  .papier{width:50px;height:50px;border-radius:13px}#vollbild{right:calc(var(--rand-r) + 58px)}#heim{left:calc(var(--rand-l) + 58px)}
   #schauKnopf{left:calc(var(--rand-l) + 58px)}#schauListe{bottom:calc(var(--rand-u) + 56px)}#schauListe button{min-height:40px}
   .tafel{padding:12px 20px 14px}.tafel h1{font-size:26px}.tafel p{display:none}.tafel label,.tafel .frage{margin-top:6px}.tafel input{font-size:19px;padding:7px 12px}.gross{margin-top:10px;min-height:50px;padding:10px 24px;font-size:19px}
   .zweispaltig{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
@@ -294,7 +298,7 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 @media (orientation:portrait) and (max-width:520px){
   .karte{height:96px;width:96px;font-size:27px;border-radius:20px;padding:4px 4px 5px}.karte svg{width:60px;height:46px}
   #blase{font-size:17px;padding:8px 14px;min-height:0;border-radius:20px}#blase .wer{width:34px;height:34px}
-  .papier{width:50px;height:50px;border-radius:13px}#vollbild{right:calc(var(--rand-r) + 58px)}
+  .papier{width:50px;height:50px;border-radius:13px}#vollbild{right:calc(var(--rand-r) + 58px)}#heim{left:calc(var(--rand-l) + 58px)}
   #schauKnopf{left:calc(var(--rand-l) + 58px)}#schauListe{bottom:calc(var(--rand-u) + 56px)}#schauListe button{min-height:40px}
   .tafel{padding:12px 20px 14px}.tafel h1{font-size:26px}.tafel p{display:none}.tafel label,.tafel .frage{margin-top:6px}.tafel input{font-size:19px;padding:7px 12px}.gross{margin-top:10px;min-height:50px;padding:10px 24px;font-size:19px}
   .zweispaltig{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
