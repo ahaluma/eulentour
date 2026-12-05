@@ -45,6 +45,8 @@ Schulkinder dürfen auch in der Welt der Eule spielen. Der Link „Zur Eule (Vor
 | Alle Möglichkeiten finden | Ziffernkarten, Plättchen in der Stellentafel, ein Plättchen wegnehmen | ★★ |
 | Sachaufgaben | Geld in Cent, Längen in Zentimetern, Teilen in Gruppen; ab drei Sternen mit einer Angabe zu viel | ★★ |
 | Uhr und Zeit | Uhr lesen (★ Viertelstunden, ★★ Fünfminuten, ★★★ jede Minute nach halb), Ende einer Zeitspanne, Dauer in Minuten, h, min und s umrechnen, Kalender (Wochen, Monatstage, Datum über das Monatsende) | ★ |
+| Zahlenmauern und Vergleichen | Zahlenmauern mit drei oder vier Reihen (★★ und ★★★ auch nach unten rechnen), Rechendreiecke (★★★ innen alles gesucht), größte, kleinste und zweite Zahl beim Ordnen | ★ |
+| Diagramme und Zufall | Säulendiagramm lesen (★★ ein Kästchen sind 2 Kinder), Tabelle, „wie viele mehr“, Kugeln im Sack: wie viele ziehen, damit es sicher passt | ★ |
 | Gewicht und Länge | g und kg, mm, cm, m und km umrechnen, auch gemischt (2 kg 450 g); Äpfel im Korb, Runden auf dem Sportplatz | ★ |
 
 ## Noten
@@ -119,6 +121,9 @@ Vorschlag, wie sie dazukommen:
 | `js/schule/hilfen-rechnen.js` | Hilfen zu den Typen aus `rechnen.js` (rein) |
 | `js/schule/groessen.js` | Uhr und Zeit, Gewicht und Länge (rein) |
 | `js/schule/hilfen-groessen.js` | Hilfen zu den Größen (rein) |
+| `js/schule/mauern.js` | Zahlenmauern, Rechendreiecke, Vergleichen, Diagramme und Zufall (rein) |
+| `js/schule/hilfen-mauern.js` | Hilfen dazu (rein) |
+| `js/schule/aufgbilder.js` | Bilder dazu: Mauer, Dreieck, Säulen, Tabelle, Kugeln (rein) |
 | `js/schule/noten.js` | Stand, Noten, Wahl der Seiten, Rekorde (rein) |
 | `js/schule/klasse.js` | Mitschüler, Lehrerin, Sätze, Lärm, Leihen (rein) |
 | `js/schule/hilfen.js` | Hilfe 1, Hilfe 2, Lösung je Rechenart, Fehler erkennen, Punkte nach Versuchen (rein) |

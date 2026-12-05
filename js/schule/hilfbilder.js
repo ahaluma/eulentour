@@ -5,6 +5,7 @@
 
 import { zahlenstrahl, stellentafel } from './bilder.js';
 import { stellenDifferenzen } from './bausteine.js';
+import { mauer, dreieck, saeulen, tabelle, kugeln } from './aufgbilder.js';
 
 const D = '#2b1a10', ROT = '#c0392b', GRUEN = '#2e7d32', BLAU = '#1f5fa8';
 const svg = (b, h, inhalt, name) => `<svg class="hbild" viewBox="0 0 ${b} ${h}" role="img" aria-label="${name}">${inhalt}</svg>`;
@@ -188,6 +189,11 @@ export function hilfeBild(spec, stufe = 3) {
     case 'abziehen': return abziehen(spec, stufe);
     case 'malkreuz': return malkreuz(spec, stufe);
     case 'uhr': return uhr(spec);
+    case 'mauer': return mauer(spec);
+    case 'dreieck': return dreieck(spec);
+    case 'saeulen': return saeulen(spec);
+    case 'tabelle': return tabelle(spec);
+    case 'kugeln': return kugeln(spec);
     case 'plaettchen': return plaettchen(spec);
     default: return '';
   }
