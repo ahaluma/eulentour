@@ -35,6 +35,7 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Schule
 
+- Zwei neue Seitentypen für Klasse 3: „Zahlenmauern und Vergleichen“ (Zahlenmauern, Rechendreiecke, Zahlen ordnen) und „Diagramme und Zufall“ (Säulendiagramm und Tabelle lesen, Kugeln im Sack: wie viele muss man ziehen, damit es sicher passt). Mit Hilfen, erkannten Fehlern und Bildern.
 - Zwei neue Seitentypen für Klasse 3: „Uhr und Zeit“ (Uhr lesen mit einer gezeichneten Uhr, Zeitspannen, Umrechnen, Kalender) und „Gewicht und Länge“ (g, kg, mm, cm, m, km, auch gemischt wie 2 kg 450 g, dazu Sachaufgaben). Mit Hilfen und erkannten Fehlern, etwa „eine Stunde hat 60 Minuten, nicht 100“ oder „der kleine Zeiger ist noch nicht ganz bei 5“.
 - Zwei neue Seitentypen für Klasse 3: „Schriftlich subtrahieren“ (Abziehen mit Tauschen, auch über die Null wie 503 − 248) und „Mal und Geteilt mit großen Zahlen“ (halbschriftlich mit Malkreuz, 37 · 6 und 72 : 4, auf drei Sternen auch dreistellig). Beide mit Hilfe 1, Hilfe 2, Lösung, erkannten Fehlern (unten minus oben, nach dem Tauschen nicht 1 weniger, Teilergebnisse nebeneinander geschrieben) und Bildern.
 - Frau Eule empfiehlt die Seiten in der besten Reihenfolge: erst üben, was wackelt, und wackelt eine Grundlage, zuerst die Grundlage; Neues erst, wenn die Grundlagen sitzen. An der Tafel steht „neu“ oder „üben“ hinter der Seite.

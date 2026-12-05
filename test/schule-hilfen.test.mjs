@@ -153,3 +153,22 @@ test('Uhr und Größen: typische Fehler werden erkannt, die Uhr ist ein Bild', (
   assert.match(uhr, /^<svg[^>]*viewBox="0 0 260 260"/);
   assert.doesNotMatch(uhr, /NaN/);
 });
+
+test('Zahlenmauern sind lösbar, Rechendreieck und Zufall erkennen typische Fehler', async () => {
+  const { baueMauer, loeseMauer } = await import('../js/schule/mauern.js');
+  const m = baueMauer([10, 20, 30]);
+  assert.deepEqual(m, [[10, 20, 30], [30, 50], [80]]);
+  assert.equal(loeseMauer(m, [[0, 0], [0, 1], [0, 2]]), null); // unten alles weg: nicht eindeutig lösbar
+  assert.deepEqual(loeseMauer(m, [[0, 1], [1, 1]]).map((s) => s.wie), ['minus', 'summe']);
+  const t = (art, w, antwort) => ({ text: '', antwort, art: 'zahl', hilfe: { art, ...w } });
+  assert.match(hilfeNach(t('mauerMinus', { a: 80, b: 30 }, 50), 1, 110).fehler, /subtrahiert/);
+  assert.match(hilfeNach(t('dreieckRaetsel', { sab: 30, sbc: 50, sac: 40 }, 10), 1, 20).fehler, /halbieren/);
+  assert.match(hilfeNach(t('dreieckRaetsel', { sab: 30, sbc: 50, sac: 40 }, 10), 1, 12).fehler, /Probe/);
+  assert.match(hilfeNach(t('sicherZiehen', { andere: 5, farbe: 'rote' }, 6), 1, 5).fehler, /Eine mehr/);
+  assert.match(hilfeNach(t('ablesen', { name: 'Hunde', wert: 8, skala: 2 }, 8), 1, 4).fehler, /Kästchen/);
+  for (const bild of [{ art: 'mauer', steine: m }, { art: 'dreieck', innen: ['A', 'B', 'C'], aussen: [30, 50, 40] }, { art: 'saeulen', daten: [['Hunde', 4], ['Katzen', 6]], skala: 2 }, { art: 'tabelle', kopf: ['Kind', 'Bücher'], zeilen: [['Ida', 7]] }, { art: 'kugeln', farben: [['#d64545', 3], ['#3b7dd8', 4]] }]) {
+    const svg = hilfeBild(bild);
+    assert.match(svg, /^<svg[^>]*viewBox="0 0 [\d.]+ [\d.]+"/, bild.art);
+    assert.doesNotMatch(svg, /NaN|undefined/, bild.art);
+  }
+});
