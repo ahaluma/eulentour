@@ -56,7 +56,7 @@ Neue Entscheidungen kommen unten in ihrer Gruppe dazu, mit der nächsten freien 
 
 | Nr. | Entscheidung | Grund | früher |
 | --- | --- | --- | --- |
-| A33 | Nur Querformat; hochkant dreht CSS das Bild. Eine Szene füllt den Bildschirm. | Ein Bild für alle Geräte. | N2 |
+| A33 | Nur Querformat; hochkant dreht CSS das Bild. Eine Szene füllt den Bildschirm. Ausnahme: Elternseiten und das Heft der Schule stehen aufrecht im Hochformat. | Ein Bild für alle Geräte. Formulare, Text und Ziffernblock sind aufrecht besser zu bedienen. | N2 |
 | A34 | Ablauf getrennt: erst die Eule, dann ist das Kind dran, dann eine kurze Rückmeldung. Vorher reagiert nichts auf Tippen. | Klarheit für kleine Kinder. | Konzept 20 |
 | A35 | Ziehen und Tippen sind gleichwertig; daneben ist kein Fehler; jede Bewegung wird einmal vorgezeigt. Daumen runter ist grau, nie rot. | Motorik soll nicht über Mathe entscheiden. | N8, N22 |
 | A36 | Eine Sprechblase nur für Antworten auf Rechenfragen; sonst spricht die Figur ohne Blase. | Ruhiges Bild, die Antwort bleibt sichtbar. | N157 |

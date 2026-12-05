@@ -6,7 +6,7 @@ Wie der Code aufgebaut ist und wie die Teile zusammenspielen. Für das Modell da
 
 - Statisches HTML, CSS und JavaScript als ES-Module, ohne Build-Schritt, ohne Framework, ohne Abhängigkeiten. Node.js ab 22 nur für Tests und Werkzeuge.
 - Läuft auf jedem statischen Webserver. `index.html` lädt `css/quer.css` und `js/los.js`, das `starte()` aus `js/quer/rahmen.js` aufruft.
-- Web-App mit `eulentour.webmanifest` (Vollbild, Querformat) und Service Worker `sw.js` für das Spiel ohne Netz.
+- Web-App mit `eulentour.webmanifest` (Vollbild; das Querformat hält der Rahmen fest, Elternseiten und Heft der Schule stehen hochkant) und Service Worker `sw.js` für das Spiel ohne Netz.
 - Bilder sind SVG, als Text im Code erzeugt. Schriften liegen in `schrift/`. Ton kommt aus der Web Speech API des Geräts.
 
 ## Verzeichnisse

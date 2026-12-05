@@ -11,6 +11,7 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Startseite und Elternbereich
 
+- Hochformat für Eltern und Schulaufgaben: Hält man das Handy oder Tablet hochkant, stehen der Eltern-Blick, „Kind hinzufügen“ und „Schulkind hinzufügen“ jetzt aufrecht über die ganze Breite, statt quer gedreht. In der Schule steht das Heft mit den Aufgaben aufrecht: oben das Blatt mit größerer Schrift und größeren Feldern, darunter der Ziffernblock. Startseite, Eulenwelt und Klassenzimmer bleiben quer. Im Vollbild hält das Spiel die passende Lage fest.
 - Zur Startseite von überall: ein Haus als Papierknopf unten links neben dem Ton (in der Schule oben rechts), im Spiel, in der Schulstunde und im Elternmodus. Im Eltern-Blick steht oben „Zur Startseite“. Läuft gerade etwas, ist das Gelernte schon gespeichert; der Tag geht beim nächsten Tipp auf die Karte weiter. Die Sprechblase in der Leiste rückt dafür etwas nach rechts.
 - Elternsperre: Vor dem Eltern-Blick steht eine Rechenaufgabe wie „Wie viel ist 14 mal 6?“, mit Ziffernblock. Danach bleibt er fünf Minuten offen. Das gilt für die Karte „Eltern“ und den Papierknopf.
 - Eltern-Blick: Zwei Knöpfe, „Kind hinzufügen“ (3 bis 6 Jahre) und „Schulkind hinzufügen“ (7 bis 9 Jahre), mit einem Satz, was ein Schulkind ist. Das Formular für ein Schulkind fragt kein Tier ab und sagt, welches es bei der Eule bekommt. Beide Formulare haben „Abbrechen“. Nach „Hinzufügen“ steht das Kind auf der Startseite, statt dass gleich ein Spiel beginnt.
