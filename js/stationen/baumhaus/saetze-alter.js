@@ -2,7 +2,7 @@
 // Die mittlere Gruppe spricht die Sätze aus saetze.js. Bitten und Fragen an das Kind fehlen hier mit Absicht:
 // Sie sind in allen Gruppen wörtlich gleich.
 export const KLEIN = {
-  'r.falsch.0': ['Eine Kugel. Sie gehört hierhin.', 'Die Kugel kommt hier rein.'], 'r.falsch.1': ['Eine Karte. Sie gehört hierhin.', 'Die Karte kommt hier rein.'], 'r.falsch.2': ['Eine Perle. Sie gehört hierhin.', 'Die Perle kommt hier rein.'],
+  'r.falsch.0': ['Die Kugel kommt zu den Kugeln.'], 'r.falsch.1': ['Die Karte kommt zu den Karten.'], 'r.falsch.2': ['Die Perle kommt zu den Perlen.'],
   'r.unterIst': ['Die Kiste steht unter dem Nest.'], 'r.zwischenIst': ['Die Kiste steht in der Mitte.'],
   'r.voll': ['Hier liegt alles am Boden.'],
   'r.jedes': ['Jedes Ding hat eine Kiste.'],
@@ -33,9 +33,10 @@ export const GROSS = {
   'r.voll': ['Der Boden liegt voll. Hier sieht es aus wie nach einem Sturm.'],
   'r.erst': ['Bevor wir spielen, räumen wir auf. Sonst finden wir nichts wieder.'],
   'r.jedes': ['Jede Sorte bekommt ihre eigene Kiste. Das nennt man sortieren.'],
-  'r.falsch.0': ['Das ist eine Kugel. Kugeln sind rund, darum gehört sie hierhin.'],
-  'r.falsch.1': ['Das ist eine Karte. Karten sind flach, darum gehört sie hierhin.'],
-  'r.falsch.2': ['Das ist eine Perle. Perlen haben ein Loch, darum gehört sie hierhin.'],
+  // Die Eule schaut, was das Ding ausmacht, und schließt daraus, wohin es kommt.
+  'r.falsch.0': ['Die rollt. Also kommt sie zu den Kugeln.'],
+  'r.falsch.1': ['Die ist ganz flach. Also kommt sie zu den Karten.'],
+  'r.falsch.2': ['Die hat ein Loch. Also kommt sie zu den Perlen.'],
   'r.rest': ['Den Rest räumen wir zusammen ein. Zu zweit geht es schneller.'],
   'r.regal': ['Die Kisten kommen ins Regal. Dann ist der Boden endlich frei.'],
   'k.bahn': ['Wir prüfen, ob alle Kugeln da sind. Jeder Platz braucht eine Kugel.'],
@@ -74,9 +75,6 @@ export const SCHULE = {
   'r.voll': ['Der Boden liegt voll. Selbst ein Detektiv würde hier nichts mehr finden.'],
   'r.erst': ['Bevor wir spielen, räumen wir auf. Wer Ordnung hat, muss weniger suchen.'],
   'r.jedes': ['Jede Sorte bekommt ihre eigene Kiste. Forscher nennen das sortieren nach Merkmalen.'],
-  'r.falsch.0': ['Das ist eine Kugel. Ihr Merkmal: rund und rollt. Darum gehört sie in diese Kiste.'],
-  'r.falsch.1': ['Das ist eine Karte. Ihr Merkmal: flach und eckig. Darum gehört sie in diese Kiste.'],
-  'r.falsch.2': ['Das ist eine Perle. Ihr Merkmal: ein Loch für die Schnur. Darum gehört sie in diese Kiste.'],
   'r.rest': ['Den Rest räumen wir zusammen ein. Vier Hände sind doppelt so schnell wie zwei.'],
   'r.regal': ['Die Kisten kommen ins Regal. So nutzen wir die Wand und der Boden bleibt frei.'],
   'k.bahn': ['Wir prüfen, ob alle Kugeln da sind. Jeder Platz in der Bahn braucht genau eine Kugel.'],
@@ -103,4 +101,7 @@ export const SCHULE = {
   'pe.um': ['Jetzt drehe ich mich um. Eulen können den Kopf weit drehen, aber ich schaue nicht.'],
   'pe.kind': ['Du hast mehr Sterne gesammelt. Du hast genau hingeschaut und nachgedacht.', 'Du hast genauer hingeschaut als ich.'],
   'pe.eule': ['Dieses Mal hatte ich Glück beim Raten.', 'Dieses Mal habe ich mehr gesammelt. Beim nächsten Mal sieht es vielleicht anders aus.'],
+  'r.falsch.0': ['Die rollt. Also ist sie eine Kugel und kommt zu den Kugeln.'],
+  'r.falsch.1': ['Die ist dünn und flach. Also kommt sie zu den Karten.'],
+  'r.falsch.2': ['Die hat ein Loch für die Schnur. Also kommt sie zu den Perlen.'],
 };

@@ -24,8 +24,8 @@ export function sprachgruppe(alter) {
 
 // Eltern (und Tests) können die Gruppe im Profil festlegen: profil.sprache. Sonst entscheidet das Alter.
 export const gruppeVon = (stand) => (GRUPPEN.includes(stand?.profil?.sprache) ? stand.profil.sprache : sprachgruppe(stand?.profil?.alter));
-// Beim Prüfen nennt die Eule ab fünf Jahren auch die Regel, mit der sie prüft („Eine ist gelandet, das ist
-// eins mehr.“). Jüngere Kinder hören nur, wie sie nachzählt (docs/sprache.md, „Prüfen statt glauben“).
+// Beim Prüfen denkt die Eule ab fünf Jahren laut, was herauskommen müsste („Eine ist dazugekommen. Dann müssten es
+// eins mehr sein.“). Jüngere Kinder hören nur, wie sie nachzählt (docs/sprache.md, „Prüfen statt glauben“).
 export const nenntRegel = (stand) => ['gross', 'schule'].includes(gruppeVon(stand));
 
 // Regeln je Gruppe. woerter: höchstens so viele Wörter je Satz (der Name zählt nicht).

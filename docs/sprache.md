@@ -15,13 +15,30 @@ Wie die Figuren sprechen: Satzregeln, Sprachgruppen nach Alter, Anrede, wer rede
 Die Eule glaubt nicht einfach, was jemand sagt. Stimmt eine Behauptung nicht („Jetzt sind es sechs.“, „Jetzt sind es mehr.“), oder stimmt die Antwort des Kindes auf sie nicht, wird hörbar geprüft. Stimmt alles, nickt die Eule nur: Immer zu prüfen macht müde.
 
 1. **Ein fester Satz** kündigt das Prüfen an, immer mit denselben Worten: „Das prüfen wir.“ (`pruef.an` in `ALLGEMEIN`).
-2. **Ab fünf Jahren die Regel** (`nenntRegel` in `js/sprachgruppe.js`): „Fünf waren da. Eine ist dazugekommen, das ist eins mehr.“, „Keins ist dazugekommen, keins ist weggeschwommen.“, „Fünf waren da, drei sehe ich. Also fehlen zwei.“ An der Kreuzung: „Wer zählt, zählt sich selbst mit.“
+2. **Ab fünf Jahren die Überlegung** (`nenntRegel` in `js/sprachgruppe.js`): Die prüfende Figur denkt laut, was herauskommen müsste, und prüft es dann: „Fünf waren da, eine ist dazugekommen. Dann müssten es eins mehr sein.“, „Keins ist dazugekommen, keins ist weggeschwommen. Dann müssten es gleich viele sein.“, „Fünf waren da, drei sehe ich. Dann müssten zwei im Schilf sein.“
 3. **Dann die Probe**: nachzählen („Ich zähle sie. Eins, zwei …“) oder ausprobieren („Das probieren wir aus.“ beim Brett über den Graben).
-4. **Das Ergebnis** sagt, was ist: „Es sind fünf, nicht sechs.“ oder, wenn die Behauptung doch stimmte, „Das stimmt.“
+4. **Das Ergebnis** sagt, was ist: „Es sind fünf.“ oder, wenn die Behauptung doch stimmte, „Das stimmt.“ Danach geht die Handlung weiter, ohne Nachsatz.
 
 **Wer prüft**, verteilt sich wie der Redeanteil (`pruefer` in `js/skript/redeanteil.js`): die Figur, die bisher am wenigsten gesagt hat, die Eule oder ein Gast, bei Gleichstand die Eule. Wer prüft, zählt auch selbst und sagt das Ergebnis. Einen eigenen Fehler („Da habe ich eines zu wenig hingelegt.“) nennt die Eule immer selbst. Am Teich prüft eine Figur ganz; am Picknick und an der Kreuzung kann ein Gast „Das prüfen wir.“ sagen, und die Eule zählt.
 
 Gebaut am Teich (Enten landen, Schilf, Küken, Brot, Brett), am Picknick (jede Keks-Behauptung der Eule) und an der Kreuzung (die Eule zählt sich mit).
+
+### Gründlich, nicht belehrend
+
+Die Eule ist keine Lehrerin. Sie will es nur gern ganz sicher wissen. Darum klingt eine Korrektur nach ihrem eigenen Tun und nie nach einem Urteil über das Kind:
+
+- Kein „du hast“, kein „Halt“, kein „doch“, keine Merksätze („Wer zweimal zählt, …“) und keine Begründung hinter dem Ergebnis.
+- Beim Einräumen schaut sie, was das Ding ausmacht, und schließt daraus, wohin es kommt: „Die rollt. Also kommt sie zu den Kugeln.“ statt „Das ist doch eine Kugel.“
+
+### Warum die Eule nachprüft
+
+Damit das Kind ihren Grund kennt, erzählt die Eule ihn selten und nie direkt nach einem Fehler des Kindes, sonst würde er zur Moral (`js/gruendlich.js`):
+
+- **Die Nestgeschichte**, einmal, am ersten Morgen an der Kreuzung: „Einmal habe ich gedacht, mein Nest ist leer.“ „Dann habe ich ein Ei unter einer Feder gefunden.“ „Seitdem schaue ich lieber zweimal hin.“ Wer schon spielte, hört sie am nächsten Morgen.
+- **Nach einem eigenen Verzählen** (Kreuzung, sie vergisst sich): „Darum zähle ich lieber zweimal.“ Beim ersten Mal, danach höchstens bei jedem fünften.
+- **Ein ungeduldiger Gast fragt** (Hase, Dino, Clown), einmal je Gast, wenn die Eule am Teich oder an der Kreuzung prüft: „Warum prüfst du das?“ Die Eule: „Ich will es ganz sicher wissen. Wie damals bei meinem Ei.“
+
+Höchstens einer dieser Momente am Tag, und Verzählen und Gastfrage erst, wenn das Kind die Geschichte kennt.
 
 ## Satzregeln
 

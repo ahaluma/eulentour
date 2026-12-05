@@ -23,6 +23,14 @@ export default gruppiere({
   'verzaehlt.wir': ['Wir sind {n}.'], 'verzaehlt.frage': ['{du}Stimmt das?'],
   'verzaehlt.vergessen': ['Du hast dich selbst vergessen.'], 'verzaehlt.mich': ['Stimmt. Mich habe ich vergessen.'],
   'verzaehlt.noch': ['Ich zähle noch einmal.'],
+  // Warum die Eule nachprüft (js/gruendlich.js): nach einem eigenen Verzählen, selten.
+  'verzaehlt.darum': ['Darum zähle ich lieber zweimal.'],
+
+  // ---------- Die Nestgeschichte: einmal, am ersten Morgen (js/gruendlich.js)
+  'grund.nest1': ['Einmal habe ich gedacht, mein Nest ist leer.'], 'grund.nest2': ['Dann habe ich ein Ei unter einer Feder gefunden.'],
+  'grund.nest3': ['Seitdem schaue ich lieber zweimal hin.'],
+  // Ein ungeduldiger Gast fragt, warum die Eule prüft.
+  'grund.warum': ['Warum prüfst du das?', 'Warum willst du das prüfen?'], 'grund.ei': ['Ich will es ganz sicher wissen. Wie damals bei meinem Ei.'],
   'weg.suche': ['Ich suche den Weg {zum}.'], 'weg.schild': ['Der Wegweiser zeigt es.'],
   'weg.zeigt': ['{Zum} geht es nach {seite}.'], 'weg.frage': ['{du}Wo ist {seite}?'],
   'weg.dort': ['Dort ist {seite}.'], 'weg.danke': ['Danke. Jetzt weiß ich es.'],

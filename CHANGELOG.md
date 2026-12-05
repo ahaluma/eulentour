@@ -4,6 +4,11 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ## Unveröffentlicht
 
+### Spiel
+
+- Die Eule belehrt nicht mehr, sie ist nur gründlich. Merksätze wie „Wer zweimal zählt, ist sich sicherer.“ und „Halt, das ist doch eine Kugel.“ sind weg. Beim Einräumen schließt sie aus dem Ding, wohin es kommt („Die rollt. Also kommt sie zu den Kugeln.“), beim Prüfen denkt sie ab fünf laut („Dann müssten es eins mehr sein.“), und das Ergebnis heißt nur noch „Es sind fünf.“
+- Warum die Eule nachprüft, erfährt das Kind selten und beiläufig: einmal am ersten Morgen die Nestgeschichte (ein übersehenes Ei unter einer Feder), manchmal nachdem sie sich selbst verzählt hat, und einmal je ungeduldigem Gast (Hase, Dino, Clown), der fragt, warum sie prüft. Höchstens einmal am Tag.
+
 ### Dokumentation
 
 - Dokumentation mit dem Code abgeglichen: Datenmodell, Modell und Lernmodell sagen jetzt, dass die Steuerung entscheidet, was das Kind gefragt wird, und dass die Ankerprobe läuft; der Eltern-Blick zeigt die Vorschläge für den Alltag (Stationen, Konzept); zwanzig Figuren (UX und UI); Steuerung, Ankerprobe und Zustandsbaum in der Architektur; die Simulation läuft, bis der erreichbare Kern sitzt, nicht 60 Tage; die Ausgabe von `npm run pruefe` in Testen; zwei kaputte Links. Der [Simulationsbericht](docs/berichte/simulation-welt.md) ist neu erzeugt.

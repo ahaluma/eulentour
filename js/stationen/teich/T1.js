@@ -13,7 +13,7 @@ import saetze from './saetze.js';
 import { zweiSeiten } from '../erstklasse.js';
 import { falter } from '../erstklasse-raum.js';
 import { striche } from '../erstklasse-alltag.js';
-import { S, Z, aus, neueLage, sagt, nickt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, prueft, gleichzeitig, alleGehen, teil } from './szene.js';
+import { S, Z, aus, neueLage, sagt, nickt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, prueft, pruefAn, gleichzeitig, alleGehen, teil } from './szene.js';
 import { reihe, brote, legeBrot, fuettere, hungrig } from './enten.js';
 import { zuschauen, waehleEreignisse } from './ereignisse.js';
 
@@ -100,7 +100,7 @@ async function brot(k, lage) {
     // Stimmt etwas nicht, prüft jemand nach: die Eule oder der Gast. Ihren Fehler nennt die Eule selbst.
     const zaehleBrot = async () => {
       const da = brote(t), wer = prueft(k);
-      await sagt(k, wer, 'pruef.an');
+      await pruefAn(k, wer);
       await zaehle(k, wer, da);
       await sagt(k, wer, da.length === 1 ? 'brot.sind1' : 'brot.sind', { Z: Z(da.length) });
       await sagt(k, 'eule', t.mehr ? (t.mehr < 0 ? 'brot.wenig' : 'brot.viel') : 'pruef.stimmt');

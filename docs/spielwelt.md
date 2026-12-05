@@ -40,7 +40,7 @@ Die IDs von Plätzen, Vorhaben und Schritten ändern sich nie, weil der Lernstan
 
 ### Die Eule
 
-Begleiterin und Vorbild. Sie führt durch den Tag, macht Neues einmal vor, macht, was das Kind schon kann, irrt sich beim Prüfen absichtlich und spielt im Baumhaus gegen das Kind. Sie ist ein Nachttier und wird müde, wenn die Spielzeit um ist. Sie grüßt immer gleich („Hallo.“).
+Begleiterin und Vorbild, keine Lehrerin. Sie ist gründlich: Seit sie einmal ein Ei in ihrem Nest übersehen hat, schaut sie lieber zweimal hin (die Nestgeschichte, [Sprache](sprache.md#warum-die-eule-nachprüft)). Sie führt durch den Tag, macht Neues einmal vor, macht, was das Kind schon kann, irrt sich beim Prüfen absichtlich und spielt im Baumhaus gegen das Kind. Sie ist ein Nachttier und wird müde, wenn die Spielzeit um ist. Sie grüßt immer gleich („Hallo.“).
 
 ### Neun Tiere und zehn Smileys
 

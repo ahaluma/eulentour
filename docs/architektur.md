@@ -160,7 +160,8 @@ Ein Stand aus der Zeit mit einem Kind je Gerät, mit dem Schulkind unter `schule
   tag: { datum, gaeste, platz, besucht, gespielt, geuebt, amZug, eulenwahlen, spielzeit,
          muede, beendet, verlauf, ohneAntwort, neubau },
   welt: { besuche, kindWahlen, zuletzt, laeufe, wartet, bruecke,
-          bach, teich, spielplatz, zuhause, picknick, kreuzung, baumhaus, froschname, geschichte },
+          bach, teich, spielplatz, zuhause, picknick, kreuzung, baumhaus, froschname, geschichte, gruendlich },
+          // gruendlich: { geschichte, verzaehlt: { gesagt, seit }, gaeste, zuletzt } (js/gruendlich.js)
           // baumhaus: { fassungen, tafeln: { kugeln: { eule, ich }, memory: { … }, perlen: { … } } }
   gruesse: { tiere: { … Muster und Zähler je Tier … }, raetsel: { tag, heute, chancen, selbst, ahnung, verdacht } },
   saetze: { '<Schlüssel>': { n, zuletzt } },

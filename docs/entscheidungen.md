@@ -68,6 +68,7 @@ Neue Entscheidungen kommen unten in ihrer Gruppe dazu, mit der nächsten freien 
 | A41 | Vier Sprachgruppen nur nach Alter; Bitten sind in allen Gruppen wörtlich gleich. | Verständlich für jedes Alter, ohne die Aufgabe zu ändern. | – |
 | A42 | Ist ein Gast da, übernimmt er Sätze der Eule, bis beide etwa gleich viel reden. | Die Eule soll nicht dominieren. | N165 |
 | A60 | Stimmt eine Behauptung oder die Antwort darauf nicht, wird hörbar geprüft: „Das prüfen wir.“, dann nachzählen, ab fünf Jahren zuerst die Regel. Wer prüft, verteilt sich wie der Redeanteil auf Eule und Gast. Stimmt alles, wird nicht geprüft. | Das Kind lernt, Behauptungen nicht einfach zu glauben. Immer zu prüfen macht müde. | – |
+| A64 | Die Eule belehrt nicht: Korrekturen beschreiben ihr eigenes Tun, ohne Urteil über das Kind und ohne Merksätze. Warum sie nachprüft, erzählt sie selten: die Nestgeschichte einmal am ersten Morgen, nach einem eigenen Verzählen beim ersten und danach höchstens jedem fünften Mal, und wenn ein ungeduldiger Gast fragt, einmal je Gast; höchstens einmal am Tag, nie direkt nach einem Fehler des Kindes. | Die Eule ist keine Lehrerin, sondern gründlich. Kennt das Kind ihren Grund, wirkt das Prüfen nicht wie Kontrolle. Bei jeder Korrektur gesagt, wird der Grund langweilig und zur Moral. | – |
 
 ## Technik und Daten
 

@@ -7,6 +7,7 @@ import { wertung } from '../picknick/gespraech.js';
 import { waehleFassung as waehle } from '../picknick/besuch.js';
 import { zugleich } from '../../skript/zugleich.js';
 import { pruefer } from '../../skript/redeanteil.js';
+import { gastFragt } from '../../gruendlich.js';
 
 export const S = SPIELER;
 export const Z = (n) => gross(zahl(n) ?? String(n));
@@ -44,6 +45,17 @@ export const nickt = (k, wer = 'eule') => k.b.geste(wer, 'nicken');
 export const ichSage = (viele, eins = 'antwort.zahl') => (x) => [x === 1 ? eins : viele, { zahl: z(x), Z: Z(x), n: x }];
 // Wer eine Behauptung prüft, die nicht stimmt: die Eule oder der Gast, wer bisher weniger gesagt hat.
 export const prueft = (k) => pruefer(k.rede ?? {}, k.lage.t.gast ? [k.lage.t.gast] : []);
+// „Das prüfen wir.“ Prüft die Eule, fragt ein ungeduldiger Gast einmal, warum, und sie erinnert an ihr Ei
+// (js/gruendlich.js).
+export async function pruefAn(k, wer) {
+  await sagt(k, wer, 'pruef.an');
+  const g = k.lage.t.gast;
+  if (wer !== 'eule' || !gastFragt(k.stand, g)) return;
+  await k.b.schaue(g, 'eule');
+  await sagt(k, g, 'grund.warum');
+  await k.b.schaue('eule', g);
+  await sagt(k, 'eule', 'grund.ei');
+}
 // Wer einen Satz des Gasts sagt: der Gast, sonst die Eule oder wen ohne nennt.
 export const gastOder = (k, ohne = 'eule') => k.lage.t.gast ?? ohne;
 

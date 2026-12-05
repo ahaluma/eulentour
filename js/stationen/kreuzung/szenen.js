@@ -10,6 +10,7 @@ import { kreuzungsstelle, SCHILDER } from '../../quer/kulissen/kreuzung.js';
 import { zugleich } from '../../skript/zugleich.js';
 import { grussVon } from '../../skript/gruss.js';
 import { raetselHier, gruessRaetsel } from '../raetsel.js';
+import { erzaehltGeschichte, gastFragt } from '../../gruendlich.js';
 
 export const FASSUNGEN = { morgen: 'ABC', gast: 'AB', kommt: 'AB' };
 export const neueLage = (gast = null) => ({ da: [], gast, wartet: false, p: null });
@@ -74,6 +75,8 @@ export async function morgen(r, kr, merk, zufall, spiel = null) {
   for (const x of [erster, zweiter]) await sagt(x, x === 'eule' ? 'morgen.gruss' : grussVon(x), w());
   await sagt(erster, `morgen.${f}1`, w());
   await sagt(zweiter, `morgen.${f}2`, w());
+  // Am ersten Morgen erzählt die Eule, warum sie lieber zweimal hinschaut (js/gruendlich.js).
+  if (spiel?.stand && erzaehltGeschichte(spiel.stand)) await nestgeschichte(r);
   if (!G || !kr.wartet) return;
   const um = raetselHier(spiel && { ...spiel, zufall }, G);
   // Der Spieler grüßt den Gast, oder er rät erst, wie er ihn heute grüßt.
@@ -108,6 +111,23 @@ export async function morgen(r, kr, merk, zufall, spiel = null) {
   }
   await stelltSichDazu(r, kr, G);
   await schautAuf(r, kr);
+}
+
+// Die Nestgeschichte: Die Eule hat einmal ein Ei übersehen. Seitdem schaut sie lieber zweimal hin.
+export async function nestgeschichte(r) {
+  await r.b.schaue('eule', SPIELER);
+  for (const s of ['grund.nest1', 'grund.nest2', 'grund.nest3']) await r.sagt('eule', s);
+  await r.b.geste(SPIELER, 'nicken');
+}
+
+// Die Eule will etwas prüfen. Ein ungeduldiger Gast fragt einmal, warum, und sie erinnert an ihr Ei.
+export async function gastFragtWarum(r, kr, stand) {
+  const G = kr.gast;
+  if (!G || !kr.da.includes(G) || !gastFragt(stand, G)) return;
+  await r.b.schaue(G, 'eule');
+  await r.sagt(G, 'grund.warum', werte(kr));
+  await r.b.schaue('eule', G);
+  await r.sagt('eule', 'grund.ei', werte(kr));
 }
 
 // Eine Figur zählt laut, wer da ist: Sie zeigt auf jeden und nennt seine Zahl. ohne: Den lässt sie aus.
