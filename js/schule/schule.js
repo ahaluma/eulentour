@@ -337,9 +337,10 @@ export class Schule {
     if (chip.dataset.text === text) return;
     chip.dataset.text = text;
     chip.classList.toggle('pause', Boolean(this.inPause));
-    chip.innerHTML = `<span>${esc(text)}</span>${this.inPause ? '<button type="button" id="spielen">Spielen</button>' : ''}`;
-    const spielen = chip.querySelector('#spielen');
+    chip.innerHTML = `<span>${esc(text)}</span>${this.inPause ? `${this.heftWarOffen ? '<button type="button" id="ueben">Weiter üben</button>' : ''}<button type="button" id="spielen">Spielen</button>` : ''}`;
+    const spielen = chip.querySelector('#spielen'), ueben = chip.querySelector('#ueben');
     if (spielen) spielen.onclick = () => this.zeigePausenwahl();
+    if (ueben) ueben.onclick = () => this.weiterUeben();
   }
 
   // Das Heft geht zu (Pause), und alles, was offen war, bleibt, wie es ist.
@@ -362,8 +363,9 @@ export class Schule {
     this.tastatur = this.gemerkteTastatur;
   }
 
-  // Nach zehn Minuten Arbeit klingelt es: fünf Minuten Pause. Das Heft geht zu. Das Kind bleibt im Klassenzimmer,
-  // redet mit den anderen, oder spielt Memory oder Doppelt, so oft es will.
+  // Nach zehn Minuten Arbeit klingelt es: fünf Minuten Pause. Das Heft geht zu. Das Kind entscheidet selbst, wo und
+  // wie es die Pause verbringt: weiter üben, Memory oder Doppelt spielen, so oft es will, oder im Klassenzimmer
+  // bleiben und die anderen etwas fragen.
   beginnePause() {
     this.inPause = true;
     this.schweige();
@@ -383,6 +385,14 @@ export class Schule {
     this.nachPause();
   }
 
+  // In der Pause weiter üben: Das Heft geht wieder auf, wie es war. War es zu, öffnet der Knopf unter dem eigenen
+  // Platz eine Seite wie sonst.
+  weiterUeben() {
+    this.$('#karte').hidden = true;
+    this.heftZurueck();
+    this.$('#zeitchip').dataset.text = '';
+  }
+
   nachPause() {
     const karte = this.$('#karte');
     karte.hidden = true;
@@ -390,7 +400,7 @@ export class Schule {
     this.$('.raum').classList.remove('pause');
     if (this.zeitUm) return this.heftZurueck();
     const satz = lehrerinSagt(this.zufall, 'pauseEnde');
-    if (this.heftWarOffen) {
+    if (this.heftWarOffen || !this.$('#heft').hidden) {
       this.heftZurueck();
       this.fluester(LEHRERIN.name, satz, { ms: 4200 });
     } else {
@@ -428,11 +438,12 @@ export class Schule {
     if (!this.inPause || this.spielLaeuft || this.ergebnisOffen) return;
     const karte = this.$('#karte'), best = (s) => this.schule.spiele[s]?.best;
     karte.hidden = false;
-    karte.innerHTML = `<div class="pausenwahl"><h2>Pause</h2><p>Fünf Minuten. Bleib im Klassenzimmer und rede mit den anderen, oder spiel etwas.</p><div class="spiele">
+    karte.innerHTML = `<div class="pausenwahl"><h2>Pause</h2><p>Fünf Minuten. Du entscheidest: weiter üben, etwas spielen oder im Klassenzimmer die anderen etwas fragen.</p><div class="spiele">
       <button type="button" data-spiel="memory"><span class="titel">Memory</span><span>8 Paare finden</span><span class="rekord">${best('memory') ? `Rekord ${sekunden(best('memory').ms)}` : 'Noch kein Rekord'}</span></button>
       <button type="button" data-spiel="doppelt"><span class="titel">Doppelt</span><span>Das gleiche Bild finden, ${DOPPELT.runden} Runden</span><span class="rekord">${best('doppelt') ? `Rekord ${sekunden(best('doppelt').ms)}` : 'Noch kein Rekord'}</span></button></div>
-      <button type="button" class="abgeben" id="imKlassenzimmer">Im Klassenzimmer bleiben</button></div>`;
+      <div class="reihe mitte"><button type="button" id="weiterUeben">Weiter üben</button><button type="button" class="abgeben" id="imKlassenzimmer">Im Klassenzimmer bleiben</button></div></div>`;
     for (const b of karte.querySelectorAll('[data-spiel]')) b.onclick = () => this.pausenSpiel(b.dataset.spiel);
+    karte.querySelector('#weiterUeben').onclick = () => this.weiterUeben();
     karte.querySelector('#imKlassenzimmer').onclick = () => { karte.hidden = true; };
   }
 
@@ -530,7 +541,6 @@ export class Schule {
     this.$('#blasen').append(wahl);
     return new Promise((fertig) => {
       const nimm = (k) => {
-        if (this.inPause) return; // in der Pause bleibt das Heft zu
         p.onclick = null;
         p.classList.remove('lockt');
         wahl.remove();
