@@ -1,14 +1,14 @@
-// Die Elternsperre (docs/elternbereich.md#elternsperre): Vor dem Eltern-Blick steht eine Rechenaufgabe, die
-// Kinder bis zur dritten Klasse nicht im Kopf lösen, Erwachsene aber schnell. Wer sie gelöst hat, kommt einige
+// Die Elternsperre (docs/elternbereich.md#elternsperre): Vor dem Eltern-Blick steht eine geschriebene
+// Rechenaufgabe, die kleine Kinder nicht lesen und lösen, Erwachsene aber sofort. Wer sie gelöst hat, kommt einige
 // Minuten ohne neue Aufgabe wieder hinein. Die Aufgabe ist geschrieben, nicht gesprochen.
 
 // So lange bleibt der Eltern-Blick nach einer gelösten Aufgabe offen.
 export const OFFEN_MS = 5 * 60 * 1000;
 
-// Eine zweistellige Zahl von 12 bis 19 mal eine Zahl von 6 bis 9: Das kleine Einmaleins reicht dafür nicht,
-// das Ergebnis liegt zwischen 72 und 171. Rein; zufall liefert Zahlen in [0, 1).
+// Zwei einstellige Zahlen von 3 bis 9 malnehmen: schnell im Kopf, ohne die leichten Reihen mit 1 und 2.
+// Das Ergebnis liegt zwischen 9 und 81. Rein; zufall liefert Zahlen in [0, 1).
 export function sperrAufgabe(zufall) {
-  const a = 12 + Math.floor(zufall() * 8), b = 6 + Math.floor(zufall() * 4);
+  const a = 3 + Math.floor(zufall() * 7), b = 3 + Math.floor(zufall() * 7);
   return { a, b, loesung: a * b };
 }
 

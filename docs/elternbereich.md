@@ -21,7 +21,7 @@ Nach „Bis morgen“ führt „Zur Startseite“ zurück, damit das nächste Ki
 
 ## Elternsperre
 
-Vor dem Eltern-Blick steht eine Rechenaufgabe, geschrieben, nicht gesprochen: „Wie viel ist 14 mal 6?“, eine Zahl von 12 bis 19 mal eine von 6 bis 9 (`js/quer/elternsperre.js`). Das kleine Einmaleins reicht dafür nicht, so kommen auch Schulkinder der dritten Klasse nicht ohne Weiteres hinein. Die Antwort kommt über einen Ziffernblock oder die Tastatur. Eine falsche Antwort bringt eine neue Aufgabe. Nach einer gelösten Aufgabe bleibt der Eltern-Blick fünf Minuten ohne neue Aufgabe offen (`OFFEN_MS`). Die Sperre gilt für die Karte „Eltern“ auf der Startseite und den Papierknopf; innerhalb des Eltern-Blicks fragt sie nicht.
+Vor dem Eltern-Blick steht eine Rechenaufgabe, geschrieben, nicht gesprochen: „Wie viel ist 7 mal 6?“, zwei einstellige Zahlen von 3 bis 9 (`js/quer/elternsperre.js`). Kleine Kinder lesen und lösen sie nicht, Erwachsene sofort. Schulkinder, die das Einmaleins können, kommen damit hinein; das ist so gewollt, damit die Aufgabe für Eltern schnell bleibt. Die Antwort kommt über einen Ziffernblock oder die Tastatur. Eine falsche Antwort bringt eine neue Aufgabe. Nach einer gelösten Aufgabe bleibt der Eltern-Blick fünf Minuten ohne neue Aufgabe offen (`OFFEN_MS`). Die Sperre gilt für die Karte „Eltern“ auf der Startseite und den Papierknopf; innerhalb des Eltern-Blicks fragt sie nicht.
 
 ## Kinder
 

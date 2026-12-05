@@ -90,7 +90,7 @@ Neue Entscheidungen kommen unten in ihrer Gruppe dazu, mit der nächsten freien 
 | A55 | Beim Lösen ist Ruhe: Gemurmel und die Bitte ums Leihen gibt es nur, solange das Heft zu ist. | Sprechblasen neben den Aufgaben lenken zu sehr ab. | – |
 | A56 | Bis zu sechs Kinder je Gerät. Die Startseite zeigt nur die Kinder und „Eltern“; Anlegen, Bearbeiten und Löschen liegen hinter „Eltern“. | Geschwister teilen sich oft ein Tablet; ein Kind soll sich selbst finden, ohne an Einstellungen zu kommen. | – |
 | A57 | Schulkinder dürfen auch bei der Eule spielen, mit eigenem Lernstand getrennt vom Notenheft und einem Tier nach ihrem Geschlecht. | Auch ein Drittklässler mag die Welt der Eule; Noten und Lernbericht messen Verschiedenes und sollen sich nicht vermischen. | – |
-| A58 | Vor dem Eltern-Blick steht eine geschriebene Rechenaufgabe über das kleine Einmaleins hinaus (12 bis 19 mal 6 bis 9), danach fünf Minuten offen. | Die Karte „Eltern“ steht für jedes Kind sichtbar auf der Startseite; Kinder bis zur dritten Klasse sollen dort nicht hinein, Eltern ohne Mühe. | – |
+| A58 | Vor dem Eltern-Blick steht eine geschriebene Rechenaufgabe aus dem kleinen Einmaleins (3 bis 9 mal 3 bis 9), danach fünf Minuten offen. | Die Karte „Eltern“ steht für jedes Kind sichtbar auf der Startseite; kleine Kinder sollen dort nicht hinein, Eltern ohne Mühe. Eine schwerere Aufgabe (zweistellig) war für Eltern zu lästig. | – |
 
 ## Frühere Kennungen
 

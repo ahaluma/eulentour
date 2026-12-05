@@ -4,16 +4,15 @@ import assert from 'node:assert/strict';
 import { sperrAufgabe, geloest, istOffen, OFFEN_MS } from '../js/quer/elternsperre.js';
 import { zufallMit } from '../js/quer/werkzeug.js';
 
-test('Die Aufgabe geht über das kleine Einmaleins hinaus', () => {
+test('Die Aufgabe ist einstellig mal einstellig, von 3 bis 9', () => {
   const zufall = zufallMit(7);
   for (let i = 0; i < 500; i += 1) {
     const { a, b, loesung } = sperrAufgabe(zufall);
-    assert.ok(a >= 12 && a <= 19 && b >= 6 && b <= 9, `${a} mal ${b}`);
+    assert.ok(a >= 3 && a <= 9 && b >= 3 && b <= 9, `${a} mal ${b}`);
     assert.equal(loesung, a * b);
-    assert.ok(loesung > 70);
   }
-  assert.equal(sperrAufgabe(() => 0).loesung, 72);
-  assert.equal(sperrAufgabe(() => 0.999).loesung, 171);
+  assert.equal(sperrAufgabe(() => 0).loesung, 9);
+  assert.equal(sperrAufgabe(() => 0.999).loesung, 81);
 });
 
 test('Nur die richtige Zahl öffnet', () => {
