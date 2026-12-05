@@ -119,13 +119,21 @@ Jedes Zeichen in den Bildern trägt einen Hinweis zum Antippen. `node werkzeuge/
 
 ## Elternmodus: selbst spielen
 
-Eltern können das Spiel ausprobieren, ohne den Lernstand des Kindes zu berühren:
+Eltern können das Spiel ausprobieren, ohne den Lernstand der Kinder zu berühren. Im Eltern-Blick unter „Am besten spielen Sie selbst eine Runde“ stehen zwei Wege: **Bei der Eule spielen** und **In der Schule spielen**.
+
+Bei der Eule:
 
 - eigener Spielstand unter `daten.eltern`, mit eigenem Namen, Geschlecht (Frau, Mann oder nichts; wirkt wie beim Kind nur auf Tonhöhe der Spielerfigur und Kinderzimmer), Tier und „Aufgaben wie für“ 3 bis 6 Jahre,
 - die Eule spricht immer wie mit Sechsjährigen,
 - kein Zeitlimit, die Eule wird nie müde, die Eltern wählen jeden Weg selbst,
 - ist überall alles gespielt, beginnt die Runde von vorn; am Ende lädt die Eule immer ins Baumhaus ein,
 - nach einer Runde: „Noch eine Runde“ oder zurück zum Start.
+
+In der Schule (`spieleElternSchule` in `js/schule/einstieg.js`):
+
+- eigenes Notenheft unter `daten.elternSchule`, beim ersten Mal angelegt mit dem Namen aus dem Elternmodus (sonst „Eltern“), getrennt von allen Kindern,
+- das Klassenzimmer heißt „Schule für Eltern“ und hat Notenheft und Meine Seiten wie bei einem Schulkind, aber keinen Weg zur Eule (dafür gibt es „Bei der Eule spielen“),
+- Stunden, Noten und Rekorde der Pause zählen nur für dieses Notenheft; „Zur Startseite“ oder das Haus beendet den Elternmodus.
 
 ## Nach dem Tag
 

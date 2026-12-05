@@ -1,6 +1,7 @@
 // Speichert alles nur auf dem Gerät (Konzept 31).
 import { zieheUm, istNeubauStand, VERSION_NEUBAU } from './lernstand.js';
 import { kinderAus } from './kinder.js';
+import { istSchule } from './schule/noten.js';
 
 const NAME = 'eulentour';
 // Unter diesem Namen bleibt eine Kopie, wenn das Laden etwas nicht versteht (docs/architektur.md).
@@ -51,7 +52,7 @@ export function speichere(daten, lager = globalThis.localStorage) {
 export const NAME_NEUBAU = 'eulentour-v3';
 
 export function leerNeubau() {
-  return { version: VERSION_NEUBAU, profile: [], eltern: null, einstellungen: { ...leer().einstellungen } };
+  return { version: VERSION_NEUBAU, profile: [], eltern: null, elternSchule: null, einstellungen: { ...leer().einstellungen } };
 }
 
 // Lädt nur Stände der Version 3. Alles andere zählt wie „kein Stand“: Der Neubau beginnt leer.
@@ -72,6 +73,8 @@ function pruefeNeubau(daten) {
     profile: kinderAus(daten),
     // Der Spielstand der Eltern (Elternmodus) liegt getrennt vom Kind und zählt nie für dessen Lernstand.
     eltern: istNeubauStand(daten.eltern?.stand) ? daten.eltern : null,
+    // Das Notenheft der Eltern, wenn sie selbst in der Schule spielen; zählt für kein Kind.
+    elternSchule: istSchule(daten.elternSchule) ? daten.elternSchule : null,
     einstellungen: { ...leerNeubau().einstellungen, ...daten.einstellungen },
   };
 }

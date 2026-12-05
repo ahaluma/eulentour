@@ -67,3 +67,19 @@ test('Ein einzelnes Kind aus der Zeit mit einem Kind je Gerät bleibt erhalten',
   const wieder = ladeNeubau(lager);
   assert.deepEqual(wieder.profile, [{ stand: kind }]);
 });
+
+test('Das Notenheft der Eltern liegt getrennt von allen Kindern und bleibt beim Laden erhalten', () => {
+  const daten = leerNeubau();
+  daten.profile.push({ schule: neueSchule('Ben', { angelegt: '2026-12-05', alter: 8 }) });
+  daten.elternSchule = neueSchule('Papa', { angelegt: '2026-12-05' });
+  daten.elternSchule.stunden = 3;
+  const lager = lagerMit();
+  speichereNeubau(daten, lager);
+  const wieder = ladeNeubau(lager);
+  assert.equal(wieder.elternSchule.name, 'Papa');
+  assert.equal(wieder.elternSchule.stunden, 3);
+  assert.equal(wieder.profile[0].schule.stunden, 0, 'das Kind bleibt unberührt');
+  assert.deepEqual(leseSicherung(sicherungText(daten)), daten);
+  assert.equal(ladeNeubau({ getItem: () => JSON.stringify({ ...daten, elternSchule: { kaputt: 1 } }) }).elternSchule, null);
+  assert.equal(leerNeubau().elternSchule, null);
+});

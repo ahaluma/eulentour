@@ -8,7 +8,7 @@ import { inhalt } from '../../inhalt/index.js';
 import { lernstandHtml, kurzSatz, alltagsTipp } from '../uebersicht.js';
 import { berichtHtml, berichtKurz } from '../bericht.js';
 import { notenheftHtml } from '../schule/schule.js';
-import { SCHULALTER, SCHUL_HINWEIS, klassenWahl, KLASSEN_HINWEIS } from '../schule/einstieg.js';
+import { SCHULALTER, SCHUL_HINWEIS, klassenWahl, KLASSEN_HINWEIS, spieleElternSchule } from '../schule/einstieg.js';
 import { istSchulkind, nameVon, alterVon, geschlechtVon, figurVon, tierFuerSchulkind, KINDER_MAX } from '../kinder.js';
 import { ALTER, MINUTEN, GESCHLECHT, NAME_LAENGE, ZAEHLT_BIS, ZAEHLT_HINWEIS, zaehltBisText, sauberName, tierwahl, wahlKnoepfe, verdrahteWahl, figurSvg, zeigeAuswahl, zeigeAnlegen, zeigeElternStart } from './startseite.js';
 import { sicherungHtml, kontoHtml, kindDatenHtml, verdrahteDaten } from './elterndaten.js';
@@ -130,7 +130,7 @@ function zeigeUebersicht(r, e, kopf) {
   const kinder = r.daten.profile;
   const neu = r.laeuft ? '' : kinder.length >= KINDER_MAX ? `<p class="leise">Mehr als ${KINDER_MAX} Kinder passen nicht auf ein Gerät.</p>`
     : `<div class="neu"><button class="gross" id="neuesKind">Kind hinzufügen<small>3 bis 6 Jahre, bei der Eule</small></button><button class="gross schule" id="neuesSchulkind">Schulkind hinzufügen<small>7 bis 9 Jahre, Klasse 3 (1, 2 und 4 bald)</small></button></div>`;
-  const selbst = r.laeuft ? '' : `<div class="selbst"><p><b>Am besten spielen Sie selbst eine Runde</b> und bringen die Ideen in Ihren Alltag. Ein eigener Spielstand ohne Zeitlimit, der Lernstand der Kinder bleibt unberührt.</p><button class="klein" id="selbst">Für Eltern: selbst spielen</button></div>`;
+  const selbst = r.laeuft ? '' : `<div class="selbst"><p><b>Am besten spielen Sie selbst eine Runde</b> und bringen die Ideen in Ihren Alltag. Ein eigener Spielstand ohne Zeitlimit, der Lernstand der Kinder bleibt unberührt.</p><div class="knoepfe"><button class="klein" id="selbst">Bei der Eule spielen</button><button class="klein" id="selbstSchule">In der Schule spielen</button></div><p class="leise">In der Schule mit eigenem Notenheft, getrennt von den Kindern.</p></div>`;
   const daten = `${sicherungHtml(kinder.length > 0, r.laeuft)}${kontoHtml(kinder.length > 0, r.laeuft)}`;
   e.innerHTML = `${kopf}<h3>Kinder</h3>${kinder.length ? `<div class="kinderkarten">${kinder.map(karteHtml).join('')}</div>` : '<p>Noch kein Kind angelegt.</p>'}${neu}
       ${selbst}${hilfeHtml(daten, !kinder.length)}`;
@@ -139,6 +139,7 @@ function zeigeUebersicht(r, e, kopf) {
   knopf(e, '#neuesKind', () => zeigeAnlegen(r, 'kind'));
   knopf(e, '#neuesSchulkind', () => zeigeAnlegen(r, 'schule'));
   knopf(e, '#selbst', () => zeigeElternStart(r));
+  knopf(e, '#selbstSchule', () => spieleElternSchule(r));
   verdrahteDaten(r, e, kopf, null);
 }
 

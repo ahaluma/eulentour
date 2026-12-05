@@ -11,6 +11,10 @@ Für starke Rechner der dritten Klasse. Die Aufgaben richten sich am [Hamburger 
 - Eltern legen ein Schulkind im Eltern-Blick mit „Schulkind hinzufügen“ an (Alter 7, 8 oder 9). Unter „Profil bearbeiten“ wird ein Kind mit einem Alter ab 7 zum Schulkind. Ein Tipp auf seine Karte auf der Startseite führt ins Klassenzimmer. Ein Schulkind steht neben den anderen Kindern auf der Startseite ([Elternbereich](elternbereich.md#kinder)).
 - Der Start zeigt das Klassenzimmer mit „Los geht’s“, „Notenheft“, dem Link „Zur Eule (Vorschule)“ und „Zur Startseite“.
 
+## Eltern in der Schule
+
+Eltern können selbst in die Schule: im Eltern-Blick „In der Schule spielen“. Sie bekommen ein eigenes Notenheft (`daten.elternSchule`), das für kein Kind zählt ([Elternbereich](elternbereich.md#elternmodus-selbst-spielen)).
+
 ## Vorschule bei der Eule
 
 Schulkinder dürfen auch in der Welt der Eule spielen. Der Link „Zur Eule (Vorschule)“ startet dort einen Tag wie für jedes andere Kind. Gemessen wird das getrennt: Beim ersten Mal entsteht ein eigener Lernstand der Eulenwelt (`stand` im Eintrag des Kindes, `vorschulStand` in `js/kinder.js`), eingestuft wie mit sechs Jahren, mit der Sprache der Schule. Er zählt nicht für die Noten, und das Notenheft nicht für ihn. Das Schulkind wählt kein Tier, es bekommt eins nach seinem Geschlecht: die Katze für ein Mädchen, den Fuchs für einen Jungen, ohne Angabe das Smiley. Die Spielzeit gilt wie sonst; nach „Bis morgen“ geht es zur Startseite.

@@ -137,6 +137,7 @@ Laden verzeiht: Was `ladeNeubau` nicht versteht, gilt als „kein Stand“, und 
     { stand, minuten },            // ein Kind der Eulenwelt
     { schule, stand?, minuten } ], // ein Schulkind (docs/schule.md); stand ist seine Vorschule bei der Eule
   eltern: { stand } | null,        // Spielstand im Elternmodus, getrennt von den Kindern
+  elternSchule: { … } | null,      // Notenheft der Eltern in der Schule (docs/schule.md), getrennt von den Kindern
   einstellungen: { minuten: 10, untertitel: false, zeitlimit: true, lautstaerke: 1 } }
 ```
 
