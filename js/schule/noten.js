@@ -5,6 +5,11 @@ import { TYPEN, TYP_IDS, NIVEAUS, maxNiveau } from './aufgaben.js';
 export const VERSION_SCHULE = 1;
 // So viele Seiten merkt sich das Notenheft, so viele Zeiten je Spiel.
 export const SEITEN_MAX = 300, ZEITEN_MAX = 20;
+// So viele korrigierte Seiten bleiben mit Aufgaben und Antworten zum Nachschauen (schule.hefte). Eine Seite braucht
+// etwa 1,5 bis 2,5 KB; 1000 Seiten (bei zwei Seiten am Tag gut ein Jahr) etwa 2 MB. Wird der Speicher knapp,
+// kürzt js/speicher.js die ältesten (speichereNeubau).
+export const HEFTE_MAX = 1000;
+
 // Die letzten so vielen Seiten eines Typs ergeben seine Note.
 export const NOTE_AUS = 5;
 // Wann das Niveau steigt oder sinkt (Anteil der Punkte einer Seite).
@@ -116,6 +121,13 @@ export function verbucheSeite(schule, { typ, nr, niveau, punkte, max, erste }, d
   if (anteil >= HOCH && darfVorgriff) schule.niveau[typ] = Math.min(maxNiveau(typ), alt + 1);
   else if (anteil < RUNTER) schule.niveau[typ] = Math.max(NIVEAUS[0], alt - 1);
   return n;
+}
+
+// Eine korrigierte Seite mit Aufgaben, Antworten und Versuchen ins Heft legen. w aus werteVersuche mit eingaben.
+export function verbucheHeft(schule, seite, w, note_, datum) {
+  const versuche = w.aufgaben.map((a) => a.teile.map((t) => [t.fehlversuche, t.richtig ? 1 : 0]));
+  (schule.hefte ??= []).push({ typ: seite.typ, nr: seite.nr, niveau: seite.niveau, datum, note: note_, punkte: w.punkte, max: w.max, aufgaben: seite.aufgaben, eingaben: w.eingaben, versuche });
+  if (schule.hefte.length > HEFTE_MAX) schule.hefte.splice(0, schule.hefte.length - HEFTE_MAX);
 }
 
 // Ein Pausenspiel. ms: Zeit bis zum Ende, fehler: Fehlversuche (Memory: Züge ohne Paar).

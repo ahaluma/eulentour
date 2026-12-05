@@ -2,7 +2,7 @@
 // des Spiels ab. Mit Netz kommt jede Datei frisch vom Server und der Vorrat wird
 // dabei erneuert. Ohne Netz, oder wenn das Netz zu lange braucht, kommt sie aus
 // dem Vorrat. Ein Test prüft, dass die Liste vollständig ist.
-const VORRAT = 'eulentour-77';
+const VORRAT = 'eulentour-78';
 const GEDULD = 3000; // so lange wartet das Spiel auf das Netz
 const DATEIEN = [
   './',
@@ -80,7 +80,7 @@ const DATEIEN = [
   'symbol/eule-512.png',
   'css/quer.css',
   'css/schule.css',
-  'js/schule/aufgaben.js', 'js/schule/noten.js', 'js/schule/klasse.js', 'js/schule/spiele.js', 'js/schule/bilder.js', 'js/schule/schule.js', 'js/schule/einstieg.js', 'js/schule/hilfen.js', 'js/schule/hilfbilder.js', 'js/schule/notenheft.js', 'js/schule/bausteine.js', 'js/schule/rechnen.js', 'js/schule/hilfen-rechnen.js', 'js/schule/groessen.js', 'js/schule/hilfen-groessen.js', 'js/schule/mauern.js', 'js/schule/hilfen-mauern.js', 'js/schule/aufgbilder.js', 'js/schule/raum.js', 'js/schule/hilfen-raum.js', 'js/schule/raumbilder.js', 'js/schule/vorgriff.js', 'js/schule/hilfen-vorgriff.js',
+  'js/schule/aufgaben.js', 'js/schule/noten.js', 'js/schule/klasse.js', 'js/schule/spiele.js', 'js/schule/bilder.js', 'js/schule/schule.js', 'js/schule/einstieg.js', 'js/schule/hilfen.js', 'js/schule/hilfbilder.js', 'js/schule/notenheft.js', 'js/schule/bausteine.js', 'js/schule/rechnen.js', 'js/schule/hilfen-rechnen.js', 'js/schule/groessen.js', 'js/schule/hilfen-groessen.js', 'js/schule/mauern.js', 'js/schule/hilfen-mauern.js', 'js/schule/aufgbilder.js', 'js/schule/raum.js', 'js/schule/hilfen-raum.js', 'js/schule/raumbilder.js', 'js/schule/heftansicht.js', 'js/schule/vorgriff.js', 'js/schule/hilfen-vorgriff.js',
   'schrift/fredoka.woff2',
   'schrift/nunito.woff2',
   'js/quer/blasen.js', 'js/quer/grussreihe.js', 'js/quer/buehne.js', 'js/quer/bildkarte.js',

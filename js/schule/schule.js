@@ -2,32 +2,21 @@
 // Note, Bleistift-Frage, „Ruhe bitte“, Pause mit Memory oder Doppelt auf Zeit und das Notenheft. Alles, was
 // gerechnet oder gemerkt wird, steht in den reinen Modulen daneben; hier ist nur das Bild und die Bedienung.
 import { TYPEN, TYP_IDS, baueSeite } from './aufgaben.js';
-import { hilfeNach, pruefe, werteVersuche } from './hilfen.js';
-import { hilfeBild } from './hilfbilder.js';
+import { hilfeNach, pruefe, werteVersuche, wegNachRichtig } from './hilfen.js';
 import { notenheftHtml } from './notenheft.js';
+import { esc, aufgabenBild, hilfeHtml } from './heftansicht.js';
 
 export { notenheftHtml };
-import { planeSeiten, seitenNummer, verbucheSeite, verbucheSpiel, typStand, gesamtNote, alsText, NOTENWORT, sekunden } from './noten.js';
+import { planeSeiten, seitenNummer, verbucheSeite, verbucheHeft, verbucheSpiel, typStand, gesamtNote, alsText, NOTENWORT, sekunden } from './noten.js';
 import { MITSCHUELER, LEHRERIN, neuerLaerm, sagtWas, darfReden, naechsterSprecher, gemurmel, bitte, antworte, lehrerinSagt, korrektur, zurueckGeben } from './klasse.js';
-import { klassenzimmer, kopf, zahlenstrahl, stellentafel, PLAETZE, MEIN_PLATZ, LEHRERIN_PULT, LEHRERIN_TAFEL, NACHBAR } from './bilder.js';
+import { klassenzimmer, kopf, PLAETZE, MEIN_PLATZ, LEHRERIN_PULT, LEHRERIN_TAFEL, NACHBAR } from './bilder.js';
 import { memoryKarten, doppeltKarten, gemeinsam, doppeltZeit, DOPPELT } from './spiele.js';
 import { BILD } from '../quer/hausdinge.js';
 import { bildProzent } from '../quer/bildkarte.js';
 
-const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const heute = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const sterne = (n) => '★'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));
 const zahlText = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
-// Das Bild einer Aufgabe im Heft: Zahlenstrahl, Stellentafel oder die schriftliche Rechnung.
-function aufgabenBild(b) {
-  if (!b) return '';
-  if (b.art === 'strahl') return zahlenstrahl(b);
-  if (b.art === 'tafel') return stellentafel(b);
-  if (b.art !== 'schriftlich') return `<div class="aufgbild ${b.art}">${hilfeBild(b)}</div>`;
-  const breite = Math.max(...b.zahlen.map((z) => String(z).length)) + 1;
-  const zeile = (z, op = '') => `<div class="zeile">${(op + String(z).padStart(breite - op.length, ' ')).split('').map((c) => `<span>${c === ' ' ? '' : c}</span>`).join('')}</div>`;
-  return `<div class="schriftlich">${b.zahlen.map((z, i) => zeile(z, i ? b.op ?? '+' : '')).join('')}<div class="strich"></div></div>`;
-}
 const bildchen = (i) => `<svg viewBox="-28 -28 56 56" aria-hidden="true">${BILD.bildchen(i)}</svg>`;
 
 export class Schule {
@@ -214,6 +203,7 @@ export class Schule {
       const seite = baueSeite(s.typ, s.niveau, this.zufall, s.nr);
       const w = await this.spieleSeite(seite);
       const n = verbucheSeite(this.schule, { typ: s.typ, nr: s.nr, niveau: s.niveau, punkte: w.punkte, max: w.max, erste: w.erste }, heute(new Date(this.jetzt())));
+      verbucheHeft(this.schule, seite, w, n, heute(new Date(this.jetzt())));
       this.sichere();
       await this.zeigeKorrektur(seite, w, n);
       ergebnisse.push({ ...s, ...w, note: n });
@@ -336,8 +326,8 @@ export class Schule {
       let el = box.querySelector(`[data-teil="${f.i}"]`);
       if (!h) return el?.remove();
       if (!el) { el = document.createElement('div'); el.dataset.teil = f.i; box.append(el); }
-      el.className = `hilfe stufe${h.stufe}`;
-      el.innerHTML = `<p>${mehrere ? `<b>${esc(f.teil.text.replace('?', '…'))}</b> ` : ''}<span class="marke">${['', 'Hilfe 1', 'Hilfe 2', 'Lösung'][h.stufe]}</span> ${h.fehler ? `${esc(h.fehler)} ` : ''}${esc(h.text)}${h.zusatz ? ` <em>${esc(h.zusatz)}</em>` : ''}</p>${h.stufe >= 2 ? hilfeBild(h.bild, h.stufe) : ''}`;
+      el.className = `hilfe ${h.richtig ? 'richtig' : `stufe${h.stufe}`}`;
+      el.innerHTML = hilfeHtml(f.teil, h, mehrere);
     };
     const pruefeFeld = (f) => {
       const st = stand[f.a][f.i], el = feldEl(f), eingabe = eingaben[f.a][f.i];
@@ -348,7 +338,8 @@ export class Schule {
         el.classList.add('gut');
         el.disabled = true;
         if (f.art === 'alle') { el.remove(); heft.querySelector(`[data-pruefe="${f.id}"]`)?.remove(); } else el.textContent = eingabe;
-        zeigeHilfe(f, null);
+        // Auch bei richtiger Antwort: Hilfe 1 und 2 zum Nachlesen des Weges.
+        zeigeHilfe(f, wegNachRichtig(f.teil));
         return naechstes();
       }
       st.fehlversuche += 1;

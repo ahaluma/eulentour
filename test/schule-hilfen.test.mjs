@@ -192,6 +192,40 @@ test('Raum und Form: Würfelnetze falten richtig, Fehler werden erkannt, Bilder 
   }
 });
 
+test('Korrigierte Seiten bleiben im Heft, richtige Antworten zeigen den Weg', async () => {
+  const { wegNachRichtig } = await import('../js/schule/hilfen.js');
+  const { verbucheHeft, HEFTE_MAX } = await import('../js/schule/noten.js');
+  const { notenheftHtml } = await import('../js/schule/notenheft.js');
+  const t = { text: '503 − 248', antwort: 255, art: 'zahl', hilfe: { art: 'abziehen', x: 503, y: 248 } };
+  const weg = wegNachRichtig(t);
+  assert.ok(weg.richtig && weg.text.includes(HILFEN.abziehen.h1()) && weg.text.includes('Einer: 3 − 8 geht nicht'));
+  const s = neueSchule('Test', { angelegt: '2026-12-01' }), z = zufallMit(2);
+  for (let k = 0; k < 25; k++) {
+    const seite = baueSeite('abziehen', 2, z, 42);
+    const eingaben = seite.aufgaben.map((a, i) => a.teile.map((x) => (i === 0 ? x.antwort + 1 : x.antwort)));
+    const w = werteVersuche(seite, seite.aufgaben.map((a, i) => a.teile.map(() => (i === 0 ? { fehlversuche: 3, richtig: false } : { fehlversuche: i === 1 ? 1 : 0, richtig: true }))));
+    verbucheHeft(s, seite, { ...w, eingaben }, 3, `2026-12-${String(k + 1).padStart(2, '0')}`);
+  }
+  assert.equal(s.hefte.length, 25);
+  assert.ok(HEFTE_MAX >= 1000);
+  const html = notenheftHtml(s);
+  assert.equal((html.match(/<details class="heftseite"/g) ?? []).length, 25);
+  const { heftSeiteInhalt } = await import('../js/schule/heftansicht.js');
+  const inhalt = heftSeiteInhalt(s.hefte[0]);
+  assert.match(inhalt, /So geht der Weg/);
+  assert.match(inhalt, /Lösung/);
+  assert.match(inhalt, /2\. Versuch/);
+  assert.doesNotMatch(html + inhalt, /undefined|NaN/);
+  assert.ok(JSON.stringify(s.hefte[0]).length < 4000, 'eine Seite braucht zu viel Platz');
+  // Ist der Speicher voll, gehen die ältesten Seiten zum Nachschauen, der Rest wird gespeichert.
+  const { speichereNeubau } = await import('../js/speicher.js');
+  let gross = Infinity;
+  const lager = { setItem: (k, v) => { if (v.length > 30000) throw new Error('voll'); gross = v.length; } };
+  const daten = { profile: [{ schule: s }] };
+  speichereNeubau(daten, lager);
+  assert.ok(gross <= 30000 && s.hefte.length < 25 && s.hefte.length > 0, `${s.hefte.length}`);
+});
+
 test('Vorgriff auf Klasse 4: Sternseiten sind lösbar, haben Hilfen, und es gibt höchstens eine je Stunde', async () => {
   const { maxNiveau } = await import('../js/schule/aufgaben.js');
   const { zahlwortGross } = await import('../js/schule/vorgriff.js');

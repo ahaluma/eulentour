@@ -177,3 +177,26 @@
   #quer.hochkant #tasten button.ok{font-size:clamp(18px,5vw,24px)}
   #quer.hochkant #tasten .note-gross span{font-size:clamp(56px,16vw,96px)}
 }
+/* Richtige Antwort: Hilfe 1 und 2 als Weg zum Nachlesen, grün. */
+#heft .hilfe.richtig{border-color:#2e7d32;background:#eaf6ea}
+#heft .hilfe.richtig .marke{color:#2e7d32}
+/* Korrigierte Seiten im Notenheft zum Aufklappen. */
+.notenheft .heftseite{border:1px solid #e3d6bf;border-radius:8px;margin:6px 0;background:#fffdf8}
+.notenheft .heftseite summary{cursor:pointer;padding:8px 10px;font-weight:700}
+.notenheft .heftseite[open] summary{border-bottom:1px solid #eee}
+.notenheft .naufgabe{padding:6px 10px 10px;border-bottom:1px dashed #eee}
+.notenheft .naufgabe .titel{margin:4px 0}
+.notenheft .naufgabe svg{display:block;max-width:100%;height:auto;max-height:220px}
+.notenheft .nteil p{margin:4px 0}
+.notenheft .antwort{font-weight:800;padding:0 6px;border-radius:4px}
+.notenheft .antwort.gut{color:#2e7d32;background:#eaf6ea}
+.notenheft .antwort.spaet{color:#9a6b00;background:#fff4d6}
+.notenheft .antwort.falsch{color:#c0392b;background:#fdecea;text-decoration:line-through}
+.notenheft .richtig{color:#2e7d32;font-weight:700}
+.notenheft .hilfe{border-left:4px solid #f2b23a;background:#fff8e1;border-radius:0 6px 6px 0;padding:4px 10px;margin:4px 0;font-size:.95em}
+.notenheft .hilfe.stufe3{border-color:#c0392b;background:#fdecea}
+.notenheft .hilfe.richtig{border-color:#2e7d32;background:#eaf6ea}
+.notenheft .hilfe .marke{font-weight:700;margin-right:4px}
+.notenheft .schriftlich .zeile{display:flex;font:600 20px/1.2 'Courier New',monospace}
+.notenheft .schriftlich .zeile span{width:22px;text-align:center}
+.notenheft .schriftlich .strich{border-top:2px solid #2b1a10;width:fit-content;min-width:88px}

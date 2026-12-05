@@ -3,6 +3,7 @@
 // ihren eigenen Stand, die Eulenwelt (Vorschule) einen anderen. Vom Klassenzimmer führt ein Link zur Eule.
 import { neueSchule } from './noten.js';
 import { Schule, notenheftHtml } from './schule.js';
+import { heftSeitenHtml } from './notenheft.js';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const heute = (d = new Date()) => d.toISOString().slice(0, 10);
@@ -44,10 +45,11 @@ export function zeigeSchulStart(r) {
   }
   start.hidden = false;
   start.innerHTML = `<div class="tafel"><h1>Schule</h1><p>Klasse ${s.klasse}. Heute zwei Seiten Mathe, dann Pause.</p>${klassenWahl()}<p class="leise">${KLASSEN_HINWEIS}</p>
-    <button class="gross" id="los">Los geht’s, ${esc(s.name)}</button><button class="klein" id="notenheft">Notenheft</button>
+    <button class="gross" id="los">Los geht’s, ${esc(s.name)}</button><button class="klein" id="notenheft">Notenheft</button><button class="klein" id="meineSeiten">Meine Seiten</button>
     <div class="zureule"><a href="#" id="vorschule">Zur Eule (Vorschule)</a></div><button class="klein" id="startseite">Zur Startseite</button></div>`;
   start.querySelector('#los').onclick = () => spieleSchule(r);
   start.querySelector('#notenheft').onclick = () => zeigeNotenheft(r, () => zeigeSchulStart(r));
+  start.querySelector('#meineSeiten').onclick = () => zeigeMeineSeiten(r, () => zeigeSchulStart(r));
   // Schulkinder dürfen auch bei der Eule spielen. Was sie dort tun, zählt für ihren eigenen Lernstand der
   // Eulenwelt, nicht für die Noten (js/kinder.js).
   start.querySelector('#vorschule').onclick = (e) => { e.preventDefault(); r.spieleVorschule(); };
@@ -65,6 +67,14 @@ export function zeigeNotenheft(r, zurueck) {
   const start = r.$('#start');
   start.hidden = false;
   start.innerHTML = `<div class="tafel breit"><h1>Notenheft</h1>${notenheftHtml(schulkind(r))}<button class="gross" id="zurueck">Zurück</button></div>`;
+  start.querySelector('#zurueck').onclick = zurueck;
+}
+
+// Die schon geübten Seiten zum Nachschauen, ohne Notentabellen davor: der Weg des Kindes zu seinen Heftseiten.
+export function zeigeMeineSeiten(r, zurueck) {
+  const start = r.$('#start');
+  start.hidden = false;
+  start.innerHTML = `<div class="tafel breit"><h1>Meine Seiten</h1><div class="notenheft">${heftSeitenHtml(schulkind(r))}</div><button class="gross" id="zurueck">Zurück</button></div>`;
   start.querySelector('#zurueck').onclick = zurueck;
 }
 

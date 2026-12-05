@@ -35,6 +35,9 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Schule
 
+- Korrigierte Seiten bleiben erhalten: Im Notenheft (auch im Elternbereich) lässt sich jede Seite aufklappen, mit Aufgaben, Antworten, Punkten und Hilfen. Bis zu 1000 Seiten, etwa 2 MB; wird der Speicher knapp, gehen zuerst die ältesten.
+- Neuer Knopf „Meine Seiten“ auf dem Schulstart: Das Kind findet dort direkt seine schon geübten Seiten zum Nachschauen.
+- Auch bei einer richtigen Antwort stehen jetzt Hilfe 1 und Hilfe 2 grün unter der Aufgabe, zum Nachlesen des Weges.
 - Übergang zu Klasse 4: Sitzt ein Thema mit Note 2 oder besser, bekommt es einen vierten Stern mit Stoff aus Klasse 4 (Zahlen bis 1 000 000, Runden auf Tausender, Kopfrechnen mit Tausendern, schriftlich mit vierstelligen Zahlen). Höchstens eine solche Sternseite je Stunde, an der Tafel mit „★ Klasse 4“. Das Notenheft zeigt, wie viele Sternthemen schon sitzen.
 - Zwei neue Seitentypen für Klasse 3: „Symmetrie und Flächen“ (Figur an der Spiegelachse ergänzen, Spiegelachsen von Formen, Fläche und Rand in Kästchen) und „Würfel und Körper“ (Bauplan und Würfelgebäude, Würfelnetz falten, Ecken, Kanten und Flächen, Augen eines Spielwürfels). Mit Hilfen, erkannten Fehlern und Bildern. Damit hat Klasse 3 alle Bereiche des Hamburger Bildungsplans.
 - Zwei neue Seitentypen für Klasse 3: „Zahlenmauern und Vergleichen“ (Zahlenmauern, Rechendreiecke, Zahlen ordnen) und „Diagramme und Zufall“ (Säulendiagramm und Tabelle lesen, Kugeln im Sack: wie viele muss man ziehen, damit es sicher passt). Mit Hilfen, erkannten Fehlern und Bildern.

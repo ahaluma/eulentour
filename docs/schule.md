@@ -94,6 +94,10 @@ Klasse 3 wächst langsam in Klasse 4 hinein (Entscheidung im Thread, Schritt 5 v
 
 ## Notenheft und Eltern-Blick
 
+**Korrigierte Seiten zum Nachschauen:** Jede korrigierte Seite bleibt mit Aufgaben, Antworten und Versuchen in `schule.hefte` (`verbucheHeft`, bis zu 1000 Seiten, etwa 1,5 bis 2,5 KB je Seite, zusammen etwa 2 MB). Im Notenheft, für Kind und Eltern, steht jede als aufklappbare Zeile, und das Kind kommt über den Knopf „Meine Seiten“ auf dem Schulstart direkt dorthin (`zeigeMeineSeiten`, `heftSeitenHtml`); der Inhalt wird erst beim Aufklappen gebaut (`js/schule/heftansicht.js`). Richtige Antworten zeigen darunter Hilfe 1 und 2 als Weg, falsche alle Hilfen bis zur Lösung. Wird der Speicher des Browsers knapp, kürzt `speichereNeubau` zuerst die ältesten gespeicherten Seiten; Noten und Lernstand bleiben.
+
+**Richtige Antworten:** Auch nach einer richtigen Antwort stehen Hilfe 1 und Hilfe 2 grün unter der Aufgabe („Richtig. So geht der Weg:“), mit Bild, wo es eins gibt.
+
 Das Notenheft zeigt Gesamtnote, Note, Niveau, Seiten und den Anteil richtiger Antworten im 1. Versuch je Typ, die letzten zehn Seiten und die Rekorde der Pause. Das Kind sieht es selbst (Start und Schluss der Stunde), die Eltern im Eltern-Blick auf der Seite des Kindes, darunter getrennt Lernbericht und Lernstand der Vorschule, dazu zurücksetzen und entfernen wie sonst auch.
 
 ## Ton
@@ -138,6 +142,7 @@ Vorschlag, wie sie dazukommen:
 | `js/schule/raum.js` | Symmetrie, Flächen, Würfelgebäude, Würfelnetze (falten mit `gegenueber`), Körper (rein) |
 | `js/schule/hilfen-raum.js` | Hilfen dazu (rein) |
 | `js/schule/raumbilder.js` | Bilder dazu: Gitter, Formen, Bauplan, Gebäude, Netz, Körper (rein) |
+| `js/schule/heftansicht.js` | Aufgabenbild, Hilfe-Zeile und korrigierte Seiten zum Nachschauen als HTML (rein bis auf einen Hörer zum Aufklappen) |
 | `js/schule/vorgriff.js` | Niveau 4: Sternseiten mit Stoff aus Klasse 4 (rein) |
 | `js/schule/hilfen-vorgriff.js` | Hilfen dazu (rein) |
 | `js/schule/aufgbilder.js` | Bilder dazu: Mauer, Dreieck, Säulen, Tabelle, Kugeln (rein) |
