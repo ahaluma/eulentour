@@ -9,6 +9,12 @@ const heute = (d = new Date()) => d.toISOString().slice(0, 10);
 
 // Im Anlegen und im Profil gibt es neben 3 bis 6 auch 7, 8 und 9 Jahre: Diese Kinder kommen in die Schule.
 export const SCHULALTER = [7, 8, 9];
+// Die Klassen der Schule. Bisher gibt es nur die dritte; 1, 2 und 4 stehen als Platzhalter da (docs/schule.md#weitere-klassen).
+export const KLASSEN = [1, 2, 3, 4], KLASSE_DA = 3;
+export const KLASSEN_HINWEIS = 'Klasse 1, 2 und 4 kommen bald. Bis dahin übt jedes Schulkind den Stoff der 3. Klasse.';
+export const klassenWahl = () => `<div class="wahl klassen" data-art="klasse">${KLASSEN.map((k) => (k === KLASSE_DA
+  ? `<button type="button" data-wert="${k}" aria-pressed="true">${k}</button>`
+  : `<button type="button" disabled title="Kommt bald">${k}<small>bald</small></button>`)).join('')}</div>`;
 export const SCHUL_HINWEIS = 'Ab 7 Jahren geht es in die Schule: Mathe der dritten Klasse im Klassenzimmer, mit Noten. Bei der Eule spielt das Kind getrennt davon in der Vorschule.';
 
 // Ein neues Schulkind kommt zu den anderen Kindern dazu. Mit kind beginnt dieses Schulkind neu.
@@ -37,7 +43,7 @@ export function zeigeSchulStart(r) {
     r.schule.zeigeKlasse();
   }
   start.hidden = false;
-  start.innerHTML = `<div class="tafel"><h1>Schule</h1><p>Klasse ${s.klasse}. Heute zwei Seiten Mathe, dann Pause.</p>
+  start.innerHTML = `<div class="tafel"><h1>Schule</h1><p>Klasse ${s.klasse}. Heute zwei Seiten Mathe, dann Pause.</p>${klassenWahl()}<p class="leise">${KLASSEN_HINWEIS}</p>
     <button class="gross" id="los">Los geht’s, ${esc(s.name)}</button><button class="klein" id="notenheft">Notenheft</button>
     <div class="zureule"><a href="#" id="vorschule">Zur Eule (Vorschule)</a></div><button class="klein" id="startseite">Zur Startseite</button></div>`;
   start.querySelector('#los').onclick = () => spieleSchule(r);

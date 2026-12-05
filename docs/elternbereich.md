@@ -42,7 +42,7 @@ In der Übersicht des Eltern-Blicks stehen zwei Knöpfe: **Kind hinzufügen** (3
 | Zählt sicher bis | Weiß nicht (vorgewählt), bis 3, 5, 10, 20 | freiwillig; die Eule beginnt die Zählprobe in diesem Zahlenraum statt beim Alter und prüft beim Spielen nach ([Steuerung](steuerung.md#2-was-als-nächstes-dran-ist-ziele)). Keine feste Grenze |
 | Tier | eines von zehn | die Figur des Kindes |
 
-„Schulkind hinzufügen“ hat Name, Geschlecht, Alter 7, 8 oder 9 und die Spielzeit für die Vorschule, aber kein Tier: Ein Hinweis sagt, welches Tier das Kind bei der Eule bekommt ([Kinder](#kinder), [Schule](schule.md)).
+„Schulkind hinzufügen“ hat Name, Geschlecht, Alter 7, 8 oder 9, die Klasse und die Spielzeit für die Vorschule, aber kein Tier. Bei der Klasse ist nur die 3 wählbar; 1, 2 und 4 stehen grau mit „bald“ da, ebenso unter „Profil bearbeiten“ und auf dem Start der Schule ([Weitere Klassen](schule.md#weitere-klassen)). Ein Tier gibt es nicht: Ein Hinweis sagt, welches Tier das Kind bei der Eule bekommt ([Kinder](#kinder), [Schule](schule.md)).
 
 Beide Formulare haben „Abbrechen“ (zurück zum Eltern-Blick) und „Hinzufügen“ (erst mit Namen). Ein neues Kind kommt zu den anderen dazu; die bisherigen bleiben. Danach steht es auf der Startseite, ein Hinweis sagt das, und ein Tipp auf seine Karte startet das Spiel.
 

@@ -26,6 +26,7 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Schule
 
+- Platzhalter für Klasse 1, 2 und 4: beim Anlegen, unter „Profil bearbeiten“ und auf dem Start der Schule als graue Knöpfe mit „bald“, dazu ein Satz in „Hilfe & Infos“. Ein Vorschlag, wie sie dazukommen, steht in [docs/schule.md](docs/schule.md#weitere-klassen).
 - Im Klassenzimmer je Seite von der Tafel ein Knopf; im Heft steht immer nur eine Aufgabe (Knöpfe 1 bis 5 oben, „Nächste Aufgabe“), damit es auch auf dem Smartphone passt. Vollbild und Eltern-Blick liegen in der Schule oben rechts, weg vom Ziffernblock.
 - Hilfen: Jede Antwort wird sofort geprüft. Nach dem 1. Fehlversuch Hilfe 1 (der Weg), nach dem 2. Hilfe 2 (erster Schritt mit den echten Zahlen, mit Bild), nach dem 3. die Lösung. Typische Fehler bekommen einen gezielten Satz. Punkte 1, ½, ¼, 0; das Notenheft zeigt den Anteil im 1. Versuch.
 - Beim Lösen ist Ruhe: kein Gemurmel, solange das Heft offen ist. Die Bitte um Bleistift oder Radiergummi kommt zwischen den Seiten.

@@ -86,6 +86,19 @@ daten.profile[i].schule = { version: 1, name, klasse: 3, angelegt, alter, geschl
   spiele: { memory: { zeiten: [{ ms, fehler, zuege, datum }], best, gespielt }, doppelt: { … } } }
 ```
 
+## Weitere Klassen
+
+Bisher gibt es nur die dritte Klasse. Klasse 1, 2 und 4 stehen als Platzhalter da: beim Anlegen eines Schulkinds, unter „Profil bearbeiten“ und auf dem Start der Schule als graue Knöpfe mit „bald“ (`KLASSEN`, `klassenWahl` in `js/schule/einstieg.js`), dazu ein Satz in „Hilfe & Infos“.
+
+Vorschlag, wie sie dazukommen:
+
+- **Eine Datei je Klasse** mit den Aufgabentypen: `js/schule/klasse1.js`, `klasse2.js`, `klasse4.js` neben dem heutigen `aufgaben.js` (Klasse 3). Jede liefert `TYPEN` und `baueSeite` in derselben Form; jeder Teil trägt wie heute `teil.hilfe = { art, … }`. Ein kleines Verzeichnis `js/schule/klassen.js` wählt nach `schule.klasse`.
+- **Alles andere bleibt geteilt:** Klassenzimmer, Lehrerin, Pause, Noten, Notenheft, Hilfen (`hilfen.js`) und ihre Bilder. Neue Rechenarten bekommen dort ihre Vorlagen; viele gibt es schon (Plus, Minus, Ergänzen, Nachbarn, Einmaleins, Zahlenstrahl, Sachaufgaben).
+- **Stand je Klasse:** `schule.klasse` bestimmt die Typen; `niveau` und `seiten` bekommen die Klasse dazu (`seiten[].klasse`), damit das Notenheft beim Wechsel nicht mischt. Eltern wechseln die Klasse unter „Profil bearbeiten“; das Alter schlägt sie nur vor.
+- **Klasse 1 und 2:** Zahlenraum bis 20 und bis 100, Zehnerübergang, Verdoppeln und Halbieren, kleines Einmaleins (Klasse 2), Uhr und Geld. Wer noch kaum liest, braucht Vorlesen: Die Lehrerin spricht Titel und Aufgabe (wie die Eule), und Bilder ersetzen lange Sätze. Kürzere Seiten (3 statt 5 Aufgaben).
+- **Klasse 4:** Zahlenraum bis zur Million, schriftliches Subtrahieren, Multiplizieren und Dividieren, Größen mit Komma (Euro, Meter), Sachaufgaben mit zwei Schritten, Brüche als Vorstufe.
+- **Reihenfolge:** zuerst Klasse 4 (dasselbe Lesen wie Klasse 3, nur neue Typen), dann Klasse 2, zuletzt Klasse 1 (braucht das Vorlesen).
+
 ## Code
 
 | Datei | Inhalt |

@@ -5,7 +5,7 @@ import { TIERE, WAHL } from '../besetzung.js';
 import { FIG } from './figuren.js';
 import { gross } from '../sprache.js';
 import { istSchulkind, nameVon, figurVon, KINDER_MAX } from '../kinder.js';
-import { SCHULALTER, legeSchuleAn } from '../schule/einstieg.js';
+import { SCHULALTER, legeSchuleAn, klassenWahl, KLASSEN_HINWEIS } from '../schule/einstieg.js';
 
 export const ALTER = [3, 4, 5, 6];
 export const MINUTEN = [5, 10, 15, 20];
@@ -81,6 +81,7 @@ export function zeigeAnlegen(r, art = 'kind') {
       <div><span class="frage">Das Kind ist ein</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT), (w) => GESCHLECHT[w])}</div></div>
       <div class="zweispaltig"><div><span class="frage">Alter</span>${knoepfe('alter', schule ? SCHULALTER : ALTER, (w) => w)}</div>
       <div><span class="frage">Spielzeit in Minuten${schule ? ' (Vorschule)' : ''}</span>${knoepfe('minuten', MINUTEN, (w) => w)}</div></div>
+      ${schule ? `<span class="frage">Klasse</span>${klassenWahl()}<p class="leise">${KLASSEN_HINWEIS}</p>` : ''}
       ${schule ? '' : `<span class="frage">Zählt sicher bis</span>${knoepfe('zaehltBis', ZAEHLT_BIS, zaehltBisText)}<p class="leise">${ZAEHLT_HINWEIS}</p>`}
       ${schule ? '<div class="hinweis">Ein Tier sucht sich ein Schulkind nicht aus: Bei der Eule ist ein Mädchen die Katze, ein Junge der Fuchs, ohne Angabe das Smiley.</div>' : `<span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}`}
       <div class="knoepfe"><button class="klein" type="button" id="abbrechen">Abbrechen</button><button class="gross" id="los" disabled>Hinzufügen</button></div>
