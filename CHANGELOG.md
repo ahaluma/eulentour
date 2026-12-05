@@ -25,6 +25,7 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 - Schule: Jedes Schulkind hat ein Profilbild, eins der neun Tiere. Wer noch keins hat, wählt es beim Start der Schule. Im Klassenzimmer sitzt das Kind damit selbst an seinem Platz, mit Heft und Bleistift. Das Bild gilt auch in der Vorschule bei der Eule.
 - Schule: Das Kind spricht mit: Seine Fragen und Antworten werden mit seiner eigenen Stimme vorgelesen, wie ein Junge oder ein Mädchen.
 - Schule: Pausen nach der Uhr. Nach zehn Minuten Arbeit klingelt es, dann sind fünf Minuten Pause (Minute 10 bis 15, 25 bis 30, 40 bis 45 und so weiter). Das Heft geht zu und bleibt, wie es war. Wie es die Pause verbringt, entscheidet das Kind selbst: weiter üben, Memory oder Doppelt spielen oder im Klassenzimmer die anderen etwas fragen. Oben links steht, wann die nächste Pause kommt.
+- Schule: Es liegen immer zwei Seiten zum Üben offen. Eine Seite geht erst weg, wenn sie ganz abgearbeitet ist, also jede Aufgabe richtig ist oder nach drei Abgaben die Lösung steht. Dann legt Frau Eule sofort eine neue nach und schreibt sie an die Tafel. Eine angefangene Seite bleibt mit allen Antworten liegen, auch über Pause und Schulschluss hinweg, und das Kind darf zwischen den beiden Seiten wechseln.
 - Schule: Eltern stellen beim Anlegen und unter „Profil bearbeiten“ die Schulzeit pro Tag ein, von 30 Minuten bis 3 Stunden (Vorschlag 1 Stunde). Ist sie um, darf die angefangene Seite noch fertig werden, dann ist für heute Schluss.
 
 ### Spielplatz

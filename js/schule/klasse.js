@@ -41,6 +41,10 @@ export const LEHRERIN_SAGT = {
   tafelNeu: ['Zuerst übt ihr Seite {a}. Auf Seite {b} kommt dann etwas Neues.', 'Erst Seite {a}, dann lernt ihr auf Seite {b} etwas Neues.'],
   tafelUeben: ['Seite {a} üben wir noch einmal, das sitzt noch nicht ganz. Dann Seite {b}.', 'Zuerst noch einmal Seite {a}, damit das sitzt. Dann Seite {b}.'],
   tafelStern: ['Heute ist eine Sternseite dabei: Das ist schon Stoff aus Klasse 4. Probier es einfach.', 'Seite {a} und Seite {b}. Eine davon hat einen Stern: Das kommt eigentlich erst in Klasse 4.'],
+  // Eine Seite ist ganz fertig, Frau Eule legt eine neue dazu. Es liegen immer zwei Seiten offen.
+  nachlegen: ['Seite {a} ist fertig. Dafür gibt es jetzt Seite {b}.', 'Seite {a} ist erledigt. Neu an der Tafel: Seite {b}.'],
+  nachlegenNeu: ['Seite {a} ist fertig. Auf Seite {b} kommt jetzt etwas Neues.', 'Seite {a} ist erledigt. Dafür lernt ihr auf Seite {b} etwas Neues.'],
+  nachlegenStern: ['Seite {a} ist fertig. Seite {b} hat einen Stern: Das ist schon Stoff aus Klasse 4.', 'Seite {a} ist erledigt. Neu ist Seite {b}, eine Sternseite aus Klasse 4.'],
   ruhe: ['Ruhe bitte. Ich höre euch bis hierher.', 'So. Jetzt ist bitte wieder Ruhe.', 'Ich warte, bis es leise ist.', 'Ruhe bitte. Die Aufgaben lösen sich nicht von allein.',
     'Ruhe bitte. Ich bin eine Eule. Ich höre sogar eine Maus flüstern.', 'Ich kann meinen Kopf ganz herumdrehen. Ich sehe alles. Ruhe bitte.'],
   // Wer fragen will, während es still sein soll.

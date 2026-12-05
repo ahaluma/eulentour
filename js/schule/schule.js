@@ -1,13 +1,13 @@
 // Die Schule im Browser (docs/schule.md): Klassenzimmer, Tafel, Übungsseiten mit Ziffernblock, Korrektur mit
 // Note, Bleistift-Frage, „Ruhe bitte“, Pause mit Memory oder Doppelt auf Zeit und das Notenheft. Alles, was
 // gerechnet oder gemerkt wird, steht in den reinen Modulen daneben; hier ist nur das Bild und die Bedienung.
-import { TYPEN, TYP_IDS, baueSeite } from './aufgaben.js';
+import { TYPEN, TYP_IDS } from './aufgaben.js';
 import { hilfeNach, pruefe, werteVersuche, wegNachRichtig } from './hilfen.js';
 import { notenheftHtml } from './notenheft.js';
 import { esc, aufgabenBild, hilfeHtml, hilfeKnoepfeHtml, teileAnLuecke, zahlwortHtml } from './heftansicht.js';
 
 export { notenheftHtml };
-import { planeSeiten, seitenNummer, verbucheSeite, verbucheHeft, verbucheSpiel, typStand, gesamtNote, alsText, NOTENWORT, sekunden } from './noten.js';
+import { OFFENE_SEITEN, fuelleSeiten, legeWeg, verbucheSeite, verbucheHeft, verbucheSpiel, typStand, gesamtNote, alsText, NOTENWORT, sekunden } from './noten.js';
 import { MITSCHUELER, LEHRERIN, neuerLaerm, sagtWas, darfReden, naechsterSprecher, plauderei, bitte, antworte, lehrerinSagt, korrektur, zurueckGeben, FRAGEN, gespraech, LAERM, DU, KIND_SAGT, kartenAntwort } from './klasse.js';
 import { zaehle, istPause, bisPause, pauseNoch, zeitUm, uhrText, tagVon } from './zeit.js';
 import { SPIELER } from '../besetzung.js';
@@ -204,7 +204,8 @@ export class Schule {
   }
 
   // Die Lehrerin geht zur Tafel, schreibt die Seiten an (mit „neu“ oder „üben“), sagt sie und setzt sich an den Computer.
-  async tafel([sa, sb]) {
+  // satz: was sie dazu sagt, wenn es nicht der Anfang der Stunde ist.
+  async tafel([sa, sb], satz = null) {
     const nrA = sa.nr, nrB = sb.nr, wort = { neu: '  neu', ueben: '  üben' }, zusatz = (x) => (x.niveau >= 4 ? '  ★ Klasse 4' : wort[x.warum] ?? '');
     const l = this.$('#lehrerin'), t = this.$('#tafeltext');
     const geh = ([x, y, s]) => { l.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
@@ -224,11 +225,17 @@ export class Schule {
         await this.warte(70);
       }
     }
-    this.blase(LEHRERIN.name, lehrerinSagt(this.zufall, sa.niveau >= 4 || sb.niveau >= 4 ? 'tafelStern' : sb.warum === 'neu' ? 'tafelNeu' : sa.warum === 'ueben' ? 'tafelUeben' : 'tafel', { a: nrA, b: nrB }), { ms: 5000 });
+    this.blase(LEHRERIN.name, satz ?? lehrerinSagt(this.zufall, sa.niveau >= 4 || sb.niveau >= 4 ? 'tafelStern' : sb.warum === 'neu' ? 'tafelNeu' : sa.warum === 'ueben' ? 'tafelUeben' : 'tafel', { a: nrA, b: nrB }), { ms: 5000 });
     await this.warte(2600);
     geh(LEHRERIN_PULT);
     this.lehrerinAnTafel = false;
     await this.warte(1000);
+  }
+
+  // Eine Seite ist ganz fertig: Frau Eule legt eine neue nach und schreibt beide offenen Seiten an die Tafel.
+  legeNach(fertig, neu) {
+    const schluessel = neu.niveau >= 4 ? 'nachlegenStern' : neu.warum === 'neu' ? 'nachlegenNeu' : 'nachlegen';
+    return this.tafel(this.schule.offen, lehrerinSagt(this.zufall, schluessel, { a: fertig.nr, b: neu.nr }));
   }
 
   // Ab und zu sagt jemand etwas, oder zwei reden miteinander, immer über Karten, Bleistift oder Radiergummi. Wird
@@ -481,34 +488,41 @@ export class Schule {
 
   // ---------- Eine Stunde
 
-  // Eine Stunde: Tafel, zwei Seiten, Schluss. Die Uhr läuft mit: Nach zehn Minuten Arbeit kommen fünf Minuten
-  // Pause, und ist die Schulzeit des Tages um, endet die Stunde, sobald keine Seite mehr offen ist.
+  // Eine Stunde: Tafel, zwei fertige Seiten, Schluss. Es liegen immer zwei Seiten offen (schule.offen,
+  // OFFENE_SEITEN). Eine Seite geht erst weg, wenn sie ganz abgearbeitet ist; dann legt Frau Eule gleich eine neue
+  // nach und schreibt sie an die Tafel. Geht das Kind mitten in einer Seite ins Klassenzimmer, bleibt sie offen, wie
+  // sie ist, und es darf auch die andere nehmen. Die Uhr läuft mit: Nach zehn Minuten Arbeit kommen fünf Minuten
+  // Pause, und ist die Schulzeit des Tages um, endet die Stunde, sobald keine Seite mehr im Heft offen ist.
   async stunde() {
     this.zeigeKlasse();
     this.geliehen = null;
     this.zeitUm = false;
     this.inPause = false;
-    const seiten = planeSeiten(this.schule).map(({ typ, warum }) => ({ typ, warum, niveau: this.schule.niveau[typ] ?? TYPEN[typ].start, nr: seitenNummer(this.schule, typ) }));
-    if (seiten[1].nr === seiten[0].nr) seiten[1].nr += 1;
+    fuelleSeiten(this.schule, this.zufall);
+    this.sichere();
     this.starteUhr();
     await this.warte(800);
-    await this.tafel(seiten);
+    await this.tafel(this.schule.offen);
     this.starteGemurmel();
     const ergebnisse = [];
-    while (ergebnisse.length < seiten.length && !this.zeitUm) {
-      // Die Frage an das Kind kommt zwischen den beiden Seiten, im Klassenzimmer.
-      if (ergebnisse.length === 1) { await Promise.race([this.planeBitte(1500), this.zeitUmP]); await this.warte(1800); }
+    let gefragt = false;
+    while (ergebnisse.length < OFFENE_SEITEN && !this.zeitUm) {
+      // Die Frage an das Kind kommt nach der ersten fertigen Seite, im Klassenzimmer.
+      if (ergebnisse.length === 1 && !gefragt) { gefragt = true; await Promise.race([this.planeBitte(1500), this.zeitUmP]); await this.warte(1800); }
       if (this.zeitUm) break;
-      const k = await Promise.race([this.zumHeft(seiten, ergebnisse), this.zeitUmP]);
+      const k = await Promise.race([this.zumHeft(this.schule.offen), this.zeitUmP]);
       if (k === ZEIT_UM) break;
-      const s = seiten[k];
-      const seite = baueSeite(s.typ, s.niveau, this.zufall, s.nr);
+      const seite = this.schule.offen[k];
       const w = await this.spieleSeite(seite);
-      const n = verbucheSeite(this.schule, { typ: s.typ, nr: s.nr, niveau: s.niveau, punkte: w.punkte, max: w.max, erste: w.erste }, heute(new Date(this.jetzt())));
+      if (!w) { this.sichere(); continue; } // ins Klassenzimmer: Die Seite bleibt offen, mit allen Antworten.
+      const n = verbucheSeite(this.schule, { typ: seite.typ, nr: seite.nr, niveau: seite.niveau, punkte: w.punkte, max: w.max, erste: w.erste }, heute(new Date(this.jetzt())));
       verbucheHeft(this.schule, seite, w, n, heute(new Date(this.jetzt())));
+      legeWeg(this.schule, seite);
+      const neu = fuelleSeiten(this.schule, this.zufall);
       this.sichere();
       await this.zeigeKorrektur(seite, w, n);
-      ergebnisse.push({ ...s, ...w, note: n });
+      ergebnisse.push({ typ: seite.typ, nr: seite.nr, niveau: seite.niveau, warum: seite.warum, ...w, note: n });
+      if (ergebnisse.length < OFFENE_SEITEN && !this.zeitUm && neu.length) await this.legeNach(seite, neu[0]);
     }
     this.raeumeSeitenwahl();
     clearTimeout(this.bitteUhr);
@@ -516,7 +530,7 @@ export class Schule {
     // Eine Pause, die noch läuft, geht im Klassenzimmer zu Ende; die Stunde ist dann vorbei.
     if (this.inPause && !this.zeitUm) await new Promise((r) => { const w = setInterval(() => { if (!this.inPause && !this.spielLaeuft && !this.ergebnisOffen) { clearInterval(w); r(); } }, 300 * Math.max(this.tempo, 0.1)); });
     this.stoppeUhr();
-    if (ergebnisse.length === seiten.length) this.schule.stunden += 1;
+    if (ergebnisse.length === OFFENE_SEITEN) this.schule.stunden += 1;
     this.sichere();
     return this.schluss(ergebnisse);
   }
@@ -528,17 +542,15 @@ export class Schule {
     if (p) p.onclick = null;
   }
 
-  // Unter dem eigenen Platz steht je Seite von der Tafel ein Knopf; erledigte Seiten zeigen ihre Note. Liefert den
-  // Index der gewählten Seite. Ein Tipp auf das Heft nimmt die erste offene.
-  zumHeft(seiten = [{}], erledigt = []) {
-    const p = this.$('#meinPlatz'), fertigNr = new Map(erledigt.map((e) => [e.nr, e.note]));
+  // Unter dem eigenen Platz steht je offene Seite ein Knopf; eine angefangene sagt das dazu. Liefert den Index der
+  // gewählten Seite. Ein Tipp auf das Heft nimmt die angefangene, sonst die erste.
+  zumHeft(seiten = [{}]) {
+    const p = this.$('#meinPlatz'), angefangen = (s) => Boolean(s.stand?.some((a) => a.some((st) => st.erledigt || st.fehlversuche)) || s.eingaben?.some((a) => a.some((e) => e.length)));
     p.classList.add('lockt');
     const wahl = document.createElement('div');
     wahl.className = 'blase hinweis seitenwahl';
     Object.assign(wahl.style, Schule.ort([MEIN_PLATZ[0], MEIN_PLATZ[1] + 110]));
-    wahl.innerHTML = seiten.map((s, k) => (fertigNr.has(s.nr)
-      ? `<button type="button" disabled>Seite ${s.nr} ✓ <span class="note">${fertigNr.get(s.nr)}</span></button>`
-      : `<button type="button" data-k="${k}">Seite ${s.nr}${s.typ ? ` <small>${esc(TYPEN[s.typ].name)}</small>` : ''}</button>`)).join('')
+    wahl.innerHTML = seiten.map((s, k) => `<button type="button" data-k="${k}">Seite ${s.nr}${s.typ ? ` <small>${esc(TYPEN[s.typ].name)}${angefangen(s) ? ' · angefangen' : ''}</small>` : ''}</button>`).join('')
       + (this.fragenOffen ? '<p class="tipp">Oder tipp ein Kind an und frag es etwas.</p>' : '');
     this.$('#blasen').append(wahl);
     return new Promise((fertig) => {
@@ -549,7 +561,7 @@ export class Schule {
         fertig(k);
       };
       for (const b of wahl.querySelectorAll('[data-k]')) b.onclick = () => nimm(Number(b.dataset.k));
-      p.onclick = () => nimm(Number(wahl.querySelector('[data-k]')?.dataset.k ?? 0));
+      p.onclick = () => nimm(Math.max(0, seiten.findIndex(angefangen)));
     });
   }
 
@@ -559,7 +571,8 @@ export class Schule {
   // Korrektur nach „Abgeben“, wie bei einer Klassenarbeit. Grüne Antworten sind fest, Hilfe 1 und 2 lassen sich
   // sofort aufklappen. Rote bekommen die nächste Hilfe (Hilfe 1, dann Hilfe 2) und dürfen verbessert und noch einmal
   // abgegeben werden, insgesamt dreimal; danach steht die Lösung zum Ansehen. Sind alle Teile erledigt, liefert
-  // „Fertig“ die Wertung.
+  // „Fertig“ die Wertung. Antworten, Versuche und Abgaben stehen an der Seite selbst (seite.eingaben, seite.stand,
+  // seite.abgaben), damit eine offene Seite gespeichert ist; „Klassenzimmer“ legt sie so weg und liefert null.
   spieleSeite(seite) {
     this.seite = seite; // für Tests und Bildschirmfotos
     const heft = this.$('#heft'), leiste = this.$('#seitenleiste');
@@ -569,10 +582,10 @@ export class Schule {
     this.$('#fluester').innerHTML = ''; // beim Lösen ist Ruhe
     this.schweige();
     // eingaben[a][t]: Text bei 'zahl', Liste bei 'alle'. stand[a][t]: Fehlversuche, richtig, erledigt.
-    const eingaben = seite.aufgaben.map((a) => a.teile.map((t) => (t.art === 'alle' ? [] : '')));
-    const stand = seite.aufgaben.map((a) => a.teile.map(() => ({ fehlversuche: 0, richtig: false, erledigt: false })));
+    const eingaben = (seite.eingaben ??= seite.aufgaben.map((a) => a.teile.map((t) => (t.art === 'alle' ? [] : ''))));
+    const stand = (seite.stand ??= seite.aufgaben.map((a) => a.teile.map(() => ({ fehlversuche: 0, richtig: false, erledigt: false }))));
     const felder = [];
-    let abgaben = 0; // wie oft schon abgegeben, höchstens VERSUCHE
+    let abgaben = seite.abgaben ?? 0; // wie oft schon abgegeben, höchstens VERSUCHE
     const teilHtml = (a, i, t) => {
       const id = `f-${a}-${i}`;
       felder.push({ a, i, id, art: t.art, teil: t });
@@ -722,6 +735,30 @@ export class Schule {
       return undefined;
     };
 
+    // Eine angefangene Seite zeigt wieder, was schon war: grüne Antworten mit ihrem Weg, gelöste mit der Lösung, rote
+    // mit der Hilfe, die sie zuletzt bekamen.
+    const stelleWiederHer = () => {
+      if (abgaben) heft.querySelector('.blatt').classList.add('abgegeben');
+      for (const f of felder) {
+        const st = stand[f.a][f.i], el = feldEl(f), alle = f.art === 'alle';
+        if (st.erledigt) {
+          el.disabled = true;
+          if (alle) { el.remove(); heft.querySelector(`[data-pruefe="${f.id}"]`)?.remove(); }
+          if (st.richtig) {
+            el.classList.add('gut');
+            if (!alle) el.textContent = eingaben[f.a][f.i];
+            zeigeWeg(f);
+          } else {
+            zeigeHilfe(f, hilfeNach(f.teil, st.fehlversuche, alle ? null : eingaben[f.a][f.i]));
+            if (!alle) { el.textContent = f.teil.antwort; el.classList.add('loesung'); }
+          }
+        } else if (st.fehlversuche) {
+          zeigeHilfe(f, hilfeNach(f.teil, st.fehlversuche, alle ? null : st.alt ?? null));
+          if (!alle && st.alt != null) el.classList.add('falsch');
+        }
+      }
+    };
+
     return new Promise((fertig) => {
       const vielleichtFertig = () => {
         const w = werteVersuche(seite, stand);
@@ -738,6 +775,7 @@ export class Schule {
       const gibAb = () => {
         if (offen().length || alleErledigt()) return;
         abgaben += 1;
+        seite.abgaben = abgaben;
         heft.querySelector('.blatt').classList.add('abgegeben');
         for (const f of felder) {
           feldEl(f)?.classList.remove('aktiv');
@@ -747,6 +785,7 @@ export class Schule {
         zeigeAufgabe(rot ?? 0);
         zeichne();
         vielleichtFertig();
+        this.sichere();
       };
       this.gibAb = gibAb; // für Tests
       const taste = (t) => {
@@ -788,21 +827,21 @@ export class Schule {
       for (const b of heft.querySelectorAll('[data-zu]')) b.onclick = () => { zeigeAufgabe(Number(b.dataset.zu)); zeichne(); };
       heft.querySelector('#naechste').onclick = () => { zurNaechsten(); zeichne(); };
       heft.querySelector('#abgabe').onclick = gibAb;
-      // Ins Klassenzimmer und zurück: Das Heft bleibt, wie es ist; der Knopf unter dem eigenen Platz öffnet es wieder.
-      heft.querySelector('#zurKlasse').onclick = async () => {
-        const tastatur = this.tastatur;
+      // Ins Klassenzimmer: Die Seite bleibt offen, wie sie ist, mit allen Antworten. Unter dem eigenen Platz lassen
+      // sich dann beide offenen Seiten wählen.
+      heft.querySelector('#zurKlasse').onclick = () => {
         this.tastatur = null;
         heft.hidden = true;
         leiste.hidden = true;
-        await this.zumHeft([{ nr: seite.nr, typ: seite.typ }]);
-        heft.hidden = false;
-        leiste.hidden = false;
-        this.tastatur = tastatur;
+        fertig(null);
       };
       this.zeigeTasten(taste);
-      zeigeAufgabe(0);
+      stelleWiederHer();
+      const angefangen = seite.aufgaben.map((_, x) => x).find((x) => offenIn(x).length || stand[x].some((st) => !st.erledigt));
+      zeigeAufgabe(angefangen ?? 0);
       this.pruefeTeil = (a, i, eingabe) => { const k = felder.findIndex((f) => f.a === a && f.i === i); zeigeAufgabe(a); aktiv = k; eingaben[a][i] = eingabe; taste('ok'); }; // für Tests
       zeichne();
+      vielleichtFertig();
     });
   }
 
