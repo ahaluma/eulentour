@@ -6,6 +6,7 @@ import { hoere, werteAntwort } from '../picknick/teile/fragen.js';
 import { wertung } from '../picknick/gespraech.js';
 import { waehleFassung as waehle } from '../picknick/besuch.js';
 import { zugleich } from '../../skript/zugleich.js';
+import { pruefer } from '../../skript/redeanteil.js';
 
 export const S = SPIELER;
 export const Z = (n) => gross(zahl(n) ?? String(n));
@@ -41,6 +42,8 @@ export const nickt = (k, wer = 'eule') => k.b.geste(wer, 'nicken');
 // (ohne eigenen Satz nur die Zahl: „Eins.“).
 // Platzhalter {zahl}, {Z} und {n} stehen für die gewählte Zahl (antwort.sagt in js/stationen/picknick/teile/fragen.js).
 export const ichSage = (viele, eins = 'antwort.zahl') => (x) => [x === 1 ? eins : viele, { zahl: z(x), Z: Z(x), n: x }];
+// Wer eine Behauptung prüft, die nicht stimmt: die Eule oder der Gast, wer bisher weniger gesagt hat.
+export const prueft = (k) => pruefer(k.rede ?? {}, k.lage.t.gast ? [k.lage.t.gast] : []);
 // Wer einen Satz des Gasts sagt: der Gast, sonst die Eule oder wen ohne nennt.
 export const gastOder = (k, ohne = 'eule') => k.lage.t.gast ?? ohne;
 

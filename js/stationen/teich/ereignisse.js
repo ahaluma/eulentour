@@ -3,8 +3,9 @@
 // Ende sieht man, wie es ist. Gehört der Schritt nicht dem Spieler, ist es ein Gespräch zwischen Eule und Gast.
 import { dreiKarten, gastZahl } from '../picknick/gespraech.js';
 import { werteAntwort } from '../picknick/teile/fragen.js';
-import { S, Z, z, aus, sagt, nickt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, gleichzeitig, FRAGEN_MAX } from './szene.js';
+import { S, Z, z, aus, sagt, nickt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, gleichzeitig, prueft, FRAGEN_MAX } from './szene.js';
 import { reihe, lande, fliegWeg, brote, legeBrot } from './enten.js';
+import { nenntRegel } from '../../sprachgruppe.js';
 
 // Welche Schritte aus inhalt/welt.js zu welchem Ereignis gehören.
 export const EREIGNISSE = {
@@ -71,16 +72,24 @@ async function landen(k, t, schritt) {
     const g = gastZahl(neu, k.zufall, { max: 10 });
     if (g.zahl < 2) g.zahl = neu + 1; // „eins“ passt nicht in den Satz
     await sagt(k, t.gast, 'landen.jetzt', { n: g.zahl });
-    const nach = () => (g.passt ? sagt(k, 'eule', 'landen.ja', { n: neu }) : zaehleAlle(k, t));
+    // Stimmt etwas nicht (die Zahl des Gasts oder die Antwort), prüft jemand nach: die Eule oder der Gast, wer
+    // weniger gesagt hat. Ab fünf nennt er zuerst die Regel. Stimmt alles, nickt die Eule nur.
+    const nach = async () => {
+      const wer = prueft(k);
+      await sagt(k, wer, 'pruef.an');
+      if (nenntRegel(k.stand)) await sagt(k, wer, `landen.regel${plus ? '' : 'Weg'}${d}`, { A: Z(m) });
+      await zaehleAlle(k, t, t.enten, 'zaehlen.sind', wer);
+      await sagt(k, wer, g.passt ? 'pruef.stimmt' : 'landen.nicht', { n: neu, m: g.zahl });
+    };
     return frage(k, { fragt: 'eule', satz: 'landen.stimmt', antwort: { art: 'daumen', richtig: g.passt }, zaehlt: zaehlt('Pr'), passt: () => (g.passt ? nickt(k) : nach()), zeige: nach });
   }
   return jetzt();
 }
 
-async function zaehleAlle(k, t, enten = t.enten, am = 'zaehlen.sind') {
-  await sagt(k, 'eule', 'zaehlen.ich');
-  await zaehle(k, 'eule', enten);
-  await sagt(k, 'eule', am, { Z: Z(enten.length) });
+async function zaehleAlle(k, t, enten = t.enten, am = 'zaehlen.sind', wer = 'eule') {
+  await sagt(k, wer, 'zaehlen.ich');
+  await zaehle(k, wer, enten);
+  await sagt(k, wer, am, { Z: Z(enten.length) });
 }
 
 // ---------- 5b Enten schwimmen ins Schilf
@@ -91,20 +100,30 @@ async function schilf(k, t, schritt) {
   await alleSchauen(k, 'schilf:0');
   await sagt(k, S, 'schilf.wohin');
   await sagt(k, 'eule', 'schilf.waren', { Z: Z(m), B: m - v === 1 ? 'Eine' : Z(m - v) });
+  let pruef = null; // nach einer Behauptung, die nicht stimmt: wer prüft und ob sie doch stimmt
   if (schritt && t.kind.get('T1.schilf')?.perspektive === 'Pr') {
     // Prüfen: Jemand vermutet eine Zahl, manchmal eine daneben. Die Enten kommen danach heraus, und man sieht es.
     const g = gastZahl(v, k.zufall, { max: 5 });
     await sagt(k, 'G', g.zahl === 1 ? 'schilf.glaube1' : 'schilf.glaube', { n: g.zahl });
-    await frage(k, { fragt: 'eule', satz: 'schilf.stimmt', antwort: { art: 'daumen', richtig: g.passt }, zaehlt: zaehltFuer(k, 'T1.schilf', m, ([, q]) => q === 'Pr') });
+    const r = await frage(k, { fragt: 'eule', satz: 'schilf.stimmt', antwort: { art: 'daumen', richtig: g.passt }, zaehlt: zaehltFuer(k, 'T1.schilf', m, ([, q]) => q === 'Pr') });
+    // Stimmt etwas nicht, prüft jemand nach: Ab fünf rechnet er aus, wie viele fehlen, dann zählt er, wer herauskommt.
+    if (!g.passt || !r.richtig) {
+      pruef = { wer: prueft(k), stimmt: g.passt };
+      await sagt(k, pruef.wer, 'pruef.an');
+      if (nenntRegel(k.stand)) await sagt(k, pruef.wer, v === 1 ? 'schilf.regel1' : 'schilf.regel', { A: Z(m), B: m - v === 1 ? 'eine' : z(m - v), c: z(v) });
+    }
   } else if (schritt) await frage(k, { fragt: 'eule', satz: 'schilf.frage', antwort: { art: 'karten', karten: dreiKarten(v, k.zufall, { max: 5 }), richtig: v }, zaehlt: zaehltFuer(k, 'T1.schilf', m, ([, q]) => q !== 'Pr') });
   else if (t.gast) await sagt(k, t.gast, v === 1 ? 'schilf.glaube1' : 'schilf.glaube', { n: v });
-  // In jedem Fall kommen sie eine nach der anderen wieder heraus, und die Eule zählt mit.
+  // In jedem Fall kommen sie eine nach der anderen wieder heraus, und die Eule zählt mit. Wird geprüft, zählt,
+  // wer prüft.
+  const zaehlt = pruef?.wer ?? 'eule';
   await sagt(k, 'eule', 'schilf.kommen');
   for (const [i, e] of weg.entries()) {
     await b.schiebe(e, `ente:hinten:${m - v + i}`, { ms: 1200 });
-    await sagt(k, 'eule', 'zaehlen.zahl', { Z: Z(i + 1) });
+    await sagt(k, zaehlt, 'zaehlen.zahl', { Z: Z(i + 1) });
   }
-  await sagt(k, 'eule', v === 1 ? 'schilf.war1' : 'schilf.warN', { Z: Z(v) });
+  await sagt(k, zaehlt, v === 1 ? 'schilf.war1' : 'schilf.warN', { Z: Z(v) });
+  if (pruef?.stimmt) await sagt(k, zaehlt, 'pruef.stimmt');
   await schautAuf(k);
 }
 
@@ -268,10 +287,14 @@ async function kueken(k, t, schritt) {
     // Die Küken schwimmen auseinander. Sind es noch gleich viele?
     await gleichzeitig(k, kl, (d, i) => b.schiebe(d, `streu:${i}`, { ms: 900 }));
     await sagt(k, 'G', 'kueken.mehr');
+    // Die Behauptung stimmt nicht, also prüft jemand nach: Ab fünf mit der Regel, dann reiht er die Küken auf und zählt.
     const reiht = async () => {
+      const wer = prueft(k);
+      await sagt(k, wer, 'pruef.an');
+      if (nenntRegel(k.stand)) await sagt(k, wer, 'kueken.regel');
       await gleichzeitig(k, kl, (d, i) => b.schiebe(d, `kette:${i + 1}`, { ms: 900 }));
-      await zaehle(k, 'eule', kl);
-      await sagt(k, 'eule', 'kueken.gleich', { Z: Z(c) });
+      await zaehle(k, wer, kl);
+      await sagt(k, wer, 'kueken.gleich', { Z: Z(c) });
     };
     await frage(k, { fragt: 'eule', satz: 'kueken.stimmt', antwort: { art: 'daumen', richtig: false }, zaehlt: zaehltFuer(k, 'T1.auseinander', c, ([, q]) => q !== 'Vo'), passt: reiht, zeige: reiht });
   }

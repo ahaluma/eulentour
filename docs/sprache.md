@@ -10,6 +10,19 @@ Wie die Figuren sprechen: Satzregeln, Sprachgruppen nach Alter, Anrede, wer rede
 - **Kein Urteil.** Niemand sagt „richtig“, „falsch“, „super“, „toll“, „prima“, „gut gemacht“ oder „leider“. Bestätigungen sind ganze Sätze, die sagen, was ist („In dieser Bucht sind mehr.“).
 - **Natürliches Deutsch.** Ganze Sätze statt Ellipsen, Perfekt statt Präteritum, Einzahl und Mehrzahl je nach Zuhörern („Schau“ oder „Schaut“).
 
+## Prüfen statt glauben
+
+Die Eule glaubt nicht einfach, was jemand sagt. Stimmt eine Behauptung nicht („Jetzt sind es sechs.“, „Jetzt sind es mehr.“), oder stimmt die Antwort des Kindes auf sie nicht, wird hörbar geprüft. Stimmt alles, nickt die Eule nur: Immer zu prüfen macht müde.
+
+1. **Ein fester Satz** kündigt das Prüfen an, immer mit denselben Worten: „Das prüfen wir.“ (`pruef.an` in `ALLGEMEIN`).
+2. **Ab fünf Jahren die Regel** (`nenntRegel` in `js/sprachgruppe.js`): „Fünf waren da. Eine ist dazugekommen, das ist eins mehr.“, „Keins ist dazugekommen, keins ist weggeschwommen.“, „Fünf waren da, drei sehe ich. Also fehlen zwei.“ An der Kreuzung: „Wer zählt, zählt sich selbst mit.“
+3. **Dann die Probe**: nachzählen („Ich zähle sie. Eins, zwei …“) oder ausprobieren („Das probieren wir aus.“ beim Brett über den Graben).
+4. **Das Ergebnis** sagt, was ist: „Es sind fünf, nicht sechs.“ oder, wenn die Behauptung doch stimmte, „Das stimmt.“
+
+**Wer prüft**, verteilt sich wie der Redeanteil (`pruefer` in `js/skript/redeanteil.js`): die Figur, die bisher am wenigsten gesagt hat, die Eule oder ein Gast, bei Gleichstand die Eule. Wer prüft, zählt auch selbst und sagt das Ergebnis. Einen eigenen Fehler („Da habe ich eines zu wenig hingelegt.“) nennt die Eule immer selbst. Am Teich prüft eine Figur ganz; am Picknick und an der Kreuzung kann ein Gast „Das prüfen wir.“ sagen, und die Eule zählt.
+
+Gebaut am Teich (Enten landen, Schilf, Küken, Brot, Brett), am Picknick (jede Keks-Behauptung der Eule) und an der Kreuzung (die Eule zählt sich mit).
+
 ## Satzregeln
 
 Jeder Satz im Spiel steht als Schlüssel in einer Satztabelle (`saetze.js` je Station, `ALLGEMEIN` für alle). Ein Skript sagt nie einen Satz direkt, nur einen Schlüssel (`b.sag('teich.A1')`). `pruefeSatz` und die Tests prüfen jeden Satz:

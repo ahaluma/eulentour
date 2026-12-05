@@ -242,20 +242,46 @@ test('T2: Der Spieler ordnet die Bretter und wählt das längste; beim nächsten
 
 // ---------- Die neuen Fragearten (docs/stationen.md)
 
-test('T1 Brot, Prüfen (Z5): Die Eule sagt, wie viele sie hinlegt; stimmt es nicht, sagt sie es nach dem Zählen', async () => {
+test('T1 Brot, Prüfen (Z5): Die Eule sagt, wie viele sie hinlegt; stimmt etwas nicht, wird nachgezählt', async () => {
   for (const mehr of [-1, 0, 1]) for (const daumen of [true, false]) {
     const x = await besuch('T1', { kind: ['brot'], mehr, frage: { brot: 'Z5·Pr' }, antwort: (m) => (m === 'daumen' ? daumen : null) });
     const hier = `${mehr} ${daumen}`, n = x.t.n;
     assert.equal(x.r.ende, 'fertig', hier);
     assert.ok(x.txt.includes(`Ich lege ${ZAHL[n]} Brotstücke hin.`) && x.txt.includes(`Mia, liegen da ${ZAHL[n].toLowerCase()} Brotstücke?`), hier);
     assert.ok(!x.txt.includes('Mia, reicht das Brot für alle Enten?'), hier);
-    assert.ok(x.txt.includes(n + mehr === 1 ? 'Ein Brotstück.' : `${ZAHL[n + mehr]} Brotstücke.`), hier);
+    // Geprüft wird nur, wenn etwas nicht stimmt: ihre Zahl oder die Antwort (docs/sprache.md, „Prüfen statt glauben“).
+    const geprueft = !(mehr === 0 && daumen);
+    assert.equal(x.txt.includes(n + mehr === 1 ? 'Ein Brotstück.' : `${ZAHL[n + mehr]} Brotstücke.`), geprueft, hier);
+    assert.equal(x.txt.includes('Das prüfen wir.'), geprueft, hier);
+    assert.equal(x.txt.includes('Das stimmt.'), mehr === 0 && !daumen, hier);
     assert.equal(x.txt.includes('Da habe ich eines zu wenig hingelegt.'), mehr < 0, hier);
     assert.equal(x.txt.includes('Da habe ich eines zu viel hingelegt.'), mehr > 0, hier);
     const e = x.r.ergebnisse.filter((y) => y.schritt === 'T1.brot');
     assert.deepEqual(e.map((y) => [y.key.split('@')[0], y.r]), [['Z5', daumen === (mehr === 0) ? 1 : 0]], hier);
     assert.equal(x.t.satt.length, n, hier);
   }
+});
+
+test('T1 Landen, Prüfen: Stimmt die Zahl des Gasts nicht, prüft die Eule oder der Gast; ab fünf mit Regel', async () => {
+  const wer = new Set();
+  let regel = 0, ohne = 0;
+  for (let saat = 1; saat <= 60; saat += 1) {
+    const daumen = saat % 2 === 0, gruppe = saat % 3 ? 'mittel' : 'gross';
+    const stand = L.leererStand('Mia', { alter: 7 });
+    stand.profil.sprache = gruppe;
+    const x = await besuch('T1', { saat, stand, kind: ['landen'], raum: 10, frage: { landen: ['Z16·Pr', 'Z17·Pr'][saat % 2] }, antwort: (m) => (m === 'daumen' ? daumen : null) });
+    assert.equal(x.r.ende, 'fertig');
+    const e = x.r.ergebnisse.find((y) => y.schritt === 'T1.landen');
+    if (!e) continue;
+    const behauptet = x.b.gesprochen.find((g) => /^Jetzt sind es \p{L}+\.$/u.test(lies(g))), passt = (e.r === 1) === daumen;
+    assert.ok(behauptet);
+    const i = x.b.gesprochen.findIndex((g) => lies(g) === 'Das prüfen wir.');
+    assert.equal(i >= 0, !(passt && daumen), x.txt.join(' | '));
+    if (i < 0) { ohne += 1; continue; }
+    wer.add(x.b.gesprochen[i].figur);
+    if (x.txt.some((t) => /waren da\. (Eine|Zwei) (ist|sind) (dazugekommen|weggeflogen)/u.test(t))) { regel += 1; assert.equal(gruppe, 'gross'); }
+  }
+  assert.ok(ohne > 0 && regel > 0 && wer.size === 2, `${ohne} ${regel} ${[...wer]}`);
 });
 
 test('T1 Schilf, Prüfen (Z15): Jemand vermutet, wie viele im Schilf sind; danach kommen sie heraus', async () => {
@@ -271,6 +297,8 @@ test('T1 Schilf, Prüfen (Z15): Jemand vermutet, wie viele im Schilf sind; danac
     if (g === v) ja += 1; else nein += 1;
     const e = x.r.ergebnisse.filter((y) => y.schritt === 'T1.schilf');
     assert.deepEqual(e.map((y) => [y.key.split('@')[0], y.r]), [['Z15', (saat % 2 === 0) === (g === v) ? 1 : 0]], s);
+    // Geprüft wird nur, wenn die Vermutung oder die Antwort nicht stimmt.
+    assert.equal(s.includes('Das prüfen wir.'), !(g === v && saat % 2 === 0), s);
   }
   assert.ok(ja && nein);
 });

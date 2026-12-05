@@ -15,6 +15,10 @@ export const KLEIN = {
   'graben.A3': ['Der Graben ist zu breit.'],
   'ordnen.sehen': ['Durcheinander sieht man das nicht.'],
   'graben.B2': ['Ich fliege. {Du gehst|Ihr geht} über eine Brücke.'],
+  // Die Regeln beim Prüfen hören erst Kinder ab fünf (nenntRegel in js/sprachgruppe.js); hier stehen sie nur,
+  // damit jede Fassung die Regeln ihrer Gruppe hält.
+  'landen.regel1': ['Eine ist dazugekommen.'], 'landen.regelWeg1': ['Eine ist weggeflogen.'],
+  'schilf.regel': ['Also fehlen {c}.'], 'schilf.regel1': ['Also fehlt eine.'],
 };
 
 export const GROSS = {

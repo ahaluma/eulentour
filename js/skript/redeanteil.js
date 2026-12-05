@@ -49,7 +49,8 @@ export const GAST_KANN = {
     'b.gutGeworden', 'b.warten', 'b.ofen3', 't.platzLeer', 't.stuehleJa', 't.ohneStuhl', 't.loeffelRechts',
     't.jetztRechts', 't.alleRechtsJa', 't.kuchenGut'],
   // Die Aufgaben der ersten Klasse an jeder Station
-  alle: ['ek.koerper.kloetze', 'ek.koerper.spielsachen'],
+  // „Das prüfen wir.“ (docs/sprache.md, „Prüfen statt glauben“): Stimmt etwas nicht, sagt das die Eule oder ein Gast.
+  alle: ['ek.koerper.kloetze', 'ek.koerper.spielsachen', 'pruef.an'],
 };
 
 // Ein neues Gedächtnis für einen Besuch: wie viele Wörter jede Figur schon gesagt hat.
@@ -66,6 +67,13 @@ export const gastKann = (platz, schluessel) => Boolean(GAST_KANN[platz]?.include
 
 export function redner(rede, platz, schluessel, gaeste = []) {
   if (!gaeste.length || !gastKann(platz, schluessel)) return 'eule';
+  return pruefer(rede, gaeste);
+}
+
+// Wer eine Behauptung prüft, die nicht stimmt (docs/sprache.md, „Prüfen statt glauben“): wie beim Redeanteil die
+// Figur, die bisher am wenigsten gesagt hat, die Eule oder ein Gast. Bei Gleichstand die Eule. Wer prüft, zählt
+// auch selbst und sagt, was herauskommt.
+export function pruefer(rede, gaeste = []) {
   let wer = 'eule';
   for (const g of gaeste) if ((rede[g] ?? 0) < (rede[wer] ?? 0)) wer = g;
   return wer;
