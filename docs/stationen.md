@@ -2,7 +2,7 @@
 
 Wie jeder Besuch abläuft, Station für Station. Abgeleitet aus `js/stationen/` und `inhalt/welt.js`. Jeder Besuch hat einen festen Anfangszustand, Teile in fester Reihenfolge und einen festen Endzustand; die Funktion `ende(lage)` jeder Station prüft im Test, dass am Ende nichts herumliegt. Jeder Teil hat mehrere Fassungen, und dieselbe kommt nie zweimal hintereinander.
 
-Zu jedem Vorhaben gehört ein Satz für Eltern („Warum ist das Mathe?“) und ein Vorschlag für den Alltag; beide stehen unter `eltern` in `inhalt/welt.js`. Der Eltern-Blick zeigt sie derzeit noch nicht an (siehe [Elternbereich](elternbereich.md#offene-punkte)).
+Zu jedem Vorhaben gehört ein Satz für Eltern („Warum ist das Mathe?“) und ein Vorschlag für den Alltag; beide stehen unter `eltern` in `inhalt/welt.js`. Der Eltern-Blick zeigt sie unter „Für den Alltag“, passend zu dem, was das Kind gerade übt (`alltagsTipp` in `js/uebersicht.js`, siehe [Elternbereich](elternbereich.md#alle-kinder)).
 
 Gemeinsam für alle Stationen:
 

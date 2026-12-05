@@ -4,6 +4,10 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ## Unveröffentlicht
 
+### Dokumentation
+
+- Dokumentation mit dem Code abgeglichen: Datenmodell, Modell und Lernmodell sagen jetzt, dass die Steuerung entscheidet, was das Kind gefragt wird, und dass die Ankerprobe läuft; der Eltern-Blick zeigt die Vorschläge für den Alltag (Stationen, Konzept); zwanzig Figuren (UX und UI); Steuerung, Ankerprobe und Zustandsbaum in der Architektur; die Simulation läuft, bis der erreichbare Kern sitzt, nicht 60 Tage; die Ausgabe von `npm run pruefe` in Testen; zwei kaputte Links. Der [Simulationsbericht](docs/berichte/simulation-welt.md) ist neu erzeugt.
+
 ### Schule
 
 - Der Start der Schule sagt jetzt „Heute drei Seiten Mathe.“ statt zwei, passend zu den drei offenen Seiten.

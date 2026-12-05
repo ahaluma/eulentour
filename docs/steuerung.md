@@ -29,7 +29,7 @@ Der Wissensstand ist bewusst einfach. Je Fähigkeit gibt es vier Zustände (`wie
 | Zustand | Wann |
 | --- | --- |
 | neu | noch keine Antwort |
-| sicher | von den letzten vier Antworten mindestens drei richtig, an mindestens zwei Tagen (wie [A11](entscheidungen.md#lernmodell)) |
+| sicher | von den letzten vier Antworten mindestens drei richtig, an mindestens zwei Tagen (`SICHER`). Anders als im alten Lernstand ([A11](entscheidungen.md#lernmodell)) gilt das auch bei Ja/Nein und zwei Karten, und langsame Antworten zählen mit. |
 | wackelt | die letzten zwei Antworten falsch |
 | übt | alles andere |
 

@@ -5,18 +5,20 @@ Wie der Code aufgebaut ist und wie die Teile zusammenspielen. Für das Modell da
 ## Technik in Kürze
 
 - Statisches HTML, CSS und JavaScript als ES-Module, ohne Build-Schritt, ohne Framework, ohne Abhängigkeiten. Node.js ab 22 nur für Tests und Werkzeuge.
-- Läuft auf jedem statischen Webserver. `index.html` lädt `css/quer.css` und `js/los.js`, das `starte()` aus `js/quer/rahmen.js` aufruft.
+- Läuft auf jedem statischen Webserver. `index.html` lädt `css/quer.css`, `css/schule.css` und `js/los.js`, das `starte()` aus `js/quer/rahmen.js` aufruft.
 - Web-App mit `eulentour.webmanifest` (Vollbild; das Querformat hält der Rahmen fest, Elternseiten und Heft der Schule stehen hochkant) und Service Worker `sw.js` für das Spiel ohne Netz.
 - Bilder sind SVG, als Text im Code erzeugt. Schriften liegen in `schrift/`. Ton kommt aus der Web Speech API des Geräts.
 
 ## Verzeichnisse
 
 ```
-index.html, css/quer.css, sw.js, eulentour.webmanifest, symbol/, schrift/
-inhalt/            Daten: Fähigkeiten, Fragen, Wörter, die Welt (welt.js); orte/ sind Daten des ersten Prototyps
-js/                Rechenkern und Tag, rein: lernstand, einstufung, schaetzung, verlauf, auswahl, weltwahl,
-                   tageszustand, tag, profil, baumhaus, grussmuster, froschname, geschichte, besetzung,
-                   stimmen, sprache, sprachgruppe, bericht, uebersicht, speicher
+index.html, css/quer.css, css/schule.css, sw.js, eulentour.webmanifest, symbol/, schrift/
+inhalt/            Daten: Fähigkeiten, Fragen, Wörter, die Welt (welt.js); modell/ das Datenmodell
+                   (docs/datenmodell.md); orte/ sind Daten des ersten Prototyps
+js/                Rechenkern und Tag, rein: steuerung, ankerprobe, zustandsbaum, lernstand, einstufung,
+                   schaetzung, verlauf, auswahl, weltwahl, tageszustand, tag, profil, kinder, baumhaus,
+                   grussmuster, froschname, geschichte, besetzung, stimmen, sprache, sprachgruppe, bericht,
+                   uebersicht; dazu speicher (localStorage) und los (Einstieg der Seite)
 js/skript/         Ablauf eines Besuchs, Besetzung einer Stelle, Sätze, Grüße, Redeanteil, Prüfer, rein
 js/stationen/      je Platz ein Ordner mit Rahmen, Skripten, Szene-Hilfen und Sätzen; erstklasse*.js, raetsel.js
 js/schule/         die Schule (Modus „Klasse 3“): Aufgaben, Noten, Klasse, Spiele rein; schule.js und einstieg.js mit DOM
@@ -40,9 +42,10 @@ docs/              diese Dokumente
 │ Besuch (js/skript/ablauf.js), Stelle, Besetzung, Sätze, Redeanteil         │  kein DOM
 ├────────────────────────────────────────────────────────────────────────────┤
 │ Tag (js/tag.js), Tageszustand, Weltwahl, Auswahl                           │  rein
+│ Steuerung (js/steuerung.js): Ziele, Wissensstand, Ankerprobe               │  rein
 │ Lernstand, Einstufung, Schätzung, Verlauf, Profil                          │  rein
 ├────────────────────────────────────────────────────────────────────────────┤
-│ Inhalt (inhalt/): Fähigkeiten, Fragen, Wörter, Welt                        │  Daten
+│ Inhalt (inhalt/): Fähigkeiten, Fragen, Wörter, Welt, Datenmodell (modell/) │  Daten
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
