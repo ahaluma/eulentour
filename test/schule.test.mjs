@@ -123,7 +123,7 @@ test('Die Lehrerin wählt zwei verschiedene Seiten, zuerst die schwächste', () 
 
 test('Nach einigen Stunden kommt jeder Typ dran', () => {
   const s = neueSchule('Test', { angelegt: '2026-12-01' }), zufall = zufallMit(9), gesehen = new Set();
-  for (let tag = 1; tag <= 18; tag += 1) {
+  for (let tag = 1; tag <= 22; tag += 1) {
     for (const typ of waehleSeiten(s, zufall)) {
       gesehen.add(typ);
       verbucheSeite(s, { typ, nr: 1, niveau: 2, punkte: 9, max: 10 }, `2026-12-${String(tag).padStart(2, '0')}`);

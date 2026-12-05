@@ -172,3 +172,22 @@ test('Zahlenmauern sind lösbar, Rechendreieck und Zufall erkennen typische Fehl
     assert.doesNotMatch(svg, /NaN|undefined/, bild.art);
   }
 });
+
+test('Raum und Form: Würfelnetze falten richtig, Fehler werden erkannt, Bilder sind gültig', async () => {
+  const { gegenueber, NETZE } = await import('../js/schule/raum.js');
+  for (const n of NETZE) assert.ok(gegenueber(n), JSON.stringify(n));
+  // Kreuz: oben und unten, links und das dritte Feld der Reihe liegen gegenüber.
+  assert.deepEqual(gegenueber([[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]]), [5, 3, 4, 1, 2, 0]);
+  assert.equal(gegenueber([[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0]]), null); // sechs in einer Reihe sind kein Netz
+  const t = (art, w, antwort) => ({ text: '', antwort, art: 'zahl', hilfe: { art, ...w } });
+  assert.match(hilfeNach(t('umfangZaehlen', { b: 4, h: 3, weg: null }, 14), 1, 12).fehler, /Fläche/);
+  assert.match(hilfeNach(t('flaecheZaehlen', { b: 4, h: 3, weg: null }, 12), 1, 14).fehler, /Rand/);
+  assert.match(hilfeNach(t('spiegelKaestchen', { n: 6 }, 12), 1, 6).fehler, /Hälfte/);
+  assert.match(hilfeNach(t('koerperZaehlen', { name: 'Würfel', was: 'Ecken' }, 8), 1, 12).fehler, /Kanten/);
+  assert.match(hilfeNach(t('netzGegenueber', { z: 3, nachbarn: [1, 2, 5, 6] }, 4), 1, 2).fehler, /Nachbarfläche/);
+  for (const bild of [{ art: 'gitter', breite: 10, hoehe: 6, felder: [[3, 2]], achse: 5 }, { art: 'form', name: 'Sechseck', achsen: true }, { art: 'bauplan', hoehen: [[2, 3], [1, 1]] }, { art: 'gebaeude', hoehen: [[2, 3, 1], [1, 1, 1]] }, { art: 'netz', felder: [[0, 0, 1], [1, 0, 2]] }, { art: 'koerper', name: 'Prisma' }]) {
+    const svg = hilfeBild(bild);
+    assert.match(svg, /^<svg[^>]*viewBox="0 0 [\d.]+ [\d.]+"/, bild.art);
+    assert.doesNotMatch(svg, /NaN|undefined/, bild.art);
+  }
+});
