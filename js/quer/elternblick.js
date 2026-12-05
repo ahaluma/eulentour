@@ -8,7 +8,7 @@ import { inhalt } from '../../inhalt/index.js';
 import { lernstandHtml, kurzSatz, alltagsTipp } from '../uebersicht.js';
 import { berichtHtml, berichtKurz } from '../bericht.js';
 import { notenheftHtml } from '../schule/schule.js';
-import { SCHULALTER, SCHUL_HINWEIS } from '../schule/einstieg.js';
+import { SCHULALTER, SCHUL_HINWEIS, klassenWahl, KLASSEN_HINWEIS } from '../schule/einstieg.js';
 import { istSchulkind, nameVon, alterVon, geschlechtVon, figurVon, tierFuerSchulkind, KINDER_MAX } from '../kinder.js';
 import { ALTER, MINUTEN, GESCHLECHT, NAME_LAENGE, ZAEHLT_BIS, ZAEHLT_HINWEIS, zaehltBisText, sauberName, tierwahl, wahlKnoepfe, verdrahteWahl, figurSvg, zeigeAuswahl, zeigeAnlegen, zeigeElternStart } from './startseite.js';
 import { sicherungHtml, kontoHtml, kindDatenHtml, verdrahteDaten } from './elterndaten.js';
@@ -129,7 +129,7 @@ function karteHtml(k, i) {
 function zeigeUebersicht(r, e, kopf) {
   const kinder = r.daten.profile;
   const neu = r.laeuft ? '' : kinder.length >= KINDER_MAX ? `<p class="leise">Mehr als ${KINDER_MAX} Kinder passen nicht auf ein Gerät.</p>`
-    : `<div class="neu"><button class="gross" id="neuesKind">Kind hinzufügen<small>3 bis 6 Jahre, bei der Eule</small></button><button class="gross schule" id="neuesSchulkind">Schulkind hinzufügen<small>7 bis 9 Jahre, Klasse 3</small></button></div>`;
+    : `<div class="neu"><button class="gross" id="neuesKind">Kind hinzufügen<small>3 bis 6 Jahre, bei der Eule</small></button><button class="gross schule" id="neuesSchulkind">Schulkind hinzufügen<small>7 bis 9 Jahre, Klasse 3 (1, 2 und 4 bald)</small></button></div>`;
   const selbst = r.laeuft ? '' : `<div class="selbst"><p><b>Am besten spielen Sie selbst eine Runde</b> und bringen die Ideen in Ihren Alltag. Ein eigener Spielstand ohne Zeitlimit, der Lernstand der Kinder bleibt unberührt.</p><button class="klein" id="selbst">Für Eltern: selbst spielen</button></div>`;
   const daten = `${sicherungHtml(kinder.length > 0, r.laeuft)}${kontoHtml(kinder.length > 0, r.laeuft)}`;
   e.innerHTML = `${kopf}<h3>Kinder</h3>${kinder.length ? `<div class="kinderkarten">${kinder.map(karteHtml).join('')}</div>` : '<p>Noch kein Kind angelegt.</p>'}${neu}
@@ -172,7 +172,8 @@ function zeigeProfilForm(r, e, kopf, kind) {
   e.innerHTML = `${kopf}<form class="profil" autocomplete="off"><h3>Profil bearbeiten</h3>
       <label for="profilName">Name des Kindes</label><input id="profilName" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false">
       <span class="frage">Alter</span>${knoepfe('alter', alter, (w) => w)}
-      <p class="leise" id="schulHinweis" hidden>${SCHUL_HINWEIS} Der Lernstand der Eulenwelt bleibt als Vorschule.</p>
+      <p class="leise" id="schulHinweis" hidden>${SCHUL_HINWEIS} Der Lernstand der Eulenwelt bleibt als Vorschule. ${KLASSEN_HINWEIS}</p>
+      ${schulkind ? `<span class="frage">Klasse</span>${klassenWahl()}<p class="leise">${KLASSEN_HINWEIS}</p>` : ''}
       <p class="leise" id="zurEule" hidden>Unter 7 Jahren geht es zur Eule. Das Notenheft wird dabei gelöscht.</p>
       <p class="leise" id="alterHinweis" hidden>Die Eule spricht dann passend zum Alter. Was das Kind schon gezeigt hat, bleibt; nur wo es noch kaum gespielt hat, beginnen die Aufgaben auf der neuen Stufe.</p>
       <span class="frage">Spielzeit in Minuten${schulkind ? ' (Vorschule)' : ''}</span>${knoepfe('minuten', MINUTEN, (w) => w)}

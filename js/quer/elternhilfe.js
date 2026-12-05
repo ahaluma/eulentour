@@ -25,7 +25,7 @@ export const GUT_ZU_WISSEN = punkte([
   ['So läuft ein Tag.', 'Nach der Spielzeit wird die Eule müde, frühestens nach dem zweiten Ort. „Bis morgen“ beendet den Tag. Das Haus unten links führt jederzeit zurück zur Startseite, der Tag geht beim nächsten Tipp weiter.'],
   ['Nichtstun ist kein Fehler.', 'Wer nichts tippt, schaut zu, und die Szene läuft weiter. Die erste Antwort zählt, darum bitte nicht vorsagen. Nach einem Fehler hilft die Eule selbst.'],
   ['Der Lernstand ist eine Schätzung, kein Test.', '„Kann schon“ ist am Anfang zum Teil eine Annahme nach dem Alter. Die Eule prüft das beim Spielen nach, nach ein paar Tagen wird das Bild genauer. Wird die Antwortzeit kürzer, sitzt das Wissen fester. Schneller muss Ihr Kind aber nicht werden.'],
-  ['Schulkind (7 bis 9 Jahre).', 'Es übt im Klassenzimmer den Stoff der 3. Klasse und hat ein Notenheft. Über „Zur Eule (Vorschule)“ darf es auch bei der Eule spielen. Beides wird getrennt gewertet.'],
+  ['Schulkind (7 bis 9 Jahre).', 'Es übt im Klassenzimmer den Stoff der 3. Klasse und hat ein Notenheft. Über „Zur Eule (Vorschule)“ darf es auch bei der Eule spielen. Beides wird getrennt gewertet. Klasse 1, 2 und 4 kommen bald.'],
 ]);
 
 export const DATENSCHUTZ = `<p>Die Eulentour hat kein Konto auf einem Server. Name, Alter und Lernstand Ihres Kindes liegen nur im Browser auf diesem Gerät. Nichts davon wird verschickt.</p>

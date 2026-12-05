@@ -82,6 +82,8 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 .wahl{display:flex;gap:8px;flex-wrap:wrap}
 .wahl button{appearance:none;flex:1;min-width:56px;min-height:48px;border-radius:14px;border:3px solid var(--kartenrand);background:#fff;font:600 18px/1 Fredoka,ui-rounded,system-ui,sans-serif;color:var(--tinte);cursor:pointer}
 .wahl button[aria-pressed=true]{border-color:var(--gold);background:#fff1c7}
+.wahl.klassen button[disabled]{background:#f3efe6;color:#9a8f80;border-style:dashed;cursor:default;display:grid;place-items:center;gap:2px;line-height:1}
+.wahl.klassen button small{font:600 11px/1 Nunito,system-ui,sans-serif}
 .wahl.tiere{flex-wrap:nowrap;gap:5px}
 .wahl.tiere button{min-width:0;padding:2px 0}
 .wahl.tiere svg{display:block;height:44px;margin:auto}
