@@ -272,7 +272,7 @@ export class Schule {
       if (/^\d+ [+−·:] \d+( [+−·:] \d+)?$/.test(t.text)) return `<div class="teil rechnung"><span>${esc(t.text)} =</span>${feld}</div>`;
       return `<div class="teil satz"><span>${esc(t.text)}</span>${feld}</div>`;
     };
-    heft.innerHTML = `<div class="blatt"><header><span class="seitenzahl">Seite ${seite.nr}</span><span>${esc(TYPEN[seite.typ].name)}</span><span class="sterne" title="Niveau">${sterne(seite.niveau)}</span></header>
+    heft.innerHTML = `<div class="blatt"><header><span class="seitenzahl">Seite ${seite.nr}</span><span>${esc(TYPEN[seite.typ].name)}</span><span class="sterne" title="Niveau">${sterne(seite.niveau)}</span><button type="button" id="zurKlasse" class="zurklasse">Klassenzimmer</button></header>
       <nav class="aufgnav" aria-label="Aufgaben">${seite.aufgaben.map((_, a) => `<button type="button" data-zu="${a}">${a + 1}</button>`).join('')}</nav>
       ${seite.aufgaben.map((auf, a) => `<section class="aufgabe" data-a="${a}" hidden><div class="nr">${a + 1}</div><div class="inhalt"><p class="titel">${esc(auf.titel)}</p>${aufgabenBild(auf.bild)}
         <div class="teile${auf.teile.length > 2 && !auf.untereinander && auf.teile.every((t) => t.text.length < 22) ? ' spalten' : ''}">${auf.teile.map((t, i) => teilHtml(a, i, t)).join('')}</div><div class="hilfen" data-hilfen="${a}"></div></div>
@@ -417,7 +417,7 @@ export class Schule {
         const fuss = heft.querySelector('footer');
         fuss.innerHTML = '<button type="button" id="fertig" class="abgeben">Fertig</button>';
         fuss.scrollIntoView({ block: 'end', behavior: 'smooth' });
-        fuss.querySelector('#fertig').onclick = () => fertig({ ...w, eingaben });
+        fuss.querySelector('#fertig').onclick = () => { heft.querySelector('#zurKlasse')?.remove(); fertig({ ...w, eingaben }); };
       };
       // Abgeben: Jetzt erst werden die Antworten geprüft, die noch nicht erledigt sind. Rote bekommen die nächste
       // Hilfe und werden wieder frei; nach der dritten Abgabe steht die Lösung, und es bleibt nur das Ansehen.
@@ -474,6 +474,17 @@ export class Schule {
       for (const b of heft.querySelectorAll('[data-zu]')) b.onclick = () => { zeigeAufgabe(Number(b.dataset.zu)); zeichne(); };
       heft.querySelector('#naechste').onclick = () => { zurNaechsten(); zeichne(); };
       heft.querySelector('#abgabe').onclick = gibAb;
+      // Ins Klassenzimmer und zurück: Das Heft bleibt, wie es ist; der Knopf unter dem eigenen Platz öffnet es wieder.
+      heft.querySelector('#zurKlasse').onclick = async () => {
+        const tastatur = this.tastatur;
+        this.tastatur = null;
+        heft.hidden = true;
+        leiste.hidden = true;
+        await this.zumHeft([{ nr: seite.nr, typ: seite.typ }]);
+        heft.hidden = false;
+        leiste.hidden = false;
+        this.tastatur = tastatur;
+      };
       this.zeigeTasten(taste);
       zeigeAufgabe(0);
       this.pruefeTeil = (a, i, eingabe) => { const k = felder.findIndex((f) => f.a === a && f.i === i); zeigeAufgabe(a); aktiv = k; eingaben[a][i] = eingabe; taste('ok'); }; // für Tests
