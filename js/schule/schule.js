@@ -8,7 +8,7 @@ import { esc, aufgabenBild, hilfeHtml, hilfeKnoepfeHtml } from './heftansicht.js
 
 export { notenheftHtml };
 import { planeSeiten, seitenNummer, verbucheSeite, verbucheHeft, verbucheSpiel, typStand, gesamtNote, alsText, NOTENWORT, sekunden } from './noten.js';
-import { MITSCHUELER, LEHRERIN, neuerLaerm, sagtWas, darfReden, naechsterSprecher, gemurmel, bitte, antworte, lehrerinSagt, korrektur, zurueckGeben } from './klasse.js';
+import { MITSCHUELER, LEHRERIN, neuerLaerm, sagtWas, darfReden, naechsterSprecher, gemurmel, bitte, antworte, lehrerinSagt, korrektur, zurueckGeben, FRAGEN, gespraech, LAERM } from './klasse.js';
 import { klassenzimmer, kopf, PLAETZE, MEIN_PLATZ, LEHRERIN_PULT, LEHRERIN_TAFEL, NACHBAR } from './bilder.js';
 import { memoryKarten, doppeltKarten, gemeinsam, doppeltZeit, DOPPELT } from './spiele.js';
 import { BILD } from '../quer/hausdinge.js';
@@ -21,8 +21,12 @@ const bildchen = (i) => `<svg viewBox="-28 -28 56 56" aria-hidden="true">${BILD.
 
 export class Schule {
   // wurzel: das Element, in das die Schule zeichnet. schule: der Stand (daten.schule). tempo: 1 oder 0,03.
-  constructor(wurzel, schule, { sichere = () => {}, zufall = Math.random, tempo = 1, jetzt = () => Date.now() } = {}) {
+  // sprecher: die Sprachausgabe des Rahmens (js/quer/sprechen.js); ohne sie bleiben die Sprechblasen stumm.
+  constructor(wurzel, schule, { sichere = () => {}, zufall = Math.random, tempo = 1, jetzt = () => Date.now(), sprecher = null } = {}) {
     this.schule = schule;
+    this.sprecher = sprecher;
+    this.sprechKette = Promise.resolve();
+    this.sprechRunde = 0;
     this.sichere = sichere;
     this.zufall = zufall;
     this.tempo = tempo;
@@ -41,6 +45,7 @@ export class Schule {
   }
 
   weg() {
+    this.schweige();
     this.stoppeGemurmel();
     clearTimeout(this.bitteUhr);
     this.el.remove();
@@ -53,11 +58,85 @@ export class Schule {
       <div id="heft" hidden></div><div id="seitenleiste" hidden><div id="fluester"></div><div id="tasten"></div></div>
       <div id="karte" hidden></div></div>`;
     this.laerm = neuerLaerm();
+    this.imGespraech = false;
+    this.$('.klassenzimmer').addEventListener('click', (e) => {
+      const kind = e.target.closest?.('.kind');
+      if (kind) this.frageAn(kind.dataset.name);
+    });
+  }
+
+  // ---------- Fragen an die Mitschüler
+
+  // Tippt das Kind einen Mitschüler an, darf es ihn etwas fragen (docs/schule.md): nur im Klassenzimmer, solange
+  // gearbeitet wird, und nur ein Gespräch auf einmal. Soll es gerade still sein, sagt Frau Eule Nein.
+  frageAn(name) {
+    if (!this.fragenOffen || this.imGespraech || !this.$('#heft').hidden) return;
+    this.$('#blasen .fragen')?.remove();
+    if (!darfReden(this.laerm, this.jetzt())) {
+      this.blase(LEHRERIN.name, lehrerinSagt(this.zufall, 'jetztNicht'));
+      return;
+    }
+    const [x, y, s] = PLAETZE[MITSCHUELER.findIndex((m) => m.name === name)];
+    const w = document.createElement('div');
+    w.className = `blase fragen${x > 1100 ? ' rechts' : ''}`;
+    Object.assign(w.style, Schule.ort([x, y - 52 * s]));
+    w.innerHTML = `<b>${esc(name)} fragen</b>`;
+    w.append(this.knopfReihe([
+      ...FRAGEN.map((f) => [f.text, () => { w.remove(); this.fuehreGespraech(name, f); }]),
+      ['Doch nicht', () => w.remove()],
+    ]));
+    this.$('#blasen').append(w);
+  }
+
+  // Das Kind fragt, der Mitschüler antwortet nach seiner Art, vielleicht mischt sich jemand ein, und Frau Eule
+  // beendet das Gespräch. Danach ist eine Weile Ruhe (LAERM.stilleNachGespraechMs).
+  async fuehreGespraech(name, frage) {
+    this.imGespraech = true;
+    const pause = (ms) => new Promise((r) => setTimeout(r, ms * this.tempo));
+    try {
+      const du = document.createElement('div');
+      du.className = 'blase du';
+      Object.assign(du.style, Schule.ort([MEIN_PLATZ[0], MEIN_PLATZ[1] - 60]));
+      du.innerHTML = `<b>Du</b> ${esc(frage.text)}`;
+      this.$('#blasen').append(du);
+      await pause(1800);
+      for (const z of gespraech(this.zufall, name, frage.id)) {
+        if (!this.$('#heft').hidden || !this.el.isConnected) break;
+        this.blase(z.wer, z.satz, { ms: 5000 });
+        await Promise.all([this.sprechKette, pause(2400)]);
+        du.remove();
+      }
+      du.remove();
+      const jetzt = this.jetzt();
+      Object.assign(this.laerm, { pegel: 0, zuletzt: jetzt, stillBis: Math.max(this.laerm.stillBis, jetzt + LAERM.stilleNachGespraechMs) });
+    } finally {
+      this.imGespraech = false;
+    }
   }
 
   // Wo etwas in der Szene liegt, in Prozent des Raums (die Szene ist immer 16 zu 9).
   static ort([x, y]) {
     return { left: `${(x / 1600) * 100}%`, top: `${(y / 900) * 100}%` };
+  }
+
+  // Wer in der Klasse etwas sagt, spricht es auch, mit der Stimme seines Smileys (js/stimmen.js), die Lehrerin mit
+  // der Stimme der Eule. Die Sätze kommen nacheinander, keiner schneidet den anderen ab. Endet, wenn der Satz
+  // gesprochen ist (ohne Ton nach der Lesezeit).
+  sprich(name, text) {
+    if (!this.sprecher) return Promise.resolve();
+    const figur = name === LEHRERIN.name ? LEHRERIN.figur : MITSCHUELER.find((m) => m.name === name)?.figur;
+    if (!figur) return Promise.resolve();
+    const runde = this.sprechRunde;
+    const satz = this.sprechKette.then(() => (runde === this.sprechRunde ? this.sprecher.sprich(figur, text) : undefined));
+    this.sprechKette = satz.catch(() => {});
+    return this.sprechKette;
+  }
+
+  // Beim Lösen ist Ruhe: Was noch gesprochen wird oder wartet, hört auf.
+  schweige() {
+    this.sprechRunde += 1;
+    this.sprechKette = Promise.resolve();
+    this.sprecher?.schweige();
   }
 
   // Eine Sprechblase über einem Smiley in der Klasse. Beim Lösen ist Ruhe: Ist das Heft offen, bleibt die Blase
@@ -67,7 +146,8 @@ export class Schule {
     const heftOffen = !this.$('#heft').hidden;
     if (heftOffen && !knoepfe) return document.createElement('div');
     this.zeigeMund(name);
-    if (heftOffen) return this.fluester(name, text, { ms, knoepfe });
+    const gesprochen = this.sprich(name, text);
+    if (heftOffen) return this.fluester(name, text, { ms, knoepfe, gesprochen });
     const i = MITSCHUELER.findIndex((m) => m.name === name);
     const [x, y, s] = lehrerin ? (this.lehrerinAnTafel ? LEHRERIN_TAFEL : LEHRERIN_PULT) : PLAETZE[i];
     const b = document.createElement('div');
@@ -76,11 +156,12 @@ export class Schule {
     b.innerHTML = `<b>${esc(name)}</b> ${esc(text)}`;
     if (knoepfe) b.append(this.knopfReihe(knoepfe));
     this.$('#blasen').append(b);
-    if (!knoepfe) setTimeout(() => b.remove(), ms * Math.max(this.tempo, 0.2));
+    // Die Blase bleibt, bis der Satz zu Ende gesprochen ist.
+    if (!knoepfe) Promise.all([gesprochen, new Promise((r) => setTimeout(r, ms * Math.max(this.tempo, 0.2)))]).then(() => b.remove());
     return b;
   }
 
-  fluester(name, text, { ms, knoepfe }) {
+  fluester(name, text, { ms, knoepfe, gesprochen = Promise.resolve() }) {
     const f = document.createElement('div');
     f.className = `fluester${name === LEHRERIN.name ? ' lehrerin' : ''}`;
     f.innerHTML = `<span class="kopf">${kopf(name)}</span><span><b>${esc(name)}</b> ${esc(text)}</span>`;
@@ -88,7 +169,7 @@ export class Schule {
     const liste = this.$('#fluester');
     liste.prepend(f);
     while (liste.children.length > 3) liste.lastChild.remove();
-    if (!knoepfe) setTimeout(() => f.remove(), ms * 1.6 * Math.max(this.tempo, 0.2));
+    if (!knoepfe) Promise.all([gesprochen, new Promise((r) => setTimeout(r, ms * 1.6 * Math.max(this.tempo, 0.2)))]).then(() => f.remove());
     return f;
   }
 
@@ -143,11 +224,12 @@ export class Schule {
   // Ab und zu sagt jemand etwas. Wird es zu laut, bittet die Lehrerin um Ruhe.
   starteGemurmel() {
     this.stoppeGemurmel();
+    this.fragenOffen = true;
     let vorher = null;
     const schritt = () => {
       const jetzt = this.jetzt();
       // Beim Lösen ist Ruhe: Gemurmelt wird nur, solange das Heft zu ist.
-      if (darfReden(this.laerm, jetzt) && !this.ruhig && this.$('#heft').hidden) {
+      if (darfReden(this.laerm, jetzt) && !this.ruhig && !this.imGespraech && this.$('#heft').hidden) {
         const wer = naechsterSprecher(this.zufall, vorher);
         vorher = wer;
         this.blase(wer, gemurmel(this.zufall, wer));
@@ -161,6 +243,8 @@ export class Schule {
   }
 
   stoppeGemurmel() {
+    this.fragenOffen = false;
+    this.$('#blasen .fragen')?.remove();
     clearTimeout(this.gemurmelUhr);
   }
 
@@ -227,7 +311,8 @@ export class Schule {
     Object.assign(wahl.style, Schule.ort([MEIN_PLATZ[0], MEIN_PLATZ[1] + 110]));
     wahl.innerHTML = seiten.map((s, k) => (fertigNr.has(s.nr)
       ? `<button type="button" disabled>Seite ${s.nr} ✓ <span class="note">${fertigNr.get(s.nr)}</span></button>`
-      : `<button type="button" data-k="${k}">Seite ${s.nr}${s.typ ? ` <small>${esc(TYPEN[s.typ].name)}</small>` : ''}</button>`)).join('');
+      : `<button type="button" data-k="${k}">Seite ${s.nr}${s.typ ? ` <small>${esc(TYPEN[s.typ].name)}</small>` : ''}</button>`)).join('')
+      + (this.fragenOffen ? '<p class="tipp">Oder tipp ein Kind an und frag es etwas.</p>' : '');
     this.$('#blasen').append(wahl);
     return new Promise((fertig) => {
       const nimm = (k) => {
@@ -255,6 +340,7 @@ export class Schule {
     leiste.hidden = false;
     this.$('#blasen').innerHTML = '';
     this.$('#fluester').innerHTML = ''; // beim Lösen ist Ruhe
+    this.schweige();
     // eingaben[a][t]: Text bei 'zahl', Liste bei 'alle'. stand[a][t]: Fehlversuche, richtig, erledigt.
     const eingaben = seite.aufgaben.map((a) => a.teile.map((t) => (t.art === 'alle' ? [] : '')));
     const stand = seite.aufgaben.map((a) => a.teile.map(() => ({ fehlversuche: 0, richtig: false, erledigt: false })));

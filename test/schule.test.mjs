@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TYP_IDS, NIVEAUS, baueSeite, werteSeite, werteTeil, zahlwort, plaettchenZahlen, ziffernZahlen, strahlAufgabe } from '../js/schule/aufgaben.js';
 import { note, neueSchule, istSchule, verbucheSeite, verbucheSpiel, waehleSeiten, typStand, gesamtNote, seitenNummer, schnitt } from '../js/schule/noten.js';
-import { NAMEN, GEMURMEL, neuerLaerm, sagtWas, darfReden, LAERM, bitte, antworte } from '../js/schule/klasse.js';
+import { NAMEN, GEMURMEL, neuerLaerm, sagtWas, darfReden, LAERM, bitte, antworte, FRAGEN, ANTWORTEN, EINWURF, SCHLUSS, LEHRERIN_SAGT, gespraech, LEHRERIN } from '../js/schule/klasse.js';
+import { findeLaute } from '../js/sprache.js';
 import { ladeNeubau, speichereNeubau, leerNeubau, sicherungText, leseSicherung } from '../js/speicher.js';
 import { memoryKarten, doppeltKarten, gemeinsam, MEMORY_PAARE, DOPPELT } from '../js/schule/spiele.js';
 
@@ -154,6 +155,29 @@ test('Jeder Mitschüler hat drei Sätze; Leihen merkt sich Ja und Nein', () => {
   assert.equal(leihen[b.wer].zuletzt, 'nein');
   antworte(zufall, leihen, b.wer, true);
   assert.deepEqual(leihen[b.wer], { ja: 1, nein: 1, zuletzt: 'ja' });
+});
+
+test('Fragen an die Mitschüler: jedes Kind antwortet auf jede Frage, Frau Eule beendet das Gespräch', () => {
+  for (const n of NAMEN) {
+    assert.ok(EINWURF[n], n);
+    for (const f of FRAGEN) assert.ok(ANTWORTEN[n][f.id], `${n} ${f.id}`);
+  }
+  for (const f of FRAGEN) assert.ok(SCHLUSS[f.id]?.length, f.id);
+  const zufall = zufallMit(7);
+  for (let i = 0; i < 60; i += 1) {
+    const name = NAMEN[i % NAMEN.length], frage = FRAGEN[i % FRAGEN.length].id;
+    const z = gespraech(zufall, name, frage);
+    assert.deepEqual(z[0], { wer: name, satz: ANTWORTEN[name][frage] });
+    assert.equal(z.at(-1).wer, LEHRERIN.name);
+    assert.ok(!z.at(-1).satz.includes('{'), z.at(-1).satz);
+    assert.ok(z.length === 2 || (z.length === 3 && z[1].wer !== name));
+  }
+});
+
+test('Was in der Klasse gesagt wird, enthält keine Laute, die die Sprachausgabe buchstabiert', () => {
+  const alle = [...Object.values(GEMURMEL).flat(), ...Object.values(ANTWORTEN).flatMap(Object.values), ...Object.values(EINWURF),
+    ...Object.values(SCHLUSS).flat(), ...Object.values(LEHRERIN_SAGT).flatMap((x) => (Array.isArray(x) ? x : Object.values(x).flat()))];
+  for (const t of alle) assert.deepEqual(findeLaute(t), [], t);
 });
 
 test('Memory hat acht Paare; bei Doppelt teilen zwei Karten genau ein Bild', () => {
