@@ -144,6 +144,20 @@ export function malkreuz({ op, oben, links }, stufe = 3) {
   return svg(b, y0 * 2 + 2 * h, s, op === '·' ? 'Malkreuz' : 'Teilen in Schritten');
 }
 
+// Eine Uhr mit Zahlen und Minutenstrichen. stunde: der Bereich zwischen h und h + 1 ist hell; minuten: außen stehen
+// die Minuten in Fünferschritten.
+export function uhr({ h, m, stunde = false, minuten = false }) {
+  const r = 100, c = 130, rad = (g) => ((g - 90) * Math.PI) / 180, pt = (g, l) => [c + l * Math.cos(rad(g)), c + l * Math.sin(rad(g))].map((v) => v.toFixed(1));
+  let s = `<circle cx="${c}" cy="${c}" r="${r}" fill="#fff" stroke="${D}" stroke-width="5"/>`;
+  if (stunde && m) { const [a, b] = [(h % 12) * 30, (h % 12) * 30 + 30], [x1, y1] = pt(a, r - 4), [x2, y2] = pt(b, r - 4); s += `<path d="M${c} ${c}L${x1} ${y1}A${r - 4} ${r - 4} 0 0 1 ${x2} ${y2}Z" fill="#fde7a8"/>`; }
+  for (let i = 0; i < 60; i++) { const [x1, y1] = pt(i * 6, r - (i % 5 ? 6 : 12)), [x2, y2] = pt(i * 6, r - 2); s += `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${D}" stroke-width="${i % 5 ? 1.5 : 3}"/>`; }
+  for (let i = 1; i <= 12; i++) { const [x, y] = pt(i * 30, r - 28); s += text(x, Number(y) + 8, i, { g: 22 }); }
+  if (minuten) for (let i = 0; i < 12; i++) { const [x, y] = pt(i * 30, r + 18); s += text(x, Number(y) + 6, i * 5, { g: 15, f: BLAU }); }
+  const [hx, hy] = pt(((h % 12) + m / 60) * 30, 52), [mx, my] = pt(m * 6, 84);
+  s += `<path d="M${c} ${c}L${hx} ${hy}" stroke="${D}" stroke-width="9" stroke-linecap="round"/><path d="M${c} ${c}L${mx} ${my}" stroke="${ROT}" stroke-width="5" stroke-linecap="round"/><circle cx="${c}" cy="${c}" r="7" fill="${D}"/>`;
+  return svg(2 * c, 2 * c, s, 'Uhr');
+}
+
 // Punktefeld: reihen × spalten, Trennlinie nach teilung Reihen, Rest als rote Punkte darunter.
 export function punkte({ reihen, spalten, teilung = null, rest = 0, verdeckt = false }, stufe = 3) {
   const a = 22, x0 = 20, y0 = 16, verdecke = verdeckt && stufe < 3;
@@ -173,6 +187,7 @@ export function hilfeBild(spec, stufe = 3) {
     case 'punkte': return punkte(spec, stufe);
     case 'abziehen': return abziehen(spec, stufe);
     case 'malkreuz': return malkreuz(spec, stufe);
+    case 'uhr': return uhr(spec);
     case 'plaettchen': return plaettchen(spec);
     default: return '';
   }

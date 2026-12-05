@@ -66,6 +66,7 @@
 #heft .hilfe.stufe3 .marke{color:#c0392b}
 #heft .hilfe em{font-style:normal;font-weight:700}
 #heft .hilfe svg.hbild,#heft .hilfe svg.stellen{display:block;max-width:100%;height:auto;max-height:calc(18*var(--u));margin-top:var(--u)}
+#heft .uhrbild svg{display:block;width:calc(22*var(--u));height:auto;margin:var(--u) 0}
 #heft .hilfe svg.stellen{display:inline-block;width:calc(20*var(--u));margin-right:var(--u)}
 #heft .punkte{font:700 calc(3.2*var(--u))/1 Fredoka,system-ui,sans-serif;color:#c0392b;text-align:right}
 #heft .punkte small{font-size:.65em;display:block}

@@ -44,6 +44,8 @@ Schulkinder dürfen auch in der Welt der Eule spielen. Der Link „Zur Eule (Vor
 | Zahlenrätsel | Bedingungen an H, Z, E („doppelt so viele Zehner“), Zahl denken, Ziffernkarten | ★★ |
 | Alle Möglichkeiten finden | Ziffernkarten, Plättchen in der Stellentafel, ein Plättchen wegnehmen | ★★ |
 | Sachaufgaben | Geld in Cent, Längen in Zentimetern, Teilen in Gruppen; ab drei Sternen mit einer Angabe zu viel | ★★ |
+| Uhr und Zeit | Uhr lesen (★ Viertelstunden, ★★ Fünfminuten, ★★★ jede Minute nach halb), Ende einer Zeitspanne, Dauer in Minuten, h, min und s umrechnen, Kalender (Wochen, Monatstage, Datum über das Monatsende) | ★ |
+| Gewicht und Länge | g und kg, mm, cm, m und km umrechnen, auch gemischt (2 kg 450 g); Äpfel im Korb, Runden auf dem Sportplatz | ★ |
 
 ## Noten
 
@@ -71,7 +73,7 @@ Tests (`test/schule-hilfen.test.mjs`): Jede Rechenart hat alle drei Stufen, Hilf
 `planeSeiten` in `js/schule/noten.js` wählt die zwei Seiten in der besten Reihenfolge: erst üben, dann Neues.
 
 - **Erste Seite:** Was wackelt (schlechteste Note ab 2,5). Wackelt auch eine Grundlage davon, kommt zuerst die Grundlage, denn dort liegt meist der Fehler: Wackelt schriftlich subtrahieren und auch Minus im Kopf, übt das Kind zuerst Minus im Kopf. Wackelt nichts, kommt der am längsten nicht geübte Typ zur Wiederholung.
-- **Zweite Seite:** Neues in der Reihenfolge des Buchs, aber nur, wenn alle Grundlagen sitzen (`TYPEN[t].braucht`, Note besser als 2,5). Schriftlich subtrahieren braucht Kopfrechnen und schriftlich addieren, halbschriftlich mal und geteilt braucht das Einmaleins und Kopfrechnen, Sachaufgaben brauchen Kopfrechnen und das Einmaleins. Gibt es nichts Neues, kommt der nächste am längsten nicht geübte Typ.
+- **Zweite Seite:** Neues in der Reihenfolge des Buchs, aber nur, wenn alle Grundlagen sitzen (`TYPEN[t].braucht`, Note besser als 2,5). Schriftlich subtrahieren braucht Kopfrechnen und schriftlich addieren, halbschriftlich mal und geteilt braucht das Einmaleins und Kopfrechnen, Sachaufgaben sowie Uhr und Zeit brauchen Kopfrechnen und das Einmaleins, Gewicht und Länge brauchen Stellenwerte und das Einmaleins. Gibt es nichts Neues, kommt der nächste am längsten nicht geübte Typ.
 - An der Tafel steht hinter der Seite „neu“ oder „üben“, und Frau Eule sagt es dazu („Zuerst übt ihr Seite 28. Auf Seite 42 kommt dann etwas Neues.“). Die Wahl ist fest, ohne Zufall.
 
 Nach einer Seite mit mindestens 90 % steigt das Niveau des Typs, unter 60 % sinkt es. Die Seitenzahl kommt aus dem Kapitel des Typs und dem Niveau, wie in einem Schulbuch.
@@ -115,6 +117,8 @@ Vorschlag, wie sie dazukommen:
 | `js/schule/rechnen.js` | Schriftlich subtrahieren und halbschriftlich mal und geteilt (rein) |
 | `js/schule/bausteine.js` | Zufall, Teile, Stellen beim Subtrahieren, Zerlegen zum Teilen (rein) |
 | `js/schule/hilfen-rechnen.js` | Hilfen zu den Typen aus `rechnen.js` (rein) |
+| `js/schule/groessen.js` | Uhr und Zeit, Gewicht und Länge (rein) |
+| `js/schule/hilfen-groessen.js` | Hilfen zu den Größen (rein) |
 | `js/schule/noten.js` | Stand, Noten, Wahl der Seiten, Rekorde (rein) |
 | `js/schule/klasse.js` | Mitschüler, Lehrerin, Sätze, Lärm, Leihen (rein) |
 | `js/schule/hilfen.js` | Hilfe 1, Hilfe 2, Lösung je Rechenart, Fehler erkennen, Punkte nach Versuchen (rein) |
