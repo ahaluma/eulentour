@@ -11,7 +11,7 @@ import { dreiKarten } from '../picknick/gespraech.js';
 import saetze from './saetze.js';
 import { zahlenreihe } from '../erstklasse.js';
 import { kaefer } from '../erstklasse-raum.js';
-import { S, Z, neueLage, sagt, nickt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, alleGehen, teil } from './szene.js';
+import { S, Z, neueLage, sagt, nickt, gastOder, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, fragtSpieler, prueft, alleGehen, teil } from './szene.js';
 
 export const VORHABEN = inhalt.vorhaben.T2;
 export const SKRIPT = { id: 'T2', ersetzt: [], lagen: {}, saetze: {} };
@@ -134,6 +134,7 @@ async function brett(k, lage) {
     await b.schaue(t.gast, t.bretter[0]);
     await sagt(k, t.gast, 'brett.kurze');
     await frage(k, { fragt: 'eule', satz: 'brett.stimmt', antwort: { art: 'daumen', richtig: false }, zaehlt: zaehlt(['Pr']) });
+    await sagt(k, prueft(k), 'brett.probieren');
   } else {
     const r = await frage(k, { fragt: 'eule', satz: 'brett.welches', antwort: { art: 'tippen', ziele: t.bretter, richtig: t.bretter[LANG] }, zaehlt: zaehlt(['Ma', 'Er']) });
     if (r.wahl == null) return nimmLaengstes();

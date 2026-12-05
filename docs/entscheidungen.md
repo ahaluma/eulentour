@@ -67,6 +67,7 @@ Neue Entscheidungen kommen unten in ihrer Gruppe dazu, mit der nächsten freien 
 | A40 | Keine Laute und Ausrufe in gesprochenen Sätzen; Satzregeln werden getestet. | Sprachausgabe klingt sonst falsch, Kinder brauchen klare Sätze. | N13, N17 |
 | A41 | Vier Sprachgruppen nur nach Alter; Bitten sind in allen Gruppen wörtlich gleich. | Verständlich für jedes Alter, ohne die Aufgabe zu ändern. | – |
 | A42 | Ist ein Gast da, übernimmt er Sätze der Eule, bis beide etwa gleich viel reden. | Die Eule soll nicht dominieren. | N165 |
+| A60 | Stimmt eine Behauptung oder die Antwort darauf nicht, wird hörbar geprüft: „Das prüfen wir.“, dann nachzählen, ab fünf Jahren zuerst die Regel. Wer prüft, verteilt sich wie der Redeanteil auf Eule und Gast. Stimmt alles, wird nicht geprüft. | Das Kind lernt, Behauptungen nicht einfach zu glauben. Immer zu prüfen macht müde. | – |
 
 ## Technik und Daten
 
