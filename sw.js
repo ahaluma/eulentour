@@ -80,7 +80,7 @@ const DATEIEN = [
   'symbol/eule-512.png',
   'css/quer.css',
   'css/schule.css',
-  'js/schule/aufgaben.js', 'js/schule/noten.js', 'js/schule/klasse.js', 'js/schule/spiele.js', 'js/schule/bilder.js', 'js/schule/schule.js', 'js/schule/einstieg.js', 'js/schule/hilfen.js', 'js/schule/hilfbilder.js',
+  'js/schule/aufgaben.js', 'js/schule/noten.js', 'js/schule/klasse.js', 'js/schule/spiele.js', 'js/schule/bilder.js', 'js/schule/schule.js', 'js/schule/einstieg.js', 'js/schule/hilfen.js', 'js/schule/hilfbilder.js', 'js/schule/notenheft.js',
   'schrift/fredoka.woff2',
   'schrift/nunito.woff2',
   'js/quer/blasen.js', 'js/quer/grussreihe.js', 'js/quer/buehne.js', 'js/quer/bildkarte.js',

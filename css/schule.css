@@ -2,6 +2,10 @@
    so groß wie möglich; Größen rechnen in cqh, damit alles mit dem Raum wächst. */
 #schule{position:absolute;inset:0;z-index:2;background:linear-gradient(#f1e6cf 50%,#c99a6b 50%);display:grid;place-items:center;container-type:size;font-family:Nunito,ui-rounded,system-ui,sans-serif;color:#2b1a10}
 #quer.schulmodus #ton{display:none}
+/* In der Schule liegt unten rechts der Ziffernblock: Die Knöpfe Vollbild und Eltern-Blick rücken nach oben rechts. */
+#quer.schulmodus .papier{top:8px;bottom:auto;width:44px;height:44px;border-radius:12px}
+#quer.schulmodus .papier svg{width:26px;height:26px}
+#quer.schulmodus #vollbild{right:calc(var(--rand-r) + 52px)}
 #schule .raum{position:relative;width:min(100cqw,177.78cqh);aspect-ratio:16/9;overflow:hidden;container-type:size}
 #schule .klassenzimmer text{font-family:Fredoka,ui-rounded,system-ui,sans-serif}
 #schule .klassenzimmer{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -133,3 +137,12 @@
 #karte .notenheft{text-align:left;font-size:2.4cqh}
 @media (prefers-reduced-motion:reduce){#schule *{animation:none!important;transition:none!important}}
 .tafel.breit{width:min(860px,100%);max-height:96vh;overflow:auto}
+#heft .aufgnav{display:flex;gap:1cqh;margin:-.6cqh 0 1.4cqh}
+#heft .aufgnav button{appearance:none;width:5.4cqh;height:5.4cqh;border-radius:50%;border:.3cqh solid #9fb4d4;background:#fff;font:700 2.6cqh/1 Fredoka,system-ui,sans-serif;color:#1d3f73;cursor:pointer}
+#heft .aufgnav button.erledigt{background:#eef9e6;border-color:#5fae3a;color:#2e7d32}
+#heft .aufgnav button.jetzt{border-color:#f2b23a;box-shadow:0 0 0 .5cqh #ffd23f88}
+#heft .aufgabe{border-bottom:none}
+#blasen .seitenwahl{display:flex;gap:1.4cqh;padding:1.2cqh}
+#blasen .seitenwahl button{appearance:none;border:none;border-radius:1.4cqh;background:#2f6f9f;color:#fff;font:700 3.4cqh/1.1 Fredoka,system-ui,sans-serif;padding:1.4cqh 2.8cqh;min-height:9cqh;cursor:pointer;display:grid;gap:.4cqh;justify-items:center}
+#blasen .seitenwahl button small{font:500 1.9cqh/1 Nunito,system-ui,sans-serif;opacity:.9}
+#blasen .seitenwahl button[disabled]{background:#eef9e6;color:#2e7d32;cursor:default}

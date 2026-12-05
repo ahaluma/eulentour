@@ -22,7 +22,7 @@ Schulkinder dürfen auch in der Welt der Eule spielen. Der Link „Zur Eule (Vor
 2. **Tafel.** Die Lehrerin (Frau Brandt) geht zur Tafel, schreibt Datum und zwei Seiten an, sagt sie und setzt sich an den Computer. Mehr tut sie nicht.
 3. **Gemurmel.** Ab und zu sagt ein Mitschüler etwas (drei Sätze je Kind). Jeder Satz macht es lauter, mit der Zeit wird es leiser. Ab der Grenze bittet die Lehrerin um Ruhe, danach ist es 45 Sekunden still (`LAERM`). Beim Lösen ist Ruhe: Solange das Heft offen ist, sagt niemand etwas.
 4. **Leihen.** Einmal je Stunde, zwischen den beiden Seiten, fragt jemand nach Bleistift oder Radiergummi, meist der Sitznachbar. „Ja, hier“ und „Nein“ sind beide in Ordnung. Das Spiel merkt sich je Kind die letzte Antwort (`schule.leihen`) und lässt es beim nächsten Mal darauf anspielen. Wer etwas geliehen hat, gibt es am Ende der Stunde zurück.
-5. **Zwei Übungsseiten.** Ein Tipp auf das Heft öffnet die Seite: links das Blatt, rechts ein Ziffernblock (eine echte Tastatur geht auch). Jede Antwort wird mit „Prüfen“ sofort geprüft, siehe [Hilfen](#hilfen). Sind alle Teile erledigt, kommt „Fertig“.
+5. **Zwei Übungsseiten.** Unter dem eigenen Platz steht für jede Seite von der Tafel ein Knopf (Seite und Thema); erledigte Seiten zeigen ihre Note. Das Kind wählt die Reihenfolge selbst. Im Heft steht immer nur eine Aufgabe, oben springen nummerierte Knöpfe zu jeder Aufgabe, „Nächste Aufgabe“ führt weiter. So haben Aufgabe, Ziffernblock und Hilfe auch auf dem Smartphone (quer) Platz. Rechts der Ziffernblock (eine echte Tastatur geht auch); Vollbild und Eltern-Blick liegen in der Schule oben rechts. Jede Antwort wird mit „Prüfen“ sofort geprüft, siehe [Hilfen](#hilfen). Sind alle Teile erledigt, kommt „Fertig“.
 6. **Wertung.** Punkte je Aufgabe am Rand, unten Punkte, Note und ein kurzer Satz der Lehrerin.
 7. **Pause.** Es klingelt. Das Kind spielt ein Spiel allein auf Zeit: Memory (8 Paare) oder Doppelt (10 Runden, genau ein Bild auf beiden Karten, jeder falsche Tipp kostet 2 Sekunden; die Karten sind so groß wie möglich, und die Bilder liegen wie bei „Gleiches Bild finden“, `js/quer/bildkarte.js`). Bestzeit, die letzten 20 Zeiten und Fehler werden gespeichert.
 8. **Schluss.** Die Lehrerin verabschiedet sich, die Noten der Stunde stehen auf einer Karte, dazu „Notenheft“ und „Noch eine Stunde“.
@@ -97,7 +97,8 @@ daten.profile[i].schule = { version: 1, name, klasse: 3, angelegt, alter, geschl
 | `js/schule/hilfbilder.js` | Bilder der Hilfen als SVG-Text |
 | `js/schule/spiele.js` | Karten für Memory und Doppelt (rein) |
 | `js/schule/bilder.js` | Smileys, Klassenzimmer, Zahlenstrahl, Stellentafel als SVG-Text |
-| `js/schule/schule.js` | Bild und Bedienung einer Stunde, Notenheft |
+| `js/schule/schule.js` | Bild und Bedienung einer Stunde |
+| `js/schule/notenheft.js` | Notenheft als HTML-Text |
 | `js/schule/einstieg.js` | Anlegen, Start und Eltern-Blick im Rahmen |
 | `css/schule.css` | Aussehen; der Raum ist immer 16 zu 9, Größen in `cqh` |
 | `test/schule.test.mjs`, `test/schule-hilfen.test.mjs` | Tests der reinen Teile und der Hilfen |
