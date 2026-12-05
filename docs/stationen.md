@@ -18,6 +18,7 @@ Code: `js/stationen/kreuzung/` (Szenen, Wegweiser, K1).
 - **Anfang:** die leere Kreuzung, der Gast des Tages sitzt auf der Bank, Eule und Spieler kommen von links.
 - **Ablauf:** ankommen und begrüßen; zählen, wie viele heute da sind (Z6·Er); jemand kommt vorbei und fragt nach dem Weg (Z9, Z16); die Eule zählt und verzählt sich vielleicht (Z3·Pr, Z4·Pr); wer vorbeikam, geht wieder, und zwar dorthin, wonach er gefragt hat (Z17 als Umkehrung: „Dann sind wir wieder so viele wie vorher“); das Kind zeigt den Weg nach links oder rechts (R3·An).
 - **Ende:** Eule, Spieler und Gast stehen vor dem Wegweiser.
+- **Am ersten Morgen** erzählt die Eule nach der Begrüßung einmal die Nestgeschichte ([Sprache](sprache.md#warum-die-eule-nachprüft)).
 - **Ohne K1** begrüßt die Eule den Morgen kurz. Zwischen den Vorhaben zeigt der Wegweiser die Schilder; Plätze ohne gebautes Vorhaben sind grau. Hier sind auch die müde Eule, der Heimweg und die Einladung ins Baumhaus zu Hause.
 
 ## Picknickwiese: PK „Picknick“

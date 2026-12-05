@@ -3,7 +3,7 @@
 // Ende sieht man, wie es ist. Gehört der Schritt nicht dem Spieler, ist es ein Gespräch zwischen Eule und Gast.
 import { dreiKarten, gastZahl } from '../picknick/gespraech.js';
 import { werteAntwort } from '../picknick/teile/fragen.js';
-import { S, Z, z, aus, sagt, nickt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, gleichzeitig, prueft, FRAGEN_MAX } from './szene.js';
+import { S, Z, z, aus, sagt, nickt, alleSchauen, schautAuf, zaehle, zaehltFuer, frage, gleichzeitig, prueft, pruefAn, FRAGEN_MAX } from './szene.js';
 import { reihe, lande, fliegWeg, brote, legeBrot } from './enten.js';
 import { nenntRegel } from '../../sprachgruppe.js';
 
@@ -76,7 +76,7 @@ async function landen(k, t, schritt) {
     // weniger gesagt hat. Ab fünf nennt er zuerst die Regel. Stimmt alles, nickt die Eule nur.
     const nach = async () => {
       const wer = prueft(k);
-      await sagt(k, wer, 'pruef.an');
+      await pruefAn(k, wer);
       if (nenntRegel(k.stand)) await sagt(k, wer, `landen.regel${plus ? '' : 'Weg'}${d}`, { A: Z(m) });
       await zaehleAlle(k, t, t.enten, 'zaehlen.sind', wer);
       await sagt(k, wer, g.passt ? 'pruef.stimmt' : 'landen.nicht', { n: neu, m: g.zahl });
@@ -109,7 +109,7 @@ async function schilf(k, t, schritt) {
     // Stimmt etwas nicht, prüft jemand nach: Ab fünf rechnet er aus, wie viele fehlen, dann zählt er, wer herauskommt.
     if (!g.passt || !r.richtig) {
       pruef = { wer: prueft(k), stimmt: g.passt };
-      await sagt(k, pruef.wer, 'pruef.an');
+      await pruefAn(k, pruef.wer);
       if (nenntRegel(k.stand)) await sagt(k, pruef.wer, v === 1 ? 'schilf.regel1' : 'schilf.regel', { A: Z(m), B: m - v === 1 ? 'eine' : z(m - v), c: z(v) });
     }
   } else if (schritt) await frage(k, { fragt: 'eule', satz: 'schilf.frage', antwort: { art: 'karten', karten: dreiKarten(v, k.zufall, { max: 5 }), richtig: v }, zaehlt: zaehltFuer(k, 'T1.schilf', m, ([, q]) => q !== 'Pr') });
@@ -290,7 +290,7 @@ async function kueken(k, t, schritt) {
     // Die Behauptung stimmt nicht, also prüft jemand nach: Ab fünf mit der Regel, dann reiht er die Küken auf und zählt.
     const reiht = async () => {
       const wer = prueft(k);
-      await sagt(k, wer, 'pruef.an');
+      await pruefAn(k, wer);
       if (nenntRegel(k.stand)) await sagt(k, wer, 'kueken.regel');
       await gleichzeitig(k, kl, (d, i) => b.schiebe(d, `kette:${i + 1}`, { ms: 900 }));
       await zaehle(k, wer, kl);

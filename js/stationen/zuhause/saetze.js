@@ -22,7 +22,7 @@ export default gruppiere({
   'a.zuerst': ['{du}Was räumen wir zuerst auf?'], 'a.damit': ['Damit fangen wir an.'],
   // Teil 2: In die Kisten
   'a.jedes': ['Jedes Ding hat seine Kiste.'], 'a.raeumst': ['{du}Räumst du die Spielsachen ein?'],
-  'a.falsch.0': ['Das ist ein Auto. Es gehört hierhin.', 'Halt, das ist doch ein Auto. Das kommt hier hinein.'], 'a.falsch.1': ['Das ist ein Ball. Er gehört hierhin.', 'Halt, das ist doch ein Ball. Der kommt hier hinein.'], 'a.falsch.2': ['Das ist ein Kuscheltier. Es gehört hierhin.', 'Halt, das ist doch ein Kuscheltier. Das kommt hier hinein.'],
+  'a.falsch.0': ['Das hat Räder. Das kommt zu den Autos.', 'Das ist ein Auto. Das kommt zu den Autos.'], 'a.falsch.1': ['Der ist rund. Der kommt zu den Bällen.', 'Das ist ein Ball. Der kommt zu den Bällen.'], 'a.falsch.2': ['Das ist weich. Das kommt zu den Kuscheltieren.', 'Das ist ein Kuscheltier. Das kommt zu den Kuscheltieren.'],
   'a.wohin': ['Wohin kommt das?'], 'a.welcheKiste': ['{du}In welche Kiste gehört das?'],
   'a.zu.0': ['Das Auto kommt zu den Autos.'], 'a.ichKiste': ['Das kommt in diese Kiste.'], 'a.ichKlotz': ['Dieser Klotz passt.'], 'a.ichBuch': ['Dieses kommt jetzt.'], 'a.zu.1': ['Der Ball kommt zu den Bällen.'], 'a.zu.2': ['Das Kuscheltier kommt zu den Kuscheltieren.'],
   'a.ohne1': ['Die Autos zu den Autos.'], 'a.ohne2': ['Die Bälle zu den Bällen.'], 'a.rest': ['Den Rest räumen wir zusammen ein.'],

@@ -149,7 +149,7 @@ test('B1: Wer richtig einräumt, braucht keine Hilfe; die Kiste kommt unter das 
   assert.equal(x.t.kistenWie, 'selbst');
   assert.equal(x.t.regalWie, 'unter');
   for (const s of ['Mia, räumst du alles ein?', 'Mia, schiebst du die Kiste unter das Nest?', 'Jetzt steht die Kiste unter dem Nest.', 'Heute nehmen wir die Karten.']) assert.ok(x.txt.includes(s), s);
-  assert.ok(!x.txt.some((s) => /gehört hierhin|kommt hier (hin|r)ein/.test(s)) && !x.txt.includes('Den Rest räumen wir zusammen ein.'));
+  assert.ok(!x.txt.some((s) => /\. (Die|Das|Der) kommt zu den \p{L}+\.$/u.test(s)) && !x.txt.includes('Den Rest räumen wir zusammen ein.'));
   assert.equal(x.b.rufe('packe').filter((a) => String(a[1]).startsWith('box:')).length, 9);
   // Unter dem Nest steht nie die Kiste des Spiels von heute.
   assert.equal(x.t.kisten.filter((d) => d.ort === 'platz:unter').length, 1);
@@ -157,7 +157,7 @@ test('B1: Wer richtig einräumt, braucht keine Hilfe; die Kiste kommt unter das 
   // Alles in die erste Kiste: Die Eule legt um, was nicht passt.
   const erste = (m, a) => (m === 'ziehe' ? { ding: a[0][0], ziel: a[1].at(-1), ort: null } : null);
   x = await besuch('B1', { saat: 3, kind: ['kisten', 'regal'], frage: { kisten: 'M1·Ma', regal: 'R2·Ma' }, antwort: erste, lage: { spiel: 'perlen' } });
-  assert.equal(x.txt.filter((s) => /gehört hierhin\.$|kommt hier (hin|r)ein\.$/.test(s)).length, 6);
+  assert.equal(x.txt.filter((s) => /\. (Die|Das|Der) kommt zu den \p{L}+\.$/u.test(s)).length, 6);
   assert.equal(x.t.regalWie, 'zwischen');
   assert.ok(x.txt.includes('Mia, stellst du die Kiste zwischen die beiden?') && x.txt.includes('Jetzt steht die Kiste zwischen den beiden anderen.'));
   assert.equal(x.t.kisten[1].ort, 'fach:1');

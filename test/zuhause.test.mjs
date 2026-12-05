@@ -576,7 +576,7 @@ test('H2: Wer richtig einräumt, braucht keine Hilfe; was falsch liegt, legt der
   assert.ok(x.txt.some((s) => /^Wo ist (der|die|das) \p{L}+\?$/u.test(s)) && x.txt.some((s) => /^Mia, weißt du, wo (der|die|das) \p{L}+ ist\? Zeig es mir\.$/u.test(s)));
   assert.ok(!x.txt.some((s) => s.includes('unser Gast')));
   for (const s of ['Den Rest räumen wir zusammen ein.', 'Hier passt er nicht hinein.', 'Dieses ist kleiner. Es kommt weiter nach links.', 'Hier bin ich.']) assert.ok(!x.txt.includes(s), s);
-  assert.ok(!x.txt.some((s) => /gehört hierhin|kommt hier (hin|r)ein/.test(s)));
+  assert.ok(!x.txt.some((s) => /\. (Die|Das|Der) kommt zu den \p{L}+\.$/u.test(s)));
   assert.equal(x.b.rufe('packe').filter((a) => a[0].art === 'spielzeug').length, 9);
   // Der gedrehte Klotz dreht sich, bevor er hineinfällt.
   assert.equal(x.b.rufe('wandle').filter((a) => a[1] === 'klotz').length, 2);
@@ -586,7 +586,7 @@ test('H2: Wer richtig einräumt, braucht keine Hilfe; was falsch liegt, legt der
   const erste = (m, a) => (m === 'ziehe' ? { ding: a[0][0], ziel: a[1][0], ort: null } : null);
   x = await besuch('H2', { saat: 3, kind: ['kisten'], frage: { kisten: 'M1·Ma' }, antwort: erste, lage: { boxWie: 'ohne', buchWie: 'ordnen', lageWie: 'teddy', suchen: 'ohne', zuerstFrage: false, folgt: true } });
   assert.equal(x.t.kistenWie, 'selbst');
-  assert.equal(x.txt.filter((s) => /gehört hierhin\.$|kommt hier (hin|r)ein\.$/.test(s)).length, 6);
+  assert.equal(x.txt.filter((s) => /\. (Die|Das|Der) kommt zu den \p{L}+\.$/u.test(s)).length, 6);
   // Die Bücher stehen falsch: Die Eule vergleicht und stellt um. Der Teddy saß falsch: Er kommt zwischen die Kissen.
   assert.ok(x.txt.includes('Dieses ist kleiner. Es kommt weiter nach links.') && x.txt.includes('Jetzt sitzt der Teddy zwischen den Kissen.'));
   // Die Eule rät das Versteck: Der Spieler prüft mit dem Daumen.

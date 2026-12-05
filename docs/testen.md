@@ -40,7 +40,7 @@ Zustandsmodelle: K1, PK, P3, P5, P6, S1, S2, S3, S4, T1, T2, W1, H1, H2, H3, U1,
 | Besuch und Skripte | `skript-regeln`, `skript-ablauf`, `redeanteil`, `stationen`, `kekse` |
 | Stationen | `picknick-verlauf`, `teich`, `bach`, `spielplatz`, `zuhause`, `kinderzimmer`, `bildspiel`, `bildkarte`, `baumhaus`, `baumhaus-quer`, `erstklasse` |
 | Muster und Grüße | `gruss`, `gruss-raetsel`, `geschichte` |
-| Figuren, Stimmen, Sprache | `tiere`, `neubau-q0`, `stimme-kind`, `sprachgruppen` |
+| Figuren, Stimmen, Sprache | `tiere`, `neubau-q0`, `stimme-kind`, `sprachgruppen`, `gruendlich` |
 | Bühne und Gerät | `quer-buehne`, `ohne-netz`, `wachbleiben` |
 | Kinder und Elternbereich | `kinder`, `elternsperre`, `eltern-daten`, `eltern-uebersicht` |
 | Schule | `schule` (Aufgaben, Noten, offene Seiten, Fehlerseite, Klasse, Zeit, Heft), `schule-hilfen` (jede Rechenart mit drei Stufen, typische Fehler) |

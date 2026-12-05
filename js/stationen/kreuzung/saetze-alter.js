@@ -12,6 +12,9 @@ export const KLEIN = {
   'muede.1': ['Ich bin müde.', 'Ich bin müde. Ich muss schlafen.'],
   'bh.ja': ['Komm mit. Hinter das Haus.'],
   'bh.nein': ['Dann morgen. Bis morgen.'],
+  'verzaehlt.darum': ['Darum zähle ich zweimal.'],
+  'grund.nest1': ['Mein Nest hat leer ausgesehen.'], 'grund.nest2': ['Unter einer Feder war ein Ei.'],
+  'grund.nest3': ['Jetzt schaue ich lieber zweimal.'], 'grund.ei': ['Ich will es sicher wissen.'],
 };
 
 export const GROSS = {
@@ -21,8 +24,11 @@ export const GROSS = {
   'morgen.B2': ['Das wird ein schöner Tag. Das spüre ich in den Federn.'],
   'morgen.C2': ['Hier beginnt unser Ausflug. Von hier führen Wege in alle Richtungen.'],
   'kommt.A2': ['Schön, euch zu sehen. Zusammen macht der Ausflug mehr Spaß.'],
-  'verzaehlt.vergessen': ['Du hast dich selbst vergessen. Das passiert beim Zählen oft.'],
-  'verzaehlt.mich': ['Stimmt. Mich habe ich vergessen. Wer zählt, zählt sich selbst mit.'],
+  'verzaehlt.darum': ['So etwas passiert mir auch. Darum zähle ich lieber zweimal.'],
+  'grund.nest1': ['Einmal habe ich gedacht, mein Nest ist leer. Ich war ganz traurig.'],
+  'grund.nest2': ['Dann habe ich ein Ei unter einer Feder gefunden. Es war nur gut versteckt.'],
+  'grund.nest3': ['Seitdem schaue ich lieber zweimal hin, bevor ich etwas glaube.'],
+  'grund.ei': ['Ich will es ganz sicher wissen. Denk an mein Ei unter der Feder.'],
   'weg.suche': ['Ich suche den Weg {zum}. Ich laufe schon die ganze Zeit im Kreis.'],
   'weg.danke': ['Danke. Jetzt laufe ich nicht mehr im Kreis.'],
   'geht.1': ['Ich muss jetzt weiter {zum}. Dort wartet man auf mich.'],
@@ -50,8 +56,6 @@ export const SCHULE = {
   'morgen.B2': ['Das wird ein schöner Tag. Kein Wölkchen am Himmel.'],
   'morgen.C2': ['Hier beginnt unser Ausflug. Von dieser Kreuzung führen Wege in alle Richtungen.'],
   'kommt.A2': ['Schön, euch zu sehen. Je mehr mitkommen, desto lustiger wird der Ausflug.'],
-  'verzaehlt.vergessen': ['Du hast dich selbst vergessen. Das passiert sogar Erwachsenen beim Zählen.'],
-  'verzaehlt.mich': ['Stimmt. Mich habe ich vergessen. Wer zählt, muss sich selbst mitzählen.'],
   'weg.suche': ['Ich suche den Weg {zum}. Ich bin heute schon dreimal hier vorbeigekommen.'],
   'weg.danke': ['Danke. Sonst käme ich gleich zum vierten Mal hier vorbei.'],
   'geht.1': ['Ich muss jetzt weiter {zum}. Dort wartet man schon auf mich.'],
@@ -68,4 +72,9 @@ export const SCHULE = {
   'bh.warte': ['Warte. Ich habe noch ein Geheimnis, das kennt bis jetzt niemand.'],
   'bh.ja': ['Komm mit. Es ist hinter dem Haus versteckt, gut getarnt.'],
   'pause.1': ['Ich ruhe mich kurz aus. Selbst Eulenflügel brauchen eine Pause.'],
+  'verzaehlt.darum': ['Das passiert mir manchmal. Darum zähle ich lieber zweimal.'],
+  'grund.nest1': ['Einmal habe ich gedacht, mein Nest ist leer. Da war ich ganz traurig.'],
+  'grund.nest2': ['Dann habe ich ein Ei unter einer Feder gefunden. Es war bloß gut getarnt.'],
+  'grund.nest3': ['Seitdem prüfe ich lieber zweimal, bevor ich etwas glaube.'],
+  'grund.ei': ['Ich will es ganz sicher wissen. Das Ei unter der Feder vergesse ich nie.'],
 };

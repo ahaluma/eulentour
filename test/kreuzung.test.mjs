@@ -310,3 +310,26 @@ test('Der Tag im Neubau hat höchstens einen Gast aus den Figuren des Neubaus, u
   assert.ok(ohne > 25 && ohne < 80, String(ohne));
   assert.deepEqual([...GEBAUT_TAG].sort(), ['H1', 'H2', 'H3', 'K1', 'PK', 'S1', 'S2', 'S3', 'S4', 'T1', 'T2', 'W1']);
 });
+
+// ---------- Warum die Eule nachprüft (js/gruendlich.js)
+
+test('Am ersten Morgen erzählt die Eule die Nestgeschichte, am nächsten nicht mehr', async () => {
+  const nest = 'Einmal habe ich gedacht, mein Nest ist leer.';
+  const stand = neuerStand();
+  let x = await tag({ stand, datum: '2026-12-02' });
+  let t = text(x.b);
+  assert.equal(t.filter((s) => s === nest).length, 1);
+  assert.ok(t.indexOf(nest) < t.indexOf('Seitdem schaue ich lieber zweimal hin.') && t.indexOf(nest) < t.indexOf('Mia, wohin gehen wir?'));
+  x = await tag({ stand, datum: '2026-12-03' });
+  t = text(x.b);
+  assert.ok(!t.includes(nest));
+});
+
+test('K1: Verzählt sich die Eule, sagt sie beim ersten Mal, warum sie lieber zweimal zählt', async () => {
+  const x = await k1({ kind: ['K1.verzaehlt'], irrt: true, antwort: (m) => (m === 'daumen' ? false : null) });
+  const t = text(x.b);
+  assert.ok(t.indexOf('Darum zähle ich lieber zweimal.') > t.indexOf('Stimmt. Mich habe ich vergessen.'));
+  // Zählt sie passend und der Spieler sagt Nein, prüft sie ohne Begründung.
+  const y = await k1({ kind: ['K1.verzaehlt'], irrt: false, antwort: (m) => (m === 'daumen' ? false : null) });
+  assert.ok(!text(y.b).includes('Darum zähle ich lieber zweimal.'));
+});

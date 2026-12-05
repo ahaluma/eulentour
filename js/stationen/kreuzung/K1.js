@@ -13,7 +13,8 @@ import { SCHILDER } from '../../quer/kulissen/kreuzung.js';
 import saetze from './saetze.js';
 import { grussVon, gruessen } from '../../skript/gruss.js';
 import { spielVon, raetselHier, gruessRaetsel } from '../raetsel.js';
-import { neueLage, baue, kommtAn, morgen, zaehleUns, stelltSichDazu, alleSchauen, schautAuf, waehleFassung, gedaechtnis, werte, Z } from './szenen.js';
+import { sagtGrundNachIrrtum } from '../../gruendlich.js';
+import { gastFragtWarum, neueLage, baue, kommtAn, morgen, zaehleUns, stelltSichDazu, alleSchauen, schautAuf, waehleFassung, gedaechtnis, werte, Z } from './szenen.js';
 
 export const SKRIPT = { id: 'K1', ersetzt: [], lagen: {}, saetze: {} };
 const S = SPIELER;
@@ -115,6 +116,7 @@ async function kommt(k, lage) {
   // Meint der Spieler, ihre Zahl stimme nicht, glaubt die Eule weder ihm noch sich: Sie prüft und zählt noch einmal.
   const nochmal = async () => {
     await r.sagt('eule', 'pruef.an', werte(kr));
+    await gastFragtWarum(r, kr, k.stand);
     await r.sagt('eule', 'verzaehlt.noch', werte(kr));
     await zaehleUns(r, kr, 'eule');
     await r.sagt('eule', 'zaehlen.sind', werte(kr, { Z: Z(n) }));
@@ -126,6 +128,8 @@ async function kommt(k, lage) {
     await r.sagt('eule', 'verzaehlt.mich', werte(kr));
     await b.zeigeTipp('eule', 350);
     await r.sagt('eule', 'zaehlen.sind', werte(kr, { Z: Z(n) }));
+    // Selten sagt sie dazu, warum sie lieber zweimal zählt (js/gruendlich.js).
+    if (sagtGrundNachIrrtum(k.stand)) await r.sagt('eule', 'verzaehlt.darum', werte(kr));
   };
   await r.sagt('eule', 'verzaehlt.wir', werte(kr, { n: gesagt }));
   return frage(k, kr, {

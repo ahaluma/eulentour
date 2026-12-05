@@ -13,7 +13,7 @@ export default gruppiere({
   // ---------- B1 Erst aufräumen. Teil 2: In die Kisten
   'r.voll': ['Der Boden liegt voll. So können wir hier nicht spielen.'], 'r.erst': ['Dann räumen wir erst auf.'],
   'r.jedes': ['Jedes Ding hat seine Kiste.'], 'r.raeumst': ['{du}Räumst du alles ein?'],
-  'r.falsch.0': ['Das ist eine Kugel. Sie gehört hierhin.', 'Halt, das ist doch eine Kugel. Die kommt hier hinein.'], 'r.falsch.1': ['Das ist eine Karte. Sie gehört hierhin.', 'Halt, das ist doch eine Karte. Die kommt hier hinein.'], 'r.falsch.2': ['Das ist eine Perle. Sie gehört hierhin.', 'Halt, das ist doch eine Perle. Die kommt hier hinein.'],
+  'r.falsch.0': ['Die ist rund. Die kommt zu den Kugeln.', 'Das ist eine Kugel. Die kommt zu den Kugeln.'], 'r.falsch.1': ['Die ist flach. Die kommt zu den Karten.', 'Das ist eine Karte. Die kommt zu den Karten.'], 'r.falsch.2': ['Die hat ein Loch. Die kommt zu den Perlen.', 'Das ist eine Perle. Die kommt zu den Perlen.'],
   'r.wasGehoert': ['{du}Was gehört in diese Kiste?'], 'r.hinein.0': ['In diese Kiste kommen die Kugeln.'], 'r.hinein.1': ['In diese Kiste kommen die Karten.'], 'r.hinein.2': ['In diese Kiste kommen die Perlen.'],
   'r.welche': ['{du}In welche Kiste gehört das?'], 'r.zu.0': ['Die Kugel kommt zu den Kugeln.'], 'r.ichKiste': ['Das kommt in diese Kiste.'], 'r.zu.1': ['Die Karte kommt zu den Karten.'], 'r.zu.2': ['Die Perle kommt zu den Perlen.'],
   'r.ohne1': ['Die Kugeln zu den Kugeln.'], 'r.ohne2': ['Die Karten zu den Karten.'], 'r.rest': ['Den Rest räumen wir zusammen ein.'],

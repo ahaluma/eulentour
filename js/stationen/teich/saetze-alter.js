@@ -18,10 +18,14 @@ export const KLEIN = {
   // Die Regeln beim Prüfen hören erst Kinder ab fünf (nenntRegel in js/sprachgruppe.js); hier stehen sie nur,
   // damit jede Fassung die Regeln ihrer Gruppe hält.
   'landen.regel1': ['Eine ist dazugekommen.'], 'landen.regelWeg1': ['Eine ist weggeflogen.'],
-  'schilf.regel': ['Also fehlen {c}.'], 'schilf.regel1': ['Also fehlt eine.'],
+  'schilf.regel': ['Dann fehlen {c}.'], 'schilf.regel1': ['Dann fehlt eine.'],
+  'landen.regel2': ['Zwei sind dazugekommen.'], 'landen.regelWeg2': ['Zwei sind weggeflogen.'],
+  'kueken.regel': ['Keins ist dazugekommen.'],
+  'grund.ei': ['Ich will es sicher wissen.'],
 };
 
 export const GROSS = {
+  'grund.ei': ['Ich will es ganz sicher wissen. Denk an mein Ei unter der Feder.'],
   'ankommen.A1': ['Da ist der Teich. Die Enten sind weit draußen auf dem Wasser.'],
   'ankommen.C1': ['Ich mag den Teich. Hier ist es so still, dass man die Frösche hört.'],
   'ankommen.C2': ['Die Enten haben bestimmt Hunger. Sie suchen schon die ganze Zeit nach Futter.'],
@@ -93,4 +97,5 @@ export const SCHULE = {
   'brett.zuKurz': ['Es ist zu kurz. Es würde ins Wasser plumpsen, und wir hinterher.'],
   'drueben.A1': ['Die Blumen riechen gut. Ihr Duft lockt die Bienen an.'],
   'drueben.B3': ['Ja. Eine Brücke hilft allen, die keine Flügel haben.'],
+  'grund.ei': ['Ich will es ganz sicher wissen. Das Ei unter der Feder vergesse ich nie.'],
 };

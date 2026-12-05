@@ -279,7 +279,7 @@ test('T1 Landen, Prüfen: Stimmt die Zahl des Gasts nicht, prüft die Eule oder 
     assert.equal(i >= 0, !(passt && daumen), x.txt.join(' | '));
     if (i < 0) { ohne += 1; continue; }
     wer.add(x.b.gesprochen[i].figur);
-    if (x.txt.some((t) => /waren da\. (Eine|Zwei) (ist|sind) (dazugekommen|weggeflogen)/u.test(t))) { regel += 1; assert.equal(gruppe, 'gross'); }
+    if (x.txt.some((t) => /waren da, (eine|zwei) (ist|sind) (dazugekommen|weggeflogen)/u.test(t))) { regel += 1; assert.equal(gruppe, 'gross'); }
   }
   assert.ok(ohne > 0 && regel > 0 && wer.size === 2, `${ohne} ${regel} ${[...wer]}`);
 });
@@ -349,4 +349,28 @@ test('T1: Jede gewertete Antwort landet auch im Wissensstand der Steuerung', asy
   }
   assert.ok(gewertet > 0);
   assert.equal(eingetragen, gewertet, [...fehlt].join(', '));
+});
+
+test('T1: Prüft die Eule, fragt ein ungeduldiger Gast einmal, warum; vor der Nestgeschichte und beim geduldigen Gast nie', async () => {
+  const warum = /^Warum (prüfst du das|willst du das prüfen)\?$/u, ei = 'Ich will es ganz sicher wissen. Wie damals bei meinem Ei.';
+  let gefragt = 0;
+  for (let saat = 1; saat <= 40; saat += 1) {
+    const gast = ['hase', 'baer'][saat % 2], kennt = saat % 3 !== 0;
+    const stand = mittel(L.leererStand('Mia', { alter: 7 }));
+    if (kennt) stand.welt.gruendlich = { geschichte: '2026-12-01', verzaehlt: { gesagt: false, seit: 0 }, gaeste: [], zuletzt: '2026-12-01' };
+    const x = await besuch('T1', { saat, gast, stand, kind: ['landen'], raum: 10, frage: { landen: 'Z16·Pr' }, antwort: (m) => (m === 'daumen' ? false : null) });
+    const i = x.b.gesprochen.findIndex((g) => lies(g) === 'Das prüfen wir.'), j = x.b.gesprochen.findIndex((g) => warum.test(lies(g)));
+    if (j < 0) continue;
+    gefragt += 1;
+    assert.ok(kennt && gast === 'hase', `Saat ${saat}`);
+    assert.equal(x.b.gesprochen[i].figur, 'eule');
+    assert.equal(j, i + 1);
+    assert.equal(x.b.gesprochen[j].figur, 'hase');
+    assert.equal(lies(x.b.gesprochen[j + 1]), ei);
+    // Ein zweites Mal fragt der Hase nicht.
+    assert.deepEqual(stand.welt.gruendlich.gaeste, ['hase']);
+    const y = await besuch('T1', { saat, gast, stand, kind: ['landen'], raum: 10, frage: { landen: 'Z16·Pr' }, antwort: (m) => (m === 'daumen' ? false : null) });
+    assert.ok(!y.b.gesprochen.some((g) => warum.test(lies(g))));
+  }
+  assert.ok(gefragt > 0);
 });
