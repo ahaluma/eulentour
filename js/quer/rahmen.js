@@ -423,8 +423,8 @@ export class Rahmen {
   // ---------- Eltern-Blick (js/quer/elternblick.js)
 
   // kind null: alle Kinder; sonst die Seite dieses Kindes.
-  zeigeEltern(kind = null, bearbeiten = false) {
-    return zeigeEltern(this, kind, bearbeiten);
+  zeigeEltern(kind = null, bearbeiten = false, reiter = null) {
+    return zeigeEltern(this, kind, bearbeiten, reiter);
   }
 
   // Der Weg von außen in den Eltern-Blick (Karte „Eltern“, Papierknopf): erst die Elternsperre.

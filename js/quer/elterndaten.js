@@ -1,4 +1,4 @@
-// Eltern-Blick, Abschnitte „Daten sichern“ und „Löschen“ (docs/elternbereich.md#daten-sichern-und-löschen):
+// Eltern-Blick, „Sicherung und Konto“ unter Hilfe & Infos und Reiter „Daten“ eines Kindes (docs/elternbereich.md#daten-sichern-und-löschen):
 // dauerhaft speichern, Sicherung als Datei, Konto löschen; je Kind Lernstand zurücksetzen und Kind entfernen. Jede Löschung und das
 // Laden einer Sicherung fragen einmal nach. Während ein Tag läuft, gibt es nur „Sicherung herunterladen“,
 // damit dem laufenden Spiel nichts unter den Füßen wegkommt.
@@ -9,28 +9,34 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 const dateiFeld = '<input type="file" id="sicherungDatei" accept=".json,application/json" hidden>';
 
-// Die Daten des ganzen Geräts, in der Übersicht aller Kinder. kinder: ob schon ein Kind angelegt ist.
-export function datenHtml(kinder, laeuft) {
-  if (!kinder) return `<h3>Daten sichern</h3><p class="leise">Wer eine Sicherung als Datei hat, kann sie hier laden.</p><button class="klein" id="laden">Sicherung laden</button>${dateiFeld}`;
-  return `<h3>Daten sichern</h3><p class="leise">Alles liegt nur in diesem Browser auf diesem Gerät. Es geht nichts ins Netz.</p>
+// Sicherung und dauerhaftes Speichern, für alle Kinder des Geräts. Steht unten in der Übersicht und im Reiter
+// „Daten“ jedes Kindes. kinder: ob schon ein Kind angelegt ist.
+export function sicherungHtml(kinder, laeuft) {
+  if (!kinder) return `<p class="leise">Wer eine Sicherung als Datei hat, kann sie hier laden.</p><button class="klein" id="laden">Sicherung laden</button>${dateiFeld}`;
+  return `<p class="leise">Alles liegt nur in diesem Browser auf diesem Gerät. Es geht nichts ins Netz.</p>
       <p class="leise" id="dauerhaft">Wird geprüft …</p><button class="klein" id="dauerhaftKnopf" hidden>Dauerhaft speichern</button>
       <p class="leise">Eine Sicherung als Datei enthält alle Kinder. Sie übersteht auch das Löschen der Browserdaten und zieht mit auf ein neues Gerät.</p>
-      <div class="knoepfe"><button class="klein" id="sichern">Sicherung herunterladen</button>${laeuft ? '' : '<button class="klein" id="laden">Sicherung laden</button>'}</div>${dateiFeld}
-      ${laeuft ? '' : `<h3>Konto löschen</h3>
-      <p class="leise">Alle Kinder mit ihrem Lernstand, der Spielstand der Eltern und die Einstellungen werden von diesem Gerät gelöscht.</p><button class="klein" id="kontoLoeschen">Konto löschen</button>`}`;
+      <div class="knoepfe"><button class="klein" id="sichern">Sicherung herunterladen</button>${laeuft ? '' : '<button class="klein" id="laden">Sicherung laden</button>'}</div>${dateiFeld}`;
+}
+
+// Konto löschen, nur in der Übersicht und nur ohne laufendes Spiel.
+export function kontoHtml(kinder, laeuft) {
+  if (!kinder || laeuft) return '';
+  return `<p class="titel">Konto löschen</p>
+      <p class="leise">Alle Kinder mit ihrem Lernstand, der Spielstand der Eltern und die Einstellungen werden von diesem Gerät gelöscht.</p><button class="klein" id="kontoLoeschen">Konto löschen</button>`;
 }
 
 // Löschen für ein Kind, auf seiner Seite. Während es spielt, gibt es nichts zu löschen.
 export function kindDatenHtml(kind, laeuft) {
   if (laeuft) return '';
   const name = esc(nameVon(kind));
-  return `<h3>Löschen</h3>
+  return `<p class="titel">Löschen</p>
       <p class="leise">Lernstand zurücksetzen: ${name} bleibt mit Name und Alter, beginnt aber wieder von vorn wie am ersten Tag${istSchulkind(kind) ? ', in der Schule und in der Vorschule' : ''}.</p><button class="klein" id="zuruecksetzen">Lernstand zurücksetzen</button>
       <p class="leise">Kind entfernen: ${name} und alles, was ${name} gespielt hat, werden von diesem Gerät gelöscht. Die anderen Kinder bleiben.</p><button class="klein" id="kindLoeschen">Kind entfernen</button>`;
 }
 
 export function verdrahteDaten(r, e, kopf, kind) {
-  if (!kind && r.daten.profile.length) zeigeDauerhaft(e);
+  if (e.querySelector('#dauerhaft')) zeigeDauerhaft(e);
   const knopf = (id, tun) => {
     const k = e.querySelector(id);
     if (k) k.onclick = tun;

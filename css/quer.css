@@ -135,11 +135,6 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 #eltern .knoepfe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}
 #eltern .knoepfe .klein{margin:4px 0 0}
 #eltern #dauerhaftKnopf,#eltern #zuruecksetzen,#eltern #kontoLoeschen{margin:4px 0 0}
-#eltern .kinderliste{display:flex;flex-direction:column;gap:6px}
-#eltern .kindzeile{appearance:none;display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--kartenrand);background:#fbf6ec;border-radius:12px;padding:6px 10px;cursor:pointer;color:var(--tinte);font:inherit;min-height:52px}
-#eltern .kindzeile svg{width:40px;height:40px;flex:none}
-#eltern .kindzeile b{display:block;font:700 16px/1.2 Fredoka,ui-rounded,system-ui,sans-serif}
-#eltern .kindzeile small{color:#6b5a45;font-size:13px}
 #eltern .neu{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 #eltern .neu .gross{margin:0;flex:1 1 180px;font-size:18px;min-height:0;padding:10px 14px;line-height:1.15}
 #eltern .neu .gross small{display:block;font:700 13px Nunito,system-ui,sans-serif;margin-top:3px}
@@ -147,6 +142,39 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 #eltern #alleKinder{display:inline-block;margin:0 0 4px}
 #eltern #zurStartseite{display:inline;margin:0;min-height:0;font-size:13px}
 #eltern #kindLoeschen{margin:4px 0 0}
+/* Übersicht: je Kind eine Karte mit Satz und Vorschlag für den Alltag (js/quer/elternblick.js). */
+#eltern .kinderkarten{display:flex;flex-direction:column;gap:8px}
+#eltern .kindkarte{appearance:none;display:block;width:100%;text-align:left;border:2px solid var(--kartenrand);background:#fbf6ec;border-radius:14px;padding:8px 12px 10px;cursor:pointer;color:var(--tinte);font:inherit}
+#eltern .kindkarte .wer{display:flex;align-items:center;gap:10px}
+#eltern .kindkarte .wer>span:not(.pfeil){flex:1}
+#eltern .kindkarte svg,#eltern .kindkopf svg{width:44px;height:44px;flex:none}
+#eltern .kindkarte b{display:block;font:700 17px/1.2 Fredoka,ui-rounded,system-ui,sans-serif}
+#eltern .kindkarte small,#eltern .kindkopf small{color:#6b5a45;font-size:13px}
+#eltern .kindkarte .pfeil{font:700 26px/1 Fredoka,ui-rounded,system-ui,sans-serif;color:#9a8b78}
+#eltern .kindkarte .satz{display:block;margin:6px 0 0;font-weight:600}
+#eltern .kindkarte .alltag{display:block;margin:6px 0 0;padding:6px 8px;background:#fff;border-radius:8px;font-size:14px}
+#eltern .selbst{margin:16px 0 0;padding:10px 12px;border:2px dashed var(--kartenrand);border-radius:12px}
+#eltern .selbst p{margin:0 0 4px}
+#eltern .selbst .klein{margin:4px 0 0}
+#eltern .titel{font-weight:700;margin:10px 0 2px}
+/* Seite eines Kindes: Kopf mit Figur, drei Reiter. */
+#eltern .kindkopf{display:flex;align-items:center;gap:10px;margin:8px 0 0}
+#eltern .kindkopf h3{margin:0}
+#eltern .reiter{display:flex;gap:4px;margin:12px 0 0;border-bottom:2px solid var(--kartenrand)}
+#eltern .reiter button{appearance:none;flex:1;min-height:44px;border:2px solid transparent;border-bottom:none;border-radius:10px 10px 0 0;background:none;font:700 16px Fredoka,ui-rounded,system-ui,sans-serif;color:#6b5a45;cursor:pointer;margin-bottom:-2px}
+#eltern .reiter button[aria-selected=true]{background:#fff;border-color:var(--kartenrand);color:var(--tinte);border-bottom:2px solid #fff}
+#eltern .teil{padding-top:6px}
+#eltern .teil>.alltag{margin:8px 0 0;padding:8px 12px;background:#fbf6ec;border-left:4px solid var(--gold);border-radius:8px}
+#eltern .teil>.alltag p{margin:2px 0}
+#eltern .teil>.alltag .titel{margin:0}
+/* Hilfe & Infos: eine ruhige Liste zum Aufklappen. */
+#eltern .hilfe{border-top:1px solid #eee}
+#eltern .hilfe details{border-bottom:1px solid #eee}
+#eltern .hilfe summary{cursor:pointer;font-weight:700;padding:10px 2px;min-height:24px}
+#eltern .hilfe .innen{padding:0 2px 12px;font-size:14px}
+#eltern .hilfe .innen p{margin:6px 0}
+#eltern .hilfe .innen ul{margin:4px 0;padding-left:20px}
+#eltern .hilfe .innen li{margin:3px 0}
 /* Elternsperre (js/quer/elternsperre.js): Aufgabe, Feld und Ziffernblock. */
 #eltern .sperre label{display:block;font:700 22px/1.2 Fredoka,ui-rounded,system-ui,sans-serif;margin:14px 0 8px}
 #eltern .sperre .zeile{display:flex;align-items:center;gap:10px}

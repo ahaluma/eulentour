@@ -111,14 +111,17 @@ export function uebersicht(inhalt, stand, m = modell) {
     const raum = raeume.find((r) => auf.some((g) => m.faehigkeit[g].zahlenraum === r));
     const hier = auf.filter((g) => m.faehigkeit[g].zahlenraum === raum);
     const vorn = Math.min(...hier.map((g) => rang.get(g) ?? Infinity));
-    if (hier.some((g) => wieSteht(kind.wissen, g) !== 'neu')) dran.push({ ziel, liste: 'uebt', vorn, text: satz(f.id, raum) });
-    else if (vorn < Infinity) dran.push({ ziel, liste: 'kommt', vorn, text: satz(f.id, raum) });
+    if (hier.some((g) => wieSteht(kind.wissen, g) !== 'neu')) dran.push({ ziel, liste: 'uebt', vorn, familie: f.id, text: satz(f.id, raum) });
+    else if (vorn < Infinity) dran.push({ ziel, liste: 'kommt', vorn, familie: f.id, text: satz(f.id, raum) });
     else ziel.spaeter = true;
   }
   // In der Reihenfolge, in der die Steuerung die Ziele angeht.
-  for (const d of dran.sort((a, b) => a.vorn - b.vorn)) d.ziel[d.liste].push(d.text);
+  dran.sort((a, b) => a.vorn - b.vorn);
+  for (const d of dran) d.ziel[d.liste].push(d.text);
+  // Die Familien, die dran sind: erst, woran das Kind übt, dann, was als Nächstes kommt.
+  const familien = [...dran.filter((d) => d.liste === 'uebt'), ...dran.filter((d) => d.liste === 'kommt')].map((d) => d.familie);
   const gespielt = Object.keys(kind.wissen).length > 0;
-  return { bereiche: [...bereiche.values()], erstklasse, merktSelbst: selbst, gespielt, angenommen };
+  return { bereiche: [...bereiche.values()], erstklasse, merktSelbst: selbst, gespielt, angenommen, familien };
 }
 
 // Wo das Kind bei den Zahlen steht, als Satz für Eltern, nach dem, was die Steuerung als gekonnt annimmt.
@@ -129,6 +132,25 @@ export function stufeZahl(stand, m = modell) {
   if (ganz('Z6', 10)) return STUFEN_ZAHL[2];
   if (ganz('Z6', 5)) return STUFEN_ZAHL[1];
   return STUFEN_ZAHL[0];
+}
+
+// Ein Satz für die Karte des Kindes im Eltern-Blick: die Stufe bei den Zahlen, sobald gespielt wurde.
+export function kurzSatz(inhalt, stand, m = modell) {
+  return uebersicht(inhalt, stand, m).gespielt ? stufeZahl(stand, m).satz : 'Noch nicht gespielt. Zu Beginn schaut die Eule, was Ihr Kind schon kann.';
+}
+
+// Ein Vorschlag für den Alltag (inhalt/welt.js, eltern.vorschlag), passend zu dem, woran das Kind gerade übt oder was
+// als Nächstes kommt: das erste Vorhaben, in dem diese Fähigkeit von selbst vorkommt (ohne Folgefragen und ohne
+// das geheime Baumhaus). Gibt { satz, vorschlag } oder null.
+export function alltagsTipp(inhalt, stand, m = modell) {
+  const geheim = (v) => inhalt.platz?.[v.platz]?.art === 'geheim';
+  const vorhaben = (inhalt.welt?.vorhaben ?? []).filter((v) => v.eltern?.vorschlag && !geheim(v));
+  const kommtVor = (v, familie) => v.schritte.some((s) => !s.nurFolge && s.fragen.some((q) => q.split('·')[0] === familie));
+  for (const familie of uebersicht(inhalt, stand, m).familien) {
+    const v = vorhaben.find((x) => kommtVor(x, familie));
+    if (v) return { ...v.eltern };
+  }
+  return vorhaben[0] ? { ...vorhaben[0].eltern } : null;
 }
 
 const liste = (titel, saetze) => (saetze.length ? `<p class="titel">${titel}</p><ul>${saetze.map((s) => `<li>${s}</li>`).join('')}</ul>` : '');
