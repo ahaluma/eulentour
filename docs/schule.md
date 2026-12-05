@@ -47,6 +47,8 @@ Schulkinder dürfen auch in der Welt der Eule spielen. Der Link „Zur Eule (Vor
 | Uhr und Zeit | Uhr lesen (★ Viertelstunden, ★★ Fünfminuten, ★★★ jede Minute nach halb), Ende einer Zeitspanne, Dauer in Minuten, h, min und s umrechnen, Kalender (Wochen, Monatstage, Datum über das Monatsende) | ★ |
 | Zahlenmauern und Vergleichen | Zahlenmauern mit drei oder vier Reihen (★★ und ★★★ auch nach unten rechnen), Rechendreiecke (★★★ innen alles gesucht), größte, kleinste und zweite Zahl beim Ordnen | ★ |
 | Diagramme und Zufall | Säulendiagramm lesen (★★ ein Kästchen sind 2 Kinder), Tabelle, „wie viele mehr“, Kugeln im Sack: wie viele ziehen, damit es sicher passt | ★ |
+| Symmetrie und Flächen | Figur an der Spiegelachse ergänzen (Kästchen zählen, Spalte des Spiegelbilds), Spiegelachsen von Formen, Fläche und Rand in Kästchen (★★★ L-Form) | ★ |
+| Würfel und Körper | Bauplan und Würfelgebäude (★★ wie viele fehlen zum Quader, ★★★ nur das Bild), Würfelnetz falten (gegenüber), Ecken, Kanten und Flächen von Würfel, Quader, Pyramide und Prisma, Augen eines Spielwürfels | ★ |
 | Gewicht und Länge | g und kg, mm, cm, m und km umrechnen, auch gemischt (2 kg 450 g); Äpfel im Korb, Runden auf dem Sportplatz | ★ |
 
 ## Noten
@@ -123,6 +125,9 @@ Vorschlag, wie sie dazukommen:
 | `js/schule/hilfen-groessen.js` | Hilfen zu den Größen (rein) |
 | `js/schule/mauern.js` | Zahlenmauern, Rechendreiecke, Vergleichen, Diagramme und Zufall (rein) |
 | `js/schule/hilfen-mauern.js` | Hilfen dazu (rein) |
+| `js/schule/raum.js` | Symmetrie, Flächen, Würfelgebäude, Würfelnetze (falten mit `gegenueber`), Körper (rein) |
+| `js/schule/hilfen-raum.js` | Hilfen dazu (rein) |
+| `js/schule/raumbilder.js` | Bilder dazu: Gitter, Formen, Bauplan, Gebäude, Netz, Körper (rein) |
 | `js/schule/aufgbilder.js` | Bilder dazu: Mauer, Dreieck, Säulen, Tabelle, Kugeln (rein) |
 | `js/schule/noten.js` | Stand, Noten, Wahl der Seiten, Rekorde (rein) |
 | `js/schule/klasse.js` | Mitschüler, Lehrerin, Sätze, Lärm, Leihen (rein) |
