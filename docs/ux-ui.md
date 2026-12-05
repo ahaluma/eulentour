@@ -8,8 +8,8 @@ Ein Bilderbuch zum Mitspielen: warm, ruhig, eine einzige Szene, die den Bildschi
 
 ## Bildschirm
 
-- **Querformat.** Die Szene ist ein SVG mit `viewBox="0 0 1600 900"`. Hält jemand das Gerät hochkant, dreht CSS die Seite um 90 Grad (`@media (orientation: portrait)`); es gibt keine zweite Anordnung. Das Manifest verlangt `landscape` und `fullscreen`.
-- **Geprüfte Größen:** Telefon quer 800 × 360, 1280 × 720, Tablet 1024 × 768 und Telefon hochkant 360 × 640 (gedreht). Ränder folgen `env(safe-area-inset-*)`.
+- **Querformat.** Die Szene ist ein SVG mit `viewBox="0 0 1600 900"`. Hält jemand das Gerät hochkant, dreht CSS die Seite um 90 Grad (`@media (orientation: portrait)`); es gibt keine zweite Anordnung. Ausgenommen sind der Eltern-Blick, „Kind/Schulkind hinzufügen“ und das Heft mit den Aufgaben der Schule: Dann trägt der Rahmen die Klasse `hochkant`, die Seite steht aufrecht, der Eltern-Blick füllt die Breite, und das Heft steht oben über der ganzen Breite mit Ziffernblock darunter. Im Vollbild und als App hält `halteLage()` die passende Lage fest (`screen.orientation.lock`). Das Manifest verlangt `fullscreen`, die Lage ist `any`.
+- **Geprüfte Größen:** Telefon quer 800 × 360, 1280 × 720, Tablet 1024 × 768 und Telefon hochkant 360 × 640 (gedreht; Elternseiten und Heft aufrecht, dazu 390 × 844 und 768 × 1024). Ränder folgen `env(safe-area-inset-*)`.
 - **Ansichten.** Eine Station kann zwischen einer weiten und einer nahen Ansicht wechseln (`ansicht`). Beim Picknick etwa: weit zum Ankommen und Aufräumen, nah am Tisch. Die nahe Ansicht hat eine breite Form (Telefon) und eine hohe Form (Tablet, Rechner); der Bildschirm bekommt die, in der ein Platz größer wird.
 - **Ebenen** von hinten nach vorn: `welt`, `sitze`, `faecher`, `figuren`, `vorn`, `kisten`, `dinge`, `blasen`, `hinweise`, `ringe`. Die Ebene `vorn` liegt über Schwimmendem (Schilf am Teich).
 - **Bildschirm bleibt an.** Während gespielt wird, hält die Screen Wake Lock API das Display wach (`js/quer/wachbleiben.js`); Kinder hören oft lange zu, ohne zu tippen.

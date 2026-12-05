@@ -1,5 +1,5 @@
 // Der Rahmen um die Bühne (docs/architektur.md): Startseite mit den Kindern (js/quer/startseite.js), drei
-// Papierknöpfe, Vollbild, Drehen im Hochformat (css/quer.css) und der Eltern-Blick als Seitenleiste
+// Papierknöpfe, Vollbild, Drehen im Hochformat außer auf Elternseiten und im Heft (css/quer.css) und der Eltern-Blick als Seitenleiste
 // (js/quer/elternblick.js).
 import { Buehne } from './buehne.js';
 import { Sprecher } from './sprechen.js';
@@ -46,6 +46,9 @@ const SEITE = `<div id="buehne"></div>
 <div id="start" hidden></div>
 <aside id="eltern" hidden aria-label="Eltern-Blick"></aside>`;
 
+// Was im Hochformat steht: der Eltern-Blick, Kind oder Schulkind anlegen und das Heft mit den Aufgaben der Schule.
+const HOCHKANT = '#eltern:not([hidden]), #start:not([hidden]) .anlegen, #heft:not([hidden])';
+
 export class Rahmen {
   constructor(dokument = document, ort = location) {
     this.s = schalter(ort.search);
@@ -58,6 +61,27 @@ export class Rahmen {
     this.wachhalter = new Wachhalter(dokument.defaultView?.navigator, dokument);
     this.buehne = new Buehne(this.$('#buehne'), { sprecher: this.sprecher, geduld: this.s.geduld });
     this.verdrahte();
+    this.beobachteLage(dokument);
+  }
+
+  // Elternseiten und die Aufgaben im Heft der Schule stehen im Hochformat (Klasse hochkant am Rahmen, css/quer.css);
+  // alles andere bleibt quer. Im Vollbild hält der Browser, wo er es kann, die passende Lage fest.
+  beobachteLage(dokument) {
+    const W = dokument.defaultView;
+    if (!W?.MutationObserver) return;
+    const pruefe = (erstes) => {
+      const hoch = Boolean(this.wurzel.querySelector(HOCHKANT));
+      if (!erstes && hoch === this.wurzel.classList.contains('hochkant')) return;
+      this.wurzel.classList.toggle('hochkant', hoch);
+      this.halteLage();
+    };
+    new W.MutationObserver(() => pruefe(false)).observe(this.wurzel, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+    pruefe(true);
+  }
+
+  // Geht nur im Vollbild oder als installierte App; sonst lehnt der Browser ab, und CSS dreht das Bild.
+  halteLage() {
+    globalThis.screen?.orientation?.lock?.(this.wurzel.classList.contains('hochkant') ? 'portrait' : 'landscape').catch(() => {});
   }
 
   $(wahl) {
@@ -96,14 +120,14 @@ export class Rahmen {
     this.zeigeStart();
   }
 
-  // Vollbild und, wo es geht, das Querformat festhalten. Wo der Browser es sperrt, sagt ein Hinweis warum.
+  // Vollbild und, wo es geht, die Lage festhalten (halteLage). Wo der Browser es sperrt, sagt ein Hinweis warum.
   async vollbild() {
     const d = document;
     try {
       if (d.fullscreenElement) await d.exitFullscreen();
       else {
         await d.documentElement.requestFullscreen({ navigationUI: 'hide' });
-        await screen.orientation?.lock?.('landscape').catch(() => {});
+        this.halteLage();
       }
     } catch {
       this.hinweis('Vollbild ist hier gesperrt. Öffne das Spiel in einem eigenen Browser-Tab, dann geht es.');

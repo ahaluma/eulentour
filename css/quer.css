@@ -283,25 +283,31 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
   .zweispaltig{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 }
 
-/* Hochkant gehalten: Die ganze Seite dreht sich um 90 Grad. Es gibt keine zweite Anordnung. In der gedrehten
-   Seite ist die Höhe des Bilds die Breite des Geräts, darum rechnen die Größen hier mit vw. */
+/* Hochkant gehalten: Die Seite dreht sich um 90 Grad. Es gibt keine zweite Anordnung. In der gedrehten Seite ist
+   die Höhe des Bilds die Breite des Geräts, darum rechnen die Größen hier mit vw. Ausgenommen sind die Seiten für
+   Eltern und das Heft der Schule (Klasse hochkant, js/quer/rahmen.js): Sie stehen aufrecht und nutzen die ganze Breite. */
 @media (orientation:portrait){
   :root{--knopf:clamp(96px,26vw,144px)}
-  #quer{inset:auto;top:0;left:100vw;width:100vh;height:100vw;width:100dvh;transform-origin:0 0;transform:rotate(90deg)}
-  #blase{font-size:clamp(16px,2.3vh,24px)}
-  .karte{width:clamp(98px,16vh,132px);height:clamp(122px,18vh,146px)}
-  #antworten{gap:clamp(8px,1.4vh,16px)}
-  .kreis+.kreis{margin-left:calc(var(--knopf)*.3 - clamp(8px,1.4vh,16px))}
-  #eltern{width:min(460px,94vh)}
-  #eltern.breit{width:min(860px,100vh)}
+  #quer:not(.hochkant){inset:auto;top:0;left:100vw;width:100vh;height:100vw;width:100dvh;transform-origin:0 0;transform:rotate(90deg)}
+  #quer:not(.hochkant) #blase{font-size:clamp(16px,2.3vh,24px)}
+  #quer:not(.hochkant) .karte{width:clamp(98px,16vh,132px);height:clamp(122px,18vh,146px)}
+  #quer:not(.hochkant) #antworten{gap:clamp(8px,1.4vh,16px)}
+  #quer:not(.hochkant) .kreis+.kreis{margin-left:calc(var(--knopf)*.3 - clamp(8px,1.4vh,16px))}
+  #quer.hochkant #eltern,#quer.hochkant #eltern.breit{width:100%;box-shadow:none;padding:calc(var(--rand-o) + 6px) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+  #quer.hochkant #start{padding:var(--rand-o) 8px var(--rand-u)}
+  #quer.hochkant .tafel{padding:18px 16px 20px}
+  #quer.hochkant .tafel h1{font-size:clamp(28px,8vw,40px)}
+  #quer.hochkant .tafel.anlegen .knoepfe{flex-wrap:wrap-reverse;justify-content:center}
 }
 @media (orientation:portrait) and (max-width:520px){
-  .karte{height:96px;width:96px;font-size:27px;border-radius:20px;padding:4px 4px 5px}.karte svg{width:60px;height:46px}
-  #blase{font-size:17px;padding:8px 14px;min-height:0;border-radius:20px}#blase .wer{width:34px;height:34px}
+  #quer:not(.hochkant) .karte{height:96px;width:96px;font-size:27px;border-radius:20px;padding:4px 4px 5px}#quer:not(.hochkant) .karte svg{width:60px;height:46px}
+  #quer:not(.hochkant) #blase{font-size:17px;padding:8px 14px;min-height:0;border-radius:20px}#quer:not(.hochkant) #blase .wer{width:34px;height:34px}
   .papier{width:50px;height:50px;border-radius:13px}#vollbild{right:calc(var(--rand-r) + 58px)}#heim{left:calc(var(--rand-l) + 58px)}
   #schauKnopf{left:calc(var(--rand-l) + 58px)}#schauListe{bottom:calc(var(--rand-u) + 56px)}#schauListe button{min-height:40px}
-  .tafel{padding:12px 20px 14px}.tafel h1{font-size:26px}.tafel p{display:none}.tafel label,.tafel .frage{margin-top:6px}.tafel input{font-size:19px;padding:7px 12px}.gross{margin-top:10px;min-height:50px;padding:10px 24px;font-size:19px}
-  .zweispaltig{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  #quer:not(.hochkant) .tafel{padding:12px 20px 14px}#quer:not(.hochkant) .tafel h1{font-size:26px}#quer:not(.hochkant) .tafel p{display:none}
+  #quer:not(.hochkant) .tafel label,#quer:not(.hochkant) .tafel .frage{margin-top:6px}#quer:not(.hochkant) .tafel input{font-size:19px;padding:7px 12px}
+  #quer:not(.hochkant) .gross{margin-top:10px;min-height:50px;padding:10px 24px;font-size:19px}
+  #quer:not(.hochkant) .zweispaltig{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 }
 /* Kinderzimmer nach Geschlecht (Eltern-Blick): ohne Angabe die Mädchen-Deko wie bisher, mit data-zimmer=junge
    andere Bilder an der Wand, andere Spielsachen im Regal und andere Farben für Wand und Vorhang. */

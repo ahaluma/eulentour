@@ -7,7 +7,8 @@
 #quer.schulmodus .papier svg{width:26px;height:26px}
 #quer.schulmodus #vollbild{right:calc(var(--rand-r) + 52px)}
 #quer.schulmodus #heim{left:auto;right:calc(var(--rand-r) + 104px)}
-#schule .raum{position:relative;width:min(100cqw,177.78cqh);aspect-ratio:16/9;overflow:hidden;container-type:size}
+#schule .raum{position:relative;width:min(100cqw,177.78cqh);aspect-ratio:16/9;overflow:hidden;container-type:size;--u:1cqh}
+/* Heft, Flüstern und Ziffernblock rechnen in --u: quer ein Hundertstel der Raumhöhe, im Hochformat fest (unten). */
 #schule .klassenzimmer text{font-family:Fredoka,ui-rounded,system-ui,sans-serif}
 #schule .klassenzimmer{position:absolute;inset:0;width:100%;height:100%;display:block}
 #schule .kind .mund,#schule .lehrerin .mund{transform-box:fill-box;transform-origin:center}
@@ -27,73 +28,73 @@
 #blasen .klingel{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-4deg);font:700 9cqh/1 Fredoka,system-ui,sans-serif;color:#c0392b;background:#fff;padding:2cqh 4cqh;border-radius:3cqh;animation:schulwackel .15s 10 alternate}
 @keyframes schulwackel{to{transform:translate(-50%,-50%) rotate(4deg)}}
 @keyframes schulblase{from{opacity:0;transform:translate(-30%,-90%)}}
-#schule .reihe{display:flex;gap:1.2cqh;margin-top:1cqh;flex-wrap:wrap}
-#schule .reihe button,#schule .abgeben{appearance:none;border:.3cqh solid #2f6f9f;background:#fff;color:#2f6f9f;border-radius:1.6cqh;font:600 2.8cqh/1 Fredoka,system-ui,sans-serif;padding:1.4cqh 2.4cqh;cursor:pointer;min-height:6cqh}
+#schule .reihe{display:flex;gap:calc(1.2*var(--u));margin-top:var(--u);flex-wrap:wrap}
+#schule .reihe button,#schule .abgeben{appearance:none;border:calc(.3*var(--u)) solid #2f6f9f;background:#fff;color:#2f6f9f;border-radius:calc(1.6*var(--u));font:600 calc(2.8*var(--u))/1 Fredoka,system-ui,sans-serif;padding:calc(1.4*var(--u)) calc(2.4*var(--u));cursor:pointer;min-height:calc(6*var(--u))}
 #schule .abgeben,#schule .reihe button:first-child{background:#2f6f9f;color:#fff}
 
 /* Das Heft: links das Blatt, rechts Flüstern und Ziffernblock. */
-#heft{position:absolute;left:1.5cqw;top:2cqh;bottom:2cqh;width:64cqw;overflow:auto;background:#fff;border-radius:1.4cqh;box-shadow:0 1cqh 3cqh #0006;
+#heft{position:absolute;left:1.5cqw;top:calc(2*var(--u));bottom:calc(2*var(--u));width:64cqw;overflow:auto;background:#fff;border-radius:calc(1.4*var(--u));box-shadow:0 var(--u) calc(3*var(--u)) #0006;
   background-image:linear-gradient(#e8eef8 .2cqh,transparent .2cqh);background-size:100% 4.6cqh;-webkit-overflow-scrolling:touch;user-select:none}
-#heft .blatt{padding:2.4cqh 3cqh 4cqh 7cqh;border-left:.4cqh solid #f2a0a0;min-height:100%}
-#heft header{display:flex;gap:2cqh;align-items:baseline;font:700 3.2cqh/1.2 Fredoka,system-ui,sans-serif;color:#2f6f9f;margin-bottom:2cqh}
-#heft header .seitenzahl{background:#2f6f9f;color:#fff;border-radius:1cqh;padding:.4cqh 1.4cqh}
+#heft .blatt{padding:calc(2.4*var(--u)) calc(3*var(--u)) calc(4*var(--u)) calc(7*var(--u));border-left:calc(.4*var(--u)) solid #f2a0a0;min-height:100%}
+#heft header{display:flex;gap:calc(2*var(--u));align-items:baseline;font:700 calc(3.2*var(--u))/1.2 Fredoka,system-ui,sans-serif;color:#2f6f9f;margin-bottom:calc(2*var(--u))}
+#heft header .seitenzahl{background:#2f6f9f;color:#fff;border-radius:var(--u);padding:calc(.4*var(--u)) calc(1.4*var(--u))}
 #heft .sterne{color:#e0a21c;margin-left:auto}
-#heft .aufgabe{display:grid;grid-template-columns:5cqh 1fr 7cqh;gap:1.6cqh;padding:1.6cqh 0;border-bottom:.2cqh dashed #c9d6ea}
-#heft .nr{width:4.6cqh;height:4.6cqh;border:.3cqh solid #2b1a10;border-radius:50%;display:grid;place-items:center;font:700 2.6cqh/1 Fredoka,system-ui,sans-serif}
-#heft .titel{margin:0 0 1.2cqh;font:600 2.8cqh/1.3 Nunito,system-ui,sans-serif}
-#heft .teile{display:grid;gap:1.2cqh}
-#heft .teile.spalten{grid-template-columns:repeat(auto-fill,minmax(26cqh,1fr))}
-#heft .teil{display:flex;align-items:center;flex-wrap:wrap;gap:.8cqh;font:500 3cqh/1.3 Fredoka,system-ui,sans-serif}
+#heft .aufgabe{display:grid;grid-template-columns:calc(5*var(--u)) 1fr calc(7*var(--u));gap:calc(1.6*var(--u));padding:calc(1.6*var(--u)) 0;border-bottom:calc(.2*var(--u)) dashed #c9d6ea}
+#heft .nr{width:calc(4.6*var(--u));height:calc(4.6*var(--u));border:calc(.3*var(--u)) solid #2b1a10;border-radius:50%;display:grid;place-items:center;font:700 calc(2.6*var(--u))/1 Fredoka,system-ui,sans-serif}
+#heft .titel{margin:0 0 calc(1.2*var(--u));font:600 calc(2.8*var(--u))/1.3 Nunito,system-ui,sans-serif}
+#heft .teile{display:grid;gap:calc(1.2*var(--u))}
+#heft .teile.spalten{grid-template-columns:repeat(auto-fill,minmax(calc(26*var(--u)),1fr))}
+#heft .teil{display:flex;align-items:center;flex-wrap:wrap;gap:calc(.8*var(--u));font:500 calc(3*var(--u))/1.3 Fredoka,system-ui,sans-serif}
 #heft .teil.satz{flex-wrap:nowrap}#heft .teil.satz>span:first-child{flex:1 1 auto}
-#heft .feld{appearance:none;min-width:11cqh;height:5.6cqh;border:.3cqh solid #9fb4d4;border-radius:1cqh;background:#f7faff;font:600 3.2cqh/1 Fredoka,system-ui,sans-serif;color:#1d3f73;padding:0 1cqh;cursor:pointer}
-#heft .feld.aktiv{border-color:#f2b23a;background:#fff8e1;box-shadow:0 0 0 .5cqh #ffd23f88}
+#heft .feld{appearance:none;min-width:calc(11*var(--u));height:calc(5.6*var(--u));border:calc(.3*var(--u)) solid #9fb4d4;border-radius:var(--u);background:#f7faff;font:600 calc(3.2*var(--u))/1 Fredoka,system-ui,sans-serif;color:#1d3f73;padding:0 var(--u);cursor:pointer}
+#heft .feld.aktiv{border-color:#f2b23a;background:#fff8e1;box-shadow:0 0 0 calc(.5*var(--u)) #ffd23f88}
 #heft .feld.gut{border-color:#5fae3a;background:#eef9e6}
 #heft .feld.falsch{border-color:#c0392b;background:#fdecea;text-decoration:line-through}
-#heft .rot{color:#c0392b;font:600 3cqh/1 'Fredoka',system-ui,sans-serif;transform:rotate(-3deg);display:inline-block}
-#heft .chips{display:flex;flex-wrap:wrap;gap:.8cqh}
-#heft .chip{appearance:none;border:.3cqh solid #9fb4d4;background:#fff;border-radius:3cqh;padding:.6cqh 1.4cqh;font:600 2.8cqh/1 Fredoka,system-ui,sans-serif;color:#1d3f73}
+#heft .rot{color:#c0392b;font:600 calc(3*var(--u))/1 'Fredoka',system-ui,sans-serif;transform:rotate(-3deg);display:inline-block}
+#heft .chips{display:flex;flex-wrap:wrap;gap:calc(.8*var(--u))}
+#heft .chip{appearance:none;border:calc(.3*var(--u)) solid #9fb4d4;background:#fff;border-radius:calc(3*var(--u));padding:calc(.6*var(--u)) calc(1.4*var(--u));font:600 calc(2.8*var(--u))/1 Fredoka,system-ui,sans-serif;color:#1d3f73}
 #heft .chip.gut{border-color:#5fae3a;background:#eef9e6}
 #heft .chip.falsch{border-color:#c0392b;background:#fdecea;text-decoration:line-through}
 #heft .feld.loesung{border-color:#c0392b;background:#fff;color:#c0392b}
 #heft .feld.wackelt{animation:schulnein .08s 4 alternate;border-color:#c0392b}
-#heft .pruefen{appearance:none;border:.3cqh solid #2f6f9f;background:#2f6f9f;color:#fff;border-radius:1cqh;padding:.8cqh 1.6cqh;font:600 2.6cqh/1 Fredoka,system-ui,sans-serif;cursor:pointer}
-#heft .hilfen{display:grid;gap:1cqh;margin-top:1.2cqh}
-#heft .hilfe{border-left:.6cqh solid #f2b23a;background:#fff8e1;border-radius:0 1cqh 1cqh 0;padding:1cqh 1.6cqh;font:500 2.6cqh/1.35 Nunito,system-ui,sans-serif;color:#2b1a10}
+#heft .pruefen{appearance:none;border:calc(.3*var(--u)) solid #2f6f9f;background:#2f6f9f;color:#fff;border-radius:var(--u);padding:calc(.8*var(--u)) calc(1.6*var(--u));font:600 calc(2.6*var(--u))/1 Fredoka,system-ui,sans-serif;cursor:pointer}
+#heft .hilfen{display:grid;gap:var(--u);margin-top:calc(1.2*var(--u))}
+#heft .hilfe{border-left:calc(.6*var(--u)) solid #f2b23a;background:#fff8e1;border-radius:0 var(--u) var(--u) 0;padding:var(--u) calc(1.6*var(--u));font:500 calc(2.6*var(--u))/1.35 Nunito,system-ui,sans-serif;color:#2b1a10}
 #heft .hilfe p{margin:0}
 #heft .hilfe.stufe3{border-color:#c0392b;background:#fdecea}
-#heft .hilfe .marke{font:700 2.4cqh/1 Fredoka,system-ui,sans-serif;color:#b7791f;margin-right:.6cqh}
+#heft .hilfe .marke{font:700 calc(2.4*var(--u))/1 Fredoka,system-ui,sans-serif;color:#b7791f;margin-right:calc(.6*var(--u))}
 #heft .hilfe.stufe3 .marke{color:#c0392b}
 #heft .hilfe em{font-style:normal;font-weight:700}
-#heft .hilfe svg.hbild,#heft .hilfe svg.stellen{display:block;max-width:100%;height:auto;max-height:18cqh;margin-top:1cqh}
-#heft .hilfe svg.stellen{display:inline-block;width:20cqh;margin-right:1cqh}
-#heft .punkte{font:700 3.2cqh/1 Fredoka,system-ui,sans-serif;color:#c0392b;text-align:right}
+#heft .hilfe svg.hbild,#heft .hilfe svg.stellen{display:block;max-width:100%;height:auto;max-height:calc(18*var(--u));margin-top:var(--u)}
+#heft .hilfe svg.stellen{display:inline-block;width:calc(20*var(--u));margin-right:var(--u)}
+#heft .punkte{font:700 calc(3.2*var(--u))/1 Fredoka,system-ui,sans-serif;color:#c0392b;text-align:right}
 #heft .punkte small{font-size:.65em;display:block}
-#heft .strahl{width:100%;max-width:90cqh;display:block;margin:.6cqh 0 1.4cqh;font-family:Fredoka,system-ui,sans-serif}
-#heft .stellen{width:30cqh;display:block;margin:.6cqh 0 1.4cqh;font-family:Fredoka,system-ui,sans-serif}
-#heft .schriftlich{display:inline-block;font:600 4cqh/1.2 'Courier New',ui-monospace,monospace;margin:.4cqh 0 1cqh;background:repeating-linear-gradient(90deg,#e8eef8 0 .2cqh,transparent .2cqh 4.4cqh)}
+#heft .strahl{width:100%;max-width:calc(90*var(--u));display:block;margin:calc(.6*var(--u)) 0 calc(1.4*var(--u));font-family:Fredoka,system-ui,sans-serif}
+#heft .stellen{width:calc(30*var(--u));display:block;margin:calc(.6*var(--u)) 0 calc(1.4*var(--u));font-family:Fredoka,system-ui,sans-serif}
+#heft .schriftlich{display:inline-block;font:600 calc(4*var(--u))/1.2 'Courier New',ui-monospace,monospace;margin:calc(.4*var(--u)) 0 var(--u);background:repeating-linear-gradient(90deg,#e8eef8 0 calc(.2*var(--u)),transparent calc(.2*var(--u)) calc(4.4*var(--u)))}
 #heft .schriftlich .zeile{display:flex}
-#heft .schriftlich .zeile span{width:4.4cqh;text-align:center}
-#heft .schriftlich .strich{border-top:.4cqh solid #2b1a10;margin-top:.4cqh}
-#heft footer{margin-top:2.4cqh;display:flex;gap:2cqh;align-items:center;flex-wrap:wrap;font-size:2.6cqh}
-#heft .ergebnis{display:flex;align-items:center;gap:2cqh;flex:1;font:600 3cqh/1.2 Fredoka,system-ui,sans-serif;color:#c0392b}
-#heft .ergebnis .note{width:8cqh;height:8cqh;border:.5cqh solid #c0392b;border-radius:50%;display:grid;place-items:center;font-size:5cqh;transform:rotate(-6deg)}
+#heft .schriftlich .zeile span{width:calc(4.4*var(--u));text-align:center}
+#heft .schriftlich .strich{border-top:calc(.4*var(--u)) solid #2b1a10;margin-top:calc(.4*var(--u))}
+#heft footer{margin-top:calc(2.4*var(--u));display:flex;gap:calc(2*var(--u));align-items:center;flex-wrap:wrap;font-size:calc(2.6*var(--u))}
+#heft .ergebnis{display:flex;align-items:center;gap:calc(2*var(--u));flex:1;font:600 calc(3*var(--u))/1.2 Fredoka,system-ui,sans-serif;color:#c0392b}
+#heft .ergebnis .note{width:calc(8*var(--u));height:calc(8*var(--u));border:calc(.5*var(--u)) solid #c0392b;border-radius:50%;display:grid;place-items:center;font-size:calc(5*var(--u));transform:rotate(-6deg)}
 #heft .ergebnis .kommentar{font-style:italic;transform:rotate(-2deg)}
 
-#seitenleiste{position:absolute;right:1.5cqw;top:2cqh;bottom:2cqh;width:31cqw;display:flex;flex-direction:column;gap:1.6cqh}
-#fluester{flex:1;display:flex;flex-direction:column;gap:1cqh;overflow:hidden}
-#fluester .fluester{background:#fff;border-radius:1.6cqh;padding:1cqh 1.4cqh;display:grid;grid-template-columns:6cqh 1fr;gap:1cqh;align-items:center;font:600 2.3cqh/1.25 Fredoka,system-ui,sans-serif;box-shadow:0 .4cqh 0 #0003;animation:schulblase .2s}
+#seitenleiste{position:absolute;right:1.5cqw;top:calc(2*var(--u));bottom:calc(2*var(--u));width:31cqw;display:flex;flex-direction:column;gap:calc(1.6*var(--u))}
+#fluester{flex:1;display:flex;flex-direction:column;gap:var(--u);overflow:hidden}
+#fluester .fluester{background:#fff;border-radius:calc(1.6*var(--u));padding:var(--u) calc(1.4*var(--u));display:grid;grid-template-columns:calc(6*var(--u)) 1fr;gap:var(--u);align-items:center;font:600 calc(2.3*var(--u))/1.25 Fredoka,system-ui,sans-serif;box-shadow:0 calc(.4*var(--u)) 0 #0003;animation:schulblase .2s}
 #fluester .fluester b{color:#2f6f9f;margin-right:.3em}
-#fluester .fluester.lehrerin{background:#fff8e1;border:.3cqh solid #c0392b}
+#fluester .fluester.lehrerin{background:#fff8e1;border:calc(.3*var(--u)) solid #c0392b}
 #fluester .fluester.lehrerin b{color:#c0392b}
-#fluester .kopf svg{width:6cqh;height:6cqh;display:block}
+#fluester .kopf svg{width:calc(6*var(--u));height:calc(6*var(--u));display:block}
 #fluester .reihe{grid-column:1/-1;margin-top:0}
-#tasten{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqh;flex:none}
-#tasten button{appearance:none;height:9.5cqh;border-radius:1.6cqh;border:none;background:#fffdf8;box-shadow:0 .6cqh 0 #0004;font:700 4.4cqh/1 Fredoka,system-ui,sans-serif;color:#2b1a10;cursor:pointer;touch-action:manipulation}
-#tasten button:active{transform:translateY(.4cqh);box-shadow:0 .2cqh 0 #0004}
-#tasten button.ok{background:#2f6f9f;color:#fff;font-size:3cqh}
+#tasten{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(1.2*var(--u));flex:none}
+#tasten button{appearance:none;height:calc(9.5*var(--u));border-radius:calc(1.6*var(--u));border:none;background:#fffdf8;box-shadow:0 calc(.6*var(--u)) 0 #0004;font:700 calc(4.4*var(--u))/1 Fredoka,system-ui,sans-serif;color:#2b1a10;cursor:pointer;touch-action:manipulation}
+#tasten button:active{transform:translateY(calc(.4*var(--u)));box-shadow:0 calc(.2*var(--u)) 0 #0004}
+#tasten button.ok{background:#2f6f9f;color:#fff;font-size:calc(3*var(--u))}
 #tasten button.weg{background:#f3e3d0}
-#tasten .note-gross{grid-column:1/-1;background:#fff;border-radius:2cqh;display:grid;justify-items:center;padding:2cqh;color:#c0392b;font:700 3cqh/1.2 Fredoka,system-ui,sans-serif}
-#tasten .note-gross span{font-size:14cqh;line-height:1}
+#tasten .note-gross{grid-column:1/-1;background:#fff;border-radius:calc(2*var(--u));display:grid;justify-items:center;padding:calc(2*var(--u));color:#c0392b;font:700 calc(3*var(--u))/1.2 Fredoka,system-ui,sans-serif}
+#tasten .note-gross span{font-size:calc(14*var(--u));line-height:1}
 
 /* Karte für Pause, Spiele und Schluss. */
 #karte{position:absolute;inset:0;display:grid;place-items:center;background:#0007;padding:2cqh}
@@ -138,12 +139,36 @@
 #karte .notenheft{text-align:left;font-size:2.4cqh}
 @media (prefers-reduced-motion:reduce){#schule *{animation:none!important;transition:none!important}}
 .tafel.breit{width:min(860px,100%);max-height:96vh;overflow:auto}
-#heft .aufgnav{display:flex;gap:1cqh;margin:-.6cqh 0 1.4cqh}
-#heft .aufgnav button{appearance:none;width:5.4cqh;height:5.4cqh;border-radius:50%;border:.3cqh solid #9fb4d4;background:#fff;font:700 2.6cqh/1 Fredoka,system-ui,sans-serif;color:#1d3f73;cursor:pointer}
+#heft .aufgnav{display:flex;gap:var(--u);margin:calc(-.6*var(--u)) 0 calc(1.4*var(--u))}
+#heft .aufgnav button{appearance:none;width:calc(5.4*var(--u));height:calc(5.4*var(--u));border-radius:50%;border:calc(.3*var(--u)) solid #9fb4d4;background:#fff;font:700 calc(2.6*var(--u))/1 Fredoka,system-ui,sans-serif;color:#1d3f73;cursor:pointer}
 #heft .aufgnav button.erledigt{background:#eef9e6;border-color:#5fae3a;color:#2e7d32}
-#heft .aufgnav button.jetzt{border-color:#f2b23a;box-shadow:0 0 0 .5cqh #ffd23f88}
+#heft .aufgnav button.jetzt{border-color:#f2b23a;box-shadow:0 0 0 calc(.5*var(--u)) #ffd23f88}
 #heft .aufgabe{border-bottom:none}
 #blasen .seitenwahl{display:flex;gap:1.4cqh;padding:1.2cqh}
 #blasen .seitenwahl button{appearance:none;border:none;border-radius:1.4cqh;background:#2f6f9f;color:#fff;font:700 3.4cqh/1.1 Fredoka,system-ui,sans-serif;padding:1.4cqh 2.8cqh;min-height:9cqh;cursor:pointer;display:grid;gap:.4cqh;justify-items:center}
 #blasen .seitenwahl button small{font:500 1.9cqh/1 Nunito,system-ui,sans-serif;opacity:.9}
 #blasen .seitenwahl button[disabled]{background:#eef9e6;color:#2e7d32;cursor:default}
+
+/* Das Heft im Hochformat (Klasse hochkant, js/quer/rahmen.js): Die Seite steht aufrecht. Oben das Blatt über die
+   ganze Breite, darunter Flüstern und Ziffernblock, gut mit dem Daumen zu erreichen. Das Klassenzimmer ist so lange weg. */
+@media (orientation:portrait){
+  #quer.hochkant #schule .raum:has(>#heft:not([hidden])){width:100%;height:100%;aspect-ratio:auto;display:flex;flex-direction:column;gap:8px;
+    padding:calc(var(--rand-o) + 52px) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));--u:clamp(6.4px,1.75vw,8.5px)}
+  #quer.hochkant #schule .raum:has(>#heft:not([hidden])) :is(.klassenzimmer,#blasen){display:none}
+  #quer.hochkant #heft{position:relative;inset:auto;width:auto;flex:1 1 auto;min-height:0}
+  #quer.hochkant #heft .blatt{padding:calc(2*var(--u)) calc(2.4*var(--u)) calc(4*var(--u)) calc(5*var(--u))}
+  #quer.hochkant #heft header{flex-wrap:wrap;row-gap:4px}
+  #quer.hochkant #heft .aufgabe{grid-template-columns:calc(5*var(--u)) 1fr;column-gap:calc(1.4*var(--u))}
+  #quer.hochkant #heft .punkte{grid-column:2;text-align:left}
+  #quer.hochkant #heft .feld{min-width:56px;height:max(44px,calc(5.6*var(--u)))}
+  #quer.hochkant #heft .chip,#quer.hochkant #heft .pruefen{min-height:40px}
+  #quer.hochkant #heft .aufgnav button{width:44px;height:44px}
+  #quer.hochkant #seitenleiste{position:relative;inset:auto;width:auto;flex:none;gap:8px}
+  #quer.hochkant #fluester{flex:none;max-height:22vh}
+  #quer.hochkant #fluester:empty{display:none}
+  #quer.hochkant #fluester .fluester:nth-child(n+2){display:none}
+  #quer.hochkant #tasten{grid-template-columns:repeat(3,1fr);gap:8px}
+  #quer.hochkant #tasten button{height:clamp(48px,7.2vh,64px);font-size:clamp(24px,7vw,34px)}
+  #quer.hochkant #tasten button.ok{font-size:clamp(18px,5vw,24px)}
+  #quer.hochkant #tasten .note-gross span{font-size:clamp(56px,16vw,96px)}
+}

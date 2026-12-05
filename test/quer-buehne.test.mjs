@@ -290,11 +290,13 @@ test('Der Neubau ist die normale Adresse: Die Seite lädt nur den Rahmen und sei
   assert.doesNotMatch(seite, /spiel\.css|weiche\.js|id="karte"/);
   assert.match(lies('js/los.js'), /import \{ starte \} from '\.\/quer\/rahmen\.js'/);
   const css = lies('css/quer.css');
-  assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*transform:rotate\(90deg\)/, 'im Hochformat dreht sich die Seite');
+  assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*#quer:not\(\.hochkant\)\{[^}]*transform:rotate\(90deg\)/, 'im Hochformat dreht sich die Seite, außer auf Elternseiten und im Heft');
+  assert.match(lies('js/quer/rahmen.js'), /const HOCHKANT = '#eltern:not\(\[hidden\]\), #start:not\(\[hidden\]\) \.anlegen, #heft:not\(\[hidden\]\)'/);
+  assert.match(lies('css/schule.css'), /#quer\.hochkant #schule \.raum:has\(>#heft:not\(\[hidden\]\)\)/, 'das Heft hat eine eigene Anordnung im Hochformat');
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /url\(\.\.\/schrift\/fredoka\.woff2\)/);
   assert.doesNotMatch(css + lies('js/quer/rahmen.js') + GERUEST, /https?:\/\/(?!www\.w3\.org)/, 'nichts kommt aus dem Netz');
-  assert.equal(JSON.parse(lies('eulentour.webmanifest')).orientation, 'landscape');
+  assert.equal(JSON.parse(lies('eulentour.webmanifest')).orientation, 'any', 'die Lage hält der Rahmen fest (halteLage)');
 });
 
 test('Keine Datei des Neubaus hat mehr als 600 Zeilen, und der Zufall kommt nie aus Math.random', () => {
