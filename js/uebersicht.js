@@ -2,8 +2,13 @@
 // In Alltagssprache und pro Bereich, ohne Prozente oder Noten (UX-Leitfaden 11). Der Stoff der ersten
 // Klasse (klasse: 1, docs/lernmodell.md) steht für sich, weil er nur über seine Vorstufen
 // freigeschaltet wird.
-import { schluessel, istGemeistert, istOffen, merktSelbst } from './lernstand.js';
-import { stufeZahl, unsichereWoerter } from './schaetzung.js';
+// Was das Kind kann und was dran ist, kommt aus der Steuerung, wie bei der Wahl im Spiel. Nur zwei Hinweise
+// stammen noch aus dem alten Lernstand und der Schätzung, weil die Steuerung sie nicht kennt: wie oft das Kind
+// eine Antwort selbst verbessert hat (merktSelbst) und welche Wörter es noch nicht sicher versteht.
+import { schluessel, merktSelbst } from './lernstand.js';
+import { STUFEN_ZAHL, unsichereWoerter } from './schaetzung.js';
+import { koennen, ziele, offene, wieSteht, kindVon } from './steuerung.js';
+import { modell } from '../inhalt/modell/index.js';
 
 export const BEREICH_NAME = { zahl: 'Zahlen und Mengen', muster: 'Muster', raum: 'Raum und Formen', groessen: 'Größen und Messen' };
 export const ERSTKLASSE_NAME = 'Stoff der ersten Klasse';
@@ -68,27 +73,62 @@ export const IN_ALLTAGSSPRACHE = {
 };
 
 const satz = (id, raum) => `${IN_ALLTAGSSPRACHE[id]}${raum ? ` (bis ${raum})` : ''}`;
-const hatGeuebt = (stand, key) => Object.keys(stand.stand[key]?.perspektiven ?? {}).length > 0;
-const gruppe = (bereich, name) => ({ bereich, name, kann: [], uebt: [], kommt: [] });
+const gruppe = (bereich, name) => ({ bereich, name, kann: [], uebt: [], kommt: [], spaeter: false });
 
-// Pro Bereich drei Listen: kann (gemeistert), uebt (offen und schon gespielt), kommt (offen, noch nicht
-// gespielt). Bei Fähigkeiten mit Zahlenräumen steht der größte gekonnte und der kleinste offene Zahlenraum.
-// Gibt die vier Bereiche des Kerns, die erste Klasse und wie oft das Kind einen Fehler selbst bemerkt hat.
-export function uebersicht(inhalt, stand) {
+// Pro Bereich drei Listen, nach der Steuerung (js/steuerung.js, docs/steuerung.md): kann (die Steuerung nimmt die
+// Fähigkeit als gekonnt an), uebt (offen und schon beantwortet) und kommt (offen, noch keine Antwort, und unter den
+// Zielen, die das Spiel als Nächstes wählt). Die Fähigkeiten des Modells sind feiner als die Sätze für Eltern
+// (Z8-mehr-5, Z8-weniger-5 …); sie stehen je Familie (Z8) zusammen. Bei Zahlenräumen steht der größte, in dem
+// die ganze Familie gekonnt ist, und der kleinste, in dem etwas offen ist. spaeter: Im Bereich ist noch etwas
+// offen, aber nichts davon schon dran. Gibt die vier Bereiche des Kerns, die erste Klasse, wie oft das Kind einen
+// Fehler selbst bemerkt hat, ob es schon Antworten gibt und ob „kann“ noch Annahmen enthält.
+export function uebersicht(inhalt, stand, m = modell) {
   const bereiche = new Map(Object.entries(BEREICH_NAME).map(([b, name]) => [b, gruppe(b, name)]));
   const erstklasse = gruppe('erstklasse', ERSTKLASSE_NAME);
+  const kind = kindVon(stand);
+  const z = ziele(m, kind);
+  const rang = new Map(z.faehigkeiten.map((id, i) => [id, i]));
+  const offen = new Set(offene(m, z.kann).map((f) => f.id));
+  const gezeigt = new Set(Object.keys(kind.wissen).filter((f) => wieSteht(kind.wissen, f) === 'sicher'));
   let selbst = 0;
+  let angenommen = false;
+  const dran = [];
   for (const f of Object.values(inhalt.faehigkeit)) {
     const ziel = f.klasse ? erstklasse : bereiche.get(f.bereich);
     if (!ziel) continue;
-    const raeume = f.zahlenraeume.length ? f.zahlenraeume : [null];
-    for (const r of raeume) selbst += merktSelbst(stand, schluessel(f.id, r));
-    const gekonnt = raeume.filter((r) => istGemeistert(stand, schluessel(f.id, r))).at(-1);
-    if (gekonnt !== undefined) ziel.kann.push(satz(f.id, gekonnt));
-    const offen = raeume.find((r) => istOffen(inhalt, stand, schluessel(f.id, r)));
-    if (offen !== undefined) (hatGeuebt(stand, schluessel(f.id, offen)) ? ziel.uebt : ziel.kommt).push(satz(f.id, offen));
+    for (const r of f.zahlenraeume.length ? f.zahlenraeume : [null]) selbst += merktSelbst(stand, schluessel(f.id, r));
+    const glieder = m.mitglieder[f.id] ?? [];
+    if (!glieder.length) continue;
+    const raeume = [...new Set(glieder.map((g) => m.faehigkeit[g].zahlenraum))].sort((a, b) => (a ?? 0) - (b ?? 0));
+    const imRaum = (r) => glieder.filter((g) => m.faehigkeit[g].zahlenraum === r);
+    const gekonnt = raeume.filter((r) => imRaum(r).every((g) => z.kann.has(g))).at(-1);
+    if (gekonnt !== undefined) {
+      ziel.kann.push(satz(f.id, gekonnt));
+      if (imRaum(gekonnt).some((g) => !gezeigt.has(g))) angenommen = true;
+    }
+    const auf = glieder.filter((g) => offen.has(g));
+    if (!auf.length) continue;
+    const raum = raeume.find((r) => auf.some((g) => m.faehigkeit[g].zahlenraum === r));
+    const hier = auf.filter((g) => m.faehigkeit[g].zahlenraum === raum);
+    const vorn = Math.min(...hier.map((g) => rang.get(g) ?? Infinity));
+    if (hier.some((g) => wieSteht(kind.wissen, g) !== 'neu')) dran.push({ ziel, liste: 'uebt', vorn, text: satz(f.id, raum) });
+    else if (vorn < Infinity) dran.push({ ziel, liste: 'kommt', vorn, text: satz(f.id, raum) });
+    else ziel.spaeter = true;
   }
-  return { bereiche: [...bereiche.values()], erstklasse, merktSelbst: selbst };
+  // In der Reihenfolge, in der die Steuerung die Ziele angeht.
+  for (const d of dran.sort((a, b) => a.vorn - b.vorn)) d.ziel[d.liste].push(d.text);
+  const gespielt = Object.keys(kind.wissen).length > 0;
+  return { bereiche: [...bereiche.values()], erstklasse, merktSelbst: selbst, gespielt, angenommen };
+}
+
+// Wo das Kind bei den Zahlen steht, als Satz für Eltern, nach dem, was die Steuerung als gekonnt annimmt.
+export function stufeZahl(stand, m = modell) {
+  const kann = koennen(m, kindVon(stand));
+  const ganz = (familie, raum) => (m.mitglieder[familie] ?? []).filter((g) => m.faehigkeit[g].zahlenraum === raum).every((g) => kann.has(g));
+  if (['Z14', 'Z15'].some((f) => (m.mitglieder[f] ?? []).some((g) => kann.has(g)))) return STUFEN_ZAHL[3];
+  if (ganz('Z6', 10)) return STUFEN_ZAHL[2];
+  if (ganz('Z6', 5)) return STUFEN_ZAHL[1];
+  return STUFEN_ZAHL[0];
 }
 
 const liste = (titel, saetze) => (saetze.length ? `<p class="titel">${titel}</p><ul>${saetze.map((s) => `<li>${s}</li>`).join('')}</ul>` : '');
@@ -97,18 +137,22 @@ const kannSchon = (saetze) => (saetze.length ? `<details><summary>Kann schon (${
 // Der Abschnitt im Eltern-Blick als HTML. name ist der Name des Kindes.
 export function lernstandHtml(inhalt, stand, name) {
   const u = uebersicht(inhalt, stand);
-  const gespielt = Object.values(stand.stand).some((e) => Object.keys(e.perspektiven ?? {}).length);
-  // Die Stufe aus der Schätzung (js/schaetzung.js) als Satz, ohne Nummer. Erst, wenn schon gespielt wurde.
-  const stufe = gespielt ? stufeZahl(stand) : null;
+  // Die Stufe bei den Zahlen als Satz, ohne Nummer. Erst, wenn schon gespielt wurde.
+  const stufe = u.gespielt ? stufeZahl(stand) : null;
   const bereich = (b) => {
-    const innen = (b.bereich === 'zahl' && stufe ? `<p class="leise">${stufe.satz}</p>` : '') + liste('Übt gerade', b.uebt) + liste('Kommt als Nächstes', b.kommt.slice(0, 3)) + kannSchon(b.kann);
+    const innen = (b.bereich === 'zahl' && stufe ? `<p class="leise">${stufe.satz}</p>` : '') + liste('Übt gerade', b.uebt) + liste('Kommt als Nächstes', b.kommt.slice(0, 3))
+      + (!b.uebt.length && !b.kommt.length && b.spaeter ? '<p class="leise">Kommt später, wenn anderes sicher ist.</p>' : '') + kannSchon(b.kann);
     return `<div class="bereich"><h4>${b.name}</h4>${innen || '<p class="leise">Hier ist alles geschafft.</p>'}</div>`;
   };
   const e = u.erstklasse;
   const erstklasse = e.kann.length || e.uebt.length || e.kommt.length
     ? bereich(e).replace('</h4>', '</h4><p class="leise">Für Kinder, die schon weiter sind. Ohne Rechnung auf Papier, alles als kleine Szene.</p>')
     : `<div class="bereich"><h4>${ERSTKLASSE_NAME}</h4><p class="leise">Kommt von selbst, sobald die Grundlagen dafür sicher sind, etwa Zählen bis 20 oder Formen. Bisher ist noch nichts davon dran.</p></div>`;
-  const vorne = gespielt ? '' : '<p class="leise">Noch nicht gespielt. Zu Beginn schaut die Eule, was Ihr Kind schon kann.</p>';
+  const vorne = u.gespielt ? '' : '<p class="leise">Noch nicht gespielt. Zu Beginn schaut die Eule, was Ihr Kind schon kann.</p>';
+  // „Kann schon“ enthält auch, was die Eule nach Alter und ersten Antworten annimmt; beim Spielen prüft sie nach.
+  const annahme = u.angenommen
+    ? '<p class="leise">Unter „Kann schon“ steht auch, was die Eule nach dem Alter und den ersten Antworten annimmt. Beim Spielen prüft sie das nach.</p>'
+    : '';
   const selbst = u.merktSelbst
     ? `<p class="leise">${u.merktSelbst === 1 ? 'Einmal' : `${u.merktSelbst}-mal`} hat ${name} selbst gemerkt, dass eine Antwort nicht stimmte, und sie verbessert.</p>`
     : '';
@@ -116,5 +160,5 @@ export function lernstandHtml(inhalt, stand, name) {
   const begriffe = woerter.length
     ? `<p class="leise">Diese Wörter versteht ${name} noch nicht ganz sicher: ${woerter.map((w) => `„${w}“`).join(', ')}. Im Alltag helfen sie beim Rechnen, etwa beim Tischdecken oder Aufräumen.</p>`
     : '';
-  return `<div class="lernstand">${vorne}${u.bereiche.map(bereich).join('')}${erstklasse}${selbst}${begriffe}</div>`;
+  return `<div class="lernstand">${vorne}${u.bereiche.map(bereich).join('')}${erstklasse}${annahme}${selbst}${begriffe}</div>`;
 }

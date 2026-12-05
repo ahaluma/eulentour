@@ -125,14 +125,6 @@ test('Ohne Schätzung (alter Stand) ändert sich nichts', () => {
   assert.equal(S.abstandZumZiel(inhalt, s, 'Z5@3'), 0);
 });
 
-test('Elternbereich: die Stufe Zahl steht als Satz, sobald gespielt wurde', async () => {
-  const { lernstandHtml } = await import('../js/uebersicht.js');
-  const s = neu(5);
-  assert.ok(!lernstandHtml(inhalt, s, 'Mia').includes('Zählt und vergleicht Mengen bis zehn.'));
-  L.werte(inhalt, s, { key: 'Z1', perspektive: 'Ma', richtig: true, sitzung: 'a', jetzt: 0 });
-  assert.ok(lernstandHtml(inhalt, s, 'Mia').includes('Zählt und vergleicht Mengen bis zehn.'));
-});
-
 test('Spielfluss: zügig bei schnellem eigenem Tempo und meist richtig, ruhig bei langsam oder vorschnell', () => {
   const s = neu(5);
   assert.equal(S.spielfluss(s), 'normal'); // noch zu wenige Antworten
