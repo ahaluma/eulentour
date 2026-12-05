@@ -47,7 +47,10 @@
 #heft .teile{display:grid;gap:calc(1.2*var(--u))}
 #heft .teile.spalten{grid-template-columns:repeat(auto-fill,minmax(calc(26*var(--u)),1fr))}
 #heft .teil{display:flex;align-items:center;flex-wrap:wrap;gap:calc(.8*var(--u));font:500 calc(3*var(--u))/1.3 Fredoka,system-ui,sans-serif}
-#heft .teil.satz{flex-wrap:nowrap}#heft .teil.satz>span:first-child{flex:1 1 auto}
+/* Ein Satz mit Antwortfeld: Der Text bricht in seiner Spalte um, das Feld steht immer rechts daneben und wird nie
+   überdeckt. Lange Zahlwörter trennen an tausend, hundert und und (js/schule/heftansicht.js, zahlwortHtml). */
+#heft .teil.satz{flex-wrap:nowrap}#heft .teil.satz>span:first-child{flex:1 1 auto;min-width:0;overflow-wrap:break-word;hyphens:manual}
+#heft .feld,#heft .teil .einheit{flex:none;white-space:nowrap}
 #heft .feld{appearance:none;min-width:calc(11*var(--u));height:calc(5.6*var(--u));border:calc(.3*var(--u)) solid #9fb4d4;border-radius:var(--u);background:#f7faff;font:600 calc(3.2*var(--u))/1 Fredoka,system-ui,sans-serif;color:#1d3f73;padding:0 var(--u);cursor:pointer}
 #heft .feld.aktiv{border-color:#f2b23a;background:#fff8e1;box-shadow:0 0 0 calc(.5*var(--u)) #ffd23f88}
 #heft .feld.gut{border-color:#5fae3a;background:#eef9e6}
