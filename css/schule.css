@@ -217,3 +217,12 @@
 .notenheft .schriftlich .zeile{display:flex;font:600 20px/1.2 'Courier New',monospace}
 .notenheft .schriftlich .zeile span{width:22px;text-align:center}
 .notenheft .schriftlich .strich{border-top:2px solid #2b1a10;width:fit-content;min-width:88px}
+/* Fragen an die Mitschüler: ein Kind antippen, eine Frage wählen. */
+#schule .kind{cursor:pointer}
+#blasen .blase.fragen{background:#ffd23f;max-width:40cqw}
+#blasen .blase.fragen .reihe{flex-direction:column;align-items:stretch}
+#blasen .blase.fragen .reihe button{font-size:2.6cqh;min-height:5.6cqh;text-align:left;background:#fff;color:#2f6f9f}
+#blasen .blase.fragen .reihe button:last-child{background:transparent;border-color:transparent;color:#5a3a22;text-align:center}
+#blasen .blase.du{background:#eaf4fb}
+#blasen .seitenwahl{flex-wrap:wrap;justify-content:center}
+#blasen .seitenwahl .tipp{flex-basis:100%;margin:0;text-align:center;font:600 2.2cqh/1.2 Nunito,system-ui,sans-serif;color:#5a3a22}
