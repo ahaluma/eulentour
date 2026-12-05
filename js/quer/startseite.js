@@ -10,6 +10,11 @@ import { SCHULALTER, legeSchuleAn } from '../schule/einstieg.js';
 export const ALTER = [3, 4, 5, 6];
 export const MINUTEN = [5, 10, 15, 20];
 export const NAME_LAENGE = 20;
+// Der freiwillige Starthinweis der Eltern: bis wohin das Kind sicher zählt. 0 heißt „Weiß nicht“. Er setzt nur
+// den Anfang der Ankerprobe; die Eule prüft beim Spielen nach (js/steuerung.js, ankerStufe; A59).
+export const ZAEHLT_BIS = [0, 3, 5, 10, 20];
+export const zaehltBisText = (w) => (w ? `bis ${w}` : 'Weiß nicht');
+export const ZAEHLT_HINWEIS = 'Freiwillig. Die Eule fragt zuerst in diesem Zahlenraum und prüft beim Spielen nach, ob es passt.';
 // Das Geschlecht steuert, wie das Kinderzimmer aussieht (css/quer.css), und beim Schulkind sein Tier in der
 // Eulenwelt (js/kinder.js). Ohne Angabe bleibt das Zimmer wie bisher.
 export const GESCHLECHT = { maedchen: 'Mädchen', junge: 'Junge' };
@@ -68,7 +73,7 @@ export function zeigeAnlegen(r, art = 'kind') {
   start.hidden = false;
   r.$('#eltern').hidden = true;
   if (r.daten.profile.length >= KINDER_MAX) return zeigeAuswahl(r);
-  const wahl = { alter: schule ? 8 : 4, minuten: r.daten.einstellungen.minuten, tier: 'dino', geschlecht: null };
+  const wahl = { alter: schule ? 8 : 4, minuten: r.daten.einstellungen.minuten, tier: 'dino', geschlecht: null, zaehltBis: 0 };
   const knoepfe = (a, werte, text) => wahlKnoepfe(wahl, a, werte, text);
   start.innerHTML = `<form class="tafel anlegen" autocomplete="off"><h1>${schule ? 'Schulkind hinzufügen' : 'Kind hinzufügen'}</h1>
       <p>${schule ? 'Für Kinder von 7 bis 9 Jahren: Mathe der dritten Klasse im Klassenzimmer, mit Noten. Bei der Eule spielt es getrennt davon in der Vorschule.' : 'Für Kinder von 3 bis 6 Jahren: Die Eule spricht das Kind mit Namen an.'}</p>
@@ -76,6 +81,7 @@ export function zeigeAnlegen(r, art = 'kind') {
       <div><span class="frage">Das Kind ist ein</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT), (w) => GESCHLECHT[w])}</div></div>
       <div class="zweispaltig"><div><span class="frage">Alter</span>${knoepfe('alter', schule ? SCHULALTER : ALTER, (w) => w)}</div>
       <div><span class="frage">Spielzeit in Minuten${schule ? ' (Vorschule)' : ''}</span>${knoepfe('minuten', MINUTEN, (w) => w)}</div></div>
+      ${schule ? '' : `<span class="frage">Zählt sicher bis</span>${knoepfe('zaehltBis', ZAEHLT_BIS, zaehltBisText)}<p class="leise">${ZAEHLT_HINWEIS}</p>`}
       ${schule ? '<div class="hinweis">Ein Tier sucht sich ein Schulkind nicht aus: Bei der Eule ist ein Mädchen die Katze, ein Junge der Fuchs, ohne Angabe das Smiley.</div>' : `<span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}`}
       <div class="knoepfe"><button class="klein" type="button" id="abbrechen">Abbrechen</button><button class="gross" id="los" disabled>Hinzufügen</button></div>
       <button class="klein" type="button" id="andereArt">${schule ? 'Doch ein Kind von 3 bis 6 Jahren' : 'Ein Schulkind von 7 bis 9 Jahren hinzufügen'}</button></form>`;
@@ -89,7 +95,7 @@ export function zeigeAnlegen(r, art = 'kind') {
     const name = sauberName(feld.value);
     if (!name) return; // ohne Namen kein Anlegen
     if (schule) legeSchuleAn(r, name, new Date(), wahl.alter, wahl.geschlecht, null, wahl.minuten);
-    else r.legeAn(name, wahl.alter, wahl.minuten, wahl.tier, wahl.geschlecht);
+    else r.legeAn(name, wahl.alter, wahl.minuten, wahl.tier, wahl.geschlecht, undefined, wahl.zaehltBis);
     zeigeAuswahl(r);
     r.hinweis(`${name} ist da. Ein Tipp auf die Karte, und es geht los.`);
   };

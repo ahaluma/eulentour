@@ -146,7 +146,7 @@ Ein Stand aus der Zeit mit einem Kind je Gerät, mit dem Schulkind unter `schule
 
 ```js
 { version: 3,
-  profil: { name, figur, alter, angelegt, geschlecht?, sprache?, eltern?, eingestuft,
+  profil: { name, figur, alter, angelegt, geschlecht?, sprache?, eltern?, zaehltBis?, eingestuft,
             gezeigt: { schritte: {}, bewegungen: { tippen: true, … } },
             baumhaus: { tag, folge, nr, paare, ziel, kette } },
   stand: { 'Z5@3': { perspektiven, gelungen, gemeistert, angenommen, vorgemacht, wiederholung }, … },
@@ -165,7 +165,7 @@ Ein Stand aus der Zeit mit einem Kind je Gerät, mit dem Schulkind unter `schule
   sitzungen: [] }
 ```
 
-`wissen` und `anker` gehören zur [Steuerung](steuerung.md) und nutzen die Fähigkeiten des neuen Datenmodells. Sie kamen ohne neue Version dazu, weil sie nur ergänzen: Fehlen sie in einem älteren Stand, beginnen sie leer.
+`profil.zaehltBis` (3, 5, 10 oder 20) ist der freiwillige Starthinweis der Eltern für die Ankerprobe ([A59](entscheidungen.md#lernmodell)); fehlt er, beginnt die Probe beim Alter. `wissen` und `anker` gehören zur [Steuerung](steuerung.md) und nutzen die Fähigkeiten des neuen Datenmodells. Sie kamen ohne neue Version dazu, weil sie nur ergänzen: Fehlen sie in einem älteren Stand, beginnen sie leer.
 
 Einen alten Stand migriert das Spiel nicht: Ein Stand mit anderer Version gilt als „kein Stand“.
 

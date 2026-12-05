@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { modell as m } from '../inhalt/modell/index.js';
 import {
   koennen, ziele, wieSteht, merkeWissen, fragenZu, frageAusFrueher, merkeImStand, ankerStand, ankerStufe, plane, waehleSetup, waehleVorhaben, waehleFrage, formuliere,
-  merkeAnker, merkePlan, waehleGelegenheit, werteFuer, HALTEN_TAGE,
+  merkeAnker, merkePlan, waehleGelegenheit, werteFuer, HALTEN_TAGE, kindVon, zaehlenGeprueft,
 } from '../js/steuerung.js';
 import { fertig } from '../js/ankerprobe.js';
 import { besuch, zufallAus } from '../werkzeuge/zeige-steuerung.mjs';
@@ -94,6 +94,42 @@ test('Die Ankerprobe beginnt beim Alter und geht dann eine Stufe hoch oder runte
   assert.equal(ankerStufe(m, zaehlen, { unten: -1, oben: 3 }, 6), 'Z6-10'); // bis 20 nicht: eins tiefer
   assert.equal(ankerStufe(m, zaehlen, neu), 'Z6-10'); // ohne Alter: die Mitte wie js/ankerprobe.js
   assert.equal(ankerStufe(m, zaehlen, { unten: 1, oben: 2 }, 4), null);
+});
+
+test('Der Starthinweis der Eltern setzt nur den Anfang der Ankerprobe (A59)', () => {
+  const neu = { unten: -1, oben: 4 };
+  const reihe = m.anker.find((l) => l.id === 'zahlwortreihe');
+  // Statt beim Alter beginnt die Probe beim Zahlenraum des Hinweises, auf beiden Leitern.
+  assert.equal(ankerStufe(m, zaehlen, neu, 3, 10), 'Z6-10');
+  assert.equal(ankerStufe(m, zaehlen, neu, 6, 3), 'Z6-3');
+  assert.equal(ankerStufe(m, zaehlen, neu, 4, 20), 'Z21');
+  assert.equal(ankerStufe(m, reihe, neu, 3, 5), 'Z3-5');
+  assert.equal(ankerStufe(m, zaehlen, neu, null, 5), 'Z6-5');
+  // Ohne oder mit unbekanntem Hinweis gilt das Alter.
+  assert.equal(ankerStufe(m, zaehlen, neu, 4, null), 'Z6-5');
+  assert.equal(ankerStufe(m, zaehlen, neu, 4, 7), 'Z6-5');
+  // Danach entscheidet das Kind: eins hoch oder runter wie sonst.
+  assert.equal(ankerStufe(m, zaehlen, { unten: -1, oben: 2 }, 3, 10), 'Z6-5');
+  assert.equal(ankerStufe(m, zaehlen, { unten: 2, oben: 4 }, 3, 10), 'Z21');
+  assert.equal(ankerStufe(m, zaehlen, { unten: 1, oben: 2 }, 3, 10), null);
+
+  // Gekonnt ist durch den Hinweis nichts; nur die erste Ankerfrage ändert sich.
+  const stand = { profil: { alter: 3, zaehltBis: 10 }, anker: {}, wissen: {} };
+  const kind = kindVon(stand);
+  assert.equal(kind.zaehltBis, 10);
+  assert.deepEqual([...koennen(m, kind)].sort(), [...koennen(m, { alter: 3 })].sort());
+  assert.ok(ziele(m, kind).ankerfragen.includes('Z6-10·Er'));
+  assert.ok(ziele(m, { alter: 3 }).ankerfragen.includes('Z6-3·Er'));
+  assert.equal(plane(m, kind, { zufall: zufallAus(3) }).ankerfragen[0], 'Z6-10·Er');
+
+  // Sagt das Kind etwas anderes als die Eltern, gilt das Kind.
+  stand.anker = merkeAnker(m, stand.anker, 'Z6-10·Er', false);
+  assert.equal(ziele(m, kindVon(stand)).ankerfragen[0], 'Z6-5·Er');
+  stand.anker = merkeAnker(m, stand.anker, 'Z6-5·Er', false);
+  assert.ok(!zaehlenGeprueft(m, stand.anker));
+  stand.anker = merkeAnker(m, stand.anker, 'Z6-3·Er', true);
+  assert.ok(zaehlenGeprueft(m, stand.anker));
+  assert.ok(!koennen(m, kindVon(stand)).has('Z6-5'));
 });
 
 test('merkeAnker rückt nur bei Ankerfragen weiter', () => {

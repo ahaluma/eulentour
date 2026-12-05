@@ -6,7 +6,7 @@ import { kandidaten, proben, erfolgsquote, QUOTE_HOCH, QUOTE_NIEDRIG } from './a
 import { RANG, schluessel, teile, istGemeistert, istOffen, istSicher, brauchtVormachen, gelungenIn, gewaenderNoetig } from './lernstand.js';
 import { ausgeschlossen, hoechstensGaeste } from './tageszustand.js';
 import { abstandZumZiel } from './schaetzung.js';
-import { ziele, fragenZu, wieSteht, lernschritt } from './steuerung.js';
+import { ziele, fragenZu, wieSteht, lernschritt, kindVon } from './steuerung.js';
 import { modell } from '../inhalt/modell/index.js';
 
 export const MAX_SCHRITTE = 5;
@@ -211,7 +211,7 @@ export function rollen(inhalt, stand, tag, vorhaben, ctx = {}) {
 // verschiedene Schritte und Fähigkeiten, nichts, was heute schon in einem anderen Gewand gewertet wurde. Die Station bekommt Frage und Lernschritt in der bisherigen Form
 // (über frueher); was das Kind antwortet, landet über js/skript/ablauf.js wieder im Wissensstand.
 function kindNachSteuerung(inhalt, stand, vorhaben, zufall, anderesGewand) {
-  const z = ziele(modell, { alter: stand.profil?.alter ?? null, anker: stand.anker ?? {}, wissen: stand.wissen ?? {} });
+  const z = ziele(modell, kindVon(stand));
   // Was schon WARTEN Spieltage wartet (stand.welt.wartet, js/tageszustand.js), kommt vor allen anderen Zielen,
   // das am längsten Wartende zuerst (wie bisher Regel 2), bei gleich langem Warten das dem Alter nächste.
   const wartet = (f) => { const n = stand.welt?.wartet?.[f] ?? 0; return n >= WARTEN ? n : 0; };

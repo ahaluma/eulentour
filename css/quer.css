@@ -109,6 +109,7 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 .tafel.anlegen .knoepfe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
 .tafel.anlegen .knoepfe .gross,.tafel.anlegen .knoepfe .klein{margin:10px 0 0}
 .tafel.anlegen #andereArt{margin-top:4px}
+.tafel.anlegen p.leise{margin:4px 0 0;text-align:left;font-size:15px;color:#6b5a45}
 .tafel .hinweis{margin:12px 0 0;padding:8px 12px;border-radius:12px;background:#f3ead8;color:#5a3a22;font-size:15px}
 .zureule a{font:700 17px Fredoka,ui-rounded,system-ui,sans-serif;color:#2a6fbf}
 

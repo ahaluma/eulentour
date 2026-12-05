@@ -39,6 +39,7 @@ Im Eltern-Blick stehen zwei Knöpfe: **Kind hinzufügen** (3 bis 6 Jahre, bei de
 | Das Kind ist ein | Mädchen, Junge oder nichts | nur Einrichtung des Kinderzimmers und Tonhöhe der Spielerfigur |
 | Alter | 3, 4, 5, 6 | Startwerte für Lernstand und Schätzung, Sprachgruppe |
 | Spielzeit | 5, 10, 15, 20 Minuten | danach wird die Eule müde |
+| Zählt sicher bis | Weiß nicht (vorgewählt), bis 3, 5, 10, 20 | freiwillig; die Eule beginnt die Zählprobe in diesem Zahlenraum statt beim Alter und prüft beim Spielen nach ([Steuerung](steuerung.md#2-was-als-nächstes-dran-ist-ziele)). Keine feste Grenze |
 | Tier | eines von zehn | die Figur des Kindes |
 
 „Schulkind hinzufügen“ hat Name, Geschlecht, Alter 7, 8 oder 9 und die Spielzeit für die Vorschule, aber kein Tier: Ein Hinweis sagt, welches Tier das Kind bei der Eule bekommt ([Kinder](#kinder), [Schule](schule.md)).
@@ -61,7 +62,7 @@ Hinter der Karte „Eltern“ auf der Startseite und dem Papierknopf unten recht
 
 Für ein Kind der Eulenwelt:
 
-1. **Profil**: Name, Alter, Tier, Geschlecht, Spielzeit, mit „Profil bearbeiten“.
+1. **Profil**: Name, Alter, Tier, Geschlecht, Spielzeit, mit „Profil bearbeiten“. Solange die Eule die Zählgrenze noch nicht selbst gefunden hat, steht dort auch der Starthinweis („bis 10, die Eule prüft das noch nach“ oder „nicht angegeben“).
 2. **Lernbericht, kurz**: vier Kacheln (siehe unten) und ein Knopf zum ganzen Bericht.
 3. **Was das Kind gerade lernt**: je Bereich (Zahlen und Mengen, Muster, Raum und Formen, Größen und Messen) „Übt gerade“, „Kommt als Nächstes“ (höchstens drei) und aufklappbar „Kann schon“, jeweils als Satz nach „Ihr Kind …“. Das alles kommt aus der [Steuerung](steuerung.md), also aus derselben Rechnung, nach der das Spiel wählt: „Kann schon“ ist, was die Steuerung als gekonnt annimmt (`koennen`: Alter, Ankerprobe, Wissensstand); „Übt gerade“ sind offene Fähigkeiten mit mindestens einer Antwort, auch was gerade wackelt; „Kommt als Nächstes“ sind offene Fähigkeiten ohne Antwort, in der Reihenfolge der Ziele (`ziele`). Die feinen Fähigkeiten des Modells (Z8-mehr-5, Z8-weniger-5 …) stehen je Familie als ein Satz; bei Zahlenräumen steht der größte, in dem die ganze Familie gekonnt ist, und der kleinste, in dem etwas offen ist. Ist in einem Bereich etwas offen, aber noch nicht dran (mehr als ein Jahr über dem Alter), steht dort „Kommt später“. Weil „Kann schon“ auch Annahmen nach dem Alter enthält, sagt ein Satz darunter, dass die Eule das beim Spielen nachprüft. Im Bereich Zahlen steht, sobald gespielt wurde, die Stufe als Satz (etwa „Zählt und vergleicht Mengen bis zehn.“), ebenfalls aus der Steuerung: Zählen bis 5, bis 10, oder schon Zerlegen. Der Stoff der ersten Klasse steht als eigener Abschnitt; er kommt von selbst, sobald die Grundlagen sicher sind. Darunter, wenn vorhanden: wie oft das Kind eine Antwort selbst verbessert hat, und welche Wörter es noch nicht sicher versteht („mehr“, „hinter“ …). Diese beiden Hinweise kennt die Steuerung nicht; sie kommen noch aus dem alten Lernstand und der Schätzung.
 4. **Löschen** (nicht, während dieses Kind spielt): Lernstand zurücksetzen oder das Kind entfernen.
@@ -70,7 +71,7 @@ Für ein Schulkind: Profil mit Alter, Modus, Geschlecht und Stunden, das Notenhe
 
 ### Profil bearbeiten
 
-Dieselben Felder wie beim Anlegen, beim Schulkind ohne Tier. Gespeichert wird erst mit „Speichern“.
+Dieselben Felder wie beim Anlegen, beim Schulkind ohne Tier und ohne Starthinweis. „Zählt sicher bis“ steht nur da, solange die Eule die Zählgrenze noch nicht gefunden hat; danach zählt allein, was das Kind gezeigt hat. Gespeichert wird erst mit „Speichern“.
 
 - **Alter ändern:** Die Eule spricht dann passend zum neuen Alter. Was das Kind selbst gezeigt hat, bleibt. Nur in Bereichen, in denen es noch kaum geantwortet hat (weniger als drei Antworten), rücken Schätzung und Annahmen um den Altersunterschied mit.
 - **Tier ändern:** gilt ab dem nächsten Besuch einer Station. War das neue Tier heute Gast, kommt heute keiner mehr mit.

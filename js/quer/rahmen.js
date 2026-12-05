@@ -31,7 +31,7 @@ import { aendereAlter } from '../profil.js';
 import { zeigeSchulStart, legeSchuleAn, probiereSchule, verlasseSchule } from '../schule/einstieg.js';
 import { neueSchule } from '../schule/noten.js';
 import { istSchulkind, tierFuerSchulkind, vorschulStand, KINDER_MAX } from '../kinder.js';
-import { ALTER, MINUTEN, GESCHLECHT, GESCHLECHT_ELTERN, sauberName, zeigeAuswahl, zeigeAnlegen, zeigeElternStart } from './startseite.js';
+import { ALTER, MINUTEN, GESCHLECHT, GESCHLECHT_ELTERN, ZAEHLT_BIS, sauberName, zeigeAuswahl, zeigeAnlegen, zeigeElternStart } from './startseite.js';
 import { zeigeEltern, zeichen, nachAenderung } from './elternblick.js';
 import { zeigeSperre } from './elternsperre.js';
 
@@ -220,8 +220,9 @@ export class Rahmen {
 
   // Ein neues Kind: leerer Lernstand der Version 3, eingestuft nach dem Alter. Es kommt zu den anderen Kindern
   // dazu und ist gleich gewählt.
-  legeAn(name, alter, minuten, tier = 'dino', geschlecht = null, heute = new Date()) {
+  legeAn(name, alter, minuten, tier = 'dino', geschlecht = null, heute = new Date(), zaehltBis = 0) {
     const stand = this.neuerStand(name, alter, tier, geschlecht, heute);
+    if (ZAEHLT_BIS.includes(zaehltBis) && zaehltBis) stand.profil.zaehltBis = zaehltBis;
     const kind = { stand, minuten };
     if (this.daten.profile.length >= KINDER_MAX) throw new Error(`Mehr als ${KINDER_MAX} Kinder passen nicht auf ein Gerät.`);
     this.daten.profile.push(kind);
@@ -444,7 +445,8 @@ export class Rahmen {
   // Das Alter rückt Sprache und Startwerte nach (js/profil.js); was das Kind selbst gezeigt hat, bleibt. Mit 7
   // wird ein Kind der Eulenwelt ein Schulkind, sein Lernstand bleibt als Vorschule. Unter 7 wird ein Schulkind
   // ein Kind der Eulenwelt; das Notenheft fällt weg, die Vorschule wird sein Lernstand.
-  aendereProfil(kind, { name, alter, minuten, geschlecht, tier } = {}) {
+  // Der Starthinweis (zaehltBis, 0 nimmt ihn weg) gilt nur, solange die Eule noch nicht nachgeprüft hat (A59).
+  aendereProfil(kind, { name, alter, minuten, geschlecht, tier, zaehltBis } = {}) {
     if (!this.daten.profile.includes(kind)) return null;
     const sauber = sauberName(name ?? '');
     if (MINUTEN.includes(minuten)) kind.minuten = minuten;
@@ -476,6 +478,10 @@ export class Rahmen {
       if (!istSchulkind(kind) && ALTER.includes(alter) && alter !== p.alter) aendereAlter(inhalt, kind.stand, alter);
       if (GESCHLECHT[geschlecht]) p.geschlecht = geschlecht;
       if (tier && !istSchulkind(kind)) this.waehleTier(kind, tier);
+      if (!istSchulkind(kind) && ZAEHLT_BIS.includes(zaehltBis)) {
+        if (zaehltBis) p.zaehltBis = zaehltBis;
+        else delete p.zaehltBis;
+      }
     }
     if (kind === this.profil && !this.elternSpielen && p) {
       this.sprecher.gruppe = gruppeVon(kind.stand);
