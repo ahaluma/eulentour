@@ -82,6 +82,16 @@ Tests (`test/schule-hilfen.test.mjs`): Jede Rechenart hat alle drei Stufen, Hilf
 
 Nach einer Seite mit mindestens 90 % steigt das Niveau des Typs, unter 60 % sinkt es. Die Seitenzahl kommt aus dem Kapitel des Typs und dem Niveau, wie in einem Schulbuch.
 
+## Übergang zu Klasse 4
+
+Klasse 3 wächst langsam in Klasse 4 hinein (Entscheidung im Thread, Schritt 5 von 6):
+
+- **Niveau 4 (Sternseiten):** Stellenwerte, Plus und Minus im Kopf, schriftlich addieren und schriftlich subtrahieren haben ein viertes Niveau mit Stoff aus Klasse 4 (`js/schule/vorgriff.js`): Zahlen bis 1 000 000 mit HT, ZT und T, Zahlwörter bis 999 999, Runden auf Tausender, Kopfrechnen mit Tausendern, Ergänzen bis 10 000, schriftlich mit vierstelligen Zahlen. Die Hilfen dazu stehen in `js/schule/hilfen-vorgriff.js`.
+- **Nur wenn es sitzt:** Von Niveau 3 auf 4 geht es nur, wenn die Seite mindestens 90 % hat und der Typ insgesamt mit Note 2 oder besser sitzt.
+- **Höchstens eine Sternseite je Stunde:** Wären beide Seiten Sternseiten, wird die zweite eine Übung aus Klasse 3. An der Tafel steht „★ Klasse 4“, Frau Eule sagt es dazu.
+- **Seitenzahlen:** Sternseiten stehen hinten im Buch, ab Seite 200.
+- **Notenheft:** „Auf dem Weg zu Klasse 4: 2 von 4 Sternthemen sitzen.“ Sitzen alle, steht dort „Bereit für Klasse 4“. Der Wechsel der Klasse kommt mit Schritt 6.
+
 ## Notenheft und Eltern-Blick
 
 Das Notenheft zeigt Gesamtnote, Note, Niveau, Seiten und den Anteil richtiger Antworten im 1. Versuch je Typ, die letzten zehn Seiten und die Rekorde der Pause. Das Kind sieht es selbst (Start und Schluss der Stunde), die Eltern im Eltern-Blick auf der Seite des Kindes, darunter getrennt Lernbericht und Lernstand der Vorschule, dazu zurücksetzen und entfernen wie sonst auch.
@@ -128,6 +138,8 @@ Vorschlag, wie sie dazukommen:
 | `js/schule/raum.js` | Symmetrie, Flächen, Würfelgebäude, Würfelnetze (falten mit `gegenueber`), Körper (rein) |
 | `js/schule/hilfen-raum.js` | Hilfen dazu (rein) |
 | `js/schule/raumbilder.js` | Bilder dazu: Gitter, Formen, Bauplan, Gebäude, Netz, Körper (rein) |
+| `js/schule/vorgriff.js` | Niveau 4: Sternseiten mit Stoff aus Klasse 4 (rein) |
+| `js/schule/hilfen-vorgriff.js` | Hilfen dazu (rein) |
 | `js/schule/aufgbilder.js` | Bilder dazu: Mauer, Dreieck, Säulen, Tabelle, Kugeln (rein) |
 | `js/schule/noten.js` | Stand, Noten, Wahl der Seiten, Rekorde (rein) |
 | `js/schule/klasse.js` | Mitschüler, Lehrerin, Sätze, Lärm, Leihen (rein) |

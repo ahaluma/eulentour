@@ -35,6 +35,7 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Schule
 
+- Übergang zu Klasse 4: Sitzt ein Thema mit Note 2 oder besser, bekommt es einen vierten Stern mit Stoff aus Klasse 4 (Zahlen bis 1 000 000, Runden auf Tausender, Kopfrechnen mit Tausendern, schriftlich mit vierstelligen Zahlen). Höchstens eine solche Sternseite je Stunde, an der Tafel mit „★ Klasse 4“. Das Notenheft zeigt, wie viele Sternthemen schon sitzen.
 - Zwei neue Seitentypen für Klasse 3: „Symmetrie und Flächen“ (Figur an der Spiegelachse ergänzen, Spiegelachsen von Formen, Fläche und Rand in Kästchen) und „Würfel und Körper“ (Bauplan und Würfelgebäude, Würfelnetz falten, Ecken, Kanten und Flächen, Augen eines Spielwürfels). Mit Hilfen, erkannten Fehlern und Bildern. Damit hat Klasse 3 alle Bereiche des Hamburger Bildungsplans.
 - Zwei neue Seitentypen für Klasse 3: „Zahlenmauern und Vergleichen“ (Zahlenmauern, Rechendreiecke, Zahlen ordnen) und „Diagramme und Zufall“ (Säulendiagramm und Tabelle lesen, Kugeln im Sack: wie viele muss man ziehen, damit es sicher passt). Mit Hilfen, erkannten Fehlern und Bildern.
 - Zwei neue Seitentypen für Klasse 3: „Uhr und Zeit“ (Uhr lesen mit einer gezeichneten Uhr, Zeitspannen, Umrechnen, Kalender) und „Gewicht und Länge“ (g, kg, mm, cm, m, km, auch gemischt wie 2 kg 450 g, dazu Sachaufgaben). Mit Hilfen und erkannten Fehlern, etwa „eine Stunde hat 60 Minuten, nicht 100“ oder „der kleine Zeiger ist noch nicht ganz bei 5“.
