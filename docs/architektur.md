@@ -174,6 +174,12 @@ Einen alten Stand migriert das Spiel nicht: Ein Stand mit anderer Version gilt a
 
 `sw.js` legt beim ersten Besuch alle Dateien des Spiels in einen Vorrat (`VORRAT = 'eulentour-<Nummer>'`). Mit Netz kommt jede Datei frisch und erneuert den Vorrat; ohne Netz oder nach drei Sekunden Warten kommt sie aus dem Vorrat. `test/ohne-netz.test.mjs` prüft, dass die Dateiliste vollständig ist. Wer eine Datei hinzufügt oder entfernt, trägt sie in `DATEIEN` ein und zählt die Nummer des Vorrats hoch.
 
+## Suchmaschinen
+
+Das Spiel liegt auf GitHub Pages unter `https://ahaluma.github.io/eulentour/`. Damit Suchmaschinen es finden und richtig beschreiben, trägt `index.html` einen Titel mit dem, was das Spiel ist, eine Beschreibung, `lang="de"`, eine kanonische Adresse, Open-Graph-Angaben für die Vorschau beim Teilen und strukturierte Daten (`WebApplication`, kostenlos, für Kinder von 3 bis 6). Weil die Seite erst mit JavaScript etwas zeigt, steht in `<noscript>` ein kurzer Text über das Spiel. Die kanonische Adresse ist immer die Startseite, damit die Schalter unten (`?quer=…`) nicht als eigene Seiten gelten.
+
+`sitemap.xml` nennt nur die Startseite. `robots.txt` erlaubt alles; Suchmaschinen lesen sie aber nur an der Wurzel der Domain, unter `/eulentour/` wirkt sie erst mit einer eigenen Domain. Beide sind keine Dateien des Spiels und stehen deshalb nicht in `DATEIEN` in `sw.js`. Zieht das Spiel um, ändern sich die Adressen in `index.html`, `robots.txt` und `sitemap.xml` mit.
+
 ## Schalter in der Adresse
 
 | Schalter | Wirkung |
