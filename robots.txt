@@ -1,7 +1,0 @@
-# Alle Suchmaschinen dürfen alles lesen.
-# Hinweis: Suchmaschinen lesen robots.txt nur ganz oben auf einer Adresse (ahaluma.github.io/robots.txt).
-# Unter /eulentour/ wirkt diese Datei erst, wenn das Spiel eine eigene Domain bekommt.
-User-agent: *
-Allow: /
-
-Sitemap: https://ahaluma.github.io/eulentour/sitemap.xml
