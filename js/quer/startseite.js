@@ -5,7 +5,7 @@ import { TIERE, WAHL } from '../besetzung.js';
 import { FIG } from './figuren.js';
 import { gross } from '../sprache.js';
 import { istSchulkind, nameVon, figurVon, KINDER_MAX } from '../kinder.js';
-import { SCHULALTER, SCHUL_HINWEIS, waehleSchule } from '../schule/einstieg.js';
+import { SCHULALTER, legeSchuleAn } from '../schule/einstieg.js';
 
 export const ALTER = [3, 4, 5, 6];
 export const MINUTEN = [5, 10, 15, 20];
@@ -54,40 +54,44 @@ export function zeigeAuswahl(r) {
   r.wurzel.classList.remove('schulmodus');
   const karte = (k, i) => `<button class="kind" data-i="${i}"><span class="bild">${figurSvg(figurVon(k))}</span><b>${esc(nameVon(k))}</b>${istSchulkind(k) ? `<small>Schule, Klasse ${k.schule.klasse}</small>` : ''}</button>`;
   start.innerHTML = `<div class="tafel auswahl"><h1>Eulentour</h1>
-    ${kinder.length ? '<p>Wer spielt?</p>' : '<p>Noch kein Kind angelegt. Eltern legen es unter „Eltern“ an.</p>'}
+    ${kinder.length ? '<p>Wer spielt?</p>' : '<div class="leer">Noch kein Kind angelegt. Eltern legen es unter „Eltern“ an.</div>'}
     <div class="kinder">${kinder.map(karte).join('')}<button class="kind eltern" id="elternKarte"><span class="bild">${ELTERN_ZEICHEN}</span><b>Eltern</b></button></div></div>`;
   for (const k of start.querySelectorAll('.kind[data-i]')) k.onclick = () => r.waehle(kinder[Number(k.dataset.i)]);
   start.querySelector('#elternKarte').onclick = () => r.zeigeEltern(null);
 }
 
-// Ein Kind anlegen. Ab 7 Jahren wird es ein Schulkind; dann gelten Tier und Spielzeit erst in der Vorschule.
-export function zeigeAnlegen(r) {
-  const start = r.$('#start');
+// Ein Kind anlegen, aus dem Eltern-Blick. art „kind“: ein Kind der Eulenwelt, 3 bis 6 Jahre, mit Tier und
+// Spielzeit. art „schule“: ein Schulkind, 7 bis 9 Jahre; es wählt kein Tier (js/kinder.js). Nach dem Anlegen
+// steht das Kind auf der Startseite; spielen beginnt mit einem Tipp auf seine Karte. Abbrechen führt zurück.
+export function zeigeAnlegen(r, art = 'kind') {
+  const start = r.$('#start'), schule = art === 'schule';
   start.hidden = false;
   r.$('#eltern').hidden = true;
   if (r.daten.profile.length >= KINDER_MAX) return zeigeAuswahl(r);
-  const wahl = { alter: 4, minuten: r.daten.einstellungen.minuten, tier: 'dino', geschlecht: null };
-  const knoepfe = (art, werte, text) => wahlKnoepfe(wahl, art, werte, text);
-  start.innerHTML = `<form class="tafel" autocomplete="off"><h1>Kind anlegen</h1><p>Für Eltern: Wie heißt das Kind? Die Eule spricht es mit Namen an.</p>
+  const wahl = { alter: schule ? 8 : 4, minuten: r.daten.einstellungen.minuten, tier: 'dino', geschlecht: null };
+  const knoepfe = (a, werte, text) => wahlKnoepfe(wahl, a, werte, text);
+  start.innerHTML = `<form class="tafel anlegen" autocomplete="off"><h1>${schule ? 'Schulkind hinzufügen' : 'Kind hinzufügen'}</h1>
+      <p>${schule ? 'Für Kinder von 7 bis 9 Jahren: Mathe der dritten Klasse im Klassenzimmer, mit Noten. Bei der Eule spielt es getrennt davon in der Vorschule.' : 'Für Kinder von 3 bis 6 Jahren: Die Eule spricht das Kind mit Namen an.'}</p>
       <div class="zweispaltig"><div><label for="name">Name des Kindes</label><input id="name" maxlength="${NAME_LAENGE}" enterkeyhint="done" autocapitalize="words" spellcheck="false"></div>
       <div><span class="frage">Das Kind ist ein</span>${knoepfe('geschlecht', Object.keys(GESCHLECHT), (w) => GESCHLECHT[w])}</div></div>
-      <div class="zweispaltig"><div><span class="frage">Alter</span>${knoepfe('alter', [...ALTER, ...SCHULALTER], (w) => w)}<p class="leise" id="schulHinweis" hidden>${SCHUL_HINWEIS}</p></div>
-      <div><span class="frage">Spielzeit in Minuten</span>${knoepfe('minuten', MINUTEN, (w) => w)}</div></div>
-      <span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}
-      <button class="gross" id="los" disabled>Los geht’s</button>${r.daten.profile.length ? '<button class="klein" type="button" id="zurueck">Zurück</button>' : ''}</form>`;
+      <div class="zweispaltig"><div><span class="frage">Alter</span>${knoepfe('alter', schule ? SCHULALTER : ALTER, (w) => w)}</div>
+      <div><span class="frage">Spielzeit in Minuten${schule ? ' (Vorschule)' : ''}</span>${knoepfe('minuten', MINUTEN, (w) => w)}</div></div>
+      ${schule ? '<div class="hinweis">Ein Tier sucht sich ein Schulkind nicht aus: Bei der Eule ist ein Mädchen die Katze, ein Junge der Fuchs, ohne Angabe das Smiley.</div>' : `<span class="frage">Welches Tier ist das Kind?</span>${tierwahl(wahl.tier)}`}
+      <div class="knoepfe"><button class="klein" type="button" id="abbrechen">Abbrechen</button><button class="gross" id="los" disabled>Hinzufügen</button></div>
+      <button class="klein" type="button" id="andereArt">${schule ? 'Doch ein Kind von 3 bis 6 Jahren' : 'Ein Schulkind von 7 bis 9 Jahren hinzufügen'}</button></form>`;
   const feld = start.querySelector('#name'), los = start.querySelector('#los');
   feld.oninput = () => { los.disabled = !sauberName(feld.value); };
-  verdrahteWahl(start, wahl, () => { start.querySelector('#schulHinweis').hidden = wahl.alter < 7; });
-  const zurueck = start.querySelector('#zurueck');
-  if (zurueck) zurueck.onclick = () => zeigeAuswahl(r);
+  verdrahteWahl(start, wahl);
+  start.querySelector('#abbrechen').onclick = () => { zeigeAuswahl(r); r.zeigeEltern(null); };
+  start.querySelector('#andereArt').onclick = () => zeigeAnlegen(r, schule ? 'kind' : 'schule');
   start.querySelector('form').onsubmit = (e) => {
     e.preventDefault();
     const name = sauberName(feld.value);
-    if (!name) return; // ohne Namen kein Start
-    if (wahl.alter >= 7) return waehleSchule(r, name, wahl.alter, wahl.geschlecht); // ab 7 Jahren: die Schule (js/schule/)
-    r.legeAn(name, wahl.alter, wahl.minuten, wahl.tier, wahl.geschlecht);
-    r.elternSpielen = false;
-    r.beginne();
+    if (!name) return; // ohne Namen kein Anlegen
+    if (schule) legeSchuleAn(r, name, new Date(), wahl.alter, wahl.geschlecht, null, wahl.minuten);
+    else r.legeAn(name, wahl.alter, wahl.minuten, wahl.tier, wahl.geschlecht);
+    zeigeAuswahl(r);
+    r.hinweis(`${name} ist da. Ein Tipp auf die Karte, und es geht los.`);
   };
 }
 

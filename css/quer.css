@@ -66,7 +66,7 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 #ton{left:var(--rand-l)}
 #elternKnopf{right:var(--rand-r);opacity:.75}
 #vollbild{right:calc(var(--rand-r) + 68px)}
-#hinweis{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);background:var(--tinte);color:#fff;font:600 16px Nunito,system-ui,sans-serif;padding:10px 16px;border-radius:14px;z-index:4;max-width:calc(100% - 32px);text-align:center}
+#hinweis{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);background:var(--tinte);color:#fff;font:600 16px Nunito,system-ui,sans-serif;padding:10px 16px;border-radius:14px;z-index:7;max-width:calc(100% - 32px);text-align:center}
 
 /* Start: Die Eltern tippen den Namen ein, wählen Alter und Spielzeit. */
 #start{position:absolute;inset:0;display:grid;place-items:center;background:#0006;z-index:5;padding:12px;overflow:auto}
@@ -100,6 +100,13 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 .kind.eltern{background:#f3ead8;border-style:dashed}
 .kind.eltern .bild svg{height:78%}
 .zureule{margin:10px 0 0;text-align:center}
+.tafel .leer{text-align:center;margin:4px 0 8px;font-weight:700;color:#6b5a45}
+/* Kind oder Schulkind hinzufügen: Abbrechen links, Hinzufügen rechts. */
+.tafel.anlegen{width:min(620px,100%)}
+.tafel.anlegen .knoepfe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+.tafel.anlegen .knoepfe .gross,.tafel.anlegen .knoepfe .klein{margin:10px 0 0}
+.tafel.anlegen #andereArt{margin-top:4px}
+.tafel .hinweis{margin:12px 0 0;padding:8px 12px;border-radius:12px;background:#f3ead8;color:#5a3a22;font-size:15px}
 .zureule a{font:700 17px Fredoka,ui-rounded,system-ui,sans-serif;color:#2a6fbf}
 
 /* Eltern-Blick: eine Seitenleiste von rechts. */
@@ -129,7 +136,10 @@ body{background:var(--himmel);color:var(--tinte);font:17px/1.45 Nunito,ui-rounde
 #eltern .kindzeile svg{width:40px;height:40px;flex:none}
 #eltern .kindzeile b{display:block;font:700 16px/1.2 Fredoka,ui-rounded,system-ui,sans-serif}
 #eltern .kindzeile small{color:#6b5a45;font-size:13px}
-#eltern #neuesKind{margin:10px 0 0}
+#eltern .neu{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+#eltern .neu .gross{margin:0;flex:1 1 180px;font-size:18px;min-height:0;padding:10px 14px;line-height:1.15}
+#eltern .neu .gross small{display:block;font:700 13px Nunito,system-ui,sans-serif;margin-top:3px}
+#eltern .neu .gross.schule{border-color:#2a6fbf;background:#a9c9ef;color:#0f2c4d;box-shadow:0 5px 0 #2a6fbf}
 #eltern #alleKinder{display:inline-block;margin:0 0 4px}
 #eltern #kindLoeschen{margin:4px 0 0}
 #eltern .rueckfrage{margin-top:12px;padding:12px 14px;background:#fbf6ec;border-radius:12px}

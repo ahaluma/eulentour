@@ -79,7 +79,7 @@ Jedes Feld mit Plätzen sieht aus wie das Tablett beim Picknick: hellgrün-blau 
 ## Rahmen um die Szene
 
 - **Drei Papierknöpfe** (58 Pixel, auf kleinen Telefonen 50): Ton an oder aus, Vollbild (hält wo möglich das Querformat fest), Eltern-Blick. Ist Vollbild gesperrt, erklärt ein Hinweis, warum.
-- **Startseite.** Nur die Kinder des Geräts als Karten mit Figur und Name und eine Karte „Eltern“. Ein Tipp auf ein Kind startet sein Spiel. Angelegt wird im Eltern-Blick: Name des Kindes (Pflicht, höchstens 20 Zeichen, nur Buchstaben, Bindestrich und Leerzeichen), Mädchen oder Junge (optional, ändert das Kinderzimmer und die Tonhöhe der Spielerfigur), Alter 3 bis 9, Spielzeit 5, 10, 15 oder 20 Minuten, Tier ([Elternbereich](elternbereich.md#startseite)).
+- **Startseite.** Nur die Kinder des Geräts als Karten mit Figur und Name und eine Karte „Eltern“. Ein Tipp auf ein Kind startet sein Spiel. Angelegt wird im Eltern-Blick mit „Kind hinzufügen“ oder „Schulkind hinzufügen“, jedes Formular mit „Abbrechen“: Name des Kindes (Pflicht, höchstens 20 Zeichen, nur Buchstaben, Bindestrich und Leerzeichen), Mädchen oder Junge (optional, ändert das Kinderzimmer und die Tonhöhe der Spielerfigur, beim Schulkind das Tier), Alter 3 bis 6 oder 7 bis 9, Spielzeit 5, 10, 15 oder 20 Minuten, Tier (nur 3 bis 6) ([Elternbereich](elternbereich.md#startseite)).
 - **Bis morgen.** Nach dem Tag: „Die Eule schläft jetzt. Morgen geht der Ausflug weiter.“ Darunter „Zur Startseite“ und klein ein Knopf für Eltern, um heute noch einmal zu spielen.
 - **Eltern-Blick** als Seitenleiste von rechts (`min(460px, 94vw)`), für den Lernbericht breiter. Schrift dort Nunito ([Elternbereich](elternbereich.md)).
 

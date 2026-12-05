@@ -27,7 +27,7 @@ Ein Schulkind wählt kein Tier. In der Vorschule bekommt es eins, das zum Geschl
 
 ## Anlegen
 
-Im Eltern-Blick „Kind hinzufügen“ öffnet ein Formular:
+Im Eltern-Blick stehen zwei Knöpfe: **Kind hinzufügen** (3 bis 6 Jahre, bei der Eule) und **Schulkind hinzufügen** (7 bis 9 Jahre, Klasse 3). Jeder öffnet sein Formular; unten führt ein Link zum anderen. „Kind hinzufügen“:
 
 | Feld | Werte | Wirkung |
 | --- | --- | --- |
@@ -37,9 +37,9 @@ Im Eltern-Blick „Kind hinzufügen“ öffnet ein Formular:
 | Spielzeit | 5, 10, 15, 20 Minuten | danach wird die Eule müde |
 | Tier | eines von zehn | die Figur des Kindes |
 
-Ein neues Kind kommt zu den anderen dazu; die bisherigen bleiben.
+„Schulkind hinzufügen“ hat Name, Geschlecht, Alter 7, 8 oder 9 und die Spielzeit für die Vorschule, aber kein Tier: Ein Hinweis sagt, welches Tier das Kind bei der Eule bekommt ([Kinder](#kinder), [Schule](schule.md)).
 
-Beim Alter gibt es neben 3 bis 6 auch 7, 8 und 9 Jahre. Ab 7 wird es ein Schulkind und kommt gleich ins Klassenzimmer (Mathe der dritten Klasse, ohne Eule); das Tier gilt dann nicht, die Spielzeit nur für die Vorschule ([Schule](schule.md)).
+Beide Formulare haben „Abbrechen“ (zurück zum Eltern-Blick) und „Hinzufügen“ (erst mit Namen). Ein neues Kind kommt zu den anderen dazu; die bisherigen bleiben. Danach steht es auf der Startseite, ein Hinweis sagt das, und ein Tipp auf seine Karte startet das Spiel.
 
 ## Der Eltern-Blick
 
@@ -48,7 +48,7 @@ Hinter der Karte „Eltern“ auf der Startseite und dem Papierknopf unten recht
 ### Alle Kinder
 
 1. **Kinder**: je Kind eine Zeile mit Figur, Name, Alter und Eulenwelt oder Schule (dazu „Vorschule“, wenn das Schulkind schon bei der Eule war). Ein Tipp öffnet die Seite des Kindes.
-2. **Kind hinzufügen** (nur ohne laufendes Spiel, höchstens sechs Kinder).
+2. **Kind hinzufügen** und **Schulkind hinzufügen** (nur ohne laufendes Spiel, höchstens sechs Kinder), darunter ein Satz, was ein Schulkind ist.
 3. **Selbst spielen** (nur ohne laufendes Spiel): Elternmodus, siehe unten.
 4. **Daten sichern**: dauerhaft speichern und Sicherung als Datei mit allen Kindern, siehe unten.
 5. **Konto löschen** (nur ohne laufendes Spiel).
@@ -86,7 +86,7 @@ Abgeleitet aus `js/quer/elterndaten.js` und `js/speicher.js`. Alles liegt im `lo
 - **Kind entfernen:** löscht ein Kind mit allem, was es gespielt hat. Die anderen bleiben.
 - **Konto löschen:** löscht alles, was die Eulentour im Browser abgelegt hat (`eulentour-v3`, den Stand des alten Spiels und dessen Kopie `eulentour-alt`). Danach kommt der Start wie beim ersten Mal.
 
-Jede Löschung und das Laden fragen einmal in der Seitenleiste nach, mit „Abbrechen“ und einem roten Knopf.
+Jede Löschung und das Laden fragen einmal in der Seitenleiste nach, mit „Abbrechen“ und einem roten Knopf. Stand hinter dem Eltern-Blick ein Bildschirm des geänderten Kindes (Klassenzimmer, Bis morgen), kommt danach die Startseite.
 
 ## Der Lernbericht
 

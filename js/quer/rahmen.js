@@ -32,7 +32,7 @@ import { zeigeSchulStart, legeSchuleAn, probiereSchule, verlasseSchule } from '.
 import { neueSchule } from '../schule/noten.js';
 import { istSchulkind, tierFuerSchulkind, vorschulStand, KINDER_MAX } from '../kinder.js';
 import { ALTER, MINUTEN, GESCHLECHT, GESCHLECHT_ELTERN, sauberName, zeigeAuswahl, zeigeAnlegen, zeigeElternStart } from './startseite.js';
-import { zeigeEltern, zeichen } from './elternblick.js';
+import { zeigeEltern, zeichen, nachAenderung } from './elternblick.js';
 
 // Die Werte des Anlegens stehen bei der Startseite (js/quer/startseite.js); Tests und Stationen lesen sie hier.
 export { ALTER, MINUTEN, NAME_LAENGE, GESCHLECHT, GESCHLECHT_ELTERN, sauberName } from './startseite.js';
@@ -436,6 +436,7 @@ export class Rahmen {
       this.richteZimmer();
     }
     this.sichere();
+    nachAenderung(this);
     return kind;
   }
 
@@ -446,11 +447,14 @@ export class Rahmen {
     if (istSchulkind(kind)) {
       const alt = kind.schule;
       delete kind.stand;
-      return legeSchuleAn(this, alt.name, heute, alt.alter ?? null, alt.geschlecht ?? null, kind);
+      const neu = legeSchuleAn(this, alt.name, heute, alt.alter ?? null, alt.geschlecht ?? null, kind);
+      nachAenderung(this);
+      return neu;
     }
     const p = kind.stand.profil;
     kind.stand = this.neuerStand(p.name, p.alter, p.figur, p.geschlecht, heute);
     this.sichere();
+    nachAenderung(this);
     return kind.stand;
   }
 
@@ -459,6 +463,7 @@ export class Rahmen {
     this.daten.profile = this.daten.profile.filter((k) => k !== kind);
     if (this.gewaehlt === kind) this.gewaehlt = null;
     this.sichere();
+    nachAenderung(this);
   }
 
   // Konto löschen: Der Speicher ist danach leer, auch der Spielstand der Eltern und die Einstellungen.

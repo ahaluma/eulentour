@@ -11,6 +11,9 @@ Was sich für Kinder, Eltern und Mitarbeitende geändert hat, neueste zuerst. Da
 
 ### Startseite und Elternbereich
 
+- Eltern-Blick: Zwei Knöpfe, „Kind hinzufügen“ (3 bis 6 Jahre) und „Schulkind hinzufügen“ (7 bis 9 Jahre), mit einem Satz, was ein Schulkind ist. Das Formular für ein Schulkind fragt kein Tier ab und sagt, welches es bei der Eule bekommt. Beide Formulare haben „Abbrechen“. Nach „Hinzufügen“ steht das Kind auf der Startseite, statt dass gleich ein Spiel beginnt.
+- Eltern-Blick: Wird ein Kind geändert, zurückgesetzt oder entfernt, während dahinter sein Klassenzimmer stand, kommt danach die Startseite. Bisher konnte „Los geht’s“ dort ins Leere führen.
+- Eltern-Blick: Setzt man ein anderes Schulkind zurück, während ein Kind spielt, bleibt das spielende Kind gewählt.
 - Neue Startseite: nur die Kinder des Geräts als Karten mit Figur und Name, dazu „Eltern“. Ein Tipp auf ein Kind startet sein Spiel, ein Schulkind kommt ins Klassenzimmer. Nach „Bis morgen“ führt „Zur Startseite“ zurück.
 - Bis zu sechs Kinder je Gerät, jedes mit eigenem Lernstand und eigener Spielzeit. Ein neues Kind ersetzt die anderen nicht mehr. Angelegt, bearbeitet und entfernt wird im Eltern-Blick: Er zeigt zuerst alle Kinder, dann die Seite eines Kindes. Die Sicherung als Datei enthält alle Kinder. Ein Stand mit einem Kind wird beim Laden übernommen.
 - Schulkinder dürfen auch bei der Eule spielen: Im Klassenzimmer steht der Link „Zur Eule (Vorschule)“. Ihr Lernstand dort ist ein eigener und wird getrennt vom Notenheft gemessen; der Eltern-Blick zeigt ihn unter „Vorschule in der Eulenwelt“. Ein Schulkind wählt kein Tier: Ein Mädchen ist die Katze, ein Junge der Fuchs, ohne Angabe das Smiley.

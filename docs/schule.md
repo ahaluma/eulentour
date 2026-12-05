@@ -8,7 +8,7 @@ Für starke Rechner der dritten Klasse. Die Aufgaben richten sich am [Hamburger 
 
 ## Anlegen und Start
 
-- Beim Anlegen oder unter „Profil bearbeiten“ wählen Eltern ein Alter von 7, 8 oder 9 Jahren; dann geht es mit dem Namen ins Klassenzimmer. Ein Schulkind steht neben den anderen Kindern auf der Startseite ([Elternbereich](elternbereich.md#kinder)).
+- Eltern legen ein Schulkind im Eltern-Blick mit „Schulkind hinzufügen“ an (Alter 7, 8 oder 9). Unter „Profil bearbeiten“ wird ein Kind mit einem Alter ab 7 zum Schulkind. Ein Tipp auf seine Karte auf der Startseite führt ins Klassenzimmer. Ein Schulkind steht neben den anderen Kindern auf der Startseite ([Elternbereich](elternbereich.md#kinder)).
 - Der Start zeigt das Klassenzimmer mit „Los geht’s“, „Notenheft“, dem Link „Zur Eule (Vorschule)“ und „Zur Startseite“.
 
 ## Vorschule bei der Eule

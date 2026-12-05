@@ -27,6 +27,13 @@ function frischeStartseite(r) {
   if (!r.laeuft && !r.$('#start').hidden && r.$('#start .auswahl')) zeigeAuswahl(r);
 }
 
+// Nach einer Änderung an einem Kind: Stand dahinter ein Bildschirm dieses Kindes (Klassenzimmer, Bis morgen),
+// passt er vielleicht nicht mehr. Dann kommt die Startseite.
+export function nachAenderung(r) {
+  if (r.laeuft || r.$('#start').hidden || r.$('#start .auswahl')) return;
+  r.zeigeStart();
+}
+
 function oeffne(r, breit = false) {
   frischeStartseite(r);
   const e = r.$('#eltern');
@@ -72,13 +79,16 @@ export function zeigeEltern(r, kind, bearbeiten = false) {
 function zeigeUebersicht(r, e, kopf) {
   const kinder = r.daten.profile;
   const zeile = (k, i) => `<button class="kindzeile" data-i="${i}">${figurSvg(figurVon(k))}<span><b>${esc(nameVon(k))}</b><small>${alterVon(k) ? `${alterVon(k)} Jahre, ` : ''}${istSchulkind(k) ? `Schule, Klasse ${k.schule.klasse}${k.stand ? ', dazu Vorschule' : ''}` : 'Eulenwelt'}</small></span></button>`;
-  const neu = r.laeuft ? '' : kinder.length >= KINDER_MAX ? `<p class="leise">Mehr als ${KINDER_MAX} Kinder passen nicht auf ein Gerät.</p>` : '<button class="gross" id="neuesKind">Kind hinzufügen</button>';
+  const neu = r.laeuft ? '' : kinder.length >= KINDER_MAX ? `<p class="leise">Mehr als ${KINDER_MAX} Kinder passen nicht auf ein Gerät.</p>`
+    : `<div class="neu"><button class="gross" id="neuesKind">Kind hinzufügen<small>3 bis 6 Jahre, bei der Eule</small></button><button class="gross schule" id="neuesSchulkind">Schulkind hinzufügen<small>7 bis 9 Jahre, Klasse 3</small></button></div>
+      <p class="leise">Ein Schulkind übt im Klassenzimmer mit Noten und darf auch bei der Eule spielen. Das wird getrennt gemessen.</p>`;
   e.innerHTML = `${kopf}<h3>Kinder</h3>${kinder.length ? `<div class="kinderliste">${kinder.map(zeile).join('')}</div>` : '<p>Noch kein Kind angelegt.</p>'}${neu}
       ${r.laeuft ? '' : `<h3>Selbst spielen</h3><p class="leise">Eltern spielen ohne Zeitlimit und wählen jeden Weg selbst. Das zählt für keinen Lernstand der Kinder.</p><button class="klein" id="selbst">Für Eltern: selbst spielen</button>`}
       ${datenHtml(kinder.length > 0, r.laeuft)}`;
   schliesse(r, e);
   for (const k of e.querySelectorAll('.kindzeile')) k.onclick = () => zeigeEltern(r, kinder[Number(k.dataset.i)]);
-  knopf(e, '#neuesKind', () => zeigeAnlegen(r));
+  knopf(e, '#neuesKind', () => zeigeAnlegen(r, 'kind'));
+  knopf(e, '#neuesSchulkind', () => zeigeAnlegen(r, 'schule'));
   knopf(e, '#selbst', () => zeigeElternStart(r));
   verdrahteDaten(r, e, kopf, null);
 }
